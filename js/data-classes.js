@@ -13,7 +13,7 @@
 /** @type {Record<string,HeroClass>} */
 const CLASSES={
  knight:{name:'Lantern Knight',img:'assets/h-knight.webp',hp:38,dmg:[6,11],spd:4,dodge:5,prot:25,crit:6,
-  desc:'A sworn shield of the estate roads. Where this lantern stands, the dark must knock first.',
+  desc:'A sworn shield of the mountain roads. Where this lantern stands, the dark must knock first.',
   special:{i:2,say:'Steps in front of an ally and takes the blows meant for them.'},
   skills:[
    {n:'Oathblade',from:[1,2],to:[1,2],acc:90,crit:6,mult:1,
@@ -29,7 +29,7 @@ const CLASSES={
    {n:'Unshuttered',from:[1,2],to:[1,2],acc:92,crit:6,mult:0.6,uses:1,sweep:1,fx:{stun:60},
     desc:'Every shutter open at once. The dead look away first.'}]},
  warden:{name:'Grave Warden',img:'assets/h-warden.webp',hp:32,dmg:[7,13],spd:5,dodge:8,prot:10,crit:8,
-  desc:'She buries what the estate refuses to keep dead. The halberd is a shovel, after a fashion.',
+  desc:'She buries what the winter refuses to keep dead. The halberd is a shovel, after a fashion.',
   special:{i:2,say:'Cuts down the badly hurt: far more damage to a foe under half HP.'},
   skills:[
    {n:'Halberd Sweep',from:[1,2,3],to:[1,2],acc:86,crit:6,mult:0.72,sweep:1,
@@ -61,7 +61,7 @@ const CLASSES={
    {n:'Deep Winter',from:[3,4],to:'allE',acc:90,crit:5,mult:0.45,uses:1,look:'ice',fx:{stun:45},
     desc:'The whole season, in one breath.'}]},
  alchemist:{name:'Plague Alchemist',img:'assets/h-alchemist.webp',hp:28,dmg:[5,10],spd:6,dodge:9,prot:5,crit:7,
-  desc:'Catalogues the estate’s rot by smell. The rot has begun cataloguing back.',
+  desc:'Catalogues rot by smell. The rot has begun cataloguing back.',
   special:{i:2,say:'Makes all the blight in a foe burst at once.'},
   skills:[
    {n:'Acid Flask',from:[2,3,4],to:[1,2,3],acc:92,crit:6,mult:0.6,look:'flask',fx:{blightP:[.45,3,95]},
@@ -125,7 +125,7 @@ const CLASSES={
    {n:'Wild Hunt',from:[1,2],to:[1,2,3],acc:88,crit:10,mult:0.85,uses:1,sweep:1,vs:[['bleed',.5]],
     desc:'The forest runs with the stag for once, not after it.'}]},
  hussite:{name:'Hussite Flailman',img:'assets/h-hussite.webp',hp:40,dmg:[5,10],spd:3,dodge:3,prot:30,crit:5,
-  desc:'Once held a wagon-fort against horsemen. The estate’s dead are slower, and fail to impress.',
+  desc:'Once held a wagon-fort against horsemen. The dead are slower, and fail to impress.',
   special:{i:1,say:'Draws the foes’ blows away from everyone else.'},
   skills:[
    {n:'Flail Blow',from:[1,2],to:[1,2],acc:88,crit:6,mult:1,

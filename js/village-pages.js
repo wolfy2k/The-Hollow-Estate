@@ -141,16 +141,16 @@ function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),n
    bound?Txn(bound,'{n} more class must be freed on a quest.','{n} more classes must be freed on quests.'):'']
    .filter(Boolean).join(' ')}</p>`:'')
   +`<div class="pg-up pg-tool"><div class="pg-up-txt"><b>${Tx('Shuffle the arrivals')}</b>
-   <span class="small">${Tx('Send this week\'s coach away and meet a fresh set. Each shuffle in a week costs {shuffleStep}g '
+   <span class="small">${Tx('Send this week’s coach away and meet a fresh set. Each shuffle in a week costs {shuffleStep}g '
      +'more.',{shuffleStep:TUNE.shop.shuffleStep})}</span></div>
    <div class="act">${uiBtn({size:'sm',label:`${Tx('Shuffle')} · ${sh}g`,act:'shuffleCoach',disabled:G.gold<sh})}${
     pgPoor(false,sh)}</div></div>`; }
 /* ---- Graveyard: the fallen ---- */
 const EPITAPHS=[Tx('The lantern is lit for them still.'),Tx('Snow covers all debts.'),Tx('They held the line. The line remembers.'),
- Tx('Gone to keep the house company.'),Tx('No bell tolls louder than memory.')];
+ Tx('Gone to keep the winter company.'),Tx('No bell tolls louder than memory.')];
 function pageGraveyard(){ const n=G.graveyard.length;
  const row=(d,i)=>`<div class="pg-row pg-grave">${pgWho(d,true)}<div class="pg-mid"><span class="small">${
-   Tx('Fell in week {week}. {x}',{week:d.week,x:esc(d.cause||Tx('The estate keeps its own counsel.'))})}</span>
+   Tx('Fell in week {week}. {x}',{week:d.week,x:esc(d.cause||Tx('Nobody saw how.'))})}</span>
   <span class="small pg-epitaph">“${EPITAPHS[i%EPITAPHS.length]}”</span></div></div>`;
  return pgChips([n?Txn(n,'{n} name in stone','{n} names in stone'):''])
   +(n?pgList(G.graveyard.map(row),'')

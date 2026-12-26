@@ -111,7 +111,7 @@ function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*
    Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:TUNE.combat.fleeStressFail})}`; }
 /** On the road a flight costs gold and light, so the Flee button asks first; indoors it goes straight through. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
- if(isBossFight()){ SFX.stress(); msgNote(Tx('The door has shut behind you. No fleeing from this one.')); return; }
+ if(isBossFight()){ SFX.stress(); msgNote(Tx('The way back is cut off. No fleeing from this one.')); return; }
  if(!isExterior()){ fleeCombat(); return; }
  const T=TUNE.exterior; SFX.click();
  confirmModal(Tx('Flee? {pct}% chance. On success you fall back to the last crossroads and drop {pct2}% of carried gold (at least '
@@ -122,8 +122,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
  if(Math.random()<TUNE.combat.fleeChance){
   const wasRoad=!!C.roadAmbush,ext=isExterior(); // ext && !wasRoad: a Foes crossroads on the road (the foes keep holding it)
   const lost=ext?roadFleeCost():''; // on the road a flight is never free: gold and light are left in the snow
-  const head=wasRoad?Tx('You break back toward the crossroads!'):ext?Tx('You fall back from the foes!'):
-    Tx('The party breaks for the corridor!');
+  const head=wasRoad?Tx('You break back toward the crossroads!'):Tx('You fall back from the foes!');
   showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail();
   EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
   const heroes=C.heroes;

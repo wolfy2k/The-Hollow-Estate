@@ -170,7 +170,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  else if(kind==='heal'){ heroes.forEach((x,i)=>{x.hp=Math.min(maxHp(x),x.hp+RI(2,5));
    const pp=partyPos(i); motes(pp.x,pp.y-L.sprite*.55,12,'140,255,170');});
   SFX.heal(); const fp0=partyPos(0); floater(fp0.x-40,fp0.y-L.sprite-48,Tx('Party recovers'),'#8affb0',28);
-  extra=Tx('The party recovers a little health.'); }
+  extra=Tx('The party recovers a little HP.'); }
  else if(kind==='disease'){ addStress(h,10,'the cold');
   const frail=addQuirk(h,quirkObj('Frail')); SFX.stress(); if(frail)floater(hx,hy,quirkName('Frail'),'#ffab9e',30);
   extra=frail?Tx('{h} gains the flaw: {q}.',{h:h.name,g:heroG(h),q:quirkName('Frail')}):Tx('{h} shivers, but no new flaw takes hold.',{h:h.name,g:heroG(h)}); }
@@ -228,7 +228,7 @@ async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
   floater(fp.x+40,fp.y-L.sprite-76,Tx('+{lit} light',{lit}),'#ffd278',24); }
  SFX.heal(); narrate(isExterior()
   ?lean?Tx('A roof, dry needles, nobody else. Wounds dressed, nerves eased, no oil to be had.')
-  :Tx('A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.')
+  :Tx('An hour by the camp fire, out of the ridge wind. Wounds dressed, nerves eased, the lantern relit.')
   :place().restLine,5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
  save(); updateHUD(); hint(walkOnHint()); }

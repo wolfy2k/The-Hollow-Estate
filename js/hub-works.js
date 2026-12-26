@@ -7,7 +7,7 @@
 'use strict';
 /** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
 const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:string,plans:Record<string,string>}>} */({
- lodge:{n:Tx('Hunter\'s lodge'),img:'v-lodge',d:Tx('Food, oil and bandages while a hero works there'),
+ lodge:{n:Tx('Hunter’s lodge'),img:'v-lodge',d:Tx('Food, oil and bandages while a hero works there'),
   plans:{game:Tx('Supply the road'),pelts:Tx('Trap for pelts')},
   about:Tx('A hunter works the woods for the storehouse: meat, tallow for the lamps, bandages and herbs, always what is shortest. What '
     +'finds no room is sold as pelts. While a hunter works here, the party may carry {bandage} bandages and {antivenom} antivenom.',{
@@ -15,7 +15,7 @@ const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:str
  mine:{n:Tx('Gold mine'),img:'v-goldmine',d:Tx('Gold every week while a hero works there'),
   plans:{seam:Tx('Work the seam'),deep:Tx('Dig deep')},
   about:Tx('A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.')},
- veterans:{n:Tx('Veterans\' camp'),img:'v-veterans',d:Tx('A hero trains here without marching'),
+ veterans:{n:Tx('Veterans’ camp'),img:'v-veterans',d:Tx('A hero trains here without marching'),
   plans:{drill:Tx('Drill'),hard:Tx('Hard drill')},
   about:Tx('Old soldiers, two war wagons and a great deal of straw. A hero who stays learns without marching, but only up to {pct}% of '
     +'the experience of your best hero.',{pct:Math.round(TUNE.works.xpCap*100)})}});
