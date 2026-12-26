@@ -16,8 +16,10 @@ import { cpus } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
-/* smoke.mjs matches tags by substring, so 'campaign' would also pull in the 'camp' (road) suite: use a tag unique to the suite. */
-const FILTER = { campaign: ['combat'], road: ['exterior', 'ways', 'people', 'wager'] }; // a long suite runs in its parts, side by side
+/* The tags of a suite's parts (dev/dev-smoke.js, `suites`). */
+const FILTER = { campaign: ['hub', 'combat'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'] }; // a long suite runs in its parts, side by side
+/* The longest first, so that none of them is left running alone at the end (seconds: `npm run smoke -- <suite> --steps`). */
+const LONG = ['perf', 'phone', 'combat', 'exterior', 'summit', 'foes', 'mine', 'economy', 'village', 'location'];
 /* First matching rule wins. [pattern, suites it needs]. [] = check only. */
 const RULES = [
   /* balance numbers only: fights, week economy, locations; the rest is caught by the one --full run before a push */
@@ -59,7 +61,7 @@ const flag = n => args.includes(n);
 const opt = (n, d) => (args.find(a => a.startsWith(n + '=')) || '').slice(n.length + 1) || d;
 const forced = args.filter(a => ALL.includes(a));
 const base = opt('--base', 'HEAD');
-const jobs = Math.max(1, +opt('--jobs', Math.min(4, Math.ceil(cpus().length / 2))));
+const jobs = Math.max(1, +opt('--jobs', Math.min(4, cpus().length)));
 
 const git = a => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
 const changed = [...new Set([...git(['diff', '--name-only', base]), ...git(['ls-files', '-o', '--exclude-standard'])])];
@@ -83,6 +85,9 @@ if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
 for (const s of wanted) for (const part of FILTER[s] || [s]) tasks.push({ name: 'smoke ' + s + (FILTER[s] && FILTER[s][1] ? ' ' + part : ''),
   cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(s === 'perf' ? ['--gl'] : [])], smoke: true });
 if (['road', 'visit', 'perf'].some(s => wanted.includes(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
+
+const rank = t => { const i = LONG.findIndex(n => t.name.endsWith(n)); return t.smoke ? (i < 0 ? LONG.length : i) : -1; };
+tasks.sort((a, b) => rank(a) - rank(b));
 
 const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;
 console.log('verify: ' + plan + (needTypes ? '' : ' (types skipped)'));

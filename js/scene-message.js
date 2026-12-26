@@ -71,7 +71,7 @@ function showEvent(title,sub='',o={}){ if(!$('#msg'))return; const C=EXP&&EXP.co
  srSay([title,...chips.map(c=>c.t),...(sub?[sub]:[])].join('. '));
  const ms=o.ms||(C?TUNE.ms.eventHold:Math.max(3600,msgRead(title+sub)));
  if(o.now)MSG.events=[];
- MSG.events.push({kind:'event',tone:o.bad?'bad':'',ms:C?ms/scene().speed:ms,
+ MSG.events.push({kind:'event',tone:o.bad?'bad':'',ms:ms/scene().speed,
   html:msgCard(o.icon||'sign',title,gainRow(chips)+(sub?`<div class="m-sub">${sub}</div>`:''))});
  msgSync(); }
 /** The fight waits until the last event is read or tapped away. */

@@ -32,21 +32,23 @@
   async function smoke() {
     const raw = (DEV.q.get('smoke') || '1').trim().toLowerCase();
     const flt = raw === '1' || raw === 'all' || raw === 'true' ? '' : raw;
-    /** @type {[string, boolean, string][]} */ const res = [];
+    /** @type {[string, boolean, string, number][]} */ const res = []; // name, passed, why not, ms
     let forceSuite = false;
     const step = async (name, fn) => {
       if (flt && !forceSuite && !name.toLowerCase().includes(flt)) return;
       if (flt && !forceSuite && !G) await toHub({});
-      const before = pageErrors.length;
+      const before = pageErrors.length, t0 = performance.now(), took = () => Math.round(performance.now() - t0);
       try {
         const r = await fn();
         const bad = pageErrors.length > before ? ' | page error: ' + pageErrors[pageErrors.length - 1] : '';
-        res.push([name, r === true && !bad, (r === true ? '' : String(r)) + bad]);
-      } catch (e) { res.push([name, false, 'threw: ' + ((e && e.message) || e)]); }
+        res.push([name, r === true && !bad, (r === true ? '' : String(r)) + bad, took()]);
+      } catch (e) { res.push([name, false, 'threw: ' + ((e && e.message) || e), took()]); }
     };
     const suites = [
-      [['campaign', 'combat', 'hub'], () => smokeCampaign(step)],
-      [['road', 'camp', 'exterior'], () => smokeRoadAndCamps(step)],
+      [['campaign', 'hub'], () => smokeCampaign(step)],
+      [['campaign', 'combat'], () => smokeFights(step)],
+      [['road', 'exterior'], () => smokeRoad(step)],
+      [['road', 'camp'], () => smokeCamps(step)],
       [['village', 'vworld'], () => smokeVillage(step)],
       [['location', 'quest', 'estate'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
@@ -63,7 +65,8 @@
       [['visit'], () => DEV.smokeVisits(step)],
       [['perf'], () => DEV.perfChecks(step)]
     ];
-    const tagMatch = tags => tags.some(t => t.includes(flt) || flt.includes(t));
+    const exact = suites.some(([tags]) => /** @type {string[]} */ (tags).includes(flt)); // 'campaign' means that suite, not also 'camp'
+    const tagMatch = tags => exact ? tags.includes(flt) : tags.some(t => t.includes(flt) || flt.includes(t));
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));
     for (const [tags, run] of /** @type {[string[], () => Promise<any>][]} */ (suites)) {
       if (!flt) { await run(); continue; }
@@ -74,12 +77,12 @@
       }
     }
 
-    if (!res.length) res.push([`filter "${flt}"`, false, 'matched 0 smoke steps']);
+    if (!res.length) res.push([`filter "${flt}"`, false, 'matched 0 smoke steps', 0]);
     const passed = res.filter(r => r[1]).length;
     const report = {
       passed, total: res.length,
       failures: res.filter(r => !r[1]).map(r => r[0] + ': ' + r[2]),
-      steps: res.map(r => (r[1] ? 'ok   ' : 'FAIL ') + r[0])
+      steps: res.map(r => (r[1] ? 'ok   ' : 'FAIL ') + (r[3] / 1000).toFixed(1).padStart(5) + 's  ' + r[0])
     };
     window.__smoke = report;
     document.title = (passed === res.length ? 'SMOKE PASS ' : 'SMOKE FAIL ') + passed + '/' + res.length;
@@ -307,6 +310,10 @@
       } finally { r.type = was; EXP.missionId = id; _intSlots.clear(); }
       return seen.length === 8 || seen.join();
     });
+  }
+
+  /** Fights, a won and a lost one, and the summary. Every step sets out by itself. */
+  async function smokeFights(step) {
     await step('forced fight starts (hound,servant,doll)', async () => {
       const C = await toCombat({ enemies: 'hound,servant,doll' });
       return (C && C.enemies.length === 3 && C.enemies[0].key === 'hound') || 'combat not as requested';
@@ -344,7 +351,7 @@
       const W = /** @type {any} */ (window), real = { d: W.damageUnit, e: W.endTurn, on: W.pressOn };
       try { W.pressOn = () => true; // the pose is asked for even where nothing can draw it
         for (const kind of ['melee', 'projectile']) {
-          const C = await toCombat({ enemies: 'servant,servant' }), t = C.enemies[0]; t.hp = t.maxHp = 999;
+          const C = await toCombat({ enemies: 'servant,servant' }), t = C.enemies[0]; t.hp = t.maxHp = 999; scene().speed = 2; // slow enough to see him wind up
           let u, k; for (const h of C.heroes) for (const x of CLASSES[h.hero.cls].skills)
             if (!k && x.mult > 0 && x.acc && skillKind(h, x) === kind && Array.isArray(x.to) && x.to.includes(1)) { u = h; k = x; }
           if (!k) return 'no hero with a skill of the kind ' + kind;
@@ -352,8 +359,9 @@
           W.damageUnit = (x, ...r) => { if (x === t && at < 0) at = u.act ? u.act.at : 0; return real.d(x, ...r); };
           for (let i = 0; i < 8 && at < 0; i++) { over = false; u.cd = {}; u.used = {}; executeSkill(u, k, [t]); // until one hits
             if (!await waitFor(() => { const p = heroPose({}, u.hero.cls, 0, { act: u.act }); if (p && p.strike > 0 && p.strike < .5) wound = true;
-              return over; }, 15000)) return kind + ': the turn did not end'; }
+              return over; }, 15000, 10)) return kind + ': the turn did not end'; }
           if (!wound || !(at >= 2 && at < 2.5)) return `${kind}: wound up ${wound}, the damage came at ${at}`;
+          await waitFor(() => !u.act && !u.lunging, 3000); // the turn may end a frame before the last of his way back
           if (u.act || u.lunging || Math.hypot(u.x - u.homeX, u.y - u.homeY) > 2) return kind + ': he did not come back to rest';
         } return true;
       } finally { Object.assign(W, { damageUnit: real.d, endTurn: real.e, pressOn: real.on }); }
@@ -392,7 +400,7 @@
     });
   }
 
-  async function smokeRoadAndCamps(step) {
+  async function smokeRoad(step) {
     await step('exterior: embark + signal flare cap', async () => {
       await toEmbark(); UI.mission = 'short'; applySuggestedProv();
       if ((UI.prov.flare || 0) !== 0) return 'interior suggested flare=' + UI.prov.flare;
@@ -542,10 +550,10 @@
       return (EXP.over && EXP.extractedBy === 'retreat' && G.gold === goldBefore + 120 && G.crests === crestsBefore + 2)
         || `goldDelta=${G.gold - goldBefore} crestsDelta=${G.crests - crestsBefore}`;
     });
-    await smokeCamps(step);
   }
 
   async function smokeCamps(step) {
+    if (!G) await toHub({});
     await step('camps: apart by campGap, rolled anew per run; an old save keeps its spacing', async () => {
       const G2 = TUNE.exterior.campGap, gaps = new Set();
       for (let i = 0; i < 300; i++) {

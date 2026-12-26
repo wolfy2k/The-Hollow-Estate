@@ -4,13 +4,16 @@ Code: `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.j
 
 ## Verify (`npm run verify`): the default after an edit
 Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).
-`--dry` prints the plan, `--full` runs all 12 suites in parallel (~105 s on 4 cores; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
+`--dry` prints the plan, `--full` runs all 12 suites in parallel (~115 s in a 4-core cloud container, one browser per core; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
 
 ## Smoke test (`npm run smoke`)
-- Full suite: `npm run smoke` (opens `index.html?dev=1&speed=4&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
+- Full suite: `npm run smoke` (opens `index.html?dev=1&speed=8&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
 - Targeted suite/step (~1.5 s): `npm run smoke -- <filter>` (e.g. `village`, `visit`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
 - `npm run smoke -- perf --gl`: what a frame may cost (budgets: `docs/PERFORMANCE.md`), the pace keeper and, with the emulated GPU of `--gl`, the figure press.
-- Flags: `npm run smoke -- --steps` lists every step; `--show` keeps a visible window open; `--speed=N` overrides `speed=4`.
+- Flags: `npm run smoke -- --steps` lists every step with its seconds (look here first when a suite gets slow); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
+- Long suites run in parts side by side: `hub` + `combat` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` (control). Every part must set out by itself.
+- WebGL is off without `--gl` (`--disable-3d-apis`): cloud containers emulate it on the CPU even with `--disable-gpu`, which cost 40 % of every suite.
+- A step that watches a short moment (a wind-up) sets `scene().speed = 2` and polls every 10 ms, or it misses the moment on a busy machine.
 
 ## Headless screenshots (`npm run shot`)
 - 4-panel Village contact sheet (~2 s, `.tmp/shot-village.webp`): `npm run shot` or `npm run shot -- village`.
