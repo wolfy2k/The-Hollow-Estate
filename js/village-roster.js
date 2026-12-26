@@ -121,7 +121,7 @@ function heroGearHTML(h){ const st=heroStats(h);
     Tx('+{x}% protection',{x:st.prot-z.prot})}`,
   skill:z=>Tx('+{x}% damage, healing, bleed and blight',{x:st.dmgPct-z.dmgPct})};
  const row=k=>{ const lvl=h[k],max=Math.max(lvl,heroUpMax(k));
-  return `<div class="hp-gear-t"><span class="pg-cell-k">${HERO_UP[k].label}</span>${levelBars(lvl,max)}
+  return `<div class="hp-gear-t"><span class="pg-cell-k">${heroUpName(k,lvl)}</span>${levelBars(lvl,max,HERO_UP[k].label)}
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):Tx('Not upgraded yet')}</span></div>`; };
  const where=b=>{ const v=vBuildOf(b); return villageHouses()[b]?uiBtn({label:`${v.n} ›`,act:'hubTab',a1:b,size:'sm'})
   :`<span class="small">${Tx('{v} not built',{v:v.n})}</span>`; };

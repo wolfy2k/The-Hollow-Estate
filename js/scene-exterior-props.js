@@ -30,7 +30,8 @@ function extSignFull(r){
   // everything a win pays (loot + bonus purses)
   const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10),pay=n=>`+${r10(g[0]+n)}–${r10(g[1]+n)}g`;
   const fit=roadBoardFit(r),old=roadBoardFit(r,true); // the party as it is now: the word and colour of the embark Fit chip
-  return {was:old&&fit&&old.label!==fit.label?old.label:'',wasPay:w?pay(0):'',bet:!!w,ic:'⚔'.repeat(th),
+  return {short:fit?Tx('{label} fight',{label:fit.label}):'',
+   was:old&&fit&&old.label!==fit.label?old.label:'',wasPay:w?pay(0):'',bet:!!w,ic:'⚔'.repeat(th),
    lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · ${pay(x)}${w?w.prize==='crest'?' ◆':' ♟':''}`,
    col:fit?FIT_COL[FIT_LABELS.indexOf(fit.label)]:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
  if(r.type==='milestone'&&r.camp){ const x=campPay(r.camp),e=EXP.escort; // the old messenger pays there too, and a crest

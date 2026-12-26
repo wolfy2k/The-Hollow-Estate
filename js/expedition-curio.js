@@ -94,7 +94,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
     Tx('Curios reward the prepared — tap the object or choose below'));
   if(!G.seenCurio){G.seenCurio=true;save();}
   tut('curio',Tx('Curios are gambles with the odds written plainly. The right supplies — a key, a shovel — turn most of them safe. '
-    +'Leaving one be is also a choice, and often a wise one.'));
+    +'Leaving one be is also a choice, and often a wise one.'),true);
   return; }
  if(room.type==='treasure')openTreasure();
  if(room.type==='rest')restRoom(isExterior()?TUNE.exterior.paths.leanToHeal:0); }
@@ -228,7 +228,7 @@ async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
   floater(fp.x+40,fp.y-L.sprite-76,Tx('+{lit} light',{lit}),'#ffd278',24); }
  SFX.heal(); narrate(isExterior()
   ?lean?Tx('A roof, dry needles, nobody else. Wounds dressed, nerves eased, no oil to be had.')
-  :Tx('An hour by the camp fire, out of the ridge wind. Wounds dressed, nerves eased, the lantern relit.')
+  :Tx('An hour by the camp fire, out of the ridge wind. Wounds dressed, nerves eased, a little light back in the lantern.')
   :place().restLine,5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
  save(); updateHUD(); hint(walkOnHint()); }

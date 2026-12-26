@@ -14,6 +14,8 @@ const heroUpCost=(h,key,full=false)=>Math.round(heroUpBase(h[key])
  *(full?1:visitForge(key))/5)*5;
 /** Level limit of an upgrade kind (2 + the building's upgrade level, never above TUNE.shop.gearCap when one is set). */
 function heroUpMax(key){ const c=TUNE.shop.gearCap; return Math.min(2+G.upgrades[HERO_UP[key].b],c>0?c:Infinity); }
+/** "Weapon +2": the name of an upgrade with how far this hero has it (never "level", that is for heroes and houses). */
+const heroUpName=(key,n)=>HERO_UP[key].label+(n?` +${n}`:'');
 /** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */
 function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(h,key);
  return villageSiteId()===U.b?Tx('The {house} stands next week',{house:b.n})
@@ -53,9 +55,9 @@ function pickSkill(id,i){ const h=heroById(id),n=+i;
  h.pick=n; SFX.click(); save(); heroDetail(id,'again'); }
 /* The topbar sits behind the modal: re-render it too so the gold is current. */
 function spentGold(){ popRes('gold'); render(); }
-function upWeapon(id){ heroUp(id,'weapon',p=>Tx('{h}’s weapon reaches level {lvl}',p)); }
-function upArmor(id){ heroUp(id,'armor',p=>Tx('{h}’s armour reaches level {lvl}',p)); }
-function upSkill(id){ heroUp(id,'skill',p=>Tx('{h} trains to level {lvl}',p)); }
+function upWeapon(id){ heroUp(id,'weapon',p=>Tx('{h}’s weapon is now +{lvl}',p)); }
+function upArmor(id){ heroUp(id,'armor',p=>Tx('{h}’s armour is now +{lvl}',p)); }
+function upSkill(id){ heroUp(id,'skill',p=>Tx('{h}’s skill training is now +{lvl}',p)); }
 function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();h.trinkets.push(tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');const t=TRINKETS.find(x=>x.id===tid);toast(Tx('{h} equips {x}',{...heroT(h),x:t?t.n:Tx('a trinket')}));}
 function unequipTrinket(id,tid){const h=heroById(id);SFX.click();h.trinkets=h.trinkets.filter(x=>x!==tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');}
 /** Dismiss is confirmed on the hero page itself (no dialog over the dialog): ask, then Yes or Keep. */
@@ -84,7 +86,7 @@ const recruitCost=h=>TUNE.shop.recruitPerLevel*h.level;
 function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.gold<recruitCost(h))return; const cost=recruitCost(h);
  G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); const gift=visitGift(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
  toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
-  +(gift?' · '+Tx('the widow’s gift: a weapon of level {n}',{n:gift}):'')); }
+  +(gift?' · '+Tx('the widow’s gift: a +{n} weapon',{n:gift}):'')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, pickSkill, shuffleCoach,
   unequipTrinket, upArmor, upSkill, upWeapon});

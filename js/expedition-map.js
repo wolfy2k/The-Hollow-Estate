@@ -52,7 +52,7 @@ function renderExteriorMinimap(mm,_s){
    <span class="lg"><i class="sw reach"></i>${Tx('Ways on')}</span>
    <span class="lg"><i class="sw turn"></i>${Tx('Turning')}</span>
    <span class="lg lg-icons">${mapLegend([['⚔',Tx('foes')],['✦',Tx('curio')],['◆',Tx('stash')],['☾',Tx('lean-to')],['♙',Tx('somebody')],
-    ...(band===1?[['✧',Tx('something glints')]]:[])])}</span>
+    ['·',Tx('quiet track')],...(band===1?[['✧',Tx('something glints')]]:[])])}</span>
   </div>
   ${ladderHTML(EXP.startCamp||0,EXP.camp||0)}`;
  mm.querySelector('.road-map').prepend(roadLandCanvas(V));
