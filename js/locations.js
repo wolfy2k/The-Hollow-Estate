@@ -225,4 +225,4 @@ function catchUpXp(m,level0,won,xp){ const r=missionRec(m);
 function questClearHTML(m){ const f=firstClearOf(m),l=missionLocation(m);
  return f?`<p class="small gold">${Tx('First clear: {firstClearText}',{firstClearText:firstClearText(f)})}</p>`
   :l?`<p class="small tealc">✓ ${
-    Tx('Cleared — repeats pay gold')}${repeatClearOf(m)?' '+firstClearText(repeatClearOf(m)):''}</p>`:''; }
+    Tx('Cleared — win it again to earn gold')}${repeatClearOf(m)?' '+firstClearText(repeatClearOf(m)):''}</p>`:''; }

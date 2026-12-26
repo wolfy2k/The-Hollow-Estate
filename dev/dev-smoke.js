@@ -1165,6 +1165,42 @@
       G.missionsDone = 1; render(); if (hi() || $('.vguide')) return 'still shown after the first expedition';
       G.missionsDone = 0; render(); villageGuideSkip(); render(); return !hi() && !$('.vguide') || 'Skip did not end it';
     });
+    await step('map village: the pulse of the first steps outlives the finish of the house it is on', async () => {
+      await DEV.toVillage({ empty: '1' });
+      for (const id of ['coach', 'shop']) { const s = vFirstSpot(id); villageRaise(id, s[0], s[1]); }
+      villageGrowMark('shop', ''); render(); const on = () => !!$('.vh[data-house="shop"].vg-hi'), was = $('.vh[data-house="shop"]');
+      if (!on()) return 'no pulse on Supplies while it is being finished';
+      clearTimeout(_vcEnd); villageConstructDone();
+      return was.isConnected ? 'the house was not drawn anew' : on() || 'the pulse went out with the scaffold';
+    });
+    await step('map village: a tap off the grid keeps Build mode and the house in hand; with none it leaves', async () => {
+      const tap = () => { const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
+        for (const t of ['pointerdown', 'pointerup']) w.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', button: 0,
+          clientX: r.left + 7 * cs, clientY: r.top + (VMARGIN - .6) * cs })); };
+      await DEV.toVillage({ demolish: 'abbey', place: 'abbey', freeze: '1' }); tap();
+      if (!UI.vBuild || UI.vPlace !== 'abbey') return 'the plan was dropped';
+      UI.vPlace = null; UI.vSel = 'tavern'; render(); tap(); if (!UI.vBuild || UI.vSel !== 'tavern') return 'the selected house was dropped';
+      UI.vSel = null; render(); tap(); return !UI.vBuild || 'Build mode did not close with nothing in hand';
+    });
+    await step('Road Gate: the last quest stays chosen when one of the last party is gone (never the open boss)', async () => {
+      await DEV.toVillage({ best: '5', estate: '1', done: '12' }); G.roster.push(newHero('knight'));
+      G.last = { party: G.roster.slice(0, 4).map(h => h.id), mission: 'gather' }; G.roster.splice(1, 1); if (!openBoss()) return 'no boss is open';
+      gotoEmbark(); const m = UI.mission; closeModal(); return m === 'gather' || 'chosen: ' + m;
+    });
+    await step('Notice Board: a won quest leaves the board and stays at the Road Gate; no heading without a quest', async () => {
+      await DEV.toVillage({ best: '10', estate: '1', done: '3', mine: '1', freeze: '1' }); G.sealsSeen = 9;
+      const shown = () => $$('#vboard-panel [data-act="embarkQuest"]').map(b => b.dataset.a1), heads = () => $$('#vboard-panel .nb-list').length;
+      const look = ids => { G.quests.cleared = ids; UI.vBoardOpen = false; villageOpenBoard(); };
+      look([]); const all = shown(); if (!all.includes('short') || heads() !== 2) return 'before: ' + all;
+      look(['short']); if (shown().join() !== all.filter(x => x !== 'short').join()) return 'one won: ' + shown();
+      if (!destMissions('estate').some(m => m.id === 'short')) return 'the Road Gate lost it';
+      look(all.filter(id => destMissions('estate').some(m => m.id === id))); if (heads() !== 1) return 'a heading with nothing under it';
+      look(all); const t = $('#vboard-panel').textContent; villageShutBoard();
+      return (!shown().length && /Every posted quest is won/.test(t)) || 'all won: ' + t.slice(0, 200);
+    });
+    await step('prices: one crest is a crest', async () => {
+      const t = costStr({ crests: 1, busts: 2 }); return (/◆ crest /.test(t) && /♟ busts$/.test(t)) || t;
+    });
     await step('map village: heroes come home up the road to the gate campfire (stay when empty, then doors; no forest replay)', async () => {
       await DEV.toVillage({ empty: '1' }); const ids = G.roster.slice(0, 2).map(h => h.id);
       if (!$('.vgfire')) return 'no campfire by the Road Gate';

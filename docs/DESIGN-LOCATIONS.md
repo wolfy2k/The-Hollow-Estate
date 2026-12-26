@@ -33,6 +33,8 @@ Without those fields the boss room is the Steward (`objective:'boss'`). The capt
 ## Notice Board
 Optional: it gives advice, estate notices and the village needs list. Location missions never require it (the gate was removed).
 The Endless Path never needs it either.
+It lists only quests still to be won (owner 2026-12-26): a won quest leaves the board and is repeated from the Road Gate, where its card says
+"Cleared". A place with nothing left to win has no heading.
 
 ## Adding a location as data
 1. Missions in `MISSIONS` (ids unique across locations) with `tier`, `rooms`, `objective`, `reward` (copy the estate counterpart's `tier` and `reward`; the camp does the scaling).

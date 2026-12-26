@@ -167,15 +167,18 @@ function questCardHTML(m,fresh){
   <p class="small nb-d">${m.d}</p>
   <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${missionReward(m)}g</span></span>
    ${uiBtn({size:'sm',label:Tx('Embark'),act:'embarkQuest',a1:m.id,aria:Tx('Embark on {x}',{x:esc(m.n)})})}</div></div>`; }
-/** The notices: posted quests by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the first find. */
+/** The notices: posted quests still to be won, by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the
+ *  first find. Won quests are repeated from the Road Gate only (owner 2026-12-26). */
 function noticeBoardHTML(fresh){
  if(!anyLocationDiscovered()){ const l=nextUndiscovered();
   return l?`<div class="nb-card nb-rumour"><b class="nb-n">${Tx('A rumour')}</b><p class="small nb-d">${l.rumour}</p>
    <p class="small">${Tx('Reach further camps on the Mountain Road to learn more.')}</p></div>`:''; }
  const more=questNextLine(),ls=[...questLocations()].reverse();
- const cards=l=>questSchedule(l).map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id))
+ const cards=l=>questSchedule(l).map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id)&&!questCleared(m.id))
   .map(m=>questCardHTML(m,fresh.includes(m.id))).join('');
- return `${ls.map(l=>`${ls.length>1?`<h4 class="vb-sec">${l.n}</h4>`:''}<div class="nb-list">${cards(l)}</div>`).join('')}
+ const lists=ls.map(l=>[l,cards(l)]).filter(([,h])=>h)
+  .map(([l,h])=>`${ls.length>1?`<h4 class="vb-sec">${l.n}</h4>`:''}<div class="nb-list">${h}</div>`).join('');
+ return `${lists||`<p class="small nb-more">${Tx('Every posted quest is won. You can repeat them from the Road Gate.')}</p>`}
   ${more?`<p class="small nb-more">${more}</p>`:''}`; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({continueGame, exitToTitle, hubBuild, hubTab, newGame});
