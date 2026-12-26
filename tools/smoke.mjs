@@ -2,9 +2,10 @@
 /* One-command smoke test: runs index.html?dev=1&speed=8&seed=1&smoke=1 in headless Chrome/Edge and prints ONE line.
    PASS:  SMOKE PASS 41/41
    FAIL:  SMOKE FAIL 40/41 followed by one line per failed step.
-   Usage: npm run smoke [-- [filter] [--steps] [--show] [--speed=N] [--phone]]
+   Usage: npm run smoke [-- [filter] [--steps] [--show] [--speed=N] [--phone] [--slow=N]]
    --phone: an upright phone-shaped window (500x900 or so), for the steps named 'upright phone' (elsewhere they pass without a check)
    --gl: with an emulated GPU, for the steps named 'figure press' (WebGL2; without it figures take their 2D fallback, which is faster here)
+   --slow=N: the page gets 1/N of the processor, to find a step that only passes on a quiet, fast computer
    filter runs matching suite/steps (e.g. `npm run smoke -- village`); --steps lists every step with its seconds; --show opens a visible window; --speed=N overrides speed=8 (the most); --lang=xx plays it in another language (steps that read English words fail). Needs Node 22+ and Chrome/Edge;
    set CHROME=<path> to override. No dependencies. Replaces driving the browser by hand. */
 import { spawn } from 'node:child_process';
@@ -14,7 +15,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TIMEOUT_MS = 120000;
+const STUCK_MS = 120000, LONGEST_MS = 900000; // a run fails when one step gets nowhere for so long, not when a busy computer needs longer for all of them
 const candidates = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
@@ -36,19 +37,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
   let port; const t0 = Date.now();
-  while (!port && Date.now() - t0 < 15000) { await sleep(150); try { port = readFileSync(join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
+  while (!port && Date.now() - t0 < 60000) { await sleep(150); try { port = readFileSync(join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
   if (!port) return done(2, 'SMOKE ERROR browser did not start');
   let target;
-  while (!target && Date.now() - t0 < 20000) { try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch {} if (!target) await sleep(150); }
+  while (!target && Date.now() - t0 < 70000) { try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch {} if (!target) await sleep(150); }
   if (!target) return done(2, 'SMOKE ERROR no page target');
   const ws = new WebSocket(target.webSocketDebuggerUrl); let id = 0; const pend = new Map();
   ws.onmessage = e => { const m = JSON.parse(e.data); pend.get(m.id)?.(m); pend.delete(m.id); };
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-  const evalJs = expr => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } })); });
-  const start = Date.now();
-  while (Date.now() - start < TIMEOUT_MS) {
-    const r = (await evalJs('document.title + "\\u0001" + JSON.stringify(window.__smoke||null)')).result?.result?.value || '';
-    const [title, json] = r.split('\u0001');
+  const evalJs = expr => new Promise(res => { const i = ++id; pend.set(i, res); setTimeout(res, 30000, {}); // the page may be stuck
+    ws.send(JSON.stringify({ id: i, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } })); });
+  const slow = +(process.argv.find(a => a.startsWith('--slow=')) || '').slice(7);
+  const less = Math.max(1, slow); if (slow > 1) ws.send(JSON.stringify({ id: ++id, method: 'Emulation.setCPUThrottlingRate', params: { rate: slow } }));
+  const start = Date.now(); let at = '', since = start;
+  while (Date.now() - since < STUCK_MS * less && Date.now() - start < LONGEST_MS * less) {
+    const r = (await evalJs('[document.title, JSON.stringify(window.__smoke||null), window.__smokeStep||""].join("\\u0001")')).result?.result?.value || '';
+    const [title, json, now = ''] = r.split('\u0001'); if (now && now !== at) { at = now; since = Date.now(); }
     if (/^SMOKE (PASS|FAIL)/.test(title)) {
       const rep = JSON.parse(json || 'null') || { failures: [], steps: [] };
       const lines = [title, ...(rep.failures || []).map(f => '  FAIL ' + f)];
@@ -57,5 +61,5 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     await sleep(400);
   }
-  done(1, `SMOKE TIMEOUT after ${TIMEOUT_MS / 1000}s (title: ${(await evalJs('document.title')).result?.result?.value})`);
+  done(1, `SMOKE TIMEOUT after ${Math.round((Date.now() - start) / 1000)}s, stuck in step ${at || '0 (the page did not start)'}`);
 })().catch(e => done(2, 'SMOKE ERROR ' + e.message));

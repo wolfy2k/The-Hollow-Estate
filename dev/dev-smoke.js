@@ -37,7 +37,8 @@
     const step = async (name, fn) => {
       if (flt && !forceSuite && !name.toLowerCase().includes(flt)) return;
       if (flt && !forceSuite && !G) await toHub({});
-      const before = pageErrors.length, t0 = performance.now(), took = () => Math.round(performance.now() - t0);
+      const before = pageErrors.length, t0 = +new Date(), took = () => +new Date() - t0; // real time: `new Date` is not on the clock of dev-clock.js
+      /** @type {any} */ (window).__smokeStep = (res.length + 1) + '. ' + name; // tools/smoke.mjs names it if it hangs
       try {
         const r = await fn();
         const bad = pageErrors.length > before ? ' | page error: ' + pageErrors[pageErrors.length - 1] : '';
@@ -66,7 +67,8 @@
       [['perf'], () => DEV.perfChecks(step)]
     ];
     const exact = suites.some(([tags]) => /** @type {string[]} */ (tags).includes(flt)); // 'campaign' means that suite, not also 'camp'
-    const tagMatch = tags => exact ? tags.includes(flt) : tags.some(t => t.includes(flt) || flt.includes(t));
+    // a whole suite only by its name: 'road gate' means the steps called so
+    const tagMatch = tags => exact ? tags.includes(flt) : tags.some(t => t.includes(flt) || flt === t + 's');
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));
     for (const [tags, run] of /** @type {[string[], () => Promise<any>][]} */ (suites)) {
       if (!flt) { await run(); continue; }
@@ -231,8 +233,9 @@
       set(26, 5); if (strongestParty()[0] !== k) out.push('a strong party without a front');
       set(120, 1); if (restedParty().includes(k)) out.push('a worn out knight among the rested');
       set(26, 1); UI.party = G.roster.slice(0, 4).map(h => h.id); bestRanks(); if (!/Rank \d is weak/.test($('#modal-root .slot-info').textContent)) out.push('nobody says that a rank is weak');
-      while (G.roster.length < 16) G.roster.push(newHero('reaver')); const t = performance.now(); for (let i = 0; i < 10; i++) restedParty();
-      const ms = (performance.now() - t) / 10; if (ms > 12) out.push(`choosing takes ${ms.toFixed(1)} ms`); return !out.length || out.join('; ');
+      while (G.roster.length < 16) G.roster.push(newHero('reaver')); const W = /** @type {any} */ (window), real = W.rankFit; let asked = 0; // counted, not timed
+      W.rankFit = (...a) => { asked++; return real(...a); }; try { restedParty(); } finally { W.rankFit = real; }
+      if (!asked || asked > 400) out.push(`choosing one party looked at a hero in a rank ${asked} times`); return !out.length || out.join('; ');
     });
     await step('road gate: the chosen party stays: closed and opened, reloaded, with one hero away; a lost party gives a new one', async () => {
       await toEmbark({ bench: 5 }); const R = G.roster, last = R.slice(0, 4).map(h => h.id), mine = [R[6].id, R[1].id, R[5].id, R[2].id], see = () => UI.party.join();
@@ -361,8 +364,8 @@
             if (!await waitFor(() => { const p = heroPose({}, u.hero.cls, 0, { act: u.act }); if (p && p.strike > 0 && p.strike < .5) wound = true;
               return over; }, 15000, 10)) return kind + ': the turn did not end'; }
           if (!wound || !(at >= 2 && at < 2.5)) return `${kind}: wound up ${wound}, the damage came at ${at}`;
-          await waitFor(() => !u.act && !u.lunging, 3000); // the turn may end a frame before the last of his way back
-          if (u.act || u.lunging || Math.hypot(u.x - u.homeX, u.y - u.homeY) > 2) return kind + ': he did not come back to rest';
+          // the turn may end a frame before his arm is down
+          if (!await waitFor(() => !u.act && !u.lunging && Math.hypot(u.x - u.homeX, u.y - u.homeY) <= 2, 500)) return kind + ': he did not come back to rest';
         } return true;
       } finally { Object.assign(W, { damageUnit: real.d, endTurn: real.e, pressOn: real.on }); }
     });

@@ -1,19 +1,30 @@
 # Dev harness: smoke test, fixtures and headless screenshots
 
-Code: `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.js`, `dev/dev-checks.js`, `dev/dev-compare.js`, `tools/smoke.mjs`, `tools/shot.mjs`.
+Code: `dev/dev-clock.js` (the clock of the tests), `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.js`, `dev/dev-checks.js`, `dev/dev-compare.js`, `tools/smoke.mjs`, `tools/shot.mjs`.
 
 ## Verify (`npm run verify`): the default after an edit
 Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).
-`--dry` prints the plan, `--full` runs all 12 suites in parallel (~115 s in a 4-core cloud container, one browser per core; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
+`--dry` prints the plan, `--full` runs all 12 suites in parallel (~130 s in a 4-core cloud container, one browser per core; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
 
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=8&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
 - Targeted suite/step (~1.5 s): `npm run smoke -- <filter>` (e.g. `village`, `visit`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
 - `npm run smoke -- perf --gl`: what a frame may cost (budgets: `docs/PERFORMANCE.md`), the pace keeper and, with the emulated GPU of `--gl`, the figure press.
 - Flags: `npm run smoke -- --steps` lists every step with its seconds (look here first when a suite gets slow); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
+- `--slow=6` gives the page a sixth of the processor. A step that fails only then would fail now and then on a busy computer: run it so before trusting a new one.
+- A run has no time limit as a whole; it fails when one step gets nowhere for two minutes, and names that step.
 - Long suites run in parts side by side: `hub` + `combat` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` (control). Every part must set out by itself.
 - WebGL is off without `--gl` (`--disable-3d-apis`): cloud containers emulate it on the CPU even with `--disable-gpu`, which cost 40 % of every suite.
-- A step that watches a short moment (a wind-up) sets `scene().speed = 2` and polls every 10 ms, or it misses the moment on a busy machine.
+
+### Writing a step that does not fail by chance
+With `?smoke=` time passes only while frames are drawn (`dev/dev-clock.js`): a busy computer makes a run slower, not different. Still:
+- Wait for what you want to see (`waitFor(() => ...)`) and test its result; a bare `sleep` only where nothing tells when it is done.
+- Never measure how long code takes. Count what it does (calls, strokes, boxes) and hold that against a budget.
+- Look at a state that ends an animation with `waitFor`, not in the very moment the next thing starts: the two may be a frame apart.
+- A frame budget goes through `steady()` (`dev/dev-perf.js`): a cost of every frame is over it in three looks, a picture painted once is not.
+- To measure real time (the stats of the dev menu) lift the limit with `__clockCap(1e9)` and put 34 back in a `finally`.
+- After changing a step, break the game on purpose once and see the step fail.
+- A step that watches a short moment (a wind-up) sets `scene().speed = 2` and polls every 10 ms: at speed 8 that moment is about one frame long.
 
 ## Headless screenshots (`npm run shot`)
 - 4-panel Village contact sheet (~2 s, `.tmp/shot-village.webp`): `npm run shot` or `npm run shot -- village`.

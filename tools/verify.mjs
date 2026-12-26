@@ -24,7 +24,7 @@ const LONG = ['perf', 'phone', 'combat', 'exterior', 'summit', 'foes', 'mine', '
 const RULES = [
   /* balance numbers only: fights, week economy, locations; the rest is caught by the one --full run before a push */
   [/^js\/data-tuning\.js$/, ['campaign', 'location', 'economy']],
-  [/^js\/(core|i18n|state|skills|init|ui[\w-]*|data[\w-]*)\.js$|^dev\/dev-(core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
+  [/^js\/(core|i18n|state|skills|init|ui[\w-]*|data[\w-]*)\.js$|^dev\/dev-(clock|core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
   [/^dev\/dev-checks\.js$/, ['location', 'control', 'save', 'economy']],
   [/^dev\/dev-(skills|foes)\.js$/, ['control']],
   [/^dev\/dev-errand\.js$/, ['errand']],
