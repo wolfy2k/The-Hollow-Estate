@@ -1,4 +1,4 @@
-# js/village-folk.js · 85 lines
-(tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
-Consts: VGRAVE_SLOTS:37
-Functions: villagePickHeroWalker:9 villageWaiting:13 villageWaitingHTML:19 villageStill:30 villageTakeReturn:32 villageHero:34 vCrossSVG:39 vCrossTitle:46 villageGravesHTML:48 villageCoachHTML:55 villageHouseFolkHTML:82
+# js/village-folk.js · 87 lines
+(tap = hero page), resting heroes wait by the house they rest in, afflicted ones by the Sanitarium, every fallen hero gets a cross
+Consts: VGRAVE_SLOTS:39
+Functions: villagePickHeroWalker:9 villageWaiting:14 villageWaitingHTML:21 villageStill:32 villageTakeReturn:34 villageHero:36 vCrossSVG:41 vCrossTitle:48 villageGravesHTML:50 villageCoachHTML:57 villageHouseFolkHTML:84

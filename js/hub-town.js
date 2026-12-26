@@ -53,6 +53,16 @@ function restLeavesShort(h){ if(!heroReady(h))return false;
  const ready=G.roster.filter(heroReady).length-1,room=coachStands()?Math.max(0,rosterCap()-G.roster.length):0;
  return ready+room<4; }
 const SHORT_WHY=Tx('Needs four ready heroes to march'),WORK_AWAY=Tx('At work: call them home first');
+/** Where a resting hero is, in words, by h.restAt (old saves do not know: plain "Resting"). */
+const REST_AT=/** @type {Record<string,string>} */({abbey:Tx('At the Abbey'),sanitarium:Tx('At the Sanitarium'),
+ chase:Tx('Resting after the chase')});
+const restWord=h=>REST_AT[h.restAt||'']||Tx('Resting');
+/** The tag of a hero who is away resting, like workTag. */
+const restTag=h=>`<span class="tag">☾ ${restWord(h)}</span>`;
+/** Send a hero to rest until the week turns (passWeek); the place shows on its map label, its page and every hero list. */
+function restStart(h,at){ h.resting=true; h.restAt=at; }
+/** Who rests in this house now. */
+const restingAt=house=>G.roster.filter(h=>h.resting&&h.restAt===house);
 /** Heroes the Tavern or Abbey can serve right now (slot free, gold enough);
     the Abbey only counts the strained ones (TUNE.stress.strained). */
 function reliefCan(kind){ return villageHouses()[kind]&&reliefSlots(kind).left
@@ -87,19 +97,19 @@ function reliefSlots(kind){ const n=(kind==='sanitarium'?1:2)+(G.upgrades[kind]|
  return {n,left:Math.max(0,n-(G.reliefUsed[kind]||0))}; }
 /** Why a Tavern/Abbey visit is refused now ('' = allowed). */
 function reliefWhy(kind,h){ const cost=reliefCost(kind,h);
- return h.resting?Tx('Resting'):kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?Tx('Stress too low (<15)'):kind==='tavern'&&h.tavernUsed?
+ return h.resting?restWord(h):kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?Tx('Stress too low (<15)'):kind==='tavern'&&h.tavernUsed?
    Tx('Already drank this week')
   :!reliefSlots(kind).left?Tx('No slots this week'):kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:G.gold<cost?Tx('Need {cost}g',{cost}):''; }
 function relief(id,kind){ const h=heroById(id); if(!h||(kind!=='tavern'&&kind!=='abbey')||reliefWhy(kind,h))return;
  const cost=reliefCost(kind,h),was=Math.round(h.stress); G.gold-=cost; G.reliefUsed[kind]++;
  h.stress=Math.max(0,h.stress-TUNE.relief[kind].heal);
- if(kind==='tavern')h.tavernUsed=true; else h.resting=true;
+ if(kind==='tavern')h.tavernUsed=true; else restStart(h,'abbey');
  SFX.heal(); save(); popRes('gold'); render();
  const at=kind==='tavern'?Tx('Tavern'):Tx('Abbey');
  toast(`−${cost}g · ${Tx('{h} eases at the {at} (stress {was} → {x})',{...heroT(h),at,was,x:Math.round(h.stress)})}`); }
 /** Pay for a Sanitarium bed; false if the hero cannot be treated now. */
 function sanPay(h,cost){ if(!h||!heroReady(h)||!reliefSlots('sanitarium').left||G.gold<cost||restLeavesShort(h))return false;
- G.gold-=cost; G.reliefUsed.sanitarium++; h.resting=true; return true; }
+ G.gold-=cost; G.reliefUsed.sanitarium++; restStart(h,'sanitarium'); return true; }
 function treatAffliction(id){ const h=heroById(id); if(!h||!h.affliction)return; const cost=sanCost('aff',h);
  if(!sanPay(h,cost))return; const aff=h.affliction;
  h.affliction=null; h.stress=Math.min(h.stress,TUNE.relief.sanitarium.affStressCap); SFX.bell(); save(); popRes('gold'); render();

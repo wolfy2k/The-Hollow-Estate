@@ -52,17 +52,21 @@ function villageLabelsApart(){ const w=$('#vworld'); if(!w||w.closest('.vport'))
    return q[0]>=min&&!put.some(o=>q[0]<o[2]+3&&q[2]>o[0]-3&&q[1]<o[3]+1&&q[3]>o[1]-1); };
   const t=tries.find(ok)||[0,0]; put.push(at(t)); if(t[0]||t[1])e.style.translate=`${t[0].toFixed(1)}px ${t[1].toFixed(1)}px`; }); }
 function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageJobSub(id,villageSub(id)),up=villageUpMark(id);
- const job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
+ const rest=villageRestLine(id),job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
  const sx=site?0:vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';
  const fg=id==='smith'&&!site?'<i class="vforge"></i>':'';
  return `<button class="vh${vSize(id)[0]===1?' v1':''}${UI.vSel===id?' sel':''}${vJobClass(id)}" data-act="villageHouse" data-a1="${id}"
   data-house="${id}"
   style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;--z:${10+pos[1]};--vce:${vJobMs(id)}ms"
-  aria-label="${b.n}${sub.t?', '+sub.t:''}${up?', '+Tx('upgrade ready'):''}">
+  aria-label="${b.n}${sub.t?', '+sub.t:''}${rest?', '+rest:''}${up?', '+Tx('upgrade ready'):''}">
   <span class="vha">${villageHouseArtHTML(id)}${fg}${sm}${site?'':villageHouseFolkHTML(id)}</span>
-  <span class="vl">${villageLabelHTML(up+b.n,sub)}</span></button>`; }
-/** A map label: the name, then its subtitle (red when urgent). */
-function villageLabelHTML(name,sub){ return `<span>${name}</span>`+(sub.t?`<small${sub.warn?' class="warn"':''}>${sub.t}</small>`:''); }
+  <span class="vl">${villageLabelHTML(up+b.n,sub,rest)}</span></button>`; }
+/** Who rests in this house, for its label ('' = nobody): a line of its own, under what can be done there. */
+function villageRestLine(id){ const n=restingAt(id).length; return n?Tx('{rest} resting',{rest:n}):''; }
+/** A map label: the name, then its subtitle (red when urgent), then who rests there. */
+function villageLabelHTML(name,sub,rest=''){
+ return `<span>${name}</span>`+(sub.t?`<small${sub.warn?' class="warn"':''}>${sub.t}</small>`:'')
+ +(rest?`<small class="rest">☾ ${rest}</small>`:''); }
 function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait,sub=villageSub('gate');
  return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="${
    Tx('Road Gate, {x}',{x:sub.t.toLowerCase()})}"

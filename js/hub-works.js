@@ -89,7 +89,7 @@ function worksDemolish(id){ const W=worksData(); if(!W.sites[id])return false;
 /** Why `h` cannot work at site `id` now ('' = can): the first reason that applies. */
 function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return Tx('No such site');
  if(h.work)return Tx('Already at the {workName}',{workName:workName(h.work)});
- if(h.resting)return Tx('Resting');
+ if(h.resting)return restWord(h);
  if(h.affliction)return Tx('Afflicted: treat them first');
  if(restLeavesShort(h))return SHORT_WHY;
  if(workPlan(id).xp&&!trainRoom(h))return Tx('Too close to your best hero to learn here');
@@ -143,7 +143,7 @@ function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSite
 /** The week turns over (a return from an expedition, or a week at home): rested heroes are back, the relief beds and rounds are free
  *  again, the worksites deliver, the builders finish their job (a new site has no week behind it), and
  *  the coach and the shop bring new faces and wares, and somebody may come with a choice (js/village-visit.js). */
-function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
+function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.restAt=null; h.tavernUsed=false; });
  G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); villageJobWeek(); refreshCoach();
  G.shopStock=rollShopStock(G.trinkets); visitWeek(); }
 /** Why the village cannot stay home this week ('' = it can): it takes a standing worksite, and never two weeks in a row. */

@@ -16,9 +16,9 @@ function heroBarsHTML(h){ const s=Math.round(h.stress);
   <span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span></span>`; }
 /** "Lantern Knight · Level 1". */
 const heroClassLine=h=>`${CLASSES[h.cls].name} · ${Tx('Level {level}',{level:shownLevel(h)})}`;
-/** The one flag a small row shows: what afflicts a hero, or why they are away. */
-const heroStateTag=h=>h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`
- :h.resting?`<span class="tag">${Tx('Resting')}</span>`:h.work?workTag(h):'';
+/** The flags a small row shows: what afflicts a hero, and where they are while away. */
+const heroStateTag=h=>(h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:'')
+ +(h.resting?restTag(h):h.work?workTag(h):'');
 /** The roster in the chosen sort order (UI.sort). */
 function rosterSorted(){ return [...G.roster].sort((a,b)=>UI.sort==='stress'?b.stress-a.stress
  :UI.sort==='level'?b.level-a.level||b.xp-a.xp:a.name.localeCompare(b.name)); }

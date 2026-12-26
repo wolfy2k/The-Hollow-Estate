@@ -47,10 +47,13 @@ function pgIdle(house,text,rows){ if(!rows.length)return ''; const open=UI.pgIdl
  return `<div class="pg-idle"><span class="small">${text}</span>${
   uiBtn({size:'sm',label:open?Tx('Hide'):Tx('Show'),act:'pgIdleToggle',a1:house,tone:'quiet',
    attrs:`aria-expanded="${open}"`})}</div>${open?pgList(rows,''):''}`; }
+/** Who rests in this house until the week turns: always in sight, above whom it can still help. */
+function pgResting(house){ const hs=restingAt(house); return hs.length?`<h4 class="vb-sec">☾ ${Tx('Resting here until next week')}</h4>
+ <div class="pg-rest">${hs.map(h=>pgWho(h)).join('')}</div>`:''; }
 function pgIdleToggle(house){ SFX.click(); UI.pgIdle=UI.pgIdle===house?null:house; villageRefreshModal(); }
 /* ---- Tavern & Abbey: stress relief ---- */
 /** Why a hero is not served here ('' = can be): resting, calm, or (Tavern) already drank this week. */
-function pgReliefWhy(kind,h){ return h.resting?Tx('Resting'):kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?Tx('Under 15 stress')
+function pgReliefWhy(kind,h){ return h.resting?restWord(h):kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?Tx('Under 15 stress')
   :kind==='tavern'&&h.tavernUsed?Tx('Drank this week')
   :kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:''; }
 /** What the Tavern and Abbey cannot mend: the affliction of a hero, and who can ('' = none). */
@@ -60,8 +63,10 @@ const pgAffNote=h=>h.affliction?`<span class="pg-prob"><span class="tag aff">${m
     the calm ones are one line at the end. */
 function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
  const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),verb=tav?Tx('Drink'):Tx('Meditate');
- const calm=G.roster.filter(h=>h.stress<15),rest=G.roster.filter(h=>h.stress>=15);
- const why=!need.length?Tx('Nobody needs it now.'):!s.left?Tx('No slots left this week. They are free again next week.'):'';
+ const here=restingAt(kind),others=G.roster.filter(h=>!here.includes(h));
+ const calm=others.filter(h=>h.stress<15),rest=others.filter(h=>h.stress>=15);
+ const why=!need.length?here.length?Tx('Nobody else needs it now.'):Tx('Nobody needs it now.')
+  :!s.left?Tx('No slots left this week. They are free again next week.'):'';
  const row=h=>{ const no=pgReliefWhy(kind,h),cost=price(h),label=`${verb} · ${cost}g`,poor=!why&&G.gold<cost;
   return pgRow(h,pgStress(h,no?null:Math.max(0,h.stress-R.heal))+pgAffNote(h),no?pgOffBtn(label,no)
    :uiBtn({size:'sm',label,act:'relief',a1:h.id,a2:kind,disabled:!!why||poor,
@@ -69,7 +74,7 @@ function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kin
     :Tx('Meditation for {h}, {cost} gold',{...heroTF(h),cost})})+pgPoor(!!why,cost),!!no); };
  return pgChips([Tx('{left}/{s} slots left this week',{left:s.left,s:s.n}),Tx('−{heal} stress',{heal:R.heal}),
    tav?Tx('Once a week per hero'):{t:Tx('Hero rests until next week'),warn:1}])
-  +pgWhy(why)+(rest.length||!calm.length?pgList(pgOrder(rest,h=>!pgReliefWhy(kind,h)).map(row),
+  +pgResting(kind)+pgWhy(why)+(rest.length||!calm.length&&!here.length?pgList(pgOrder(rest,h=>!pgReliefWhy(kind,h)).map(row),
    Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle(kind,Txn(calm.length,'{n} hero is calm (under 15 stress)','{n} heroes are calm (under 15 stress)'),calm.map(row)); }
 /* ---- Sanitarium: afflictions and flaws ---- */
@@ -78,11 +83,14 @@ const pgPoor=(off,price)=>!off&&G.gold<price?needText(Tx('Need {x}g more',{x:pri
 /** One treatable problem: its tag, what it does, and the button. */
 function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="tag ${cls}">${tag}</span>
  <span class="small">${what}</span>${btn}</div>`; }
-/** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy or resting heroes are dimmed. */
+/** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy heroes and those resting
+    elsewhere are dimmed; its own patients stand on top. */
 function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.sanitarium.affStressCap;
  const neg=h=>h.quirks.filter(k=>byKey(QUIRKS_NEG,k)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
- const why=!ill.length?Tx('Nobody needs the doctors now.'):!s.left?Tx('No beds left this week. They are free again next week.')
+ const here=restingAt('sanitarium'),others=G.roster.filter(h=>!here.includes(h));
+ const why=!ill.length?here.length?Tx('Nobody else needs the doctors now.'):Tx('Nobody needs the doctors now.')
+  :!s.left?Tx('No beds left this week. They are free again next week.')
   :G.gold<cheap?Tx('The cheapest treatment costs {cheap}g; you have {gold}g.',{cheap,gold:G.gold}):'';
  const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
   off=!s.left||!heroReady(h)||short;
@@ -91,14 +99,15 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
    +neg(h).map(n=>pgProblem(quirkName(n),'neg',(quirkObj(n)||{d:''}).d,
     uiBtn({size:'sm',label:`${Tx('Remove')} · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
   const note=h.work?`<span class="small">${WORK_AWAY}.</span>`
-   :h.resting?`<span class="small">${Tx('Resting: back next week.')}</span>`
+   :h.resting?`<span class="small">${Tx('{x}: back next week.',{x:restWord(h)})}</span>`
    :!sick(h)?`<span class="small">${Tx('No affliction or bad quirk to treat.')}</span>`
    :short?`<span class="small">${Tx('{why}: treatment would leave the party short.',{why:SHORT_WHY})}</span>`
    :!s.left?`<span class="small">${Tx('No beds left this week.')}</span>`:'';
   return `<div class="pg-row pg-row-wide${ok(h)?'':' pg-off'}">${pgWho(h)}<div class="pg-mid">${pgStress(h)}${probs}${note}</div></div>`; };
- const well=G.roster.filter(h=>!sick(h)),rest=G.roster.filter(sick);
+ const well=others.filter(h=>!sick(h)),rest=others.filter(sick);
  return pgChips([Tx('{left}/{s} beds left this week',{left:s.left,s:s.n}),{t:Tx('Every treatment: rests until next week'),warn:1}])
-  +pgWhy(why)+(rest.length||!well.length?pgList(pgOrder(rest,ok).map(row),Tx('No heroes. The stagecoach brings more.')):'')
+  +pgResting('sanitarium')+pgWhy(why)+(rest.length||!well.length&&!here.length?pgList(pgOrder(rest,ok).map(row),
+    Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle('sanitarium',Txn(well.length,'{n} hero has nothing to treat','{n} heroes have nothing to treat'),well.map(row)); }
 /* ---- Blacksmith & Guild Hall: hero upgrades ---- */
 /** One upgrade cell: level bars, the button (price), and what the next level gives. */

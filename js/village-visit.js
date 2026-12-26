@@ -48,7 +48,8 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
    {id:'hunt',t:Tx('Send a hero after the thief'),fx:[['+',Tx('All stolen supplies come back')],['+',costStr({crests:c})],
      ['-',Tx('The hero you send cannot march until next week')]],ask:Tx('Who goes after the thief?'),
     why:visitSpare().length?'':SHORT_WHY,rows:()=>visitSpare().map(h=>({arg:h.id,hero:h,btn:Tx('Send')})),
-    run:id=>{ const h=heroById(id); h.resting=true; for(const k in now.goods)G.store[k]=Math.min(storeCap(k),(G.store[k]||0)+now.goods[k]);
+    run:id=>{ const h=heroById(id); restStart(h,'chase');
+     for(const k in now.goods)G.store[k]=Math.min(storeCap(k),(G.store[k]||0)+now.goods[k]);
      G.crests+=c; return `+${c} ◆ · ${Tx('{h} brings back the supplies and rests until next week',heroT(h))}`; }},
    {id:'let',t:Tx('Let the thief go'),
     fx:[['+',Tx('All your heroes can march')],['-',Tx('The stolen supplies are lost')]],

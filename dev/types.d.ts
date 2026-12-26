@@ -58,6 +58,8 @@ interface Hero {
   breaking?: boolean;
   /** The skill carried in the middle slot: index 3 or 4 of CLASSES[cls].skills (js/skills.js heroSkills). */
   pick: number;
+  /** Where a resting hero is: 'abbey', 'sanitarium' or 'chase' (after the thief, js/village-visit.js); absent in old saves. */
+  restAt?: string | null;
   /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */
   tavernUsed?: boolean;
   /** Worksite id the hero works at (a G.works.sites key); null/absent = not working. */

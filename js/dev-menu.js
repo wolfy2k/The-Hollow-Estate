@@ -40,7 +40,7 @@ function devFillStore(){
  devDone('storehouse full'); }
 function devHealAll(){
  G.roster.forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.virtue=null; h.resolved=false; h.breaking=false;
-  h.resting=false; h.tavernUsed=false; });
+  h.resting=false; h.restAt=null; h.tavernUsed=false; });
  devDone('roster healed, calm and rested'); }
 function devLevelAll(){ G.roster.forEach(h=>{ h.level=Math.min(maxHeroLevel(),h.level+1);
   h.xp=Math.max(h.xp,xpForLevel(h.level)); h.hp=maxHp(h); });

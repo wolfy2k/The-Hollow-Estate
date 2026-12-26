@@ -230,7 +230,7 @@ function bars(h){ const mh=maxHp(h);
 function heroTags(h){ let s='';
  if(h.affliction)s+=`<span class="tag aff">${moodName(h.affliction)}</span>`;
  if(h.virtue)s+=`<span class="tag vir">${moodName(h.virtue)}</span>`;
- if(h.resting)s+=`<span class="tag">${Tx('Resting')}</span>`;
+ if(h.resting)s+=restTag(h);
  if(h.work)s+=workTag(h);
  h.quirks.forEach(n=>{const q=quirkObj(n);const pos=byKey(QUIRKS_POS,n);
   s+=`<span class="tag ${pos?'pos':'neg'}" title="${q?q.d:''}">${quirkName(n)}</span>`;});
@@ -258,7 +258,7 @@ const CLASS_ICON={knight:'♜',warden:'⚔',witch:'❄',alchemist:'⚗',hunter:'
 function conditionOf(h){
  if(h.affliction)return['bad','✶ '+moodName(h.affliction)];
  if(h.work)return['rest',`⚒ ${Tx('At the {workName}',{workName:workName(h.work)})}`];
- if(h.resting)return['rest',`☾ ${Tx('Resting')}`];
+ if(h.resting)return['rest',`☾ ${restWord(h)}`];
  if(h.stress>=TUNE.stress.near)return['bad',`↯ ${Tx('Near breaking')}`];
  if(h.stress>=TUNE.stress.strained)return['warn',`↯ ${Tx('Strained')}`];
  if(h.hp<maxHp(h)*.5)return['warn',`♥ ${Tx('Wounded')}`];

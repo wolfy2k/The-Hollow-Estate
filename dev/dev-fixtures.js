@@ -38,6 +38,13 @@
     G.homecoming = { week: 6, won: k !== 'lost', boss: k === 'boss' }; _vAtFire.clear();
     UI.vReturn = k === 'lost' ? [] : G.roster.slice(0, fell ? 3 : 4).map(h => h.id);
   }
+  /** &rest=abbey,sanitarium,sanitarium: the last heroes (newcomers where four must stay ready) rest there, one for each word;
+      the first hero has a bad quirk, so a label has both of its lines. */
+  function restFixture(list) {
+    while (G.roster.length < 4 + list.length) G.roster.push(newHero(['witch', 'alchemist', 'nun', 'hunter'][G.roster.length % 4]));
+    G.roster[0].quirks = [QUIRKS_NEG[0].n];
+    list.forEach((at, i) => { restStart(G.roster[G.roster.length - 1 - i], at); if (G.reliefUsed[at] != null) G.reliefUsed[at]++; });
+  }
   /** &visit=<VISITORS key>: that visitor waits, and the village has what the choice needs. */
   function visitFixture(k) {
     if (!VISITORS[k]) return; G.week = Math.max(G.week, 9);
@@ -48,7 +55,7 @@
     if (!G.graveyard.length) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
     visitCome(k);
   }
-  /** ?fixture=village[&visit=who&mood=won|boss|death|lost&week=N&weekly=snowman:2,crows&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** ?fixture=village[&rest=abbey,sanitarium&visit=who&mood=won|boss|death|lost&week=N&weekly=snowman:2,crows&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     villageConstructStop();
     window.__fixtureReady = false;
@@ -72,6 +79,7 @@
     if (p.job) jobFixture(String(p.job));
     if (p.visit) visitFixture(String(p.visit));
     if (p.mood) moodFixture(String(p.mood));
+    if (p.rest) restFixture(String(p.rest).split(','));
     if (p.fell) String(p.fell).split(',').forEach((at, i, all) => { const h = newHero('knight'); // crosses on the way: camps from the gate, or a place
       G.graveyard.push({ name: h.name, cls: h.cls, level: 1, week: G.week - (all.length - i), cause: 'The winter collects.', at: Number.isNaN(+at) ? at : +at }); });
     UI.vBuild = !!(p.build || p.tray || p.sel || p.place);

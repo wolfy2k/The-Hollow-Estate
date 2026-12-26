@@ -70,7 +70,7 @@ body.reduce-motion .vplot{animation:none}
  padding:2px clamp(4px,calc(var(--cs)*.16),10px);text-shadow:0 1px 3px #000;
  transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
 .vl small{font-family:'Crimson Pro',Georgia,serif;font-size:max(var(--vl-sub,8px),calc(clamp(7.5px,var(--cs)*.14,11px)*var(--ts,1)));letter-spacing:.09em;text-transform:uppercase;color:var(--amber)}
-.vl small.warn{color:#ff9f8c}
+.vl small.warn{color:#ff9f8c}.vl small.rest{color:#c3c9d6}
 .vup{font-style:normal;color:#7fd4c9;margin-right:.3em;font-size:.8em;text-shadow:0 0 6px rgba(127,212,201,.6)}
 /* pointed at or chosen: warm with an amber line under it, like a chosen button and the labels in the scene (tagPlate) */
 :is(.vh,.vws,.vgate,.vcamp:not(.dim),.vloc):is(:active,:focus-visible,.sel) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
@@ -351,6 +351,8 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pg-row.pg-off .pg-who,.pg-row.pg-off .pg-mid{opacity:.82} /* dimmed, still readable: the stress is often the reason */
 .pg-row.pg-off .portrait{opacity:.5;filter:grayscale(.7)}.pg-row.pg-off .pg-bar{opacity:.5}
 .pg-row.pg-off .need{color:#b9ad94}
+/* who rests in this house: portraits and names, side by side where there is room */
+.pg-rest{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(150px*var(--ts,1)),1fr));gap:8px 14px;margin:0 0 14px}
 .pg-row{display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr) auto;align-items:center;gap:6px 16px;
  padding:10px 0}
 .pg-list>.pg-row:first-child{border-top:0}

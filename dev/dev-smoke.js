@@ -1406,8 +1406,28 @@
       await toCombat({ mission: 'short' }); await killHero(EXP.combat.heroes[0], 'a test');
       const last = G.graveyard[G.graveyard.length - 1]; return last.at === 'estate' || 'fell in the Estate: ' + last.at;
     });
+    await step('a hero treated or at prayer: map label, page, roster, Embark and figure all say where, until next week', async () => {
+      await DEV.toVillage({ freeze: '1' }); G.gold = 9000; G.reliefUsed = { tavern: 0, abbey: 0, sanitarium: 0 };
+      while (G.roster.length < 7) G.roster.push(newHero('witch', 0));
+      G.roster.forEach(h => { h.stress = 0; h.quirks = []; h.affliction = null; }); const [a, b, c] = G.roster;
+      a.stress = 90; relief(a.id, 'abbey'); b.quirks = [QUIRKS_NEG[0].n]; treatQuirk(b.id, QUIRKS_NEG[0].n); c.stress = 30; relief(c.id, 'tavern'); render();
+      const label = id => ($(`.vh[data-house="${id}"] .vl .rest`) || { textContent: '' }).textContent;
+      if (!/1 resting/.test(label('abbey')) || !/1 resting/.test(label('sanitarium')) || label('tavern')) return `labels: ${['abbey', 'sanitarium', 'tavern'].map(label)}`;
+      const at = villageWaiting(villageHouses()); if (at.abbey[0] !== a || at.sanitarium[0] !== b || at.tavern.length) return 'a figure stands by the wrong house';
+      for (const id of ['abbey', 'sanitarium']) {
+        UI.pgIdle = null; villageModal(id); const m = $('#modal-root .vmodal'), top = m.querySelector('.pg-rest');
+        if (!top || !top.textContent.includes((id === 'abbey' ? a : b).name) || $$('#modal-root .pg-rest .pg-who').length !== 1) return id + ': the page does not show who rests there';
+        if (!/Nobody else/.test(m.textContent)) return id + ': ' + m.textContent.slice(0, 200);
+      }
+      villageRoster(true); const list = $('.ros-list').textContent; if (!/At the Abbey/.test(list) || !/At the Sanitarium/.test(list)) return 'the roster does not say where';
+      G.roster = G.roster.slice(0, 5); G.coach = []; gotoEmbark(); const em = $('#modal-root .vembark').textContent; closeModal();
+      if (!/2 heroes are resting and back next week/.test(em)) return 'Embark does not say who comes back';
+      const old = b.restAt; b.restAt = undefined; if (restWord(b) !== 'Resting') return 'an old save has no word'; b.restAt = old;
+      passWeek(); render(); return (!a.resting && !a.restAt && !b.restAt && !label('abbey') && !label('sanitarium')) || 'still resting after the week';
+    });
     await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
-      await DEV.toVillage({ best: '5', estate: '1', up: '2', freeze: '1' });
+      await DEV.toVillage({ best: '5', estate: '1', up: '2', freeze: '1', rest: 'abbey,abbey,sanitarium,sanitarium' }); // labels at their tallest
+      if (!$('.vh[data-house="sanitarium"] .vl small + .rest')) return 'no label with both lines';
       const badImg = $$('#vworld img').find(im => !im.complete || im.naturalWidth <= 0);
       if (badImg) return 'broken village sprite: ' + badImg.getAttribute('src');
       const hit = (a, b, pad = 0) => a.left + pad < b.right - pad && a.right - pad > b.left + pad && a.top + pad < b.bottom - pad && a.bottom - pad > b.top + pad;
