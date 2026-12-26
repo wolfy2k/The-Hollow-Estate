@@ -65,7 +65,7 @@ function dstatReset(){ Object.assign(DSTAT,{t0:performance.now(),last:Number(doc
 function dstatOn(on){ const D=DSTAT; if(D.on===on)return; D.on=on;
  try{ if(on)localStorage.setItem(DSTAT_KEY,'1'); else localStorage.removeItem(DSTAT_KEY); }catch(e){}
  let el=$('#dev-stats'); if(el)el.remove(); cancelAnimationFrame(D.raf); clearInterval(D.timer); if(D.look)D.look.disconnect(); D.look=null;
- dstatCanvas(on); dsndOn(on); devMenuMount();
+ dstatCanvas(on); dsndOn(on);
  if(!on){ for(const n of Object.keys(D.back))/** @type {any} */(window)[n]=D.back[n]; D.back={}; return; }
  dstatReset(); for(const n of Object.keys(DSTAT_WORK))dstatWrap(n,DSTAT_WORK[n]);
  try{ D.look=new PerformanceObserver(l=>{ D.laf.push(...l.getEntries()); if(D.laf.length>150)D.laf.splice(0,D.laf.length-150); });

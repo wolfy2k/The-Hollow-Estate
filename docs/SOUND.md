@@ -113,7 +113,7 @@ line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/
 
 ## It crackles, or comes late: numbers from a real device (`js/dev-sound.js`)
 `npm run sound` renders without a clock, so it never hears a hole. A hole is a device that does not keep up: it sounds like the dust of an old record.
-Open the game with `?devmenu=1`, **Dev → Performance → Stats on screen**, play, press **Noise!** whenever something sounds wrong, then **Copy report**. Its end:
+Open the game with `?devmenu=1`, **Dev → Performance → Stats on screen**, play until it sounds wrong, then **Copy report**. Its end:
 - *made ahead*: the buffer (`SOUND_AHEAD`, .04 s). At .01 s one busy core lost 2 of 9 seconds, at .04 none. A device with holes gets .09 s from its next
   start on (`soundGaps`, "longer buffer yes"). *on the way to the ear*: what the device adds itself; far above 100 ms is mostly Bluetooth.
 - *holes*: found by the clock of the sound falling behind the real one. *ticks*: clicks in what the game itself made. Holes and no ticks: the device; ticks and

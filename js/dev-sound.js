@@ -1,15 +1,15 @@
 /* The Hollow Estate · js/dev-sound.js
    The sound part of the developer menu's report (js/dev-stats.js, on while "Stats on screen" is on): holes in the sound, ticks in
-   what the game itself makes, effects that came late, and what was sounding when somebody pressed "Noise!". Nothing is recorded,
-   nothing is sent: it is text, copied with "Copy report". How to read it: docs/SOUND.md.
+   what the game itself makes, and effects that came late. Nothing is recorded, nothing is sent: it is text, copied with "Copy
+   report". How to read it: docs/SOUND.md.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /** tap: the ear at the very end of the mixer; asked: effect -> when it was asked for; past: the last effects [name, time];
- *  holes, ticks: [time, seconds or count, where]; noise: the moments somebody marked; tone: was the test tone played. */
+ *  holes, ticks: [time, seconds or count, where]; tone: was the test tone played. */
 const DSND={timer:0,tap:/** @type {any} */(null),of:/** @type {any} */(null),t0:0,lost:0,peak:0,press:0,n:0,late:0,worst:0,none:0,
  asked:/** @type {Record<string,number>} */({}),past:/** @type {[string,number][]} */([]),back:/** @type {Record<string,any>} */({}),
- holes:/** @type {any[]} */([]),ticks:/** @type {any[]} */([]),noise:/** @type {string[]} */([]),tone:0};
+ holes:/** @type {any[]} */([]),ticks:/** @type {any[]} */([]),tone:0};
 const dsndNow=()=>(performance.now()-DSND.t0)/1000;
 /** The browser's own count of holes, where it keeps one: [how many, seconds]. */
 function dsndCount(){ const s=AC&&/** @type {any} */(AC).playbackStats; return s?[s.underrunEvents||0,s.underrunDuration||0]:null; }
@@ -40,15 +40,10 @@ function dsndWrap(on){ const D=DSND,w=/** @type {any} */(window);
  w.playBuf=(e,bus,o)=>{ const t=e&&D.asked[e.name]; if(bus==='sfx'&&t){ const ms=performance.now()-t; delete D.asked[e.name];
   if(ms>30){ D.late++; D.worst=Math.max(D.worst,ms); } } return play(e,bus,o); }; }
 function dsndReset(){ Object.assign(DSND,{t0:performance.now(),lost:GAPS.lost,peak:0,press:0,n:0,late:0,worst:0,none:0,asked:{},past:[],
- holes:[],ticks:[],noise:[],tone:0}); }
+ holes:[],ticks:[],tone:0}); }
 function dsndOn(on){ const D=DSND; clearInterval(D.timer); D.timer=0; if(on===!!D.back.sfxPlay)return; dsndWrap(on);
  if(D.tap){ try{ MIX.last.disconnect(D.tap); }catch(e){} } D.tap=D.of=null; if(!on)return; dsndReset();
  D.timer=window.setInterval(dsndLook,500); }
-/** "Noise!": somebody hears something wrong right now. */
-function dsndNoise(){ const D=DSND,t=dsndNow(),near=L=>L.filter(h=>t-h[0]<6).reduce((s,h)=>s+h[1],0);
- D.noise.push(`${t.toFixed(0)} s | ${dsndScene()} | in the last 6 s: ${(near(D.holes)*1000).toFixed(0)} ms of holes, ${near(D.ticks)} ticks`
-  +` | effects: ${D.past.filter(p=>t-p[1]<5).map(p=>`${p[0]} -${(t-p[1]).toFixed(1)}`).join(', ')||'none'}`);
- toast('DEV · noted: '+D.noise.length); }
 /** A plain tone through the same way out: if even this crackles, the device does not keep up, whatever the game plays. */
 function dsndTone(){ if(!audio()||!MIX)return; DSND.tone++;
  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(); o.frequency.value=330;
@@ -68,5 +63,5 @@ function dsndReport(){ const D=DSND,A=/** @type {any} */(AC),ms=v=>v===undefined
  const list=(n,L,f)=>{ if(L.length)out.push(n+' (at | how much | where)',
   ...L.slice(-14).map(h=>`${h[0].toFixed(0)} s | ${f(h[1])} | ${h[2]}`)); };
  list('HOLES',D.holes,ms); list('TICKS',D.ticks,v=>v+'x');
- out.push(D.noise.length?'NOISE HEARD':'NOISE HEARD: nobody pressed the button',...D.noise); return out; }
-Object.assign(DEV_ACTS,{sndNoise:dsndNoise,sndTone:dsndTone});
+ return out; }
+Object.assign(DEV_ACTS,{sndTone:dsndTone});
