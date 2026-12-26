@@ -16,8 +16,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-places.js (67) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
 - js/data-tuning.js (262) Central balance, threshold, chance and combat-timing constants.
 - js/data-summit.js (174) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
-- js/audio.js (168) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
-- js/audio-sfx.js (319) Every effect of the game: a recipe per sound (SND, rendered once by the bakery of audio.js, a few variants each) and SFX, what the
+- js/audio.js (171) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
+- js/audio-sfx.js (335) Every effect of the game: a recipe per sound (SND, rendered once by the bakery of audio.js, a few variants each) and SFX, what the
 - js/audio-players.js (168) Builds the notes of real players from numbers (assets/snd/players.js, measured by dev/measure_sound.py): several players at once, each
 - js/audio-score.js (265) The music, written down: one waltz (D F A | Bb A | G E C# | D) that every place plays in its own way. Data only, played by
 - js/audio-music.js (188) The band: the instruments (INST, each note rendered once by the bakery of audio.js) and the player that reads the score
@@ -179,4 +179,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (813) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:93 · Over the map: plan tray, first steps:136 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):145 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:194 · Pages in modals:216 · Supplies page: storehouse list, curios beside the heirloom broker:310 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:340 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:803
 
-Total JS: 23882 lines in 147 files.
+Total JS: 23901 lines in 147 files.

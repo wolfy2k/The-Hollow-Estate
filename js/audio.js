@@ -13,11 +13,12 @@ const DEV_SILENT=DEV_PARAMS.get('dev')==='1'&&DEV_PARAMS.get('sound')!=='1';
 const BUS_VOL={music:.95,sfx:.9,amb:.4};
 /** Seconds of sound made ahead of the ear. Too few, and a busy phone does not keep up: the sound has holes and crackles like an old
  *  record. More, and every blow is heard later. A device that had holes gets the longer one from its next start on (soundGaps). */
-const AHEAD_KEY='hollow-sound-ahead',SOUND_AHEAD=[.04,.09];
+const AHEAD_KEY='hollow-sound-holes',SOUND_AHEAD=[.04,.09];
 function soundAhead(){ try{ return SOUND_AHEAD[localStorage.getItem(AHEAD_KEY)==='1'?1:0]; }catch(e){ return SOUND_AHEAD[0]; } }
 /** The context, made or woken. Call it from a tap or a key: browsers start sound only then. null = no sound now. */
 function audio(){ if(DEV_SILENT||muted||document.hidden)return null;
- if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:soundAhead()}); mixBuild(); }catch(e){ AC=null; } }
+ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:soundAhead()}); mixBuild();
+   AC.addEventListener('statechange',soundGapsNew); }catch(e){ AC=null; } }
  if(AC&&AC.state!=='running'&&AC.resume){ const p=AC.resume(); if(p&&p.catch)p.catch(()=>{}); }
  return AC; }
 /** Can something be heard now? */
@@ -47,9 +48,10 @@ function mixDuck(v=.4,sec=1){ if(!audible())return; const t=AC.currentTime; if(t
  for(const n of [MIX.duck.gain,MIX.duckWet.gain]){ n.cancelScheduledValues(t);
   n.setTargetAtTime(v,t,.05); n.setTargetAtTime(1,t+sec,.5); } }
 /** Sound off: everything fades within a moment, then the context sleeps and costs nothing. */
-function soundSleep(){ if(!AC||!MIX)return; MIX.out.gain.setTargetAtTime(0,AC.currentTime,.03);
+function soundSleep(){ if(!AC||!MIX)return; soundGapsNew(); MIX.out.gain.setTargetAtTime(0,AC.currentTime,.03);
  setTimeout(()=>{ if(!audible()&&AC.state==='running')AC.suspend(); },180); }
-function soundWake(){ if(!audio()||!MIX)return; MIX.out.gain.cancelScheduledValues(0); MIX.out.gain.setTargetAtTime(1,AC.currentTime,.06); }
+function soundWake(){ if(!audio()||!MIX)return; soundGapsNew();
+ MIX.out.gain.cancelScheduledValues(0); MIX.out.gain.setTargetAtTime(1,AC.currentTime,.06); }
 document.addEventListener('visibilitychange',()=>{ if(!AC)return; if(document.hidden)soundSleep(); else soundWake(); });
 
 /** Holes in the sound: while the device does not keep up, the clock of the sound falls behind the real one. lost = seconds in all,
@@ -59,8 +61,9 @@ const GAPS={lost:0,bad:0,low:/** @type {number|null} */(null),win:/** @type {num
 function soundGaps(){ const w=GAPS.win; w.push(performance.now()/1000-AC.currentTime); if(w.length<5)return;
  const low=Math.min(...w),more=GAPS.low===null?0:low-GAPS.low; GAPS.low=low; w.length=0;
  GAPS.bad*=.95; if(more>.012){ GAPS.lost+=more; GAPS.bad+=more; } // less is the clocks' own unrest
- if(GAPS.bad>.2)try{ localStorage.setItem(AHEAD_KEY,'1'); }catch(e){} }
-/** The clocks stood still or the player was away: compare anew. */
+ const own=/** @type {any} */(AC).playbackStats; // where the browser counts holes itself, it must have seen some too
+ if(GAPS.bad>.2&&(!own||own.underrunEvents>3))try{ localStorage.setItem(AHEAD_KEY,'1'); }catch(e){} }
+/** The clock of the sound stood still (Android freezes a page that is left, so no tick sees it) or the player was away: compare anew. */
 function soundGapsNew(){ GAPS.low=null; GAPS.win.length=0; }
 
 /* ---- The bakery: a sound is rendered once and then only played ---- */

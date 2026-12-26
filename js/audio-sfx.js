@@ -296,6 +296,22 @@ Object.assign(SFX,{
  /** The voice of a foe as it strikes. */
  foe:(key,pan=.4)=>sfxPlay(BOSS_ACTS[key]?'roar':FOE_VOICE[key]||'grunt',{pan,v:BOSS_ACTS[key]?.6:1})});
 
+/* ---- A button is heard when it is touched ---- */
+/** When the finger went down on a button that clicked then (0 = none): the click its action asks for is that one. */ let _pressAt=0;
+/** Could this touch be the start of a scroll or a drag? Then the button clicks when it is let go, as ever. */
+function pressMayMove(el){ if(el.closest('.foot,.x-btn'))return false; // these stand still
+ if(el.closest('#vmap,.vembark .slot,.vembark .emb-row'))return true;
+ for(let n=el.parentElement;n&&n!==document.body;n=n.parentElement)
+  if((n.scrollHeight>n.clientHeight+4||n.scrollWidth>n.clientWidth+4)&&/auto|scroll/.test(getComputedStyle(n).overflow))return true;
+ return false; }
+document.addEventListener('pointerdown',e=>{ _pressAt=0; const t=/** @type {HTMLElement} */(e.target);
+ const el=/** @type {HTMLElement|null} */(t.closest&&t.closest('[data-act]'));
+ if(!el||e.button>0||!el.matches('button:not([disabled]),[role="button"]')||el.dataset.act==='modalBackdrop')return;
+ if(!audible()||AC.state!=='running'||pressMayMove(el))return; // the first touch of all only wakes the sound
+ sfxPlay('click'); _pressAt=performance.now(); },{capture:true,passive:true});
+window.addEventListener('click',()=>{ _pressAt=0; }); // after the action
+SFX.click=(pan=0)=>{ if(performance.now()-_pressAt<1500&&_pressAt)sndAsked++; else sfxPlay('click',{pan:+pan||0}); };
+
 /* ---- Parts of the recipes ---- */
 /** A voice from throat and mouth: a buzz (or several) through vowels [Hz, loudness, narrowness, Hz at its end]. rough = how far a
  *  hoarse throat throws the pitch about (cents). */

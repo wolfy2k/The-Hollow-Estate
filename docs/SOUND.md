@@ -94,7 +94,8 @@ begins one sample early slips through as a click.
 and size are the `rate`: the tube at 1.122 is a D, the glockenspiel at .749. A creak is a row of small knocks that stick and slip (`sndCreak`).
 
 ## No event is mute
-A button whose action asks for no sound clicks by itself (`sndAsked`, `js/core.js`), so a new control needs nothing. An event gets the sound of what
+A button whose action asks for no sound clicks by itself (`sndAsked`, `js/core.js`), so a new control needs nothing. It clicks when the finger goes
+down, not up (a tenth of a second earlier), except where the touch may become a scroll or a drag (`pressMayMove`). An event gets the sound of what
 happens, not a general one: `turn` (a hero may act), `brace` (block, guard, a boon), `calm` (stress falls), `mark`, `hex` (a debuff), `drag` (moved in the
 line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/`blight` (also when they take hold), `cloth`/`drink`/`eat` (the pack),
 `page` (the map), `find` (relic, heirloom), `gutter` (the light falls a band), `gust` (the blizzard), `run` (a flight), `flare`, `coach` (the ride home),
@@ -116,5 +117,5 @@ Open the game with `?devmenu=1`, **Dev → Performance → Stats on screen**, pl
 - *made ahead*: the buffer (`SOUND_AHEAD`, .04 s). At .01 s one busy core lost 2 of 9 seconds, at .04 none. A device with holes gets .09 s from its next
   start on (`soundGaps`, "longer buffer yes"). *on the way to the ear*: what the device adds itself; far above 100 ms is mostly Bluetooth.
 - *holes*: found by the clock of the sound falling behind the real one. *ticks*: clicks in what the game itself made. Holes and no ticks: the device; ticks and
-  no holes: a recipe or an envelope, the line says which effects were the last. Neither, and still a noise: listen to the bed and to the *Test tone*.
+  no holes: a recipe or an envelope, the line says which effects were the last (a coin, a step in snow and a hammer count as one or two by nature). Neither, and still a noise: listen to the bed and to the *Test tone*.
 - *came late / never came*: effects that were not rendered yet. `sndTrim` takes away the silence before a blow; one that swells on purpose keeps its swell.
