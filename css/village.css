@@ -62,8 +62,7 @@ body.bg-village{overflow:hidden;background:#060b13}
 @keyframes vplot-pulse{0%,100%{opacity:0}50%{opacity:1}}
 body.reduce-motion .vplot::before{animation:none;opacity:0}
 body.reduce-motion .vplot{animation:none}
-.vcamp.dim .vcamp-art{filter:saturate(.22) brightness(.68) hue-rotate(14deg) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
-.vcamp.dim .vcamp-glow,.vcamp.dim .vcs{display:none}
+.vcamp.dim .vcamp-art{filter:brightness(.74) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
 .vl{position:absolute;left:50%;bottom:calc(var(--cs)*-.02);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;
  white-space:nowrap;pointer-events:none;font-family:Cinzel,serif;font-weight:700;font-size:max(var(--vl-min,8.6px),calc(clamp(8px,var(--cs)*.17,13px)*var(--ts,1)));letter-spacing:.05em;line-height:1.15;
  color:#f4e6c8;background:rgba(14,13,12,.86);border:1px solid transparent;border-radius:3px;
@@ -407,6 +406,21 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 .vcamp-glow{position:absolute;left:62%;top:58%;width:calc(var(--cs)*.85);height:calc(var(--cs)*.62);transform:translate(-50%,-50%);
  border-radius:50%;pointer-events:none;
  background:radial-gradient(circle,rgba(255,190,92,.48),rgba(255,124,42,.18) 52%,transparent 76%);animation:vfire 2.4s ease-in-out infinite}
+/* a camp (js/village-lands.js): everything in .vcamp-in is mirrored with it; the furthest one has a tall fire, a banner and a watchman */
+.vcamp-in{position:absolute;inset:0;pointer-events:none}.vcamp-in.flip{transform:scaleX(-1)}
+.vcamp-fire{position:absolute;left:59.5%;top:46%;width:14.4%;transform-origin:50% 96%;transform:scale(.95);pointer-events:none}
+.vcamp-in.low .vcamp-fire{transform:scale(.6)}.vcamp-in.low .vcamp-glow{width:calc(var(--cs)*.6);height:calc(var(--cs)*.42)}
+.vcamp-in.last .vcamp-fire{animation:vtall .9s ease-in-out infinite alternate}
+.vcamp-in.last .vcamp-glow{width:calc(var(--cs)*1.3);height:calc(var(--cs)*.95)}
+@keyframes vtall{0%{transform:scale(1.42,1.5)}50%{transform:scale(1.3,1.72)}100%{transform:scale(1.5,1.4)}}
+.vcamp-flag{position:absolute;left:12%;bottom:44%;width:calc(var(--cs)*.028);height:calc(var(--cs)*.98);border-radius:2px;background:linear-gradient(90deg,#6b5846,#2a2119)}
+.vcamp-flag i{position:absolute;left:100%;top:3%;width:calc(var(--cs)*.4);height:calc(var(--cs)*.25);transform-origin:0 40%;
+ clip-path:polygon(0 0,100% 12%,76% 48%,100% 86%,0 100%);background:linear-gradient(90deg,#74282a,#4a181c 45%,#652124 70%,#3a1217);
+ animation:vflag 2.6s ease-in-out infinite}
+@keyframes vflag{0%,100%{transform:skewY(5deg) scaleX(1)}50%{transform:skewY(-4deg) scaleX(.9)}}
+.vcamp-watch{position:absolute;left:38%;bottom:8%;width:calc(var(--cs)*.35);aspect-ratio:38/56;transform:translateX(-50%);pointer-events:none}
+.vcamp-watch.flip{left:62%;transform:translateX(-50%) scaleX(-1)}
+.vcamp-watch svg{display:block;width:100%;height:100%;overflow:visible}
 @keyframes vfire{0%,100%{opacity:.78;transform:translate(-50%,-50%) scale(.96)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}72%{opacity:.68;transform:translate(-50%,-50%) scale(.93)}}
 /* the campfire beside the Road Gate (js/village-life.js villageFireHTML): anchored at its ground centre */
 .vgfire{position:absolute;width:0;height:0;pointer-events:none}
@@ -536,6 +550,7 @@ body.reduce-motion .vjob :is(.vscaf,.vc-arm){animation:none}
 @keyframes vcSpark{0%,100%{opacity:0}8%{opacity:1}30%{opacity:0}62%{opacity:.85}78%{opacity:0}}
 @keyframes vcDust{0%{opacity:.8;transform:translateX(-50%) scale(.3)}100%{opacity:0;transform:translateX(-50%) translateY(-30%) scale(1.5)}}
 body.reduce-motion .vlamp-glow,body.reduce-motion .vwk-glow{animation:none;opacity:.85}
+body.reduce-motion .vcamp-flag i,body.reduce-motion .vcamp-in.last .vcamp-fire{animation:none}body.reduce-motion .vcamp-in.last .vcamp-fire{transform:scale(1.42,1.5)}
 body.reduce-motion .vcamp-glow,body.reduce-motion .vforge{animation:none;opacity:.75}
 /* your heroes among the villagers: tappable (hero page); the waiting ones stand by their house and gently breathe/sway */
 .vwk.vhero{pointer-events:auto;cursor:pointer}

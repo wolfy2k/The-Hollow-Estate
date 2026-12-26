@@ -72,7 +72,7 @@ function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.
  return `<button class="vcamp${ok?'':' dim'}" data-act="villageCamp" data-a1="${c.k}"
   style="left:${c.x*cs-w/2}px;top:${c.y*cs-h*.56}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${ok?Tx('Camp {k}, embark from here',{k:c.k}):Tx('Camp {k}, not reached yet',{k:c.k})}">${
-   villageCampArt(!ok)}<span class="vl">${
+   villageCampArt(c.k,geo.best)}<span class="vl">${
     Tx('Camp {k}',{k:c.k})}</span></button>`; }
 function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,n=disc?destMissions(l.id).length:0;
  return `<button class="vloc${disc?'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
@@ -107,7 +107,7 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
 /** All that shapes the terrain of this layout and size. */
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
- !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey()].join('|'); }
+ !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady()].join('|'); }
 /** Paint it, step by step. */
 function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),villageSig()+geo.portrait); yield;

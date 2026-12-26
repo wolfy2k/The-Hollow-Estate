@@ -110,6 +110,7 @@ function vLocSpots(portrait){ if(_vLS.has(portrait))return _vLS.get(portrait);
 function vClearing(geo){ const at=(u,v,r)=>[...vPt(geo,u,v),r],camps=/** @type {number[][]} */([]);
  const spots=[at(VE+.5,VMID,2.05),at(V_FIRE[0],V_FIRE[1],1.35),...vLocSpots(geo.portrait).map(p=>[p[0],p[1],VSTYLE.locClearR]),
   ...vPlotSpots(geo).filter(p=>p.cleared).map(p=>[p.x,p.y,VSTYLE.plotClearR])]; // cleared plots: the one place the forest changes
+ const lands=[],land=k=>lands[k]===undefined?lands[k]=vLandSpot(geo.portrait,k)||0:lands[k];
  const camp=k=>camps[k]||(camps[k]=at(vCampU(k),VMID+vRoadWave(vCampU(k)),VSTYLE.campClearR));
  // the open ground of a round place with a wavy rim, if there is more of it than c
  const blob=(c,x,y,p)=>{ const [sx,sy,r]=p,dx=x-sx,dy=y-sy,most=r+.4+.95*(1-c); if(Math.abs(dx)>=most||Math.abs(dy)>=most)return c;
@@ -122,6 +123,7 @@ function vClearing(geo){ const at=(u,v,r)=>[...vPt(geo,u,v),r],camps=/** @type {
   if(u>VE-.4)c=Math.max(c,1-Math.max(0,Math.abs(v-rw)-VSTYLE.roadHalfClear)/1.05);
   const kc=Math.round((u-(V_U0+VSTYLE.campStart))/V_CAMPGAP)+1;
   for(let k=Math.max(1,kc-1);k<=kc+1&&c<1;k++)c=blob(c,x,y,camp(k));
+  for(let k=Math.max(1,kc-1);k<=kc&&c<1;k++){ const s=land(k); if(s)c=blob(c,x,y,at(s[0],s[1],VSTYLE.landClearR)); }
   for(let i=0;i<spots.length&&c<1;i++)c=blob(c,x,y,spots[i]);
   return c; }; }
 function vBrush(c,x,y,r,rgb,a){ const g=c.createRadialGradient(x,y,0,x,y,r);
@@ -227,15 +229,15 @@ function vDrawPaths(c,geo,P,rnd){
  for(const r of ribs.slice(0,-1))clumps(r,rnd);
  clumps(ribs[ribs.length-1],villageRng(villageHash('roadclumps')));
  c.restore(); }
-/** Roadside dry-stone walls, split-rail guard-fences, rock outcrops, mileposts and young scrub spruces. */
+/** Roadside dry-stone walls and split-rail guard-fences (as far as the fields go), rock outcrops, mileposts and young scrub spruces. */
 function vRoadSideItems(geo){
  const out=[];
  for(let n=0;V_U0+1+n*1.6<geo.uEnd-1.2;n++)for(const sg of [-1,1]){
   const r=villageRng(villageHash(Tx('rs{n},{sg}',{n,sg}))); if(r()<.42)continue;
   const u=V_U0+1+n*1.6+(r()-.5)*.8,v=VMID+vRoadWave(u)+sg*(1.25+r()*.4),[x,y]=vPt(geo,u,v);
-  if(vNearSpot(geo,x,y,u))continue;
+  if(vNearSpot(geo,x,y,u))continue; const fields=u<vCampU(TUNE.exterior.regions[0].from);
   const roll=r(),a=r(),b=r(),k=r();
-  if(!geo.portrait&&roll<.38)out.push({t:'fence',x:x-.5,y:y-.5,h:true,k:a<.6?0:2,sortY:y});
+  if(!geo.portrait&&roll<.38){ if(fields)out.push({t:'fence',x:x-.5,y:y-.5,h:true,k:a<.6?0:2,sortY:y}); }
   else if(roll<.72)out.push({t:'prop',x,y,s:.17+b*.06,k:a<.65?0:3,sortY:y});
   else out.push({t:'tree',x,y,s:.42+b*.22,k:a<.28?6+((k*3)|0):(k*6)|0,sortY:y}); }
  return out; }
@@ -320,10 +322,11 @@ function* villageDrawTerrain(cv,geo,V){
   vGlow(c,VMARGIN+V.houses[id][0]+sx,VMARGIN+V.houses[id][1]+sy*1.52,
    +hg[2]*(sx===1?1:.72),String(hg[0]),+hg[1]*(sx===1?1:.85)); }
  for(const d of items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
- const trees=vForestTrees(geo); yield; vTreeCache(); yield; let n=0;
- for(const d of [...trees,...vRoadSideItems(geo),...villageFell(geo),...items].sort((a,b)=>a.sortY-b.sortY)){ if(++n%16===0)yield;
+ const trees=vForestTrees(geo),lands=vLandItems(geo); vPaintLands(c,geo,lands); yield; vTreeCache(); yield; let n=0;
+ for(const d of [...trees,...vRoadSideItems(geo),...lands,...villageFell(geo),...items].sort((a,b)=>a.sortY-b.sortY)){ if(++n%16===0)yield;
   if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')(d.torch?vTorch:vLamp)(c,d.x,d.y);
-  else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else if(d.t==='grave')vGraveCross(c,d.x,d.y,d.fresh); else vProp(c,d.x,d.y,d.s,d.k); }
+  else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else if(d.t==='land')vLandPiece(c,d); else if(d.t==='grave')vGraveCross(c,d.x,d.y,d.fresh);
+    else vProp(c,d.x,d.y,d.s,d.k); }
  vPaintDusk(c,geo);
  const fg=geo.portrait?c.createLinearGradient(0,geo.HC-4.2,0,geo.HC):c.createLinearGradient(geo.WC-4.2,0,geo.WC,0);
  fg.addColorStop(0,'rgba(6,10,17,0)'); fg.addColorStop(1,'rgba(6,10,17,.96)'); c.fillStyle=fg; c.fillRect(0,0,geo.WC,geo.HC); }

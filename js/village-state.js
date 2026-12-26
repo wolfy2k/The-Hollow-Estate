@@ -35,7 +35,7 @@ const VDOOR_X={'sanitarium-3':.36,abbey:.36,sanitarium:.41,tavern:.39,guild:.48,
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={
  campStart:2.9, campGap:3.4, locSide:3.1,
- campClearR:1.75, locClearR:2.95, roadHalfClear:1.25,
+ landSide:2.35, landClearR:1.05, landFree:2.7, campClearR:1.75, locClearR:2.95, roadHalfClear:1.25,
  laneHW:.245, spurHW:.245, roadHW:.345,
  snowBase:'#9db0c4', roadBed:'#5d6b7d', roadInner:'#6b7686', cobbles:['#8797a9','#718296','#9aaaba','#657588'],
  houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],

@@ -1221,11 +1221,38 @@
       await DEV.toVillage({ mood: 'boss' }); G.village.houses = {}; _vPage = null; render(); if ($$('.vfeast').length) return 'a feast where nobody lives';
       await DEV.toSummary({}); return (G.homecoming && G.homecoming.week === G.week) || 'the end of an expedition is not remembered: ' + JSON.stringify(G.homecoming);
     });
+    await step('map village: the land by the road (each region its own, only where the party has been, clear of camps and places) and the camps', async () => {
+      const key = d => [d.n, d.x.toFixed(2), d.y.toFixed(2)].join(), forest = () => vForestTrees(villageGeo()).map(t => t.x.toFixed(2) + t.y.toFixed(2));
+      for (const box of [[1280, 800], [390, 844]]) {
+        await DEV.toVillage({ best: '3' }); UI.vBox = box; _vPage = null; render(); const tag = box[0] > 1000 ? 'desktop: ' : 'portrait: ';
+        if (vLandItems(villageGeo()).length) return tag + 'the woods show before they are walked';
+        const woods = forest(); let seen = /** @type {string[]} */([]);
+        for (const best of [4, 7, 13, 24]) {
+          G.path.best = best; const geo = villageGeo(), items = vLandItems(geo), now = new Set(items.map(key));
+          if (items.some(d => vUV(geo, d.x, d.y)[0] > vCampU(best))) return `${tag}best ${best}: land past the furthest camp`;
+          if (seen.some(k => !now.has(k))) return `${tag}best ${best}: the land behind the party changed`;
+          const off = d => { const [u, v] = vUV(geo, d.x, d.y); return Math.abs(v - VMID - vRoadWave(u)); };
+          const near = items.find(d => off(d) < .42 || geo.camps.some(c => Math.hypot(c.x - d.x, c.y - d.y) < .7));
+          if (near) return `${tag}best ${best}: ${near.n} on the road or in a camp`;
+          const inside = items.find(d => vLocSpots(geo.portrait).some(p => Math.abs(p[0] - d.x) < 1.2 && Math.abs(p[1] - d.y) < 1.4));
+          if (inside) return `${tag}best ${best}: ${inside.n} on a location`;
+          seen = [...now];
+        }
+        if (['crag', 'pool', 'chapel', 'logs', 'ruin'].some(n => !seen.some(k => k.startsWith(n + ',')))) return tag + 'a region shows nothing of its own';
+        const trees = new Set(forest()); if (woods.some(t => !trees.has(t))) return tag + 'the forest changed as the land was walked';
+        G.path.best = 6; render(); const src = $$('.vcamp .vcamp-art').map(e => e.getAttribute('src').replace('-cold', ''));
+        if (src.some((s, i) => i && s === src[i - 1])) return tag + 'two camps alike side by side';
+        const last = $$('.vcamp-in.last, .vcamp-watch, .vcamp-flag').map(e => e.closest('.vcamp').dataset.a1).join();
+        if (last !== '6,6,6') return `${tag}the liveliest camp: ${last}`;
+        if ($$('.vcamp-in.low').length !== 3 || $$('.vcamp.dim .vcamp-fire').length) return tag + 'the fires do not follow the party';
+      }
+      UI.vBox = null; return true;
+    });
     await step('map village: the danger past the gate (cold camps, eyes only in the gaps past Camp 1, small wolves where nobody has been, crosses painted into the ground)', async () => {
       for (const box of [[1280, 800], [390, 844]]) {
         await DEV.toVillage({ best: '5', estate: '1', fell: '3.4,3.4,estate,summit' }); UI.vBox = box; _vPage = null; render();
         const geo = villageGeo(), m = $('#vmap'), dark = vGaps(geo), tag = geo.portrait ? 'portrait: ' : 'desktop: ';
-        const cold = $$('.vcamp').filter(e => /v-camp-cold/.test(e.querySelector('img').getAttribute('src'))).map(e => e.dataset.a1).join();
+        const cold = $$('.vcamp').filter(e => /-cold/.test(e.querySelector('img').getAttribute('src'))).map(e => e.dataset.a1).join();
         if (cold !== '6,7') return tag + 'cold camps ' + cold;
         const f = $$('.vfell').map(e => e.getBoundingClientRect()); // the summit is not on the map yet
         if (f.length !== 3 || f.some((a, i) => f.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y) < 6))) return `${tag}${f.length} crosses, or one on another`;

@@ -27,12 +27,14 @@ function vOnCrown(T,sp,x,y){ if(!_vCrown||_vCrown.T!==T)_vCrown={T,m:new Map()};
 /** Tells what lies at a point of the forest: 'tree' on a painted tree (vDrawTree), 'gap' the black ground between them, '' open
  *  snow. The trees never move, so they are sorted into cells once. */
 function vGaps(geo){ const clear=vClearing(geo),T=vTreeCache(),cells=/** @type {Map<string,any[]>} */(new Map());
+ const put=box=>{ for(let i=Math.floor(box[0]);i<=Math.floor(box[0]+box[2]);i++)for(let j=Math.floor(box[1]);j<=Math.floor(box[1]+box[3]);
+   j++){
+   const k=i+','+j; if(!cells.has(k))cells.set(k,[]); cells.get(k).push(box); } };
+ for(const d of vLandItems(geo))put([d.x-d.w/2,d.y-d.w*1.4,d.w,d.w*1.4,null]); // no eyes on a rock face or a chapel either
  for(const t of [...vForestTrees(geo),...vRoadSideItems(geo).filter(d=>d.t==='tree')]){ const sp=t.k>=6?T.birch[t.k%3]:T.pines[t.k%6];
-  const h=1.38*t.s,w=h*sp.width/sp.height,box=[t.x-w/2,t.y-h*.9,w,h,sp];
-  for(let i=Math.floor(box[0]);i<=Math.floor(box[0]+w);i++)for(let j=Math.floor(box[1]);j<=Math.floor(box[1]+h);j++){
-   const k=i+','+j; if(!cells.has(k))cells.set(k,[]); cells.get(k).push(box); } }
+  const h=1.38*t.s,w=h*sp.width/sp.height; put([t.x-w/2,t.y-h*.9,w,h,sp]); }
  return (x,y)=>{ for(const [x0,y0,w,h,sp] of cells.get(Math.floor(x)+','+Math.floor(y))||[]){ const p=(x-x0)/w,q=(y-y0)/h;
-   if(p>=0&&p<1&&q>=0&&q<1&&vOnCrown(T,sp,p,q))return 'tree'; }
+   if(p>=0&&p<1&&q>=0&&q<1&&(!sp||vOnCrown(T,sp,p,q)))return 'tree'; }
   return clear(x,y)<.09?'gap':''; }; }
 /** A black gap between the trees in view (world cells), near the edge of the wood; null when this look finds none. */
 function vEyesSpot(geo,dark){ const [a,b]=vRoadView(geo); if(b<=vCampU(1))return null;
@@ -56,7 +58,7 @@ let _vWolfAt=0;
 function vWolfWay(geo,dark){ const [a,b]=vRoadView(geo),spots=[];
  for(let k=geo.best;k<=geo.K;k++){ const u=vCampU(k)+V_CAMPGAP*FR(.45,.55); if(u>a+.8&&u<b-.8&&u>V_U0+2)spots.push(u); }
  while(spots.length){ const u=spots.splice(FRI(0,spots.length-1),1)[0],mid=VMID+vRoadWave(u),d=FR(.5,.8)*(FR(0,1)<.5?-1:1);
-  const edge=(uu,g)=>{ for(let v=.6;v<3.6;v+=.1)if(dark(...vPt(geo,uu,mid+v*g)))return vPt(geo,uu,mid+(v-.05)*g); return null; };
+  const edge=(uu,g)=>{ for(let v=.6;v<4.9;v+=.1)if(dark(...vPt(geo,uu,mid+v*g)))return vPt(geo,uu,mid+(v-.05)*g); return null; };
   const from=[-1,1].map(g=>edge(u-d,g)),to=[-1,1].map(g=>edge(u+d,g)),i=FRI(0,1),e0=from[i]||from[1-i],j=from[i]?1-i:i,e1=to[j]||to[1-j];
   if(e0&&e1)return [e0,vPt(geo,u-d*.3,mid-.1),vPt(geo,u+d*.3,mid+.1),e1]; }
  return null; }
@@ -97,6 +99,7 @@ function vFellSpot(geo,d){ const r=villageRng(villageHash(d.name+d.week)),side=r
  *  the stones and walls by the road. */
 function villageFell(geo){ const dead=G.graveyard.filter(d=>d.at!=null).slice(-12).reverse(); if(!dead.length)return [];
  const put=vRoadSideItems(geo).map(d=>d.t==='fence'?[d.x+.5,d.y+.5,.62]:[d.x,d.y,.42]),out=[];
+ for(const d of vLandItems(geo))put.push([d.x,d.y,d.w*.5+.12]);
  for(const d of dead){ const p=vFellSpot(geo,d); if(!p)continue; let [x,y]=p;
   for(let n=1;n<14&&put.some(([a,b,r])=>Math.hypot(a-x,(b-y)*1.3)<r);n++){ x=p[0]+Math.ceil(n/2)*(n%2?.16:-.16); y=p[1]+(n%3)*.09; }
   put.push([x,y,.27]); out.push({t:'grave',x,y,sortY:y,fresh:d.week>=G.week-1,d}); }

@@ -13,10 +13,6 @@ function vSnowReady(){ return picOf('assets/v-snow.webp',vSnowCame); }
 vSnowReady();
 function villageGateArt(portrait){
  return `<img class="vgate-art" src="assets/v-gate${portrait?'-port':''}.webp" alt="" draggable="false">`; }
-/** A camp; one nobody has reached yet is cold: no fire, no lantern, no smoke. */
-function villageCampArt(cold=false){
- if(cold)return '<img class="vcamp-art" src="assets/v-camp-cold.webp" alt="" draggable="false">';
- return '<img class="vcamp-art" src="assets/v-camp.webp" alt="" draggable="false"><i class="vcamp-glow"></i><i class="vsmoke vcs"></i>'; }
 function villageRumourArt(){
  return '<img class="vrumour-art" src="assets/v-rumour.webp" alt="" draggable="false">'; }
 /** Bake one high-angle snow-laden Bohemian spruce onto an offscreen canvas (inked dark boughs + moonlit snow pillows). */
