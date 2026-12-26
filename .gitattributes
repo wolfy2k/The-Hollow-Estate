@@ -7,5 +7,6 @@
 *.woff2 binary
 
 # generated code map: keep tracked, but hide from diffs so reviews do not spend tokens on it
-docs/CODEMAP.md -diff linguist-generated
-docs/codemap/** -diff linguist-generated
+# merge=union: two branches never conflict in it; the next `npm run check` writes it anew
+docs/CODEMAP.md -diff merge=union linguist-generated
+docs/codemap/** -diff merge=union linguist-generated

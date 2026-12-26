@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Dev-only static server with Cache-Control: no-store (the browser can then never run a stale script after an edit).
-   Usage: node tools/serve.mjs [port=8766]   ->  http://localhost:8766/index.html?dev=1&speed=4&seed=1&smoke=1
+   Usage: node tools/serve.mjs [port=8766]   ->  http://localhost:8766/index.html?dev=1&speed=8&seed=1&smoke=1
    Needed for ?compare= (file:// taints the canvas). Zero dependencies. */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
