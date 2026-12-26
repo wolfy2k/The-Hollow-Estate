@@ -71,6 +71,12 @@ The choir is a model (published formants), lute, harpsichord, cimbalom, gurdy, m
 Struck instruments have two takes and two strengths (`!` = struck hard); a held one plays its hard version when its chair says `hard:true`.
 Another recorded player: a line in `PLAN` of the script, a line in `PLAYER`, an entry in `INST`.
 
+## How they play
+A held note breathes (`noteShape`: it comes, swells to its middle, sinks to `breath`), notes of a solo player that follow at once share one bow
+(`join`), a section of a piece rises to its middle and sinks, time gives a little outside fights. **Nothing sounds all the time**: the low strings once
+played 99 % of the mine, 8 dB over everything, and the owner heard it at once. Low strings rest in some bars and stay within about 3 dB of the
+instrument that leads. The rooms (`SPACES`, `plRoom`) have walls first, then a tail whose highs die before its lows.
+
 ## Recipes
 - **A new effect**: a line in `SND` (`n` variants, `d` seconds, `v` loudness, `wet`, `r` spread of the pitch, `make(bench, variant)`), then
   `SFX.name(pan)`. Tools: `B.ton` (a tone), `B.hiss` (filtered noise), `B.ring` (something struck: `P_BELL`, `P_IRON`, `P_GLASS`, `P_WOOD`),

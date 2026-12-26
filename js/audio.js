@@ -121,21 +121,16 @@ function playBuf(e,bus,o={}){ if(!e||!e.buf||!audible())return null;
  s.start(t); return s; }
 
 /* ---- The room around it ---- */
-/** The reverbs: length, how dark they are (Hz at the start and the end of the tail), level, first echoes [seconds, loudness]. */
-const SPACES={
- open:{sec:1.8,lp:[2600,500],v:.9,echo:[[.19,.5],[.37,.34],[.61,.2]]},   // snow swallows it, the ridge answers
- vale:{sec:2.8,lp:[2800,480],v:1.2,echo:[[.045,.5],[.16,.45],[.34,.3]]}, // a valley with houses, snow all around
- hall:{sec:3,lp:[4200,700],v:1.3,echo:[[.021,.7],[.034,.6],[.055,.5]]},  // the manor
- cave:{sec:3.8,lp:[3000,420],v:1.5,echo:[[.05,.7],[.13,.6],[.27,.42],[.45,.3]]}};
-/** The tail of a room: hissing that dies away and darkens, and the first echoes before it; the two sides differ. */
-function spaceTail(S,B){ const m=B.c.createChannelMerger(2); m.connect(B.c.destination);
- for(const side of [0,1]){ const lp=B.c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=.3; lp.connect(m,0,side);
-  lp.frequency.setValueAtTime(S.lp[0],0); lp.frequency.exponentialRampToValueAtTime(S.lp[1],S.sec*.7);
-  B.hiss(.012,S.sec-.05,300,{type:'highpass',q:.3,v:.5,a:.02,out:lp});
-  for(const [t,v] of S.echo)B.hiss(t*(1+side*.09),.03,500,{type:'highpass',q:.3,v:v*1.6,a:.001,out:lp}); } }
+/** The reverbs: sec long; rt = seconds until the lows, the middle and the highs are gone; walls = the first echoes [seconds, loudness];
+ *  v = level. Built by plRoom (js/audio-players.js). */
+const SPACES=/** @type {Record<string,any>} */({
+ open:{sec:2.2,rt:[1.5,1.5,.8],v:.95,walls:[[.028,.5],[.19,.5],[.37,.34],[.61,.2]]},                // snow swallows it, the ridge answers
+ vale:{sec:3.2,rt:[2.2,2.5,1.2],v:1.15,walls:[[.031,.6],[.047,.5],[.16,.4],[.34,.25]]},             // a valley with houses, snow all around
+ hall:{sec:3.4,rt:[2.4,2.7,1.3],v:1.25,walls:[[.013,.8],[.021,.7],[.029,.6],[.037,.55],[.052,.45],[.071,.35]]},   // the manor
+ cave:{sec:4.4,rt:[3.2,3.7,1.3],v:1.35,walls:[[.024,.7],[.05,.7],[.083,.6],[.13,.55],[.27,.4],[.45,.28]]}});
 /** Stand in another room: its reverb is rendered once, then takes over from the last one. */
 function soundSpace(name){ if(!MIX||MIX.space===name)return;
- const S=SPACES[name],e=bake('space|'+name,()=>offline(S.sec,2,AC.sampleRate,B=>spaceTail(S,B)),true);
+ const S=SPACES[name],e=bake('space|'+name,()=>playerAsk({...S,rate:AC.sampleRate,seed:7}),true);
  if(!e.buf)return; // asked again by the next look around (soundTick)
  const t=AC.currentTime,c=AC.createConvolver(),g=AC.createGain(),old=MIX.conv; c.buffer=e.buf; MIX.space=name;
  g.gain.value=0; g.gain.setTargetAtTime(S.v,t,.3); MIX.send.connect(c); c.connect(g).connect(MIX.out); MIX.conv={c,g};

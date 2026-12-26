@@ -88,6 +88,21 @@ function plDrum(J){ const dice=plDice(J.seed),len=Math.ceil(J.sec*J.rate),out=ne
   const b=Math.min(s+1,T.length-1),u=b>s?(t-T[s])/(T[b]-T[s]):1; for(let i=0;i<16;i++)now[i]=frames[s][i]*(1-u)+(b>s?frames[b][i]*u:0);
     return now; },dice,J.air);
  const end=Math.min(len,Math.floor(.3*J.rate)); for(let i=0;i<end;i++)out[len-1-i]*=i/end; return [out]; }
+/** A room, for the reverb: first the walls one by one, then a tail in which the highs die before the lows. Below 250 Hz both ears hear
+ *  the same, above it each its own. J: sec, rt = seconds until [lows, middle, highs] are gone, walls = [seconds, loudness]. */
+function plRoom(J){ const len=Math.ceil(J.sec*J.rate),out=[new Float32Array(len),new Float32Array(len)],dice=plDice(J.seed);
+ const part=(to,edges)=>{ const n=edges.length-1,now=new Float32Array(n),f=edges.slice(1).map((e,i)=>Math.sqrt(e*edges[i]));
+  const rt=f.map(x=>{ const u=Math.log(x/180)/Math.log(6000/180),q=Math.min(1,Math.max(0,u))*2,[a,b,c]=J.rt;
+   return q<1?a+(b-a)*q:b+(c-b)*(q-1); });
+  const base=f.map((x,i)=>Math.sqrt(edges[i+1]-edges[i])*Math.pow(x/500,-.35)*.02);
+  plNoise(to,J.rate,edges,t=>{ for(let i=0;i<n;i++)
+    now[i]=t<.012?0:base[i]*Math.pow(10,-3*t/rt[i])*Math.min(1,(t-.01)/.05); return now; },dice,1); };
+ part(out[0],[45,90,160,250]); out[1].set(out[0]);
+ for(const o of out)part(o,[250,400,640,1000,1600,2500,4000,6300,10000,14000]);
+ for(const [t,v] of J.walls)for(const o of out){ // the further the wall, the duller
+  const at=Math.floor(t*(1+(dice()-.5)*.12)*J.rate),s=(dice()<.5?-1:1)*v,n=Math.floor(J.rate*(.0004+t*.004));
+  for(let i=0;i<n*2;i++)if(at+i<len)o[at+i]+=s*Math.sin(Math.PI*(i+.5)/(2*n))/Math.sqrt(n)*(.6+.8*dice()); }
+ return out; }
 /** The vowel of a choir as frames: a voice is a buzz shaped by the mouth. Formants [Hz, dB, width] as published for singers. */
 function plVoice(hz,low,dice){ const F=low?[[400,0,55],[780,-9,90],[2500,-17,130],[2750,-17,150],[3000,-30,150]]
   :[[450,0,60],[810,-8,95],[2830,-17,140],[3500,-27,160],[4900,-46,200]],k=Math.min(110,Math.floor(9000/hz)),out=[];
@@ -122,9 +137,9 @@ function drumJob(kind,o={}){ const e=PLAYERS.drums[kind][o.d||0];
 /** The worker with everything named pl*; null = none can be had here, then the game does it itself. @type {any} */ let _plWorker;
 /** @type {Map<number,(r:any)=>void>} */ const _plWait=new Map(); let _plId=0;
 function playerWorker(){ if(_plWorker!==undefined)return _plWorker; _plWorker=null;
- try{ const tools=[plDice,plFFT,plRead,plHarmonics,plTimes,plTone,plNoise,plChair,plNote,plDrum].join('\n');
+ try{ const tools=[plDice,plFFT,plRead,plHarmonics,plTimes,plTone,plNoise,plChair,plNote,plDrum,plRoom].join('\n');
   const src=`${tools}\nplTone.next=null; plTone.at=-1; const PL_CODE='${PL_CODE}';
-   onmessage=e=>{ const J=e.data.J,r=J.drum?plDrum(J):plNote(J); postMessage({id:e.data.id,r},r.map(x=>x.buffer)); };`;
+   onmessage=e=>{ const J=e.data.J,r=J.drum?plDrum(J):J.walls?plRoom(J):plNote(J); postMessage({id:e.data.id,r},r.map(x=>x.buffer)); };`;
   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(url); _plWorker=w;
   w.onmessage=e=>{ const f=_plWait.get(e.data.id); _plWait.delete(e.data.id); if(f)f(e.data.r); };
   w.onerror=()=>{ _plWorker=null; for(const f of _plWait.values())f(null); _plWait.clear(); }; // what waited is made here instead
@@ -133,5 +148,5 @@ function playerWorker(){ if(_plWorker!==undefined)return _plWorker; _plWorker=nu
 /** Have it built: a promise of an AudioBuffer. */
 async function playerAsk(J){ const w=playerWorker(); let r=null;
  if(w)r=await new Promise(ok=>{ const id=++_plId; _plWait.set(id,ok); w.postMessage({id,J}); });
- if(!r)r=J.drum?plDrum(J):plNote(J);
+ if(!r)r=J.drum?plDrum(J):J.walls?plRoom(J):plNote(J);
  const b=AC.createBuffer(r.length,r[0].length,J.rate); r.forEach((x,c)=>b.copyToChannel(x,c)); return b; }

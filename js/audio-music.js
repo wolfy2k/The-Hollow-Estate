@@ -42,20 +42,22 @@ const luteStr=m=>[{det:-3,ring:3.2-m*.02,bright:.42,pick:.18},{det:4,ring:2.9-m*
 const harpStr=[{ring:2.4,bright:.95,pick:.09},{oct:2,ring:1.6,bright:.9,pick:.12,v:.2}];
 const cimbStr=[{det:-5,ring:4,bright:.8,pick:.11},{ring:4.4,bright:.75,pick:.13},{det:6,ring:3.8,bright:.8,pick:.12}];
 /** Instruments: step = half tones between two rendered notes, make(midi, entry, strength, take), swell = seconds a note takes to come,
- *  rel = to end, slack = how unevenly it is played (seconds), takes = how many versions of a stroke there are (then "!" is struck hard). */
+ *  rel = to end, breath = how much of a long note is left at its end (it swells and sinks), join = a note that follows at once is
+ *  played on the same bow or breath, slack = how unevenly it is played (seconds), takes = how many versions of a stroke there are
+ *  (then "!" is struck hard). */
 const INST=/** @type {Record<string,any>} */({
  lute:{step:3,rel:.35,slack:.012,make:m=>plucked(m,3,luteStr(m),[[190,5,1.2],[430,2,1.4],[2600,-4,.8]])},
  harp:{step:3,rel:.12,slack:.006,make:m=>plucked(m,2.6,harpStr,[[320,-3,1],[2400,5,1],[4200,3,1]])},
  cimb:{step:3,rel:.6,slack:.01,make:m=>plucked(m,3.6,cimbStr,[[700,3,1],[2000,3,.9]])},
  box:{step:4,rel:1.2,slack:.014,make:m=>offline(2.8,1,24000,B=>comb(B,m)).then(b=>levelled(b,.2))},
- str:{step:4,rel:.7,swell:.35,slack:.02,make:heldBy(strOf,{wide:1})},
- bass:{step:4,rel:.6,swell:.2,slack:.02,make:heldBy('bass',{wide:.4})},
- trem:{step:4,rel:.5,swell:.6,slack:.02,make:heldBy(strOf,{wide:1,trem:.75})},
- viol:{step:3,rel:.16,swell:.04,slack:.016,make:heldBy('violin')},
+ str:{step:4,rel:.9,swell:.4,slack:.03,breath:.35,make:heldBy(strOf,{wide:1})},
+ bass:{step:4,rel:.7,swell:.25,slack:.03,breath:.35,make:heldBy('bass',{wide:.4})},
+ trem:{step:4,rel:.6,swell:.6,slack:.02,breath:.3,make:heldBy(strOf,{wide:1,trem:.75})},
+ viol:{step:3,rel:.2,swell:.04,slack:.016,breath:.7,join:true,make:heldBy('violin')},
  gurdy:{step:4,rel:.1,swell:.05,slack:.01,make:held(drawGurdy)},
- flute:{step:4,rel:.14,swell:.04,slack:.02,make:heldBy('flute')},
- horn:{step:3,rel:.22,swell:.03,slack:.014,make:heldBy('horn')},
- choir:{step:4,rel:.8,swell:.4,slack:.03,make:heldBy('choir',{wide:1})},
+ flute:{step:4,rel:.18,swell:.04,slack:.02,breath:.7,join:true,make:heldBy('flute')},
+ horn:{step:3,rel:.26,swell:.03,slack:.014,breath:.65,join:true,make:heldBy('horn')},
+ choir:{step:4,rel:1,swell:.5,slack:.04,breath:.3,make:heldBy('choir',{wide:1})},
  organ:{step:4,rel:.3,swell:.03,slack:.004,make:heldBy(m=>m<38?'pedal':'organ')},
  stac:{step:3,rel:.12,slack:.007,takes:2,
   make:(m,e,d,t)=>playerAsk(playerJob(m<36?'bassHit':'celloHit',m,{d,t,sec:.9})).then(b=>levelled(b,.24))},
@@ -99,23 +101,30 @@ function musicSeat(name){ const T=THEMES[name],out=AC.createGain(),wet=AC.create
   w=AC.createGain(); g.gain.value=P.v; w.gain.value=P.wet||0; let end=/** @type {AudioNode} */(g);
   if(P.pan&&AC.createStereoPanner){ const n=AC.createStereoPanner(); n.pan.value=P.pan; g.connect(n); end=n; }
   end.connect(out); end.connect(w).connect(wet); seats[p]=g; }
- return {name,T,S:scoreRead(name),out,wet,seats,sec:MUS.at[name]||0,bar:0,t:0,cast:null,over:false}; }
-/** One note. */
-function musicNote(M,P,seat,ev,n,t,step){ const I=INST[P.i],t0=I.takes?(M.take=(M.take||0)+1)%I.takes:0,[e,rate]=instNote(P.i,n,true,
-  noteForce(P,ev),t0); if(!e.buf)return;
- const s=AC.createBufferSource(),g=AC.createGain(),at=Math.max(AC.currentTime,t+FR(-1,1)*I.slack),end=at+ev.hold*step,v=ev.v*FR(.86,
-  1.04),p=g.gain;
+ return {name,T,S:scoreRead(name),out,wet,seats,last:{},sec:MUS.at[name]||0,bar:0,t:0,cast:null,over:false}; }
+/** The life of a held note: it comes, swells to its middle and sinks again, as long as the bow or the breath lasts. */
+function noteShape(p,I,v,at,end,joined){ const d=end-at,a=Math.min(joined?.09:I.swell,d*.5),b=I.breath||1,out=Math.max(at+a,end-I.rel*.3);
+ p.setValueAtTime(0,at);
+ if(d<1.2||b===1){ p.linearRampToValueAtTime(v,at+a); p.setValueAtTime(v,out); }
+ else { p.linearRampToValueAtTime(v*(.45+.5*b),at+a); p.linearRampToValueAtTime(v,at+Math.max(a+.1,d*FR(.36,.52)));
+  p.linearRampToValueAtTime(v*b,out); }
+ p.setTargetAtTime(0,out,I.rel*.4); }
+/** One note of the player `who`; loud = where in the phrase it lies. */
+function musicNote(M,who,ev,n,t,step,loud){ const P=M.T.P[who],I=INST[P.i],t0=I.takes?(M.take=(M.take||0)+1)%I.takes:0;
+ const [e,rate]=instNote(P.i,n,true,noteForce(P,ev),t0); if(!e.buf)return;
+ const s=AC.createBufferSource(),g=AC.createGain(),at=Math.max(AC.currentTime,t+FR(-1,1)*I.slack),end=at+ev.hold*step,p=g.gain;
+ const v=ev.v*loud*FR(.86,1.04),joined=I.join&&Math.abs(t-(M.last[who]||-9))<.06; M.last[who]=t+ev.hold*step;
  s.buffer=e.buf; s.playbackRate.value=rate; if(e.loop){ s.loop=true; s.loopStart=e.loop[0]; s.loopEnd=e.loop[1]; }
- if(I.swell){ const a=Math.min(I.swell,ev.hold*step*.5); p.setValueAtTime(0,at); p.linearRampToValueAtTime(v,at+a); p.setValueAtTime(v,
-  Math.max(at+a,end-I.rel*.3)); }
- else { p.setValueAtTime(v,at); p.setValueAtTime(v,end); }
- p.setTargetAtTime(0,Math.max(at+.01,end-(I.swell?I.rel*.3:0)),I.rel*.4); s.connect(g).connect(seat); s.start(at); s.stop(end+I.rel*2.2); }
+ if(I.swell)noteShape(p,I,v,at,end,joined);
+ else { p.setValueAtTime(v,at); p.setValueAtTime(v,end); p.setTargetAtTime(0,Math.max(at+.01,end),I.rel*.4); }
+ s.connect(g).connect(M.seats[who]); s.start(at,joined?.3:0); s.stop(end+I.rel*2.4); }
 /** The next bar, from its time on. */
 function musicBar(M){ const T=M.T,S=M.S[T.form[M.sec%T.form.length]],step=60/T.bpm/T.sub;
  if(!M.cast){ M.cast={}; for(const p in S.parts)M.cast[p]=T.P[p].p===undefined||fxRandom()<T.P[p].p; }
- const slow=M.bar===S.n-1&&T.rest?1.05:1; // the last bar of a section takes its time
+ // outside a fight time is not a machine's, and the last bar of a section takes its time; a section rises to its middle and sinks
+ const slow=T.rest?(M.bar===S.n-1?1.06:FR(.985,1.015)):1,loud=.84+.24*Math.sin(Math.PI*(M.bar+.7)/(S.n+.4));
  for(const p in S.parts){ const P=T.P[p]; if(!M.cast[p]||(P.when&&!MUS.mood.has(P.when)))continue;
-  for(const ev of S.parts[p][M.bar]||[])for(const n of ev.notes)musicNote(M,P,M.seats[p],ev,n,M.t+ev.at*step*slow,step*slow); }
+  for(const ev of S.parts[p][M.bar]||[])for(const n of ev.notes)musicNote(M,p,ev,n,M.t+ev.at*step*slow,step*slow,loud); }
  M.t+=T.bar*step*slow;
  if(++M.bar<S.n)return; M.bar=0; M.cast=null; M.sec++; if(!M.once)MUS.at[M.name]=M.sec%T.form.length;
  if(M.sec%T.form.length===0){ if(M.once)M.over=true; else if(T.rest)M.t+=FR(T.rest[0],T.rest[1]); } }
@@ -123,13 +132,15 @@ function musicBar(M){ const T=M.T,S=M.S[T.form[M.sec%T.form.length]],step=60/T.b
 function musicEnd(M,sec=1.6){ if(!M)return; const t=AC.currentTime; for(const g of [M.out.gain,
  M.wet.gain]){ g.cancelScheduledValues(t); g.setTargetAtTime(0,t,sec/3); }
  setTimeout(()=>{ M.out.disconnect(); M.wet.disconnect(); },(sec+2.5)*1000); }
-/** Play a theme ('' = silence). It starts once its notes are there; the same theme plays on. o: fade seconds, gap silence before it. */
+/** Play a theme ('' = silence). It starts once its notes are there; the same theme plays on. o: fade seconds, gap silence before it,
+ *  next = the theme that may cut in any moment: its opening is made right after this one's. */
 function musicTo(name,o={}){ if(MUS.want===name)return; MUS.want=name; musicForget(name);
  const fade=o.fade===undefined?1.8:o.fade; musicEnd(MUS.now,
  fade); MUS.now=null; MUS.wait=null;
  if(!name)return; if(o.fresh)delete MUS.at[name];
  musicWarm(name,true); // its first section must be there, the rest follows
  const form=THEMES[name].form,first=form[(MUS.at[name]||0)%form.length];
+ if(o.next)musicWarm(o.next,true,THEMES[o.next].form[0]);
  MUS.wait={name,need:musicWarm(name,true,first),from:AC.currentTime+(o.gap||0),late:AC.currentTime+(o.gap||0)+6}; }
 /** Called a few times a second: writes the bars of the next moment, brings on the theme that waited. */
 function musicTick(){ if(!audible())return; const t=AC.currentTime,w=MUS.wait;

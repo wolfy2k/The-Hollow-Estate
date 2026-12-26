@@ -71,7 +71,8 @@ function soundTick(){ if(!audible()||AC.state!=='running')return; const w=soundW
  if(t>_spotAt){ _spotAt=t+FR(A.every[0],A.every[1]); if(!fight&&!(UI.screen==='expedition'&&EXP.over))soundSpot(A); }
  const was=MUS.want,out=was==='battle'||was==='boss';
  if(w.music!==was){ const go=w.music==='battle'||w.music==='boss'; // a fight cuts in, after it the world comes back slowly
-  musicTo(w.music,{fade:go?.6:out?1.2:2.2,gap:go?.2:out||!was?4.5:.8,fresh:go||w.music==='elegy'});
+  musicTo(w.music,{fade:go?.6:out?1.2:2.2,gap:go?.2:out||!was?4.5:.8,fresh:go||w.music==='elegy',
+   next:UI.screen==='expedition'&&!go?'battle':''});
   if(UI.screen==='expedition'&&!go){ musicWarm('battle'); musicWarm('win'); musicWarm('warn'); if(!isExterior())musicWarm('boss'); } }
  musicTick(); }
 /** One of the sounds of the place, somewhere around. */
