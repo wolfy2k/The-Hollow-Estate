@@ -1205,10 +1205,10 @@
         if (f.length !== 3 || f.some((a, i) => f.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y) < 6))) return `${tag}${f.length} crosses, or one on another`;
         const plates = $$('#vworld .vl').map(e => e.getBoundingClientRect());
         if (f.some(a => plates.some(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top))) return tag + 'a cross behind a plate';
-        const near = Array.from({ length: 200 }, () => vEyesSpot(geo, dark)).filter(Boolean);
+        const near = Array.from({ length: 800 }, () => vEyesSpot(geo, dark)).filter(Boolean);
         if (near.some(p => vUV(geo, p[0], p[1])[0] < vCampU(1))) return tag + 'eyes by the gate';
-        m.scrollLeft = m.scrollTop = 1e5; const far = Array.from({ length: 200 }, () => vEyesSpot(geo, dark)).filter(Boolean);
-        if (far.length < 40 || far.length <= near.length) return `${tag}eyes do not grow with the road: ${near.length}, ${far.length}`;
+        m.scrollLeft = m.scrollTop = 1e5; const far = Array.from({ length: 800 }, () => vEyesSpot(geo, dark)).filter(Boolean);
+        if (far.length < 60 || far.length <= near.length * 1.5) return `${tag}eyes do not grow with the road: ${near.length}, ${far.length}`;
         if (far.some(p => dark(p[0], p[1]) !== 'gap')) return tag + 'eyes on a tree or on open snow';
         for (let i = 0; i < 12; i++) vEyesOpen(geo, far[i]);
         const n = $$('.veyes').length; if (!n || n > VWILD.most) return tag + n + ' pairs of eyes';

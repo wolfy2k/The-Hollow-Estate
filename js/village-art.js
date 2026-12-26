@@ -106,22 +106,35 @@ function vLamp(c,x,y){
  c.fill(); c.stroke();
  c.fillStyle='rgba(226,240,255,.9)'; c.beginPath(); c.moveTo(x-.082,y-.77); c.quadraticCurveTo(x-.02,y-.86,x+.03,y-.84);
  c.lineTo(x+.05,y-.77); c.closePath(); c.fill(); }
-/** Snow-dusted winter shrub cluster tucked beside yard walls and props. */
-function vShrub(c,x,y,r){
- c.fillStyle='rgba(3,7,14,.36)'; c.beginPath(); c.ellipse(x+.03,y+.03,r*1.15,r*.42,0,0,6.283); c.fill();
- for(const [ox,oy,cr] of [[-r*.48,0,r*.66],[r*.45,.01,r*.62],[0,-r*.24,r*.76]]){
-  const bg=c.createRadialGradient(x+ox-cr*.25,y+oy-cr*.3,0,x+ox,y+oy,cr);
-  bg.addColorStop(0,'#27465c'); bg.addColorStop(1,'#0a1726');
-  c.fillStyle=bg; c.strokeStyle='rgba(5,9,16,.84)'; c.lineWidth=.016;
-  c.beginPath(); c.arc(x+ox,y+oy,cr,0,6.283); c.fill(); c.stroke();
-  c.fillStyle='rgba(224,239,254,.84)'; c.beginPath();
-  c.ellipse(x+ox-cr*.06,y+oy-cr*.36,cr*.68,cr*.34,-.12,0,6.283); c.fill(); } }
-/** Bohemian village 3/4 yard wall with snow drift & winter shrub: 0 = dry-stone, 1 = wrought-iron, 2 = split-rail. */
+/** What grows by a wall, a fence or a boulder: a bare winter bush, or a tuft of dry grass (`grass`), h high,
+ *  out of a little drift. */
+function vBush(c,x,y,h,rnd,grass=false){ const n=grass?9:7+(rnd()*3|0),tips=[]; c.save(); c.translate(x,y); c.lineCap='round';
+ c.fillStyle='rgba(3,7,14,.34)'; c.beginPath(); c.ellipse(h*.18,h*.05,h*.52,h*.13,0,0,6.283); c.fill();
+ const stem=(x0,y0,ang,l,w,d)=>{ const x1=x0+Math.sin(ang)*l,y1=y0-Math.cos(ang)*l;
+  const mx=x0+Math.sin(ang*.55)*l*.55,my=y0-Math.cos(ang*.55)*l*.55;
+  c.strokeStyle=grass?'#857a63':d?'#0d1521':'#18222f'; c.lineWidth=w;
+  c.beginPath(); c.moveTo(x0,y0); c.quadraticCurveTo(mx,my,x1,y1); c.stroke();
+  if(!d||grass){ tips.push([x1,y1]); return; }
+  for(const sg of rnd()<.5?[-1,1]:[1,-1])stem(mx+(x1-mx)*rnd()*.6,my+(y1-my)*rnd()*.6,ang+sg*(.38+rnd()*.3),l*(.34+rnd()*.2),w*.62,0);
+  tips.push([x1,y1]); };
+ for(let i=0;i<n;i++){ const t=(i+.5)/n*2-1;
+  stem(t*h*.12,0,t*(grass?.75:.95)+(rnd()-.5)*.2,
+   h*(.66+rnd()*.34)*(1-Math.abs(t)*.22),h*(grass?.05:.066),1); }
+ c.fillStyle='rgba(226,240,254,.8)';
+ if(!grass)for(const [tx,ty] of tips)if(rnd()<.42){ c.beginPath(); c.ellipse(tx,ty-h*.02,h*.05,h*.03,(rnd()-.5)*.8,0,6.283); c.fill(); }
+ c.fillStyle='rgba(208,225,243,.92)'; c.beginPath(); c.ellipse(0,h*.03,h*.32,h*.1,0,0,6.283); c.fill(); c.restore(); }
+/** The luck of one spot on the map: always the same there, so nothing by the road ever changes. */
+const vSpotRng=(x,y)=>villageRng(villageHash('b'+Math.round(x*50)+','+Math.round(y*50)));
+/** What grows by the fence at (x, y), told before it is drawn: nothing (most often), a bush at one end or behind it, or dry grass. */
+function vFenceBush(x,y){ const r=vSpotRng(x,y),k=r(); return {rnd:r,left:r()<.5,kind:k<.42?'none':k<.68?'end':k<.84?'behind':'grass'}; }
+/** Bohemian village 3/4 yard wall with snow drift, some with a winter bush:
+ *  0 = dry-stone, 1 = wrought-iron, 2 = split-rail. */
 function vFence(c,x,y,kind){
- c.save(); c.translate(x,y); const k=(kind|0)%3;
+ const B=vFenceBush(x,y),k=(kind|0)%3; c.save(); c.translate(x,y);
  c.fillStyle='rgba(196,216,238,.42)'; c.beginPath(); c.ellipse(.5,.6,.45,.085,0,0,6.283); c.fill();
  c.fillStyle='rgba(3,7,14,.35)'; c.beginPath(); c.ellipse(.52,.61,.44,.062,0,0,6.283); c.fill();
- c.strokeStyle='#060a12'; c.lineJoin='round';
+ if(B.kind==='behind')vBush(c,B.left?.3:.68,.48,.3,B.rnd);
+ c.strokeStyle='#060a12'; c.lineJoin='round'; c.lineCap='butt';
  if(k===0){
   c.lineWidth=.017;
   for(let r=0;r<2;r++)for(let u=.11;u<.83;){ const sw=.14+((u*17+r*7)%5)*.024,sy=.49-r*.082;
@@ -146,7 +159,9 @@ function vFence(c,x,y,kind){
   for(const px of [.13,.49,.85]){ c.fillStyle='#312216'; c.beginPath(); c.roundRect(px-.03,.35,.06,.25,.014); c.fill(); c.stroke();
    c.fillStyle='rgba(222,238,254,.85)'; c.beginPath(); c.ellipse(px,.35,.035,.017,0,0,6.283); c.fill(); }
  }
- vShrub(c,k%2?.89:.11,.55,.11);
+ if(B.kind==='end')vBush(c,B.left?.08:.91,.6,.24+B.rnd()*.07,B.rnd);
+ if(B.kind==='grass')
+  for(const gx of B.left?[.03,.12]:[.86,.95])vBush(c,gx,.6+B.rnd()*.03,.15+B.rnd()*.05,B.rnd,true);
  c.restore(); }
 /** Centerpiece stone village well (4) or snow-dusted wooden handcart (5), in local prop coordinates. */
 function vWellOrCart(c,k){
@@ -182,7 +197,8 @@ function vProp(c,x,y,s,kind){
  c.fillStyle='rgba(3,7,14,.42)'; c.beginPath(); c.ellipse(.03,.035,.3,.11,0,0,6.283); c.fill();
  c.strokeStyle='rgba(5,9,16,.84)'; c.lineWidth=.02; c.lineJoin='round';
  if(k>=4){ vWellOrCart(c,k); c.restore(); return; }
- if(k===0){ vShrub(c,-.12,-.03,.09);
+ if(k===0){ const r=vSpotRng(x,y),g=r(); // some boulders have a bush or grass behind
+  if(g<.45)vBush(c,r()<.5?-.2:.2,-.03,.34,r,g<.15); c.strokeStyle='rgba(5,9,16,.84)'; c.lineWidth=.02;
   for(const [ox,oy,w,h] of [[-.09,0,.17,.15],[.11,0,.16,.13],[0,.02,.15,.12]]){
    const bg=c.createLinearGradient(ox-w,oy-h,ox+w,oy+h); bg.addColorStop(0,'#5d7590'); bg.addColorStop(1,'#192536');
    c.fillStyle=bg; c.beginPath(); c.moveTo(ox-w,oy+.03); c.lineTo(ox-w*.7,oy-h*.8); c.lineTo(ox+w*.1,oy-h);
