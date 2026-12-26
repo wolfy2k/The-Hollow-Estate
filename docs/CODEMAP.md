@@ -49,7 +49,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village.js (330) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (211) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-hero.js (53) The hero of the hero page (js/village-roster.js), whole and breathing: one small canvas beside the words. The figure press
-- js/village-roster.js (176) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
+- js/village-roster.js (179) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
 - js/village-build.js (152) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/village-works.js (217) Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
 - js/village-visitor.js (112) A visit (js/village-visit.js) as the player meets it: the figure beside the Notice Board (by the gate fire while no board stands),
@@ -171,4 +171,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (786) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:92 · Over the map: plan tray, first steps:135 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):144 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:193 · Pages in modals:215 · Supplies page: storehouse list, curios beside the heirloom broker:308 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:338 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:775
 
-Total JS: 22360 lines in 139 files.
+Total JS: 22363 lines in 139 files.
