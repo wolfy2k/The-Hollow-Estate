@@ -83,7 +83,7 @@ Checklist before generating: faces LEFT · the whole body is in frame · white b
 palette · it reads as a silhouette at thumbnail size (try squinting at it).
 
 ## Also optional: the map peak and the location card
-The peak is **painted and in the game (2026-12-27)**; the location card is still a capture of a code-drawn room (without the Common block's white background).
+The peak is **painted and in the game (2026-12-27)**; so are the location card and the ending.
 
 **Map peak** (`assets/v-summit.webp`; cut by hand, for a redo: `cutout.py` takes bright snow for paper and punches holes in it, so only the white that touches
 the edge of the picture goes, and the clouds are made see-through; then the snow toned down as in
@@ -114,8 +114,8 @@ Fix lines: "Too big and realistic. A small, compact model of a peak, seen from a
 "The snow melts into the white background. Paint it darker blue-grey with a crisp edge." · "Make the path and the cross clearer and larger, everything else simpler."
 Then measure the lit spots with `python tools/winfind.py assets/v-summit.webp` and update `summit` in `VWIN` (`js/village-art.js`).
 
-**Location card and ending** (`assets/loc-summit.webp` with him, `assets/loc-summit-end.webp` without; 1200x750). Today captures of the code-drawn
-clearing, the painted Krakonoš laid in. Style picture: the four `place-*.webp` scenes and `e-krakonos.webp` side by side on white. Message 1:
+**Location card and ending** (`assets/loc-summit.webp` with him, `assets/loc-summit-end.webp` without; 1200x750). **Painted and in the game
+(2026-12-27)**, 1200 wide, the ragged paper edge trimmed off. Kept for a redo. Style picture: the four `place-*.webp` scenes and `e-krakonos.webp` side by side on white. Message 1:
 ```
 Create ONE painting (landscape 16:9, the highest resolution you can make), a scene for my dark gothic game.
 

@@ -110,5 +110,5 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   (`summitWalk`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band
   (`summitBand`): clear night and forest low down, low cloud and stunted trees higher, blizzard and bare scree at the top
   and the boss; the storm quest by `EXP.storm`. Room objects: `js/scene-props-summit.js`.
-- Art: the map peak and Krakonoš are painted (2026-12-27); the White Alpha is a recoloured wolf (`python dev/make_summit_art.py`); `assets/loc-summit.webp` is a capture
-  of the boss clearing with Krakonoš laid in, `loc-summit-end.webp` the same clearing empty. Prompts for painted replacements: `docs/ART-PROMPTS-SUMMIT.md`.
+- Art: the map peak and Krakonoš are painted (2026-12-27); the White Alpha is a recoloured wolf (`python dev/make_summit_art.py`); `assets/loc-summit.webp` (he before
+  his seat) and `loc-summit-end.webp` (the seat empty) are painted too. Prompts: `docs/ART-PROMPTS-SUMMIT.md`.
