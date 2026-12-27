@@ -48,6 +48,8 @@ const VSTYLE={
  // clearing, plotClearR, so the site stays among the trees
  plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotClearR:1.15,
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
+ // open ground along the wall beside the Road Gate (village-wall.js), sideways / upright: middle and depth along the road, half length
+ wallClear:[{u:VE+.6,deep:.45,half:3.1},{u:VE+1.2,deep:.75,half:3.2}],
  // terrain dusk: edge darkening (alpha, px) + darkening away from the village + past the furthest camp reached (over `wildCells`)
  dusk:{edge:.32, edgePx:148, far:.36, farCells:11, wild:.38, wildCells:2.6}
 };

@@ -11,8 +11,11 @@ function vSnowCame(){ if(typeof _vTer!=='undefined')_vTer=null;
 /** The snow sheet of the village ground and the road map; null while it is still coming. */
 function vSnowReady(){ return picOf('assets/v-snow.webp',vSnowCame); }
 vSnowReady();
-function villageGateArt(portrait){
- return `<img class="vgate-art" src="assets/v-gate${portrait?'-port':''}.webp" alt="" draggable="false">`; }
+/** The gate twice, in one place: whole under the people, and over them what they pass below and behind (the arch and the towers, cut
+ *  out by `.vgate-front` in css/village.css). */
+function villageGateArt(portrait){ const src=`assets/v-gate${portrait?'-port':''}.webp`;
+ const img=cls=>`<img class="vgate-art${cls}" src="${src}" alt="" draggable="false">`;
+ return img('')+img(' vgate-front'); }
 function villageRumourArt(){
  return '<img class="vrumour-art" src="assets/v-rumour.webp" alt="" draggable="false">'; }
 /** Where something stands in the snow: a soft shadow that thins out to nothing (never a hard oval: owner), or with `rgb` a soft

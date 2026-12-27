@@ -1,4 +1,4 @@
-# js/village-art.js · 297 lines
+# js/village-art.js · 300 lines
 Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
-Consts: VWIN:234
-Functions: vSnowCame:9 vSnowReady:12 villageGateArt:14 villageRumourArt:16 vFoot:20 vBakePine:24 vBakeBirch:55 vTreeCache:78 vDrawTree:82 vLamp:86 vBush:109 vSpotRng:125 vFenceBush:127 vFence:130 vWellOrCart:164 vProp:191-232 vWinTable:233 villageWindowsHTML:293
+Consts: VWIN:237
+Functions: vSnowCame:9 vSnowReady:12 villageGateArt:16 villageRumourArt:19 vFoot:23 vBakePine:27 vBakeBirch:58 vTreeCache:81 vDrawTree:85 vLamp:89 vBush:112 vSpotRng:128 vFenceBush:130 vFence:133 vWellOrCart:167 vProp:194-235 vWinTable:236 villageWindowsHTML:296

@@ -250,6 +250,24 @@
       if (n.worksCleared > 40 || n.villageData > 400) return `the ground asked for the campaign's state ${JSON.stringify(n)}`;
       const m = await calls(['villageDrawTerrain'], () => { returnToVillage(); });
       return UI.screen !== 'hub' ? 'not home: ' + UI.screen : !m.villageDrawTerrain || 'the ground was painted again on arrival'; });
+    await step('the summary: the stage under it rests, and is drawn again for the next trip', async () => {
+      await DEV.toExplore({}); finishExpedition(true); if ($('#summary').hidden) return 'no summary'; await sleep(700);
+      const n = await calls(['stageDpr'], () => sleep(300)); if (n.stageDpr) return `drawn ${n.stageDpr} times under the summary`;
+      returnToVillage(); await DEV.toExplore({}); const m = await calls(['stageDpr'], () => sleep(500));
+      return m.stageDpr > 0 || 'the stage stays still on the next trip'; });
+    await step('a worksite: its ground is painted beside the village, not in the frame of the tap', async () => {
+      await DEV.toVillage({ best: '3' }); await waitFor(() => vSnowReady(), 8000); render(); await drain(); G.gold = 9000;
+      const id = Object.keys(TUNE.works.sites).find(i => !worksBuildWhy(i)); if (!id) return 'nothing to build';
+      villageBuildOn(true); villagePick(id); await drain(); const old = $('.vterrain'), key = _vTer.key; worksPlot(worksFreePlots()[0]);
+      if (!villageJob()) return 'not built'; if ($('.vterrain') !== old || _vTer.key !== key) return 'the whole ground was painted at once';
+      if (!await waitFor(() => $('.vterrain') !== old, 8000)) return 'the new ground never came';
+      const fits = _vTer.key === villageTerrainKey(villageGeo()) && $('.vterrain') === _vTer.cv;
+      return fits && $$('.vterrain').length === 1 || 'not the ground of this village'; });
+    await step('portraits: small copies, one for every hero', async () => {
+      for (const c of Object.keys(CLASSES)) { const d = document.createElement('div'); d.innerHTML = portraitHTML(c); const im = d.querySelector('img');
+        try { await im.decode(); } catch (e) { return c + ' has none: python dev/make_portraits.py'; }
+        if (im.naturalHeight > 330) return `${c}: ${im.naturalHeight} px high`; }
+      return true; });
     await step('frame budget: the road, standing and walking', async () => {
       await DEV.toExterior({}); await sleep(300); await drain(); if (!await roadKept()) return 'standing: the backdrop is never kept';
       const rest = await steady(() => frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
@@ -324,6 +342,9 @@
       const c = paceRun(...times(200, 33.3)); if (c.slice(-1) !== '0' || c.split('01').length > 3) return 'capped at 30: ' + c;
       const e = paceRun(...Array(6).fill([27, 16.7]).flat()); if (!/[12]/.test(e)) return 'slow only while walking: ' + e;
       const g = paceRun(...Array(8).fill([33, 16.7, 33, 16.7, 16.7])); if (!/[12]/.test(g)) return 'two of five frames late: ' + g;
+      const s = scene(), scr = UI.screen, w = s.walking; let h; UI.screen = 'expedition'; s.walking = 1;
+      try { h = paceRun(...times(7, fill)); } finally { s.walking = w; UI.screen = scr; }
+      if (h !== '0000000') return 'another sharpness in the middle of a walk: ' + h;
       const d = paceRun(...times(20, 16.7)); return d === '0'.repeat(20) || 'fast phone: ' + d;
     });
     await step('figure press: heroes are posed live on the GPU, breathe, and come back after a lost context', async () => {

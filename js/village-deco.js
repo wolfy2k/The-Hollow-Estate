@@ -123,7 +123,7 @@ function vClearing(geo){ const at=(u,v,r)=>[...vPt(geo,u,v),r],camps=/** @type {
   const wob=Math.sin(x*1.55+y*1.15)*.16+Math.cos(x*2.7-y*2.2)*.1;
   const dx=Math.max(Math.abs(x-VMID)-3.58,0),dy=Math.max(Math.abs(y-VMID)-3.58,0);
   let c=1-Math.max(0,Math.hypot(dx,dy)-(1.26+wob))/.64;
-  if(u>VE-.4)c=Math.max(c,1-Math.max(0,Math.abs(v-rw)-VSTYLE.roadHalfClear)/1.05);
+  if(u>VE-.4)c=Math.max(c,vWallOpen(geo.portrait,u,v)+wob*.6,1-Math.max(0,Math.abs(v-rw)-VSTYLE.roadHalfClear)/1.05);
   const kc=Math.round((u-(V_U0+VSTYLE.campStart))/V_CAMPGAP)+1;
   for(let k=Math.max(1,kc-1);k<=kc+1&&c<1;k++)c=blob(c,x,y,camp(k));
   for(let k=Math.max(1,kc-1);k<=kc&&c<1;k++){ const s=land(k); if(s)c=blob(c,x,y,at(s[0],s[1],VSTYLE.landClearR)); }
@@ -334,10 +334,12 @@ function* villageDrawTerrain(cv,geo,V){
  for(const d of items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
  for(const d of items)if(d.flat)vWeekThing(c,d);
  const trees=vForestTrees(geo),lands=vLandItems(geo); vPaintLands(c,geo,lands); yield; vTreeCache(); yield; let n=0;
- for(const d of [...trees,...vRoadSideItems(geo),...lands,...villageFell(geo),...items.filter(d=>!d.flat)].sort((a,b)=>a.sortY-b.sortY)){
+ const all=[...trees,...vRoadSideItems(geo),...lands,...vWallItems(geo),...villageFell(geo),...items.filter(d=>!d.flat)];
+ for(const d of all.sort((a,b)=>a.sortY-b.sortY)){
   if(++n%16===0)yield;
   if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')vLight(c,d);
   else if(d.t==='week')vWeekThing(c,d);
+  else if(d.t==='wall')vWallPiece(c,d);
   else if(d.t==='bush')vBush(c,d.x,d.y,d.s,vSpotRng(d.x,d.y),!!d.k);
   else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else if(d.t==='land')vLandPiece(c,d); else if(d.t==='grave')vGraveCross(c,d.x,d.y,d.fresh);
     else vProp(c,d.x,d.y,d.s,d.k); }

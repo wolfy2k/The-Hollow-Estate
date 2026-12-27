@@ -7,8 +7,7 @@
 'use strict';
 /** Painted terrain canvas, kept between renders (a render rebuilds the DOM, the terrain only changes with layout/size). */
 let _vTer=null;
-/** The terrain being painted ahead, {key, it: its steps} (villageAhead). */
-let _vTerJob=/** @type {any} */(null);
+let _vTerJob=/** @type {any} */(null); // the terrain being painted ahead, {key, it: its steps} (villageAhead)
 /** Geometry of the world for this viewport, in cells (road coordinates: see village-deco.js). */
 function villageGeo(){
  const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight;
@@ -70,7 +69,7 @@ function villageLabelHTML(name,sub,rest=''){
 function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait,sub=villageSub('gate');
  return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="${
    Tx('Road Gate, {x}',{x:sub.t.toLowerCase()})}"
-  style="left:${(p?VMID-1:VE)*cs}px;top:${(p?VE+.35:VMID-1)*cs}px;width:${(p?2:1)*cs}px;height:${(p?1.15:2)*cs}px;z-index:${p?20:15}">
+  style="left:${(p?VMID-1:VE)*cs}px;top:${(p?VE+.35:VMID-1)*cs}px;width:${(p?2:1)*cs}px;height:${(p?1.15:2)*cs}px">
   ${villageGateArt(p)}${villageGateDress(p)}<span class="vl">${villageLabelHTML(Tx('Road Gate'),sub)}</span></button>`; }
 function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.2*cs;
  return `<button class="vcamp${ok?'':' dim'}" data-act="villageCamp" data-a1="${c.k}"
@@ -112,17 +111,25 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
 /** All that shapes the terrain of this layout and size. */
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
  !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),villageWeekKey(),
- geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady()].join('|'); }
+ geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady(),villageStage()===2&&!!vTowerPic(geo.portrait)].join('|'); }
 /** Paint it, step by step. */
 function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),geo.portrait?'up':'wide');
  deco.items.push(...villageWeekItems(houses,deco,geo.portrait)); yield;
  yield* villageDrawTerrain(cv,geo,{houses,deco});
- _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch]),
+ _vTer={key,cv,size:geo.W+'x'+geo.H,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch]),
   well:deco.items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x+VMARGIN,d.y+VMARGIN])[0]}; }
-/** The terrain canvas: reused when nothing that shapes it has changed; what was begun ahead is only finished. */
+/** The terrain canvas: reused when nothing that shapes it has changed; what was begun ahead is only finished. In Build mode (a house
+ *  raised, moved, a plot cleared) the one on screen stays for a moment and the new one is painted beside the game. */
 function villageTerrain(geo,houses){ const key=villageTerrainKey(geo); if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
+ if(UI.vBuild&&_vTer&&!_vTer.lost&&_vTer.cv.isConnected&&_vTer.size===geo.W+'x'+geo.H)return villageGroundLater(key,geo,houses);
  const J=_vTerJob; _vTerJob=null; runSteps(J&&J.key===key?J.it:villageTerrainSteps(key,geo,houses)); return _vTer.cv; }
+/** Paint this ground in the pauses of the page, then draw the village on it; the old one until then. */
+function villageGroundLater(key,geo,houses){ if(!_vTerJob||_vTerJob.key!==key)_vTerJob={key,it:villageTerrainSteps(key,geo,houses)};
+ aheadJob('ground',ms=>{ const end=performance.now()+ms; if(UI.screen!=='hub'||!_vTerJob)return true;
+  do{ if(_vTerJob.it.next().done){ _vTerJob=null; // drawn by a job of its own: it may line up the next ground
+   return [{key:'ground:show',step:()=>{ if(UI.screen==='hub')renderVillage(); return true; }}]; } }while(performance.now()<end);
+  return false; }); return _vTer.cv; }
 /** Paint the ground of the village before the party is home (scene-ahead.js): while the summary is read, or the title shows. What
  *  the road still had in line is of no use any more. */
 function villageAhead(){ AHEAD.q.length=0; aheadJob('village',ms=>{ const end=performance.now()+ms; if(UI.screen==='hub')return true;

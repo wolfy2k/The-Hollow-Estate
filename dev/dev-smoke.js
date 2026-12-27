@@ -945,6 +945,43 @@
       _vHidAt = Date.now() - VTER_AWAY - 1; back();
       return $('.vterrain') !== fresh || 'ground not repainted after a long absence';
     });
+    await step('village wall: a ruin with gaps in the Hamlet, whole in the Village, high with two towers in the Town; the road stays free, the forest the same', async () => {
+      await DEV.toVillage({}); const was = _vStageForce, woods = new Set();
+      try {
+        for (const portrait of [false, true]) { const high = [];
+          for (const st of [0, 1, 2]) { _vStageForce = st; const geo = { ...villageGeo(), portrait }, items = vWallItems(geo), ds = Array.from({ length: 52 }, (_, i) => i / 10);
+            const h = [0, 1].flatMap(s => ds.map(d => vWallHigh(st, s, d))); high.push(Math.max(...h));
+            if ((Math.min(...h) < .05) !== (st === 0)) return `stage ${st}: gaps are ${st ? 'left' : 'missing'}`;
+            if (items.filter(o => o.tower).length !== (st === 2 ? 2 : 0)) return `stage ${st}: towers`;
+            if ([0, 1].some(s => ds.some(d => { const [x, y] = vWallAt(portrait, s, d); return Math.abs((portrait ? x : y) - VMID) < VSTYLE.roadHW; }))) return 'the wall stands on the road';
+            woods.add(portrait + JSON.stringify(vForestTrees(geo))); }
+          if (high[2] <= high[1] || high[1] < high[0]) return 'the wall does not grow: ' + high; }
+      } finally { _vStageForce = was; }
+      return woods.size === 2 || 'the forest changed with the stage';
+    });
+    await step('village wall: nobody walks through it (every kind of walk, both ways round), people pass over the cobbles and under the arch of the gate', async () => {
+      const w = /** @type {any} */ (window), real = w.villageWalkFrames, ways = /** @type {number[][][]} */ ([]); let raw = 0;
+      const over = (geo, p) => p.some((b, i) => i && vWallHit(geo, p[i - 1], b));
+      try {
+        w.villageWalkFrames = (geo, pts, ...rest) => { ways.push(pts); return real(geo, pts, ...rest); };
+        for (const box of [[1280, 800], [390, 844]]) { UI.vBox = box; const tag = box[0] > box[1] ? 'wide ' : 'upright ';
+          for (const mood of ['won', 'boss', 'death']) { ways.length = 0; await DEV.toVillage({ mood, up: '1' }); const geo = villageGeo(), P = _vTer.paths, W = $('#vworld'), gen = _vWalkGen;
+            if (geo.portrait !== box[0] < box[1]) return tag + 'is not the way round it should be';
+            const seat = villageFireSeat(geo, 1), all = [...vDoFireWays(geo, P, seat.to), [seat.from, seat.mid, seat.to], worksRoute(geo, 0), worksRoute(geo, 1), villageRoadIn(geo, 1, villageRoadEdge(geo)).pts,
+              ...Array.from({ length: 30 }, () => villageLaneRoute(P)).filter(Boolean)];
+            if (all.some(p => over(geo, p))) return tag + 'a way was laid through the wall';
+            for (const k of ['fire', 'well', 'board', 'lamp', 'grave']) { _vDoAt.clear(); vDoSolo(k, geo, gen, false); }
+            for (const board of [0, 1]) { UI.visitGo = { k: Object.keys(VISIT_LOOK).find(k => k !== 'thief'), at: visitSpot(geo), board: !!board }; visitLeaves(geo, gen); }
+            // the guard itself: straight from every house over the wall, and back
+            for (const id in villageHouses()) for (const v of [-4, -1.5, 1.5, 4]) { const [x, y] = villageHouses()[id], a = [x + 2, y + 2], b = vPt(geo, V_U0 + 1.5, VMID + v);
+              for (const p of [[a, b], [b, a]]) { if (over(geo, p)) raw++; villageWalkOne(W, geo, p, { kind: 'wife', sz: 1, sp: 1 }, 0, gen); } }
+            const bad = ways.find(p => over(geo, p)); if (bad) return tag + 'through the wall: ' + JSON.stringify(bad.map(p => p.map(n => +n.toFixed(1))));
+            const z = sel => +getComputedStyle($(sel)).zIndex, at = vPt(geo, VE + .9, VMID), rows = villageWalkFrames(geo, [at, [at[0] + .1, at[1]]], 1, [0, 0]).rows[0][1];
+            if (!(z('.vgate-art:not(.vgate-front)') < rows && rows < z('.vgate-front') && z('.vgate-front') < z('.vgate .vl'))) return tag + 'the layers of the gate: ' + rows;
+            for (let x = 1; x < VGRID; x++) for (let y = 1; y < VGRID; y++) if (over(geo, vWeekTracks([x, y], geo.portrait).map(p => [p[0] + VMARGIN, p[1] + VMARGIN]))) return tag + 'tracks through the wall'; } }
+      } finally { w.villageWalkFrames = real; UI.vBox = null; UI.visitGo = null; _vPage = null; }
+      return raw > 50 || 'the guard was not put to the test: ' + raw;
+    });
     await step('village growth: stage from charters and levels, never back, one toast per stage, none on load', async () => {
       await toHub({}); _vStageForce = null; G.village = { houses: {}, grid: VGRID, owned: [] }; G.upgrades = { smith: 0, guild: 0, tavern: 0, abbey: 0, coach: 0, sanitarium: 0 };
       G.stageSeen = 0; if (villageStage() !== 0) return 'a fresh campaign is not stage 0';
@@ -1414,7 +1451,8 @@
       const bar = () => $('#vdock').innerHTML === as(villageBarHTML()) && !!$('#vpop') && pics($('#vpop').innerHTML) === pics(as(villagePopHTML())), marked = () => $$('.vh.sel').map(e => e.dataset.house).join();
       villagePlanList(); if (!UI.vTray || !bar()) return 'the list'; villagePlanList(); if (UI.vTray || !bar()) return 'the list put away'; render(); if (!bar()) return 'the bar after a render';
       UI.vSel = 'smith'; villageBarRefresh(); if (marked() !== 'smith') return 'not marked'; UI.vSel = null; renderVillage(); if (marked()) return 'still marked: ' + marked();
-      const spot = vFirstSpot('tavern'); if (!spot || !villagePlace('tavern', spot[0], spot[1])) return 'no room to move a house'; _vAtFire.add(G.roster[0].id); renderVillage();
+      const spot = vFirstSpot('tavern'); if (!spot || !villagePlace('tavern', spot[0], spot[1])) return 'no room to move a house'; _vAtFire.add(G.roster[0].id);
+      const old = $('.vterrain'); renderVillage(); if (!await waitFor(() => $('.vterrain') !== old, 8000)) return 'no new ground after a house moved';
       if (!people().length || !people().every(e => e.classList.contains('vcame'))) return 'nobody after a house moved'; if (!$('.vfire-hero') || !_vFireHeld) return 'the hero at the fire did not wait';
       vGhost(1, 1, true, vHouseImg('smith'), [2, 2]); villageBuild(); if (!$('#vghost').hidden || $('.vgrid') || page.classList.contains('vbuild') || !page.isConnected) return 'Build mode left something behind';
       return !_vFireHeld || 'the hero at the fire still waits'; });
