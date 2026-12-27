@@ -66,7 +66,7 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
   event waiting, in a fight, it makes way after `TUNE.ms.eventQueue`.
 - `showGain(title,gainTake(),{story,note})`: what a fight, chest or find gave, one total (`gainLoot` / `gainAdd` collect it). Stays until the
   party moves on (`narrRelease`); the Pack keeps the last one (`EXP.lastGain`).
-- `guide` / `tut`: a tip with "Got it". `narrate(text)`: a quiet line of story, in a fight only with `fight=true` (its start, a boss).
+- `guide` / `tut`: a tip with "Got it"; it also goes when the player moves on (`tipDone`), and in a fight an attack line shows over it. `narrate(text)`: a quiet line of story, in a fight only with `fight=true` (its start, a boss).
   `msgLine(html)`: who attacks whom. `msgNote(text)` / `toast`: the answer to a tap that did nothing, shown at once.
 - `hint(howTo(text))`: how to walk and what to tap, only on the first `TUNE.expedition.hintRuns` expeditions. Fights have no hint.
 - New text in an expedition: pick one of these, never a new element. Do not add a message for what a number or a frame already shows

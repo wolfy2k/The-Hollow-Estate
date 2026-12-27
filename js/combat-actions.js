@@ -12,13 +12,13 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
   setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line" style="color:#ffab9e">${reason}</span>
    ${uiBtn({label:Tx('Close'),act:'closePreview',flat:true})}`);
   return; }
- SFX.click();
+ SFX.click(); tipDone();
  C.selSkill=C.selSkill===i?null:i; s.hoverUid=null;
  if(C.selSkill!=null){ const tg=validTargets(u,sk);
   const pref=sk.to==='ally'?[...tg].sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0]:tg[0];
   s.selTargetUid=pref?pref.uid:null; } else s.selTargetUid=null;
  if(C.selSkill!=null)tut('preview',
-   Tx('The strip below foretells the blow. Tap a glowing target to strike.'));
+   Tx('The strip below foretells the blow. Tap a glowing target to strike.'),'pick');
  updateHUD(); }
 function unitInfo(u){ const st=unitStats(u);
  const sts=[],omen=omenNote(u);
@@ -81,11 +81,12 @@ async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  if(!u||C.phase!=='player')return;
  const arr=C.heroes,i=arr.indexOf(u),j=i+dir;
  if(j<0||j>=arr.length){ SFX.deny(); toast(j<0?Tx('Already at the front of the line'):Tx('Already at the back of the line')); return; }
- [arr[i],arr[j]]=[arr[j],arr[i]]; layoutCombat();
+ tipDone(true); [arr[i],arr[j]]=[arr[j],arr[i]]; layoutCombat();
  clog(Tx('{who} repositions to rank {x}.',{...unitT(u),x:(j+1)}));
  C.phase='anim'; C.selSkill=null; SFX.step(true); updateHUD();
  await gsleep(620); endTurn(); }
 async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='player')return;
+ tipDone(true);
  clog(Tx('{who} holds position, breathing hard.',unitT(u)));
  const sh=Math.min(u.hero.stress,TUNE.combat.passStressHeal); u.hero.stress-=sh; if(sh)SFX.calm(panAt(u.x)); else SFX.click();
  if(sh)floater(u.x,fy(u,40),Tx('−{sh} stress',{sh}),'#bfe3ff',22);

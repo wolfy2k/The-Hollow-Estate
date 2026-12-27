@@ -5,6 +5,7 @@
 'use strict';
 async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  if(!C||actor.dead)return;
+ if(actor.side==='hero')tipDone(true);
  C.phase='anim'; C.selSkill=null; s.selTargetUid=null; hint(''); updateHUD();
  if(skill.sweep)targets=validTargets(actor,skill); // whichever foe was tapped
  spendSkill(actor,skill);

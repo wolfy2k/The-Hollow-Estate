@@ -201,7 +201,7 @@ function finishHeroRows(survivors,success,seal=false){
 /* Campaign-complete recap: presentation of data the campaign already keeps. */
 /** The summary line of a beaten location boss: how many of the seals the final boss asks for are held. */
 function sealLineHTML(){ const n=sealsHeld(),all=sealBosses().length;
- return `<p class="gold" style="margin:6px 0">✠ ${Tx('Seal {n} of {all}',{n,all})}${n<all?` · ${Tx('{x} still to win',{x:all-n})}`:` · ${Tx('every seal is yours')}`}</p>`; }
+ return `<p class="gold" style="margin:6px 0">✠ ${Tx('Seal {n} of {all}',{n,all})}${n<all?` · ${Tx('{x} still to win, further up the Mountain Road',{x:all-n})}`:` · ${Tx('every seal is yours')}`}</p>`; }
 function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
  const fallen=G.graveyard;
  return `<h3 class="cz" style="color:var(--gold2);margin-top:6px">${Tx('The Reeve’s Ledger, Closed')}</h3>
@@ -221,7 +221,8 @@ function confirmNewCampaign(){ confirmModal(
     +'everything.'),()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); newGame(); },Tx('Begin a new campaign')); }
-function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();
+function returnToVillage(){ if(EXP&&EXP.over)G.sealsSeen=sealsHeld(); // the summary told of it: the village does not say it again
+ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();
  save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
 /** The scene as no run left it. */
 function resetSceneAfterRun(){ const s=scene();

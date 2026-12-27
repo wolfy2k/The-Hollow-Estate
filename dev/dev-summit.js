@@ -162,6 +162,21 @@
       }
       return true;
     });
+    await step('curio cards: a weather cross says it always lights and what it costs, a quirk counts on both sides', async () => {
+      await DEV.toExplore({ mission: 'crosses' }); const room = EXP.map.rooms[EXP.room]; room.type = 'curio'; room.curio = SUMMIT_CURIOS.find(c => c.beacon).key;
+      room.cleared = false; EXP.prov.oil = 2; EXP.torch = 80; scene().curioChoice = true; updateHUD();
+      const t = $$('.curio-btn').map(b => b.textContent), n = TUNE.summit.beaconLight;
+      if (t.length !== 2 || t.some(x => !x.includes('Lights the beacon') || /Reward|Harm/.test(x))) return 'cards: ' + t.join(' | ');
+      if (!t[0].includes('−' + n) || !t[1].includes('keeps its light')) return 'the price is not said: ' + t.join(' | ');
+      const odds = curioOdds([['stress', .5, ''], ['quirk', .5, '']]).join(); return odds === 'possible,likely' || 'a quirk left out: ' + odds;
+    });
+    await step('a seal is told once: on the summary, or in the village when the game was closed there', async () => {
+      await DEV.toExplore({ mission: 'krakonos' }); G.sealsSeen = sealsHeld(); finishExpedition(true); await sleep(200);
+      if (!/Seal \d of/.test($('#summary').innerText)) return 'the summary does not say it';
+      if (G.sealsSeen >= sealsHeld()) return 'marked before it was read';
+      returnToVillage(); await sleep(150); if ($('[data-vh="seal"]')) return 'the village says it again';
+      G.sealsSeen--; render(); const again = !!$('[data-vh="seal"]'); closeModal(); return again || 'a seal nobody was told of stays silent';
+    });
   }
 
   async function smokeSummit(step) {

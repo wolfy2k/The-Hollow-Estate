@@ -300,7 +300,7 @@ function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-
 </div>
   ${uiFoot([{label:Tx('Continue in Village'),act:'closeModal'},
    {label:Tx('Begin a New Campaign'),act:'confirmNewCampaign',tone:'primary'}])}</div>`,'',true); }
-/** A seal not yet announced in the village (a location boss beaten): one modal per seal, the end of that act. */
+/** A seal the player was not told of (the summary says it, returnToVillage marks it; the game was closed on it): one modal per seal. */
 function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
  const n=sealsHeld(),seen=G.sealsSeen||0; if(n<=seen)return;
  G.sealsSeen=seen+1; save(); const bosses=sealBosses(),all=bosses.length;

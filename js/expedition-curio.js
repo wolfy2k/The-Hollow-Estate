@@ -9,7 +9,11 @@ function addStress(h,amt,why){ const st=heroStats(h);
  // outside a fight the breaking point waits for the next arrival (settleBreaks); resting before then does not undo it
  if(!(EXP&&EXP.combat)&&h.stress>=TUNE.stress.resolve&&!h.resolved)h.breaking=true;
  if(h.stress>=TUNE.stress.max)heartAttack(h);
+ else if(h.stress>=TUNE.stress.strained&&!h.resolved&&EXP&&!EXP.over)stressTip(h);
  return real; }
+/** First time a hero is strained: what the second bar does, while there is still time to act on it. */
+function stressTip(h){ tut('stress',Tx('Stress is building on {h}. At {resolve} a hero may break: weaker, and apt to refuse to act. '
+  +'Pass and the camp fire calm; at home the Tavern and the Abbey do.',{...heroT(h),resolve:TUNE.stress.resolve})); }
 /* At max stress the heart gives out: HP 0 (Death's Door in a fight, and the next fight starts there), stress drops
    to heartDrop. Said loudly, like Death's Door from a blow, so the player sees why a hero is suddenly at 0. */
 function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;

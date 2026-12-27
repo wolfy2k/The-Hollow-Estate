@@ -65,7 +65,7 @@ function wayLight(e){ const s=scene();
 function wayListen(){ const bar=$('#action-bar');
  for(const t of ['pointerdown','pointermove','pointerup','pointercancel','pointerleave','focusin','focusout'])
   bar.addEventListener(t,wayLight); }
-function goWay(id){ const s=scene(); if(!EXP||s.busy)return; s.wayLit=false; s.hoverDoor=null;
+function goWay(id){ const s=scene(); if(!EXP||s.busy)return; s.wayLit=false; s.hoverDoor=null; tipDone();
  if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP);
  moveToRoom(id); }
 /* controls reachable via data-act (see core.js registerFns) */
