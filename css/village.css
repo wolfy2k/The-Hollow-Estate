@@ -777,6 +777,7 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
  .ros.open .win-more{display:none}
  .ros:not(.open) .ros-detail,.ros.open .ros-list{display:none}
  .ros-detail{border-left:0}
+ .ros-row.sel{background:none;box-shadow:none} /* no page beside the list, so nothing to point at */
  .hp-head{grid-template-areas:"back back prev next" "pt name name name" "pt sum sum sum"}
  .hp-head .ros-back{grid-area:back;display:inline-flex}
  .ros.open.ros-anim .ros-detail{animation:rosSlide .2s ease-out}
