@@ -210,7 +210,8 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
  // a hero breathes and flinches part by part; the fallen keep the still figure
  const pose=u.dead||u.side!=='hero'?null:u.flee&&u.flee.pose||heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction,
   act:u.act,rank:C.heroes.indexOf(u),spent:!!C.lost||heroSpent(u.hero,u.hp)});
- const step=u.stepD=(u.stepD||0)+((isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:strikeRoom(u,h))-(u.stepD||0))*Math.min(1,dt*14);
+ const out=isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:strikeRoom(u,h);
+ const step=u.stepD=(u.stepD||0)+(out-(u.stepD||0))*Math.min(1,dt*14);
  drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y,h,Object.assign(o,{pose,slot:u.hero?'h'+u.hero.id:'u'+u.uid}));
  ctx.restore();
 }
