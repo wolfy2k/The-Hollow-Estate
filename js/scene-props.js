@@ -42,7 +42,8 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
 /* Select and draw the room object prop for this room or curio. */
 function roomPropKind(room){
  if(room.peak)return 'summitcross';
- return room.type==='treasure'?'chest':room.type==='rest'?(mineOn()?'brazier':summitOn()?'shelterfire':'rest'):room.type==='boss'?'boss':
+ return room.type==='treasure'?(summitOn()?'weatherhut':'chest'):
+  room.type==='rest'?(mineOn()?'brazier':summitOn()?'shelterfire':'rest'):room.type==='boss'?'boss':
   /Strongbox/.test(room.curio)?'chest':/Portrait/.test(room.curio)?'portrait':
   /Grave/.test(room.curio)?'grave':/Table/.test(room.curio)?'table':
   /Ore Cart/.test(room.curio)?'orecart':/Barbara/.test(room.curio)?'barbara':/Canary/.test(room.curio)?'canary':
@@ -80,7 +81,7 @@ function drawRoomPropKind(ctx,t,room,x,y,spent=false){
  }
  else{ const f={orecart:propOreCart,barbara:propBarbara,canary:propCanary,winch:propWinch,powder:propPowder,silvervein:propSilverVein,
    brazier:propBrazier,beacon:propBeacon,sledge:propSledge,stonecairn:propCairn,herbs:propHerbs,ironbox:propIronBox,
-   echostone:propEchoStone,shrine:propShrine,shelterfire:propShelterFire,summitcross:propSummitCross,
+   echostone:propEchoStone,shrine:propShrine,shelterfire:propShelterFire,summitcross:propSummitCross,weatherhut:propWeatherHut,
    stocks:propStocks,ledger:propLedger}[kind]; if(f)f(ctx,t,x,y,spent); }
 }
 /* Strongbox / treasure chest: baked once (campBake, 2x) and drawn at the ground point (x,y). */

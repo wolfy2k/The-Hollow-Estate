@@ -110,6 +110,15 @@ function sumTrail(q,w,y0,y1){ const deep=y1-y0,wv=(x,a,b,c)=>a*Math.sin(x/w*25.1
  line(near,1); q.strokeStyle='rgba(232,241,252,.62)'; q.lineWidth=2.6; q.stroke(); // the near lip, lit
  line(near,3.4); q.strokeStyle='rgba(20,28,48,.22)'; q.lineWidth=2; q.stroke(); }
 /** Drifts passing right in front of the camera, below the party's feet (none on phones: no room there). */
+/** Driven snow, one picture of flakes and streaks that repeats both ways: laid behind the party and, faster, in front of it. */
+function sumFlurryTile(){ return sumTile('flurry',720,520,(q,w,H)=>{ q.lineCap='round';
+ for(let i=0;i<190;i++){ const x=extHash(i*2.17)*w,y=extHash(i*4.91)*H,near=extHash(i*7.7),l=5+near*near*34,r=.7+near*1.5;
+  q.strokeStyle=`rgba(232,240,252,${(.22+.5*extHash(i*3.3)).toFixed(2)})`; q.lineWidth=r;
+  for(const ox of [-w,0,w])for(const oy of [-H,0,H]){ q.beginPath(); q.moveTo(x+ox,y+oy); q.lineTo(x+ox+l,y+oy-l*.24); q.stroke(); } } }); }
+/** It snows as hard as the wind blows (k: summitWind): nothing below a fresh breeze. sp: how fast, off: where the picture starts. */
+function sumFlurry(ctx,t,k,top,sp,off){ const a=clamp((k-.5)*.85,0,.8); if(a<.02)return; const c=sumFlurryTile(),v=(260+300*k)*sp;
+ const ox=extWrap(t*v+off,720),oy=extWrap(t*v*.24+off,520); ctx.save(); ctx.globalAlpha=a*(sp<1?.8:.55);
+ for(let y=top-520+oy;y<VH;y+=520)for(let x=-ox;x<VW;x+=720)ctx.drawImage(c,x,y,720,520); ctx.restore(); }
 function sumFrontTile(band){ return sumTile('front'+band,1900,110,(q,w,H)=>{
  for(let i=0;i<8;i++){ const x=(i+.3+extHash(i*3.1)*.4)*w/8,rw=170+extHash(i*5.7)*160,y=H*.7+extHash(i*2.3)*H*.2;
   for(const o of [-w,0,w]){ q.save(); q.translate(x+o,y); q.scale(1,.2); const g=q.createRadialGradient(rw*.25,-rw*.7,4,0,0,rw);

@@ -115,6 +115,8 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   text from `summitSignInfo`, names `summitTrail`). The party walks like on the road: it stays put while the land scrolls
   (`summitWalk`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band
   (`summitBand`): clear night and forest low down, low cloud and stunted trees higher, blizzard and bare scree at the top
-  and the boss; the storm quest by `EXP.storm`. Room objects: `js/scene-props-summit.js`.
+  and the boss; the storm quest by `EXP.storm`; the Pilgrim Steps stay under a clear sky (at the cross the whole valley is seen). On a walk the next
+  clearing's weather comes over the old one (`summitMix`, `sumOver`), never at a stroke; how hard it snows is `summitWind` (`sumFlurry`).
+  The stash is the weather hut (`propWeatherHut`), a rest is a shelter. Beside a find the boards are short (`extPostObj`), so they never reach it. Room objects: `js/scene-props-summit.js`.
 - Art: the map peak and Krakonoš are painted (2026-12-27); the White Alpha is a recoloured wolf (`python dev/make_summit_art.py`); `assets/loc-summit.webp` (he before
   his seat) and `loc-summit-end.webp` (the seat empty) are painted too. Prompts: `docs/ART-PROMPTS-SUMMIT.md`.

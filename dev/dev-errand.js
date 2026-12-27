@@ -83,7 +83,7 @@
         if (!(Math.abs(e - FOOT_EXT[k]) <= 8)) bad.push('ext ' + k + ' art ' + e + ' table ' + FOOT_EXT[k]);
       }
       for (const k of Object.keys(FOOT_ROOM)) {
-        const room = k === 'chest' ? { type: 'treasure' } : k === 'summitcross' ? { type: 'empty', peak: true } : ROOMS[k];
+        const room = k === 'chest' ? { type: 'treasure' } : k === 'weatherhut' ? { type: 'treasure' } : k === 'summitcross' ? { type: 'empty', peak: true } : ROOMS[k];
         const e = leftEdge((g, x, y) => k === 'brazier' ? propBrazier(g, 0, x, y) : k === 'shelterfire' ? propShelterFire(g, 0, x, y)
           : drawRoomPropKind(g, 0, room, x, y)); // the mine's and the summit's rests
         if (!(Math.abs(e - FOOT_ROOM[k]) <= 8)) bad.push('room ' + k + ' art ' + e + ' table ' + FOOT_ROOM[k]);

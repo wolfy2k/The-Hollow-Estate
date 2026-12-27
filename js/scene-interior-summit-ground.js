@@ -68,14 +68,26 @@ function sumCairn(q,x,y,r,sd){ let yy=y;
   sumStone(q,x+dx,yy-hh/2,w,hh/2+1,sd*7+i); sumSnow(q,x+dx-w*.75,x+dx+w*.4,yy-hh*.85,2+hh*.25,sd+i); yy-=hh; } }
 /* ---- the whole picture ---- */
 /** The landscape behind a clearing (replaces the room's walls and floor). */
-function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),band=summitBand(),rm=reducedMotion();
- const white=band===2?g=>{ g.fillStyle='rgba(150,160,174,.1)'; g.fillRect(-VW,-240,VW*3,VH+480); }:null; // the blizzard's white-out
+function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),[band,next,k]=summitMix(),rm=reducedMotion();
+ const w=(band===2?1-k:0)+(next===2?k:0); // the blizzard's white-out
+ const white=w?g=>{ g.fillStyle=`rgba(150,160,174,${.1*w})`; g.fillRect(-VW,-240,VW*3,VH+480); }:null;
  const B=bgLayers(ctx,'summit',[stageKey(),camX.toFixed(2),band].join('|'),.28,white,true),my=bgBleed(s).y,
   top=Math.round(horY-sumFarTile(band,horY).height)+4;
  B.layer('far',-my,FLOOR+6+my,g=>sumFarStill(g,camX,band,horY),()=>sumFarLive(ctx,rm?0:t,camX,band,horY),
   Math.round(horY+sumHazeTile(band).height*.8));
  B.layer('land',top,VH+my-top,g=>sumNearStill(g,camX,band,horY));
+ sumOver(ctx,rm?0:t,camX,next,horY,k);
  B.wash(); B.veil(); bgSnow(s,dt); summitLive(ctx,t,{top:L.stageTop},s,dt); }
+/** The landscape the party climbs into, laid over the one it leaves, k 0..1: painted whole on a canvas of its own, so nothing of the
+ *  old one shows through its hills. The canvas is given back when the walk is over. */
+let SUM_OVER=/** @type {HTMLCanvasElement|null} */(null);
+onCanvasesLost(()=>{ SUM_OVER=null; });
+function sumOver(ctx,t,camX,band,horY,k){ if(!k){ if(SUM_OVER){ SUM_OVER.width=SUM_OVER.height=0; SUM_OVER=null; } return; }
+ const c=SUM_OVER||(SUM_OVER=document.createElement('canvas')),C=ctx.canvas;
+ if(c.width!==C.width||c.height!==C.height){ c.width=C.width; c.height=C.height; }
+ const g=c.getContext('2d'); if(!g)return; g.setTransform(ctx.getTransform());
+ sumFarStill(g,camX,band,horY); sumFarLive(g,t,camX,band,horY); sumNearStill(g,camX,band,horY);
+ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=k; ctx.drawImage(c,0,0); ctx.restore(); }
 /** The near half: rolling ranges, foothills, the wood behind the trail, the trail itself. */
 function sumNearStill(ctx,camX,band,horY){ const far=sumFarTile(band,horY); sumScroll(ctx,far,camX,.05,horY-far.height+6);
  const fh=sumFoothillTile(band,horY); sumScroll(ctx,fh,camX,.14,horY+(FLOOR-horY)*.3-fh.height*.4);
@@ -92,10 +104,12 @@ function sumNearStill(ctx,camX,band,horY){ const far=sumFarTile(band,horY); sumS
 /** The landscape of the bands of these clearings, painted before the party climbs there (scene-ahead.js). */
 function summitAhead(ids){
  for(const band of new Set(ids.map(id=>summitBand(id,id===EXP.room?0:1))))aheadProp('summit'+band,g=>{ const horY=extHorY();
- sumFarStill(g,0,band,horY); sumFarLive(g,0,0,band,horY); sumNearStill(g,0,band,horY); if(!PORTRAIT&&VH-FLOOR>150)sumFrontTile(band); }); }
+ sumFarStill(g,0,band,horY); sumFarLive(g,0,0,band,horY); sumNearStill(g,0,band,horY);
+ if(band)sumFlurryTile(); if(!PORTRAIT&&VH-FLOOR>150)sumFrontTile(band); }); }
 /** In front of the heroes: spindrift skimming the ground. */
-function drawSummitFront(ctx,t){ const camX=scene().camX||0,band=summitBand();
+function drawSummitFront(ctx,t){ const camX=scene().camX||0,[was,next,m]=summitMix(),band=m>.5?next:was;
  if(!PORTRAIT&&VH-FLOOR>150){ const f=sumFrontTile(band); sumScroll(ctx,f,camX,1.3,VH-f.height+34); }
- if(reducedMotion())return; const k=1+(EXP.storm||0)*.15; ctx.save(); ctx.globalCompositeOperation='screen';
+ if(reducedMotion())return; sumFlurry(ctx,t,summitWind(),L.stageTop,1,370);
+ const k=1+(EXP.storm||0)*.15; ctx.save(); ctx.globalCompositeOperation='screen';
  for(let i=0;i<4;i++){ const fx=extWrap(i*390-t*(70+i*24)*k-camX*1.1,VW+520)-260; softGlow(ctx,RAMP_DRIFT,fx,FLOOR+2+i*9,220,28.6,.14); }
  ctx.restore(); }

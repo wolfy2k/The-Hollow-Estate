@@ -137,7 +137,7 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walk
  const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
  s.facing=dir; s.walking=dir;
  const tr=s.transit={from:EXP.room,to:id,back,dir,door:{id,kind:'right'},arrived:false,p:0,travelled:0,dist:D,
-  pan:0,partyX:0,dark:0,swing:0,cam0:back?cam0-D:cam0};
+  pan:0,partyX:0,dark:0,swing:0,cam0:back?cam0-D:cam0,bands:[summitBand(),summitBand(id,1)]};
  await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d;
   if(d>=D*.5&&!tr.arrived){ tr.arrived=true; if(onMid)onMid(); }
   s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });

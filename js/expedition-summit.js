@@ -43,8 +43,8 @@ function summitProgress(m){ const k=m.objective,g=EXP.goal||0;
  if(k==='hunt')return {cur:g,need:m.need,long:Tx('The White Alpha beaten: {g}/{need} — follow its tracks',{g,need:m.need}),short:
    Tx('Alpha {g}/{need}',{g,need:m.need})};
  if(k==='race')return {cur:EXP.explored,need:m.need,
-  long:`${Tx('Explore before the storm: {explored}/{need}',{explored:EXP.explored,need:m.need})} · ${stormLabel()}`,short:`${
-    Tx('Clearings {explored}/{need}',{explored:EXP.explored,need:m.need})} · ${stormLabel()}`};
+  long:`${Tx('Explore before the storm: {explored}/{need}',{explored:EXP.explored,need:m.need})} · ${stormLabel()}`,
+  short:`${EXP.explored}/${m.need} · ${stormLabel()}`}; // whole on a phone: how bad the storm is matters most
  return null; }
 /** The summit quest is met. */
 function summitDone(m){ const k=m.objective; if(k==='race')return EXP.explored>=m.need;

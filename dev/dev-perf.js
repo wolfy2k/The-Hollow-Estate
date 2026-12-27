@@ -234,8 +234,8 @@
       const fight = await crowd(async () => { DEV_ACTS.ambush(); await waitFor(() => EXP.combat, 15000); }); if (fight) return 'ambush: ' + fight;
       await DEV.toExterior({ depth: '3' }); hideGuide(); if (await drain()) return 'never ready';
       const land = await crowd(() => { EXP.depth = 4; }); if (land) return 'the next region: ' + land;
-      await DEV.toExplore({ mission: 'steps' }); hideGuide(); const to = EXP.map.adj[EXP.room][0]; // up into the storm, where a fight waits
-      Object.assign(EXP.map.rooms[to], { type: 'battle', cleared: false, peak: true }); stageAhead(); if (await drain()) return 'never ready'; AHEAD.missed.length = 0;
+      await DEV.toExplore({ mission: 'storm' }); hideGuide(); const to = EXP.map.adj[EXP.room][0]; EXP.storm = TUNE.summit.stormHard - 1; // into the blizzard, where a fight waits
+      Object.assign(EXP.map.rooms[to], { type: 'battle', cleared: false }); stageAhead(); if (await drain()) return 'never ready'; AHEAD.missed.length = 0;
       const up = await crowd(async () => { void moveToRoom(to); await waitFor(() => EXP.combat, 30000); });
       return up ? 'summit: ' + up : summitBand() !== 2 ? 'nothing tested: band ' + summitBand() : !AHEAD.missed.length || 'painted in view: ' + AHEAD.missed; });
     await step('Continue: the saved game is made ready while the title shows, and opens without a word of painting left', async () => {

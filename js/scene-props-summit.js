@@ -171,6 +171,49 @@ function propIronBox(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'box1':'box',180,20
    g.fillStyle='#1a1208'; g.beginPath(); g.arc(-2,-74,2,0,6.283); g.fill(); g.fillRect(-2.8,-74,1.6,5); }
  sumSnow(g,-31,34,-151,11,3); sumSnow(g,-34,37,-101,6,6); if(!spent)sumSnow(g,-10,6,-79,2.4,2); sumRimeEdge(g,-33,-130,-35,-14,10,8);
   sumFoot(g,-44,50,8,16,4); }); }
+/** A shingled gable roof 276 wide, its ridge 220 up, under snow with icicles (the hay rack, the weather hut). */
+function sumRoof(g,oak){
+ for(const s of [-1,1]){ g.save(); g.beginPath(); g.moveTo(0,-206); g.lineTo(s*132,-140); g.lineTo(s*124,-128); g.lineTo(0,-188);
+  g.closePath(); intInk(g,intMix(oak,s<0?.75:.45),2.2); g.clip();
+  g.strokeStyle='rgba(8,5,3,.7)'; g.lineWidth=1.3; g.beginPath(); for(let k=0;k<11;k++){ const a=s*k*12.4,b=-206+k*6.2; g.moveTo(a,b);
+   g.lineTo(a-s*3,b+20); } g.stroke(); g.restore(); } // shingle ends
+ const cap=()=>{ g.beginPath(); g.moveTo(-138,-136); g.bezierCurveTo(-134,-152,-90,-168,-60,-184);
+  g.bezierCurveTo(-30,-202,-14,-220,2,-219); g.bezierCurveTo(18,-218,34,-200,62,-183); g.bezierCurveTo(92,-166,136,-150,138,-136);
+  g.quadraticCurveTo(128,-133,118,-141); g.quadraticCurveTo(60,-168,0,-197); g.quadraticCurveTo(-60,-168,-118,-140);
+   g.quadraticCurveTo(-130,-131,-138,-136); g.closePath(); };
+ cap(); sumLit(g,-60,-220,80,-130,['#f8fafe','#c6d2e6','#8496b8'],0); g.save(); cap(); g.clip(); for(let i=0;i<8;
+  i++)oilDab(g,20+i*16,-196+i*8,15,7,'96,116,160',.4,.5); g.restore();
+ g.fillStyle='rgba(214,230,248,.8)'; for(let i=0;i<13;i++){ const a=-116+i*19.4,b=-196+Math.abs(a)*.5,l=4+extHash(i*3.7)*11;
+  intPoly(g,[[a-1.7,b+3],[a+1.7,b+3],[a,b+3+l]]); g.fill(); } /* icicles */ }
+/** The weather hut: a surveyors' plank cabin on stones, a louvred box for the instruments in its gable, a vane on the ridge. Its door
+ *  stands open on what was left there. */
+function propWeatherHut(ctx,t,x,y,spent){ const oak=[96,74,56]; sumPropBake(ctx,'hut',290,280,x,y,g=>{ sumBank(g,274,18);
+ for(let i=0;i<9;i++)sumStone(g,-92+i*23,-6,14,9,i*5); // the footing
+ intPoly(g,[[-100,-130],[0,-196],[100,-130]]); intInk(g,intMix(oak,.4),1.6); // the gable, boarded crosswise
+ g.save(); intPoly(g,[[-100,-130],[0,-196],[100,-130]]); g.clip();
+ for(let i=0;i<5;i++)pBoard(g,-102,-143-i*13,204,13,intShade(oak,.72),i*7,false,1.3);
+ g.restore(); for(let i=0;i<13;i++)pBoard(g,-100+i*15.4,-134,15.4,124,intShade(oak,.8+.25*extHash(i*3.1)),i*4,true,1.4); // walls
+ g.fillStyle='#07080c'; g.fillRect(-58,-112,116,106); // the dark inside
+ intFade(g,-58,-112,116,106,0,-112,0,-6,[[0,'rgba(40,34,30,0)'],[1,'rgba(96,74,52,.5)']]);
+ for(let i=0;i<7;i++){ g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(-58+i*17,-112,1.4,100); }
+ pBoard(g,-54,-84,108,5,intShade(oak,.5),3,false,1.2); // a shelf with what the last man left on it
+ for(const [a,w,h,c] of /** @type {[number,number,number,string][]} */([[-44,11,16,'#3c4a3e'],[-30,8,12,'#5c4632'],
+  [18,14,9,'#4a4e58'],[36,9,18,'#39434f']])){
+  g.fillStyle=c; g.fillRect(a,-84-h,w,h); g.fillStyle='rgba(230,236,248,.18)'; g.fillRect(a+1,-84-h,2,h); }
+ pBoard(g,-66,-118,9,112,intShade(oak,1.1),2,true,1.8); pBoard(g,57,-118,9,112,intShade(oak,1.1),5,true,1.8);
+ pBoard(g,-70,-124,140,11,intShade(oak,1.15),8,false,1.8); // the door frame
+ pBoard(g,66,-112,30,104,intShade(oak,.95),11,true,1.8); // its leaf, thrown back
+ for(const b of [-100,-28])pBoard(g,66,b,30,6,intShade(oak,.6),b,false,1.2);
+ g.fillStyle='#cdd3dc'; g.strokeStyle='#14171d'; g.lineWidth=1.8;
+ g.beginPath(); g.rect(-17,-168,34,26); g.fill(); g.stroke(); // the louvres
+ g.strokeStyle='rgba(40,48,62,.8)'; g.lineWidth=1.6; g.beginPath();
+ for(let i=1;i<6;i++){ g.moveTo(-15,-168+i*4.4); g.lineTo(15,-168+i*4.4-1.4); }
+ g.stroke();
+ sumRoof(g,oak); sumBar(g,0,-214,0,-262,3.4); sumBar(g,-22,-250,16,-250,3); // the vane
+ intPoly(g,[[14,-257],[28,-250],[14,-243]]); sumLit(g,14,-257,28,-243,SUM_IRON,.6);
+ intPoly(g,[[-22,-250],[-32,-258],[-32,-242]]); sumLit(g,-32,-258,-22,-242,SUM_IRON,.6); sumSnow(g,-20,12,-252,3,4);
+ sumRimeEdge(g,-100,-126,-100,-14,9,8); sumFoot(g,-108,-62,8,13,2); sumFoot(g,62,108,8,13,5); });
+ ctx.save(); ctx.translate(x,y-3); ctx.scale(.54,.54); propChest(ctx,0,0,t,spent); ctx.restore(); }
 /** A hunters' hay rack: a slatted V full of hay under a shingled gable on four posts, a salt trough below. */
 function propEchoStone(ctx,t,x,y){ const oak=[104,78,56]; sumPropBake(ctx,'rack',290,230,x,y,g=>{ sumBank(g,262,16);
  for(const px of [-70,72])pBoard(g,px-4,-150,8,146,intShade(oak,.42),px,true,1.4); g.fillStyle='rgba(8,8,12,.55)';
@@ -194,18 +237,7 @@ function propEchoStone(ctx,t,x,y){ const oak=[104,78,56]; sumPropBake(ctx,'rack'
   g.rotate(px<0?-.78:.78); pBoard(g,-4,-34,8,36,intShade(oak,.8),px,true,1.4); g.restore(); }
  intPoly(g,[[-62,-26],[62,-26],[52,-4],[-52,-4]]); intInk(g,intMix(oak,.7),1.8); pBoard(g,-66,-28,132,7,intShade(oak,1.1),12,false,1.5);
   // the trough
- for(const s of [-1,1]){ g.save(); g.beginPath(); g.moveTo(0,-206); g.lineTo(s*132,-140); g.lineTo(s*124,-128); g.lineTo(0,-188);
-  g.closePath(); intInk(g,intMix(oak,s<0?.75:.45),2.2); g.clip();
-  g.strokeStyle='rgba(8,5,3,.7)'; g.lineWidth=1.3; g.beginPath(); for(let k=0;k<11;k++){ const a=s*k*12.4,b=-206+k*6.2; g.moveTo(a,b);
-   g.lineTo(a-s*3,b+20); } g.stroke(); g.restore(); } // shingle ends
- const cap=()=>{ g.beginPath(); g.moveTo(-138,-136); g.bezierCurveTo(-134,-152,-90,-168,-60,-184);
-  g.bezierCurveTo(-30,-202,-14,-220,2,-219); g.bezierCurveTo(18,-218,34,-200,62,-183); g.bezierCurveTo(92,-166,136,-150,138,-136);
-  g.quadraticCurveTo(128,-133,118,-141); g.quadraticCurveTo(60,-168,0,-197); g.quadraticCurveTo(-60,-168,-118,-140);
-   g.quadraticCurveTo(-130,-131,-138,-136); g.closePath(); };
- cap(); sumLit(g,-60,-220,80,-130,['#f8fafe','#c6d2e6','#8496b8'],0); g.save(); cap(); g.clip(); for(let i=0;i<8;
-  i++)oilDab(g,20+i*16,-196+i*8,15,7,'96,116,160',.4,.5); g.restore();
- g.fillStyle='rgba(214,230,248,.8)'; for(let i=0;i<13;i++){ const a=-116+i*19.4,b=-196+Math.abs(a)*.5,l=4+extHash(i*3.7)*11;
-  intPoly(g,[[a-1.7,b+3],[a+1.7,b+3],[a,b+3+l]]); g.fill(); } // icicles
+ sumRoof(g,oak);
  sumSnow(g,-60,60,-27,6,3); sumRimeEdge(g,-100,-126,-100,-14,9,8); sumFoot(g,-108,-80,8,12,2); sumFoot(g,80,108,8,12,5);
   sumFoot(g,-60,56,8,9,7); }); }
 /** A wayside shrine (boží muka): a stone pillar on a stepped plinth, a roofed niche at its head, an iron cross on top;

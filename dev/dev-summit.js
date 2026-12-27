@@ -212,6 +212,25 @@
         const off = PORTRAIT ? vergeY() - EFLOOR - pathDn() : FLOOR - 9 - vergeY(); if (off < 0) return 'finds stand on the path: ' + off; }
       return true;
     });
+    await step('summit: the weather of the next clearing comes on the way there, not at a stroke on arrival', async () => {
+      const f = summitMix, off = QUAL.off, was = QUAL.step; QUAL.off = true; QUAL.step = 0;
+      try { await DEV.toExplore({ mission: 'storm' }); const s = scene(), to = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[to]; r.type = 'empty'; r.cleared = true;
+        EXP.storm = TUNE.summit.stormHard - 1; await sleep(120); if (f().join() !== '1,1,0') return 'before: ' + f(); s.speed = 3; moveToRoom(to);
+        const seen = /** @type {number[]} */([]); await waitFor(() => { if (s.transit) seen.push(f()[2] || (f()[0] === 2 ? 1 : 0)); return !s.busy; }, 12000);
+        if (seen.some((k, i) => i && k < seen[i - 1])) return 'it goes back and forth'; if (seen.filter(k => k > 0 && k < 1).length < 3) return 'at a stroke: ' + seen.length;
+        if (seen[seen.length - 1] !== 1) return 'not there on arrival: ' + seen[seen.length - 1]; await sleep(120);
+        return f().join() === '2,2,0' && !SUM_OVER || 'after: ' + f() + (SUM_OVER ? ', its canvas is kept' : '');
+      } finally { QUAL.off = off; QUAL.step = was; }
+    });
+    await step('summit, upright phone: no board reaches the find beside it, the summit cross and Krakonoš’s seat included', async () => {
+      for (const [mission, set] of /** @type {[string, any][]} */([['steps', { peak: 1 }], ['krakonos', { type: 'boss' }], ['steps', { type: 'treasure' }], ['steps', { type: 'curio', curio: 'The Hay Rack' }]])) {
+        await DEV.toExplore({ mission }); const s = scene(), m = EXP.map, r = m.rooms.find(q => set.peak ? q.peak : set.type === 'boss' ? q.type === 'boss' : q.id && m.adj[q.id].length > 1);
+        if (!set.peak) Object.assign(r, set); r.cleared = set.type === 'boss' || !!set.peak; r.visited = true; EXP.prevRoom = m.adj[r.id][0]; EXP.room = r.id; s.suppressAuto = r.id; _intSlots.clear(); updateHUD();
+        await sleep(150); if (!s.signBox) return 'no signpost: ' + JSON.stringify(set);
+        const k = clamp(L.sprite / 272, .52, 1.18), half = { summitcross: 62, boss: 104 }[roomPropKind(r)] || -FOOT_ROOM[roomPropKind(r)]; // its body, not its snow
+        const gap = roomObjX(r.type) - half * k - s.signBox.r; if (gap < -8) return `${roomPropKind(r)}: the boards reach ${Math.round(-gap)} px into it`; }
+      return true;
+    });
     await step('summit: all its curios work with and without their tool', async () => {
       for (const c of SUMMIT_CURIOS) for (const use of c.item ? [true, false] : [false]) {
         await DEV.toExplore({ mission: 'steps' }); const room = EXP.map.rooms[EXP.room]; scene().speed = 8;

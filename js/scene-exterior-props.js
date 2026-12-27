@@ -49,9 +49,9 @@ function extSignHint(r){
 /** Does this crossroads carry a roadside object (curio / strongbox / shelter / camp)? Deliberately ignores `cleared`:
     the signpost must not shift sideways when the party finishes with the object. */
 function extRoomHasObj(rm){ return !!rm&&(roomHasThing(rm)||rm.type==='milestone'); }
-/** Where the signpost of a crossroads stands on screen (x, party at rest). */
-function extPostX(rm){ const obj=extRoomHasObj(rm)||(summitOn()&&(rm.type==='boss'||rm.peak)); // Krakonoš's seat and the summit cross stand right
- return PORTRAIT?VW*(obj?.22:.30):VW*(obj?.59:.68); }
+/** Where a signpost stands on screen (x, party at rest); is there something beside it? */
+function extPostX(rm){ const obj=extPostObj(rm); return PORTRAIT?VW*(obj?(summitOn()?.17:.22):.30):VW*(obj?.59:.68); }
+function extPostObj(rm){ return extRoomHasObj(rm)||!!rm&&summitOn()&&(rm.type==='boss'||!!rm.peak); } // also his seat, the cross
 /** Opacity of what the party leaves behind on a part of a split leg: gone just before the next thing enters the screen. */
 function extPartFade(tr){ const to=tr.to!=null&&EXP.map.rooms[tr.to];
  const seen=tr.enterRoadObj?VW*(PORTRAIT?.5:.26)+130*clamp(L.sprite/272,.52,1.08):tr.enterRoom&&to?VW-extPostX(to)+50:0;
@@ -206,7 +206,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(alpha<=.01)return;
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
  if(!adj.length&&!(rm&&rm.type==='milestone'))return;
- const hasObj=extRoomHasObj(rm),postX=extPostX(rm)+(off||0);
+ const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0);
  const baseY=PORTRAIT?L.doorFloor+10:vergeY();
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
@@ -225,8 +225,8 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));
  const stepY=n>1?Math.min(54,Math.floor((availH-bh)/(n-1))):0,stackH=bh+(n-1)*stepY;
  const firstY=topY+22+bh/2+Math.max(0,Math.min(26,(availH-stackH)*.38));
- const bw=PORTRAIT?Math.min(VW*(hasObj?.48:.635),hasObj?192:240) // with an object beside it: long, but never onto the well or a label
-  :hasObj?Math.min(VW*.272,clamp(VW*.18,194,228)):clamp(VW*.214,236,284);
+ const bw=PORTRAIT?Math.min(VW*(!hasObj?.635:summitOn()?.42:.48),!hasObj?240:summitOn()?172:192) // with an object beside it: long, but never onto the well or a label
+  :hasObj?Math.min(VW*.272,(summitOn()?clamp(VW*.162,140,228):clamp(VW*.18,194,228))):clamp(VW*.214,236,284);
  if(interactive){ s.doorLabelBottom=topY-6; s.signBox={x:postX-12,r:postX+bw+6,y:firstY-bh/2-4}; }
  kids.forEach((r,idx)=>{
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1),by=firstY+idx*stepY;
@@ -243,7 +243,7 @@ function drawSignpostLantern(ctx,t,postX,topY,pw,lit=1,left=1){
   g.strokeStyle='#0d121a'; g.lineWidth=3; g.lineCap='round'; g.beginPath();
   g.moveTo(28-pw*.5,10); g.quadraticCurveTo(10,5,0,11); g.lineTo(0,13);
   g.moveTo(28-pw*.5,27); g.quadraticCurveTo(9,14,7,10); g.stroke(); }); ctx.restore();
- sceneLight(lx,cy,8+96*lit,10+90*lit,ctx.globalAlpha*(lit>0?1:.3));
+ sceneLight(lx,cy,8+96*lit,10+90*lit,ctx.globalAlpha*(.3+.7*lit)); // a dying lamp clears little of the dark
  const q=Math.round(lit*8)/8; ctx.save(); ctx.globalCompositeOperation='screen'; // its colour in 9 steps, so 9 pictures at most
  softGlow(ctx,`0:255,${Math.round(190+22*q)},${Math.round(90+32*q)}:1 .55:255,168,72:.345 1:255,156,60:0`,lx,cy,R,R,.58*glow); ctx.restore();
  ctx.save(); ctx.translate(lx,topY+11); ctx.rotate(extSway(t,postX*.01)*.05); ctx.translate(0,17); // it swings from the bracket
