@@ -162,6 +162,7 @@ function enemyXs(list){ const n=list.length,base=list.map((u,i)=>enemyPos(i).x);
  if(n<2)return PORTRAIT&&n?[L.centerX]:base;
  const ws=list.map(u=>{ const im=IMG[u.img],asp=im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:.7;
   return UH(u)*asp*.86; });
+ const eg=i=>PORTRAIT?ws[i]/.86/2:ws[i]/2; // at the edge of a phone the whole picture counts: snout and tail stay on the screen
  const d=[]; for(let i=0;i<n-1;i++){ const a=ws[i],b=ws[i+1];
   d.push(Math.max(L.spacing,(a+b)/2-.08*Math.min(a,b))); }
  const m=6,tot=d.reduce((a,b)=>a+b,0);
@@ -170,9 +171,9 @@ function enemyXs(list){ const n=list.length,base=list.map((u,i)=>enemyPos(i).x);
   const C=EXP&&EXP.combat,hf=C&&C.heroes[0];
   if(hf){ const im=IMG[hf.img],asp=im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:.7;
    const hw=UH(hf)*asp*.95,front=heroPos(0).x+hw/2+16+ws[0]/2; if(front>x0)x0=front; } }
- if(PORTRAIT){ const room=VW-2*m-ws[0]/2-ws[n-1]/2,tw=tot;
+ if(PORTRAIT){ const room=VW-2*m-eg(0)-eg(n-1),tw=tot;
   if(tw>room&&room>0){ const k=room/tw; for(let i=0;i<d.length;i++)d[i]=Math.max(d[i]*k,L.spacing*.6); }
-  const t2=d.reduce((a,b)=>a+b,0); x0=clamp(mid-t2/2,m+ws[0]/2,Math.max(m+ws[0]/2,VW-m-ws[n-1]/2-t2)); }
+  const t2=d.reduce((a,b)=>a+b,0); x0=clamp(mid-t2/2,m+eg(0),Math.max(m+eg(0),VW-m-eg(n-1)-t2)); }
  else{ let right=x0+tot+ws[n-1]/2;
   if(right>VW-m){ const sh=Math.min(right-(VW-m),L.gap*.22); x0-=sh; right-=sh;
    if(right>VW-m){ const k=Math.max(.55,(VW-m-ws[n-1]/2-x0)/tot); for(let i=0;i<d.length;i++)d[i]=Math.max(d[i]*k,L.spacing*.7); } } }

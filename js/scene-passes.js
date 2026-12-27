@@ -245,9 +245,9 @@ function fxFloaters(ctx,dt,s){
   ctx.save();ctx.translate(fx,fy2);ctx.scale(scale,scale);
   ctx.textAlign='center';
   ctx.globalAlpha=p>.72?1-(p-.72)/.28:1;
-  if(f.size<22){ const tw=ctx.measureText(f.text).width,ph=f.size*1.15; // small tags sit on a dark pill so they read over any art
+  if(f.size<22&&!f.note){ const tw=ctx.measureText(f.text).width,ph=f.size*1.15; // small tags sit on a dark pill so they read over any art
    ctx.fillStyle='rgba(8,10,16,.66)'; ctx.beginPath(); ctx.roundRect(-tw/2-7,-ph*.82,tw+14,ph,ph/2); ctx.fill(); }
-  ctx.lineWidth=f.quiet?4:5;ctx.strokeStyle='rgba(0,0,0,.85)';
+  ctx.lineWidth=f.note?2.5:f.quiet?4:5;ctx.strokeStyle='rgba(0,0,0,.85)';
   ctx.strokeText(f.text,0,0);ctx.fillStyle=f.col;ctx.fillText(f.text,0,0);
   ctx.restore(); });
 }

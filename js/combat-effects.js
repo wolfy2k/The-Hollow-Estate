@@ -135,7 +135,8 @@ function classFlourish(actor,kind){ const s=scene();
  const [col,style]=conf;
  if(style==='ring')groundRing(actor,col);
  else if(style==='notes'){ for(let i=0;i<5;i++)
-   s.floaters.push({x:x+R(-44,44),y:y-(SHORT?R(-16,14):R(20,80)),text:pick(['♪','♫','♩']),col:'rgb('+col+')',size:RI(17,25),t:-i*.14}); }
+   s.floaters.push({x:x+R(-44,44),y:y-(SHORT?R(-16,14):R(20,80)),text:pick(['♪','♫','♩']),
+    col:'rgb('+col+')',size:RI(17,25),t:-i*.14,note:true}); }
  else if(style==='shards')burst(x,y,20,col,240,.65,3.4,120,'ice');
  else if(style==='bubbles')motes(x,y+30,22,col);
  else if(style==='sweep')(s.slashes=s.slashes||[]).push({x:x+face*40,y,t:-.25,dir:face,col});

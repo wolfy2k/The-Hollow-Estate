@@ -100,7 +100,18 @@ function hudTitle(room,C){ const t=$('#hud-title'); if(!t)return;
  const bet=wagerEye(C),eye=bet||(C?(C.roadAmbush?Tx('Roadside ambush'):mission().n):mission().n);
  const main=C?Tx('Round {x}',{x:Math.max(1,C.round)}):legDest?(legDest.roadName?Tx(legDest.roadName):roomTitle(legDest)):roomTitle(room);
  setHTML(t,`<span class="ot-m${bet?' bet':''}${bet&&wagerTight(C)?' tight':''}">${esc(eye)}</span><span class="ot-sep"> — </span>`
-  +`<span class="ot-l">${legDest?`<span class="ot-pre">${Tx('En route')} · </span>`:''}${esc(main)}</span>`); }
+  +`<span class="ot-l">${legDest?`<span class="ot-pre">${Tx('En route')} · </span>`:''}${
+   esc(main).replace(/\S+-\S+/g,'<span class="nb">$&</span>')}</span>`); titleFit(t); }
+let _titleKey='';
+/** Phones: a place name too long for its line takes two smaller ones, but only while the bar stays as low as it was (owner's rule);
+ *  otherwise it keeps one line and ends in "…". Measured once per name and width. */
+function titleFit(t){ const l=/** @type {HTMLElement|null} */(t.querySelector('.ot-l')); if(!l)return;
+ const bar=$('#topbar'),tall=()=>bar.getBoundingClientRect().height;
+ const key=[l.textContent,innerWidth,innerHeight,document.documentElement.className,settings().text||1,!!EXP.combat].join('|');
+ if(key!==_titleKey||l.dataset.fit==null){ _titleKey=key; l.classList.remove('two'); l.dataset.fit='1';
+  if(PORTRAIT&&l.scrollWidth>l.clientWidth+1){ const h=tall(); l.classList.add('two');
+   if(tall()<=h+.5&&l.scrollWidth<=l.clientWidth+1)l.dataset.fit='2'; } }
+ l.classList.toggle('two',l.dataset.fit==='2'); }
 /** Centre of the bar: the camp track on the road, the objective line and its bar indoors. */
 function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),fill=$('#hud-prog-fill'); if(!obj||!prog||!fill)return;
  const tr=$('.hud-track'); if(tr)tr.classList.toggle('road',isExterior());
@@ -213,8 +224,17 @@ function sceneLabel(){ const cv=$('#game'),t=$('#hud-title'); if(!cv||!EXP)retur
  cv.setAttribute('aria-label',Tx('{x}. Party: {x2}.{x3}',{x:t?t.textContent:'',x2:party.join('; '),x3:foes.length?` ${
    Tx('Foes: {x}.',{x:foes.join('; ')})}`:''})); }
 registerFns({toggleLoot, cancelRetreat, confirmRetreat, retreatClick, toggleMap, toggleMuteScene});
+/** The "you are here" tag of the room at (x,y): below or above it, where it covers none of the other rooms (at: their places).
+ *  z = screen px to one unit of the map. Where there is no such place it stays away: the bright double disc and the legend say the same. */
+function hereTag(x,y,W,H,at,z){ const k=(settings().text||1)/z,w=100*k,h=17*k;
+ for(const up of [0,1])for(const [c,s] of /** @type {[string,number][]} */([['',.5],['tag-l',.16],['tag-r',.84]])){
+  const l=x-w*s,t=up?y-39-h:y+39; if(l<-6||l+w>W+6||t<-4||t+h>H+20)continue;
+  if(!at.some(([a,b])=>a+27>l&&a-27<l+w&&b+27>t&&b-27<t+h))
+   return `<span class="here-tag ${c}${up?' up':''}">${Tx('YOU ARE HERE')}</span>`; }
+ return ''; }
 function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
  const s=scene(); mm.hidden=!(s.mapOpen||s.lightOpen||s.lootOpen); mm.classList.toggle('lantern',!!s.lightOpen); if(mm.hidden)return;
+ requestAnimationFrame(()=>document.documentElement.style.setProperty('--mm-w',mm.offsetWidth+'px')); // an event is told beside it
  if(s.lootOpen){ renderLootPanel(mm); return; }
  if(s.lightOpen){ renderLanternPanel(mm); return; } // the lantern shares the map's panel
  if(isExterior()){ renderExteriorMinimap(mm,s); return; }
@@ -252,7 +272,7 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
    r.cleared&&r.visited&&!here?'cleared':'',reach?'reachable':''].join(' ');
   return `<button class="room-btn ${cls}" data-ic="${icon}"
    style="left:${x/W*100}%;top:${y/H*100}%"
-   aria-label="${here?(summitOn()?Tx('Current clearing'):Tx('Current room')):reach?Tx('Walk to'):summitOn()?Tx('Clearing'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${wayMark(icon)}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${Tx('YOU ARE HERE')}</span>`:''}</button>`;}).join('');
+   aria-label="${here?(summitOn()?Tx('Current clearing'):Tx('Current room')):reach?Tx('Walk to'):summitOn()?Tx('Clearing'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${wayMark(icon)}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?hereTag(x,y,W,H,rooms.filter(o=>o!==r).map(px),mm.clientWidth?(mm.clientWidth-32)/W:1):''}</button>`;}).join('');
  mm.innerHTML=`${uiHead(place().map,{x:'toggleMap',tip:Tx('Close (M)')})}<p class="small map-intro">${
    summitOn()?Tx('Tap a dashed gold ring to walk there. Signposts work too{kbd}.',{kbd:kbd('(←/→)',' ')})
    :Tx('Tap a dashed gold ring to walk there. Doors work too{kbd}.',{kbd:kbd('(←/→)',' ')})}</p>

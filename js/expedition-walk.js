@@ -92,11 +92,12 @@ async function corridorEvent(id,wasVisited){ const s=scene();
  if(!wasVisited&&roll<TUNE.expedition.trapChance){ // trap — telegraphed a breath before it springs
   const heroes=partyHeroes(),idx=RI(0,heroes.length-1),h=heroes[idx],dmg=RI(3,7);
   const wp=partyPos(idx);
-  floater(wp.x,wp.y-L.sprite-30,place().trapHint,'#ffd76a',21);
+  floater(wp.x,wp.y-L.sprite-30,place().trapHint,'#ffd76a',21); const hint=s.floaters.at(-1);
   SFX.creak(); await gsleep(620);
   const tp=partyPos(idx); s.trapX=tp.x; s.trapY=tp.y; s.trapOnErrand=false; s.trapT=.9; s.recoilHero=h.id; s.recoilT=.7;
   SFX.trap(); flash('255,60,40',.3); shake(3.6);
   h.hp=Math.max(1,h.hp-dmg); addStress(h,6,'a trap');
+  s.floaters=s.floaters.filter(f=>f!==hint); // the warning has come true: its words make way
   floater(s.trapX,s.trapY-L.sprite-42,Tx('TRAP! −{dmg} HP',{dmg}),'#ff8a7a',30);
   burst(s.trapX,s.trapY-22,26,'255,120,90',220,.6,3.4);
   narrate(place().trap.replace('{h}',h.name),3600);

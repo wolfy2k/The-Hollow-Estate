@@ -123,6 +123,10 @@ function floater(x,y,text,col='#fff',size=30){ const k=clamp(L.sprite/262,.7,1.1
    const fy2=f.y-clamp(f.t/(f.life||1.35),0,1)*rise,minG=(sz+f.size)*.54+7;
    if(Math.abs(y-fy2)<minG)y=torso||fy2<L.stageTop+150?fy2+minG:fy2-minG;
   }
+  // no room left above his feet (below them lie the buttons): on top of the pile instead
+  if(torso&&pu&&pu.side==='hero'&&near.length){ const hy=pu.homeY!=null?pu.homeY:pu.y,on=near.filter(f=>f.torso);
+   if(y>hy+4&&on.length){ const lag=lane*.13; // it starts later, and those before it rise meanwhile
+    y=Math.max(P.top+sz,Math.min(...on.map(f=>f.y-clamp((f.t+lag)/(f.life||1.35),0,1)*rise-(sz+f.size)*.54-5))); floorOff=0; } }
  }
  s.floaters.push({x,y,text,col,size:sz,t:-lane*.13,floorOff,torso,life:1.35}); }
 /* Minimal impact shake: a few px, damped out in ~200ms, only on
