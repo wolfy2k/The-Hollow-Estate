@@ -47,9 +47,11 @@ and were rewritten. What makes the difference, for every piece outside a fight:
 
 **Every place is known within two seconds.** Low strings, voices and a lute carried village, road and camp alike, and the owner could not tell them
 apart. So each place has a section `I`, two bars played on arriving from another place (not after a fight: `MUS.place`), and a player of its own in front:
-title music box and bell · village a church bell, humming and a fiddle, in G · road a lone flute and a far drum, no lute, few voices · pass a horn on
-the devil's interval, then the big drum · camp a lute close by, in F, hardly any strings · manor the harpsichord, then the music box · mine knocks and
+title music box and bell · village a church bell, humming voices and a far fiddle, in G · road a lone flute and a far drum over deep strings, no lute · pass a horn on
+the devil's interval, then the big drum · camp a lute inside warm strings, in F · manor the harpsichord, then the music box · mine knocks and
 the cimbalom, in E · summit glass bells and high voices, in A. A new place needs an `I` and a leader nobody else has.
+The leader stands *in* the depth, never instead of it: a version with the strings and voices taken away was told apart at once but was "too
+simple", and its lute "too dominant". Two to three layers sound at any time, also in `I`, and a leader is no louder than the voices behind it.
 
 **A fight follows the turns** (the older ones, one energy from start to end, all sounded alike to the owner). `act` in the score = the share of its
 loudness a player keeps while the game waits for yours; `musicPush` lunges with a blow (`SND_PUSH`, `js/audio-sfx.js`), `musicCool` lets it sink.
