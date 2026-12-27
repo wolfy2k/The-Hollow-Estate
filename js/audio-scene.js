@@ -48,6 +48,8 @@ const AIR=/** @type {Record<string,any>} */({
  mine:{beds:{rock:.65},space:'cave',ground:'stone',every:[2.5,7],spots:[['drip',8,1],['pick',2,.6],['rock',1,.7],['creak',1,.5]]},
  prison:{beds:{room:.45},space:'cave',ground:'stone',every:[4,11],spots:[['door',4,.4],['drip',3,.8],['whisper',2,1],['creak',2,.5]]},
  summit:{beds:{storm:.6,wind:.3},space:'open',every:[9,20],spots:[['crack',3,.8],['rock',1,.6],['howl',1,.5]]}});
+/** The theme of a place, by its air: the strings struck in the dark of the mine suit the cells too. */
+const airTheme=air=>air==='prison'?'mine':air;
 /** Where the player is, for the ear: {air: a key of AIR, music: a key of THEMES or ''}. */
 function soundWhere(){ const scr=UI.screen; if(scr==='hub')return {air:'village',music:'village'};
  if(scr!=='expedition'||!EXP)return {air:'title',music:'title'};
@@ -55,7 +57,7 @@ function soundWhere(){ const scr=UI.screen; if(scr==='hub')return {air:'village'
  const air=ext?(extAtCamp()?'camp':extBand(EXP.depth)?'pass':'road'):in_,C=EXP.combat;
  if(EXP.over){ const m=villageMood(); return {air,music:m.grief&&!m.joy?'elegy':'camp'}; }
  if(C)return {air,music:C.ending?'':isBossFight()?'boss':'battle'};
- return {air,music:air==='prison'?'mine':air}; } // the strings struck in the dark suit the cells too
+ return {air,music:airTheme(air)}; }
 /** What the music should know (THEMES: when). */
 function soundMood(){ const m=MUS.mood,C=UI.screen==='expedition'&&EXP&&EXP.combat,set=(k,on)=>{ if(on)m.add(k); else m.delete(k); };
  set('dark',UI.screen==='expedition'&&!!EXP&&torchBand()<=1); set('danger',!!C&&C.heroes.some(u=>!u.dead&&(u.dd||u.hp<u.maxHp*.3)));
@@ -88,6 +90,8 @@ function soundStart(){ if(!audio()||_tickT)return; _tickT=window.setInterval(sou
 for(const ev of ['pointerdown','pointerup','keydown'])window.addEventListener(ev,soundStart,{capture:true,passive:true});
 
 /* ---- Moments of the game that are music ---- */
+/** From the flow of the game: a fault in the sound must never stop a fight (2026-12-27: foes that never came). */
+function soundNow(){ try{ soundTick(); }catch(e){ console.warn('Hollow Estate: sound',e); } }
 Object.assign(SFX,{
- /** A fight begins: the theme cuts in under it. */ fight:boss=>{ if(boss)musicSting('warn',0); else SFX.omen(.3); soundTick(); },
- /** A fight is won. */ win:()=>{ soundTick(); musicSting('win'); }});
+ /** A fight begins: the theme cuts in under it. */ fight:boss=>{ if(boss)musicSting('warn',0); else SFX.omen(.3); soundNow(); },
+ /** A fight is won. */ win:()=>{ soundNow(); musicSting('win'); }});

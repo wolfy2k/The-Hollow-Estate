@@ -75,7 +75,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`; its big attack and shadow: end of `docs/DESIGN-FOES.md`.
 - **Add a village page**: a house in `VBUILD` (`js/village-state.js`) + its page in `villagePage` (`js/village.js`), or a cell of the bottom bar (`villageBarHTML`); smoke list in `dev/dev-smoke.js`.
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
-- **Add a location** (missions, words, rooms, boss, art): the checklist in `docs/DESIGN-LOCATIONS.md`.
+- **Add a location** (missions, words, rooms, boss, art, **its own music and sound**): the checklist in `docs/DESIGN-LOCATIONS.md`.
 - **Add a fixture/smoke step**: `dev/dev-fixtures.js` / `dev/dev-smoke.js`.
 
 ## Runtime-drawn figures

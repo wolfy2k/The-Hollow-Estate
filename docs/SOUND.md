@@ -116,6 +116,8 @@ line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/
 - **A new foe**: its voice in `FOE_VOICE` (none = a human grunt).
 - **A new place**: an entry in `AIR` (beds, reverb, ground, what is heard now and then), a theme in `THEMES` with the same key, the key in
   `soundWhere`. The smoke step `sound:` checks the way there.
+  **Every new level gets its own music** (owner, 2026-12-27). A place that borrows a theme for now says so in `airTheme`; the smoke step `sound: every place and
+  fight has its air and its music` fails when an air has no theme. The prisons (air `prison`) borrow the mine's: their own theme is still to be written.
 - **Memory**: the notes of one theme are 5 to 16 MB, a bed 3, a room 1.5, all near effects 22. `musicForget` throws away what belongs to places long
   left above `KEEP_MB`, so an evening stays between 45 and 75 MB. A sound that fails to render is asked for again (`bakeAgain`), one that hangs is passed.
 

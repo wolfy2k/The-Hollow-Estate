@@ -111,11 +111,12 @@ function musicWarm(name,pri=4,only=''){ const T=THEMES[name],S=scoreRead(name),o
 /** What belongs to places long left (notes, beds, rooms, far sounds) is thrown away once all of it fills more than KEEP_MB: it is quickly
  *  rendered again. What sounds just now plays on. */
 const KEEP_MB=28;
+/** The themes that stay when room is made: what is wanted, the two stings, and on an expedition the fight's and the place's own. */
+const musicKept=name=>[name,'win','warn',...(UI.screen==='expedition'?['battle',airTheme(soundWhere().air)]:[])].filter(n=>THEMES[n]);
 function musicForget(name){ let mb=0; const old=[...BAKED.values()].filter(e=>e.buf&&(!e.key.startsWith('sfx|')||SND_FAR.has(e.name)));
  for(const e of old)mb+=e.buf.length*e.buf.numberOfChannels*4/1e6;
  if(mb<KEEP_MB)return; const A=AIR[soundWhere().air];
- const keep=new Set([name,'win','warn',
-  ...(UI.screen==='expedition'?['battle',soundWhere().air]:[])].filter(Boolean).flatMap(n=>musicWarm(n)));
+ const keep=new Set(musicKept(name).flatMap(n=>musicWarm(n)));
  const here=new Set(['space|'+A.space,...Object.keys(A.beds).map(k=>'bed|'+k)]);
  for(const e of old)if(!keep.has(e)&&!here.has(e.key))BAKED.delete(e.key); }
 /** A theme on stage: every player gets a chair (loudness, place in the stereo picture, share of the reverb). */
