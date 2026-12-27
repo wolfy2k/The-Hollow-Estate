@@ -72,7 +72,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
     really does move. Rigid throughout: no scale/squash/skew — a
     person does not grow/shrink. */
  ctx.rotate(o.rot||0);
- if(o.flip||o.turn<1)ctx.scale((o.flip?-1:1)*(o.turn||1),1); // turn: seen edge on for a moment as he turns round (campHeroPos)
+ if(o.flip)ctx.scale(-1,1);
  const k=h/fig.FH;
  // the press has the blow's flash and Death's Door in the figure already
  if(press)ctx.filter='none';
@@ -106,7 +106,7 @@ function drawSprites(ctx,all){ const list=all.filter(([,,h,src,o])=>{ o.fig=pres
    viewer, so it never falls over a neighbour's legs. */
 function spriteCast(ctx,S,h,o){ const k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
  ctx.save(); ctx.globalAlpha*=.85;
- ctx.transform((o.flip?-1:1)*(o.turn||1),0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
+ ctx.transform(o.flip?-1:1,0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
  const w=S.w||S.c.width,H=S.H||S.c.height; drawPic(ctx,S,-w*k/2,-h-S.p*k,w*k,H*k); ctx.restore(); }
 /** A finished figure or shadow shape: a place on the press's sheet (x,y,w,H), or a canvas of its own. */
 function drawPic(ctx,S,x,y,w,h){ if(S.w)ctx.drawImage(S.c,S.x,S.y,S.w,S.H,x,y,w,h); else ctx.drawImage(S.c,x,y,w,h); }

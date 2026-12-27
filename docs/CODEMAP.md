@@ -88,7 +88,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-ahead.js (113) What the party meets next is made ready before it comes: the finds, camps and shelters behind the boards of the signpost, the
 - js/scene-render.js (289) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-fx-draw.js (207) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
-- js/scene-passes.js (259) Canvas exploration, combat and particle/floater render passes.
+- js/scene-passes.js (258) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (252) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 - js/scene-exterior-trees.js (254) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
 - js/scene-exterior-sky.js (201) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
@@ -127,7 +127,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-shrines.js (221) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
 - js/scene-exterior-life.js (81) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
 - js/scene-exterior-camp.js (301) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
-- js/scene-camp-gather.js (100) The party comes to a camp fire and leaves it again. The march breaks up a few steps before the camp: the land eases to rest while
+- js/scene-camp-gather.js (107) The party comes to a camp fire and leaves it again. The march breaks up a few steps before the camp: the land eases to rest while
 - js/scene-errand.js (74) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (170) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (186) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
@@ -175,7 +175,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (324) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:14 Scene:17 Hero:62 WorkSite:79 LangPack:87 Named:89 Skill:91 HeroClass:94 Curio:98 Unit:101 Provision:128 Mission:132 Place:141 RoadLeg:143 Msg:149 GainChip:151 Omen:155 Combat:157 Room:167 Wager:192 PersonChoice:196 Person:197 Expedition:199 Game:237 BuildJob:280 VisitState:286 VisitRow:290 VisitOpt:291 Visitor:292 UIState:298
+- dev/types.d.ts (325) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:63 WorkSite:80 LangPack:88 Named:90 Skill:92 HeroClass:95 Curio:99 Unit:102 Provision:129 Mission:133 Place:142 RoadLeg:144 Msg:150 GainChip:152 Omen:156 Combat:158 Room:168 Wager:193 PersonChoice:197 Person:198 Expedition:200 Game:238 BuildJob:281 VisitState:287 VisitRow:291 VisitOpt:292 Visitor:293 UIState:299
 
 ## css/
 - css/base.css (608) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:36 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -184,4 +184,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (824) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:101 · Over the map: plan tray, first steps:144 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):153 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:202 · Pages in modals:224 · Supplies page: storehouse list, curios beside the heirloom broker:320 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:350 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:814
 
-Total JS: 24837 lines in 152 files.
+Total JS: 24843 lines in 152 files.

@@ -136,12 +136,11 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
   const b=mine?(moving?0:1):man?man.rest:s.standBlend, mix=(g,v)=>g+(v-g)*b;
   const sway=mix(gaitLean,idle.sway);
   const g=mine?(er&&er.gait)||null:man?cw:s.walking!==0?rankGait(s.gait,i):null; // the walk he is on: {d, D} px
-  const cx=PK_NL[h.cls]||h.cls,turning=man&&A?campTurnPose(man):null;
-  const pose=turning||standPose(an,h,t,s,g,cx)||(g&&A?walkPose(an,A,g,mine||(man&&camp.way==='out')?0:i):null);
+  const cx=PK_NL[h.cls]||h.cls,pose=standPose(an,h,t,s,g,cx)||(g&&A?walkPose(an,A,g,mine||g.alone?0:i):null);
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   show.push([x,pos.y,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
-   {flip:(s.facing<0&&(!PORTRAIT||!!s.flight))||pos.flip,turn:pos.turn||1,sway,alpha,...rim,pose,slot:'h'+h.id}]);
+   {flip:(s.facing<0&&(!PORTRAIT||!!s.flight))||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
@@ -162,12 +161,12 @@ function exploreLantern(ctx,t,s){
  const hs=partyHeroes(),camp=campGathered(),man=camp&&camp.men[0],fp=campHeroPos(0,hs.length),er=s.errand;
  const lead=!!(er&&hs[0]&&er.id===hs[0].id);
  if(lead){ const m=errandMainPart(errandPose(0,er.u,er.dir)); fp.x=m.x; fp.y=m.y; fp.scale=m.sc; fp.flip=m.flip; } // the light goes with its bearer
- const side=fp.flip?-1:s.facing,face=man&&man.turn>0?Math.cos(Math.PI*man.turn):side,doorA=lead?1:intWalkPose(fp);
+ const face=fp.flip?-1:s.facing,doorA=lead?1:intWalkPose(fp);
  ctx.save(); ctx.globalAlpha*=doorA;
  const rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1),cw=man?campGait(camp,0,hs.length):null,walk=(man?cw:s.walking)&&!rmL;
  const ph=cw?gaitPhase(cw.d):s.walkPhase,down=man?pkSmooth(camp.lamp):0;
  const sp=L.sprite*(lead?fp.scale:1),K=clamp(sp/190,.3,1.25); // the lantern keeps its size next to the hero (phones: tiny heroes)
- const ang=(rmL?0:walk?side*.07+Math.sin(ph-.7)*.15:Math.sin(t*.8+.5)*.035)*(1-down); // trails the stride, hangs and sways at rest
+ const ang=(rmL?0:walk?face*.07+Math.sin(ph-.7)*.15:Math.sin(t*.8+.5)*.035)*(1-down); // trails the stride, hangs and sways at rest
  const bob=rmL?0:walk?Math.sin(ph*2-.7)*1.4:Math.sin(t*1.15)*1.2;
  const hx=fp.x+(PORTRAIT&&!s.flight&&!man?(fp.flip?-1:1):face)*sp*.085,hy=fp.y-sp*.55+bob; // the belt
  const drop=LANT_CHAIN+LANT_DROP,d=drop*K; let lx=hx-Math.sin(ang)*d,ly=hy+Math.cos(ang)*d,k=K; // the glass centre

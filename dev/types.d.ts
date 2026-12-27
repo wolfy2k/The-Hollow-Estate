@@ -9,9 +9,10 @@ type SceneRect = { x: number; y: number; w: number; h: number };
 /** Who is where round a camp fire. trav: ground passed on this walk, dist: its length, pace: how fast they came (px/s), run: they came running, lamp: the
     lantern, 0 on the belt .. 1 on the snow, tr: the transit they leave by. */
 interface CampGathering { exp: any; way: 'in' | 'at' | 'out'; id: number; tr: any; men: CampMan[]; trav: number; dist: number; pace: number; run: boolean; lamp: number }
-/** u: px ahead of his place in the row, v: his speed over the ground, there: he has arrived, near: 0 the row's depth and size .. 1 his
-    place's, turn: 0 facing the road .. 1 the fire, rest: 0 walking .. 1 at ease, wait: s to go before he moves, from / near0: u, near as he left. */
-interface CampMan { u: number; v: number; there: boolean; near: number; turn: number; rest: number; wait: number; from: number; near0: number }
+/** u: px ahead of his place in the row, v: his speed over the ground, stage: 0 on his way .. 1 stands a step past
+    his place .. 2 steps back to it (back: px left) .. 3 there, turned: he faces back to the fire, near: 0 the row's depth and size .. 1 his
+    place's, rest: 0 walking .. 1 at ease, wait: s to go before he moves, from / near0: u, near as he left. */
+interface CampMan { u: number; v: number; stage: number; back: number; near: number; turned: boolean; rest: number; wait: number; from: number; near0: number }
 
 /** Canvas scene state returned by scene(); created once in scene-layout.js. */
 interface Scene {
