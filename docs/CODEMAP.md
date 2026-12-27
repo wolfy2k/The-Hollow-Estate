@@ -52,7 +52,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-sound.js (40) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village-keep.js (40) The village page stays on screen: a render asks what each piece of it is made of and draws anew only what is another now.
 - js/village.js (350) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
-- js/village-pages.js (238) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
+- js/village-pages.js (239) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-hero.js (53) The hero of the hero page (js/village-roster.js), whole and breathing: one small canvas beside the words. The figure press
 - js/village-roster.js (169) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, dismissing;
 - js/village-trinkets.js (96) Trinkets on the hero page of the Roster: the two worn slots, the tiles of the spare ones, and the swap between them.
@@ -180,5 +180,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (823) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:100 · Over the map: plan tray, first steps:143 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):152 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:201 · Pages in modals:223 · Supplies page: storehouse list, curios beside the heirloom broker:319 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:349 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:813
 
-Total JS: 24244 lines in 148 files.
-Total JS: 24228 lines in 148 files.
+Total JS: 24249 lines in 148 files.
