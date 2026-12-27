@@ -157,7 +157,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/init.js (29) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (755) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (756) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-clock.js (43) Runs BEFORE js/core.js, so the game never sees another clock.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (51) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.

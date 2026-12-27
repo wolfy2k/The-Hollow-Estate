@@ -1,7 +1,8 @@
 # Gemini prompts: the pictures of the places (Road Gate card and ending)
 
-`assets/loc-toll|loc-bridewell|loc-keep|loc-mine.webp` are captures of rooms drawn in code. The Road Gate shows them as the card of the place, the end screen above
-the summary (`.ending-art`: a wide strip, cut from the middle). They look flat beside the painted `place-*.webp` of the houses. The Summit's two: `docs/ART-PROMPTS-SUMMIT.md`.
+**All four are painted and in the game (2026-12-27)**, cut from one sheet to 1089x553. The Road Gate shows them as the card of the place; the end screen shows a
+wide strip from the middle (`.ending-art`): `loc-mine` after the Perkmistr, `loc-keep` (the open door) after every rescue. Kept for a redo. The Summit's two:
+`docs/ART-PROMPTS-SUMMIT.md`.
 Style picture: `place-coach|graveyard|smith|tavern.webp` side by side on white. Save the sheet as PNG; it is cut into four pictures of 1200x750.
 
 ```

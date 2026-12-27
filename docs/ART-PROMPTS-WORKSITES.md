@@ -59,7 +59,7 @@ and the low wall, a torch at the gatehouse corner, light spilling on the snow in
 ```
 
 ## 3. Optional: the wheel-chamber picture (`assets/loc-mine.webp`, 1200x750, landscape)
-Today a capture of the code-drawn wheel chamber. Only if you want a painted card for the mine's ending screen.
+Painted and in the game (2026-12-27, from the sheet in `docs/ART-PROMPTS-SCENES.md`). Kept for a redo.
 ```
 Landscape illustration (8:5), dark-gothic painting, interior of a flooded silver mine's wheel chamber: a huge wooden winding wheel
 standing still in the centre, black glassy water filling the floor and reflecting a few amber lanterns, rotting timber galleries,

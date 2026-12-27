@@ -288,6 +288,7 @@
       EXP = null; await toExplore({ mission: 'tollgaol' }); if (EXP.map.rooms.length !== 5 || !prisonOn()) return 'not a small prison';
       const n0 = G.roster.length, who = G.quests.captives.tollgaol; finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== who || !/THE PRISONER IS FREE/.test($('#summary').innerHTML)) return 'the hero did not join';
+      if (!$('#summary .ending-art')) return 'the rescue shows no picture';
       returnToVillage(); await sleep(150); const l = locationById('toll');
       if (!prisonEmpty(l) || locationBoardOf(camp) || destinations().includes('toll')) return 'an empty prison is still offered';
       if (!/v-toll-empty[^]*cells empty/.test(villageLocHTML({ l, disc: true, x: 1, y: 1, bw: 2, bh: 2, art: 'v-toll' }, { cs: 40 }))) return 'the map does not say so';

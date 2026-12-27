@@ -87,7 +87,7 @@ PLACES.prison={
  hunger:'Hunger. The party eats on its feet, out of reach of the bars.',collects:'The prison collects.',
  stirs:'Keys jingle in the dark…',resume:'The prison kept your place. It is what it does best.',
  gate:'the prison gate',from:'from the prison',
- endTitle:'THE PRISONER IS FREE',endArt:'loc-keep',endAlt:'A row of open cells under a low stone vault',
+ endTitle:'THE PRISONER IS FREE',endArt:'loc-keep',endAlt:'A prisoner with a candle steps out through an open cell door',
  endLine:'The last door swings open, and stays open.'};
 Object.assign(NARR,{
  prisonStart:['The gate opens inward easily. It is said to be less obliging the other way.',
