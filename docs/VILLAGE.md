@@ -261,7 +261,7 @@ when the order is poor, Best ranks. Four dots on every hero (`rankMarks`) are th
 shown: at home everybody is healed. Dragging works too: with a mouse from anywhere, with a finger a place is picked up by a sideways slide.
 Ready-made parties (`partyPresets`, owner 2026-12): **Last** (same ranks), **Strongest** (level, then gear and skill), **Rested** (the same,
 every 25 stress weighing 2.5 levels), **None**. Both pick a four that can stand (`bestFour`): somebody for every rank first (never four back-liners while a
-front fighter is ready, owner 2026-12-26), then one who heals from the back line, if at most 2 levels lower. The four buttons always stand there (owner 2026-12-26); Last is off while
+front fighter is ready, owner 2026-12-26), then one who heals from the back line, if at most 2 levels lower; equals are told apart by how many skills work, then by the least stress. The four buttons always stand there (owner 2026-12-26); Last is off while
 one of its heroes is away. When two mean the same four, the one tapped last is lit (`UI.embPreset`).
 Rules stay in `hub-town.js` / `hub-roster.js`.
 The Roster dialog (`rosterDialog`, opened by Roster in the bottom bar or a hero tapped on the map) has a fixed height: the hero

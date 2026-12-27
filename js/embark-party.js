@@ -41,9 +41,10 @@ const readyByPower=()=>G.roster.filter(heroReady).sort((a,b)=>heroPower(b)-heroP
 /** All orders of four, for bestFour. */
 const ORDERS=[0,1,2,3].flatMap(a=>[0,1,2,3].flatMap(b=>[0,1,2,3].flatMap(c=>new Set([a,b,c]).size===3?[[a,b,c,6-a-b-c]]:[])));
 /** The best four of the ready heroes by `worth` (in points of heroPower, 10 = a level) in their best ranks. A rank that nobody there can
-    fight from costs 60, no healer 21 (a healer may be 2 levels lower); how many skills work decides between equals. */
+    fight from costs 60, no healer 21 (a healer may be 2 levels lower); how many skills work decides between equals, then the least stress
+    (four at the full 200 weigh less than one skill: .096 against .1). */
 function bestFour(worth){ const all=readyByPower(),n=all.length; if(n<=4)return bestPartyOrder(all.map(h=>h.id));
- const val=all.map(worth),heal=all.map(canHeal),fit=all.map(h=>[1,2,3,4].map(r=>rankWorth(h,r))),
+ const val=all.map(h=>worth(h)-h.stress*.00012),heal=all.map(canHeal),fit=all.map(h=>[1,2,3,4].map(r=>rankWorth(h,r))),
   bad=all.map(h=>[1,2,3,4].map(r=>rankFit(h,r).tone==='bad'));
  let top=-Infinity,four=[0,1,2,3];
  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++){ const p=[a,b,c,d]; let f=-Infinity,o=ORDERS[0];
