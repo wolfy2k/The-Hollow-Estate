@@ -100,20 +100,28 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
    <div class="hp-sum"><p class="small">${c.desc}</p><div class="pg-tags">${heroTags(h)}</div>
     <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div></div>
   ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroWorkHTML(h)}${heroDismissHTML(h)}`; }
-/** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them. */
-function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
- const tile=(k,v,tip)=>`<div class="hp-tile" title="${tip}"><b>${v}</b><span>${k}</span></div>`;
- const t=[tile(Tx('HP'),st.maxHp,Tx('Maximum HP')),tile(Tx('Damage'),hitRange(st).join('–'),Tx('Damage of a full-strength skill')),
-  tile(Tx('Speed'),st.spd,Tx('Acts earlier in a round')),tile(Tx('Dodge'),st.dodge,Tx('Chance to avoid a hit')),
-  tile(Tx('Protection'),`${st.prot}%`,Tx('Damage taken is cut by this much')),tile(Tx('Crit'),`${st.crit}%`,Tx('Chance of a critical hit')),
-  tile(Tx('Bleed res'),`${st.bleedRes}%`,Tx('Chance to shrug off bleeding (max {dotResMax}%)',{dotResMax:TUNE.combat.dotResMax})),
-  tile(Tx('Blight res'),`${st.blightRes}%`,Tx('Chance to shrug off blight (max {dotResMax}%)',{dotResMax:TUNE.combat.dotResMax}))];
- if(st.acc)t.push(tile(Tx('Accuracy'),sg(st.acc),Tx('Added to every attack')));
+/** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them.
+ *  Each says what it means on hover and on a tap, like a quirk (tellTagHTML). */
+function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v),{dotResMax,critMult}=TUNE.combat;
+ const tile=(k,v,tip)=>`<div class="hp-tile" title="${tip}" tabindex="0" role="button"
+  data-act="tellStat" data-a1="${k}"><b>${v}</b><span>${k}</span></div>`;
+ const t=[tile(Tx('HP'),st.maxHp,Tx('The most health this hero can have. At 0 they stand at Death’s Door, and the next blow may kill')),
+  tile(Tx('Damage'),hitRange(st).join('–'),Tx('What a full-strength skill deals, before the foe’s protection')),
+  tile(Tx('Speed'),st.spd,Tx('The higher, the sooner this hero acts in a round; luck changes the order a little')),
+  tile(Tx('Dodge'),st.dodge,Tx('Taken off a foe’s chance to hit this hero')),
+  tile(Tx('Protection'),`${st.prot}%`,Tx('Every blow does this much less damage')),
+  tile(Tx('Crit'),`${st.crit}%`,Tx('Added to the critical chance of every attack. A critical hit does {pct}% more damage',
+   {pct:Math.round((critMult-1)*100)})),
+  tile(Tx('Bleed res'),`${st.bleedRes}%`,Tx('Taken off a foe’s chance to make this hero bleed (max {dotResMax}%)',{dotResMax})),
+  tile(Tx('Blight res'),`${st.blightRes}%`,Tx('Taken off a foe’s chance to blight this hero (max {dotResMax}%)',{dotResMax}))];
+ if(st.acc)t.push(tile(Tx('Accuracy'),sg(st.acc),Tx('Added to the chance to hit of every attack; below zero it is taken off')));
  if(st.stressRes)t.push(tile(Tx('Stress taken'),`${sg(-st.stressRes)}%`,
   Tx('Stress from every source: −{levelRes}% per level above the first; quirks and trinkets add or remove more (never cut by more '
     +'than {maxRes}%)',{levelRes:TUNE.stress.levelRes,maxRes:TUNE.stress.maxRes})));
  if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing this hero gives (Guild Hall training, trinkets)')));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
+/** A tap on a stat: its name and what it means (a phone has no hover). */
+function tellStat(k,_,el){ toast(`${k}: ${el.title}`); }
 /** Gear & training, read-only: level bars and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);
  const adds={weapon:z=>{ const d=hitRange(st),d0=hitRange(z); return Tx('+{x}–{x2} damage',{x:d[0]-d0[0],x2:d[1]-d0[1]}); },
@@ -156,4 +164,4 @@ function heroDismissHTML(h){ const c=dismissCost(h);
   ${uiBtn({label:`${Tx('Yes, dismiss')} · ${c}g`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}
   ${uiBtn({size:'sm',label:Tx('Keep'),act:'dismissNo',a1:h.id})}</div>`
   :`<div class="hp-foot">${uiBtn({label:Tx('Dismiss hero'),act:'dismissHero',a1:h.id,size:'sm',tone:'danger',disabled:!!h.work})}</div>`; }
-registerFns({heroDetail, heroStep, rosterBack});
+registerFns({heroDetail, heroStep, rosterBack, tellStat});

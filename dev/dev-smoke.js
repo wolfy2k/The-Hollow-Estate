@@ -157,6 +157,7 @@
       if (one().dataset.hero !== b.id || !$('#modal-root .ros-row.sel[data-a1="' + b.id + '"]')) return 'pick did not select';
       if ($('#modal-root [data-act="upWeapon"], #modal-root [data-act="upArmor"], #modal-root [data-act="upSkill"]')) return 'hero page sells upgrades';
       if ($$('#modal-root .hp-tile').length < 9) return 'hero stats missing';
+      for (const t of $$('#modal-root .hp-tile')) { t.click(); if (!t.title || $('#toast').textContent !== `${t.dataset.a1}: ${t.title}`) return 'a tap on a stat says nothing: ' + t.textContent; }
       $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
       b.level = 2; pickSkill(b.id, 4); if (b.pick !== 4 || heroSkills(b).length !== 4) return 'the fourth skill was not chosen'; if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
       b.level = 1; b.pick = 3; b.xp = xpForLevel(2); heroDetail(b.id, 'again'); if (!/Gear and training cost 20% more/.test($('#modal-root .hp-lvl').textContent)) return 'dearer gear is not told';
