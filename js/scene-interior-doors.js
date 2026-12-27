@@ -96,7 +96,7 @@ function intDoorOpen(d,r,s){ const tr=s.transit;
  *  them in the dark and offers them as taps. */
 function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.combat,out=/** @type {any[]} */([]);
  s.doors=[]; s.doorLabelBottom=null; s.signBox=null;
- const recT=live?Math.max(s.mapOpen?1:0,approachRecede(s)):0;
+ const recT=live?approachRecede(s):0;
  s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,.13);
  for(const d of intDoors(st.room,st.back)){ const r=d.id==null?null:EXP.map.rooms[d.id];
   const open=fight&&d.kind!=='back'?0:intDoorOpen(d,r,s),hover=live&&r&&s.hoverDoor===d.id,o={d,r,open,hover,B:null,seed:intDoorSeed(d)};

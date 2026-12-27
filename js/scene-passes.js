@@ -88,7 +88,7 @@ function exploreExteriorProps(ctx,t,dt,s){
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);
    if(!s.busy&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio')extOnwardMarker(ctx,t,s); // a way past the find, drawn on the road itself
   }else{
-   const recT=Math.max(s.mapOpen?1:0,approachRecede(s)); // party at a curio: signpost recedes
+   const recT=approachRecede(s); // party at a curio: signpost recedes (never for the open map, which says to tap it)
    s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1); // camp art first: the boards must stay readable on top of tents
    drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
