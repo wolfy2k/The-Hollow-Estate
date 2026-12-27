@@ -95,13 +95,16 @@ function* extCountrySteps(){ const d=EXP.depth||0; extWood(); yield; extRoadWall
  for(const band of new Set([extBand(d),extBand(d+1)])){ extSky(band); yield; const mH=extMountainH(),[h0,h1]=extRidgeH(extHorY());
   if(!extLike(EXT_MTN,'m'+band,mH)){ yield* extMountainSteps(mH,band); yield; }
   for(const [layer,h] of [[0,h0],[1,h1],[1,EXT_WATER_RIDGE]]){ extRidgeTile(layer,h,band); yield; } } }
-/** Where the mountain chain and its tower stand: mTop, mH the chain's box, jx, jTop, jSc the main peak, tipX, tipY its beacon. */
+/** Where the mountain chain and its tower stand: mTop, mH the chain's box, jx, jTop, jSc the main peak, tipX, tipY its beacon.
+ *  Upright, the beacon keeps just below the bank the signpost stands on (extPaintTerrace, down to EFLOOR+82), and the tower
+ *  is small enough to be seen whole between two wooded hills. */
 function extMountainAt(camX,band){
- const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=.93+climb*.34;
+ const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=PORTRAIT?.66+climb*.2:.93+climb*.34;
  const mTop=extMountainTop(),mH=extMountainH(),mtn=extMountainCache(mH,band);
  const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
- const jx=extWrap(startX-camX*.026+margin,span)-margin,jTop=mTop+mH-mH*jSc+climb*34;
- return {depth,climb,jSc,mTop,mH,mtn,margin,jx,jTop,tipX:jx,tipY:jTop+mtn.tipY*jSc*mH/mtn.h}; }
+ const jx=extWrap(startX-camX*.026+margin,span)-margin,tip=mtn.tipY*jSc*mH/mtn.h;
+ const jTop=PORTRAIT?EFLOOR+94-tip:mTop+mH-mH*jSc+climb*34;
+ return {depth,climb,jSc,mTop,mH,mtn,margin,jx,jTop,tipX:jx,tipY:jTop+tip}; }
 /* Layer 1: Prominent Bohemian mountain chain & iconic tower looming larger as the party climbs higher. */
 function extDrawMountains(ctx,camX,band){
  const {depth,jSc,mTop,mH,mtn,jx,jTop}=extMountainAt(camX,band),tw=mtn.tileW;
@@ -115,20 +118,20 @@ function extDrawMountains(ctx,camX,band){
  const farScroll=camX*.020;
  for(let k=Math.floor((farScroll-24)/tw);k*tw-farScroll<VW+24;k++)
   ctx.drawImage(mtn.far,k*tw-farScroll,mTop,tw,mH);
- ctx.drawImage(mtn.peak,jx-mtn.peakX*jSc,jTop,mtn.peakW*jSc,mH*jSc);
+ extDrawPeak(ctx,mtn,jx,jTop,jSc,mH);
  const ridgeScroll=camX*.055;
  for(let k=Math.floor((ridgeScroll-24)/tw);k*tw-ridgeScroll<VW+24;k++)
   ctx.drawImage(mtn.ridge,k*tw-ridgeScroll,mTop,tw,mH);
  ctx.restore();
 }
-/** The searchlight sweeping from the tower on the main peak, behind the wooded ridges. */
+/** The searchlight sweeping from the tower on the main peak, behind the wooded ridges. Never clipped: upright, it passes behind the
+ *  signpost's bank and comes out in the sky above it. */
 function extDrawBeam(ctx,t,camX,band,dim){
- const {climb,jSc,mTop,margin,tipX,tipY}=extMountainAt(camX,band),reach=Math.max(VW,VH)*(.56+climb*.14);
+ const {climb,jSc,margin,tipX,tipY}=extMountainAt(camX,band),reach=Math.max(VW,VH)*(.56+climb*.14);
  const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1)*dim(tipX,L.stageTop+60);
  if(!(beamA>0&&tipX>-reach&&tipX<VW+reach))return;
  const ang=reducedMotion()?.20:Math.sin(t*.34)*.46,hh=reach*.17;
- ctx.save(); if(PORTRAIT){ ctx.beginPath(); ctx.rect(0,mTop-2,VW,FLOOR-mTop+16); ctx.clip(); }
- ctx.globalCompositeOperation='screen'; ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
+ ctx.save(); ctx.globalCompositeOperation='screen'; ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
  ctx.globalAlpha=beamA*(band===2?1:.72+climb*.2); ctx.drawImage(extBeamSprite(),-reach,-hh,reach,hh*2);
  ctx.globalAlpha=1; softGlow(ctx,RAMP_BEACON,0,0,15*jSc,15*jSc,beamA*.96);
  ctx.restore();

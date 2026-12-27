@@ -316,7 +316,7 @@ function intOutsideArt(g){ return intPart('out|'+g.key,12,()=>{ const w=Math.rou
  for(let i=0;i<90;i++){ q.fillStyle=`rgba(232,244,255,${.2+.6*extHash(i*3.3)})`;
   q.fillRect(extHash(i*13.7)*w,h-g.U+extHash(i*5.9)*g.U*.45,1.4,1.4); }
  const m=extMountainCache(Math.max(150,Math.round(g.U*.62)),0),y=sill-m.far.height*.92;
- q.drawImage(m.far,0,y); q.drawImage(m.peak,w*(PORTRAIT?.4:.83)-m.peakX,y+6); q.drawImage(m.ridge,0,y+m.far.height*.1); return c; }); }
+ q.drawImage(m.far,0,y); extDrawPeak(q,m,w*(PORTRAIT?.4:.83),y+6,1); q.drawImage(m.ridge,0,y+m.far.height*.1); return c; }); }
 /** A clustered stone pillar, almost black: the layer nearest the camera. */
 function intFrontArt(g){ const rock=mineOn();
  return intPart((rock?'mfront|':'front|')+g.key,12,()=>{ const w=PORTRAIT?70:clamp(VW*.12,80,190),y=-70,h=VH+140;
