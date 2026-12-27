@@ -34,6 +34,13 @@ function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
 /** A lifted finger points at nothing: whatever it lit goes out (a mouse still rests there; an object the first tap armed stays so). */
 function canvasLetGo(e){ const s=scene(); if(e.pointerType!=='touch')return;
  s.hoverDoor=null; s.hoverUid=null; s.hoverOnward=false; if(!s.curioChoice)s.hoverObj=false; }
+/* A window the stage opens (a place's sign, the carriage) stands there before the browser sends the click of that same tap, and a touch
+   click goes to whatever lies under the finger by then: the new window, which it would close or press. So a click whose press began
+   on the stage reaches nothing else (a mouse click stays on the stage by itself; keyboard and scripted clicks have detail 0). */
+let _stagePress=false;
+document.addEventListener('pointerdown',e=>{ _stagePress=e.target===$('#game'); },true);
+document.addEventListener('click',e=>{ const own=_stagePress&&e.detail>0&&e.target!==$('#game'); _stagePress=false;
+ if(own){ e.preventDefault(); e.stopPropagation(); } },true);
 /** Press: skipping animations acts at once; every other tap only records what was pressed (and previews it).
     Release commits it, so sliding a finger off a target cancels. */
 function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)return;
