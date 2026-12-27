@@ -4,22 +4,25 @@
    on a quiet machine. Here time passes only while frames are drawn: after CAP ms (30 frames a second) without a new frame it stands still until the next one. The game
    and the tests (performance.now, Date.now, setTimeout, setInterval, requestAnimationFrame) all live by it, so load makes a run slower, not
    different. Timers fire strictly in the order they are due. CSS and element.animate run on real time, which is never behind this clock:
-   what a test waits for has had at least as long as it asked. */
+   what a test waits for has had at least as long as it asked.
+   &rate=N: a quick computer need not wait for the clock on the wall either. Time runs N times as fast, still at most CAP ms a frame, so the
+   game sees the very frames of a busy computer, only sooner. tools/smoke.mjs asks for it and speeds up CSS by as much (nothing else can). */
 'use strict';
 (function () {
   if (!new URLSearchParams(location.search).has('smoke')) return;
-  let CAP = 34; const W = /** @type {any} */ (window);
+  let CAP = 34, rate = Math.max(1, +(new URLSearchParams(location.search).get('rate') || 1)); const W = /** @type {any} */ (window);
   const real = { now: performance.now.bind(performance), raf: W.requestAnimationFrame.bind(W), timeout: W.setTimeout.bind(W) };
   const epoch = Date.now() - real.now();
   let at = real.now(), frame = at, over = 0; // the clock and the real time of the last frame; how often it was asked while standing still
-  /** While it stands still every question costs a little, or work that stops "after 5 ms" would never stop. */
-  const now = () => { const d = real.now() - frame; return d <= CAP ? at + d : at + CAP + (over++) * .05; };
+  /** While it stands still every question costs a little, or work that stops "after 5 ms" would never stop. Very little: a chain of short
+   *  timers asks so often that at .05 ms each the clock ran 20 times as fast as the wall whenever a frame was late. */
+  const now = () => { const d = (real.now() - frame) * rate; return d <= CAP ? at + d : at + CAP + (over++) * .002; };
 
   /** @type {{id:number,due:number,f:Function,a:any[],every:number}[]} */ let timers = [];
   let ids = 1, armed = false; const bell = new MessageChannel();
   const arm = () => { if (armed || !timers.length) return; armed = true;
     const wait = Math.min(...timers.map(t => t.due)) - now();
-    if (wait <= 0) bell.port2.postMessage(0); else real.timeout(ring, Math.max(1, Math.min(wait, CAP))); };
+    if (wait <= 0) bell.port2.postMessage(0); else real.timeout(ring, Math.max(1, Math.min(wait, CAP) / rate)); };
   /** One timer a task, as in a browser: what it promised is kept before the next one goes off. */
   function ring() { armed = false; const n = now(); let t = null;
     for (const x of timers) if (x.due <= n && (!t || x.due < t.due || x.due === t.due && x.id < t.id)) t = x;
@@ -37,6 +40,6 @@
     requestAnimationFrame: f => real.raf(ts => { begin(ts); f(at); }), __clockCap: ms => { CAP = ms; } });
   // when a tap was made, by this clock (js/core.js tapRepeat)
   const made = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get;
-  Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get() { return at + Math.min(CAP, made.call(this) - frame); } });
+  Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get() { return at + Math.min(CAP, (made.call(this) - frame) * rate); } });
   performance.now = now; Date.now = () => Math.floor(epoch + now());
 })();

@@ -19,9 +19,9 @@ import { cpus } from 'node:os';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
 /* The tags of a suite's parts (dev/dev-smoke.js, `suites`). */
-const FILTER = { campaign: ['hub', 'combat'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'], perf: ['frames', 'finds'] }; // a long suite runs in its parts, side by side
+const FILTER = { campaign: ['hub', 'combat'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
 /* The longest first, so that none of them is left running alone at the end (seconds: `npm run smoke -- <suite> --steps`). */
-const LONG = ['frames', 'summit', 'phone', 'finds', 'combat', 'mine', 'exterior', 'camp', 'economy', 'village', 'location', 'people', 'foes'];
+const LONG = ['ahead', 'village', 'combat', 'phone', 'frames', 'summit', 'camp', 'economy', 'finds', 'mine', 'people', 'location', 'exterior', 'wager', 'foes'];
 const partsOf = s => FILTER[s] || [s], PARTS = ALL.flatMap(partsOf);
 /* The files that hold several suites: only the parts whose functions were edited run (testParts below). An edit anywhere else in them
    (the runner, a shared helper) falls through to RULES. */
@@ -113,7 +113,7 @@ tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
 for (const part of wanted) tasks.push({ name: 'smoke ' + (!ALL.includes(part) ? ALL.find(s => partsOf(s).includes(part)) + ' ' : '') + part,
-  cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(part === 'frames' ? ['--gl'] : [])], smoke: true });
+  cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(part === 'ahead' || part === 'frames' ? ['--gl'] : [])], smoke: true });
 if (['phone', 'road', 'visit', 'perf'].some(s => suites.has(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
 
 const rank = t => { const i = LONG.findIndex(n => t.name.endsWith(n)); return t.smoke ? (i < 0 ? LONG.length : i) : -1; };
