@@ -45,6 +45,12 @@ and were rewritten. What makes the difference, for every piece outside a fight:
 - a short section `C` of almost nothing between the others;
 - measured with `npm run sound -- --secs=60`: *side* over 30 %, *centre* under about 750 Hz.
 
+**Every place is known within two seconds.** Low strings, voices and a lute carried village, road and camp alike, and the owner could not tell them
+apart. So each place has a section `I`, two bars played on arriving from another place (not after a fight: `MUS.place`), and a player of its own in front:
+title music box and bell · village a church bell, humming and a fiddle, in G · road a lone flute and a far drum, no lute, few voices · pass a horn on
+the devil's interval, then the big drum · camp a lute close by, in F, hardly any strings · manor the harpsichord, then the music box · mine knocks and
+the cimbalom, in E · summit glass bells and high voices, in A. A new place needs an `I` and a leader nobody else has.
+
 **A fight follows the turns** (the older ones, one energy from start to end, all sounded alike to the owner). `act` in the score = the share of its
 loudness a player keeps while the game waits for yours; `musicPush` lunges with a blow (`SND_PUSH`, `js/audio-sfx.js`), `musicCool` lets it sink.
 Moods add players as it goes on: `press1` from round 3, `press2` from round 5, `danger` near death. The theme is a riff that creeps down in half tones
@@ -58,7 +64,7 @@ owner found it too dominant twice. No player outside a fight stands out from the
 One tune, a waltz (**D F A | Bb A | G E C# | D**), is remembered in pieces everywhere: a music box over the snow (title) and upstairs in the manor,
 voices behind the walls of the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the
 mine, horn and voices on the summit, a horn call in fights. Bosses have organ, choir and the opening of the medieval *Dies irae*. Everything is
-in D or close to it (camp F, mine E, summit A, boss C), and pitched effects are in D, so nothing clashes.
+in D or close to it (village G, camp F, mine E, summit A, boss C), and pitched effects are in D, so nothing clashes.
 
 Between two passes of a theme there is silence (`rest`): the wind and the house need room too. Fights have none. A theme that comes back goes on where
 it was left. After a fight the world is silent for a few seconds first. Players with `p` do not always join in; with `when` only in a mood: `dark`

@@ -88,10 +88,11 @@ const noteForce=(P,ev)=>INST[P.i].takes?+(ev.v>1.1):+!!P.hard;
 
 /* ---- The player ---- */
 /** now = the theme that sounds, wait = the one that will once its notes are rendered, at = where each theme was left, mood = see
- *  THEMES.when, force = the theme the dev menu asks for.
- *  @type {{now:any, wait:any, want:string, at:Record<string,number>, mood:Set<string>, force:string,
+ *  THEMES.when, force = the theme the dev menu asks for,
+ *  place = whose opening was heard last: after a fight the place goes on where it was, without it.
+ *  @type {{now:any, wait:any, want:string, at:Record<string,number>, mood:Set<string>, force:string, place:string,
  *  push:number, pushT:number}} */
-const MUS={now:null,wait:null,want:'',at:{},mood:new Set(),force:'',push:0,pushT:0};
+const MUS={now:null,wait:null,want:'',place:'',at:{},mood:new Set(),force:'',push:0,pushT:0};
 /** Sections of a theme as bars of events, read once. */
 const _read=/** @type {Record<string,any>} */({});
 function scoreRead(name){ if(_read[name])return _read[name]; const T=THEMES[name],S={};
@@ -118,14 +119,14 @@ function musicForget(name){ let mb=0; const old=[...BAKED.values()].filter(e=>e.
  const here=new Set(['space|'+A.space,...Object.keys(A.beds).map(k=>'bed|'+k)]);
  for(const e of old)if(!keep.has(e)&&!here.has(e.key))BAKED.delete(e.key); }
 /** A theme on stage: every player gets a chair (loudness, place in the stereo picture, share of the reverb). */
-function musicSeat(name){ const T=THEMES[name],out=AC.createGain(),wet=AC.createGain(),
+function musicSeat(name,open=true){ const T=THEMES[name],out=AC.createGain(),wet=AC.createGain(),
  seats={}; out.connect(MIX.music.dry); wet.connect(MIX.music.wet);
  out.gain.value=wet.gain.value=T.vol||1;
  for(const p in T.P){ const P=T.P[p],g=AC.createGain(),
   w=AC.createGain(); g.gain.value=P.v; w.gain.value=P.wet||0; let end=/** @type {AudioNode} */(g);
   if(P.pan&&AC.createStereoPanner){ const n=AC.createStereoPanner(); n.pan.value=P.pan; g.connect(n); end=n; }
   end.connect(out); end.connect(w).connect(wet); seats[p]=g; }
- return {name,T,S:scoreRead(name),out,wet,seats,last:{},sec:MUS.at[name]||0,bar:0,t:0,cast:null,over:false}; }
+ return {name,T,S:scoreRead(name),out,wet,seats,last:{},sec:MUS.at[name]||0,bar:0,t:0,cast:null,over:false,open:!!(open&&T.S.I)}; }
 /** The life of a held note: it comes, swells to its middle and sinks again, as long as the bow or the breath lasts. */
 function noteShape(p,I,v,at,end,joined){ const d=end-at,a=Math.min(joined?.09:I.swell,d*.5),b=I.breath||1,out=Math.max(at+a,end-I.rel*.3);
  p.setValueAtTime(0,at);
@@ -144,14 +145,14 @@ function musicNote(M,who,ev,n,t,step,loud){ const P=M.T.P[who],I=INST[P.i],t0=I.
  else { p.setValueAtTime(v,at); p.setValueAtTime(v,end); p.setTargetAtTime(0,Math.max(at+.01,end),I.rel*.4); }
  s.connect(g).connect(M.seats[who]); s.start(at,joined?.3:0); s.stop(end+I.rel*2.4); }
 /** The next bar, from its time on. */
-function musicBar(M){ const T=M.T,S=M.S[T.form[M.sec%T.form.length]],step=60/T.bpm/T.sub;
- if(!M.cast){ M.cast={}; for(const p in S.parts)M.cast[p]=T.P[p].p===undefined||fxRandom()<T.P[p].p; }
+function musicBar(M){ const T=M.T,S=M.S[M.open?'I':T.form[M.sec%T.form.length]],step=60/T.bpm/T.sub;
+ if(!M.cast){ M.cast={}; for(const p in S.parts)M.cast[p]=M.open||T.P[p].p===undefined||fxRandom()<T.P[p].p; }
  // outside a fight time is not a machine's, and the last bar of a section takes its time; a section rises to its middle and sinks
  const slow=T.rest?(M.bar===S.n-1?1.06:FR(.985,1.015)):1,loud=.84+.24*Math.sin(Math.PI*(M.bar+.7)/(S.n+.4));
  for(const p in S.parts){ const P=T.P[p]; if(!M.cast[p]||(P.when&&!MUS.mood.has(P.when)))continue;
   for(const ev of S.parts[p][M.bar]||[])for(const n of ev.notes)musicNote(M,p,ev,n,M.t+ev.at*step*slow,step*slow,loud); }
  M.t+=T.bar*step*slow;
- if(++M.bar<S.n)return; M.bar=0; M.cast=null; M.sec++; if(!M.once)MUS.at[M.name]=M.sec%T.form.length;
+ if(++M.bar<S.n)return; M.bar=0; M.cast=null; if(M.open){ M.open=false; return; } M.sec++; if(!M.once)MUS.at[M.name]=M.sec%T.form.length;
  if(M.sec%T.form.length===0){ if(M.once)M.over=true; else if(T.rest)M.t+=FR(T.rest[0],T.rest[1]); } }
 /** The heat of a fight, 0 it waits for you .. 1 a blow falls: players with `act` in the score come forward and step back with it. */
 function musicHeat(M,e,t,sec){ const P=M.T.P; for(const p in P)if(P[p].act!==undefined)
@@ -173,12 +174,13 @@ function musicTo(name,o={}){ if(MUS.want===name)return; MUS.want=name; musicForg
  if(!name)return; if(o.fresh)delete MUS.at[name];
  for(const e of bakeLine)if(e.key.startsWith('note|'))e.pri=4; // the music of the last place can wait
  musicWarm(name,3); // its first section must be there, the rest follows
- const form=THEMES[name].form,first=form[(MUS.at[name]||0)%form.length];
+ const T=THEMES[name],first=T.form[(MUS.at[name]||0)%T.form.length],open=!!T.S.I&&MUS.place!==name;
+ if(T.S.I)MUS.place=name; if(open)musicWarm(name,1,first);
  if(o.next)musicWarm(o.next,3,THEMES[o.next].form[0]);
- MUS.wait={name,need:musicWarm(name,1,first),from:AC.currentTime+(o.gap||0),late:AC.currentTime+(o.gap||0)+6}; }
+ MUS.wait={name,open,need:musicWarm(name,1,open?'I':first),from:AC.currentTime+(o.gap||0),late:AC.currentTime+(o.gap||0)+6}; }
 /** Called a few times a second: writes the bars of the next moment, brings on the theme that waited. */
 function musicTick(){ if(!audible())return; const t=AC.currentTime,w=MUS.wait;
- if(w&&t>=w.from&&(t>w.late||w.need.every(e=>e.buf))){ MUS.wait=null; MUS.now=musicSeat(w.name); MUS.now.t=t+.12; }
+ if(w&&t>=w.from&&(t>w.late||w.need.every(e=>e.buf))){ MUS.wait=null; MUS.now=musicSeat(w.name,w.open); MUS.now.t=t+.12; }
  const M=MUS.now; if(M){ if(M.t<t-.3)M.t=t+.1; while(M.t<t+1.3)musicBar(M); } }
 /** A few bars over everything at a turn of fate: 'win', 'warn'. */
 function musicSting(name,duck=.25){ if(!audible()||!soundLevel('music')||!musicWarm(name,2).every(e=>e.buf))return;
