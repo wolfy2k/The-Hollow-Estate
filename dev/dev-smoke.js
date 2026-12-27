@@ -670,6 +670,30 @@
       const old = /** @type {any} */ ({}); // a run saved before campGap keeps a camp every campInterval
       return (campAtDepth(5, old) === 1 && campAtDepth(10, old) === 2 && campAtDepth(4, old) === 0) || 'camp depth maths';
     });
+    await step('camps: they come to the fire one by one and set off again on their own feet (nobody walks backwards, no jump)', async () => {
+      await toExterior({}); const s = scene(), sp = s.speed, id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id];
+      Object.assign(r, { type: 'milestone', camp: 1, cleared: true }); let bad = ''; const came = [], n = partyHeroes().length;
+      const now4 = () => s.gather ? s.gather.way + ' ' + s.gather.men.map(m => [m.u, m.stage, m.rest].map(v => v.toFixed(1)).join('/')).join(' ') + ' lamp ' + s.gather.lamp : 'no gathering';
+      /** Watch every frame until done(): each hero's place on the ground (his place on the screen, the land that passed him added). */
+      const watch = async (done, look) => { let was = null, t = performance.now(); const end = t + 9000;
+        while (performance.now() < end) { await new Promise(f => requestAnimationFrame(f)); const g = s.gather, now = performance.now(); if (!g) { was = null; continue; }
+          const at = g.men.map(m => ({ w: m.u + g.trav, turned: m.turned })), most = gaitSpeed() * s.speed * 1.4 * Math.max(.05, (now - t) / 1000) + 2; t = now;
+          if (was && was.way === g.way) at.forEach((a, i) => { const d = a.w - was.at[i].w;
+            if (Math.abs(d) > most || (a.turned === was.at[i].turned && (a.turned ? d > .5 : d < -.5))) bad = bad || `${g.way}: hero ${i + 1} went ${d.toFixed(1)} px in a frame (at most ${most.toFixed(1)})`;
+          });
+          was = { way: g.way, at }; look(g); if (done(g)) return true; }
+        return false; };
+      s.speed = 2; try {
+        plainWalk(id);
+        const all = await watch(g => g.way === 'in' && g.lamp >= 1 && g.men.every(m => m.rest >= 1), g => g.men.forEach((m, i) => { if (m.stage === 3 && came[i] == null) came[i] = performance.now(); }));
+        if (bad || !all) return bad || 'they never all stood round the fire: ' + now4();
+        if (new Set(came).size < n - 1) return 'they arrive together: ' + came.map(Math.round);
+        for (let i = 0; i < n; i++) { const p = campHeroPos(i, n), c = campPlace(i, n); if (Math.abs(p.x - partyPos(i).x - c.dx) > .5 || p.flip !== c.turned) return 'hero ' + (i + 1) + ' is not at his place'; }
+        await waitFor(() => !s.busy, 4000); const next = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i], r)); Object.assign(EXP.map.rooms[next], { type: 'rest', cleared: true });
+        plainWalk(next); const off = await watch(g => g.way === 'out' && g.men.every(m => m.u === 0), () => {});
+        return bad || (off && !s.gather.lamp && s.gather.men.every(m => !m.turned)) || 'they never fell into line: ' + now4();
+      } finally { s.speed = sp; await waitFor(() => !s.busy, 8000); }
+    });
     await step('camps: reach camp 1, best persists, summary + return', async () => {
       G.path.best = 0; save(); await toExterior({ camp: '1' });
       const r = EXP.map.rooms[EXP.room];

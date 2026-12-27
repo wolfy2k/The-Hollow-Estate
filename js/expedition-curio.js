@@ -225,16 +225,16 @@ function restLightGain(){ return Math.max(0,Math.round(restLightAfter()-EXP.torc
 async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
  const n=isExterior()&&room.type!=='rest'?TUNE.exterior.restCalm:TUNE.expedition.restStressHeal;
  s.busy=true; updateHUD(); room.cleared=true;
- partyHeroes().forEach((h,i)=>{ const was=h.hp,m=maxHp(h); h.hp=Math.min(m,h.hp+RI(...TUNE.expedition.restHp));
+ partyHeroes().forEach((h,i,all)=>{ const was=h.hp,m=maxHp(h); h.hp=Math.min(m,h.hp+RI(...TUNE.expedition.restHp));
   h.hp+=Math.round((m-h.hp)*share);
   h.stress=Math.max(0,h.stress-n);
-  const pp=partyPos(i);
+  const pp=campHeroPos(i,all.length);
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
   const hp=h.hp-was;
   floater(pp.x,pp.y-L.sprite*pp.scale-42,hp>0?Tx('+{hp} HP −{n} stress',{hp,n}):Tx('−{n} stress',{n}),'#ffe9b8',21); });
  const lean=isExterior()&&room.type==='rest',lit=lean?0:restLightGain(); // a lean-to gives no light: that is what it costs
  if(!lean)EXP.torch=restLightAfter();
- if(lit>0){ const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,22,'255,190,90');
+ if(lit>0){ const fp=partyPos(0),la=isExterior()&&s.lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; motes(la.x,la.y,22,'255,190,90');
   floater(fp.x+40,fp.y-L.sprite-76,Tx('+{lit} light',{lit}),'#ffd278',24); }
  SFX.heal(); if(!lean)SFX.flame(.2); narrate(isExterior()
   ?lean?Tx('A roof, dry needles, nobody else. Wounds dressed, nerves eased, no oil to be had.')

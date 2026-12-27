@@ -15,8 +15,8 @@ function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return
  srSay(Tx('+{gain} light',{gain}));
  save(); updateHUD(); }
 function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EXP.prov.food--;
- partyHeroes().forEach((h,i)=>{ const before=h.hp; h.hp=Math.min(maxHp(h),h.hp+RI(3,6));h.stress=Math.max(0,h.stress-5);
-  const pp=partyPos(i),gain=h.hp-before; // light green motes rise from each hero: no dark pill, no stacked text
+ partyHeroes().forEach((h,i,all)=>{ const before=h.hp; h.hp=Math.min(maxHp(h),h.hp+RI(3,6));h.stress=Math.max(0,h.stress-5);
+  const pp=campHeroPos(i,all.length),gain=h.hp-before; // light green motes rise from each hero: no dark pill, no stacked text
   motes(pp.x,pp.y-L.sprite*pp.scale*.45,10,'150,255,170');
   if(gain>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,'+'+gain,'#9dffb0',26);});
  SFX.eat(-.2); srSay(Tx('The party eats. −1 ration'));
@@ -31,16 +31,20 @@ function gaitStepPx(){ return Math.max(8,TUNE.expedition.stepLen*L.sprite); }
 function gaitPhase(px){ return px*Math.PI/gaitStepPx(); }
 /** Cruise walking speed, px per second. */
 function gaitSpeed(){ return gaitStepPx()*TUNE.expedition.cadence; }
-/** Duration (ms) of a walk over px of ground: cruise time plus one ramp (the two half-speed ramps add up to one). */
-function gaitDur(px){ return TUNE.expedition.walkRamp+Math.abs(px)/gaitSpeed()*1000; }
+/** Duration (ms) of a walk over px of ground: cruise time plus one ramp (the two half-speed ramps add up to one);
+ *  settle, start: ms of the last and the first one. */
+function gaitDur(px,settle=TUNE.expedition.walkRamp,start=TUNE.expedition.walkRamp){
+ return (start+settle)/2+Math.abs(px)/gaitSpeed()*1000; }
 /** Time share p (0..1) of a walk lasting dur ms -> share of its ground covered: ramp up, cruise, settle. */
-function gaitEase(p,dur){ const a=Math.min(.45,TUNE.expedition.walkRamp/Math.max(1,dur)),v=1/(1-a);
+function gaitEase(p,dur,settle=TUNE.expedition.walkRamp,start=TUNE.expedition.walkRamp){
+ const a=Math.min(.45,start/Math.max(1,dur)),b=Math.min(.45,settle/Math.max(1,dur)),v=1/(1-(a+b)/2);
  if(p<a)return v*p*p/(2*a);
- if(p<1-a)return v*(p-a/2);
- return 1-v*(1-p)*(1-p)/(2*a); }
+ if(p<1-b)return v*(p-a/2);
+ return 1-v*(1-p)*(1-p)/(2*b); }
 /** Tween a walk over px of ground: fn(share covered, time share). Reduced motion walks it in .55 of the time. */
-function gaitTween(px,fn,dur=gaitDur(px)){ const s=scene(),D=Math.abs(px);
- return tween(dur*(reducedMotion()?.55:1),(_e,p)=>{ const e=gaitEase(p,dur); s.gait={d:D*e,D,run:s.run}; fn(e,p); },
+function gaitTween(px,fn,settle=TUNE.expedition.walkRamp,start=TUNE.expedition.walkRamp){
+ const s=scene(),D=Math.abs(px),dur=gaitDur(px,settle,start);
+ return tween(dur*(reducedMotion()?.55:1),(_e,p)=>{ const e=gaitEase(p,dur,settle,start); s.gait={d:D*e,D,run:s.run}; fn(e,p); },
   TUNE.expedition.runHurry).then(()=>{ s.gait=null; }); } // s.gait: walk frames
 /** True when some hero of the party has a run (scene-paint-run.js): then a hurry tap makes the party run (a hero without one
  *  walks his frames at the faster pace, until every hero has a run); else the walk is just fast-forwarded. */
@@ -138,9 +142,13 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walk
  s.facing=dir; s.walking=dir;
  const tr=s.transit={from:EXP.room,to:id,back,dir,door:{id,kind:'right'},arrived:false,p:0,travelled:0,dist:D,
   pan:0,partyX:0,dark:0,swing:0,cam0:back?cam0-D:cam0,bands:[summitBand(),summitBand(id,1)]};
- await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d;
+ // going back they walk a step past their place, turn as the first moment of a step on, and come up to it (as at a camp fire)
+ const past=back?gaitStepPx()*.9:0;
+ await gaitTween(D+past,(e,p)=>{ const d=(D+past)*e; tr.p=p; tr.travelled=d;
   if(d>=D*.5&&!tr.arrived){ tr.arrived=true; if(onMid)onMid(); }
   s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
+ if(past){ s.facing=s.walking=1; const ph1=s.walkPhase; await gaitTween(past,e=>{ tr.travelled=D+past*(1-e);
+  s.camX=cam0-D-past*(1-e); s.walkPhase=ph1+gaitPhase(past*e); stepTick(s,last); }); }
  s.walking=0; s.facing=1; }
 /** Does a fight begin as the party walks into room r? */
 function foesWait(r){ return (r.type==='battle'||r.type==='boss')&&!r.cleared; }

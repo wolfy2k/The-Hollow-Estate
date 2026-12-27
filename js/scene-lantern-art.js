@@ -1,7 +1,7 @@
 /* The Hollow Estate · js/scene-lantern-art.js
    The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
    light gauge (four panes = the four light bands), a living flame, and the chain it hangs from on a hero's belt.
-   Shared by the carried lantern (exploreLantern, scene-passes.js) and the one set down by the camp fire (campLanternProp).
+   Shared by the carried lantern (exploreLantern, scene-passes.js) and the one he sets down by the camp fire.
    Cosmetic only. Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -94,7 +94,4 @@ function lanternBody(ctx,lx,ly,torchL,t,rmL){
  lanternKeep(ctx,'lantern.shine',-15,-11,30,30,lanternShine); ctx.restore(); }
 function lanternShine(ctx){ const g=ctx.createRadialGradient(0,4,1,0,4,15); g.addColorStop(0,'rgba(255,190,90,1)');
  g.addColorStop(1,'rgba(255,160,60,0)'); ctx.fillStyle=g; ctx.fillRect(-15,-11,30,30); }
-
-/** The lantern hanging from a belt at the origin: loop, chain and body (the caller translates, rotates and scales). */
-function lanternHang(ctx,torchL,t,rmL){ lanternChain(ctx); lanternBody(ctx,0,LANT_CHAIN+LANT_DROP,torchL,t,rmL); }
 

@@ -194,12 +194,15 @@
     await step('summit, upright phone: going back every hero turns round, both signposts slide by, the way back points back', async () => {
       await DEV.toExplore({ mission: 'steps' }); const s = scene(), from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to], w = /** @type {any} */(window);
       r.type = 'empty'; r.cleared = true; r.visited = true; EXP.prevRoom = from; EXP.room = to; _intSlots.clear(); updateHUD(); s.speed = 2; await sleep(150);
-      const looks = () => partyHeroes().map(h => (s.heroAnim[h.id] || {}).look), place = w.summitPlace, posts = /** @type {Record<string,number[]>} */({});
+      const looks = () => partyHeroes().map(h => (s.heroAnim[h.id] || {}).back ? -1 : 1), place = w.summitPlace, posts = /** @type {Record<string,number[]>} */({});
+      const q = { back: true }, st = /** @type {any} */({ walking: 1, facing: 1 });
+      if (!heroBack(q, st, false) || heroBack(q, st, true)) return 'a hero turns on the spot, not with his step';
       if (!summitSignInfo(EXP.map.rooms[from]).back) return 'the board of the way back points ahead';
       if (looks().some(l => l !== 1)) return 'standing, they look ' + looks();
-      w.summitPlace = (c, t, id, off, D) => { (posts[id] = posts[id] || []).push(off); place(c, t, id, off, D); };
+      w.summitPlace = (c, t, id, off, D) => { if (s.facing < 0) (posts[id] = posts[id] || []).push(off); place(c, t, id, off, D); };
       try { moveToRoom(from);
         if (!await waitFor(() => s.walking && looks().every(l => l === -1), 3000)) return 'walking back, they look ' + looks();
+        if (!await waitFor(() => s.walking > 0, 12000)) return 'no step up to their place';
         if (!await waitFor(() => EXP.room === from && !s.busy, 12000)) return 'never came back';
       } finally { w.summitPlace = place; }
       for (const id of [from, to]) { const p = posts[id] || []; if (p.length < 2) return 'no signpost of ' + id + ' on the way';

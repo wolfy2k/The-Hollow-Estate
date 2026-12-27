@@ -6,6 +6,14 @@
 
 type SceneRect = { x: number; y: number; w: number; h: number };
 
+/** Who is where round a camp fire. trav: ground passed on this walk, dist: its length, pace: how fast they came (px/s), run: they came running, lamp: the
+    lantern, 0 on the belt .. 1 on the snow, tr: the transit they leave by. */
+interface CampGathering { exp: any; way: 'in' | 'at' | 'out'; id: number; tr: any; men: CampMan[]; trav: number; dist: number; pace: number; run: boolean; lamp: number }
+/** u: px ahead of his place in the row, v: his speed over the ground, stage: 0 on his way .. 1 stands a step past
+    his place .. 2 steps back to it (back: px left) .. 3 there (or, leaving, in line again), turned: he faces back to the fire, near: 0 the row's depth and size .. 1 his
+    place's, rest: 0 walking .. 1 at ease, wait: s to go before he moves, from / near0: u, near as he left. */
+interface CampMan { u: number; v: number; stage: number; back: number; near: number; turned: boolean; rest: number; wait: number; from: number; near0: number }
+
 /** Canvas scene state returned by scene(); created once in scene-layout.js. */
 interface Scene {
   /** a signpost board / door chosen with ↑/↓ (Enter marches there) */
@@ -17,7 +25,8 @@ interface Scene {
   /** celebrate: how far the party is into taking in a won fight, 0..1, 0 = it is not (partyWins). rankGap: px each rank stands further
       behind the next than on the walk, while the party leaves a fight (leaveFight) */ rankGap?: number;
   /** just out of a fight: the figures' height there (px of rank 1) and how far they are to the height they walk at, 0..1 */ sizing?: { h: number; u: number } | null;
-  campSit?: number; campLin?: number; campSitT?: number;
+  /** the party on its way to ('in'), round ('at') or away from ('out') the fire of camp room id (js/scene-camp-gather.js) */
+  gather?: CampGathering | null;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
   // --- effects
   particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[]; /** landed blows still flashing (fxImpact) */ impacts?: any[]; /** marks closing and life drifting (fxMoment) */ moments?: any[];
