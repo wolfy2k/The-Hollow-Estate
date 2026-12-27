@@ -80,9 +80,10 @@ Checklist before generating: faces LEFT · the whole body is in frame · white b
 palette · it reads as a silhouette at thumbnail size (try squinting at it).
 
 ## Also optional: the map peak and the location card
-Both are code-drawn placeholders today. Paste the Common block first, but swap its "white background" for what each says here.
+The peak is **painted and in the game (2026-12-27)**; the location card is still a capture of a code-drawn room (without the Common block's white background).
 
-**Map peak** (`assets/v-summit.webp`; cut with `python tools/cutout.py --ground <png> assets/v-summit.webp 640 720`, then the snow toned down as in
+**Map peak** (`assets/v-summit.webp`; cut by hand, for a redo: `cutout.py` takes bright snow for paper and punches holes in it, so only the white that touches
+the edge of the picture goes, and the clouds are made see-through; then the snow toned down as in
 `docs/ART-PROMPTS-PRISONS.md`). Upload the style picture (estate, mine and cold keep side by side on white), then:
 ```
 Create ONE image (portrait 4:5, the highest resolution you can make) with ONE small mountain peak. It is a map picture for my dark gothic game.

@@ -18,7 +18,7 @@ const _vWays=new Map();
 /** Every place on the map: {id, x, y, r, foot, pts} in world cells; foot = the lower edge of its picture,
  *  pts = the smooth line of its way, from the road to its door. */
 function vLocWays(portrait){ if(_vWays.has(portrait))return _vWays.get(portrait);
- const g={portrait},out=LOCATIONS.map(l=>{ const W=VLOC_WAY[l.id],u0=vCampU(locationCamp(l)),size=VLOC_SIZE[l.prison?1:0];
+ const g={portrait},out=LOCATIONS.map(l=>{ const W=VLOC_WAY[l.id],u0=vCampU(locationCamp(l)),size=vLocSize(l);
   const most=portrait?VMID-(VMARGIN-VSTYLE.compactMargin)-size.bw/2-.1:9; // upright, a picture must fit between the road and the edge
   const [x,y]=vPt(g,u0+W.at[0],VMID+l.side*Math.min(W.at[1],most)),left=portrait&&l.side<0?1:-1; // the painted doors look left
   const line=W.by.map(([du,s],i)=>vPt(g,u0+du,i?VMID+l.side*Math.min(s,most+.6):VMID+vRoadWave(u0+du)));
