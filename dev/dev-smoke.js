@@ -402,6 +402,32 @@
         return (!s.flight && !s.winded && !s.dark && !s.partyOff && !s.celebrate && s.facing === 1) || 'something of the flight is left over';
       } finally { TUNE.combat.fleeChance = chance; s.speed = speed; }
     });
+    await step('off the road a flight falls back a room: the foes hold theirs, and it counts as explored once they are beaten', async () => {
+      const chance = TUNE.combat.fleeChance, trap = TUNE.expedition.trapChance, hunger = TUNE.expedition.hungerMax;
+      const calm = () => waitFor(() => !EXP.combat && !scene().busy, 15000), fight = () => waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000);
+      try {
+        for (const mission of ['short', 'adit', 'steps']) {
+          await toExplore({ mission }); TUNE.combat.fleeChance = 1; TUNE.expedition.trapChance = TUNE.expedition.hungerMax = 0;
+          const M = EXP.map, R = M.rooms, home = EXP.room, mid = M.adj[home].find(id => M.adj[id].some(x => x !== home)), end = M.adj[mid].find(x => x !== home);
+          for (const id of [mid, end]) Object.assign(R[id], { type: id === end ? 'battle' : 'empty', cleared: false, curio: null, peak: false });
+          await moveToRoom(mid); await calm(); const seen = EXP.explored, at = mission + ': ';
+          moveToRoom(end); if (!await fight()) return at + 'no fight';
+          if (EXP.explored !== seen) return at + 'counted as explored before the fight';
+          const keys = EXP.combat.enemies.map(u => u.key).join(); EXP.gold = 1000; const light = EXP.torch;
+          askFlee(); const says = $('#modal-root .modal').textContent; closeModal();
+          if (!says.includes(mission === 'steps' ? 'clearing you came from' : 'room you came from') || !says.includes('gold')) return at + 'the price is not said: ' + says;
+          fleeCombat(); if (!await calm()) return at + 'no end of the flight';
+          if (EXP.room !== mid || intBackId(mid) !== home) return `${at}fell back to ${EXP.room} (wanted ${mid}), its way back ${intBackId(mid)} (wanted ${home})`;
+          if (EXP.gold !== 1000 - fleeGoldLoss(1000) || Math.abs(light - EXP.torch - TUNE.exterior.fleeTorch) > .01) return `${at}lost ${1000 - EXP.gold} gold, ${light - EXP.torch} light`;
+          if (EXP.explored !== seen || R[end].cleared || R[end].fled.map(f => f.key).join() !== keys) return at + 'the foes did not hold their room';
+          moveToRoom(end); if (!await fight()) return at + 'the foes let the party through';
+          if (EXP.combat.enemies.map(u => u.key).join() !== keys) return at + 'other foes';
+          EXP.combat.enemies.forEach(u => { u.hp = 0; u.dead = true; }); combatVictory(); await calm();
+          if (EXP.room !== end || EXP.explored !== seen + 1 || R[end].owed) return `${at}won, explored ${EXP.explored} (wanted ${seen + 1})`;
+        }
+        return true;
+      } finally { TUNE.combat.fleeChance = chance; TUNE.expedition.trapChance = trap; TUNE.expedition.hungerMax = hunger; }
+    });
     await step('fight to victory (auto-play)', async () => {
       await toCombat({ enemies: 'servant,doll' });
       const ended = await autoPlay(60000);

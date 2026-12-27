@@ -92,7 +92,7 @@ weapon make the whole arm turn with it (the owner saw it at once on the warden: 
 **after** every `trace_figure.py` of that hero (tracing undoes it). Only the warden has it; the others' swings are small enough without. The same file rounds off the stumps under a joint (`trim`): a flat end shows as soon as the arm bends. Look at a new pose **large**, several frames of the
 swing: a shoulder off its place does not show in a small contact sheet.
 **A flight** (`partyFlees`, `flightEnds` in `scene-poses.js`, called from `fleeCombat`): they turn their backs and run (`u.flee`, the `{run}` below), the rear rank first, into
-the dark (`s.dark`); on the road they come running to the last signpost from the side of the foes, turn round and get their breath back (`s.winded`: `{spent}` for all). A flight that fails
+the dark (`s.dark`); they come running to the last signpost or into the room before from the side of the foes, turn round and get their breath back (`s.winded`: `{spent}` for all). A flight that fails
 has no animation, only its message (owner). Nobody ever slides or sinks away facing the foe.
 With reduced motion, or without WebGL2, the hero keeps his still figure. A new pose: a branch in `pkAct` and its choice in `heroPose`; no frames, no counts, nothing to
 bake. Little may move above the painted height (a raised staff or blade: up to ~30 figure px, inside the halo's room) and nothing past the side pad (`pad` in the spec), or it is cut off.

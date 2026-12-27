@@ -157,8 +157,9 @@ interface Combat {
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
   fled?: Array<{ key: string; hp: number }> | null;
+  /** Entered, but its foes still stand: it counts as explored once they are beaten. */ owed?: boolean;
   /** What a soldier gone ahead left of these foes' HP and damage (foesEase). */ eased?: number;
-  depth?: number; roadName?: string; expanded?: boolean; branchIdx?: number; parent?: number;
+  depth?: number; roadName?: string; expanded?: boolean; branchIdx?: number; /** the room it was last entered from */ parent?: number;
   /** The road (js/expedition-paths.js): one stop off a way; what the light has shown of it (1 = its kind, 2 = all). */
   turning?: boolean; known?: number;
   /** Who stands here ('person', js/expedition-people.js); a camp a smuggler's path leads to; what the messenger paid, until it is told. */

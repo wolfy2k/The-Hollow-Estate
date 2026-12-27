@@ -38,6 +38,8 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 - 2026-12-25, **písař 1 → 2 XP** (`TUNE.people.scribe.xp`), ranhojič prodává obvaz vždy, voják bez jídla bere 1 olej místo 20 světla. 40 kampaní na hráče: Krakonoš neopatrný 23/40 → 24/40, silný 36/40 → 36/40, týdny ±3 (v rámci náhody).
 - 2026-12-26, **cesta uklidňuje méně** (oheň `exterior.restCalm` 8 → 4, tichá cesta `quietCalm` 5–9 → 2–4; přístřešek dál −8), **slovo Fit počítá i sestavu** (`lineupOdds`; XP dál jen výbava a úroveň) a **questy doporučují stejný balík jako Cesta**. Hrdina s 65 stresu odloží na výpravě ke Campu 1 asi 12 (dřív 19), ke Campu 3 asi 30 (dřív 45); kam parta dojde, se nemění. 16 kampaní na hráče: Krakonoš neopatrný 9/16 → 13/16, silný 16/16 → 14/16 (v rámci náhody).
 - (tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
+- 2026-12-27, **útěk v lokacích jako na Cestě** (zpět do předchozí místnosti, nepřátelé svou drží, stojí i zlato a světlo; místnost s nepřáteli je prozkoumaná až po výhře). Bot nepřátele dřív útěkem obcházel. 40 kampaní, 60 týdnů, před → po:
+  z výprav do lokací skončí ústupem 4 % → 19 % (nejvíc „prozkoumej“: The Deep Winter 9 → 48, Before the Storm 3 → 31, The Servants’ Wing 5 → 36 ústupů), padlí na kampaň 2,9 → 4,4, Krakonoš 33 → 26 ze 40, Summit týden 30 → 34, medián zlata na konci 67 tis. → 18 tis. Čísla se nedolaďovala.
 
 ## Naměřené tabulky
 

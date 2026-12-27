@@ -260,7 +260,7 @@ const TUNE={
   // per stretch: chance of ONE roadside ambush on a leg (never into a camp, a turning or beside foes; it can miss the short way)
   ambushChance:.2,
   fleeGoldDrop:.15, fleeGoldMin:25, fleeTorch:10,
-  // a successful flee on the road drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
+  // a flight, on or off the road, drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
   retreatGoldKeep:.6, depthBonusHeirloomAt:5,
   walkSteps:9, legSplit:[.46,.58], // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
   partMin:{port:1.3,land:.75} // a leg stopped by a find or an ambush is walked in two parts: each at least this many screen widths

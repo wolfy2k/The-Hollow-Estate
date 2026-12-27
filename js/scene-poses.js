@@ -82,10 +82,10 @@ function partyFlees(){ const s=scene(),C=EXP.combat,us=C.heroes.filter(u=>!u.dea
    const d=FLEE_PACE*UH(u)*(t<.2?t*t/.4:t-.1); u.x=u.homeX-d; fleeStep(s,u,d); }); }); } // .2 s to full speed
 /** The foes lurch after a party that runs. */
 function foesReach(C){ if(C&&!PORTRAIT&&!reducedMotion())C.enemies.forEach(u=>{ if(!u.dead)u.recoil=-L.spacing*.3; }); }
-/** Where the flight ends (call it once the fight is gone, in the dark): on the road (road) they come running to the last signpost from
- *  the side of the foes and turn round to face the way again; in a building they come back in by the door they left by. Then
- *  they get their breath back. */
-async function flightEnds(road){ const s=scene(),exp=EXP; s.facing=1; s.flight=1; tween(TUNE.ms.fleeDark,e=>{ s.dark=1-e; });
- s.partyOff=road?Math.min(VW*.42,L.sprite*2.1)/(PORTRAIT?.22:1):PORTRAIT?-140:-160; s.partyOffT=s.partyOff; // .22: partyPos
- if(road){ s.run=partyRuns(); await returnWalk(); s.run=false; s.facing=1; } else await walkIn();
+/** Where the flight from room `from` ends (call it once the fight is gone and the party stands in the room it fell back to, in the
+ *  dark): they come running from the side of the foes, ahead or by the door behind, turn to face the way on and get their breath back. */
+async function flightEnds(from){ const s=scene(),exp=EXP,behind=!isExterior()&&(EXP.room===from||intBackId(EXP.room)===from);
+ s.facing=1; s.flight=1; tween(TUNE.ms.fleeDark,e=>{ s.dark=1-e; });
+ s.partyOff=(behind?-1:1)*Math.min(VW*.42,L.sprite*2.1)/(PORTRAIT?.22:1); s.partyOffT=s.partyOff; // .22: partyPos
+ s.run=partyRuns(); await (behind?walkIn():returnWalk()); s.run=false; s.facing=1;
  s.flight=0; if(EXP!==exp)return; s.winded=true; await partyWins(TUNE.ms.fleeBreath); s.winded=false; }
