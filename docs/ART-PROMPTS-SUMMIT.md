@@ -82,13 +82,32 @@ palette · it reads as a silhouette at thumbnail size (try squinting at it).
 ## Also optional: the map peak and the location card
 Both are code-drawn placeholders today. Paste the Common block first, but swap its "white background" for what each says here.
 
-**Map peak** (`assets/v-summit.webp`, about 600x660, transparent or plain white background, cut out with `tools/cutout.py`):
+**Map peak** (`assets/v-summit.webp`; cut with `python tools/cutout.py --ground <png> assets/v-summit.webp 640 720`, then the snow toned down as in
+`docs/ART-PROMPTS-PRISONS.md`). Upload the style picture (estate, mine and cold keep side by side on white), then:
 ```
-A small snowed mountain summit seen from slightly above, like a model on a table: a rocky cone with a tall iron summit cross
-on top, a zig-zag pilgrim path marked by red-white-red posts, a tiny stone hermit's hut at its foot with one warm lit window,
-a weather cross with a burning beacon on the lower slope, a few snowed spruces at the base. Night, cold blue light, the hut
-window and the beacon the only warm lights. Same painterly look as the attached pit-head (v-mine) so they sit side by side.
+Create ONE image (portrait 4:5, the highest resolution you can make) with ONE small mountain peak. It is a map picture for my dark gothic game.
+
+STYLE: the attached picture shows three places that are already in the game. Use it only as the style reference: the same hand-painted ink-and-watercolour look, dark ink outlines, cold blue-grey night palette, thick snow and icicles, a few small warm amber lights. Do not copy these buildings. The world is a snowbound old Bohemia between the late Middle Ages and the Thirty Years' War.
+
+THE SUMMIT: the haunted peak of Krakonos, the old lord of the mountains. A steep, crooked crag of dark, almost black granite, its top leaning slightly like a hunched old man in a cloak, but it must stay a real mountain: only a hint, no face. Heavy snow lies on every ledge, long icicles hang under the overhangs, and the wind blows a thin plume of snow off the top.
+- at the very top: a tall weathered wooden cross, thick with ice, and beside it one dead spruce split by lightning
+- a narrow path climbs from the lower left front in three clear zigzags with rough stone steps, marked by tall wooden poles, up to the cross
+- halfway up on a ledge: a tiny stone hermit's hut with a snowy roof and ONE amber window
+- at the foot, front left, where the path begins: a small wooden wayside shrine with an amber lantern
+- a few crooked snowy spruces and boulders round the foot
+- one thin ring of pale cloud round the upper third, painted with soft but clear edges, not hiding the path
+
+RULES:
+- the same high three-quarter view as in the attached picture, looking down at about 40 degrees, as if the mountain were a small model on a table
+- a little taller than it is wide, one compact shape, filling about 85% of the height of the picture
+- it stands on its own small irregular patch of snowy ground; the snow is clearly blue-grey, darker than the background, and ends in a crisp edge
+- big, simple shapes, because the picture is shown very small; the lowest part in the middle is only snow and rock, a name plate will cover it
+- pure flat white background, no shadow on the background, no sky, no other mountains behind, no falling snow, no people, no animals, no text, no letters or numbers, no frame
+
+One mountain, nothing else in the picture.
 ```
+Fix lines: "Too big and realistic. A small, compact model of a peak, seen from above, like the buildings in the attached picture." ·
+"The snow melts into the white background. Paint it darker blue-grey with a crisp edge." · "Make the path and the cross clearer and larger, everything else simpler."
 Then measure the lit spots with `python tools/winfind.py assets/v-summit.webp` and update `summit` in `VWIN` (`js/village-art.js`).
 
 **Location card** (`assets/loc-summit.webp`, 1200x750, landscape, full scene, no cutout):
