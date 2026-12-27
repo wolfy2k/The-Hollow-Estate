@@ -10,7 +10,7 @@ type SceneRect = { x: number; y: number; w: number; h: number };
     lantern, 0 on the belt .. 1 on the snow, tr: the transit they leave by. */
 interface CampGathering { exp: any; way: 'in' | 'at' | 'out'; id: number; tr: any; men: CampMan[]; trav: number; dist: number; pace: number; run: boolean; lamp: number }
 /** u: px ahead of his place in the row, v: his speed over the ground, stage: 0 on his way .. 1 stands a step past
-    his place .. 2 steps back to it (back: px left) .. 3 there, turned: he faces back to the fire, near: 0 the row's depth and size .. 1 his
+    his place .. 2 steps back to it (back: px left) .. 3 there (or, leaving, in line again), turned: he faces back to the fire, near: 0 the row's depth and size .. 1 his
     place's, rest: 0 walking .. 1 at ease, wait: s to go before he moves, from / near0: u, near as he left. */
 interface CampMan { u: number; v: number; stage: number; back: number; near: number; turned: boolean; rest: number; wait: number; from: number; near0: number }
 

@@ -14,7 +14,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (63) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (274) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (275) Central balance, threshold, chance and combat-timing constants.
 - js/data-prisons.js (103) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares
 - js/data-summit.js (175) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
@@ -127,7 +127,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-shrines.js (221) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
 - js/scene-exterior-life.js (81) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
 - js/scene-exterior-camp.js (301) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
-- js/scene-camp-gather.js (107) The party comes to a camp fire and leaves it again. The march breaks up a few steps before the camp: the land eases to rest while
+- js/scene-camp-gather.js (109) The party comes to a camp fire and leaves it again. The march breaks up a few steps before the camp: the land eases to rest while
 - js/scene-errand.js (74) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (170) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (186) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
@@ -137,10 +137,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-wager.js (84) The gambler's wager: once a trip the party may stake what a camp paid on what comes next (docs/DESIGN-ROAD.md).
 - js/expedition-dark.js (55) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (53) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
-- js/expedition-exterior.js (253) Endless exterior expedition ("The Mountain Road"): forward-only travel over the stretches of
+- js/expedition-exterior.js (254) Endless exterior expedition ("The Mountain Road"): forward-only travel over the stretches of
 - js/expedition-map-land.js (105) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern. What the
 - js/expedition-map.js (60) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
-- js/expedition-walk.js (195) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-walk.js (197) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (245) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (99) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
@@ -184,4 +184,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (824) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:101 · Over the map: plan tray, first steps:144 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):153 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:202 · Pages in modals:224 · Supplies page: storehouse list, curios beside the heirloom broker:320 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:350 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:814
 
-Total JS: 24843 lines in 152 files.
+Total JS: 24849 lines in 152 files.

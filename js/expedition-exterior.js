@@ -108,6 +108,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  // walking on after an ambush there is nothing behind the party: the old crossroads was left before the fight (from:null)
  s.transit={from:fromP>0&&!opts.leaveRoadObj?null:fromId,to:toId,part,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
   leaveRoadObj:opts.leaveRoadObj||null,enterRoadObj:opts.enterRoadObj||null,enterRoom:!!opts.enterRoom};
+ const camp=id=>id!=null&&EXP.map.rooms[id].type==='milestone'?TUNE.expedition.campSettle:undefined;
  await gaitTween(groundDist,e=>{
   const gP=fromP+span*e;
   const travelled=groundDist*e;
@@ -119,7 +120,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
   s.extCurve=curveDir*Math.sin(Math.PI*clamp(gP,0,1));
   if(s.transit){ s.transit.p=gP; s.transit.travelled=travelled; }
   stepTick(s,last);
- },opts.enterRoom&&EXP.map.rooms[toId].type==='milestone'?TUNE.expedition.campSettle:undefined);
+ },opts.enterRoom?camp(toId):undefined,fromP===0&&!opts.leaveRoadObj?camp(fromId):undefined);
  s.walking=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  if(opts.enterRoom)s.extCurve=0;
 }

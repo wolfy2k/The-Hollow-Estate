@@ -2,19 +2,19 @@
    The party comes to a camp fire and leaves it again. The march breaks up a few steps before the camp: the land eases to rest while
    every hero walks up to his own place round the fire at his own pace (CAMP_WAY), so they arrive one after another and nobody halts
    in rank and file first. The two who go round it walk a step too far, turn and step back up to it; the first of them sets his lantern
-   down. Setting out: lantern up, round to the road, and they fall into line while the land begins to pass. A turn is always the first
-   moment of a step the other way (owner: a painted figure must never be squeezed or spun to turn it).
+   down. Setting out: lantern up, round to the road, and they walk; the land only follows and brings them into line. A turn is always the
+   first moment of a step the other way (owner: a painted figure must never be squeezed or spun to turn it).
    Each hero is held by the ground he stands on (u: px he is ahead of his place in the row, v: his own speed over the ground), so
    his legs (walkPose, by the ground he has walked: campGait) never slide, whatever the land does behind him.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /** By rank: pace up to the fire as a share of the march, seconds he stands past it before he turns, seconds he lingers when they leave. */
-const CAMP_WAY=[{pace:.9,breath:.1,linger:.24},{pace:.8,breath:.06,linger:.3},
- {pace:.83,breath:0,linger:.16},{pace:.74,breath:0,linger:.26}];
+const CAMP_WAY=[{pace:.9,breath:.1,linger:.36},{pace:.8,breath:.06,linger:.54},
+ {pace:.83,breath:0,linger:.44},{pace:.74,breath:0,linger:.55}];
 const CAMP_NEAR=3.2,CAMP_BLEND=2.4; // steps before the camp at which the march breaks up; steps over which he takes to his place's depth
 const CAMP_ROUND=[.8,.5]; // by rank: steps he walks past his place before he turns back to the fire (less at the edge of a phone)
-const CAMP_LIFT=.24,CAMP_LAMP=.5; // seconds of taking the lantern up; of setting it down
+const CAMP_LIFT=.36,CAMP_LAMP=.5; // seconds of taking the lantern up; of setting it down
 const CAMP_LAMP_AT=.3; // where he sets it down: before his feet, by this share of his height
 
 /** The camp number of a room, 0 = no camp. */
@@ -77,7 +77,8 @@ function campParty(way,id,n){ const at=way==='at',men=[];
  return {exp:EXP,way,id,tr:null,men,trav:0,dist:0,pace:0,run:false,lamp:at?1:0};
 }
 function campSetOut(g,tr){ g.way='out'; g.tr=tr; g.trav=0;
- g.men.forEach((m,i)=>{ m.from=m.u; m.near0=m.near; m.v=0; m.wait=(CAMP_WAY[i]||CAMP_WAY[3]).linger; }); }
+ g.men.forEach((m,i)=>{ m.from=m.u; m.near0=m.near; m.v=m.stage=0;
+  m.wait=(CAMP_WAY[i]||CAMP_WAY[3]).linger; }); }
 /** One frame of a hero's way to his place c; the land passed `by` px under him, T: seconds as the game runs them. */
 function campCome(s,g,m,c,way,by,dt,T){
  if(g.way==='at'&&s.walking){ m.rest=0; return; }
@@ -98,9 +99,10 @@ function campStep(s,m,go,rem,dt){ const brake=go*2*s.speed; rem=Math.max(0,rem);
  return Math.max(0,rem-m.v*dt); }
 /** One frame of falling back into line: he lingers, turns to the road and catches up with his place in the row. */
 function campLeave(g,m,by,dt,T){ const v0=Math.max(by/dt,0),cruise=gaitSpeed()*T/dt;
- m.rest=Math.max(0,m.rest-T*6); m.wait-=T;
+ m.rest=Math.max(0,m.rest-T*6); m.wait-=T; if(m.stage===3)return; // in line again
  if(m.wait>0)m.v=0; // his feet stay where they are, the row moves on
- else if(Math.abs(m.u)<.4&&Math.abs(m.v-v0)<cruise*.1){ m.u=0; m.v=v0; m.near=0; m.turned=false; return; }
- else{ m.turned=false; m.v+=clamp(clamp(v0-m.u*2.6*T/dt,0,cruise*1.35)-m.v,-cruise*dt*4,cruise*T*4); }
+ else{ m.turned=false; // he walks off at a stroll at least, whether the row has caught up with him or not
+  m.v+=clamp(clamp(v0-m.u*2.2*T/dt,cruise*.6,cruise*1.25)-m.v,-cruise*T*4,cruise*T*4);
+  if(Math.abs(m.u)<.5&&Math.abs(m.v-v0)<cruise*.1){ m.u=m.near=0; m.stage=3; return; } }
  m.u+=m.v*dt-by; m.near=m.near0*(1-pkSmooth((g.trav+m.u-m.from)/(gaitStepPx()*CAMP_BLEND)));
 }
