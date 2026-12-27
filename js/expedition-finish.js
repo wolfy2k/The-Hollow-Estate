@@ -125,7 +125,7 @@ function returnPack(){ const back=[],lost=[];
  for(const k in PROVISIONS){ const n=Math.max(0,Math.floor(+EXP.prov[k]||0)); if(!n)continue;
   const had=G.store[k]||0,now=Math.max(had,Math.min(storeCap(k),had+n)),put=now-had; G.store[k]=now; EXP.prov[k]=0;
   if(put)back.push(put+' '+PROVISIONS[k].n); if(n>put)lost.push((n-put)+' '+PROVISIONS[k].n); }
- return [back.length?Tx('Returned to the storehouse: {x}',{x:back.join(', ')}):'',
+ return [back.length?Tx('Returned to the Supplies house: {x}',{x:back.join(', ')}):'',
   lost.length?Tx('No room left for: {x}',{x:lost.join(', ')}):''].filter(Boolean).join('<br>'); }
 /* Apply victory rewards, exterior depth bonuses (`bonus` = their line on the summary) and quest progression. */
 function finishRewards(m,ext,success){

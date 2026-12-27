@@ -14,7 +14,7 @@ function provState(room){
     Tx('Burn one oil: +{gain} light',{gain})};
  const food={off:noFood||lock||rested,n:Tx('{rat} left',{rat:rat(EXP.prov.food)}),
   tip:lock?Tx('Meals can only be eaten at a camp'):noFood?Tx('No rations left')
-   :rested?Tx('Everyone is at full HP and calm. A meal would be wasted'):Tx('Eat one ration: heal a little and steady nerves')};
+   :rested?Tx('Everyone is at full HP and calm. A meal would be wasted'):Tx('Eat one ration: +3–6 HP and −5 stress for every hero')};
  return {oil,food,flare:isExterior()?flareState(room):null};
 }
 function flareState(room){

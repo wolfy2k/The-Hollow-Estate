@@ -29,6 +29,7 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 | spare trinkets | trinket chest, strongbox | trinkets no hero wears (there is no chest to see in the village) |
 | foe | enemy, battle (as a place label) | |
 | pack, supplies | bag, provisions | what the party carries; the usable things in it |
+| Supplies, the Supplies house | storehouse, store | the house where supplies are bought and kept (`G.store`); what lies there is "in stock" |
 | expedition | run, trip | from Embark to the summary |
 | HP | health | |
 | burn oil | pour oil | |

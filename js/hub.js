@@ -79,7 +79,7 @@ function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
  if(anyLocationDiscovered()&&!hs.board&&!villageBusyWhy())r.push(need('board',Tx('Notice Board'),
    Tx('Not raised — advice, quest notices and what the village still needs'),'hubBuild',null,{img:'v-board',hot:1}));
  const low=storeRestockable().map(k=>PROVISIONS[k].n.toLowerCase());
- if(low.length)r.push(houseNeed('shop',Tx('The storehouse is nearly out of {x}',{x:listAnd(low)}),{hot:1}));
+ if(low.length)r.push(houseNeed('shop',Tx('The Supplies house is nearly out of {x}',{x:listAnd(low)}),{hot:1}));
  // an affliction that can be cured now goes to the Sanitarium only: a rest in the Abbey would put the cure off by a week
  const cure=cureCan();
  for(const h of ready.filter(x=>x.stress>=TUNE.stress.near&&!cure.includes(x))){
@@ -159,7 +159,7 @@ function boardAdvice(){ const ready=G.roster.filter(heroReady),hs=villageHouses(
  if(villagePlansReady().length||upgradesReady().length)
   return Tx('The builders are idle. Give them a job before you march: it is done when the week turns.');
  const r=restockPlan(); if(hs.shop&&!r.full&&r.cost)
-  return Tx('The storehouse is short of the usual pack. Restock at Supplies before you march.');
+  return Tx('The Supplies house is short of the usual pack. Restock there before you march.');
  if(forgeCan('smith').length)return Tx('There is gold to spare. Better weapons and armour make the next camps easier.');
  return best?Tx('Your best four are fit for Camp {best}. Every camp beyond it pays more than the last.',{best})
   :Tx('Reach the first camp and ride home from it: heroes learn from that too.'); }

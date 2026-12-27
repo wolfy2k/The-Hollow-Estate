@@ -139,31 +139,31 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
 /** Embark step 4: pack from the storehouse (bought at Supplies), or a way there when it is empty. */
 function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys.some(k=>(G.store[k]||0)>0);
  const usual=suggestedProv(m),short=keys.filter(k=>(G.store[k]||0)<usual[k]).map(k=>PROVISIONS[k].n); // less than this trip usually needs
- const warn=empty?[]:provWarnings(m),toShop=uiBtn({size:'sm',label:Tx('Go to Supplies'),act:'embarkToSupplies',tone:empty?'':'quiet'});
+ const warn=empty?[]:provWarnings(m),toShop=uiBtn({size:'sm',label:Tx('Go to Supplies'),act:'embarkToSupplies'});
  const full=fullPack(),sug=fitProv(usual),isFull=eqProv(UI.prov,full),isSug=eqProv(UI.prov,sug);
  const same=eqProv(full,sug),hasAny=keys.some(k=>(UI.prov[k]||0)>0);
  const pick=(label,act,pressed,title)=>({label,act,pressed,title,size:'sm'});
  const head=`<div class="store-head emb-sec" id="prov-step"><h3 class="cz">4 · ${Tx('Pack')}</h3><span class="spacer"></span>
   ${empty?'':uiPick([...(same?[]:[pick(Tx('Suggested'),'applySuggestedProv',isSug,
     Tx('A sensible pack, leaving spare stock at home'))]),
-   pick(Tx('All that fits'),'packFull',isFull,Tx('Pack everything in the storehouse, up to the carry limit')),
-   pick(Tx('None'),'clearProv',!hasAny,Tx('Unpack everything back to storehouse'))],Tx('Pack'),'pack-pick')}</div>`
+   pick(Tx('All that fits'),'packFull',isFull,Tx('Pack everything in stock, up to the carry limit')),
+   pick(Tx('None'),'clearProv',!hasAny,Tx('Leave all supplies at home'))],Tx('Pack'),'pack-pick')}</div>`
   +`${warn.length?pgWhy('⚠ '+warn.join(' · ')):''}`;
  if(empty)return head+`<div class="panel"><p>${
-   Tx('The storehouse is empty. Supplies are bought at the Supplies house; you may still march without a pack.')}</p><div class="row" style="margin-top:10px">${toShop}</div></div>`;
+   Tx('You have no supplies. Buy them at the Supplies house; you may still march without a pack.')}</p><div class="row" style="margin-top:10px">${toShop}</div></div>`;
  const shown=Object.entries(PROVISIONS).filter(([k])=>k!=='flare'||extMode);
  return head+`<div class="store-list pack-list">${shown.map(([k,p])=>{
    const cnt=UI.prov[k]||0,cap=packCap(k),have=G.store[k]||0;
    return `<div class="store-row pack-row${k==='flare'?' sr-flare':''}${have?'':' sr-na'}">${provIcon(k)}
     <div class="sr-name"><b class="tell" ${tellAttrs(p.d,p.n)}>${p.n}</b><span class="small sr-d">${p.d}</span>
-     <span class="small">${Tx('{have} in store',{have})}</span></div>
+     <span class="small">${Tx('{have} in stock',{have})}</span></div>
     <div class="sr-btns pack-ctl">
      ${uiBtn({size:'sm',label:'−',act:'adjProv',a1:k,a2:'-1',disabled:cnt<=0,aria:Tx('Leave one {item} at home',{item:p.n})})}
      <span class="cnt" title="${Tx('carry limit {max}',{max:packMax(k)})}">${cnt}<small>/${packMax(k)}</small></span>
      ${uiBtn({size:'sm',label:'+',act:'adjProv',a1:k,a2:'1',disabled:cnt>=cap,aria:Tx('Pack one more {item}',{item:p.n})})}</div></div>`;
   }).join('')}</div>
   ${short.length?`<div class="row store-note"><span class="small">${
-    Tx('The storehouse has less than this expedition usually needs: {x}.',{x:short.join(', ')})}</span>${toShop}</div>`:''}`; }
+    Tx('The Supplies house has less than this expedition usually needs: {x}.',{x:short.join(', ')})}</span>${toShop}</div>`:''}`; }
 /** Beside the go button, two short lines: who is missing or how the foes match, then the one thing to mind most (levels, a strained hero),
     else what is packed. The heroes' own rows above say the rest. A ⚠ explains itself on a tap. */
 function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n} item','Pack: {n} items'),cnt=ids.length;
@@ -173,7 +173,8 @@ function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n}
    Tx('No hero here has two skills that work from rank 1. Every fight will be harder.'))}>⚠ ${
    Tx('Nobody for the front rank')}</span>`
   :lv?`<span class="warn" ${tellAttrs(lv.long)}>⚠ ${lv.short}</span>`
-  :h?`<span class="warn" ${tellAttrs(Tx('Near their breaking point: the Tavern and the Abbey exist for a reason'))}>⚠ ${
+  :h?`<span class="warn" ${tellAttrs(Tx('At {resolve} stress a hero breaks and may stop obeying. The Tavern and the Abbey calm them',
+   {resolve:TUNE.stress.resolve}))}>⚠ ${
    Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
  return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
   Tx('{label} fight',{label:f.label})}</span>`:'')+mind; }

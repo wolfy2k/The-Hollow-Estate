@@ -59,8 +59,8 @@ function unitInfo(u){ const st=unitStats(u);
  *  Oil feeds the lantern anywhere (TUNE.torch.oilOnRoad). */
 function combatProvs(u,C){ if(C.provUsed)return [];
  const P=EXP.prov,hurt=u.hp<u.maxHp,out=[];
- if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage',Tx('Bandage'),Tx('Heals a little and cures bleeding')]);
- if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom',Tx('Antivenom'),Tx('Heals a little and cures blight')]);
+ if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage',Tx('Bandage'),Tx('Stops bleeding and heals 2–4 HP')]);
+ if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom',Tx('Antivenom'),Tx('Stops blight and heals 2–4 HP')]);
  if(P.oil>0&&(!isExterior()||TUNE.torch.oilOnRoad)&&EXP.torch<100)out.push(['oil',Tx('Oil'),
    Tx('Restores {torch} light',{torch:Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))})]);
  return out; }

@@ -29,7 +29,8 @@ function pgStress(h,after,deal=false,say=''){ const s=Math.round(h.stress);
    Tx('Stress {x}',{x:after!=null&&deal?fromTo(s,Math.round(after),after>s)
    :`<b>${s}</b>${after!=null?` → ${Math.round(after)}`:''}`})}</span></div>`; }
 /** Where crests and busts come from, for a house that needs more of them. */
-const HEIRLOOM_SAY=Tx('Crests and busts come from quests, stashes, curios and Hard foes on the road. Supplies sells them too');
+const HEIRLOOM_SAY=Tx('Crests and busts come from quests, curios, stashes, Hard foes and each new camp you reach on the road. '
+ +'Supplies sells them too');
 /** The house's own upgrade on one bar under the facts of its page, above the heroes (the ◆ on the map leads to it): its price, or while
  *  the builders are on it, what comes next week. */
 function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:upCost(u,job?!!job.cut:undefined);
@@ -201,7 +202,7 @@ function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G
  const open=keys.filter(k=>(G.store[k]||0)<storeCap(k)),cheap=Math.min(...open.map(provPrice));
  const why=!open.length?Tx('Every shelf is full.'):G.gold<cheap?
    Tx('You have {gold}g, not enough for anything on the shelves. The road pays; you can still march without a pack.',{gold:G.gold}):'';
- return `<div class="store-head"><h3 class="cz">${Tx('Storehouse')}</h3>
+ return `<div class="store-head"><h3 class="cz">${Tx('On the shelves')}</h3>
    ${mult>1?`<span class="small sr-freight" title="${Tx('Prices grow with the furthest camp reached')}">${
      Tx('Road freight from camp {best}: ×{x}',{best,x:+mult.toFixed(2)})}</span>`:''}<span class="spacer"></span>
    ${uiBtn({size:'sm',label:r.full?`${Tx('Usual pack in stock')} ✓`:
