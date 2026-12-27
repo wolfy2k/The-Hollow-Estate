@@ -104,8 +104,8 @@ function villageDecor(houses,portrait,rich,seed){
 /** Static location spots (a location's clearing exists whether or not it is discovered yet), cached per orientation. */
 const _vLS=new Map();
 function vLocSpots(portrait){ if(_vLS.has(portrait))return _vLS.get(portrait);
- const g={portrait},out=LOCATIONS.map((l,i)=>{
-  const u=vCampU(locationCamp(l)); return vPt(g,u,VMID+vRoadWave(u)+(i%2?1:-1)*VSTYLE.locSide); });
+ const g={portrait},out=LOCATIONS.map(l=>{
+  const u=vCampU(locationCamp(l)); return vPt(g,u,VMID+vRoadWave(u)+l.side*VSTYLE.locSide); });
  _vLS.set(portrait,out); return out; }
 /** Tells how much open ground (1 = clearing, 0 = forest) a world point has. STATIC: depends only on position and orientation
     (rounded village valley, gate amphitheatre, road corridor, camp & location clearings), never on houses or progress.

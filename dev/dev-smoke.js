@@ -484,7 +484,7 @@
       await toHub({ estate: 1 }); const c = devMissing().find(x => !classAvailable(x)), n = G.roster.length;
       if (!c || !devMenuHTML('village').includes('hire_' + c)) return 'no button for ' + c;
       devDo('hire_' + c); if (G.roster.length !== n + 1 || !classAvailable(c) || devMissing().includes(c)) return 'not hired: ' + c;
-      devDo('heroes'); if (!Object.keys(CLASSES).every(classAvailable) || G.quests.heroQuest) return 'somebody is still hidden';
+      devDo('heroes'); if (!Object.keys(CLASSES).every(classAvailable) || captiveIds().some(questRevealed)) return 'somebody is still hidden';
       devDo('hireAll'); return !devMissing().length && G.roster.length > 11 || 'missing: ' + devMissing();
     });
     await step('exterior: a leg split by a find or an ambush: long halves, one landmark at a time', async () => {

@@ -42,6 +42,9 @@ function vLandItems(geo){ const out=[];
   for(const [n,du,dv,w] of VLANDS[vLandOf(k)].set){ const x=px+du*mir,y=py-dv*.8;
    out.push({t:n==='dead'?'tree':'land',n,x,y,w,s:w,k:6+((r()*3)|0),flip:r()<.5,flat:n==='pool',sortY:y}); } }
  return out; }
+/** A place on the map was tapped: the Road Gate opens on it, unless it is a prison that holds nobody any more. */
+function vLocOpen(id){ const l=locationById(id);
+ if(l&&prisonEmpty(l))toast(Tx('{x} stands open and empty. Its prisoner walks free.',{x:l.n})); else embarkTo(id); }
 /** The colour of the land on the snow of the stretches that have been walked, and the ice that lies flat on it. */
 function vPaintLands(c,geo,items){
  for(let k=1;k<geo.best;k++){ const L=VLANDS[vLandOf(k)]; if(!L)continue; const r=villageRng(villageHash('wash'+k));

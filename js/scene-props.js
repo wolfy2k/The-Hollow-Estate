@@ -49,6 +49,7 @@ function roomPropKind(room){
   /Beacon/.test(room.curio)?'beacon':/Sledge|Pilgrim/.test(room.curio)?'sledge':/Cairn/.test(room.curio)?'stonecairn':
   /Herbs/.test(room.curio)?'herbs':/Iron Box/.test(room.curio)?'ironbox':/Echo|Hay Rack/.test(room.curio)?'echostone':
   /Shrine|Waterfall/.test(room.curio)?'shrine':
+  /Stocks/.test(room.curio)?'stocks':/Ledger/.test(room.curio)?'ledger':
   /Confessional/.test(room.curio)?'confessional':/Rubble/.test(room.curio)?'rubble':'chest'; }
 function drawRoomPropKind(ctx,t,room,x,y,spent=false){
  const kind=roomPropKind(room);
@@ -78,7 +79,8 @@ function drawRoomPropKind(ctx,t,room,x,y,spent=false){
  }
  else{ const f={orecart:propOreCart,barbara:propBarbara,canary:propCanary,winch:propWinch,powder:propPowder,silvervein:propSilverVein,
    brazier:propBrazier,beacon:propBeacon,sledge:propSledge,stonecairn:propCairn,herbs:propHerbs,ironbox:propIronBox,
-   echostone:propEchoStone,shrine:propShrine,shelterfire:propShelterFire}[kind]; if(f)f(ctx,t,x,y,spent); }
+   echostone:propEchoStone,shrine:propShrine,shelterfire:propShelterFire,
+   stocks:propStocks,ledger:propLedger}[kind]; if(f)f(ctx,t,x,y,spent); }
 }
 /* Strongbox / treasure chest: baked once (campBake, 2x) and drawn at the ground point (x,y). */
 function propChest(ctx,x,y,t=0,spent=false){

@@ -24,6 +24,7 @@ const SUMMIT_MISSIONS=[
   foeMix:[['footman','revenant','knight'],['alpha','wolf','hound'],['shade','widow','spinner','bride']],
   foeName:'The Hermit’s Keepers',
   foeLine:'The mountain set them to guard the cell. They have forgotten why, not how.',foeShort:'the Keepers',
+  freed:'The keepers fall still and the snow covers them. In the cell someone blows on their hands, stands up, and follows you down.',
   d:'Someone shelters in the hermit’s cell under the summit, and the mountain’s keepers will not let them down.'
   +' Break the keepers and they join your heroes, and the stagecoach will carry their kind.'},
  {id:'krakonos',n:'The Lord of the Mountain',tier:3,rooms:10,objective:'boss',need:1,reward:2000,
@@ -76,7 +77,7 @@ const SUMMIT_CURIOS=[
    ['stress',.55,'Under the snow on the ledge, a name scratched fresh. One of yours.']],
   withItem:[['stressHeal',.6,'The little lamp takes. For a while the niche glows, and the wind seems further off.'],
    ['trinket',.4,'Behind the lamp, wrapped in oilcloth: an offering left by someone who never came back for it.']]}];
-LOCATIONS.push({id:'summit',n:'The Summit',tune:'summitCamp',art:'loc-summit',
+LOCATIONS.push({id:'summit',n:'The Summit',tune:'summitCamp',side:-1,art:'loc-summit',
  missions:['steps','crosses','wolfroad','storm','hermit','krakonos'],bossTrinket:'t18',
  rec:{steps:[4,4],crosses:[4,4],wolfroad:[4,4],storm:[4,4],hermit:[4,4],krakonos:[4,4]},
  offset:{steps:1,crosses:1,wolfroad:3,storm:5,hermit:2,krakonos:4},
@@ -131,9 +132,7 @@ PLACES.summit={
  hubRead:'The summit has its own notices now. The weather crosses ring in the wind, one more with each.',
  hubWon:'The clouds have left the summit. The mountain stands bare in the moonlight, owned by nobody.',
  wonNote:'Krakonoš is gone from his seat. The mountain would not mind a rematch.',
- captiveTask:'Reach the hermit’s cell and break the keepers.',captiveGoal:'Break the keepers, bring the hermit’s guest down',
- freed:'The keepers fall still and the snow covers them. In the cell someone blows on their hands, stands up, and follows you down.',
- freedTitle:'THE HERMIT’S GUEST IS SAFE',relic:'A beacon burns on the ridge.',loot:'the mountain’s offerings',
+ relic:'A beacon burns on the ridge.',loot:'the mountain’s offerings',
  restTip:'Resting in the hermit’s shelter trims the lantern',
  restLine:'A stolen rest behind drystone, out of the wind. Wounds dressed, nerves mended, lantern trimmed.',
  trapHint:'⚠ the snow cornice groans…',trap:'A cornice breaks above {h}. The slope settles; the wind fills the hole.',
@@ -169,6 +168,6 @@ Object.assign(NARR,{
 for(const t of [QUIRKS_POS,QUIRKS_NEG,AFFLICTIONS,VIRTUES,TRINKETS,PROVISIONS])localize(t,'n d barks');
 localize(CLASSES,'name n desc say'); localize(ENEMIES,'name gloss n'); localize(BOSS_ACTS,'turn line say dies'); localize(OMENS,'n');
 localize(WEAK_BLOW,'n');
-for(const t of [CURIOS,EXT_CURIOS,MINE_CURIOS,SUMMIT_CURIOS])localize(t,'n d itemLabel bare withItem');
-localize(MISSIONS,'n d foeName foeLine foeShort'); localize(LOCATIONS,'n rumour d found');
+for(const t of [CURIOS,EXT_CURIOS,MINE_CURIOS,SUMMIT_CURIOS,PRISON_CURIOS])localize(t,'n d itemLabel bare withItem');
+localize(MISSIONS,'n d foeName foeLine foeShort freed'); localize(LOCATIONS,'n rumour d found');
 for(const t of [EXT_SIGN_HINTS,PLACES,NARR,BARKS])localize(t);

@@ -59,7 +59,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   :ext&&EXP.extractedBy==='milestone'?Tx('SAFE RETURN FROM CAMP')
   :ext&&retreated?Tx('EMERGENCY RETREAT')
   :success?Tx('EXPEDITION COMPLETE'):retreated?Tx('A PRUDENT RETREAT'):Tx('THE PARTY IS LOST'));
- const line=gateSumLine()||(m.objective==='captive'&&success?place().freed
+ const line=gateSumLine()||(m.objective==='captive'&&success?m.freed||place().freed
   :wasBoss?place().endLine
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlareHome')
   :ext&&EXP.extractedBy==='milestone'?pickNarr('extCampHome')

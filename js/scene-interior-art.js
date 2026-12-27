@@ -18,8 +18,7 @@ const INT_PAL={
   cloth:['#54472f','#2a2318'],ice:.15},
  steward:{w:['#190d12','#421a24','#2b1219'],pat:'#c9a45c',wood:['#2c1b17','#170e0c','#553627'],tile:['#4b3f44','#16141a'],rug:'#45101a',
   cloth:['#3c0f19','#17070c'],ice:.4},
- empty:{w:['#1f2731','#414c58','#2f3944'],pat:'#a5b6c6',wood:['#33302e','#201e1d','#4d4843'],tile:['#403c38','#34302d'],board:1,ice:1.4},
- cellar:{stone:[82,76,66],wood:['#2c2822','#1a1714','#4b443a'],tile:['#3a3731','#282622'],ice:0}};
+ empty:{w:['#1f2731','#414c58','#2f3944'],pat:'#a5b6c6',wood:['#33302e','#201e1d','#4d4843'],tile:['#403c38','#34302d'],board:1,ice:1.4}};
 const _intArt=new Map(),_intParts=new Map();
 function intCanvas(w,h,S){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.ceil(w*S));
  c.height=Math.max(1,Math.ceil(h*S));

@@ -54,11 +54,13 @@ function continueGame(){ G=load(); if(!G){newGame();return;}
 /** Village action used by buttons outside the map (Journal checklist, Recruit): opens the house that owns that page. */
 function hubTab(t,place){ villageTab(t,place); }
 /** The narrator's line in the village Journal. */
-function hubNarratorLine(){ const ls=questLocations(),boss=openBoss(); // the place that still has something to tell
+/** The village narrator speaks of the place that still has something to tell. */
+function hubNarratorLine(){ const ls=questLocations().filter(l=>!l.prison||!prisonEmpty(l)),boss=openBoss();
  if(!ls.length)return Tx('The Mountain Road is the only way out of the village. See how far it carries you.');
  if(boss)return place(boss).hubOpen;
- const won=l=>bossWon(MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss')),l=ls.find(x=>!won(x));
- return l?PLACES[l.id].hubRead:PLACES[ls[ls.length-1].id].hubWon; }
+ const won=l=>{ const b=MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss'); return !!b&&bossWon(b); };
+ const l=ls.find(x=>!x.prison&&!won(x))||ls.find(x=>x.prison),words=x=>PLACES[x.prison?'prison':x.id];
+ return l?words(l).hubRead:words(ls[ls.length-1]).hubWon; }
 function exitToTitle(){ SFX.click(); closeModal(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
 function hubBuild(){ SFX.click(); villageBuildOn(true); }

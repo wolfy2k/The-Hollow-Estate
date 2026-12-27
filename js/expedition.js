@@ -5,7 +5,7 @@
 'use strict';
 /* ---------- expedition logic ---------- */
 /** The curio table of a mission's location. */
-function curioTable(m){ const l=missionLocation(m); return l&&l.curios||CURIOS; }
+function curioTable(m){ if(m.objective==='captive')return PRISON_CURIOS; const l=missionLocation(m); return l&&l.curios||CURIOS; }
 function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],edges=new Set();
  const cols=Math.ceil(Math.sqrt(n*1.7));
  for(let i=0;i<n;i++)rooms.push({id:i,x:(i%cols)+R(-.22,.22),y:Math.floor(i/cols)+R(-.22,.22),

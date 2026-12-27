@@ -22,14 +22,14 @@
   (listed value × `TUNE.stress.enemyMult`, the tooltip uses it too) and reaching max stress goes through `heartAttack(h)` (event on the message panel, 0 HP). Retreat is refused during a fight; use Flee (`TUNE.combat.fleeChance`, `fleeStressOk`; foes you fled heal `fledHeal` of max HP before the rematch, kills stay; on the road a successful flight also drops `fleeGoldLoss` = `fleeGoldDrop` of carried gold, at least `fleeGoldMin`, and `fleeTorch` light). **A boss fight (`room.type==='boss'`) cannot be fled** (`isBossFight()`: the button is dimmed, `askFlee`/`fleeCombat` refuse).
 - **Canvas**: draw order matters; nameplates are queued in `s._plateQ` and drawn last. What stands still is painted once and copied (`bgLayers`, `still`, `strip`, `softGlow`), figures are posed live on the GPU (`scene-press.js`): **which tool for what, and the budgets: `docs/PERFORMANCE.md`**. Do not allocate per frame in hot loops.
 - **Mine chambers** (`scene-interior-mine.js` + `-mine-decor.js`, props `scene-props-mine.js`) use the estate's model below with their own looks (`mineLook`: adit,
-  drift, stope, orevault, chapel, sump, wheel, cavein). `mineOn()` switches wall, floor, doorways and front layer. `INT_PAL[look].wet` = share of floor under water:
+  drift, stope, orevault, chapel, sump, wheel). `mineOn()` switches wall, floor, doorways and front layer. `INT_PAL[look].wet` = share of floor under water:
   `minePool` bakes the mirrored wall, `mineWater` draws it in swaying strips with lamp light and drips; `mineWheel` turns until the boss is dead.
 - **Estate rooms** (`scene-interior*.js`; no paintings): `intGeo()` is the one perspective model. A plane at depth `s` (1 = back wall, `sF` = party line)
   moves with the camera pan by `spread(s)/spread(sF)`, so wall, side walls, floor, furniture and doors can never drift apart. Order: night outside the
   windows, back wall (windows are real holes), floor, side walls, doors, candle flames, wreckage, moonbeams | object, signs, heroes | pillars, doorway dark.
   Art is baked per room (`intRoomArt`, LRU; the neighbours are painted ahead: `intAhead`, `scene-ahead.js`). What hangs between the doors: `intPlan`; looks: `intLook`, colours and wall/floor
   kind `INT_PAL`, furniture `INT_ROOMS` (scene-interior-rooms.js). Entrance = hall, battle = gallery, curio = library, treasure = vault, rest = servants,
-  empty = empty, boss = steward, or cellar on the `captive` mission. New furniture: a draw function + its key in `INT_PIECES` / `INT_FLOOR_PIECES`. `EXP.lookSeed` varies the decoration per run.
+  empty = empty, boss = steward. **Prisons** (every `captive` mission, `prisonOn`): `scene-interior-prison.js`, looks `<place>-<room>` made from `PRISON_ROOMS` x `PRISON_STONE`. New furniture: a draw function + its key in `INT_PIECES` / `INT_FLOOR_PIECES`. `EXP.lookSeed` varies the decoration per run.
   Doors (`intDoors(room, back)`): **the room you came from (`EXP.prevRoom`) is always the left wall's door, behind the party; on phones top row, far left, never
   in the heroes' row** (owner's rule). The others are ahead: back wall, the last one in the right wall on landscape. Closed = unexplored, ajar = visited.
   Walk = `walkRooms` (`s.transit`: pan, partyX, dark, arrived): out through the door, the room changes in the dark, in from the left.
