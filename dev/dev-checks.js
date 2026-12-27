@@ -159,18 +159,21 @@
       heroDetail(G.roster[1].id); if (!/Learns from the veterans/.test($('#modal-root').textContent)) return 'the hero page does not say so';
       heroDetail(G.roster[0].id); return !/Learns from the veterans/.test($('#modal-root').textContent) || 'the best hero is told so too';
     });
-    await step('locations: the Perkmistr and Krakonoš take their own share of the scale, the Steward half; Fit shows the real strength', async () => {
+    await step('locations: a boss takes the scale of his camp like every foe there, captors their share; Fit shows the real strength', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), T = TUNE.locations;
-      for (const [id, key] of [['boss', 'steward'], ['perkmistr', 'perkmistr'], ['krakonos', 'krakonos']]) {
-        const m = MISSIONS.find(x => x.id === id), s = missionScale(m), b = T.bossOwn[id] || { hp: T.bossShare, dmg: T.bossShare };
+      for (const [id, key] of [['boss', 'steward'], ['perkmistr', 'perkmistr'], ['krakonos', 'krakonos'], ['captive', 'widow'], ['coldkeep', 'widow']]) {
+        const m = MISSIONS.find(x => x.id === id), s = missionScale(m), half = { hp: T.bossShare, dmg: T.bossShare };
+        const b = m.objective === 'boss' ? { hp: 1, dmg: 1 } : T.captorsOwn[id] || half;
         EXP = /** @type {any} */ ({ mode: 'interior', missionId: id, tier: m.tier, locScale: s, party: ids });
-        const f = foeScaleFor(ENEMIES[key]), mate = foeScaleFor(ENEMIES.widow), p = partyFit(m, ids); EXP = null;
+        const f = foeScaleFor(ENEMIES[key]), mate = foeScaleFor(ENEMIES.servant), p = partyFit(m, ids); EXP = null;
         const want = foeSkilled({ hp: 1 + (s.hp - 1) * b.hp, dmg: 1 + (s.dmg - 1) * b.dmg }, s.camp);
         if (Math.abs(f.hp - want.hp) > 1e-9 || Math.abs(f.dmg - want.dmg) > 1e-9) return id + ' scale ' + JSON.stringify(f);
-        if (mate.hp !== foeSkilled(s, s.camp).hp) return id + ': an escort lost its full scale';
+        if (mate.hp !== f.hp || mate.dmg !== f.dmg) return id + ': not the scale of those beside him';
         if (Math.abs(p.hp - f.hp) > 1e-9) return id + ': embark says ×' + p.hp + ', the fight has ×' + f.hp;
       }
-      return true;
+      G.roster.slice(0, 4).forEach(h => Object.assign(h, { level: 5, xp: 9999, weapon: 7, armor: 7 })); // the best gear there is
+      const word = id => partyFit(MISSIONS.find(x => x.id === id), ids).label, got = ['boss', 'perkmistr', 'krakonos'].map(word).join();
+      return got === 'Comfortable,Fair,Hard' || 'the words for a fully equipped party: ' + got;
     });
     await step('locations: the seal window names the boss just beaten in any order, survives a turned phone, shows once', async () => {
       await toHub({ estate: 1 }); closeModal(); const turn = async () => { window.dispatchEvent(new Event('resize')); await sleep(120); };

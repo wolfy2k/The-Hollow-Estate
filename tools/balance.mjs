@@ -5,7 +5,7 @@
    Usage: npm run balance -- [--best=5,10,15,20] [--gear=0,2,4] [--level=3] [--loc=estate]
    DEFINITIONS (state these whenever a number from here is quoted):
      gear tier g  = every hero has weapon = armour = g (Blacksmith upgrade levels); level L = shown hero level (1..4)
-     foe HP / damage = the mission's missionScale at that best camp (a boss/captors take only TUNE.locations.bossShare of it)
+     foe HP / damage = the mission's missionScale at that best camp (captors take only bossShares of it)
      gold = authored reward x scale loot factor (missionReward); Fit = partyFit(): foe HP multiplier vs what the party can take
    --works: the worksite table (docs/PLAN-WORKSITES.md) from the real TUNE.works: weekly output, weeks until each stop line, both sites
    against half of one expedition's gold (DESIGN-ECONOMY.md estimates, low end), and the Tavern upkeep a worker adds.

@@ -8,7 +8,7 @@ otevřené úkoly v `TODO.md`. Tabulky mezi značkami přepisuje příkaz, zbyte
   Žádné číslo tu není ověřené hraním skutečných lidí.
 - **Kampaň je chaotická:** jeden nákup posune všechno po něm. Medián z 20 kampaní se mezi sadami seedů liší klidně o 5–10 týdnů a výhry o pár kusů.
   Menší rozdíl neber jako výsledek; použij aspoň 40 kampaní a závěr ověř na jiných seedech (`--seed=`).
-- **„Bot to nezvládl“ může znamenat „ani to nezkusil“.** Na quest jde jen při Fit Comfortable, na bosse při Fair (`--fit`, `--bossFit`). Ověř to přímo v `fights`.
+- **„Bot to nezvládl“ může znamenat „ani to nezkusil“.** Na quest jde jen při Fit Comfortable, na bosse při Hard nebo lepším (do 2026-12-27 Fair) (`--fit`, `--bossFit`). Ověř to přímo v `fights`.
 - **Po Krakonošovi bot už jen chodí po Cestě**, protože finální lokace neexistuje. Zlato v týdnu 80 je proto z části umělé.
 - Čísla starší než 2026-12-22 (v `TODO.md` a `DESIGN-*.md`) jsou od slabšího bota a hra v nich vychází těžší a chudší, než je.
 
@@ -39,6 +39,9 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 - 2026-12-25, **uhlířka dává 2 oleje do batohu** (`TUNE.people.charcoal.oil`) místo +40 světla rovnou do lucerny. 20 kampaní na hráče: Krakonoš neopatrný 11/20 → 11/20, silný 18/20 → 19/20 (v rámci náhody).
 - 2026-12-25, **písař 1 → 2 XP** (`TUNE.people.scribe.xp`), ranhojič prodává obvaz vždy, voják bez jídla bere 1 olej místo 20 světla. 40 kampaní na hráče: Krakonoš neopatrný 23/40 → 24/40, silný 36/40 → 36/40, týdny ±3 (v rámci náhody).
 - 2026-12-26, **cesta uklidňuje méně** (oheň `exterior.restCalm` 8 → 4, tichá cesta `quietCalm` 5–9 → 2–4; přístřešek dál −8), **slovo Fit počítá i sestavu** (`lineupOdds`; XP dál jen výbava a úroveň) a **questy doporučují stejný balík jako Cesta**. Hrdina s 65 stresu odloží na výpravě ke Campu 1 asi 12 (dřív 19), ke Campu 3 asi 30 (dřív 45); kam parta dojde, se nemění. 16 kampaní na hráče: Krakonoš neopatrný 9/16 → 13/16, silný 16/16 → 14/16 (v rámci náhody).
+- 2026-12-27, **bossové berou násobek svého campu jako každý nepřítel** (vlastník; zvláštní podíly `bossOwn` zrušeny, místo nich vlastní životy a poškození: Správce 150 → 106, Perkmistr 185 → 224, Krakonoš 190 → 219).
+  Souboje jsou stejné (200 na buňku, 7 part). Nové je jen slovo Fit (`setRef` 525, `setExp` .75): Krakonoš je pro nejlepší partu Hard, ne Fair. Bot proto chodí na bosse i při Hard (`--bossFit`). 8 kampaní na hráče: bossové padli
+  v podobných týdnech, neopatrný porazil Krakonoše 5/8 → 5/8, silný 8/8 → 7/8, neopatrný ztratil víc hrdinů (medián 2 → 7; malý vzorek).
 - (tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
 - 2026-12-27, **útěk v lokacích jako na Cestě** (zpět do předchozí místnosti, nepřátelé svou drží, stojí i zlato a světlo; místnost s nepřáteli je prozkoumaná až po výhře). Bot nepřátele dřív útěkem obcházel. 40 kampaní, 60 týdnů, před → po:
   z výprav do lokací skončí ústupem 4 % → 19 % (nejvíc „prozkoumej“: The Deep Winter 9 → 48, Before the Storm 3 → 31, The Servants’ Wing 5 → 36 ústupů), padlí na kampaň 2,9 → 4,4, Krakonoš 33 → 26 ze 40, Summit týden 30 → 34, medián zlata na konci 67 tis. → 18 tis. Proto další řádek.
@@ -144,7 +147,7 @@ Změřeno 2026-12-21/22 při ladění, vždy proti tehdejší verzi hry. Směr p
 | Strop výpravy (`exterior.runCamps`) | Drží, že se nevyplatí farmit od vesnice: vybavené partě by bez něj nekonečná výprava od kraje vydělala víc než start z campu 10. Kdo se od kraje vesnice nehne, vydělává nejvýš ~3 900 g týdně a žádného bosse neporazí (10 kampaní). |
 | Růst kořisti s hloubkou (`scale.lootPerCamp`) | .09 → .05 posunulo Krakonoše o 6–9 týdnů a zlato v týdnu 60 snížilo asi na třetinu. **Nezapnuto**, připravené pro pozdní zlato. |
 | Ceny posledních vylepšení domů | Jen Lv 3 (Kovárna a Cech Lv 4–5): vesnice hotová o ~18 týdnů později a kampaň to nezpomalilo. |
-| Síla bossů (`locations.bossOwn`) | Poškození bolí víc než životy (ty hlavně prodlužují boj). Boss bral polovinu růstu lokace a připravenou partu stál jen 20 % životů. |
+| Síla bossů (jejich `hp` a `dmg` v `ENEMIES`) | Poškození bolí víc než životy (ty hlavně prodlužují boj). Boss bral polovinu růstu lokace a připravenou partu stál jen 20 % životů. |
 | Odpověď nepřátel na dovednosti (`combat.foeSkill`) | Od campu 4 +1,8 % životů a +1,35 % poškození za camp. S .015 od campu 3 silný hráč skoro beze změny, ale slabší pohřbil 15 hrdinů místo 11–12; s .013 od campu 5 padl Krakonoš v týdnu 41 místo 50 (bossové byli přitom nastavení trochu jinak, `bossOwn`). |
 | Učení od veteránů (`quests.catchUpXp`) | Celá čtveřice Level 5 o ~5–8 týdnů dřív, první Level 6 beze změny. |
 | Pracoviště (`works`) | Dvojnásobný výnos ~380 g týdně (16 % příjmu), tempo bossů beze změny. Týden doma: méně peněz, zneužít nejde. |

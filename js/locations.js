@@ -214,11 +214,12 @@ function fightLesson(r){ const hs=(EXP&&EXP.party||[]).map(id=>heroById(id)).fil
 function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);
  return Math.pow(raw/F.setRef,F.setExp); }
-/** The shares of its location's scale a set piece takes: {hp,dmg} in the fight, `fit` in the Fit word. */
-function bossShares(m){ const T=TUNE.locations,b=T.bossShare; return T.bossOwn[m.id]||{hp:b,dmg:b,fit:b}; }
+/** The shares of its location's scale a set piece takes (a boss: all of it): {hp,dmg} in the fight, `fit` in the Fit word. */
+function bossShares(m){ const T=TUNE.locations,b=m.objective==='boss'?1:T.bossShare;
+ return T.captorsOwn[m.id]||{hp:b,dmg:b,fit:b}; }
 function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!s||!hs.length)return null;
  if(!bossObjective(m))return {...fitAgainst(s,hs),...foeSkilled(s,s.camp)};
- const b=bossShares(m),sh=(v,k)=>1+(v-1)*k; // set pieces take a share of the scale (foeScaleFor); hp, dmg = the real multipliers
+ const b=bossShares(m),sh=(v,k)=>1+(v-1)*k; // captors take a share of the scale (foeScaleFor); hp, dmg = the real multipliers
  return {...fitAgainst({hp:sh(s.hp,b.fit),dmg:sh(s.dmg,b.fit)},hs,setPieceWeight(m)),
   ...foeSkilled({hp:sh(s.hp,b.hp),dmg:sh(s.dmg,b.dmg)},s.camp)}; }
 /** Is a hero of `level0` (0-based) so far below the roster's best that they learn from the veterans (road and locations alike)? */

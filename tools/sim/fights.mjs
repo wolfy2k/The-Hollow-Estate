@@ -56,7 +56,7 @@ export const FIGHT_COLS = [
   'party   L shown level, g weapon = armour tier, s skill (Guild) tier; classes as listed in the header',
   'foes    camp N = a road crossroads fight on the stretch after camp N (Foes board unless --threat); a mission id = one fight',
   '        of that location mission at --best (a normal room; boss/captive missions: the set-piece boss room)',
-  'scale   foe HP x / damage x of that fight (extScaleAt / missionScale; a boss room takes TUNE.locations.bossShare)',
+  'scale   foe HP x / damage x of that fight (extScaleAt / missionScale; the captors of a rescue take bossShares)',
   'win     fights won (no stalemate: a fight past 40 rounds counts as lost; "st" = how many of those)',
   'hpLost  mean share of the party\'s full HP lost in the fight (dead heroes count all they had); start: --hp % HP, --stress',
   'stress  mean stress gained per hero, after the victory heal (combat stress, crits, deaths, Death\'s Door, light)',
@@ -74,8 +74,8 @@ export async function runFights(args) {
     let sc;
     if (src.mission) { w.run(`G.path.best=${src.best}`);
       const m = w.ctx.MISSIONS.find(x => x.id === src.mission), s = w.ctx.missionScale(m);
-      const b = w.ctx.bossObjective(m) ? w.ctx.TUNE.locations.bossShare : 1;
-      sc = `c${s.camp} ${fx(1 + (s.hp - 1) * b, 2)}/${fx(1 + (s.dmg - 1) * b, 2)}`; }
+      const b = w.ctx.bossObjective(m) ? w.ctx.bossShares(m) : { hp: 1, dmg: 1 };
+      sc = `c${s.camp} ${fx(1 + (s.hp - 1) * b.hp, 2)}/${fx(1 + (s.dmg - 1) * b.dmg, 2)}`; }
     else { const s = w.ctx.extScaleAt(src.camp); sc = `${fx(s.hp, 2)}/${fx(s.dmg, 2)}`; }
     rows.push([spec.label, src.mission ? `${src.mission} best ${src.best}` : `camp ${src.camp}`, sc,
       `${a.win}/${a.n}${a.stale ? ' st' + a.stale : ''}`, pct(a.hpLost / a.n), fx(a.stress / a.n, 1), fx(a.deaths / a.n, 2),

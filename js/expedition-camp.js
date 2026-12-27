@@ -60,7 +60,7 @@ function locationCampFor(loc,mid){ const T=TUNE.locations,best=Math.max(0,Math.f
  return Math.max(locationCamp(loc),Math.round(best*share))+off; }
 /** Foe/loot scale of a location mission ({camp,hp,dmg,loot}), or null for anything else (the Endless Path keeps its own).
     `loot` is relative to the unlock camp (the authored rewards hold on the first visit and grow with progress); a boss
-    takes only TUNE.locations.bossShare of that growth, like its HP, so a repeatable rematch cannot out-earn the missions. */
+    pays only TUNE.locations.bossShare of that growth, so a repeatable rematch cannot out-earn the missions. */
 function missionScale(m){ const loc=missionLocation(m); if(!loc)return null;
  const camp=locationCampFor(loc,m.id),s=extScaleAt(camp),base=extScaleAt(TUNE.exterior.estateCamp).loot; // one pay scale for every location
  const loot=s.loot/base; return {camp,...s,loot:m.objective==='boss'?1+(loot-1)*TUNE.locations.bossShare:loot}; }

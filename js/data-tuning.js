@@ -136,23 +136,23 @@ const TUNE={
  // of its own camp, however far the road has been walked (share 1 would follow the best camp);
  // Pay: mission rewards are authored at estateCamp and grow from there by the effective camp, the same scale for every location;
  // roomLoot = extra gold from a location's rooms (the road earns less per run by design)
- // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
+ // (a location may override share/offset in LOCATIONS). bossShare = how much of it the captors of a rescue take
+ // (a boss takes all of it, like every foe: what makes him a boss are his own HP and damage), and of its growth a boss's pay;
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
  locations:{share:0, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
-  // bosses met by a strong party take their own shares of the scale (bossShares): hp, dmg, and fit = the share the Fit word reckons
-  // with, fitted to `npm run sim -- fights` (a word means the same HP lost as in a normal fight). Others: bossShare for all three
-  bossOwn:{tollgaol:{hp:1,dmg:1,fit:1},bridewell:{hp:1.4,dmg:2.2,fit:1},coldkeep:{hp:1.4,dmg:2.2,fit:1},
-   perkmistr:{hp:1.3,dmg:2.45,fit:.9},krakonos:{hp:1.2,dmg:1.95,fit:.9}},
+  // the jailers of a prison take their own shares of the scale (bossShares): hp, dmg, and fit = the share the Fit word reckons with
+  captorsOwn:{tollgaol:{hp:1,dmg:1,fit:1},bridewell:{hp:1.4,dmg:2.2,fit:1},coldkeep:{hp:1.4,dmg:2.2,fit:1}},
   heirloomMult:1.5, // victory heirloom chance in a location's rooms x this (the road also gets a per-step trickle)
   // "Fit" shown at embark (fitAgainst): danger = foe HP x foe damage multiplier (x setPieceWeight for a boss or captors room), and
   // ratio = danger^exp / (base + perGear x average gear ((weapon + armour) / 2) + perLevel x (average shown level - 1)).
-  // A set piece's weight = (its foes' HP x mean damage, summed / setRef)^setExp. bands = ratio limits for Comfortable / Fair / Hard
+  // A set piece's weight = (its foes' HP x mean damage, summed / setRef)^setExp (fitted 2026-12-27 to all bosses and rescues).
+  // bands = ratio limits for Comfortable / Fair / Hard
   // (above: Brutal). Fitted 2026-12-21 to `npm run sim -- fights` (12 parties x all 18 missions): Comfortable ~<40% party HP lost
   // per fight, Fair ~25-60%, Hard ~55-85%, Brutal more (the band meanings the old HP-only Fit had at the Estate).
   // fitNow (road signposts) = the same for the party as it is: ratio x hpShare^-wornHp x (1 + wornStress x mean stress / 100)
   // x (4 / heroes left)^wornSize; a road foes board weighs road[threat - 1] x (mean group size / 4). Fitted the same way
   // (sim fights from 25-100% HP, 0-100 stress, 3 or 4 heroes; road camps 3-20 at all three threats).
-  fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:1050, setExp:1.4, bands:[.85,1.15,1.5],
+  fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:525, setExp:.75, bands:[.85,1.15,1.5],
    road:[.71,1.38,1.85], wornHp:.43, wornStress:.15, wornSize:1.1,
    // the line-up (lineupOdds): x noFront when nobody can fight from the front rank, x e^(asleep x (share of skills that do not work from
    // their hero's rank - asleepFree)). Fitted 2026-12-26 to sim fights: 240 random parties, and 5 parties x road and all missions
