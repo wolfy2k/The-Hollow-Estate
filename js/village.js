@@ -191,7 +191,7 @@ function renderVillage(){
  if(ground){ if(old)old.remove(); $('#vworld').prepend(cv); }
  const waiting=villageWaitingHTML(villageHouses(),geo.cs),life=vLifeKey(waiting),anew=ground||P.life!==life;
  if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting));
- const hud=villageHudHTML(); if(P.hud!==hud){ $('.vhud').outerHTML=hud; P.hud=hud; }
+ const hud=villageHudHTML(); if(P.hud!==hud){ $('.vhud').outerHTML=hud; P.hud=hud; villageTrayArt(); } villageThumbs();
  if(fresh)villageScrolls(geo,vil);
  vSelMark(); if(drawn)villageLabelsApart(); vGhostBack(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck();
  villageSealCheck(); villageFirstHint();

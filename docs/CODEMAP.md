@@ -6,7 +6,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## js/ (load order)
 - js/scene-lantern-art.js (101) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
 - js/core.js (97) Helpers, dev-speed flag, and the delegated data-act input dispatch.
-- js/pictures.js (28) Picture files that are painted onto a canvas (the snow of the road map, the people of the road, the shades of the foes): each
+- js/pictures.js (30) Picture files that are painted onto a canvas (the snow of the road map, the people of the road, the shades of the foes): each
 - js/i18n.js (68) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
 - js/data.js (91) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
 - js/data-classes.js (212) Hero classes and their combat skills.
@@ -17,6 +17,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-tuning.js (268) Central balance, threshold, chance and combat-timing constants.
 - js/data-summit.js (175) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (171) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
+- js/data-tuning.js (262) Central balance, threshold, chance and combat-timing constants.
+- js/data-summit.js (174) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
+- js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
 - js/audio-sfx.js (335) Every effect of the game: a recipe per sound (SND, rendered once by the bakery of audio.js, a few variants each) and SFX, what the
 - js/audio-players.js (168) Builds the notes of real players from numbers (assets/snd/players.js, measured by dev/measure_sound.py): several players at once, each
 - js/audio-score.js (265) The music, written down: one waltz (D F A | Bb A | G E C# | D) that every place plays in its own way. Data only, played by
@@ -55,13 +58,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-hero.js (53) The hero of the hero page (js/village-roster.js), whole and breathing: one small canvas beside the words. The figure press
 - js/village-roster.js (160) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, dismissing;
 - js/village-trinkets.js (96) Trinkets on the hero page of the Roster: the two worn slots, the tiles of the spare ones, and the swap between them.
-- js/village-build.js (187) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
+- js/village-build.js (201) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/village-keys.js (33) Build mode from the keyboard: Enter takes the house in focus in hand, the arrows move it (or the plan being placed) cell by cell,
 - js/village-works.js (217) Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
 - js/village-visitor.js (112) A visit (js/village-visit.js) as the player meets it: the figure beside the Notice Board (by the gate fire while no board stands),
 - js/village-guide.js (40) First steps in a new village, one at a time: raise the Stagecoach, raise Supplies, stock food, open the Road Gate.
 - js/embark.js (208) Expedition preparation screen: objective and provisions; the party of four is js/embark-party.js.
-- js/embark-party.js (172) Road Gate, step 3: the party of four, its ready-made choices and the heroes who stay behind.
+- js/embark-party.js (173) Road Gate, step 3: the party of four, its ready-made choices and the heroes who stay behind.
 - js/embark-drag.js (82) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (206) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (63) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
@@ -148,12 +151,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/combat-flow.js (325) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/audio-scene.js (93) What is heard where: for every place its music, its bed of sound (wind, fire, a room, the rock), what is heard now and then, its
 - js/dev-menu.js (265) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
-- js/dev-stats.js (134) Numbers on screen for the developer menu: how smoothly the game runs on this very phone, and what each stutter was made of.
-- js/dev-sound.js (68) The sound part of the developer menu's report (js/dev-stats.js, on while "Stats on screen" is on): holes in the sound, ticks in
+- js/dev-stats.js (144) Numbers on screen for the developer menu: how smoothly the game runs on this very phone, and what each stutter was made of.
+- js/dev-sound.js (76) The sound part of the developer menu's report (js/dev-stats.js, on while "Stats on screen" is on): holes in the sound, ticks in
 - js/init.js (29) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
 - dev/dev-checks.js (697) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (693) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-clock.js (43) Runs BEFORE js/core.js, so the game never sees another clock.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (51) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
@@ -162,10 +166,11 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-people.js (160) ; run inside smoke(), suite "road" / "people").
-- dev/dev-perf.js (341) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
+- dev/dev-perf.js (345) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1590) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1596) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
@@ -180,3 +185,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/village.css (813) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:93 · Over the map: plan tray, first steps:136 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):145 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:194 · Pages in modals:216 · Supplies page: storehouse list, curios beside the heirloom broker:310 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:340 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:803
 
 Total JS: 23962 lines in 147 files.
+Total JS: 23949 lines in 147 files.

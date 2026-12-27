@@ -122,7 +122,7 @@ body.reduce-motion .vwk.vcame>.vwk-flip{animation:none}
 #vpop .vplan{display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 8px;align-items:center;padding:8px 10px;
  height:auto;min-width:0;text-align:left;letter-spacing:.03em;border:0;background:var(--bar-bg)}
 @media (hover:hover) and (pointer:fine){#vpop .vplan:hover:not(:disabled){background:#1a1712}}
-.vplan img{grid-area:1/1/3/2;width:50px;height:40px;object-fit:contain}
+.vplan canvas{grid-area:1/1/3/2;width:50px;height:40px;object-fit:contain}
 .vplan b{grid-area:1/2;align-self:end;font-size:calc(13px*var(--ts,1));line-height:1.1;color:#fff}
 .vplan .vplan-t{grid-area:2/2;align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;letter-spacing:0;font-size:calc(15px*var(--ts,1));color:var(--gold2)}
 .vplan small,.vplan .vplan-d{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none}
@@ -130,7 +130,7 @@ body.reduce-motion .vwk.vcame>.vwk-flip{animation:none}
 .vplan .vplan-d{grid-area:3/1/4/3;align-self:start;margin-top:3px;line-height:1.15;color:#d8ccb0}
 /* what cannot be picked: only the text dims (the common fade would make it unreadable) */
 .vplan:disabled{opacity:1}
-.vplan:disabled img{opacity:.4;filter:grayscale(.6)}
+.vplan:disabled canvas{opacity:.4;filter:grayscale(.6)}
 .vplan:disabled b,.vplan:disabled .vplan-t,.vplan:disabled .vplan-d{color:#958b77}
 .vplan:disabled small{color:#d99a78}.vplan.built:disabled .vplan-t{color:#86b58a}
 /* ===== Over the map: plan tray, first steps ===== */
@@ -186,7 +186,7 @@ body.reduce-motion .vwk.vcame>.vwk-flip{animation:none}
 @media (max-width:620px){ /* a phone: three columns (two with the largest text), the picture on top */
  .vtray{grid-template-columns:repeat(auto-fill,minmax(max(30%,calc(100px*var(--ts,1))),1fr))}
  #vpop .vplan{display:flex;flex-direction:column;gap:1px;padding:5px 6px 7px;text-align:center;letter-spacing:.01em}
- .vplan img{width:100%;height:39px}
+ .vplan canvas{width:100%;height:39px}
  .vplan b,.vplan .vplan-t,.vplan .vplan-d{align-self:center}
  .vplan .vplan-t{flex-direction:column;align-items:center;line-height:1.1}
  .vplan .vplan-d{margin-top:2px}

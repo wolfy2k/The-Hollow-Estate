@@ -49,6 +49,7 @@ pictures, a flame is one picture stretched and leant over, a spark a dot pulled 
 | a villager who walks | `villageWalkOne`: a strip of 16 poses stepped through | `village-stride.js` |
 | **one** hero standing in a village window | `heroFigHTML` / `heroFigure`: the press at 20 poses a second while it can be seen. Not for lists: four at once made 40 % of the frames late | `village-hero.js` |
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
+| small pictures in a list drawn anew at every tap (the plans of Build) | a canvas of each, painted once while the village shows (`villageThumbs`) and put into its place after `innerHTML`. A new `<img>` is unpacked by a phone after the list shows: empty cells, then pictures | `village-build.js` |
 | something new on the village map | a piece `[name, html]` in `villagePieces`: after a tap only the pieces whose text is another are replaced | `village-keep.js` |
 | a page of the village (`modal` with `data-vh`) | nothing to do: drawn again while open it is patched (`domPatch`), so keep no state in its elements that the HTML does not say | `ui-modal.js` |
 
@@ -117,6 +118,8 @@ Its first line names the version of the game. Nothing is sent anywhere by itself
 - *late frames* are those one and a half times as long as a frame at 60 Hz. Some phones switch between 60 and 120 pictures a second by themselves; measured by the shortest frame,
   a calm 60 looked like 25 % late.
 - *EVERY HALF MINUTE*: the fourth number is how long the same little sum takes. If it grows with the minutes, the phone is warm and has slowed down.
+- *0.1 s after X* behind a stutter: the last touch before it, by the name of its action (`data-act`), else the element or the key.
+- While the drawer of the dev menu is open nothing is measured: opening it to copy the report made the last seconds of a report look bad.
 - *page layout* is told only by Chrome (`long-animation-frame`); elsewhere it hides in the last number.
 A new heavy function gets its name in `DSTAT_WORK`.
 

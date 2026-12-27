@@ -116,6 +116,8 @@ line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/
 Open the game with `?devmenu=1`, **Dev → Performance → Stats on screen**, play until it sounds wrong, then **Copy report**. Its end:
 - *made ahead*: the buffer (`SOUND_AHEAD`, .04 s). At .01 s one busy core lost 2 of 9 seconds, at .04 none. A device with holes gets .09 s from its next
   start on (`soundGaps`, "longer buffer yes"). *on the way to the ear*: what the device adds itself; far above 100 ms is mostly Bluetooth.
-- *holes*: found by the clock of the sound falling behind the real one. *ticks*: clicks in what the game itself made. Holes and no ticks: the device; ticks and
+- *holes*: found by the clock of the sound falling behind the real one by more than a buffer (that clock moves on a whole buffer at a time; up to
+  version 1.156 the report took that for holes, some 60 ms in two minutes). What *the browser counts* is the better witness where it is told.
+  *ticks*: clicks in what the game itself made; those of the beds (a camp fire crackles) are counted apart. Holes and no ticks: the device; ticks and
   no holes: a recipe or an envelope, the line says which effects were the last (a coin, a step in snow and a hammer count as one or two by nature). Neither, and still a noise: listen to the bed and to the *Test tone*.
 - *came late / never came*: effects that were not rendered yet. `sndTrim` takes away the silence before a blow; one that swells on purpose keeps its swell.
