@@ -63,7 +63,7 @@ It lists only quests still to be won (owner 2026-12-26): a won quest leaves the 
 3. Its camp in `TUNE.exterior` (unique: one place per camp). Reaching it discovers the place; its sign there is its door (`js/expedition-gate.js`).
 4. Its words in `PLACES` (`js/data-places.js`): same keys as the estate's (`npm run smoke -- mine` and `-- summit` compare them); code reads them with `place()`.
    Narrator pools `<narr>Start/Room/Crit/...` in `NARR` (`js/data-narration.js`) fall back to the plain ones.
-5. Art: `assets/v-<id>.webp` + its `VWIN` entry + `VLOC_ART` (village map), `assets/<art>.webp` (card and ending), a look per room type
+5. Art: `assets/v-<id>.webp` + its `VWIN` entry + `VLOC_ART` + its way `VLOC_WAY` (village map), `assets/<art>.webp` (card and ending), a look per room type
    (`intLook`), props for its curios (`roomPropKind`, `FOOT_ROOM`).
 6. A boss: `ENEMIES` + `BOSS_ACTS` (intro colours, the turn at half HP, last words).
 

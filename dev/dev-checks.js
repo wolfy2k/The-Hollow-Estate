@@ -293,6 +293,23 @@
       if (!/v-toll-empty[^]*cells empty/.test(villageLocHTML({ l, disc: true, x: 1, y: 1, bw: 2, bh: 2, art: 'v-toll' }, { cs: 40 }))) return 'the map does not say so';
       villageLoc('toll'); await sleep(60); return !$('.dest-tabs') || 'an empty prison opened the Road Gate';
     });
+    await step('map village: every place has its own way: from the road to its door, clear of camps and trees, the picture on the map', async () => {
+      await DEV.toVillage({ best: '23', estate: '1' }); LOCATIONS.forEach(l => { G.locations[l.id] = 'discovered'; });
+      for (const box of [[1280, 800], [390, 844]]) {
+        UI.vBox = box; const geo = villageGeo(), up = geo.portrait, trees = vForestTrees(geo), tag = up ? 'portrait ' : 'desktop ', edge = geo.crop / geo.cs;
+        for (const w of vLocWays(up)) {
+          const o = geo.locs.find(q => q.l.id === w.id), [u, v] = vUV(geo, w.pts[0][0], w.pts[0][1]), end = w.pts[w.pts.length - 1];
+          if (!o || o.x !== w.x || Math.abs(v - VMID - vRoadWave(u)) > .05) return tag + w.id + ': the way does not start on the road';
+          if (Math.abs(end[0] - o.x) > o.bw / 2 || Math.abs(end[1] - o.y) > o.bh / 2) return tag + w.id + ': the way ends beside the place';
+          if (o.y - o.bh / 2 < 0 || o.y + o.bh / 2 > geo.HC - .3 || o.x - o.bw / 2 < edge || (up && o.x + o.bw / 2 > VSIDE - edge)) return tag + w.id + ': off the map';
+          if (geo.camps.some(c => Math.abs(c.x - o.x) < o.bw / 2 + .6 && Math.abs(c.y - o.y) < o.bh / 2 + .5)) return tag + w.id + ': over a camp';
+          if (w.pts.some((p, i) => i > w.pts.length * .3 && geo.camps.some(c => Math.hypot(c.x - p[0], c.y - p[1]) < .8))) return tag + w.id + ': the way runs through a camp';
+          const t = trees.find(q => w.pts.some(p => Math.hypot(q.x - p[0], q.y - p[1]) < .4)); if (t) return tag + w.id + ': a tree stands on the way';
+        }
+        if (new Set(vLocWays(up).map(w => w.pts.length)).size < 3) return tag + 'the ways are all alike';
+      }
+      UI.vBox = null; return true;
+    });
     await step('prisons: every room of all six is drawn as a prison, and its curios answer', async () => {
       for (const id of captiveIds()) { await toExplore({ mission: id }); const r = EXP.map.rooms[EXP.room], at = missionLocation(mission()).id;
         for (const [type, curio] of [['entrance'], ['battle'], ['treasure'], ['rest'], ['empty'], ['boss'], ...PRISON_CURIOS.map(c => ['curio', c.key])]) {

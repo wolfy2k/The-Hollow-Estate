@@ -35,7 +35,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-state.js (149) Map village (the village screen): which house stands where on the build grid,
 - js/village-job.js (100) The builders: one job at a time, a paid house, the next level of a standing one, or a worksite. It is paid for at once and done when
 - js/village-visit.js (227) Visits (owner 2026-12-24): after about every other return somebody waits in the village with a choice of two. Rules and words only;
-- js/village-deco.js (349) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
+- js/village-ways.js (44) Map village: how the places lie off the Mountain Road. Each has its own way in (short, winding, a switchback), its own
+- js/village-deco.js (342) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
 - js/village-art.js (300) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
 - js/village-growth.js (49) /** The stage as a heading word (Notice Board).
 - js/village-wall.js (152) The old wall that joins the Road Gate and runs into the woods on both sides. It follows the village stage: a Hamlet has what the
@@ -156,7 +157,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/init.js (29) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (738) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (755) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-clock.js (43) Runs BEFORE js/core.js, so the game never sees another clock.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (51) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
@@ -182,4 +183,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (824) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:101 · Over the map: plan tray, first steps:144 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):153 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:202 · Pages in modals:224 · Supplies page: storehouse list, curios beside the heirloom broker:320 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:350 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:814
 
-Total JS: 24660 lines in 150 files.
+Total JS: 24697 lines in 151 files.

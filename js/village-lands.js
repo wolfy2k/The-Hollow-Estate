@@ -33,7 +33,7 @@ function vLandSpot(portrait,k){ if(VLANDS[vLandOf(k)]?.at!==k)return null;
  const g={portrait},u=vCampU(k)+V_CAMPGAP/2,first=villageHash('land'+k)%2?1:-1;
  for(const sg of [first,-first]){ const v=VMID+vRoadWave(u)+sg*VSTYLE.landSide,[x,y]=vPt(g,u,v);
   const others=[...vLocSpots(portrait),...vPlotBase(portrait).map(p=>[p.x,p.y])];
-  if(!others.some(p=>Math.hypot(p[0]-x,p[1]-y)<VSTYLE.landFree))return [u,v]; }
+  if(!others.some(p=>Math.hypot(p[0]-x,p[1]-y)<VSTYLE.landFree)&&!vNearWay(portrait,x,y,1.3))return [u,v]; }
  return null; }
 /** The landmarks that are there: only between camps the party has already walked. `flat` lies on the snow. */
 function vLandItems(geo){ const out=[];

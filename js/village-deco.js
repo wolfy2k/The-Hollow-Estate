@@ -11,8 +11,8 @@ const V_CAMPGAP=VSTYLE.campGap; // cells between two camps
 /** The campfire beside the Road Gate [u, v]: on the snow by the road (north of it; west in portrait), short of Camp 1. */
 const V_FIRE=[V_U0+1.2,VMID-1.15];
 const vCampU=k=>V_U0+VSTYLE.campStart+V_CAMPGAP*(k-1);
-/** Gentle mountain-road meander past the gate (0 at the gate threshold so it meets the arch flush). */
-const vRoadWave=u=>u<=V_U0+.1?0:Math.min(1,(u-V_U0-.1)/1.8)*(Math.sin((u-V_U0)*.58)*.22+Math.sin((u-V_U0)*1.29)*.07);
+/** Mountain-road meander past the gate (0 at the gate threshold so it meets the arch flush), swinging aside for the places. */
+const vRoadWave=u=>u<=V_U0+.1?0:Math.min(1,(u-V_U0-.1)/1.8)*(Math.sin((u-V_U0)*.58)*.22+Math.sin((u-V_U0)*1.29)*.07+vRoadSwing(u));
 /** Road coordinates (u along the road, v across it) to world cells, and back. */
 const vPt=(geo,u,v)=>geo.portrait?[v,u]:[u,v];
 const vUV=(geo,x,y)=>geo.portrait?[y,x]:[x,y];
@@ -101,17 +101,11 @@ function villageDecor(houses,portrait,rich,seed){
  let pi=0; take(S.props,c=>c.y<VGRID-1&&(near8(c,P.occ)||near(c,P.cells)), // barrels, a woodyard, a shrine
   (c,rnd)=>({t:'prop',x:c.x+.3+rnd()*.4,y:c.y+.54+rnd()*.2,s:.19+rnd()*.06,k:[2,1,3][(pi++)%3]}));
  return {items:out,paths:P}; }
-/** Static location spots (a location's clearing exists whether or not it is discovered yet), cached per orientation. */
-const _vLS=new Map();
-function vLocSpots(portrait){ if(_vLS.has(portrait))return _vLS.get(portrait);
- const g={portrait},out=LOCATIONS.map(l=>{
-  const u=vCampU(locationCamp(l)); return vPt(g,u,VMID+vRoadWave(u)+l.side*VSTYLE.locSide); });
- _vLS.set(portrait,out); return out; }
 /** Tells how much open ground (1 = clearing, 0 = forest) a world point has. STATIC: depends only on position and orientation
     (rounded village valley, gate amphitheatre, road corridor, camp & location clearings), never on houses or progress.
     A painting asks about tens of thousands of points, so the open places are looked up once, here, and only the near ones measured. */
 function vClearing(geo){ const at=(u,v,r)=>[...vPt(geo,u,v),r],camps=/** @type {number[][]} */([]);
- const spots=[at(VE+.5,VMID,2.05),at(V_FIRE[0],V_FIRE[1],1.35),...vLocSpots(geo.portrait).map(p=>[p[0],p[1],VSTYLE.locClearR]),
+ const spots=[at(VE+.5,VMID,2.05),at(V_FIRE[0],V_FIRE[1],1.35),...vLocClear(geo.portrait),
   ...vPlotSpots(geo).filter(p=>p.cleared).map(p=>[p.x,p.y,VSTYLE.plotClearR])]; // cleared plots: the one place the forest changes
  const lands=[],land=k=>lands[k]===undefined?lands[k]=vLandSpot(geo.portrait,k)||0:lands[k];
  const camp=k=>camps[k]||(camps[k]=at(vCampU(k),VMID+vRoadWave(vCampU(k)),VSTYLE.campClearR));
@@ -201,8 +195,7 @@ function vDrawPaths(c,geo,P,rnd){
  const lanes=(P.branches||[]).map(b=>{ const pts=b.keys.map(pt); return vSmoothLine(b.root?[...pts,...tail(pts[pts.length-1])]:pts); });
  if(!lanes.length)P.src.forEach(s=>{ const p=pt(s+''); lanes.push(vSmoothLine([p,...tail(p)])); });
  const road=[]; for(let u=VE+.4;u<=geo.uEnd;u+=.3)road.push(vPt(geo,u,VMID+vRoadWave(u)));
- const spurs=geo.locs.map(o=>{ const [ux,uy]=vUV(geo,o.x,o.y),u0=Math.max(V_U0+.5,ux-.9),v0=VMID+vRoadWave(u0);
-  return vSmoothLine([vPt(geo,u0,v0),vPt(geo,(u0+ux)*.5,(v0+uy)*.5),[o.x,o.y+.45]]); });
+ const spurs=geo.locs.map(o=>vLocWays(geo.portrait).find(w=>w.id===o.l.id).pts);
  const aprons=(P.aprons||[]).map(([ax,ay],i)=>vRibbon([[ax-.28,ay+.04],[ax+.28,ay+.04]],.21,3.1+i));
  const ribs=[...aprons,...lanes.map((l,i)=>vRibbon(l,VSTYLE.laneHW,i*1.7)),
   ...spurs.map((s,i)=>vRibbon(s,VSTYLE.spurHW,4+i*2.1)),vRibbon(road,VSTYLE.roadHW,9.3)];
@@ -256,7 +249,7 @@ function vNearSpot(geo,x,y,u){ const fp=vPt(geo,V_FIRE[0],V_FIRE[1]); if(Math.hy
  const kc=Math.round((u-(V_U0+2.9))/V_CAMPGAP)+1;
  for(let k=Math.max(1,kc-1);k<=kc+1;k++){ const cu=vCampU(k),p=vPt(geo,cu,VMID+vRoadWave(cu));
   if(Math.hypot(x-p[0],y-p[1])<1.5)return true; }
- return vLocSpots(geo.portrait).some(p=>Math.hypot(x-p[0],y-p[1])<2.5); }
+ return vNearWay(geo.portrait,x,y,.75)||vLocSpots(geo.portrait).some(p=>Math.hypot(x-p[0],y-p[1])<2.5); }
 /** The forest: a fixed lattice of trees whose every property is hashed from its lattice cell and the static clearing,
     so no tree is ever added, removed or moved by building, progress or discovery (the world only grows). */
 function vForestTrees(geo){ const out=[],p=geo.portrait?1:0,fs=VSTYLE.forestStep,clear=vClearing(geo);

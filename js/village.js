@@ -25,10 +25,10 @@ function villageGeo(){
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);
   geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k>best?.08:k>best-2?.32:.17]); }
  const nu=nextUndiscovered();
- LOCATIONS.forEach(l=>{ const disc=locationDiscovered(l.id),camp=locationCamp(l),u=vCampU(camp);
+ LOCATIONS.forEach(l=>{ const disc=locationDiscovered(l.id),camp=locationCamp(l);
   if(!(disc||(nu&&nu.id===l.id))||camp>K)return;
-  const [x,y]=vPt(geo,u,VMID+vRoadWave(u)+l.side*VSTYLE.locSide);
-  geo.locs.push({l,disc,x,y,...VLOC_SIZE[l.prison?1:0],art:VLOC_ART[l.id]||l.art}); geo.spots.push([x,y,disc?VSTYLE.locClearR:2.05]);
+  const {x,y}=vLocWays(portrait).find(w=>w.id===l.id);
+  geo.locs.push({l,disc,x,y,...VLOC_SIZE[l.prison?1:0],art:VLOC_ART[l.id]||l.art}); geo.spots.push([x,y,disc?2.4:2.05]);
   geo.glows.push([x,y+.8,disc?2.35:1.5,disc?'255,186,102':'255,196,120',disc?.22:.11]); });
  const g=vPt(geo,geo.portrait?VE+.85:VE+.55,VMID),gg=VSTYLE.gateGlow;
  geo.glows.push([g[0],g[1],+gg[2],String(gg[0]),+gg[1]]);
