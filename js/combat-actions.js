@@ -92,61 +92,64 @@ async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='play
  if(sh)floater(u.x,fy(u,40),Tx('−{sh} stress',{sh}),'#bfe3ff',22);
  EXP.combat.phase='anim'; EXP.combat.selSkill=null; updateHUD();
  await gsleep(480); endTurn(); }
-/** Gold a road flight leaves in the snow: fleeGoldDrop of what is carried, at least fleeGoldMin, never more than is carried. */
+/** Gold a flight leaves behind: fleeGoldDrop of what is carried, at least fleeGoldMin, never more than is carried. */
 function fleeGoldLoss(gold){ const T=TUNE.exterior,have=Math.max(0,Math.round(gold));
  return Math.min(have,Math.max(T.fleeGoldMin,Math.round(gold*T.fleeGoldDrop))); }
-/** Road flee cost (fleeGoldLoss / TUNE.exterior.fleeTorch): applied now; returns the message suffix. */
-function roadFleeCost(){ const T=TUNE.exterior,g=fleeGoldLoss(EXP.gold),l=Math.min(Math.round(EXP.torch),T.fleeTorch);
+/** What a flight costs besides stress, the same on the road and off it (fleeGoldLoss, TUNE.exterior.fleeTorch): applied now;
+ *  returns the message suffix. */
+function fleeCost(){ const T=TUNE.exterior,g=fleeGoldLoss(EXP.gold),l=Math.min(Math.round(EXP.torch),T.fleeTorch);
  EXP.gold-=g; EXP.torch=clamp(EXP.torch-l,0,100);
- return g||l?` ${Tx('Dropped {x} in the snow.',{x:listAnd([g?g+'g':'',l?Tx('{l} light',{l}):''].filter(Boolean))})}`:''; }
+ return g||l?` ${Tx('Dropped {x} on the run.',{x:listAnd([g?g+'g':'',l?Tx('{l} light',{l}):''].filter(Boolean))})}`:''; }
+/** The room the party falls back to from fight C: the one it came from (on the road the last signpost); null: there is none. */
+function fleeBack(C){ const r=EXP.map.rooms[C.roomId]; if(isExterior())return r.parent>=0?r.parent:null;
+ return EXP.map.adj[r.id].includes(EXP.prevRoom)?EXP.prevRoom:null; }
+/** One text of three: on the road, up the summit, in a building. */
+function byPlace(road,summit,house){ return isExterior()?road:place().narr==='summit'?summit:house; }
 /** A boss (a house's master, the captors) cannot be fled from: the door shuts behind the party. */
 function isBossFight(){ const C=EXP&&EXP.combat,r=C&&EXP.map.rooms[C.roomId]; return !!(r&&r.type==='boss'); }
 /** Flee button tooltip: chance and what a flight costs here. */
-function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*100);
+function fleeTip(){ const T=TUNE.exterior,B=TUNE.combat,pct=v=>Math.round(v*100);
  if(isBossFight())return Tx('No escape: there is no fleeing from this fight');
- const road=isExterior()?` · ${
-   Tx('fall back to the last crossroads, dropping {pct}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light',{pct:Math.round(T.fleeGoldDrop*100),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch})}`:'';
- return `${Tx('Try to flee: {pct}% chance',{pct})} · ${
-   Tx('+{fleeStressOk} stress each{road}',{fleeStressOk:TUNE.combat.fleeStressOk,road})} · ${
-   EXP.combat.roadAmbush?Tx('these foes do not follow')
-    :Tx('the foes heal {pct}% of their HP',{pct:Math.round(TUNE.combat.fledHeal*100)})} · ${
-   Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:TUNE.combat.fleeStressFail})}`; }
-/** A flight always costs something (on the road also gold and light), so the Flee button asks first and names it. */
+ return [Tx('Try to flee: {pct}% chance',{pct:pct(B.fleeChance)}),
+  byPlace(Tx('fall back to the last crossroads'),Tx('fall back to the clearing you came from'),Tx('fall back to the room you came from')),
+  Tx('drop {pct}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light',
+   {pct:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch}),
+  Tx('+{fleeStressOk} stress each',{fleeStressOk:B.fleeStressOk}),
+  EXP.combat.roadAmbush?Tx('these foes do not follow'):Tx('the foes hold their ground and heal {pct}% of their HP',{pct:pct(B.fledHeal)}),
+  Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:B.fleeStressFail})].join(' · '); }
+/** A flight always costs something, so the Flee button asks first and names it. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
  if(isBossFight()){ SFX.deny(); msgNote(Tx('The way back is cut off. No fleeing from this one.')); return; }
- const T=TUNE.exterior,B=TUNE.combat,pct=v=>Math.round(v*100); SFX.click();
- const failed=Tx('A failed try costs the turn and +{stress} stress.',{stress:B.fleeStressFail});
- if(!isExterior()){ confirmModal(`${Tx('Flee? {pct}% chance. On success you fall back, every hero takes +{stress} stress and the foes '
-   +'heal {heal}% of their HP.',{pct:pct(B.fleeChance),stress:B.fleeStressOk,heal:pct(B.fledHeal)})} ${failed}`,fleeCombat); return; }
- const foes=C.roadAmbush?'':` ${Tx('The foes hold the crossroads and heal {pct}% of their HP.',{pct:pct(B.fledHeal)})}`;
- confirmModal(`${Tx('Flee? {pct}% chance. On success you fall back to the last crossroads, drop {pct2}% of carried gold (at least '
-   +'{fleeGoldMin}g) and {fleeTorch} light, and every hero takes +{stress} stress.',{pct:pct(B.fleeChance),
-   pct2:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,stress:B.fleeStressOk})}${foes} ${failed}`,fleeCombat); }
-async function fleeCombat(){ const C=EXP.combat,s=scene();
+ const T=TUNE.exterior,B=TUNE.combat,pct=v=>Math.round(v*100),p={pct:pct(B.fleeChance)}; SFX.click();
+ confirmModal([byPlace(Tx('Flee? {pct}% chance. On success you fall back to the last crossroads.',p),
+   Tx('Flee? {pct}% chance. On success you fall back to the clearing you came from.',p),
+   Tx('Flee? {pct}% chance. On success you fall back to the room you came from.',p)),
+  Tx('You drop {pct2}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light, and every hero takes +{stress} stress.',
+   {pct2:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,stress:B.fleeStressOk}),
+  C.roadAmbush?'':Tx('The foes hold their ground and heal {pct}% of their HP.',{pct:pct(B.fledHeal)}),
+  Tx('A failed try costs the turn and +{stress} stress.',{stress:B.fleeStressFail})].filter(Boolean).join(' '),fleeCombat); }
+async function fleeCombat(){ const C=EXP.combat,s=scene(),exp=EXP;
  if(!C||C.phase!=='player'||isBossFight())return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
  if(Math.random()<TUNE.combat.fleeChance){
-  const wasRoad=!!C.roadAmbush,ext=isExterior(); // ext && !wasRoad: a Foes crossroads on the road (the foes keep holding it)
-  const lost=ext?roadFleeCost():''; // on the road a flight is never free: gold and light are left in the snow
+  const wasRoad=!!C.roadAmbush,ext=isExterior(),lost=fleeCost(); // never free: gold and light are left behind
   const head=wasRoad?Tx('You break back toward the crossroads!'):Tx('You fall back from the foes!');
-  showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail();
-  EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.run(-.4); await flushResolves();
-  const heroes=C.heroes;
-  await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
+  guideReset(); showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail(); // a tip about fighting is stale now
+  EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); await flushResolves(); if(EXP!==exp)return;
+  SFX.run(-.4); await partyFlees(); if(EXP!==exp)return;
   if(wasRoad){
    if(EXP.roadLeg){ EXP.room=EXP.roadLeg.from; rerollAmbush(EXP.map,EXP.map.rooms[EXP.roadLeg.to].depth||0); }
    EXP.roadLeg=null; s.extRoadObj=null; s.extCurve=0;
   }else{
    const room=EXP.map.rooms[C.roomId];
    room.fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp))}));
-   // the road: the foes keep their crossroads, so a flight falls back to the previous signpost (never past them)
-   if(ext&&room.parent>=0)fallBackToSignpost(room.parent);
+   // the foes hold their ground, on the road and off it: a flight falls back to where the party came from, never past them
+   const back=fleeBack(C); if(back!=null){ if(ext)fallBackToSignpost(back); else fallBackToRoom(back); }
   }
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null;
-  s.suppressAuto=wasRoad||ext?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff;
-  s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null;
-  s.busy=true; stageAhead(); updateHUD(); await walkIn(); s.busy=false;
-  save(); updateHUD(); }
+  s.suppressAuto=ext?-1:EXP.room; s.doorOff=0; s.transit=null;
+  s.busy=true; stageAhead(); updateHUD(); await flightEnds(C.roomId); s.busy=false; if(EXP!==exp)return;
+  save(); updateHUD(); hint(walkOnHint()); }
  else { const n=Math.max(...C.heroes.map(u=>applyStress(u,TUNE.combat.fleeStressFail))); SFX.stress();
   showEvent(Tx('No escape'),Tx('Turn lost, +{n} stress for all.',{n}),{icon:'flee',bad:true,ms:TUNE.ms.refuseHold});
   updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }

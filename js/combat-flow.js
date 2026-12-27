@@ -286,7 +286,8 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP;
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  await flushResolves(); await settleBreaks(); if(EXP!==exp||EXP.combat!==C)return; // a bleed can end the fight before endTurn does this
  const wasRoadAmbush=!!C.roadAmbush;
- const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush){ room.cleared=true; huntWin(room); }
+ const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush){ room.cleared=true; huntWin(room);
+  if(room.owed){ room.owed=false; EXP.explored++; } } // entered, but not explored while its foes stood
  EXP.wins=(EXP.wins||0)+1; // XP on a flare or retreat counts these
  syncHeroesFromCombat();
  C.activeUid=null; C.selSkill=null; C.threat=null; s.selTargetUid=null; // nobody's turn any more: rings and frames go

@@ -1,8 +1,8 @@
 /* The Hollow Estate · js/scene-poses.js
-   Which pose a rigged hero stands in: breathing part by part (idle), flinching from a blow (hit), striking (strike) and taking
-   in a won fight (win, spent), drawn live by the press (scene-press.js; the motion itself is pkAct in
-   scene-paint-rig.js, scene-paint-win.js and scene-paint-strike.js). With reduced motion, or where the press cannot run, the hero
-   keeps his still figure.
+   Which pose a rigged hero stands in: breathing part by part (idle), flinching from a blow (hit), striking (strike), taking
+   in a won fight (win, spent) and running from one (partyFlees), drawn live by the press (scene-press.js; the motion itself is
+   pkAct in scene-paint-rig.js, scene-paint-win.js and scene-paint-strike.js). With reduced motion, or where the press cannot
+   run, the hero keeps his still figure.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -22,7 +22,7 @@ function heroPose(an,cls,t,st){ if(!PK_RIGGED.has(cls)||reducedMotion())return n
 function standPose(an,h,t,s,g,cls=h.cls){ if(g){ an.poseQ=0; return null; } // he comes to rest at the start of a breath
  const hurt=s.recoilHero===h.id?clamp(s.recoilT/.7,0,1):0; // a trap or a curio's sting
  return heroPose(an,cls,t,{hurt,dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction,
-  rank:partyHeroes().indexOf(h),spent:heroSpent(h,h.hp)}); }
+  rank:partyHeroes().indexOf(h),spent:!!s.winded||heroSpent(h,h.hp)}); }
 /* ---- a strike ---- */
 /** A hero of the fight begins to strike (kind: skillKind) at foe; on an upright screen, where
  *  foes stand above, he turns to it. True when he is posed for it; a foe, or where nothing is posed, leans. */
@@ -41,13 +41,14 @@ const WIN_LAG=.045; // each rank follows the one before it by this share of the 
 const winAt=rank=>clamp(((scene().celebrate||0)-rank*WIN_LAG)/(1-3*WIN_LAG),0,1);
 /** Too hurt or too afraid to salute: he only gets his breath back. */
 function heroSpent(h,hp){ return hp<=maxHp(h)*.25||!!h.affliction; }
-/** The party takes in what it has done (a won fight, a reached goal); the promise ends when all stand at rest again. */
-function partyWins(){ const s=scene(),C=EXP.combat,done=/** @type {Record<number,number>} */({});
+/** The party takes in what it has done (a won fight, a reached goal); the promise ends when all stand at rest again.
+ *  s.winded: nothing to salute for, all of them only get their breath back (after a flight). */
+function partyWins(ms=TUNE.ms.win){ const s=scene(),C=EXP.combat,done=/** @type {Record<number,number>} */({});
  const who=C?C.heroes.filter(u=>!u.dead).map(u=>({h:u.hero,x:u.homeX,y:u.homeY,H:UH(u),
   spent:!!C.lost||heroSpent(u.hero,u.hp)}))
   :partyHeroes().map((h,i)=>{ const p=partyPos(i); return {h,x:p.x,y:p.y,H:L.sprite*p.scale,
-   spent:heroSpent(h,h.hp)}; });
- return tween(TUNE.ms.win,(_e,p)=>{ s.celebrate=Math.max(p,.0001); if(reducedMotion())return;
+   spent:!!s.winded||heroSpent(h,h.hp)}; });
+ return tween(ms,(_e,p)=>{ s.celebrate=Math.max(p,.0001); if(reducedMotion())return;
   who.forEach((w,i)=>{ const at=winAt(i),n=done[i]||0,plant=!w.spent&&(PK_WIN[w.h.cls]||{}).plant;
    if(n<1&&at>.05){ done[i]=1; winBreath(s,w); }
    else if(n<2&&at>=PK_PLANT){ done[i]=2;
@@ -63,3 +64,28 @@ function leaveFight(){ const s=scene(); s.partyOff=0; s.rankGap=0; s.explorePlat
  if(!PORTRAIT){ s.partyOff=Math.min(0,heroPos(0).x-partyPos(0).x); s.rankGap=L.spacing-(partyPos(0).x-partyPos(1).x); }
  s.partyOffT=s.partyOff; const z=s.sizing={h:UH(EXP.combat.heroes[0]),u:0}; // the walk may show them larger (upright phones)
  tween(450,e=>{ z.u=e; }).then(()=>{ if(s.sizing===z)s.sizing=null; }); }
+/* ---- a flight ---- */
+const FLEE_PACE=2.6; // a flight's speed: heights of the figure per second
+const FLEE_LAG=.09; // s each rank stays longer than the one behind it: the rear runs first, the front covers it
+/** The hero's legs and his turned back, d px into a flight. */
+function fleeStep(s,u,d){ const k=UH(u)/L.sprite,A=pressOn()?/** @type {any} */(WALK_ANIM[u.hero.cls]):null;
+ const f=u.flee||(u.flee={flip:true,pose:null}); f.puff=false;
+ f.pose=A&&A.run?walkPose(f,{step:A.step*k,run:{step:A.run.step*k}},{d,D:1e5,run:true},0):null;
+ if(f.puff)footPuff(s,u.x,u.y,-1); }
+/** The party turns its back on the foes and runs, into the dark that closes at the end (s.dark stays 1: flightEnds opens it). */
+function partyFlees(){ const s=scene(),C=EXP.combat,us=C.heroes.filter(u=>!u.dead),still=reducedMotion();
+ const ms=still?TUNE.ms.fleeDark:TUNE.ms.fleeRun;
+ C.activeUid=null; foesReach(C); if(!still)us.forEach(u=>{ u.lunging=true; });
+ return tween(ms,(_e,p)=>{ if(!EXP||EXP.combat!==C){ s.flight=s.dark=0; return; } // the player left for the title
+  s.flight=Math.max(p,.0001); s.dark=still?p:clamp((p-.62)/.36,0,1); if(still)return;
+  us.forEach((u,i)=>{ const t=p*ms/1000-(us.length-1-i)*FLEE_LAG; if(t<=0)return;
+   const d=FLEE_PACE*UH(u)*(t<.2?t*t/.4:t-.1); u.x=u.homeX-d; fleeStep(s,u,d); }); }); } // .2 s to full speed
+/** The foes lurch after a party that runs. */
+function foesReach(C){ if(C&&!PORTRAIT&&!reducedMotion())C.enemies.forEach(u=>{ if(!u.dead)u.recoil=-L.spacing*.3; }); }
+/** Where the flight from room `from` ends (call it once the fight is gone and the party stands in the room it fell back to, in the
+ *  dark): they come running from the side of the foes, ahead or by the door behind, turn to face the way on and get their breath back. */
+async function flightEnds(from){ const s=scene(),exp=EXP,behind=!isExterior()&&(EXP.room===from||intBackId(EXP.room)===from);
+ s.facing=1; s.flight=1; tween(TUNE.ms.fleeDark,e=>{ s.dark=1-e; });
+ s.partyOff=(behind?-1:1)*Math.min(VW*.42,L.sprite*2.1)/(PORTRAIT?.22:1); s.partyOffT=s.partyOff; // .22: partyPos
+ s.run=partyRuns(); await (behind?walkIn():returnWalk()); s.run=false; s.facing=1;
+ s.flight=0; if(EXP!==exp)return; s.winded=true; await partyWins(TUNE.ms.fleeBreath); s.winded=false; }
