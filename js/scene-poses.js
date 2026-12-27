@@ -67,13 +67,11 @@ function leaveFight(){ const s=scene(); s.partyOff=0; s.rankGap=0; s.explorePlat
 /* ---- a flight ---- */
 const FLEE_PACE=2.6; // a flight's speed: heights of the figure per second
 const FLEE_LAG=.09; // s each rank stays longer than the one behind it: the rear runs first, the front covers it
-const FLEE_CUT=.6; // a flight cut off gets this far, in heights of the figure
-/** The hero's legs d px into a flight of D px; back: away from the foes. */
-function fleeStep(s,u,d,D,back){ const k=UH(u)/L.sprite,A=pressOn()?/** @type {any} */(WALK_ANIM[u.hero.cls]):null;
- const f=u.flee||(u.flee={flip:back,pose:null});
- if(f.flip!==back){ f.flip=back; f.lastStep=null; } f.puff=false;
- f.pose=A&&A.run?walkPose(f,{step:A.step*k,run:{step:A.run.step*k}},{d,D,run:true},0):null;
- if(f.puff)footPuff(s,u.x,u.y,back?-1:1); }
+/** The hero's legs and his turned back, d px into a flight. */
+function fleeStep(s,u,d){ const k=UH(u)/L.sprite,A=pressOn()?/** @type {any} */(WALK_ANIM[u.hero.cls]):null;
+ const f=u.flee||(u.flee={flip:true,pose:null}); f.puff=false;
+ f.pose=A&&A.run?walkPose(f,{step:A.step*k,run:{step:A.run.step*k}},{d,D:1e5,run:true},0):null;
+ if(f.puff)footPuff(s,u.x,u.y,-1); }
 /** The party turns its back on the foes and runs, into the dark that closes at the end (s.dark stays 1: flightEnds opens it). */
 function partyFlees(){ const s=scene(),C=EXP.combat,us=C.heroes.filter(u=>!u.dead),still=reducedMotion();
  const ms=still?TUNE.ms.fleeDark:TUNE.ms.fleeRun;
@@ -81,15 +79,7 @@ function partyFlees(){ const s=scene(),C=EXP.combat,us=C.heroes.filter(u=>!u.dea
  return tween(ms,(_e,p)=>{ if(!EXP||EXP.combat!==C){ s.flight=s.dark=0; return; } // the player left for the title
   s.flight=Math.max(p,.0001); s.dark=still?p:clamp((p-.62)/.36,0,1); if(still)return;
   us.forEach((u,i)=>{ const t=p*ms/1000-(us.length-1-i)*FLEE_LAG; if(t<=0)return;
-   const d=FLEE_PACE*UH(u)*(t<.2?t*t/.4:t-.1); u.x=u.homeX-d; fleeStep(s,u,d,1e5,true); }); }); } // .2 s to full speed
-/** The flight is cut off: a few steps away, a halt, and back into line. */
-function partyCutOff(){ const us=EXP.combat.heroes.filter(u=>!u.dead),s=scene(),ease=x=>{ x=clamp(x,0,1); return x*x*(3-2*x); };
- if(reducedMotion())return gsleep(TUNE.ms.fleeFail);
- us.forEach(u=>{ u.lunging=true; }); let cut=false;
- return tween(TUNE.ms.fleeFail,(_e,p)=>{ const back=p<.52,at=back?ease(p/.42):1-ease((p-.56)/.44);
-  if(!cut&&p>.36){ cut=true; foesReach(EXP&&EXP.combat); }
-  us.forEach(u=>{ const D=UH(u)*FLEE_CUT; u.x=u.homeX-D*at; fleeStep(s,u,back?D*at:D*(1-at),D,back); });
- }).then(()=>{ us.forEach(u=>{ u.flee=null; u.lunging=false; u.x=u.homeX; }); }); }
+   const d=FLEE_PACE*UH(u)*(t<.2?t*t/.4:t-.1); u.x=u.homeX-d; fleeStep(s,u,d); }); }); } // .2 s to full speed
 /** The foes lurch after a party that runs. */
 function foesReach(C){ if(C&&!PORTRAIT&&!reducedMotion())C.enemies.forEach(u=>{ if(!u.dead)u.recoil=-L.spacing*.3; }); }
 /** Where the flight ends (call it once the fight is gone, in the dark): on the road (road) they come running to the last signpost from

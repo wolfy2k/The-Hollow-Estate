@@ -147,6 +147,6 @@ async function fleeCombat(){ const C=EXP.combat,s=scene(),exp=EXP;
   save(); updateHUD(); }
  else { const n=Math.max(...C.heroes.map(u=>applyStress(u,TUNE.combat.fleeStressFail))); SFX.stress();
   showEvent(Tx('No escape'),Tx('Turn lost, +{n} stress for all.',{n}),{icon:'flee',bad:true,ms:TUNE.ms.refuseHold});
-  updateHUD(); await partyCutOff(); endTurn(); } }
+  updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({askFlee, combatProv, fleeCombat, moveActive, passTurn, selectSkill});

@@ -381,20 +381,23 @@
       if (EXP.combat) return 'could not flee in 12 tries';
       return (room.fled && room.fled.map(f => f.key).join() === keys) || 'fled=' + JSON.stringify(room.fled);
     });
-    await step('flight: they turn and run, cut off they fall back into line', async () => {
+    await step('flight: they turn and run; one that fails moves nobody', async () => {
       const chance = TUNE.combat.fleeChance, s = scene(), speed = s.speed;
       const flight = async ok => { // watch every hero from the first step to the end of it
-        const us = (await toCombat({ enemies: 'hound,servant' })).heroes, seen = us.map(() => ({ away: false, off: 0, sunk: false }));
-        TUNE.combat.fleeChance = ok; s.speed = 2; let dark = 0; fleeCombat();
-        const over = await waitFor(() => { dark = Math.max(dark, s.dark); us.forEach((u, i) => { const w = seen[i];
-          if (u.x < u.homeX - 8 && u.flee && u.flee.flip) w.away = true;
-          w.off = Math.max(w.off, u.homeX - u.x); if (Math.abs(u.y - u.homeY) > 2) w.sunk = true; });
-          return ok ? !EXP.combat && !s.busy : seen.some(w => w.away) && us.every(u => !u.flee && !u.lunging); }, 15000, 10);
-        return { us, seen, dark, over, bad: seen.some(w => !w.away) ? 'somebody did not turn and run' : seen.some(w => w.sunk) ? 'somebody left the ground' : '' }; };
+        const C = await toCombat({ enemies: 'hound,servant' }), us = C.heroes, seen = us.map(() => ({ away: false, off: 0, sunk: false }));
+        TUNE.combat.fleeChance = ok; s.speed = 2; let dark = 0, ended = false; const end = W.endTurn; W.endTurn = () => { ended = true; };
+        try { fleeCombat();
+          const over = await waitFor(() => { dark = Math.max(dark, s.dark); us.forEach((u, i) => { const w = seen[i];
+            if (u.flee && u.flee.flip) w.away = true;
+            w.off = Math.max(w.off, Math.abs(u.homeX - u.x)); if (Math.abs(u.y - u.homeY) > 2) w.sunk = true; });
+            return ok ? !EXP.combat && !s.busy : ended; }, 15000, 10);
+          return { seen, dark, over }; } finally { W.endTurn = end; } };
+      const W = /** @type {any} */ (window);
       try {
-        const cut = await flight(0); if (!cut.over || cut.bad) return 'cut off: ' + (cut.bad || 'no end');
-        if (!EXP.combat || cut.dark || cut.us.some(u => Math.abs(u.x - u.homeX) > 2)) return 'cut off: not back in line';
-        const got = await flight(1); if (!got.over || got.bad) return 'away: ' + (got.bad || 'no end');
+        const no = await flight(0); if (!no.over || !EXP.combat) return 'failed: the turn did not end';
+        if (no.dark || no.seen.some(w => w.away || w.sunk || w.off > 2)) return 'failed: somebody moved';
+        const got = await flight(1); if (!got.over) return 'away: no end';
+        if (got.seen.some(w => !w.away || w.sunk)) return 'away: somebody did not turn and run, or left the ground';
         if (got.dark < .9 || got.seen.some(w => w.off < L.sprite)) return 'away: the fight was cut before they were gone';
         return (!s.flight && !s.winded && !s.dark && !s.partyOff && !s.celebrate && s.facing === 1) || 'something of the flight is left over';
       } finally { TUNE.combat.fleeChance = chance; s.speed = speed; }
