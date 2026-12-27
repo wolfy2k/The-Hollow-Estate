@@ -141,13 +141,13 @@ function restockPlan(){ let gold=G.gold; const plan={},want=Object.entries(TUNE.
   flare:has('flare',TUNE.shop.restock.flare)}; }
 function buyProv(k,n){ if(!PROVISIONS[k]||!villageHouses().shop)return; const c=provBuyable(k,n==='fill'?Infinity:+n||1);
  if(!c)return; const cost=c*provPrice(k); G.gold-=cost; G.store[k]=(G.store[k]||0)+c;
- SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · ${Tx('+{c} {n} in the storehouse',{c,n:PROVISIONS[k].n})}`); }
+ SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · ${Tx('+{c} {n} in the Supplies house',{c,n:PROVISIONS[k].n})}`); }
 function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); if(!r.cost)return;
  Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
  SFX.coin(); save(); popRes('gold'); render(); 
  const got=Object.entries(r.plan).map(([k,c])=>`${c} ${PROVISIONS[k].n}`).join(', ');
  toast(`−${r.cost}g · ${!r.enough?Tx('bought {x}: still less than the usual pack',{x:got})
-  :r.flare?Tx('the storehouse is stocked for the road'):Tx('stocked for the road, but for a Signal Flare')}`); }
+  :r.flare?Tx('the Supplies house is stocked for the road'):Tx('stocked for the road, but for a Signal Flare')}`); }
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);
  if(!t||!shopOffer().includes(id)||G.gold<price)return;
  G.gold-=price; G.trinkets.push(id); G.shopStock=(G.shopStock||[]).filter(x=>x!==id);

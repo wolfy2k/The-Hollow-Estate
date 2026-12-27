@@ -40,10 +40,10 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
    {id:'heroes',t:Tx('A mass for the heroes'),fx:[visitCalm(n),['',Tx('The builders keep working')],visitPays({busts:b})],
     why:G.busts<b?Txn(b-G.busts,'Need {n} more bust','Need {n} more busts'):'',
     run:()=>{ G.busts-=b; visitStress(-n); return `−${b} ♟ · ${news()}`; }}]; }},
- thief:{n:Tx('Storekeeper'),came:at=>Tx('The storehouse was robbed. The storekeeper waits {at}.',{at}),
+ thief:{n:Tx('Storekeeper'),came:at=>Tx('The Supplies house was robbed. The storekeeper waits {at}.',{at}),
   ok:()=>goodsCount(visitHalf())>=TUNE.visits.who.thief.min&&visitSpare().length>0,
   come:()=>{ const goods=visitHalf(); for(const k in goods)G.store[k]-=goods[k]; return {goods}; },
-  say:()=>Tx('“Somebody was in the storehouse last night and left by the road. The snow kept the tracks.”'),
+  say:()=>Tx('“Somebody was in the Supplies house last night and left by the road. The snow kept the tracks.”'),
   about:now=>Tx('Stolen: {x}.',{x:visitGoods(now.goods)}),
   opts:now=>{ const c=TUNE.visits.who.thief.crests; return [
    {id:'hunt',t:Tx('Send a hero after the thief'),fx:[['+',Tx('All stolen supplies come back')],['+',costStr({crests:c})],

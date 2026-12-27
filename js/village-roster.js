@@ -109,7 +109,8 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
  const tile=(k,v,tip)=>`<div class="hp-tile" ${tellAttrs(tip,k)}><b>${v}</b><span class="tell">${k}</span></div>`;
  const t=[tile(Tx('HP'),st.maxHp,Tx('The most health this hero can have. At 0 they stand at Death’s Door, and the next blow may kill')),
   tile(Tx('Damage'),hitRange(st).join('–'),Tx('What a full-strength skill deals, before the foe’s protection')),
-  tile(Tx('Speed'),st.spd,Tx('The higher, the sooner this hero acts in a round; luck changes the order a little')),
+  tile(Tx('Speed'),st.spd,Tx('The higher, the sooner this hero acts in a round. Luck adds up to {n} each round',
+   {n:TUNE.combat.initRollMax})),
   tile(Tx('Dodge'),st.dodge,Tx('Taken off a foe’s chance to hit this hero')),
   tile(Tx('Protection'),`${st.prot}%`,Tx('Every blow does this much less damage')),
   tile(Tx('Crit'),`${st.crit}%`,Tx('Added to the critical chance of every attack. A critical hit does {pct}% more damage',
