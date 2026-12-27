@@ -89,9 +89,10 @@ function toast(msg){ let el=$('#toast');
 function toastHide(){ const el=$('#toast'); clearTimeout(_toastT); if(el)el.classList.remove('show'); }
 /* Visible reason under a disabled spend button (touch has no tooltips). */
 function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</span>`:''; }
-/* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. */
+/* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. Both are small copies (dev/make_portraits.py): a
+   phone unpacks a picture whole, and four portraits of the full size kept it busy for 100 ms whenever a window opened. */
 function portraitHTML(cls,extra='',style=''){ const c=CLASSES[cls];
- return `<span class="portrait ${extra}"${style?` style="${style}"`:''}><img src="${c.img}" alt="${c.name}"></span>`; }
+ return `<span class="portrait ${extra}"${style?` style="${style}"`:''}><img src="assets/pt-${cls}.webp" alt="${c.name}"></span>`; }
 /* One-line role from the ranks each skill can be used from; `short` = only the ranks. */
 function roleLine(cls,short=false){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
  sk.forEach(s=>s.from.forEach(r=>cnt[r-1]++));

@@ -9,9 +9,10 @@
 /** Canvas pixels per CSS pixel, best first. 1.5 at most: at 2 the full-screen passes made phone GPUs drop raster tiles. */
 const STAGE_PX=[1.5,1.25,1.05];
 /** off: always the best (dev fixtures and screenshots); slow, calm: how much of either was seen lately; was: how long the frames took
- *  before a step down, seen, n: the best of the windows after it; tries, best: how often a step was too heavy, the best one still
- *  allowed; vain: steps that did not help; wait: windows without a judgement. */
-const QUAL={step:0,best:0,off:false,last:0,buf:/** @type {number[]} */([]),slow:0,calm:0,was:0,seen:0,n:0,tries:[0,0,0],vain:0,wait:0};
+ *  before a step down, bad: how long when they were slow last, seen, n: the best of the windows after it; tries, best: how often a step
+ *  was too heavy, the best one still allowed; vain: steps that did not help; wait: windows without a judgement. */
+const QUAL={step:0,best:0,off:false,last:0,bad:0,
+ buf:/** @type {number[]} */([]),slow:0,calm:0,was:0,seen:0,n:0,tries:[0,0,0],vain:0,wait:0};
 /** Canvas pixels per CSS pixel of the stage now. */
 function stageDpr(){ return Math.min(STAGE_PX[QUAL.step],devicePixelRatio||1); }
 /** Call once per drawn frame, with the clock. Judged in windows of 30 frames by their mean without the three longest: single hitches
@@ -21,11 +22,13 @@ function stagePace(now){ const ms=now-QUAL.last; QUAL.last=now; if(QUAL.off||ms<
  b.sort((x,y)=>x-y); let sum=0; for(let i=0;i<27;i++)sum+=b[i]; b.length=0; stageJudge(sum/27); }
 /** 30 frames are over, one took `mid` ms: 21 ms is under 48 a second, 18.5 ms is as good as 60. The road is slow while the party
  *  walks and calm at the crossroads, so slowness is added up and only fades in the pauses. */
-function stageJudge(mid){ const q=QUAL;
- if(q.was){ q.seen=q.n++?Math.min(q.seen,mid):mid; if(q.n<4)return;
+function stageJudge(mid){ const q=QUAL,going=UI.screen==='expedition'&&scene().walking>.05;
+ if(q.was){ q.seen=q.n++?Math.min(q.seen,mid):mid; if(q.n<4||going)return;
   const vain=q.seen>=q.was*.93; q.was=0; if(vain){ q.off=++q.vain>=2; q.wait=120; stageStep(q.step-1); return; } }
  if(q.wait>0){ q.wait--; return; }
  q.slow=mid>21?q.slow+1:Math.max(0,q.slow-.5); q.calm=mid<18.5?q.calm+1:0;
- if(q.slow>=4&&q.step<STAGE_PX.length-1){ if(++q.tries[q.step]>=2)q.best=q.step+1; q.was=mid; q.n=0; stageStep(q.step+1); }
+ if(mid>21)q.bad=mid; if(going)return; // another sharpness means painting all that is kept anew: not in the middle of a walk
+ if(q.slow>=4&&q.step<STAGE_PX.length-1){ if(++q.tries[q.step]>=2)q.best=q.step+1; q.was=mid>21?mid:q.bad; q.n=0; stageStep(q.step+1); }
  else if(q.calm>=60&&q.step>q.best)stageStep(q.step-1); }
-function stageStep(n){ QUAL.step=n; QUAL.slow=QUAL.calm=0; QUAL.buf.length=0; }
+/** The small pictures of the old sharpness would only fill the sheet. */
+function stageStep(n){ QUAL.step=n; SHEET.pics.clear(); QUAL.slow=QUAL.calm=0; QUAL.buf.length=0; }

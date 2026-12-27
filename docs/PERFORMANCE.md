@@ -106,6 +106,7 @@ fight), the mountains of the next region and all foes `foePool` names.
 The last resort, for a phone slower than expected, or one that got warm and slowed itself down: after about 120 slow frames the stage is painted at 1.25, then
 1.05 canvas pixels per CSS pixel instead of 1.5. Slowness is added up over the pauses, for the road is slow while the party walks and calm at the crossroads.
 Words and buttons are HTML and stay sharp. It learns: a step that did not help is taken back, and it tells a capped frame rate from a slow phone.
+It changes only while the party stands or fights: another sharpness means painting all that is kept anew.
 Off in dev sessions; `?pace=1` turns it on.
 
 ## Numbers from a real phone (`js/dev-stats.js`)
@@ -120,6 +121,7 @@ Its first line names the version of the game. Nothing is sent anywhere by itself
 - *EVERY HALF MINUTE*: the fourth number is how long the same little sum takes. If it grows with the minutes, the phone is warm and has slowed down.
 - *0.1 s after X* behind a stutter: the last touch before it, by the name of its action (`data-act`), else the element or the key.
 - While the drawer of the dev menu is open nothing is measured: opening it to copy the report made the last seconds of a report look bad.
+- *in how many of its stutters what ran*: the last column of *WHERE*, also for the many small stutters the list of the worst has no room for.
 - *page layout* is told only by Chrome (`long-animation-frame`); elsewhere it hides in the last number.
 A new heavy function gets its name in `DSTAT_WORK`.
 
@@ -205,6 +207,17 @@ was the village: 37 of the 43 stutters came there or while packing. Phone-sized,
 
 What was behind them: every tap threw the whole village away and built it anew, map, houses, people and the open window, though next to nothing of it had changed; and the camp a party
 sets out from was painted when it stood there already. On the phone: 59 to 125 ms while packing, 83 and 108 ms at setting out.
+
+Seventh round, led by a report of twelve minutes (version 1.159): fights at 60, single freezes on the way home and in the village, and 50 frames a second on the walks at depth 25 to 29,
+with the phone warm by then. Our own part, phone-sized, CPU slowed three times:
+| | before | after |
+|---|---|---|
+| home from the summary, read for a second and a half | 218 ms | 97 to 103 ms |
+| a plot chosen for a worksite | 235 ms | 80 ms, and 60 ms when its ground is ready |
+
+What was behind them: the stage went on being drawn under the summary, so its ground was not ready when the party came home (now the stage rests there, and nothing blurs it); a changed ground
+was painted whole in the frame of the tap; every portrait unpacked a picture of 640 px and the hall behind it one of 1920; and the pace keeper changed the sharpness in the middle of a walk, which
+painted everything kept anew. Whether the deep walks were slow for that reason or for the heat alone is not known.
 
 The first four rows of the first table, all times of the second and the third table: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
 So they say what the phone's processor is spared, not how many frames a second a certain phone shows.

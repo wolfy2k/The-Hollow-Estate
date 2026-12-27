@@ -42,10 +42,12 @@ function dstatFrame(){ const D=DSTAT,now=Number(document.timeline.currentTime),m
  const own=D.own,notes=D.notes; D.own=0; D.notes=[];
  if(ms<2500&&!document.hidden&&!DEVM.open){ // the drawer of the dev menu is not the game
   const S=dstatSlice(now); S.n++; S.ms+=ms; S.own+=own; if(dstatLate(ms))S.late++;
-  const k=dstatPlace(),P=D.places[k]||(D.places[k]={n:0,ms:0,own:0,late:0,hits:0,worst:0});
+  const k=dstatPlace(),P=D.places[k]||(D.places[k]={n:0,ms:0,own:0,late:0,hits:0,worst:0,with:{}});
   P.n++; P.ms+=ms; P.own+=own; P.worst=Math.max(P.worst,ms); if(dstatLate(ms))P.late++;
   D.gaps.push(ms); D.owns.push(own); if(D.gaps.length>240){ D.gaps.shift(); D.owns.shift(); }
-  if(ms>Math.max(40,D.beat*2.5)){ P.hits++; D.hits.push({ms,own,k,d:EXP&&EXP.depth||0,t:now-ms,notes,before:D.before,
+  if(ms>Math.max(40,D.beat*2.5)){ P.hits++;
+   for(const n of new Set([...notes,...D.before].map(x=>x[0].replace(/[|:].*/,''))))P.with[n]=(P.with[n]||0)+1;
+   D.hits.push({ms,own,k,d:EXP&&EXP.depth||0,t:now-ms,notes,before:D.before,
     tap:now-D.tap[1]<ms+1000?`${Math.max(0,(now-ms-D.tap[1])/1000).toFixed(1)} s after ${D.tap[0]}`:''});
    if(D.hits.length>60)D.hits.splice(D.hits.reduce((m,h,i)=>h.ms<D.hits[m].ms?i:m,0),1); } }
  D.before=notes; }
@@ -107,6 +109,9 @@ function dstatDevice(){ const n=/** @type {any} */(navigator),gl=PGL.gl,x=gl&&gl
    +(fsApp?' app':'')+(fsOn()?' fullscreen':''),`${n.hardwareConcurrency||'?'} cores`,
   n.deviceMemory?n.deviceMemory+' GB':'',
   'GPU '+(gl?gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER):PGL.off?'off':'not used yet')].filter(Boolean).join(' · '); }
+/** What ran in the stutters of a place, the most frequent first: the list of the worst leaves out most of the small ones. */
+const dstatWith=P=>Object.entries(P.with).filter(([n])=>n!=='scene').sort((a,b)=>b[1]-a[1]).slice(0,5)
+ .map(([n,k])=>`${n} ${k}`).join(', ')||'-';
 function dstatReport(){ const D=DSTAT,sec=v=>(v/1000).toFixed(0),mem=/** @type {any} */(performance).memory;
  const line=(...a)=>a.map(v=>typeof v==='number'?v.toFixed(0):v).join(' | ');
  const when=gameBuilt(),out=[`THE HOLLOW ESTATE, version ${gameVersion()}${when?` (${when})`:''}, performance report, ${
@@ -118,9 +123,9 @@ function dstatReport(){ const D=DSTAT,sec=v=>(v/1000).toFixed(0),mem=/** @type {
    +` · sprites ${CAMP_BAKE.size} · stills ${STILLS.size} · sheet ${SHEET.pics.size} (full ${SHEET.wipes}x)`
    +` · waiting ${AHEAD.q.length} · late ${AHEAD.late}`,
   AHEAD.missed.length?'not lined up: '+AHEAD.missed.join(', '):'',
-  'WHERE | seconds | fps | late frames | stutters | worst ms | own work ms'];
+  'WHERE | seconds | fps | late frames | stutters | worst ms | own work ms | in how many of its stutters what ran'];
  for(const [k,P] of Object.entries(D.places).sort((a,b)=>b[1].ms-a[1].ms))
-  out.push(line(k,sec(P.ms),P.n/P.ms*1000,(P.late/P.n*100).toFixed(0)+'%',P.hits,P.worst,(P.own/P.n).toFixed(1)));
+  out.push(line(k,sec(P.ms),P.n/P.ms*1000,(P.late/P.n*100).toFixed(0)+'%',P.hits,P.worst,(P.own/P.n).toFixed(1),dstatWith(P)));
  out.push('','EVERY HALF MINUTE | fps | late frames | own work ms | the same sum takes ms | sharpness step');
  D.slices.forEach((S,i)=>{ if(S.n)out.push(line(`${i*30} s`,S.n/S.ms*1000,(S.late/S.n*100).toFixed(0)+'%',(S.own/S.n).toFixed(1),
   S.yard.toFixed(2),S.step)); });

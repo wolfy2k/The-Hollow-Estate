@@ -118,6 +118,7 @@ Open the game with `?devmenu=1`, **Dev → Performance → Stats on screen**, pl
   start on (`soundGaps`, "longer buffer yes"). *on the way to the ear*: what the device adds itself; far above 100 ms is mostly Bluetooth.
 - *holes*: found by the clock of the sound falling behind the real one by more than a buffer (that clock moves on a whole buffer at a time; up to
   version 1.156 the report took that for holes, some 60 ms in two minutes). What *the browser counts* is the better witness where it is told.
-  *ticks*: clicks in what the game itself made; those of the beds (a camp fire crackles) are counted apart. Holes and no ticks: the device; ticks and
+  *ticks*: clicks in what the game itself made; those of the beds (a camp fire crackles) and of single effects (a coin, a hammer) are counted
+  apart, by an ear at each part of the mixer; *in the music* before the effects: it came from there. Holes and no ticks: the device; ticks and
   no holes: a recipe or an envelope, the line says which effects were the last (a coin, a step in snow and a hammer count as one or two by nature). Neither, and still a noise: listen to the bed and to the *Test tone*.
 - *came late / never came*: effects that were not rendered yet. `sndTrim` takes away the silence before a blow; one that swells on purpose keeps its swell.
