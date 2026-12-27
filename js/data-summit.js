@@ -38,7 +38,7 @@ MISSIONS.splice(MISSIONS.findIndex(m=>m.id==='exterior'),0,...SUMMIT_MISSIONS);
 /** @type {Curio[]} */
 const SUMMIT_CURIOS=[
  {n:'Weather Cross Beacon',beacon:1,d:'An iron cross on the ridge, a fire basket at its foot. Nobody has lit it for thirty winters.',
-  item:'oil',itemLabel:'Feed the basket with oil (the lantern keeps its light)',
+  item:'oil',itemLabel:'Feed the basket with oil',
   bare:[['beacon',1,'You give it fire from the lantern. The basket catches, and the lantern pays for it.']],
   withItem:[['beacon',1,'The oil takes with a soft roar. The lantern keeps every drop of its own.']]},
  {n:'Horn Sledge',
