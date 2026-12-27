@@ -51,6 +51,10 @@ gnarled, thorny walking staff of mountain pine in his right hand (the hand neare
 twisted like a root. Big worn boots. He stands slightly hunched but huge, patient and menacing, a mountain storm in the shape of
 an old man. Not a skeleton, no antlers, no armour.
 ```
+**He must stand, not walk** (owner 2026-12-27: the first painting strides; foes stand still in a fight). Edit for it, with the painting attached:
+```
+Edit the attached picture. Keep the same man EXACTLY: the same face, eyes, hat, beard, hands, staff, torn cloak, colours, painting style and pure white background. Change only his pose from the waist down: he is NOT walking. He stands still and heavy, like an old tree. Both feet are flat on the ground at the same height, close together, about as far apart as his shoulders, both boots equally large, equally dark and fully painted. His weight rests on the staff, whose lower end stands on the ground right beside his front boot, at the same height as the boots. His long coat hangs straight down to his shins and covers the knees; only the torn edges of the cloak still blow to the right. The whole figure and the whole staff stay in the picture.
+```
 Fix lines: "the beard must be long and white, down to the belt" · "keep the wide hat, no antlers, no horns" ·
 "he must face LEFT" · "less cartoon, more like the attached painting's brushwork" · "only the eyes glow, nothing else".
 
@@ -72,7 +76,7 @@ Copy this, fill the brackets, and paste it after the Common block.
 ```
 [Name], [one line: what it is, from which tale or place]. [Body: size and build compared to a man, posture]. [Head and face:
 what can be seen, and the ONE glowing accent if any]. [Clothes, fur or hide: materials, how worn or frozen, how they move in the
-wind]. [What it holds or carries, and in which hand]. [Pose: facing LEFT, what it is about to do]. [Mood in three words].
+wind]. [What it holds or carries, and in which hand]. [Pose: facing LEFT, STANDING STILL with both feet on one ground line, never in mid-step]. [Mood in three words].
 Not [what it must not look like, e.g. "not a skeleton", "no armour"].
 ```
 Checklist before generating: faces LEFT · the whole body is in frame · white background · one glowing accent at most · a cold
