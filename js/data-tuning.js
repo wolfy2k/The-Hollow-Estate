@@ -85,6 +85,7 @@ const TUNE={
   // cadence: steps per second at cruise (a wary, loaded walk; brisk street pace is ~2); walkRamp: ms to reach cruise
   // at the start of a walk and to settle at its end. walkSteps: length of a corridor leg in steps (~4.9 s).
   stepLen:.34, cadence:2.8, walkRamp:300, walkSteps:8,
+  campSettle:950, // ms the land takes to come to rest at a camp, while the party gathers round the fire (scene-camp-gather.js)
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // XP on return: each battle won this run adds xpPerWin x its lesson (fightLesson: an easy fight for the party teaches little),

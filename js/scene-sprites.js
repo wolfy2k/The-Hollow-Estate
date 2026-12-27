@@ -72,7 +72,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
     really does move. Rigid throughout: no scale/squash/skew — a
     person does not grow/shrink. */
  ctx.rotate(o.rot||0);
- if(o.flip)ctx.scale(-1,1);
+ if(o.flip||o.turn<1)ctx.scale((o.flip?-1:1)*(o.turn||1),1); // turn: seen edge on for a moment as he turns round (campHeroPos)
  const k=h/fig.FH;
  // the press has the blow's flash and Death's Door in the figure already
  if(press)ctx.filter='none';
@@ -106,7 +106,7 @@ function drawSprites(ctx,all){ const list=all.filter(([,,h,src,o])=>{ o.fig=pres
    viewer, so it never falls over a neighbour's legs. */
 function spriteCast(ctx,S,h,o){ const k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
  ctx.save(); ctx.globalAlpha*=.85;
- ctx.transform(o.flip?-1:1,0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
+ ctx.transform((o.flip?-1:1)*(o.turn||1),0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
  const w=S.w||S.c.width,H=S.H||S.c.height; drawPic(ctx,S,-w*k/2,-h-S.p*k,w*k,H*k); ctx.restore(); }
 /** A finished figure or shadow shape: a place on the press's sheet (x,y,w,H), or a canvas of its own. */
 function drawPic(ctx,S,x,y,w,h){ if(S.w)ctx.drawImage(S.c,S.x,S.y,S.w,S.H,x,y,w,h); else ctx.drawImage(S.c,x,y,w,h); }
@@ -210,8 +210,8 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
  return fig; }
 /* Hero walk (WALK_ANIM, set by the rig), driven by the ground walked, never by the clock. Every walk knows its length D and
    how far along it is (d): the party's walks (s.gait, set by gaitTween), the errand hero's (s.errand.gait), each hero's own
-   way to and from the camp fire (campWalk). He steps off over the first ~0.6 step of ground, the middle is a loop (phase
-   locked to the ground, so a planted foot never slides, whether the world scrolls past or the hero crosses a still screen),
+   way to and from the camp fire (campGait, scene-camp-gather.js). He steps off over the first ~0.6 step of ground, the middle is a
+   loop (phase locked to the ground, so a planted foot never slides, whether the world scrolls past or the hero crosses a still screen),
    and he comes to rest over the last ~0.6 step, exactly as the ground stops. A walk too short for both squeezes them. */
 /** Pose at g.d px of a walk g.D px long: {go: 0..1 through stretch part} or, hurrying, {run: phase}; null: he stands. rank:
  *  ranks step off a little later (0.15 step each), so the four never step in unison; all of them stop together. Sets an.puff
@@ -220,14 +220,12 @@ function walkPose(an,A,g,rank){ const step=Math.max(8,A.step*L.sprite),off=rank*
  if(len<=1||x<=0||x>=len){ an.lastStep=null; return null; }
  let e=step*.6; if(e*2>len)e=len/2;
  if(x<e)return {go:x/e,part:0};
- if(x>len-e)return {go:(x-(len-e))/e,part:2};
- const run=g.run&&A.run,rs=run?Math.max(8,run.step*L.sprite):0,lp=run?Math.max(0,g.d-rank*.15*rs)/rs:(x-e)/step,st=Math.floor(lp);
+ const run=g.run&&A.run,rs=run?Math.max(8,run.step*L.sprite):0;
+ if(x>len-e){ const q=(run?Math.max(0,g.D-e-rank*.15*rs)/rs:(len-2*e)/step)/2; // to rest from the very step he is in
+  return {go:(x-(len-e))/e,part:2+q%1}; }
+ const lp=run?Math.max(0,g.d-rank*.15*rs)/rs:(x-e)/step,st=Math.floor(lp);
  if(an.lastStep!=null&&st!==an.lastStep)an.puff=true; an.lastStep=st;
  return run?{run:(lp/2)%1}:{go:(lp/2)%1,part:1}; }
-/** One hero's own walk to or from the camp fire ({d, D, flip}), null when he is not walking there. */
-function campWalk(i,n,pos,sit){ const s=scene(); if(!(sit>.002&&sit<.998)||s.walking)return null;
- const tgt=s.campSitT==null?1:s.campSitT,a=campHeroPos(i,n,1-tgt).x,b=campHeroPos(i,n,tgt).x,D=Math.abs(b-a);
- return {d:clamp(Math.abs(pos.x-a),0,D),D,flip:b<a}; }
 onCanvasesLost(()=>{ for(const k of Object.keys(FIGCACHE))delete FIGCACHE[k];
  for(const k of Object.keys(IMG)){ const m=IMG[k]; m._sil=m._bright=m._cast=null; if(m.paint)m.px=null; } });
 /** The lantern light on a figure by rank (0 = nearest the lantern between or ahead of the lines): bright in front, dim at the back.

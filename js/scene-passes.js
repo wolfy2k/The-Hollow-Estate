@@ -20,13 +20,13 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.standBlend=s.standBlend==null?standT
   :s.standBlend+(standT-s.standBlend)*Math.min(1,dt*4.5);
  if(Math.abs(standT-s.standBlend)<.01)s.standBlend=standT;
- const sit=isExterior()?campSitBlend(s,dt):0;
- exploreParty(ctx,t,s,heroes,rmWalk,sit);
+ if(isExterior())campGather(s,dt); else s.gather=null;
+ exploreParty(ctx,t,s,heroes,rmWalk);
  // hand lantern on the front hero's belt, on the side they face. It hangs
  // and sways like something carried — a slow, small pendulum (a couple
  // of px, ~2 degrees) rather than bouncing — and its halo and flame
  // track torch level with the scene glow. Reduced motion: still.
- exploreLantern(ctx,t,s,sit);
+ exploreLantern(ctx,t,s);
  if(isExterior())extCampPartyFire(ctx,t,s);
  // trap spikes
  if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,at=s.trapOnErrand?errandFootNow(s):null;
@@ -99,28 +99,30 @@ function footPuff(s,x,y,dir=s.facing){ if(intOn()&&(s.transit&&s.transit.dark>.2
  s.particles.push({k:'dust',x:x+FR(-9,9),y:y-2,vx:FR(-14,14)-dir*22,vy:FR(-26,-8),
   life:FR(.3,.55),max:.55,col:'215,230,245',size:FR(1.6,3.2),grav:60}); }
 /* Party hero figures and exploration nameplates. */
-function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
+function exploreParty(ctx,t,s,heroes,rmWalk){
  /* The errand hero (one hero walking up to a curio) is drawn from errandPose(); in portrait he can have two parts while
     he straddles the screen edge. Upper-row parts draw first (behind the party), front-row parts last (in front). */
- const er=s.errand,items=[],show=/** @type {any[]} */([]),plates=/** @type {any[]} */([]);
+ const er=s.errand,camp=campGathered(),items=[],show=/** @type {any[]} */([]),plates=/** @type {any[]} */([]);
  heroes.forEach((h,i)=>{
   if(er&&er.id===h.id)errandPose(i,er.u,er.dir).parts.forEach(p=>items.push({h,i,p,moving:er.dir!==0}));
   else items.push({h,i,p:null,moving:false}); });
  const order=it=>it.p&&!it.p.front?-1:it.p?1:0;
  items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
-  const rim=figureRim(i),ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
+  const rim=figureRim(i),ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length),mine=!!p;
+  const man=!mine&&camp?camp.men[i]:null,cw=man?campGait(camp,i,heroes.length):null; // his own way to / from the camp fire
   if(p){ pos.x=p.x; pos.y=p.y; pos.scale=p.sc; pos.flip=p.flip; }
-  const walking=s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in an estate doorway
+  const walking=man?!!cw:s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in an estate doorway
   let sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
   if(s.sizing)sprH=pkLerp(s.sizing.h*pos.scale,sprH,s.sizing.u); // just out of a fight
   sceneFigureLight(p&&!(PORTRAIT&&p.front)?2:0,pos.x,pos.y,sprH); // errand hero: own pool, so no box spans him and the party
   /* Walking: the rig's walk (walkPose: step off, loop, come to rest, all locked to the ground walked), so a planted foot
      never slides. Where the press cannot pose him he keeps the rigid gait: upper-body lean and a weight roll over the ankles. */
-  const gait=s.walkPhase+ph*.2+i*1.93,A=pressOn()?WALK_ANIM[h.cls]:null,anim=!!A;
+  const gait=(cw?gaitPhase(cw.d):s.walkPhase)+ph*.2+i*1.93,A=pressOn()?WALK_ANIM[h.cls]:null,anim=!!A;
   const stride=Math.floor(gait/Math.PI),an=s.heroAnim[h.id]; // a snow puff at each hero's own footfall, never for the fallen or an empty slot
   const step=anim?an.puff:an.stride!==undefined&&an.stride!==stride; an.puff=false;
-  if(walking&&!rmWalk&&step)footPuff(s,pos.x,pos.y);
+  if(walking&&!rmWalk&&step){ footPuff(s,pos.x,pos.y);
+   if(!s.walking){ s.stepAlt=!s.stepAlt; SFX.step(s.stepAlt); } } // the march itself sounds in stepTick
   an.stride=stride;
   const lift=.5-.5*Math.cos(gait*2); // lift: 0 at footfall, 1 mid-stance (the rigid gait)
   const gaitLean=anim?0:(PORTRAIT?.012:.032)*s.facing*(rmWalk?.3:1)
@@ -131,49 +133,52 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const idle=idlePose(t,ph+i*1.93,h.cls,{
    afflicted:!!h.affliction,dd:h.hp<=maxHp(h)*.18,
    facing:PORTRAIT?0:s.facing});
-  const b=(mine?(moving?0:1):s.standBlend)*(1-clamp(sit*(1-sit)*5,0,1)), mix=(g,v)=>g+(v-g)*b; // striding while crossing to the camp fire
+  const b=mine?(moving?0:1):man?man.rest:s.standBlend, mix=(g,v)=>g+(v-g)*b;
   const sway=mix(gaitLean,idle.sway);
-  const cw=campWalk(i,heroes.length,pos,sit); // his own way to / from the camp fire
-  const g=mine?(er&&er.gait)||null:s.walking!==0?rankGait(s.gait,i):cw; // the walk he is on: {d, D} px
-  const cx=PK_NL[h.cls]||h.cls,pose=standPose(an,h,t,s,g,cx)||(g&&A?walkPose(an,A,g,mine||cw?0:i):null);
-  if(cw)pos.flip=cw.flip;
+  const g=mine?(er&&er.gait)||null:man?cw:s.walking!==0?rankGait(s.gait,i):null; // the walk he is on: {d, D} px
+  const cx=PK_NL[h.cls]||h.cls,turning=man&&A?campTurnPose(man):null;
+  const pose=turning||standPose(an,h,t,s,g,cx)||(g&&A?walkPose(an,A,g,mine||(man&&camp.way==='out')?0:i):null);
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   show.push([x,pos.y,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
-   {flip:(s.facing<0&&(!PORTRAIT||!!s.flight))||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
+   {flip:(s.facing<0&&(!PORTRAIT||!!s.flight))||pos.flip,turn:pos.turn||1,sway,alpha,...rim,pose,slot:'h'+h.id}]);
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
-  if(s.explorePlateA>.02&&!moving)plates.push({x:pos.x,headY:pos.y-sprH,
+  if(s.explorePlateA*(man?man.rest:1)>.02&&!moving)plates.push({x:pos.x,headY:pos.y-sprH,
    label:h.name.split(' ')[0],
    unit:{side:'hero',hero:h,hp:h.hp,dispHp:h.hp,maxHp:maxHp(h)},
    chips:statusChips({side:'hero',hero:h,dots:{},buffs:[],stun:false,mark:0}),
-   alpha:s.explorePlateA});
+   alpha:s.explorePlateA*(man?man.rest:1)});
  });
  // equals together: the ground under all, the figures, the plates
  drawSprites(ctx,show); for(const p of plates)drawPlate(ctx,p);
 }
 /** The walk of the hero of rank i: after a fight the ranks close up, so those behind have a little further to go. */
 function rankGait(g,i){ if(!g||!g.gap)return g||null; const D=g.D+g.gap*i; return {...g,d:g.d/g.D*D,D}; }
-/* The carried hand lantern: halo, and the lamp hanging on its chain from the lead hero's belt, swinging with the walk. */
-function exploreLantern(ctx,t,s,sit=0){
- if(sit>.98)return; // at camp the lantern stands by the fire instead
- const hs=partyHeroes(),fp=campHeroPos(0,hs.length,sit),er=s.errand,lead=!!(er&&hs[0]&&er.id===hs[0].id);
+/* The hand lantern: halo, and the lamp hanging on its chain from the lead hero's belt, swinging with the walk. At a camp fire he sets
+   it down on the snow before him (camp.lamp 0..1), and takes it up again to leave. */
+function exploreLantern(ctx,t,s){
+ const hs=partyHeroes(),camp=campGathered(),man=camp&&camp.men[0],fp=campHeroPos(0,hs.length),er=s.errand;
+ const lead=!!(er&&hs[0]&&er.id===hs[0].id);
  if(lead){ const m=errandMainPart(errandPose(0,er.u,er.dir)); fp.x=m.x; fp.y=m.y; fp.scale=m.sc; fp.flip=m.flip; } // the light goes with its bearer
- const face=fp.flip?-1:s.facing,doorA=lead?1:intWalkPose(fp);
- ctx.save(); ctx.globalAlpha*=(1-sit)*doorA;
- const rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1),walk=s.walking&&!rmL;
+ const side=fp.flip?-1:s.facing,face=man&&man.turn>0?Math.cos(Math.PI*man.turn):side,doorA=lead?1:intWalkPose(fp);
+ ctx.save(); ctx.globalAlpha*=doorA;
+ const rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1),cw=man?campGait(camp,0,hs.length):null,walk=(man?cw:s.walking)&&!rmL;
+ const ph=cw?gaitPhase(cw.d):s.walkPhase,down=man?pkSmooth(camp.lamp):0;
  const sp=L.sprite*(lead?fp.scale:1),K=clamp(sp/190,.3,1.25); // the lantern keeps its size next to the hero (phones: tiny heroes)
- const ang=rmL?0:walk?face*.07+Math.sin(s.walkPhase-.7)*.15:Math.sin(t*.8+.5)*.035; // trails the stride, hangs and sways at rest
- const bob=rmL?0:walk?Math.sin(s.walkPhase*2-.7)*1.4:Math.sin(t*1.15)*1.2;
- const hx=fp.x+(PORTRAIT&&!s.flight?(fp.flip?-1:1):face)*sp*.085,hy=fp.y-sp*.55+bob; // the belt
- const d=(LANT_CHAIN+LANT_DROP)*K,lx=hx-Math.sin(ang)*d,ly=hy+Math.cos(ang)*d; // the glass centre
+ const ang=(rmL?0:walk?side*.07+Math.sin(ph-.7)*.15:Math.sin(t*.8+.5)*.035)*(1-down); // trails the stride, hangs and sways at rest
+ const bob=rmL?0:walk?Math.sin(ph*2-.7)*1.4:Math.sin(t*1.15)*1.2;
+ const hx=fp.x+(PORTRAIT&&!s.flight&&!man?(fp.flip?-1:1):face)*sp*.085,hy=fp.y-sp*.55+bob; // the belt
+ const drop=LANT_CHAIN+LANT_DROP,d=drop*K; let lx=hx-Math.sin(ang)*d,ly=hy+Math.cos(ang)*d,k=K; // the glass centre
+ if(down>0){ k=pkLerp(K,1.22,down); lx=pkLerp(lx,fp.x+face*sp*CAMP_LAMP_AT,down); ly=pkLerp(ly,fp.y+5-15*k,down); }
  const haloR=(62+26*torchL)*(.45+.44*K),haloA=.36*(.16+.84*torchL);
  ctx.globalCompositeOperation='screen';
  softGlow(ctx,'0:255,200,100:1 .06:255,200,100:1 .39:255,160,60:.38 1:255,140,40:0',lx,ly,haloR,haloR,haloA);
  ctx.globalCompositeOperation='source-over';
- ctx.save();ctx.translate(hx,hy);ctx.rotate(ang);ctx.scale(K,K);
- lanternHang(ctx,torchL,t,rmL);
+ ctx.save();ctx.translate(lx,ly);ctx.rotate(ang);ctx.scale(k,k);
+ if(down<1){ ctx.save(); ctx.globalAlpha*=1-down; ctx.translate(0,-drop); lanternChain(ctx); ctx.restore(); }
+ lanternBody(ctx,0,0,torchL,t,rmL);
  ctx.restore();
  s.lanternAt={x:lx,y:ly}; // oil animation anchor
  ctx.restore();

@@ -119,7 +119,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
   s.extCurve=curveDir*Math.sin(Math.PI*clamp(gP,0,1));
   if(s.transit){ s.transit.p=gP; s.transit.travelled=travelled; }
   stepTick(s,last);
- });
+ },opts.enterRoom&&EXP.map.rooms[toId].type==='milestone'?TUNE.expedition.campSettle:undefined);
  s.walking=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  if(opts.enterRoom)s.extCurve=0;
 }

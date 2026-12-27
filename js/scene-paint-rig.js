@@ -61,15 +61,17 @@ function pkCycle(p,L,K){ const a=pkLegAt(p,L),b=pkLegAt(p+.5,L),h=pkG('hj',p)*L;
 function pkGait(f,R){ const N=PK_WALK; return f<=0?pkGo(0,0,R):f<N.start?pkGo(0,f/N.start,R)
  :f<N.start+N.loop?pkGo(1,(f-N.start)/N.loop,R):pkGo(2,Math.min(1,(f-N.start-N.loop+1)/N.stop),R); }
 /** Gait state at x (0..1) of a walk's stretch: legs (near, far), hip height above the planted ankle, torso pitch, walk amount.
- *  Stretch 0 steps from the painting's stance into the cycle's heel strike, 1 is the cycle, 2 steps back into the stance. */
+ *  Stretch 0 steps from the painting's stance into the cycle's heel strike, 1 is the cycle, 2 steps back into the stance
+ *  (2.25: from a quarter of the cycle on, wherever the walk happens to end). */
 function pkGo(part,x,R){ const L=R.thigh+R.shin,K=R.reach||1,V0=R.gy-R.ank-R.hy;
  const st={ax:R.standX[0],ay:V0,fa:0},sf={ax:R.standX[1],ay:V0,fa:0};
  if(part===0&&x<=0)return {near:st,far:sf,hip:V0,torso:0,walk:0,p:0};
  if(part===0){ const e=pkSmooth(x),c=pkCycle(0,L,K);
   return {near:pkLegMix(st,c.near,e,1,L),far:pkLegMix(sf,c.far,e,0,L),hip:pkLerp(V0,c.hip,e),torso:0,walk:e,p:0}; }
  if(part===1){ const p=x,c=pkCycle(p,L,K); return {near:c.near,far:c.far,hip:c.hip,torso:pkG('torso',p),walk:1,p}; }
- const e=pkSmooth(x),c=pkCycle(0,L,K);
- return {near:pkLegMix(c.near,st,e,0,L),far:pkLegMix(c.far,sf,e,1,L),hip:pkLerp(c.hip,V0,e),torso:0,walk:1-e,p:0}; }
+ const e=pkSmooth(x),p=part-2,c=pkCycle(p,L,K),fw=p<.5?1:0; // the leg in the air is the one that is set down beside the other
+ return {near:pkLegMix(c.near,st,e,1-fw,L),far:pkLegMix(c.far,sf,e,fw,L),hip:pkLerp(c.hip,V0,e),
+  torso:p?pkG('torso',p)*(1-e):0,walk:1-e,p}; }
 /** A flinch at t (0..1): the body's jolt, quick in and slow out. */
 const pkJolt=t=>pkSmooth(t/.15)*(1-pkSmooth((t-.15)/.85));
 /** Gait state (standing, as pkGait) and pose overrides (x) of {idle: 0..1 through a breath}, {hit: 0..1 through a flinch}, a won

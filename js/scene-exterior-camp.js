@@ -156,7 +156,8 @@ function campBackLive(ctx,t,x,y,big){ const rm=reducedMotion();
  if(big>1)for(const tx of [x-176,x+116])pFlame(ctx,t,tx,y-97,2,tx,58);
  campTentGlow(ctx,t,x-214,y-3,46,80); }
 
-/** The party's campfire hearth in its own clearing ahead of the party: bench behind, stone ring, tripod pot & set-down lantern. */
+/** The party's campfire hearth in its own clearing ahead of the party: bench behind, stone ring and tripod pot
+ *  (the lantern stands where its bearer sets it down: exploreLantern). */
 function extCampPartyFire(ctx,t,s){
  const {amt}=extCampAmount(s); if(amt<=.02)return;
  const hs=partyHeroes(); if(!hs.length)return;
@@ -168,7 +169,6 @@ function extCampPartyFire(ctx,t,s){
   g.fillStyle='rgba(3,6,12,.54)'; g.beginPath(); g.ellipse(fx,gy+2,46*k,8*k,0,0,6.283); g.fill(); });
  campFireArt(ctx,t,fx,gy,1.22*k);
  still(ctx,'camp.tripod','',fx-38*k,gy-94*k,74*k,104*k,g=>campTripod(g,fx,gy,k));
- campLanternProp(ctx,t,fx+46*k,gy+1*k,k,clamp(.35+(s.campSit||0)*.65,0,1));
  if(!reducedMotion()){
   for(let i=0;i<3;i++){ const ph=(t*.4+i/3)%1,r=(3+ph*7)*k;
    softGlow(ctx,'0:230,238,248:1 .94:230,238,248:1 1:230,238,248:0',fx+Math.sin(t+i*2+ph*4)*7*k,gy-70*k-ph*60*k,r,r,amt*(1-ph)*.34); }
@@ -218,53 +218,7 @@ function campBench(ctx,x0,x1,top,h,alpha){
  ctx.restore();
 }
 
-/** Hero i of n: its normal party spot, blended (sit = 0..1) toward a half circle around the camp fire.
-    The two left heroes face right, the two right heroes face left; inner heroes stand further back, outer ones step forward. */
-function campHeroPos(i,n,sit){
- const p=partyPos(i),out={x:p.x,y:p.y,scale:p.scale,flip:false};
- if(!(sit>0)||n<1)return out;
- const sp=n>1?Math.abs(partyPos(0).x-partyPos(1).x):L.spacing*.94;
- // keep the road's left-to-right order around the fire (rank 1 on the right in both layouts)
- const j=n-1-i,t=j-(n-1)/2,m=Math.max(1,(n-1)/2),sg=Math.sign(t);
- const tx=campFireX()+(t*(PORTRAIT?1:1.05)+sg*(PORTRAIT?.12:.2))*sp,inner=1-Math.abs(t)/m;
- out.x=p.x+(tx-p.x)*sit; out.y=p.y+(14*(1-inner)-9*inner)*sit; out.scale=p.scale*(1+(.05*(1-inner)-.04*inner)*sit);
- out.flip=sit>.5&&t>0;
- return out;
-}
-
-/** The party's own lantern set down on the snow beside the hearth stones. */
-function campLanternProp(ctx,t,x,y,k,alpha){
- const rm=reducedMotion(),torchL=clamp((EXP?EXP.torch:100)/100,0,1),gl=.8+.2*(rm?0:Math.sin(t*3.3));
- const S=1.22,gy=y-15*S;
- ctx.save(); ctx.globalAlpha*=alpha;
- ctx.globalCompositeOperation='screen';
- const R=(40+18*torchL)*Math.max(k,.7); softGlow(ctx,'0:255,200,100:1 1:255,150,50:0',x,gy,R,R,.5*gl*(.16+.84*torchL));
- ctx.globalCompositeOperation='source-over';
- ctx.translate(x,y); ctx.scale(S,S); ctx.translate(-x,-y);
- lanternBody(ctx,x,y-15,torchL,t,rm);
- scene().lanternAt={x,y:gy};
- ctx.restore();
-}
-
-/** Where the camp fire finally stands: a little ahead (right) of the party's resting row, which walks over to it. */
-function campFireX(){
- const n=partyHeroes().length||1; let sum=0; for(let i=0;i<n;i++)sum+=partyPos(i).x;
- return sum/n+(PORTRAIT?0:VW*.012); // only a little ahead: the outer hero must stay clear of the camp signpost
-}
 function extCampFireX(s){ return campFireX()+extCampAmount(s).off; }
-
-/** Party gathering round the fire (1) or lined up on the road (0). They walk there at the party's walking pace:
- *  linear progress (s.campLin) eased at both ends, so the one with the longest way walks at cruise and nobody creeps
- *  the last steps in slow motion. Each hero's legs follow his own ground (campWalk). */
-function campSitBlend(s,dt){
- const target=(extCampAmount(s).amt>.98&&!s.walking&&!EXP.combat)?1:0,n=partyHeroes().length;
- let far=40; for(let i=0;i<n;i++)far=Math.max(far,Math.abs(campHeroPos(i,n,1).x-partyPos(i).x));
- const T=TUNE.expedition,rate=T.stepLen*L.sprite*T.cadence/far/1.5; // smoothstep peaks at 1.5x the mean speed
- const lin=s.campLin==null?(s.campSit||0):s.campLin;
- s.campLin=target>lin?Math.min(target,lin+rate*dt):Math.max(target,lin-rate*dt);
- s.campSitT=target; s.campSit=s.campLin*s.campLin*(3-2*s.campLin);
- return s.campSit;
-}
 
 /** The colour a camp's evening lays over the whole landscape. */
 function extCampWash(ctx,s,{amt,camp}){ const w=CAMP_MOODS[(Math.max(1,camp)-1)%CAMP_MOODS.length].wash;
@@ -298,12 +252,11 @@ function campMast(ctx,postX,topY,py){
 function extCampAmount(s){
  const none={amt:0,off:0,camp:0};
  if(!EXP||!EXP.map||EXP.combat)return none;
- const camp=id=>{ const r=EXP.map.rooms[id]; return r&&r.type==='milestone'?(r.camp||1):0; };
  const tr=s.transit;
- if(!tr)return camp(EXP.room)&&!EXP.roadLeg?{amt:1,off:s.doorOff||0,camp:camp(EXP.room)}:none;
+ if(!tr)return campOf(EXP.room)&&!EXP.roadLeg?{amt:1,off:s.doorOff||0,camp:campOf(EXP.room)}:none;
  const trav=tr.travelled||0,p=clamp(trav/Math.max(1,tr.dist||1),0,1),e=p*p*(3-2*p);
- if(tr.enterRoom&&camp(tr.to))return {amt:e,off:(tr.dist||0)-trav,camp:camp(tr.to)};
- if(!tr.leaveRoadObj&&camp(tr.from))return {amt:1-e,off:(tr.door0||0)-trav,camp:camp(tr.from)};
+ if(tr.enterRoom&&campOf(tr.to))return {amt:e,off:(tr.dist||0)-trav,camp:campOf(tr.to)};
+ if(!tr.leaveRoadObj&&campOf(tr.from))return {amt:1-e,off:(tr.door0||0)-trav,camp:campOf(tr.from)};
  return none;
 }
 
