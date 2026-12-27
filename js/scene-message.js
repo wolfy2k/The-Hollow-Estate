@@ -32,7 +32,7 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  // more news waiting in a fight: the event being read makes way sooner
  if(C&&n&&n.kind==='event'&&M.events.some(m=>m!==n&&m.kind==='event'))
   n.until=Math.min(n.until,(n===M.cur?n.at||now:now)+TUNE.ms.eventQueue);
- if(n!==M.cur){ const low=el.classList.contains('low'); if(low)M.lowAt=now; M.cur=n;
+ if(n!==M.cur){ tipRead(now); const low=el.classList.contains('low'); if(low)M.lowAt=now; M.cur=n;
   if(n){ n.at=now; el.innerHTML=n.html; el.className=`show m-${n.kind}${n.tone?' '+n.tone:''}${low?' low':''}`; }
   else el.classList.remove('show'); msgPlace(); } // the old text stays while it fades
  clearTimeout(M.t);
@@ -128,9 +128,10 @@ function guide(text,here=false){ if(!$('#msg')||MSG.tips.length>3)return; srSay(
  MSG.tips[here==='pick'?'unshift':'push']({kind:'tip',tone:'',ms:0,here,html:`<span class="m-med">${barIcon('tip')}</span>
   <div class="m-body"><div class="m-sub">${text}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }
-/** The player went on (a button, a card, a key): the tip on the panel has been seen, unless it came only this moment.
+/** The tip on the panel counts as seen once it has stood there a moment, also when something covers it afterwards. */
+function tipRead(now){ const c=MSG.cur; if(c&&c.kind==='tip'&&now-(c.at||0)>1200/scene().speed)c.read=true; }
+/** The player went on (a button, a card, a key): a tip already seen goes, one that came only this moment stays.
  *  acted: the turn is used, so a tip about the skill in hand is over too. */
-function tipDone(acted=false){ const c=MSG.cur,read=c&&c.kind==='tip'&&performance.now()-(c.at||0)>1200/scene().speed;
- MSG.tips=MSG.tips.filter(m=>m.here==='pick'?!acted:!(read&&m===c)); msgSync(); }
+function tipDone(acted=false){ tipRead(performance.now()); MSG.tips=MSG.tips.filter(m=>m.here==='pick'?!acted:!m.read); msgSync(); }
 function guideReset(){ MSG.tips=[]; msgSync(); }
 registerFns({msgTap});

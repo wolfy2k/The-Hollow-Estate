@@ -812,7 +812,8 @@
       MSG.cur.at = -1e9; G.tut = {}; G.tutDone = false; const u = activeUnit(); EXP.combat.selSkill = null;
       selectSkill(skillsOf(u).findIndex(k => !skillDisabledReason(u, k))); if (!G.tut.preview || !says('foretells')) return 'the targeting tip waits: ' + MSG.cur.html;
       if (MSG.tips.some(m => m.html.includes('first tip'))) return 'the read tip stayed'; tipDone(true);
-      return says('second tip') || 'after the blow: ' + (MSG.cur && MSG.cur.html);
+      if (!says('second tip')) return 'after the blow: ' + (MSG.cur && MSG.cur.html);
+      MSG.cur.at = -1e9; msgLine('a foe attacks'); tipDone(); return !MSG.tips.length || 'a read tip came back from under a line';
     });
     await step('village: with fewer than four ready heroes the Stagecoach shows its arrivals, builders or not', async () => {
       await DEV.toVillage({}); G.roster = []; G.coach = []; seatVolunteer(); G.village.job = { id: 'coach', up: true };
