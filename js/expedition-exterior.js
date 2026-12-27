@@ -202,8 +202,8 @@ async function arriveExterior(nextId){
  s.approachCam=0; s.extCurve=0; s.extRoadObj=null; s.dark=0; s.enterT=1;
  s.zoomT=1; s.focusXT=VW/2;
  await settleBreaks(); if(EXP!==exp)return;
- s.busy=false; save(); updateHUD();
- if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); return; }
+ const foes=foesWait(to); s.busy=foes; save(); updateHUD();
+ if(foes)return foesStir(to);
  if(to.type==='milestone'){ campArrivalFx(to,campRecordArrival(to)); return; }
  if(isQuietTrack(to)&&!to.cleared)quietTrackCalm(to);
  else narrate(roomFlavor(to),3800);

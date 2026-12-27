@@ -141,6 +141,12 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walk
   if(d>=D*.5&&!tr.arrived){ tr.arrived=true; if(onMid)onMid(); }
   s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
  s.walking=0; s.facing=1; }
+/** Does a fight begin as the party walks into room r? */
+function foesWait(r){ return (r.type==='battle'||r.type==='boss')&&!r.cleared; }
+/** The breath between stepping in and the fight. The scene stays busy: with a door open to a tap, the party could walk past any foe. */
+async function foesStir(r){ const s=scene(),exp=EXP; s.busy=true; s.run=false;
+ await gsleep(r.type==='boss'?900:420); if(EXP!==exp||exp.over)return;
+ s.busy=false; enterRoomCombat(); }
 async function moveToRoom(id){ const s=scene(),exp=EXP;
  if(typeof id==='string'&&id.startsWith('loc:'))return openLocationGate(id.slice(4));
  if(String(id)==='end')return askRideHome(); // the closed board of the run's last camp
@@ -167,9 +173,8 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
   EXP.map.adj[id].forEach(n=>{ if(Math.random()<darkScout(TUNE.expedition.roomScoutChance))EXP.map.rooms[n].scouted=true; }); }
  summitEnter(to);
  await settleBreaks(); if(EXP!==exp)return;
- s.busy=false; save(); updateHUD(); checkObjective();
- if(to.type==='boss'&&!to.cleared){ narrate(roomFlavor(to),4200); await gsleep(900); enterRoomCombat(); }
- else if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); }
+ const foes=foesWait(to); s.busy=foes; save(); updateHUD(); checkObjective();
+ if(foes){ if(to.type==='boss')narrate(roomFlavor(to),4200); await foesStir(to); }
  else { narrate(roomFlavor(to),3800);
   if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
    hint(howTo(Tx('Tap the glowing object to investigate')));

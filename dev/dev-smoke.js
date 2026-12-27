@@ -435,6 +435,21 @@
   }
 
   async function smokeRoad(step) {
+    await step('foes in the way: no tap in the breath before the fight leads past them (a room, a boss, a crossroads)', async () => {
+      const W = /** @type {any} */ (window), real = W.gsleep;
+      for (const kind of ['battle', 'boss', 'road']) {
+        await (kind === 'road' ? toExterior({}) : toExplore({ mission: kind === 'boss' ? 'boss' : 'short' }));
+        const from = EXP.room, id = EXP.map.adj[from][0], r = EXP.map.rooms[id];
+        r.type = kind === 'boss' ? 'boss' : 'battle'; r.cleared = false; let tries = 0;
+        // the first wait after the arrival is that breath: press every door while it lasts
+        W.gsleep = ms => { if (EXP.room === id && !EXP.combat && !tries) { tries++; if (!scene().busy) tries = 99;
+          for (const n of EXP.map.adj[id]) { goWay(n); moveToRoom(n); } retreat(); } return real(ms); };
+        try { if (kind === 'road') await plainWalk(id); else await moveToRoom(id); } finally { W.gsleep = real; }
+        if (tries !== 1) return `${kind}: ${tries ? 'the way was free to a tap' : 'no breath before the fight'}`;
+        if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000)) return `${kind}: no fight, the party stands in room ${EXP.room} of ${id}`;
+        if (EXP.room !== id || EXP.combat.roomId !== id) return kind + ': the fight is in another room';
+      } return true;
+    });
     await step('exterior: embark + signal flare cap', async () => {
       await toEmbark(); UI.mission = 'short'; applySuggestedProv();
       if ((UI.prov.flare || 0) !== 0) return 'interior suggested flare=' + UI.prov.flare;
