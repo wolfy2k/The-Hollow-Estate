@@ -40,6 +40,7 @@ interface Scene {
   // --- hit-testing / hover
   doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; wayLit?: boolean; hoverObj?: boolean; onwardRect?: SceneRect | null; hoverOnward?: boolean; selTargetUid: string | null;
   doorLabelBottom?: number | null;
+  signBox?: {x: number, r: number, y: number} | null; /* the boards of the signpost: left, right, top */
   // --- plates / draw bookkeeping
   explorePlateA?: number; standBlend?: number; _plateQ?: Array<() => void>;
   /** light holes queued this frame for the darkness mask, flat [x,y,rx,ry,alpha,...]; offscreen mask canvas */

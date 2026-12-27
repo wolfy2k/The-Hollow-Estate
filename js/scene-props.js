@@ -326,6 +326,8 @@ function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
   if(!PORTRAIT){ const frontRight=partyPos(0).x+clamp(L.spacing-8,56,112)/2+6;
    lx2=clamp(Math.max(lx2,frontRight+tw/2+9),tw/2+12,Math.max(tw/2+12,VW-tw/2-12)); }
   lx2=clamp(Math.max(lx2,errandPlateRight()+tw/2+9),tw/2+12,Math.max(tw/2+12,VW-tw/2-12)); // clear of the errand hero's plate
+  const sb=s.signBox; // a signpost beside it: the plate goes above its boards, never under them
+  if(sb&&lx2-tw/2-11<sb.r&&lx2+tw/2+11>sb.x&&ly2+8>sb.y)ly2=Math.max(L.stageTop+20,sb.y-9);
   // the plate and its words stand still, only the mark under them bobs
   still(ctx,'room.label',[label,fs.toFixed(2),hover].join('|'),lx2-tw/2-11,ly2-20,tw+22,29,g=>{
    tagPlate(g,lx2-tw/2-9,ly2-18,tw+18,25,hover); g.textAlign='center'; g.font=`700 ${fs}px Cinzel,serif`;

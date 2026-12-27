@@ -50,8 +50,9 @@ function sumTuft(q,x,y,s,sd){ if(extHash(sd)<.6){ q.strokeStyle='rgba(196,176,12
 function sumGround(ctx,band,top,camX,par){ const h=VH+40-top; sumScroll(ctx,sumGroundTile(band,h),camX,par,top,SUM_GPX,h); }
 function sumGroundTile(band,h){ const kind='ground'+band+'|'+VW+'x'+VH,old=extLike(SUM_TILE,kind,h);
  return sumKept(old?old.key:kind+'|'+Math.round(h),1200,h,function*(q,w,H){ const crest=[];
-  for(let x=0;x<=w;x+=10)crest.push([x,10+4*Math.sin(x/w*6.283*3)+3*(extHash(Math.round(x/10)%120)-.5)]);
-  q.beginPath(); q.moveTo(0,H); crest.forEach(p=>q.lineTo(p[0],p[1])); q.lineTo(w,H); q.closePath();
+  for(let x=0,u=0;x<=w;x+=10,u=x/w*6.283)crest.push([x,5.6+3.4*Math.sin(u*3)+1.4*Math.sin(u*11+1)+1.2*(extHash(x/10%120)-.5)]);
+  q.save(); q.beginPath(); q.moveTo(0,H); crest.forEach(p=>q.lineTo(p[0],p[1])); q.lineTo(w,H); q.closePath();
+  q.clip(); // the wind's own line against the sky
   intFade(q,0,0,w,H,0,0,0,H,[[0,'#b6c4d8'],[.1,'#7c8ca8'],[.5,'#3e4a64'],[1,band===2?'#363e4c':'#262f44']]);
   for(let r=0;r<3;r++){ const y0=50+r*(H-50)/3,rw=110+r*90; // hummocks: bigger the nearer
    for(let x=-rw;x<w+rw;x+=rw*(1.1+.9*extHash(r*13+x*.01))){ const y=y0+(extHash(x*.07+r)-.5)*30;
@@ -67,7 +68,7 @@ function sumGroundTile(band,h){ const kind='ground'+band+'|'+VW+'x'+VH,old=extLi
    oilDab(q,x,y+2,18+22*y/H,4+4*y/H,'24,34,58',.3); // grass in clumps, standing in its own hollow
    for(let k=0;k<n;k++)sumTuft(q,x+(k-n/2)*(6+9*y/H),y+(extHash(c+k*3)-.5)*8*y/H,(8+17*(y/H))*(.7+.5*extHash(c*5+k)),c*11+k); }
   sumTrail(q,w);
-  intFade(q,0,0,w,H,0,H*.55,0,H,[[0,'rgba(10,14,26,0)'],[1,'rgba(10,14,26,.35)']]); },SUM_GPX); }
+  intFade(q,0,0,w,H,0,H*.55,0,H,[[0,'rgba(10,14,26,0)'],[1,'rgba(10,14,26,.35)']]); q.restore(); },SUM_GPX); }
 const SUM_GPX=1.5; // the ground is the nearest thing on screen: baked sharper than the hills
 /** One sastruga: a drift the west wind carved, l long and h high. A long lit back rising to a crest, its steep lee side in shade. */
 function sumSastruga(q,x,y,l,h){ const pk=[x+l*.68,y-h],end=[x+l,y+h*.25];
