@@ -178,7 +178,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   :isHover&&!isActive?(u.side==='hero'?'rgba(110,255,190,.95)':'rgba(255,90,60,.95)')
   :threatened?'rgba(255,72,56,.95)':isActive?'rgba(255,200,90,.95)':u.dd&&!u.dead?'rgba(255,60,50,.6)':null;
  // the selected target (the one Enter/Use would hit; every target of an all-target skill) gets a solid double ring
- const sk=C&&C.selSkill!=null?curSkill():null,aoe=!!sk&&(sk.to==='allE'||sk.to==='allA');
+ const sk=C&&C.selSkill!=null?curSkill():null,aoe=!!sk&&hitsMany(sk);
  const hot=isTarget&&!!sk&&(aoe||s.selTargetUid===u.uid||s.hoverUid===u.uid);
  const ringPulse=hot?1:isTarget?.82+.18*Math.sin(t*3.4):isHover&&!isActive?.4:threatened?(rm?1:.55+.45*Math.abs(Math.sin(t*4.6))):1;
  if(isActive&&!u.dead){ // spotlight pool so the acting combatant reads instantly
@@ -229,7 +229,7 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
   const lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
   const hiStr=u.side==='hero'&&u.hero&&(u.hero.stress>=100||!!u.hero.affliction);
   const danger=lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null;
-  const hotT=isTarget&&C.selSkill!=null&&(s.hoverUid===u.uid||s.selTargetUid===u.uid);
+  const hotT=isTarget&&C.selSkill!=null&&(hitsMany(curSkill())||s.hoverUid===u.uid||s.selTargetUid===u.uid);
   const plate=drawPlate(ctx,{x:plateX,headY:plateHeadY,label,
    labelCol:u.dd?'#ff7a6a':lowHp?'#ff9b8a':null,unit:u,chips:statusChips(u),accent,danger,
    accentW:isActive?2.8:hotT?3.2:isTarget||threatened?2.2:1.8,alpha:u.plateA,

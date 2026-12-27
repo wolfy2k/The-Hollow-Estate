@@ -1,3 +1,3 @@
-# js/combat-rules.js · 124 lines
+# js/combat-rules.js · 126 lines
 Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
-Functions: restLeft:8 usesLeft:10 skillReady:11 spendSkill:12 foeState:16 comboMult:18 comboHot:20 turnTips:24 stunChance:32 fxRounds:34 addMod:35 tickRound:37 guardOf:44 foeTarget:47 blockBlow:54 sayOver:58 skillOwn:60 skillBoons:68 grantTurn:83 comboShow:87 skillAfter:92 strikeBack:107 ruleState:117 restoreRules:121
+Functions: restLeft:8 usesLeft:10 skillReady:11 spendSkill:12 hitsMany:15 foeState:18 comboMult:20 comboHot:22 turnTips:26 stunChance:34 fxRounds:36 addMod:37 tickRound:39 guardOf:46 foeTarget:49 blockBlow:56 sayOver:60 skillOwn:62 skillBoons:70 grantTurn:85 comboShow:89 skillAfter:94 strikeBack:109 ruleState:119 restoreRules:123
