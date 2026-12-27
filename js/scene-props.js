@@ -9,7 +9,7 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
  const isObj=room.type==='curio'||room.type==='treasure'||room.type==='rest',active=isObj&&!room.cleared,spent=isObj&&!!room.cleared;
  if(!active&&!spent&&room.type!=='boss'&&!room.peak)return; // a finished object stays, spent: no halo, label or tap
  if(off==null)off=s.doorOff;
- const x=roomObjX(room.type)+off,y=L.objFloor;
+ const x=roomObjX(room.type)+off,y=summitOn()&&!PORTRAIT?vergeY():L.objFloor;
  if(x<-240||x>VW+240)return;
  ctx.save();
  const k=clamp(L.sprite/272,.52,1.18);

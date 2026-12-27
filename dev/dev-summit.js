@@ -191,6 +191,27 @@
       if (!EXP.storm) return 'the storm did not rise';
       moveToRoom(from); return (await waitFor(() => EXP.room === from && !scene().busy, 12000)) || 'never came back';
     });
+    await step('summit, upright phone: going back every hero turns round, both signposts slide by, the way back points back', async () => {
+      await DEV.toExplore({ mission: 'steps' }); const s = scene(), from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to], w = /** @type {any} */(window);
+      r.type = 'empty'; r.cleared = true; r.visited = true; EXP.prevRoom = from; EXP.room = to; _intSlots.clear(); updateHUD(); s.speed = 2; await sleep(150);
+      const looks = () => partyHeroes().map(h => (s.heroAnim[h.id] || {}).look), place = w.summitPlace, posts = /** @type {Record<string,number[]>} */({});
+      if (!summitSignInfo(EXP.map.rooms[from]).back) return 'the board of the way back points ahead';
+      if (looks().some(l => l !== 1)) return 'standing, they look ' + looks();
+      w.summitPlace = (c, t, id, off, D) => { (posts[id] = posts[id] || []).push(off); place(c, t, id, off, D); };
+      try { moveToRoom(from);
+        if (!await waitFor(() => s.walking && looks().every(l => l === -1), 3000)) return 'walking back, they look ' + looks();
+        if (!await waitFor(() => EXP.room === from && !s.busy, 12000)) return 'never came back';
+      } finally { w.summitPlace = place; }
+      for (const id of [from, to]) { const p = posts[id] || []; if (p.length < 2) return 'no signpost of ' + id + ' on the way';
+        if (p.some((x, i) => i && x < p[i - 1] - 1)) return 'the signpost of ' + id + ' slides the wrong way'; }
+      return (await waitFor(() => looks().every(l => l === 1), 2000)) || 'there, they still look ' + looks();
+    });
+    await step('summit, upright phone: a trail wide enough for every foot, finds and signposts stand beside it', async () => {
+      for (const go of [() => DEV.toExplore({ mission: 'steps' }), () => DEV.toExterior({ camp: '4' })]) { await go();
+        if (pathUp() < 12 || pathDn() < 8) return 'the path is a thread: ' + [pathUp(), pathDn()]; // boots reach some 9 px up from the line
+        const off = PORTRAIT ? vergeY() - EFLOOR - pathDn() : FLOOR - 9 - vergeY(); if (off < 0) return 'finds stand on the path: ' + off; }
+      return true;
+    });
     await step('summit: all its curios work with and without their tool', async () => {
       for (const c of SUMMIT_CURIOS) for (const use of c.item ? [true, false] : [false]) {
         await DEV.toExplore({ mission: 'steps' }); const room = EXP.map.rooms[EXP.room]; scene().speed = 8;

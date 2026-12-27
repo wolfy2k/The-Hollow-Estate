@@ -1,6 +1,5 @@
 /* The Hollow Estate · js/scene-exterior-props.js
-   Central weathered wooden crossroads signpost with adaptive forward boards
-   & scrolled iron lantern, plus 6 richly detailed gothic outdoor props.
+   Central weathered wooden crossroads signpost with adaptive boards & scrolled iron lantern, plus the outdoor props.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -15,9 +14,9 @@ const EXT_SIGN_META={
 };
 /** The one road board of a run's last camp: no way on, the carriage goes home (a tap asks, like the carriage). */
 const ROAD_END_BOARD=/** @type {any} */({id:'end',type:'end',roadName:'Old Village Post-Road'});
-function extSignInfo(r){
+function extSignInfo(r,at=EXP.room){ // at: the crossroads the board stands at
  if(r===ROAD_END_BOARD)return {ic:'⌂',lbl:Tx('The way home'),col:'#ffd76a'};
- if(summitOn())return summitSignInfo(r); // a trail up the summit
+ if(summitOn())return summitSignInfo(r,at); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
   return {ic:'✦',lbl:Tx('Go in')+(n?` · ${Txn(n,'{n} quest','{n} quests')}`:''),col:'#cdb8ff'}; }
  if(signHidden(r))return {ic:'?',col:'#b6d2ec',lbl:Tx('Unseen in the dark'),short:Tx('Unseen')};
@@ -69,13 +68,13 @@ function signPlankPath(ctx,x0,y0,bw,bh,tip){ const x1=x0+bw,y1=y0+bh,by=y0+bh/2;
  ctx.lineTo(x0+2,y1); ctx.lineTo(x0,by+4.5); ctx.lineTo(x0+4.5,by+.5); ctx.lineTo(x0+1,by-3); ctx.closePath(); }
 /* Draw one hand-hewn forward-pointing wooden arrow board bolted to the crossroads signpost (`lit`: signpostLight; boards that
    always read and the one pointed at stay bright). */
-function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
- const info=extSignInfo(r),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone'; // plank = its words
+function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1,at=EXP.room){
+ const info=extSignInfo(r,at),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone';
  const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
  const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
  const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title:rec<.85?signTitle(r):''};
- const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.was||'',info.wasPay||'',info.col,O.title,
+ const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.was||'',info.wasPay||'',info.col,O.title,info.back?1:0,
    summitOn()?1:0,PORTRAIT?1:0].join('|');
  still(ctx,`board|${r.id}|${r.type}`,key,x0-14,y0-16,bw+28,bh+36,g=>paintSignBoard(g,O));
 }
@@ -86,6 +85,7 @@ function signTitle(r){ if(isExterior()&&EXP.map.rooms[EXP.room].path===r.id)retu
 function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title}){
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);
+ ctx.save(); if(info.back){ ctx.translate(x0+x1,0); ctx.scale(-1,1); } // the plank points behind the party
  ctx.fillStyle='rgba(2,4,9,.7)';
  ctx.beginPath(); ctx.moveTo(x0-2,y0+4.5); ctx.lineTo(x1-tip,y0+4.5); ctx.lineTo(x1+1,by+4.5);
  ctx.lineTo(x1-tip,y1+4.5); ctx.lineTo(x0-2,y1+4.5); ctx.closePath(); ctx.fill();
@@ -117,7 +117,7 @@ function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,i
   ctx.beginPath(); ctx.arc(x1-tip-4,by,2.1,0,6.283); ctx.fill();
  }
  // forged wrought-iron mounting strap & rivets clamping plank to post
- const nx=clamp(postX,x0+11,x1-24);
+ const at=clamp(postX,x0+11,x1-24),nx=info.back?x0+x1-Math.max(at,x0+tip+8):at;
  ctx.fillStyle='#181e28'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.4;
  ctx.beginPath(); ctx.roundRect(nx-4.5,y0+2.5,9,bh-5,1.5); ctx.fill(); ctx.stroke();
  ctx.fillStyle='#5c6878';
@@ -132,7 +132,7 @@ function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,i
  for(const [ix,ih] of [[x0+bw*.26,7],[x0+bw*.64,5.5],[x0+bw*.71,8]]){
   ctx.beginPath(); ctx.moveTo(ix-2,y1); ctx.lineTo(ix,y1+ih); ctx.lineTo(ix+2,y1); ctx.closePath(); ctx.fill(); }
  if(k<1){ ctx.fillStyle=`rgba(3,6,13,${.5*(1-k)})`; signPlankPath(ctx,x0,y0-4,bw,bh+8,tip); ctx.fill(); } // dark wood, clear lettering
- if(title)drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover);
+ ctx.restore(); if(title)drawSignBoardText(ctx,title,info,x0+(info.back?tip-12:0),by,bh,bw,tip,hover);
  ctx.restore();
 }
 /* Board typography: the road's name, under it what waits there (signRows: one line, or two when the gold needs its own). */
@@ -207,7 +207,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
  if(!adj.length&&!(rm&&rm.type==='milestone'))return;
  const hasObj=extRoomHasObj(rm),postX=extPostX(rm)+(off||0);
- const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
+ const baseY=PORTRAIT?L.doorFloor+10:vergeY();
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
@@ -230,7 +230,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(interactive){ s.doorLabelBottom=topY-6; s.signBox={x:postX-12,r:postX+bw+6,y:firstY-bh/2-4}; }
  kids.forEach((r,idx)=>{
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1),by=firstY+idx*stepY;
-  drawSignBoard(ctx,r,postX,by,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit);
+  drawSignBoard(ctx,r,postX,by,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit,roomId);
  });
  ctx.restore();
 }
@@ -281,7 +281,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  }
  if(!active&&!spent)return; // a finished object stays, spent: no halo, label or tap
  const x=(PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+(off||0);
- const y=PORTRAIT?EFLOOR+42:FLOOR;
+ const y=vergeY();
  if(x<-240||x>VW+240)return;
  const k=clamp(L.sprite/272,.52,1.08);
  const rise=kind==='person'?personTop(room.who)+22:250; // a name hangs over a hat, not on it

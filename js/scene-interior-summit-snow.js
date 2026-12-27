@@ -48,27 +48,28 @@ function sumTuft(q,x,y,s,sd){ if(extHash(sd)<.6){ q.strokeStyle='rgba(196,176,12
 /** The ridge trail and the slope under it falling away into the cloud (one tile, scrolled 1:1 with the party's steps), from `top` down
  *  to the foot of the screen. A fight stands a few pixels higher or lower: it gets the same picture (extLike), stretched to fit. */
 function sumGround(ctx,band,top,camX,par){ const h=VH+40-top; sumScroll(ctx,sumGroundTile(band,h),camX,par,top,SUM_GPX,h); }
-function sumGroundTile(band,h){ const kind='ground'+band+'|'+VW+'x'+VH,old=extLike(SUM_TILE,kind,h);
+function sumGroundTile(band,h){ const low=SUM_CREST+pathUp()+pathDn(),kind='ground'+band+'|'+VW+'x'+VH,old=extLike(SUM_TILE,kind,h);
  return sumKept(old?old.key:kind+'|'+Math.round(h),1200,h,function*(q,w,H){ const crest=[];
   for(let x=0,u=0;x<=w;x+=10,u=x/w*6.283)crest.push([x,5.6+3.4*Math.sin(u*3)+1.4*Math.sin(u*11+1)+1.2*(extHash(x/10%120)-.5)]);
   q.save(); q.beginPath(); q.moveTo(0,H); crest.forEach(p=>q.lineTo(p[0],p[1])); q.lineTo(w,H); q.closePath();
   q.clip(); // the wind's own line against the sky
   intFade(q,0,0,w,H,0,0,0,H,[[0,'#b6c4d8'],[.1,'#7c8ca8'],[.5,'#3e4a64'],[1,band===2?'#363e4c':'#262f44']]);
-  for(let r=0;r<3;r++){ const y0=50+r*(H-50)/3,rw=110+r*90; // hummocks: bigger the nearer
+  for(let r=0;r<3;r++){ const y0=low+10+r*(H-low-10)/3,rw=110+r*90; // hummocks: bigger the nearer
    for(let x=-rw;x<w+rw;x+=rw*(1.1+.9*extHash(r*13+x*.01))){ const y=y0+(extHash(x*.07+r)-.5)*30;
     for(const o of [-w,0,w])sumHummock(q,x+o,y,rw,rw*.14); } yield; }
-  const D=[]; for(let i=0;i<34;i++)D.push([extHash(i*3.3+band)*w,40+Math.pow(extHash(i*5.7),.8)*(H-46),i]);
+  const D=[]; for(let i=0;i<34;i++)D.push([extHash(i*3.3+band)*w,low+14+Math.pow(extHash(i*5.7),.8)*(H-low-20),i]);
   D.sort((a,b)=>a[1]-b[1]); 
   for(const [n,[x,y,i]] of D.entries()){ if(n%9===8)yield; const l=(60+190*y/H)*(.6+.7*extHash(i*7.1)); // wind-carved drifts, far to near
    for(const o of [-w,0,w])sumSastruga(q,x+o,y,l,l*(.055+.05*extHash(i*2.9))); }
-  yield; sumHareTracks(q,w,H); yield;
-  for(let i=0;i<band*2;i++){ const x=extHash(i*9.3+band)*w,y=40+extHash(i*4.9)*(H-60),r=5+9*(y/H)*(.6+.6*extHash(i));
+  yield; sumHareTracks(q,w,H,low+7); yield;
+  for(let i=0;i<band*2;i++){ const x=extHash(i*9.3+band)*w,y=low+14+extHash(i*4.9)*(H-low-34),r=5+9*(y/H)*(.6+.6*extHash(i));
    sumBoulder(q,x,y,r,i*5+band); } // a few small stones, only higher up
-  for(let c=0;c<(band===2?3:8);c++){ const x=extHash(c*6.7+1)*w,y=34+extHash(c*8.3)*(H-54),n=2+Math.floor(extHash(c*2.2)*4);
+  for(let c=0;c<(band===2?3:8);c++){ const x=extHash(c*6.7+1)*w,y=low+12+extHash(c*8.3)*(H-low-32),n=2+Math.floor(extHash(c*2.2)*4);
    oilDab(q,x,y+2,18+22*y/H,4+4*y/H,'24,34,58',.3); // grass in clumps, standing in its own hollow
    for(let k=0;k<n;k++)sumTuft(q,x+(k-n/2)*(6+9*y/H),y+(extHash(c+k*3)-.5)*8*y/H,(8+17*(y/H))*(.7+.5*extHash(c*5+k)),c*11+k); }
-  sumTrail(q,w);
+  sumTrail(q,w,SUM_CREST,low);
   intFade(q,0,0,w,H,0,H*.55,0,H,[[0,'rgba(10,14,26,0)'],[1,'rgba(10,14,26,.35)']]); q.restore(); },SUM_GPX); }
+const SUM_CREST=13; // the ridge's own line lies this far above the trail
 const SUM_GPX=1.5; // the ground is the nearest thing on screen: baked sharper than the hills
 /** One sastruga: a drift the west wind carved, l long and h high. A long lit back rising to a crest, its steep lee side in shade. */
 function sumSastruga(q,x,y,l,h){ const pk=[x+l*.68,y-h],end=[x+l,y+h*.25];
@@ -83,22 +84,31 @@ function sumSastruga(q,x,y,l,h){ const pk=[x+l*.68,y-h],end=[x+l,y+h*.25];
  back(); const e=q.createLinearGradient(x,0,pk[0],0); e.addColorStop(0,'rgba(240,246,255,0)'); e.addColorStop(.8,'rgba(240,246,255,.6)');
  e.addColorStop(1,'rgba(240,246,255,.25)'); q.strokeStyle=e; q.lineWidth=1+h*.05; q.stroke(); }
 /** A hare crossed here: two long hind prints side by side, two small ones in line behind them, bounding off downhill. */
-function sumHareTracks(q,w,H){ let x=w*.42,y=36; const p=(px,py,a,b)=>{ q.fillStyle='rgba(30,42,72,.55)'; q.beginPath();
+function sumHareTracks(q,w,H,y){ let x=w*.42; const p=(px,py,a,b)=>{ q.fillStyle='rgba(30,42,72,.55)'; q.beginPath();
   q.ellipse(px,py,a,b,.25,0,6.283); q.fill(); q.fillStyle='rgba(232,240,252,.4)'; q.beginPath();
    q.ellipse(px+.6,py+b*.9,a*.9,b*.4,.25,0,3.14);
   q.fill(); };
  for(let i=0;y<H-6;i++){ const k=.7+1.5*y/H; p(x,y,3.4*k,1.2*k); p(x+1.5*k,y+3.4*k,3.4*k,1.2*k); p(x-8*k,y+1.2*k,1.7*k,.9*k);
   p(x-13*k,y+1.8*k,
    1.7*k,.9*k); x+=(30+10*extHash(i))*k; y+=(5+7*extHash(i*3.1))*k; } }
-/** The trail along the crest: trodden snow a shade darker, banked up at its edges, boot prints going both ways. */
-function sumTrail(q,w){ q.fillStyle='rgba(104,120,152,.5)'; q.beginPath(); q.moveTo(0,15);
- for(let x=0;x<=w;x+=40)q.lineTo(x,15+1.5*Math.sin(x/w*25.133)); for(let x=w;x>=0;x-=40)q.lineTo(x,27+2*Math.sin(x/w*18.85+1)); q.fill();
- q.strokeStyle='rgba(236,244,252,.55)'; q.lineWidth=2; q.beginPath(); // the bank on its far side, lit
- for(let x=0;x<=w;x+=20)q.lineTo(x,14+1.5*Math.sin(x/w*25.133)); q.stroke();
- q.strokeStyle='rgba(20,28,48,.3)'; q.lineWidth=2; q.beginPath(); for(let x=0;x<=w;x+=20)q.lineTo(x,29+2*Math.sin(x/w*18.85+1)); q.stroke();
- for(let i=0,n=70;i<n;i++){ const x=8+i*w/n,a=i%2?1:-1,y=21+a*2.6+(extHash(i)-.5)*1.5; // boot prints, left right left
-  q.fillStyle='rgba(46,58,86,.5)'; q.beginPath(); q.ellipse(x,y,3.6,1.5,.08,0,6.283); q.fill();
-  q.fillStyle='rgba(220,232,248,.35)'; q.beginPath(); q.ellipse(x+.6,y+1,3.2,.7,.08,0,3.14); q.fill(); } }
+/** The trail along the crest, from y0 to y1 of the tile: a broad bed of trodden, greyer snow under the party's feet, cut into the
+ *  slope. A lit bank on its far side with its shade, a heaped lip on the near one, boot prints both ways over its whole breadth. */
+function sumTrail(q,w,y0,y1){ const deep=y1-y0,wv=(x,a,b,c)=>a*Math.sin(x/w*25.133+c)+b*Math.sin(x/w*62.83+c*2);
+ const far=x=>y0+wv(x,1.5,.7,0),near=x=>y1+wv(x,2,1,1),line=(f,dy=0)=>{ q.beginPath(); for(let x=0;x<=w;x+=12)q.lineTo(x,f(x)+dy); };
+ const bed=()=>{ line(far); for(let x=w;x>=0;x-=12)q.lineTo(x,near(x)); q.closePath(); };
+ bed(); const g=q.createLinearGradient(0,y0,0,y1); g.addColorStop(0,'#46536c'); g.addColorStop(.25,'#6f7d98'); g.addColorStop(.7,'#66748f');
+ g.addColorStop(1,'#4b5872'); q.fillStyle=g; q.fill(); q.save(); bed(); q.clip();
+ for(let i=0;i<46;i++){ const x=extHash(i*3.9+2)*w,y=y0+extHash(i*6.1)*deep; // worn hollows and blown-in snow
+  for(const o of [-w,0,w])oilDab(q,x+o,y,26+extHash(i)*50,1.8+extHash(i*2.7)*2.4,i%2?'214,226,244':'34,44,68',i%2?.3:.34); }
+ for(let i=0,n=170;i<n;i++){ const x=(i+extHash(i*2.9)*.8)*w/n,k=.75+.45*((i*7)%5)/4,y=y0+4+(deep-8)*((i*7)%5)/4+(i%2?1.8:-1.8),d=i%3?1:-1;
+  q.fillStyle='rgba(34,44,70,.55)'; q.beginPath(); q.ellipse(x,y,4*k,1.6*k,.08*d,0,6.283); q.fill();
+  q.beginPath(); q.ellipse(x-5.2*k*d,y+.3,1.5*k,1.2*k,0,0,6.283); q.fill(); // the heel
+  q.fillStyle='rgba(226,236,250,.36)'; q.beginPath(); q.ellipse(x+.6,y+1.2*k,3.6*k,.8*k,.08*d,0,3.14); q.fill(); }
+ for(let i=0;i<14;i++){ const x=extHash(i*8.3)*w,y=y0+3+extHash(i*4.7)*(deep-7); sumStone(q,x,y,3+extHash(i)*3,1.8+extHash(i*3)*1.2,i*3); }
+ q.restore(); line(far,1.6); q.strokeStyle='rgba(18,26,46,.45)'; q.lineWidth=3; q.stroke(); // the bank's shade on it
+ line(far,-1); q.strokeStyle='rgba(240,246,253,.7)'; q.lineWidth=2; q.stroke();
+ line(near,1); q.strokeStyle='rgba(232,241,252,.62)'; q.lineWidth=2.6; q.stroke(); // the near lip, lit
+ line(near,3.4); q.strokeStyle='rgba(20,28,48,.22)'; q.lineWidth=2; q.stroke(); }
 /** Drifts passing right in front of the camera, below the party's feet (none on phones: no room there). */
 function sumFrontTile(band){ return sumTile('front'+band,1900,110,(q,w,H)=>{
  for(let i=0;i<8;i++){ const x=(i+.3+extHash(i*3.1)*.4)*w/8,rw=170+extHash(i*5.7)*160,y=H*.7+extHash(i*2.3)*H*.2;

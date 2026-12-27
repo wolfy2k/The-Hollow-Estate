@@ -79,16 +79,16 @@ function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY()
 /** The near half: rolling ranges, foothills, the wood behind the trail, the trail itself. */
 function sumNearStill(ctx,camX,band,horY){ const far=sumFarTile(band,horY); sumScroll(ctx,far,camX,.05,horY-far.height+6);
  const fh=sumFoothillTile(band,horY); sumScroll(ctx,fh,camX,.14,horY+(FLOOR-horY)*.3-fh.height*.4);
- const fo=sumForestTile(band,horY),sh=sumShoulderTile(band),gTop=FLOOR-14;
- sumScroll(ctx,fo,camX,.28,FLOOR-fo.height+22);
+ const fo=sumForestTile(band,horY),sh=sumShoulderTile(band),up=pathUp()+SUM_CREST,gTop=FLOOR-up;
+ sumScroll(ctx,fo,camX,.28,gTop-fo.height+36);
  if(band){ // cloud on the ridge: from nothing at the top of this layer (its kept picture ends there, a veil would show the cut)
   const y0=horY-far.height+6,a=band===2?.42:.16; intFade(ctx,-VW,y0,VW*3,FLOOR-y0,0,y0,0,FLOOR,
    [[0,'rgba(130,140,158,0)'],[.3,`rgba(130,140,158,${a*.62})`],[1,`rgba(130,140,158,${a})`]]); }
  if(band){ const mi=sumMistTile(band); sumScroll(ctx,mi,camX,.45,gTop-mi.height+8); }
  sumScroll(ctx,sh,camX,.62,gTop-sh.height+16);
- if(PORTRAIT){ ctx.save(); ctx.beginPath(); ctx.rect(-VW,EFLOOR+20,VW*3,gTop-EFLOOR-12);
-  ctx.clip(); sumGround(ctx,band,EFLOOR+20,camX,.8); ctx.restore(); }
- sumGround(ctx,band,gTop,camX,1); sumWaymarks(ctx,camX,FLOOR-4); }
+ if(PORTRAIT){ ctx.save(); ctx.beginPath(); ctx.rect(-VW,EFLOOR-up,VW*3,gTop-EFLOOR+up+8); // the trail's upper bend: the foes' row
+  ctx.clip(); sumGround(ctx,band,EFLOOR-up,camX+VW*1.3,1); ctx.restore(); } // at walking speed, like the signpost in its snow
+ sumGround(ctx,band,gTop,camX,1); sumWaymarks(ctx,camX,gTop+SUM_CREST-1); }
 /** The landscape of the bands of these clearings, painted before the party climbs there (scene-ahead.js). */
 function summitAhead(ids){
  for(const band of new Set(ids.map(id=>summitBand(id,id===EXP.room?0:1))))aheadProp('summit'+band,g=>{ const horY=extHorY();

@@ -25,11 +25,16 @@ function summitBand(id=EXP.room,on=0){ const m=mission(),T=TUNE.summit;
 /** The clearing's object and its signpost. On a walk both slide with the ground: the old ones out behind, the new ones in. */
 function summitProps(ctx,t,s){ const tr=s.transit;
  if(tr){ s.objectRect=null; s.objFoot=null; s.doors=[]; const d=tr.travelled||0,D=tr.dist||1,dir=tr.dir||1;
-  const id=tr.arrived?tr.to:tr.from,off=tr.arrived?dir*(D-d):-dir*d;
-  drawRoomObject(ctx,t,id,off,false); drawSignpost(ctx,t,id,off,false); return; }
+  for(const [id,off] of [[tr.from,-dir*d],[tr.to,dir*(D-d)]])summitPlace(ctx,t,id,off,D); return; }
  drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s)); }
+/** What stands in clearing `id`, off px from its place there, on a walk D long. On a wide screen the clearing behind is still in view when
+ *  the next is reached: there it dissolves in the dark behind the party (or comes out of it, on the way back), never at a stroke. */
+function summitPlace(ctx,t,id,off,D){ if(Math.abs(off)>VW+260)return;
+ const x=extPostX(EXP.map.rooms[id])+off,a=off>=0||x-off-D<-300?1:clamp((off+D*.94)/(D*.4),0,1); if(a<=.01)return;
+ ctx.save(); ctx.globalAlpha*=a; drawRoomObject(ctx,t,id,off,false); drawSignpost(ctx,t,id,off,false); ctx.restore(); }
 /** Board text of a way out of a clearing (the road's own boards price fights in gold; a trail names what is known). */
-function summitSignInfo(r){ const back=r.id===intBackId(EXP.room); let i;
+function summitSignInfo(r,at=EXP.room){ let i; // at: the clearing it stands in, another than the party's on the walk to it
+ const back=r.id===(at===EXP.room?intBackId(at):EXP.room);
  const sight=doorSight(r); // the light decides, as for the doors and the map
  if(sight===1)i=darkKind(r);
  else if(!sight)i={ic:'?',col:'#b6d2ec',
@@ -40,7 +45,7 @@ function summitSignInfo(r){ const back=r.id===intBackId(EXP.room); let i;
  else if(r.type==='curio'&&!r.cleared&&findCurio(r.curio).beacon)i={ic:'✺',lbl:Tx('Weather cross'),col:'#ffd27a'};
  else if(r.cleared||r.type==='empty'||r.type==='entrance')i={ic:'·',lbl:r.type==='entrance'?Tx('The way down'):Tx('Quiet'),col:'#c6d6e6'};
  else i={...(EXT_SIGN_META[r.type]||EXT_SIGN_META.empty)};
- if(back)i={...i,lbl:`◀ ${Tx('Back')} · ${i.lbl}`};
+ if(back)i={...i,back:true,lbl:`◀ ${Tx('Back')} · ${i.lbl}`};
  return i; }
 const SUMMIT_TRAILS=[Tx('Pilgrim Way'),Tx('Ridge Path'),Tx('Shepherds’ Track'),Tx('Cairn Trail'),Tx('Wind Gap'),Tx('Hermit’s Path'),
   Tx('Crag Steps'),

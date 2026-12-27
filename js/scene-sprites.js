@@ -39,6 +39,8 @@ function brightSprite(img){ if(img._bright)return img._bright;
  img._bright=c; return c; }
 /** Half width and half height of the ring at the feet of a figure drawn w x h: the turn / target mark and every ground wave. */
 function ringSize(w,h){ return{rx:Math.min(w*.44,L.spacing*.52),ry:Math.max(8,h*.045)}; }
+/** Width of a figure as it is turned: 1 to the right, -1 to the left (o.flip), between the two while it turns round (o.look), never thin. */
+function spriteLook(o){ const l=o.look??(o.flip?-1:1); return l<0?Math.min(l,-.5):Math.max(l,.5); }
 function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.complete||!img.naturalWidth)return;
  const w=h*img.naturalWidth/img.naturalHeight;
  const alpha=o.alpha!=null?o.alpha:1;
@@ -72,7 +74,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
     really does move. Rigid throughout: no scale/squash/skew — a
     person does not grow/shrink. */
  ctx.rotate(o.rot||0);
- if(o.flip)ctx.scale(-1,1);
+ const look=spriteLook(o); if(look!==1)ctx.scale(look,1);
  const k=h/fig.FH;
  // the press has the blow's flash and Death's Door in the figure already
  if(press)ctx.filter='none';
@@ -104,9 +106,9 @@ function drawSprites(ctx,all){ const list=all.filter(([,,h,src,o])=>{ o.fig=pres
  for(const [x,y,h,src,s] of list)drawSprite(ctx,src,x,y,h,{...s,grounded:true}); }
 /* Cast shadow: the figure's shape laid on the ground, away from the lantern light (o.rimDX: the lit side) and toward the
    viewer, so it never falls over a neighbour's legs. */
-function spriteCast(ctx,S,h,o){ const k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
+function spriteCast(ctx,S,h,o){ const k=h/S.h,lit=(spriteLook(o)<0?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
  ctx.save(); ctx.globalAlpha*=.85;
- ctx.transform(o.flip?-1:1,0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
+ ctx.transform(spriteLook(o),0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
  const w=S.w||S.c.width,H=S.H||S.c.height; drawPic(ctx,S,-w*k/2,-h-S.p*k,w*k,H*k); ctx.restore(); }
 /** A finished figure or shadow shape: a place on the press's sheet (x,y,w,H), or a canvas of its own. */
 function drawPic(ctx,S,x,y,w,h){ if(S.w)ctx.drawImage(S.c,S.x,S.y,S.w,S.H,x,y,w,h); else ctx.drawImage(S.c,x,y,w,h); }

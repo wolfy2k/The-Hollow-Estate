@@ -36,7 +36,7 @@
   /** The foot (left edge + ground) the drawers would publish for an object kind in the current layout. */
   function fakeFoot(ext, kind) {
     const x = ext ? (PORTRAIT ? VW * .78 : VW * .87) : (PORTRAIT ? VW * .5 : VW * .765);
-    const y = ext ? (PORTRAIT ? EFLOOR + 42 : FLOOR) : L.objFloor;
+    const y = ext ? vergeY() : L.objFloor;
     const k = ext ? clamp(L.sprite / 272, .52, 1.08) : clamp(L.sprite / 272, .52, 1.18);
     setObjFoot(x, y, k, (ext ? FOOT_EXT : FOOT_ROOM)[kind]);
     return scene().objFoot;
