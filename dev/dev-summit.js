@@ -216,9 +216,11 @@
       const f = summitMix, off = QUAL.off, was = QUAL.step; QUAL.off = true; QUAL.step = 0;
       try { await DEV.toExplore({ mission: 'storm' }); const s = scene(), to = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[to]; r.type = 'empty'; r.cleared = true;
         EXP.storm = TUNE.summit.stormHard - 1; await sleep(120); if (f().join() !== '1,1,0') return 'before: ' + f(); s.speed = 3; moveToRoom(to);
-        const seen = /** @type {number[]} */([]); await waitFor(() => { if (s.transit) seen.push(f()[2] || (f()[0] === 2 ? 1 : 0)); return !s.busy; }, 12000);
-        if (seen.some((k, i) => i && k < seen[i - 1])) return 'it goes back and forth'; if (seen.filter(k => k > 0 && k < 1).length < 3) return 'at a stroke: ' + seen.length;
-        if (seen[seen.length - 1] !== 1) return 'not there on arrival: ' + seen[seen.length - 1]; await sleep(120);
+        if (!await waitFor(() => s.transit, 3000)) return 'no walk'; const tr = s.transit; // every point of the walk, however few frames a busy machine draws
+        const at = p => { s.transit = { ...tr, p }; const [x, , k] = f(); s.transit = tr; return k || (x === 2 ? 1 : 0); }, seen = Array.from({ length: 101 }, (_, i) => at(i / 100));
+        if (seen[0] !== 0 || seen[100] !== 1) return `from ${seen[0]} to ${seen[100]}`;
+        const jump = Math.max(...seen.map((k, i) => i ? k - seen[i - 1] : 0)); if (seen.some((k, i) => i && k < seen[i - 1]) || jump > .06) return 'at a stroke: ' + jump;
+        if (!await waitFor(() => !s.busy, 12000)) return 'never arrived'; await sleep(120);
         return f().join() === '2,2,0' && !SUM_OVER || 'after: ' + f() + (SUM_OVER ? ', its canvas is kept' : '');
       } finally { QUAL.off = off; QUAL.step = was; }
     });
