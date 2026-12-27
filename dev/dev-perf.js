@@ -34,6 +34,9 @@
       const e = make.call(document, n, ...a); if (n === 'canvas') made.push(new WeakRef(/** @type {any} */ (e))); return e; });
   }
   const canvasMB = () => made.reduce((mb, r) => { const c = r.deref(); return mb + (c ? c.width * c.height * 4 / 1048576 : 0); }, 0);
+  /** Canvases nobody holds any more weigh too until the browser clears them away, some time or other: have it done now (tools/smoke.mjs
+   *  starts Chrome with a gc() to call), or the same game weighs 165 MB in one run and 205 in the next. */
+  async function swept() { const gc = /** @type {any} */ (window).gc; for (let i = 0; gc && i < 3; i++) { gc(); await sleep(60); } }
 
   /** Let the scene draw n frames and count what lands on its canvas, per frame: `screens` (area painted, in screens), gradients
    *  made anywhere, filled and stroked paths, words. And what the graphics chip has to do for all canvases together: `jobs` (drawings
@@ -70,7 +73,7 @@
     walk: { screens: 11, gradients: 12, paths: 25, words: 5, jobs: 115, strokes: 12, files: 0 },
     find: { screens: 11, gradients: 10, paths: 30, words: 3, jobs: 110, strokes: 21, files: 0 },
     room: { screens: 6, gradients: 8, paths: 20, words: 6, jobs: 65, strokes: 8, files: 0 },
-    fight: { screens: 9, gradients: 8, paths: 25, words: 8, jobs: 90, strokes: 12, files: 0 }, memory: 180 };
+    fight: { screens: 9, gradients: 8, paths: 25, words: 8, jobs: 90, strokes: 12, files: 0 }, memory: 155 }; // 143 today, the same in every run (drain, swept)
   /** As much snow as the deep road ever has, all of it in the air at once. */
   function storm() { const s = scene(); for (let i = s.particles.length; i < 430; i++) s.particles.push({ x: FR(0, VW), y: FR(0, VH), vx: FR(-125, -55), vy: FR(0, 9),
     life: 9, max: 9, col: '232,242,255', size: FR(1, 2.8), grav: 0, snow: true }); }
@@ -165,6 +168,7 @@
       Object.assign(room, keep); return !bad.length || bad.join('; '); });
   }
 
+  /** What is made ready ahead and how much is kept: it has been to every place by the time it weighs the canvases. */
   async function perfChecks(step) {
     await step('village: a tap in a window leaves the map alone and changes only what is another in the window', async () => {
       await DEV.toVillage({ best: 3 }); const world = $('#vworld'), bad = []; gotoEmbark(); await sleep(300);
@@ -274,6 +278,15 @@
       for (let k = 0; k < VF_POSES; k++) { let n = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < w; x++) if (d[(y * c.width + k * w + x) * 4 + 3] > 200) n++;
         if (n < w * c.height * .08) return `pose ${k} is empty`; }
       return w >= villageGeo().cs * .4 * 56 / 38 * Math.min(3, devicePixelRatio) || `blurred: a pose of ${w} px`; });
+    await step('frame budget: a room and a fight, and the memory of all canvases', async () => {
+      const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900); await drain();
+      const room = await steady(() => frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;
+      await toCombat({ mission: m }); await sleep(1500); const fight = await steady(() => frameCost(), BUDGET.fight); if (fight !== true) return 'fight: ' + fight;
+      await drain(); await swept(); const mb = canvasMB(); return mb < BUDGET.memory || `canvases hold ${mb.toFixed(0)} MB > ${BUDGET.memory} (docs/PERFORMANCE.md)`; });
+  }
+
+  /** The other half: the stage from frame to frame. */
+  async function perfStage(step) {
     await step('portraits: small copies, one for every hero', async () => {
       for (const c of Object.keys(CLASSES)) { const d = document.createElement('div'); d.innerHTML = portraitHTML(c); const im = d.querySelector('img');
         try { await im.decode(); } catch (e) { return c + ' has none: python dev/make_portraits.py'; }
@@ -339,11 +352,6 @@
         if (!/fps/.test($('#dev-stats').textContent)) return 'nothing on screen'; if (!/\nSOUND: /.test(text) || !DSND.timer) return 'no word about the sound'; if (window.updateHUD === DSTAT.back.updateHUD) return 'not wrapped: ' + !!real;
       } finally { DEVM.open = false; dstatOn(false); cap(34); delete DSTAT_WORK.drawRain; delete /** @type {any} */ (window).drawRain; }
       return window.drawScene === was && !DSND.timer && !DSND.back.sfxPlay && document.createElement === make && !$('#dev-stats') || 'something stayed behind'; });
-    await step('frame budget: a room and a fight, and the memory of all canvases', async () => {
-      const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900); await drain();
-      const room = await steady(() => frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;
-      await toCombat({ mission: m }); await sleep(1500); const fight = await steady(() => frameCost(), BUDGET.fight); if (fight !== true) return 'fight: ' + fight;
-      const mb = canvasMB(); return mb < BUDGET.memory || `canvases hold ${mb.toFixed(0)} MB > ${BUDGET.memory} (docs/PERFORMANCE.md)`; });
     await step('village at rest: only the compositor works', async () => {
       await DEV.toVillage({ best: '3', up: '2' }); const bad = await villageWork(); return !bad.length || bad.slice(0, 4).join('; '); });
     await step('pace keeper: slow frames cost sharpness, calm ones give it back, a capped frame rate changes nothing', () => {
@@ -382,5 +390,5 @@
       return PATLAS.size <= PRESS_KEEP || 'part textures kept: ' + PATLAS.size;
     });
   }
-  Object.assign(DEV, { perfChecks, perfFinds });
+  Object.assign(DEV, { perfChecks, perfStage, perfFinds });
 })(window.DEV);

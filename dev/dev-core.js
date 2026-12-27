@@ -26,6 +26,9 @@
   window.addEventListener('unhandledrejection', e =>
     pageErrors.push('promise: ' + String((e.reason && e.reason.message) || e.reason)));
 
+  // ?px=.5: the stage at half its sharpness, for suites that look at what happens and not at the picture (tools/smoke.mjs)
+  if (q.has('px')) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => +q.get('px') || 1 });
+
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   /** Poll until fn() is truthy; resolves true, or false on timeout. */
   async function waitFor(fn, ms = 8000, step = 40) {
@@ -34,7 +37,8 @@
       try { if (fn()) return true; } catch (e) { /* not ready yet */ }
       await sleep(step);
     }
-    return false;
+    await sleep(0); // a last look, after every timer that is due by now: the clock may have jumped past the end between two of them
+    try { return !!fn(); } catch (e) { return false; }
   }
   const nums = s => (s || '').split(',').filter(x => x !== '').map(Number);
 

@@ -49,7 +49,8 @@ and were rewritten. What makes the difference, for every piece outside a fight:
 apart. So each place has a section `I`, two bars played on arriving from another place (not after a fight: `MUS.place`), and a player of its own in front:
 title music box and bell · village a church bell, humming voices and a far fiddle, in G · road a lone flute and a far drum over deep strings, no lute · pass a horn on
 the devil's interval, then the big drum · camp a lute inside warm strings, in F · manor the harpsichord, then the music box · mine knocks and
-the cimbalom, in E · summit glass bells and high voices, in A. A new place needs an `I` and a leader nobody else has.
+the cimbalom, in E · summit glass bells and high voices, in A ·
+prisons iron on the bars, four strokes and one across like a tally of days, and a lone hum, in B. A new place needs an `I` and a leader nobody else has.
 The leader stands *in* the depth, never instead of it: a version with the strings and voices taken away was told apart at once but was "too
 simple", and its lute "too dominant". Two to three layers sound at any time, also in `I`, and a leader is no louder than the voices behind it.
 
@@ -66,7 +67,7 @@ owner found it too dominant twice. No player outside a fight stands out from the
 One tune, a waltz (**D F A | Bb A | G E C# | D**), is remembered in pieces everywhere: a music box over the snow (title) and upstairs in the manor,
 voices behind the walls of the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the
 mine, horn and voices on the summit, a horn call in fights. Bosses have organ, choir and the opening of the medieval *Dies irae*. Everything is
-in D or close to it (village G, camp F, mine E, summit A, boss C), and pitched effects are in D, so nothing clashes.
+in D or close to it (village G, camp F, mine E, summit A, prisons B, boss C), and pitched effects are in D, so nothing clashes.
 
 Between two passes of a theme there is silence (`rest`): the wind and the house need room too. Fights have none. A theme that comes back goes on where
 it was left. After a fight the world is silent for a few seconds first. Players with `p` do not always join in; with `when` only in a mood: `dark`
@@ -116,6 +117,8 @@ line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/
 - **A new foe**: its voice in `FOE_VOICE` (none = a human grunt).
 - **A new place**: an entry in `AIR` (beds, reverb, ground, what is heard now and then), a theme in `THEMES` with the same key, the key in
   `soundWhere`. The smoke step `sound:` checks the way there.
+  **Every new level gets its own music** (owner, 2026-12-27): the smoke step `sound: every place and fight has its air and its music` fails when an air has no
+  theme. Then weigh its players one by one (all other `v` at 0): the leader in front of the voices, nobody else.
 - **Memory**: the notes of one theme are 5 to 16 MB, a bed 3, a room 1.5, all near effects 22. `musicForget` throws away what belongs to places long
   left above `KEEP_MB`, so an evening stays between 45 and 75 MB. A sound that fails to render is asked for again (`bakeAgain`), one that hangs is passed.
 

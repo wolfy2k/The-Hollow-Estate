@@ -72,6 +72,9 @@ It lists only quests still to be won (owner 2026-12-26): a won quest leaves the 
 5. Art: `assets/v-<id>.webp` + its `VWIN` entry + `VLOC_ART` + its way `VLOC_WAY` (village map), `assets/<art>.webp` (card and ending), a look per room type
    (`intLook`), props for its curios (`roomPropKind`, `FOOT_ROOM`).
 6. A boss: `ENEMIES` + `BOSS_ACTS` (intro colours, the turn at half HP, last words).
+7. **Its music and sound (owner, 2026-12-27: a new level brings its own music).** An entry in `AIR` and a theme in `THEMES`, both under the key `soundWhere` gives the place
+   (recipe: `docs/SOUND.md`, "A new place"). Never leave it out: the prisons once had an air and no theme, and after a few minutes of play the first fight
+   there stopped before its foes came. Listen to it: `npm run sound`.
 
 Quest state is per location: one shared posting clock (every 2 finished expeditions; the first location in `LOCATIONS` order, in road order, that still has a timed quest to post goes first: `nextTimedQuest`), finished missions in
 `G.quests.estateDone` (estate) and `G.quests.done[id]` (others). Each boss opens on its own location's count. Each boss's first win gives a seal (`sealsHeld`); no location boss ends the campaign, the final boss (not built yet, `TODO.md`) will.

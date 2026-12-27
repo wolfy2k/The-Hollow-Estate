@@ -64,7 +64,8 @@
       [['save'], () => DEV.smokeSaves(step)],
       [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }],
       [['visit'], () => DEV.smokeVisits(step)],
-      [['perf', 'frames'], () => DEV.perfChecks(step)],
+      [['perf', 'ahead'], () => DEV.perfChecks(step)],
+      [['perf', 'frames'], () => DEV.perfStage(step)],
       [['perf', 'finds'], () => DEV.perfFinds(step)]
     ];
     const exact = suites.some(([tags]) => /** @type {string[]} */ (tags).includes(flt)); // 'campaign' means that suite, not also 'camp'

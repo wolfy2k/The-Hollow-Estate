@@ -294,13 +294,13 @@
       if (!/v-toll-empty[^]*cells empty/.test(villageLocHTML({ l, disc: true, x: 1, y: 1, bw: 2, bh: 2, art: 'v-toll' }, { cs: 40 }))) return 'the map does not say so';
       villageLoc('toll'); await sleep(60); return !$('.dest-tabs') || 'an empty prison opened the Road Gate';
     });
-    await step('map village: every place has its own way: from the road to its door, clear of camps and trees, the picture on the map', async () => {
+    await step('map village: every place has its own way: from its camp to its door, clear of camps and trees, the picture on the map', async () => {
       await DEV.toVillage({ best: '23', estate: '1' }); LOCATIONS.forEach(l => { G.locations[l.id] = 'discovered'; });
       for (const box of [[1280, 800], [390, 844]]) {
         UI.vBox = box; const geo = villageGeo(), up = geo.portrait, trees = vForestTrees(geo), tag = up ? 'portrait ' : 'desktop ', edge = geo.crop / geo.cs;
         for (const w of vLocWays(up)) {
-          const o = geo.locs.find(q => q.l.id === w.id), [u, v] = vUV(geo, w.pts[0][0], w.pts[0][1]), end = w.pts[w.pts.length - 1];
-          if (!o || o.x !== w.x || Math.abs(v - VMID - vRoadWave(u)) > .05) return tag + w.id + ': the way does not start on the road';
+          const o = geo.locs.find(q => q.l.id === w.id), c0 = o && geo.camps.find(c => c.k === locationCamp(o.l)), end = w.pts[w.pts.length - 1];
+          if (!o || !c0 || o.x !== w.x || Math.hypot(c0.x - w.pts[0][0], c0.y - w.pts[0][1]) > .05) return tag + w.id + ': the way does not start at its camp';
           if (Math.abs(end[0] - o.x) > o.bw / 2 || Math.abs(end[1] - o.y) > o.bh / 2) return tag + w.id + ': the way ends beside the place';
           if (o.y - o.bh / 2 < 0 || o.y + o.bh / 2 > geo.HC - .3 || o.x - o.bw / 2 < edge || (up && o.x + o.bw / 2 > VSIDE - edge)) return tag + w.id + ': off the map';
           if (geo.camps.some(c => Math.abs(c.x - o.x) < o.bw / 2 + .6 && Math.abs(c.y - o.y) < o.bh / 2 + .5)) return tag + w.id + ': over a camp';
@@ -640,6 +640,9 @@
     await toExterior({ camp: '2' }); if ((bad = at('camp/camp'))) return bad;
     const mission = MISSIONS[0].id;
     await toExplore({ mission }); if ((bad = at('estate/estate'))) return bad;
+    await toExplore({ mission: 'tollgaol' }); if ((bad = at('prison/prison'))) return bad;
+    // a place without its own theme once stopped the fight there
+    const mute = Object.keys(AIR).filter(a => !THEMES[a]); if (mute.length) return 'no theme for ' + mute;
     await toCombat({ mission }); if ((bad = at('estate/battle'))) return bad;
     const u = EXP.combat.heroes[0], hp = u.hp; u.hp = 1; soundMood();
     const danger = MUS.mood.has('danger'); u.hp = hp; soundMood();
