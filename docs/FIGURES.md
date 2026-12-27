@@ -3,7 +3,8 @@
 Heroes and enemies in the expedition scene (exploration, road, camp, combat) are **drawn at runtime from vector art**
 traced from paintings. Enemies stand in their painted pose; heroes walk on a **rig** built from a **parts sheet**: the
 hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every part moves whole and no hidden paint
-has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village).
+has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village); the framed busts use small copies,
+`assets/pt-*.webp`: run `python dev/make_portraits.py` after a new or repainted hero.
 
 Done: all 12 heroes (**knight, alchemist, hunter, cantor, harpooner, pilgrim, nun, zealot, reaver, witch, warden, hussite**);
 enemies **servant, ghoul, hound, doll, leech**. The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:

@@ -37,7 +37,7 @@ const IMG={};
   'v-gate','v-gate-port','v-camp','v-camp-fire',...['chest','sacks','tents','coach'].flatMap(n=>['v-camp-'+n,`v-camp-${n}-cold`]),'v-lands','v-wolf','v-rumour'].map(n=>`assets/${n}.webp`),
  'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
  'assets/place-smith.webp','assets/place-guild.webp','assets/place-graveyard.webp',
- ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
+ 'assets/hall-s.webp',...Object.keys(CLASSES).map(c=>`assets/pt-${c}.webp`),...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
  .filter(src=>!PAINTERS[src]).forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;
   console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
  if(im.decode)im.decode().catch(()=>{});});

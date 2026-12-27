@@ -4,11 +4,19 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- render loop ---------- */
+let _sumAt=0,_sumSize='';
+onCanvasesLost(()=>{ _sumAt=0; });
+/** Does the stage rest? Under the summary it is all but dark and nothing happens on it any more: a moment after it opened the last
+ *  picture stays, and the whole frame belongs to the village the party comes home to (villageAhead). */
+function stageRests(now){ const el=$('#summary'),cv=$('#game'); if(!EXP.over||!el||el.hidden||!cv){ _sumAt=0; return false; }
+ const size=cv.clientWidth+'x'+cv.clientHeight; if(!_sumAt||size!==_sumSize){ _sumAt=now; _sumSize=size; }
+ return now-_sumAt>350; }
 function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(); stageAhead();
  const step=now=>{ s.raf=requestAnimationFrame(step);
   if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;aheadGo();return;}
   const dt=Math.min(.05,(now-s.lastT)/1000); s.lastT=now; aheadPace(now);
   tweenPump(now); // move first, then draw
+  if(stageRests(now)){ aheadWork(12); return; }
   try{ drawScene(now/1000,dt); s._drawErrs=0; }
   catch(e){ s._drawErrs=(s._drawErrs||0)+1;
    if(s._drawErrs>=30){ s._drawErrs=0; fsRelayout();

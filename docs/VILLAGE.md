@@ -125,7 +125,7 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 
 ## Terrain and decoration
 
-The terrain is painted once on a canvas (`villageDrawTerrain`, in steps: `villageAhead` does them while the summary is read or the title shows) and cached; it is repainted when the layout, size, camp count or
+The terrain is painted once on a canvas (`villageDrawTerrain`, in steps: `villageAhead` does them while the summary is read or the title shows; in the village itself `villageGroundLater` does, and the old ground stays until the new one is ready) and cached; it is repainted when the layout, size, camp count or
 watercolor snow tile (`assets/v-snow.webp`) changes, and when the browser dropped its pixels while the tab was in the
 background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a minute away).
 
