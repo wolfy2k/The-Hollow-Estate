@@ -4,12 +4,13 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- render loop ---------- */
-let _sumAt=0,_sumSize='';
+let _sumAt=0,_sumWide=0;
 onCanvasesLost(()=>{ _sumAt=0; });
 /** Does the stage rest? Under the summary it is all but dark and nothing happens on it any more: a moment after it opened the last
- *  picture stays, and the whole frame belongs to the village the party comes home to (villageAhead). */
+ *  picture stays, and the whole frame belongs to the village the party comes home to (villageAhead). A phone whose bars come or go
+ *  stretches it a little, which nobody sees in the dark; one that is turned gets a new one. */
 function stageRests(now){ const el=$('#summary'),cv=$('#game'); if(!EXP.over||!el||el.hidden||!cv){ _sumAt=0; return false; }
- const size=cv.clientWidth+'x'+cv.clientHeight; if(!_sumAt||size!==_sumSize){ _sumAt=now; _sumSize=size; }
+ const wide=cv.clientWidth/(cv.clientHeight||1); if(!_sumAt||Math.abs(wide/_sumWide-1)>.25){ _sumAt=now; _sumWide=wide; }
  return now-_sumAt>350; }
 function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(); stageAhead();
  const step=now=>{ s.raf=requestAnimationFrame(step);

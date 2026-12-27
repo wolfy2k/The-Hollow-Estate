@@ -263,6 +263,17 @@
       if (!await waitFor(() => $('.vterrain') !== old, 8000)) return 'the new ground never came';
       const fits = _vTer.key === villageTerrainKey(villageGeo()) && $('.vterrain') === _vTer.cv;
       return fits && $$('.vterrain').length === 1 || 'not the ground of this village'; });
+    await step('people who walk: their strip of poses is a painted picture, never a drawing the graphics chip has to follow', async () => {
+      await DEV.toVillage({ best: '3' }); G.stats.expeditions = 1; UI.vReturn = G.roster.slice(0, 2).map(h => h.id); _vPage = null; render();
+      const all = () => $$('#vworld [data-walk]'), got = e => /^url\("blob:/.test(e.style.backgroundImage); if (all().length < 2) return 'nobody walks';
+      if (all().some(e => /svg/.test(e.style.backgroundImage))) return 'a drawing on the map';
+      if (!await waitFor(() => all().length && all().every(got), 8000)) return 'the strips never came';
+      const im = new Image(); im.src = all()[0].style.backgroundImage.slice(5, -2); await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0);
+      const w = im.width / VF_POSES, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      for (let k = 0; k < VF_POSES; k++) { let n = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < w; x++) if (d[(y * c.width + k * w + x) * 4 + 3] > 200) n++;
+        if (n < w * c.height * .08) return `pose ${k} is empty`; }
+      return w >= villageGeo().cs * .4 * 56 / 38 * Math.min(3, devicePixelRatio) || `blurred: a pose of ${w} px`; });
     await step('portraits: small copies, one for every hero', async () => {
       for (const c of Object.keys(CLASSES)) { const d = document.createElement('div'); d.innerHTML = portraitHTML(c); const im = d.querySelector('img');
         try { await im.decode(); } catch (e) { return c + ' has none: python dev/make_portraits.py'; }

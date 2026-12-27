@@ -236,7 +236,7 @@ button[data-act]:disabled{cursor:not-allowed}
 /* A bust: head and shoulders on a dimmed hall painting. */
 .portrait{position:relative;display:block;overflow:hidden;width:74px;height:96px;flex:none;
  background:linear-gradient(180deg,rgba(5,7,10,.5),rgba(5,7,10,.72)),url(../assets/hall-s.webp) center/cover #10151f;border-radius:3px}
-.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 4%;transform:scale(1.38);transform-origin:50% 8%;filter:brightness(1.08) saturate(1.08) drop-shadow(0 4px 7px rgba(0,0,0,.75))}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 4%;transform:scale(1.38);transform-origin:50% 8%}
 
 .portrait.big{width:120px;height:160px}
 .hname{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:calc(16px*var(--ts,1))}
