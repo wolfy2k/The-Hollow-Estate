@@ -104,24 +104,38 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
 const stressSay=()=>Tx('At {resolve} a hero breaks: most gain an affliction, a few a virtue. At {max} the heart gives out: Death’s Door',
  {resolve:TUNE.stress.resolve,max:TUNE.stress.max});
 /** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them.
- *  Each explains itself on hover and on a tap, underlined like a quirk (tellAttrs). */
-function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v),{dotResMax,critMult}=TUNE.combat;
+ *  Each says how the rule works, with this hero's own numbers (skillTarget, skillStatus, nextRound in combat-flow.js), on hover
+ *  and on a tap, underlined like a quirk (tellAttrs). */
+function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v),C=TUNE.combat,S=TUNE.stress;
  const tile=(k,v,tip)=>`<div class="hp-tile" ${tellAttrs(tip,k)}><b>${v}</b><span class="tell">${k}</span></div>`;
- const t=[tile(Tx('HP'),st.maxHp,Tx('The most health this hero can have. At 0 they stand at Death’s Door, and the next blow may kill')),
-  tile(Tx('Damage'),hitRange(st).join('–'),Tx('What a full-strength skill deals, before the foe’s protection')),
-  tile(Tx('Speed'),st.spd,Tx('The higher, the sooner this hero acts in a round. Luck adds up to {n} each round',
-   {n:TUNE.combat.initRollMax})),
-  tile(Tx('Dodge'),st.dodge,Tx('Taken off a foe’s chance to hit this hero')),
-  tile(Tx('Protection'),`${st.prot}%`,Tx('Every blow does this much less damage')),
-  tile(Tx('Crit'),`${st.crit}%`,Tx('Added to the critical chance of every attack. A critical hit does {pct}% more damage',
-   {pct:Math.round((critMult-1)*100)})),
-  tile(Tx('Bleed res'),`${st.bleedRes}%`,Tx('Taken off a foe’s chance to make this hero bleed (max {dotResMax}%)',{dotResMax})),
-  tile(Tx('Blight res'),`${st.blightRes}%`,Tx('Taken off a foe’s chance to blight this hero (max {dotResMax}%)',{dotResMax}))];
- if(st.acc)t.push(tile(Tx('Accuracy'),sg(st.acc),Tx('Added to the chance to hit of every attack; below zero it is taken off')));
+ const foe=90,res=v=>({from:100,to:clamp(100-v,0,100)}); // the examples: most foes hit 85-90% of the time (data-enemies.js)
+ const t=[tile(Tx('HP'),st.maxHp,Tx('At 0 HP the hero is at Death’s Door: each further hit has a {hit}% chance to kill, '
+   +'bleeding and blight {dot}%. Any healing saves them',{hit:S.ddDeathHit,dot:S.ddDeathDot})),
+  tile(Tx('Damage'),hitRange(st).join('–'),Tx('The base of every attack. Strong skills do more, weak ones less: the skill cards show '
+   +'the real damage. The foe’s protection then lowers it')),
+  tile(Tx('Speed'),st.spd,Tx('Decides who acts first. Every round each fighter gets speed + a random 0 to {n}, '
+   +'and the highest goes first',
+   {n:C.initRollMax})),
+  tile(Tx('Dodge'),st.dodge,Tx('Each point is 1% less chance to be hit: a foe’s {from}% attack hits this hero {to}% of the time',
+   {from:foe,to:clamp(foe-st.dodge,C.hitMin,C.hitMax)})),
+  tile(Tx('Protection'),`${st.prot}%`,Tx('Hits do {n}% less damage to this hero. Bleeding and blight ignore it',{n:st.prot})),
+  tile(Tx('Crit'),`${sg(st.crit)}%`,Tx('Every attack skill has its own crit chance, and this is added to it. '
+   +'A crit does {pct}% more damage and takes {calm} stress off every hero',
+   {pct:Math.round((C.critMult-1)*100),calm:C.critKillStressHeal})),
+  tile(Tx('Bleed resist'),`${st.bleedRes}%`,Tx('Lowers the chance to start bleeding: {from}% becomes {to}%. '
+   +'Bleeding costs HP every turn',
+   res(st.bleedRes))),
+  tile(Tx('Blight resist'),`${st.blightRes}%`,Tx('Lowers the chance to be blighted: {from}% becomes {to}%. '
+   +'Blight costs HP every turn',
+   res(st.blightRes)))];
+ if(st.acc)t.push(tile(Tx('Accuracy'),`${sg(st.acc)}%`,Tx('Changes the chance to hit of every attack by {x}%. '
+  +'The foe’s dodge lowers it further',
+  {x:sg(st.acc)})));
  if(st.stressRes)t.push(tile(Tx('Stress taken'),`${sg(-st.stressRes)}%`,
-  Tx('Stress from every source: −{levelRes}% per level above the first; quirks and trinkets add or remove more (never cut by more '
-    +'than {maxRes}%)',{levelRes:TUNE.stress.levelRes,maxRes:TUNE.stress.maxRes})));
- if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing this hero gives (Guild Hall training, trinkets)')));
+  Tx('Changes all stress this hero gains: {from} stress becomes {to}. Each level above the first gives −{lvl}%, the rest is quirks, '
+   +'moods and trinkets',{from:20,to:Math.round(20*(1-st.stressRes/100)),lvl:S.levelRes})));
+ if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing skills of this hero restore this much more. Those that heal a '
+  +'share of max HP get only half of it')));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
 /** Gear & training, read-only: level bars and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);
