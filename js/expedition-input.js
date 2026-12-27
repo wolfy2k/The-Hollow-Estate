@@ -63,7 +63,7 @@ function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=n
  if(EXP.combat){ const C=EXP.combat; if(C.phase==='anim')return;
   if(C.phase==='player'&&C.selSkill!=null){
    const u=pickUnit(p,validTargets(activeUnit(),curSkill()));
-   if(u){ executeSkill(activeUnit(),curSkill(),[u]); return; }
+   if(u){ useSkillOn(u); return; }
    if(pr.uid){ s.hoverUid=null; s.selTargetUid=null; renderPreview(); return; } // slid off the target: cancel, keep the skill
    C.selSkill=null; s.selTargetUid=null; hint(''); updateHUD(); return; }
   const u=pickUnit(p,allUnits());
@@ -140,10 +140,10 @@ function confirmSkill(){ const C=EXP.combat;
  if(!C||C.phase!=='player'||C.selSkill==null)return;
  const u=activeUnit(),sk=curSkill();
  if(!u||!sk||skillDisabledReason(u,sk))return;
- const targets=validTargets(u,sk);
- if(sk.to==='self'||sk.to==='allE'||sk.to==='allA'||sk.sweep){executeSkill(u,sk,targets);return;}
- const t=previewTarget(targets);
- if(t)executeSkill(u,sk,[t]); }
+ const t=previewTarget(validTargets(u,sk)); if(t)useSkillOn(t); }
+/** The chosen skill goes off at the unit aimed at (a tap, Use or Enter); one that hits many takes everyone it reaches. */
+function useSkillOn(t){ const u=activeUnit(),sk=curSkill();
+ executeSkill(u,sk,hitsMany(sk)?validTargets(u,sk):[t]); }
 function walkDirection(dir){
  if(isExterior()){
   const adj=(EXP.map.adj[EXP.room]||[]).map(id=>EXP.map.rooms[id]).filter(Boolean)

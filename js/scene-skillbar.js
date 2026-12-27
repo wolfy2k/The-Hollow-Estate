@@ -176,7 +176,8 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  pv.classList.remove('hover-pv');
  const sk=skillsOf(u)[C.selSkill],targets=validTargets(u,sk);
  const hover=previewTarget(targets);
- const instant=['self','allE','allA'].includes(sk.to)||!!sk.sweep;
+ const many=hitsMany(sk),instant=sk.to==='self'||many;
+ const whom=!many?'':sk.to==='allA'?Tx('Whole party'):sk.to==='allE'?Tx('All foes'):Tx('All in reach');
  let line='';
  if(hover&&sk.to!=='self'){ const tp=targetPreview(u,sk,hover);
   let kill='';
@@ -187,7 +188,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
   const nm=short?(hover.side==='hero'?hover.name.split(' ')[0]:hover.name.replace(`${Tx('Hollow')} `,'').replace(`${
     Tx('Frost')} `,'').replace(`${Tx('Estate')} `,'').replace(`${Tx('Porcelain')} `,'')):hover.name;
   const tpText=short?tp.text.replace(/ \(avg \d+\)/,'').replace(' dmg',''):tp.text;
-  line=`<span class="pv-line">→ <b>${esc(nm)}</b> · ${
+  line=`<span class="pv-line">→ ${whom?`<b>${whom}</b> · `:''}<b>${esc(nm)}</b> · ${
     Tx('HP <b>{x}{x2}</b>',{x:Math.max(0,Math.round(hover.hp)),x2:short?'':'/'+hover.maxHp})}${tpText?` · <b>${tpText}</b>`:''}${tp.crit!=null?` · ${
     Tx('crit <b>{crit}%</b>',{crit:tp.crit})}`:''}${kill}</span>`; }
  const rules=fxText(u,sk,hover)||esc(sk.desc||''),long=rules.replace(/<[^>]*>/g,'').length>84;

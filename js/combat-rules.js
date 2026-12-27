@@ -11,6 +11,8 @@ const usesLeft=(u,sk)=>sk.uses?Math.max(0,sk.uses-((u.used&&u.used[sk.key])||0))
 const skillReady=(u,sk)=>!restLeft(u,sk)&&usesLeft(u,sk)!==0;
 function spendSkill(u,sk){ if(sk.cd)(u.cd=u.cd||{})[sk.key]=sk.cd+1;
  if(sk.uses){ u.used=u.used||{}; u.used[sk.key]=(u.used[sk.key]||0)+1; } }
+/** Does the skill hit everyone it can reach at once, whichever of them is tapped? */
+const hitsMany=sk=>sk.to==='allE'||sk.to==='allA'||!!sk.sweep;
 /* ---- states and combos ---- */
 /** Is the unit in a state a combo asks for? A dazed foe (just stunned) still counts as stunned. */
 function foeState(t,k){ return k==='mark'?t.mark>0:k==='stun'?!!t.stun||t.dazed>0:k==='low'?t.hp<t.maxHp*TUNE.combat.lowHp:!!t.dots[k]; }

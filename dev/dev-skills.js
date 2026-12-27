@@ -91,7 +91,28 @@
     return (t.hp === 200 - 17 && !t.dots.blight) || 'blight burst: ' + t.hp;
   }
 
+  /** A tap on one figure is enough: a skill for everyone takes everyone (whole party, every foe, every rank a sweep reaches). */
+  async function tapAllCheck() {
+    const { C, u, foe } = await setup('warden,witch,cantor,cantor', 5, 'servant,servant,servant,servant'); hideGuide();
+    const tap = t => { const s = scene(), cv = $('#game'), r = cv.getBoundingClientRect(), z = s._camZoom || s.zoom; // toVirtual, backwards
+      const o = toVirtual(cv, r.left, r.top), e = { clientX: r.left + (t.homeX - o.x) * z, clientY: r.top + (cy(t) - o.y) * z, bubbles: true, pointerType: 'touch' };
+      cv.dispatchEvent(new PointerEvent('pointerdown', e)); cv.dispatchEvent(new PointerEvent('pointerup', e)); };
+    const use = async (hero, key, t, word) => { const sk = skill(hero.hero.cls, key); if (!skillsOf(hero).includes(sk)) hero.hero.pick = CLASSES[hero.hero.cls].skills.indexOf(sk);
+      foe.forEach(f => { f.hp = f.maxHp = 500; }); C.heroes.forEach(h => { h.hero.stress = 50; });
+      C.activeUid = hero.uid; C.phase = 'player'; C.queue = C.queue.filter(id => id !== hero.uid); scene().busy = false; updateHUD(); selectSkill(skillsOf(hero).indexOf(sk));
+      if (!$('#preview').textContent.includes(word)) return `${key}: the preview does not say "${word}"`;
+      const met = new Set(), own = window.skillTarget; window.skillTarget = (a, k, x, ...rest) => { if (a === hero) met.add(x.uid); return own(a, k, x, ...rest); };
+      try { tap(t); if (C.phase !== 'anim') return key + ': the tap did nothing'; await waitFor(() => !EXP.combat || C.phase === 'player' && C.activeUid !== null, 20000); }
+      finally { window.skillTarget = own; }
+      const want = sk.to === 'allA' ? C.heroes : sk.to === 'allE' ? foe : foe.slice(0, 2);
+      return want.every(x => met.has(x.uid)) && met.size === want.length || `${key}: a tap on one reached ${met.size} of ${want.length}`; };
+    for (const a of [[C.heroes[2], 'Bell of Dawn', C.heroes[0], 'Whole party'], [u.witch, 'Whiteout', foe[1], 'All foes'], [u.warden, 'Halberd Sweep', foe[1], 'All in reach']]) {
+      const ok = await use(...a); if (ok !== true) return ok; }
+    return true;
+  }
+
   async function skillChecks(step) {
+    await step('skills: a tap on one figure is enough for a skill that takes everyone', tapAllCheck);
     await step('skills: every class has six, opened by level, each with whole texts', dataCheck);
     await step('skills: rest and uses hold, combos and the real stun chance are shown', limitsCheck);
     await step('skills: guard, taunt, block, ward and strike back', protectCheck);
