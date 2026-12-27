@@ -5,8 +5,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** Painted terrain canvas, kept between renders (a render rebuilds the DOM, the terrain only changes with layout/size). */
-let _vTer=null;
+let _vTer=null; // the painted terrain, kept between renders: it only changes with layout, size and what stands on it
 let _vTerJob=/** @type {any} */(null); // the terrain being painted ahead, {key, it: its steps} (villageAhead)
 /** Geometry of the world for this viewport, in cells (road coordinates: see village-deco.js). */
 function villageGeo(){
@@ -134,7 +133,8 @@ function villageGroundLater(key,geo,houses){ if(!_vTerJob||_vTerJob.key!==key)_v
  *  the road still had in line is of no use any more. */
 function villageAhead(){ AHEAD.q.length=0; aheadJob('village',ms=>{ const end=performance.now()+ms; if(UI.screen==='hub')return true;
  if(!_vTerJob){ if(!vSnowReady())return null; const geo=villageMeasure(),key=villageTerrainKey(geo);
-  if(_vTer&&_vTer.key===key&&!_vTer.lost)return true; _vTerJob={key,it:villageTerrainSteps(key,geo,villageSites())}; return false; }
+  if(EXP)villageStrideAhead(partyHeroes(),geo.cs); if(_vTer&&_vTer.key===key&&!_vTer.lost)return true;
+  _vTerJob={key,it:villageTerrainSteps(key,geo,villageSites())}; return false; }
  while(performance.now()<end)if(_vTerJob.it.next().done){ _vTerJob=null; return true; }
  return false; }); }
 /** The village's layout while something else is on screen: its bars are put on the page unseen, for the room they leave. */
@@ -300,7 +300,7 @@ function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-
 </div>
   ${uiFoot([{label:Tx('Continue in Village'),act:'closeModal'},
    {label:Tx('Begin a New Campaign'),act:'confirmNewCampaign',tone:'primary'}])}</div>`,'',true); }
-/** A seal not yet announced in the village (a location boss beaten): one modal per seal, the end of that act. */
+/** A seal the player was not told of (the summary says it, returnToVillage marks it; the game was closed on it): one modal per seal. */
 function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
  const n=sealsHeld(),seen=G.sealsSeen||0; if(n<=seen)return;
  G.sealsSeen=seen+1; save(); const bosses=sealBosses(),all=bosses.length;

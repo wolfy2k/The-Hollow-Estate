@@ -803,6 +803,23 @@
       if (kind() !== 'gain') return 'the tip hides the find'; MSG.gain.until = 0; msgSync(); if (kind() !== 'tip') return 'the tip did not come back';
       narrRelease(); return (MSG.tips.length === 1 && /general/.test(MSG.tips[0].html)) || 'tips left: ' + MSG.tips.length;
     });
+    await step('messages: in a fight an attack shows over a tip, a tip goes once the player moves on, the targeting tip comes at once', async () => {
+      await toCombat({}); await waitFor(() => EXP.combat && EXP.combat.phase === 'player' && activeUnit(), 8000); msgReset();
+      const says = t => !!MSG.cur && MSG.cur.html.includes(t); guide('first tip'); guide('second tip'); if (!says('first tip')) return 'no tip';
+      msgLine('a foe attacks'); if (!says('a foe attacks')) return 'the tip hides the attack';
+      MSG.line = null; msgSync(); if (!says('first tip')) return 'the tip did not come back';
+      tipDone(); if (!says('first tip')) return 'a tip nobody had time to read is gone';
+      MSG.cur.at = -1e9; G.tut = {}; G.tutDone = false; const u = activeUnit(); EXP.combat.selSkill = null;
+      selectSkill(skillsOf(u).findIndex(k => !skillDisabledReason(u, k))); if (!G.tut.preview || !says('foretells')) return 'the targeting tip waits: ' + MSG.cur.html;
+      if (MSG.tips.some(m => m.html.includes('first tip'))) return 'the read tip stayed'; tipDone(true);
+      if (!says('second tip')) return 'after the blow: ' + (MSG.cur && MSG.cur.html);
+      MSG.cur.at = -1e9; msgLine('a foe attacks'); tipDone(); return !MSG.tips.length || 'a read tip came back from under a line';
+    });
+    await step('village: with fewer than four ready heroes the Stagecoach shows its arrivals, builders or not', async () => {
+      await DEV.toVillage({}); G.roster = []; G.coach = []; seatVolunteer(); G.village.job = { id: 'coach', up: true };
+      const t = () => villageJobSub('coach', villageSub('coach')).t; if (!/arrival/.test(t())) return 'hidden behind: ' + t();
+      while (G.roster.length < 4) G.roster.push(newArrival(0)); return /next week/.test(t()) || 'with four ready: ' + t();
+    });
     await step('summary: new quirks, the fallen and the long walk are named, HP fits the new flaw, no XP says why', async () => {
       await toExterior({ depth: '9' }); const T = TUNE.expedition, was = [T.returnQuirkChance, T.returnPosQuirkChance]; hideGuide();
       EXP.crests = 1; EXP.winXp = 0; EXP.fought = true; EXP.extractedBy = 'flare'; const x = partyHeroes()[3];

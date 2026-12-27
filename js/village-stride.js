@@ -10,10 +10,9 @@ function vfAlive(svg,w=38,h=56){ let puffs='';
   puffs+=`<i class="vbreath" style="left:${((x-r)/w*100).toFixed(1)}%;top:${((y-r)/h*100).toFixed(1)}%;width:${(r*200/w).toFixed(1)}%;`
    +`background:${f}"></i>`; return ''; })+puffs; }
 const VF_POSES=16,VF_CELL=[56,68]; // poses in one full stride; a pose's box, 9 and 6 wider than the figure's at each side
-const _vfWalks=/** @type {Map<string,string>} */(new Map());
-/** The figure in every pose of its stride side by side, as a CSS picture ('' when it has no limbs to swing): legs and arms
- *  turned about their joints, the parts between them painted once and reused. */
-function villageStride(svg){ let url=_vfWalks.get(svg); if(url!=null)return url;
+/** The figure in every pose of its stride side by side, as an SVG file ('' when it has no limbs to swing): legs and arms
+ *  turned about their joints, the parts between them written once and reused. */
+function villageStrideSVG(svg){
  const body=svg.slice(svg.indexOf('>')+1,svg.lastIndexOf('</svg>'));
  const limb=/<g class="([\w -]+)" data-o="([\d.]+) ([\d.]+)">(.*?)<\/g>/g;
  const parts=[]; let at=0,m; while((m=limb.exec(body))){ parts.push([body.slice(at,m.index)],[m[4],m[1],m[2],m[3]]); at=limb.lastIndex; }
@@ -25,9 +24,30 @@ function villageStride(svg){ let url=_vfWalks.get(svg); if(url!=null)return url;
   +'<feDropShadow dx="0" dy="2.8" stdDeviation="1.9" flood-color="#02050c" flood-opacity=".68"/></filter>';
  const sheet=`<svg xmlns="http://www.w3.org/2000/svg" width="${cw*n}" height="${ch}"><defs>${shade}`
   +`${parts.map(([d],i)=>`<g id="p${i}">${d}</g>`).join('')}</defs>${Array.from({length:n},(_,k)=>pose(k)).join('')}</svg>`;
- url=parts.length<2?'':`url("data:image/svg+xml,${encodeURIComponent(sheet)}")`;
- if(_vfWalks.size>60)_vfWalks.clear(); _vfWalks.set(svg,url); return url; }
+ return parts.length<2?'':'data:image/svg+xml,'+encodeURIComponent(sheet); }
+/** The strips by size and figure: id, url: the painted picture ('' while it is coming, null: no limbs). Shown as the drawing it is,
+ *  a strip had the graphics chip draw 700 shapes and 16 soft shadows for everybody who set out (a phone froze for 100 to 200 ms). */
+const _vfWalks=/** @type {Map<string,{id:number,url:string|null}>} */(new Map());
+let _vfWalkN=0,_vfLine=Promise.resolve();
+/** The strip of a figure for a map with cells of `cs` px. Asking for it is what paints it, one by one, in the pauses of the page. */
+function villageStride(svg,cs){ const px=cs*.44/38*Math.min(3,devicePixelRatio||1),k=Math.ceil(px*4)/4,key=k+'|'+svg;
+ let W=_vfWalks.get(key); if(W)return W; const file=villageStrideSVG(svg); W={id:++_vfWalkN,url:file?'':null}; _vfWalks.set(key,W);
+ if(_vfWalks.size>60){ const [old,O]=_vfWalks.entries().next().value; if(O.url)URL.revokeObjectURL(O.url); _vfWalks.delete(old); }
+ const it=W; if(file)_vfLine=_vfLine.then(()=>villageStridePaint(it,file,k)); return W; }
+/** Paint it pose by pose and hand it to those who wait for it on the map. If that fails they get the drawing. */
+async function villageStridePaint(W,file,k){ const [cw,ch]=VF_CELL,n=VF_POSES,w=Math.ceil(cw*k),h=Math.ceil(ch*k); let url=file;
+ const wait=ms=>new Promise(r=>{ setTimeout(r,ms); }),idle=window.requestIdleCallback; // check-ok: cosmetic
+ const pause=async()=>{ while(UI.screen==='expedition'&&EXP&&!EXP.over)await wait(400); // the road has better things to do
+  await (idle?new Promise(r=>idle(r,{timeout:60})):wait(8)); };
+ try{ const im=new Image(),c=document.createElement('canvas'); im.src=file; await im.decode(); c.width=w*n; c.height=h;
+  const g=c.getContext('2d',{willReadFrequently:true}); // painted by the processor: the graphics chip is what this spares
+  for(let i=0;i<n;i++){ await pause(); g.drawImage(im,i*cw,0,cw,ch,i*w,0,w,h); g.getImageData(0,0,1,1); } // now, not all at the end
+  const b=await new Promise(r=>c.toBlob(r)); if(b)url=URL.createObjectURL(/** @type {Blob} */(b)); }
+ catch(e){ console.warn('Hollow Estate:',e); }
+ W.url=url; $$(`#vworld [data-walk="${W.id}"]`).forEach(e=>{ e.style.backgroundImage=`url("${url}")`; }); }
 /** A figure's art (villageWalkerSVG, villageHeroSVG ...) as it walks: its strip of poses, its breath over it. */
-function villageStrideHTML(art){ if(!art.startsWith('<svg'))return art; // it brings its own strip (.vwolf)
- const k=art.indexOf('</svg>')+6,url=villageStride(art.slice(0,k)); if(!url)return art;
- return `<i class="vwk-step"><i style='background-image:${url}'></i></i>${art.slice(k)}`; }
+function villageStrideHTML(art,cs){ if(!art.startsWith('<svg'))return art; // it brings its own strip (.vwolf)
+ const k=art.indexOf('</svg>')+6,W=villageStride(art.slice(0,k),cs); if(W.url===null)return art;
+ return `<i class="vwk-step"><i data-walk="${W.id}"${W.url?` style='background-image:url("${W.url}")'`:''}></i></i>${art.slice(k)}`; }
+/** Have the strips of these heroes painted before they walk in from the road. */
+function villageStrideAhead(heroes,cs){ heroes.forEach(h=>villageStrideHTML(villageHeroSVG(h.cls),cs)); }

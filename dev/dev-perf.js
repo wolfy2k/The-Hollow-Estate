@@ -263,6 +263,17 @@
       if (!await waitFor(() => $('.vterrain') !== old, 8000)) return 'the new ground never came';
       const fits = _vTer.key === villageTerrainKey(villageGeo()) && $('.vterrain') === _vTer.cv;
       return fits && $$('.vterrain').length === 1 || 'not the ground of this village'; });
+    await step('people who walk: their strip of poses is a painted picture, never a drawing the graphics chip has to follow', async () => {
+      await DEV.toVillage({ best: '3' }); G.stats.expeditions = 1; UI.vReturn = G.roster.slice(0, 2).map(h => h.id); _vPage = null; render();
+      const all = () => $$('#vworld [data-walk]'), got = e => /^url\("blob:/.test(e.style.backgroundImage); if (all().length < 2) return 'nobody walks';
+      if (all().some(e => /svg/.test(e.style.backgroundImage))) return 'a drawing on the map';
+      if (!await waitFor(() => all().length && all().every(got), 8000)) return 'the strips never came';
+      const im = new Image(); im.src = all()[0].style.backgroundImage.slice(5, -2); await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0);
+      const w = im.width / VF_POSES, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      for (let k = 0; k < VF_POSES; k++) { let n = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < w; x++) if (d[(y * c.width + k * w + x) * 4 + 3] > 200) n++;
+        if (n < w * c.height * .08) return `pose ${k} is empty`; }
+      return w >= villageGeo().cs * .4 * 56 / 38 * Math.min(3, devicePixelRatio) || `blurred: a pose of ${w} px`; });
     await step('portraits: small copies, one for every hero', async () => {
       for (const c of Object.keys(CLASSES)) { const d = document.createElement('div'); d.innerHTML = portraitHTML(c); const im = d.querySelector('img');
         try { await im.decode(); } catch (e) { return c + ' has none: python dev/make_portraits.py'; }
@@ -347,6 +358,16 @@
       if (h !== '0000000') return 'another sharpness in the middle of a walk: ' + h;
       const d = paceRun(...times(20, 16.7)); return d === '0'.repeat(20) || 'fast phone: ' + d;
     });
+    await step('an even pace: every second beat of a fast screen is drawn, every beat of a slow one', () => {
+      const keep = structuredClone(EVEN), off = QUAL.off, s = scene(), w = s.walking; QUAL.off = false; let t = 5000;
+      /** Beats of these lengths; the gaps between the pictures drawn in the second half of them. */
+      const run = (half, walking, beats) => { Object.assign(EVEN, { half, last: t, drawn: 0, beat: 16.7, gaps: [], bad: 0 }); s.walking = walking; const at = [];
+        beats.forEach((ms, i) => { if (stageBeat(t += ms) && i > beats.length / 2) at.push(t); }); return [...new Set(at.slice(1).map((v, i) => (v - at[i]).toFixed(1)))].sort().join(); };
+      const all = ms => Array(400).fill(ms), jerky = Array.from({ length: 800 }, (_, i) => i % 3 ? 8.3 : 16.6);
+      try { const got = { '120 on a phone': [run(true, 1, all(8.3)), '16.6'], '60 on a phone': [run(true, 1, all(16.7)), '16.7'], '90 on a phone': [run(true, 1, all(11.1)), '11.1'],
+        '144 on a computer': [run(false, 1, all(6.9)), '6.9'], 'uneven walks on a computer': [run(false, 1, jerky), '16.6'] };
+        for (const [k, [is, want]] of Object.entries(got)) if (is !== want) return `${k}: ${is}, not ${want}`; return true;
+      } finally { Object.assign(EVEN, keep); QUAL.off = off; s.walking = w; } });
     await step('figure press: heroes are posed live on the GPU, breathe, and come back after a lost context', async () => {
       const C = await toCombat({ enemies: 'hound,servant' }); if (!pressOn()) return true;
       const up = () => heroSlots(C).every(s => s && s.fig);

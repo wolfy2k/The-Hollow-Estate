@@ -10,8 +10,8 @@
    event - Death's Door, a death, a breakdown, a boss's turn, a camp. Nothing overwrites it; a fight waits for it (msgHold).
    gain  - what a won fight, a chest or a find gave, as one total. Stays until the party moves on.
    tip   - first steps, with "Got it".
-   What is due next: event, a gain nobody has read yet, tip, gain, line, hint. An event or a fresh gain keeps the panel for its reading
-   time first, so a tip never hides what a find gave. */
+   What is due next: event, a gain nobody has read yet, in a fight the line (who attacks whom), tip, gain, line, hint. An event or a
+   fresh gain keeps the panel for its reading time first, so a tip never hides what a find gave. */
 /** @type {{cur:Msg|null, events:Msg[], tips:Msg[], gain:Msg|null, line:Msg|null, hint:Msg|null, t:any, dock:number, lowAt:number}} */
 const MSG={cur:null,events:[],tips:[],gain:null,line:null,hint:null,t:0,dock:0,lowAt:0};
 /** Reading time of a text in ms: grows with its length. */
@@ -20,7 +20,8 @@ function msgRead(text){ return clamp(1500+String(text).replace(/<[^>]*>/g,'').le
 function msgPick(now){ const M=MSG,c=M.cur,note=M.events.find(m=>m.note); if(note)return note; // an answer to a tap comes at once
  if(c&&c.until!=null&&c.until>now&&(M.events.includes(c)||M.gain===c))return c; // being read
  const g=M.gain,fresh=g&&(g.until==null||g.until>now)?g:null;
- return M.events[0]||fresh||M.tips[0]||g||M.line||M.hint; }
+ const blow=EXP&&EXP.combat&&M.line&&M.line.ms<Infinity?M.line:null; // a tip never hides a foe's attack
+ return M.events[0]||fresh||blow||M.tips[0]||g||M.line||M.hint; }
 /** Drop what has been read, show what is due, wake up when that changes. */
 function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performance.now(),C=EXP&&EXP.combat;
  const over=m=>!!m&&m.until!=null&&m.until<=now;
@@ -31,7 +32,7 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  // more news waiting in a fight: the event being read makes way sooner
  if(C&&n&&n.kind==='event'&&M.events.some(m=>m!==n&&m.kind==='event'))
   n.until=Math.min(n.until,(n===M.cur?n.at||now:now)+TUNE.ms.eventQueue);
- if(n!==M.cur){ const low=el.classList.contains('low'); if(low)M.lowAt=now; M.cur=n;
+ if(n!==M.cur){ tipRead(now); const low=el.classList.contains('low'); if(low)M.lowAt=now; M.cur=n;
   if(n){ n.at=now; el.innerHTML=n.html; el.className=`show m-${n.kind}${n.tone?' '+n.tone:''}${low?' low':''}`; }
   else el.classList.remove('show'); msgPlace(); } // the old text stays while it fades
  clearTimeout(M.t);
@@ -120,11 +121,17 @@ function msgTap(){ const M=MSG,c=M.cur; if(!c||c.kind==='tip')return false;
 /** A tap on the scene while things move ends the event being read; nothing else on the panel stands in the way of hurrying. */
 function msgSkip(){ return MSG.events.includes(/** @type {Msg} */(MSG.cur))&&msgTap(); }
 /* ---- tips ---- */
-/** A first-run tip: waits for its turn and stays until "Got it" or a tap on the scene. */
+/** A first-run tip: waits for its turn and stays until "Got it", a tap on the scene or the player's next move (tipDone).
+ *  here 'pick': about the skill in hand, so it comes at once and goes with it. @param {string} text @param {boolean|'pick'} here */
 function guide(text,here=false){ if(!$('#msg')||MSG.tips.length>3)return; srSay(text);
  const ok=uiBtn({label:Tx('Got it'),act:'hideGuide',size:'sm'});
- MSG.tips.push({kind:'tip',tone:'',ms:0,here,html:`<span class="m-med">${barIcon('tip')}</span>
+ MSG.tips[here==='pick'?'unshift':'push']({kind:'tip',tone:'',ms:0,here,html:`<span class="m-med">${barIcon('tip')}</span>
   <div class="m-body"><div class="m-sub">${text}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }
+/** The tip on the panel counts as seen once it has stood there a moment, also when something covers it afterwards. */
+function tipRead(now){ const c=MSG.cur; if(c&&c.kind==='tip'&&now-(c.at||0)>1200/scene().speed)c.read=true; }
+/** The player went on (a button, a card, a key): a tip already seen goes, one that came only this moment stays.
+ *  acted: the turn is used, so a tip about the skill in hand is over too. */
+function tipDone(acted=false){ tipRead(performance.now()); MSG.tips=MSG.tips.filter(m=>m.here==='pick'?!acted:!m.read); msgSync(); }
 function guideReset(){ MSG.tips=[]; msgSync(); }
 registerFns({msgTap});

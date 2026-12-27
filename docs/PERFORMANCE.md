@@ -46,7 +46,7 @@ pictures, a flame is one picture stretched and leant over, a spark a dot pulled 
 | a big picture of a room or a region | a generator that `yield`s between its parts, lined up in `stageAhead` with `aheadJob` | `scene-ahead.js` |
 | the darkness and the colour grade | already one veil a third of the size, painted anew only when a light moved by more than a pixel or after 90 ms (`veilMoved`): add a light with `sceneLight`, not another full-screen pass | `scene-render.js` |
 | the road map | `roadLandCanvas`: one picture per state (`roadLandKey`), painted ahead by `roadMapAhead` while the party stands | `expedition-map-land.js` |
-| a villager who walks | `villageWalkOne`: a strip of 16 poses stepped through | `village-stride.js` |
+| a villager who walks | `villageWalkOne`: a strip of 16 poses, painted once into a picture (`villageStride`), stepped through | `village-stride.js` |
 | **one** hero standing in a village window | `heroFigHTML` / `heroFigure`: the press at 20 poses a second while it can be seen. Not for lists: four at once made 40 % of the frames late | `village-hero.js` |
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
 | small pictures in a list drawn anew at every tap (the plans of Build) | a canvas of each, painted once while the village shows (`villageThumbs`) and put into its place after `innerHTML`. A new `<img>` is unpacked by a phone after the list shows: empty cells, then pictures | `village-build.js` |
@@ -108,6 +108,10 @@ The last resort, for a phone slower than expected, or one that got warm and slow
 Words and buttons are HTML and stay sharp. It learns: a step that did not help is taken back, and it tells a capped frame rate from a slow phone.
 It changes only while the party stands or fights: another sharpness means painting all that is kept anew.
 Off in dev sessions; `?pace=1` turns it on.
+
+**An even pace** (`stageBeat`, same file) comes before it: on a screen of 100 beats a second or more a phone draws the stage on every second beat. A phone that cannot keep 120 shows one
+picture for one beat and the next for two, and the world behind the heroes scrolls by jerks (owner, 2026-12-27: walks at 64 to 82 frames a second felt worse than a plain 60). A computer
+does it only after its own walks were uneven. The village is the browser's own animation and keeps the full speed. The report counts pictures drawn, not beats.
 
 ## Numbers from a real phone (`js/dev-stats.js`)
 Open the game with `?devmenu=1`, then **Dev → Performance → Stats on screen**, play until it stutters, **Copy report**, and paste it to whoever looks into it.
@@ -218,6 +222,14 @@ with the phone warm by then. Our own part, phone-sized, CPU slowed three times:
 What was behind them: the stage went on being drawn under the summary, so its ground was not ready when the party came home (now the stage rests there, and nothing blurs it); a changed ground
 was painted whole in the frame of the tap; every portrait unpacked a picture of 640 px and the hall behind it one of 1920; and the pace keeper changed the sharpness in the middle of a walk, which
 painted everything kept anew. Whether the deep walks were slow for that reason or for the heat alone is not known.
+
+Eighth round, led by the next report (version 1.163): 110 frames a second in the village, but freezes of 100 to 225 ms in which none of our code ran. Taking the village apart on an emulated GPU
+(what the graphics chip spends on painting it anew; each part hidden by turns) showed who it was: the strip of poses of everybody who walks was an SVG, 700 shapes and 16 soft shadows.
+| what the graphics chip draws | before | after |
+|---|---|---|
+| the village anew, with people on their way: in all / longest piece | 312 to 347 / 64 ms | 92 to 104 / 6 to 16 ms |
+
+An SVG shown by the page is no picture to the graphics chip: it draws every shape of it, for every place it is shown. Many shapes or an SVG filter: paint it once into a picture.
 
 The first four rows of the first table, all times of the second and the third table: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
 So they say what the phone's processor is spared, not how many frames a second a certain phone shows.

@@ -102,7 +102,7 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
  if(!C&&!s.busy){
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();cycleDoor(e.key==='ArrowDown'?1:-1);return;}
   if((e.key===' '||e.key==='Enter')&&s.kbDoor&&s.doors.some(d=>d.id===s.hoverDoor)){e.preventDefault();
-   const id=s.hoverDoor; s.kbDoor=false; s.hoverDoor=null; moveToRoom(id); return;}
+   const id=s.hoverDoor; s.kbDoor=false; s.hoverDoor=null; tipDone(); moveToRoom(id); return;}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();walkDirection(e.key==='ArrowRight'?1:-1);}
   if(e.key===' '||e.key==='Enter'){e.preventDefault();
    const room=EXP.map.rooms[EXP.room];

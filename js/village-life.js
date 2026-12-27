@@ -85,7 +85,7 @@ function villageWalkOne(w,geo,pts,o,delay,gen){
  const d=delay<0?Math.max(-dur*.82,delay):delay;
  w.insertAdjacentHTML('beforeend',`<i class="vwk${h?' vhero':''}" style="--wk:${o.sz};--bob:${(.32/o.sp).toFixed(2)}s"`
   +(h?` data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}"`:'')
-  +`>${glow}<i class="vwk-flip"><i class="vwk-fig">${villageStrideHTML(art)}</i></i></i>`);
+  +`>${glow}<i class="vwk-flip"><i class="vwk-fig">${villageStrideHTML(art,geo.cs)}</i></i></i>`);
  const el=/** @type {HTMLElement} */(w.lastElementChild); _vWalkN++; if(h)_vHeroOut.add(h.id);
  const last=flips.length?flips[flips.length-1][1]:face0;
  // an animation without a change cannot go to the compositor and would keep the whole page updating: no turn, no animation

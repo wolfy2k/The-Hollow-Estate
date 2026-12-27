@@ -141,6 +141,7 @@ function langRowHTML(){ const all=Object.entries(LANGS); if(all.length<2)return 
  return `<div class="set-row"><span class="set-lab">${Tx('Language')}</span>${
   uiPick(all.map(([k,n])=>({label:n,act:'setLang',a1:k,pressed:k===LANG,attrs:`lang="${k}"`})),Tx('Language'),'set-wide')}</div>`; }
 function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); save(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
+ if(k==='text'&&UI.screen==='hub')render(); // the top bar picks its rows by text size
  showSettings(); }
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
@@ -149,7 +150,8 @@ function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags
    count as already taught. Turn it off any time in Settings. */
-/** `here` = about the place where the party stands: it goes when they walk on. */
+/** `here` = about the place where the party stands: it goes when they walk on; 'pick' = about the skill in hand (guide).
+ *  @param {string} key @param {string} text @param {boolean|'pick'} here */
 function tut(key,text,here=false){ if(!G||G.tutDone||settings().tutOff)return false;
  G.tut=G.tut||{};
  if(G.tut[key])return false;

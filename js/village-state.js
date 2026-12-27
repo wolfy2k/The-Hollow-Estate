@@ -125,7 +125,7 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
  const aff=ready.filter(h=>h.affliction).length;
  switch(id){
   case 'coach': return !G.coach.length?S(''):G.roster.length>=rosterCap()?S(Tx('roster full'),true)
-   :S(Txn(G.coach.length,'{n} arrival','{n} arrivals'));
+   :S(Txn(G.coach.length,'{n} arrival','{n} arrivals'),ready.length<4); // no party without them: said over the builders' label too
   case 'shop': return storeLow()?S(Tx('low stock'),true):S('');
   case 'smith': return f(forgeCan('smith').length,Tx('can forge'));
   case 'guild': return f(forgeCan('guild').length,Tx('can train'));

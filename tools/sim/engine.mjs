@@ -34,7 +34,7 @@ export function rng(seed) {
    names defined only in other js/ files): no-ops, or the small value the caller needs.
    A real definition in a loaded file replaces the stub (function declarations win). */
 const NOOP_NAMES = ('updateHUD render renderVillage hint roadPanelsOff narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact fxMoment groundRing skillElem shake flash vignette srSay '
-  + 'audio tut guideReset hideGuide toast popRes modal closeModal confirmModal setPreview '
+  + 'audio tut guideReset hideGuide tipDone toast popRes modal closeModal confirmModal setPreview '
   + 'strikeBegin strikeTo strikeTip partyWins leaveFight stageAhead villageAhead partyAhead departAhead omenWarm renderPreview heroDetail villageGrowMark villageJobShow villageHouseView visitNews discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
   + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
 const PRE = `
