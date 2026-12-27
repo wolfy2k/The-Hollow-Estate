@@ -92,7 +92,7 @@ function villageWilds(geo,gen){ if(villageStill())return; const dark=vGaps(geo);
 /** Where the cross of the fallen `d` stands (world cells): beside the road, or under the plate of the place; null = not on this map. */
 function vFellSpot(geo,d){ const r=villageRng(villageHash(d.name+d.week)),side=r()<.5?-1:1;
  if(typeof d.at==='string'){ const o=geo.locs.find(q=>q.disc&&q.l.id===d.at);
-  return o?[o.x+side*(.8+r()*.5),o.y+o.bh/2+(vLocGated(o.l)?.66:.23)+r()*.2]:null; }
+  return o?[o.x+side*(.8+r()*.5),o.y+o.bh/2+(vLocGated(o.l)?geo.portrait?.88:.66:.23)+r()*.2]:null; }
  const c=Math.floor(d.at),f=d.at-c; if(c>=geo.K)return null;
  const u=c?vCampU(c)+(.27+f*.46)*V_CAMPGAP:V_U0+1.45+f*.6; // clear of the camps at both ends
  return vPt(geo,u,VMID+vRoadWave(u)+(c?side*(.62+r()*.3):1.15+r()*.2)); }
