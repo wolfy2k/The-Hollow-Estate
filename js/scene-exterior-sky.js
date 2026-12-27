@@ -103,7 +103,7 @@ function extMountainAt(camX,band){
  const mTop=extMountainTop(),mH=extMountainH(),mtn=extMountainCache(mH,band);
  const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
  const jx=extWrap(startX-camX*.026+margin,span)-margin,tip=mtn.tipY*jSc*mH/mtn.h;
- const jTop=PORTRAIT?EFLOOR+94-tip:mTop+mH-mH*jSc+climb*34;
+ const jTop=PORTRAIT?EFLOOR+94-tip:Math.max(mTop+mH-mH*jSc+climb*34,L.stageTop+(SHORT?26:76)-tip); // never behind the top bar
  return {depth,climb,jSc,mTop,mH,mtn,margin,jx,jTop,tipX:jx,tipY:jTop+tip}; }
 /* Layer 1: Prominent Bohemian mountain chain & iconic tower looming larger as the party climbs higher. */
 function extDrawMountains(ctx,camX,band){
@@ -139,11 +139,9 @@ function extDrawBeam(ctx,t,camX,band,dim){
 /* Layers 2 & 3: Seamless tiling distant conifer ridges + diagonal volumetric moonlight shafts. */
 function extDrawRidgesAndShafts(ctx,camX,band,horY){
  const [rH0,rH1]=extRidgeH(horY),r0=extRidgeTile(0,rH0,band),s0=camX*.15;
- for(let k=Math.floor((s0-24)/r0.width);k*r0.width-s0<VW+24;k++)
-  ctx.drawImage(r0,k*r0.width-s0,FLOOR-rH0-16,r0.width,rH0);
+ extRidgeRow(ctx,r0,s0,FLOOR-rH0-16,rH0);
  const r1=extRidgeTile(1,rH1,band),s1=camX*.30;
- for(let k=Math.floor((s1-24)/r1.width);k*r1.width-s1<VW+24;k++)
-  ctx.drawImage(r1,k*r1.width-s1,FLOOR-rH1-8,r1.width,rH1);
+ extRidgeRow(ctx,r1,s1,FLOOR-rH1-8,rH1);
  ctx.save(); ctx.globalCompositeOperation='screen';
  const span=VW+520;
  for(let i=0;i<4;i++){

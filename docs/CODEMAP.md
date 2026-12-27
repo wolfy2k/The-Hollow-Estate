@@ -88,9 +88,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-fx-draw.js (207) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
 - js/scene-passes.js (254) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (252) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
-- js/scene-exterior-trees.js (247) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
-- js/scene-exterior-sky.js (203) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
-- js/scene-exterior-road.js (277) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
+- js/scene-exterior-trees.js (254) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
+- js/scene-exterior-sky.js (201) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
+- js/scene-exterior-road.js (275) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
 - js/scene-exterior.js (170) Kingdom Two Crowns-inspired horizontal winter side-scroller for
 - js/scene-bg.js (32) Canvas background entry point (road or estate room) and the light on the floor under the party.
 - js/scene-bg-fx.js (81) Canvas atmosphere: edge vignette and drifting snow.
@@ -110,7 +110,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-interior-summit-land.js (50) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
 - js/scene-interior-summit-scape.js (183) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
 - js/scene-interior-summit-ground.js (102) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
-- js/scene-interior-summit-snow.js (109) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
+- js/scene-interior-summit-snow.js (110) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
 - js/scene-props.js (338) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (257) Estate curio, rest and boss room props (grave, dining table, confessional, rubble, cot, Steward's keys). The art is baked once
 - js/scene-props-mine.js (162) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
@@ -180,4 +180,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (823) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:100 · Over the map: plan tray, first steps:143 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):152 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:201 · Pages in modals:223 · Supplies page: storehouse list, curios beside the heirloom broker:319 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:349 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:813
 
-Total JS: 24304 lines in 148 files.
+Total JS: 24308 lines in 148 files.
