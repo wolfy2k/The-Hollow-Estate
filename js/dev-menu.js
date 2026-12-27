@@ -169,7 +169,7 @@ function devShow(){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catc
 function devHide(){ dstatOn(false); try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
  toast('Dev menu hidden · bring it back with three taps on the title'); }
 /** Hear one theme wherever you are ('' = the music of the place again). */
-const devMusic=k=>{ if(k==='win'||k==='warn')musicSting(k); else { MUS.force=k; delete MUS.at[k]; soundTick(); } };
+const devMusic=k=>{ if(k==='win'||k==='warn')musicSting(k); else { MUS.force=k; delete MUS.at[k]; MUS.place=''; soundTick(); } };
 const DEV_ACTS={
  ...Object.fromEntries(['',...Object.keys(THEMES)].map(k=>['mus_'+k,()=>devMusic(k)])),
  ...Object.fromEntries(Object.keys(CLASSES).map(c=>['hire_'+c,()=>devHire([c])])), hireAll:()=>devHire(devMissing()), heroes:devHeroes,
