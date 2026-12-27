@@ -149,7 +149,8 @@ function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags
    count as already taught. Turn it off any time in Settings. */
-/** `here` = about the place where the party stands: it goes when they walk on. */
+/** `here` = about the place where the party stands: it goes when they walk on; 'pick' = about the skill in hand (guide).
+ *  @param {string} key @param {string} text @param {boolean|'pick'} here */
 function tut(key,text,here=false){ if(!G||G.tutDone||settings().tutOff)return false;
  G.tut=G.tut||{};
  if(G.tut[key])return false;

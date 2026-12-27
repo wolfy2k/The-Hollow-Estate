@@ -8,7 +8,8 @@
 /** A row of fact chips under the page header; a chip is a string or {t, warn}. */
 function pgChips(list){ return !list.some(Boolean)?'':`<div class="pg-chips">${list.filter(Boolean).map(c=>typeof c==='string'
  ?`<span class="pg-chip">${c}</span>`
- :`<span class="pg-chip${c.warn?' warn':''}"${c.tip?` title="${c.tip}"`:''}>${c.t}</span>`).join('')}</div>`; }
+ :`<span class="pg-chip${c.warn?' warn':''}">${
+  c.tip?`<span class="tell" ${tellAttrs(c.tip)}>${c.t}</span>`:c.t}</span>`).join('')}</div>`; }
 /** One line that says, once for the whole page, why its buttons are off ('' = nothing). */
 function pgWhy(text){ return text?`<p class="small pg-why">${text}</p>`:''; }
 /** The page's list of rows, or a quiet line when it is empty. */
