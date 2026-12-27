@@ -1343,6 +1343,15 @@
       }
       closeModal(); roadPanelsOff(); updateHUD(); return true;
     });
+    await step('the open map leaves the signposts and door signs readable', async () => {
+      const go = { road: () => toExterior({}), estate: () => toExplore(), summit: () => toExplore({ mission: 'steps' }) };
+      for (const k in go) {
+        await go[k](); const s = scene(); if (!await waitFor(() => !s.busy && s.doors.length > 0, 4000)) return k + ': no way on';
+        toggleMap(); await sleep(500); const rec = s.doorRec || 0, open = s.mapOpen; roadPanelsOff(); updateHUD();
+        if (!open) return k + ': the map did not open'; if (rec > .05) return `${k}: signs faded by ${rec.toFixed(2)}`;
+      }
+      return true;
+    });
     await step('road: a fight puts away the open map, pack and lantern', async () => {
       for (const k of ['mapOpen', 'lootOpen', 'lightOpen']) {
         await toExterior({}); await waitFor(() => !scene().busy, 4000); const s = scene();
