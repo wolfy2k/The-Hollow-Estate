@@ -27,7 +27,7 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  if(bossObjective(mission))rooms[far].type='boss';
  if(mission.objective==='ascent')rooms[far].peak=true; // the summit cross stays an empty clearing
  const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5);
- const battleCount=Math.max(2,Math.round(n*.45));
+ const battleCount=Math.max(2,Math.round(n*TUNE.expedition.foeRooms));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';

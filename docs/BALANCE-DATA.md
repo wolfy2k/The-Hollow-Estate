@@ -39,7 +39,10 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 - 2026-12-26, **cesta uklidňuje méně** (oheň `exterior.restCalm` 8 → 4, tichá cesta `quietCalm` 5–9 → 2–4; přístřešek dál −8), **slovo Fit počítá i sestavu** (`lineupOdds`; XP dál jen výbava a úroveň) a **questy doporučují stejný balík jako Cesta**. Hrdina s 65 stresu odloží na výpravě ke Campu 1 asi 12 (dřív 19), ke Campu 3 asi 30 (dřív 45); kam parta dojde, se nemění. 16 kampaní na hráče: Krakonoš neopatrný 9/16 → 13/16, silný 16/16 → 14/16 (v rámci náhody).
 - (tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
 - 2026-12-27, **útěk v lokacích jako na Cestě** (zpět do předchozí místnosti, nepřátelé svou drží, stojí i zlato a světlo; místnost s nepřáteli je prozkoumaná až po výhře). Bot nepřátele dřív útěkem obcházel. 40 kampaní, 60 týdnů, před → po:
-  z výprav do lokací skončí ústupem 4 % → 19 % (nejvíc „prozkoumej“: The Deep Winter 9 → 48, Before the Storm 3 → 31, The Servants’ Wing 5 → 36 ústupů), padlí na kampaň 2,9 → 4,4, Krakonoš 33 → 26 ze 40, Summit týden 30 → 34, medián zlata na konci 67 tis. → 18 tis. Čísla se nedolaďovala.
+  z výprav do lokací skončí ústupem 4 % → 19 % (nejvíc „prozkoumej“: The Deep Winter 9 → 48, Before the Storm 3 → 31, The Servants’ Wing 5 → 36 ústupů), padlí na kampaň 2,9 → 4,4, Krakonoš 33 → 26 ze 40, Summit týden 30 → 34, medián zlata na konci 67 tis. → 18 tis. Proto další řádek.
+- 2026-12-27, **méně místností s nepřáteli v lokacích** (majitel): `TUNE.expedition.foeRooms` .45 → .36, tj. o jednu méně všude kromě nejkratší výpravy (7 místností: dál 3). Stejných 40 kampaní, .45 → .36:
+  ústupy 19 % → 12 %, padlí 4,4 → 2,8, medián zlata 18 → 46 tis., Krakonoš 26 → 28 ze 40, zlato na výpravu beze změny (2 150 → 2 180). Zkoušeno i .30 (ústupy 11 %, skoro nic navíc) a .25 (7 %, téměř stará obtížnost,
+  ale jen 2–3 boje na výpravu a vlčí lov bez náhradní smečky).
 
 ## Naměřené tabulky
 
