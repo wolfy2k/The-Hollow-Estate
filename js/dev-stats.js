@@ -7,10 +7,11 @@
    and must load in the order listed in index.html. */
 'use strict';
 const DSTAT_KEY='hollow-dev-stats';
-/** raf, last: the clock; deep, own, notes: the game's work since the last frame; before: that of the frame before (a picture painted
- *  in one frame is put on the screen at the end of it, so the next one comes late); laf: long frames as the browser saw them;
+/** raf, last: the clock; deep, own, notes: the game's work since the last frame, drew: was the stage drawn in it; before: the work of
+ *  the frame before (a picture painted in one frame is put on the screen at the end of it, so the next one comes late); laf: long
+ *  frames as the browser saw them;
  *  tap: the last touch [what, when]. */
-const DSTAT={on:false,raf:0,last:0,t0:0,timer:0,deep:0,own:0,notes:/** @type {any[]} */([]),before:/** @type {any[]} */([]),
+const DSTAT={on:false,raf:0,last:0,t0:0,timer:0,deep:0,own:0,drew:false,notes:/** @type {any[]} */([]),before:/** @type {any[]} */([]),
  gaps:/** @type {number[]} */([]),owns:/** @type {number[]} */([]),beat:16.7,places:/** @type {Record<string,any>} */({}),
  work:/** @type {Record<string,number[]>} */({}),slices:/** @type {any[]} */([]),hits:/** @type {any[]} */([]),laf:/** @type {any[]} */([]),
  back:/** @type {Record<string,any>} */({}),cv:/** @type {WeakRef<HTMLCanvasElement>[]} */([]),look:/** @type {any} */(null),
@@ -31,14 +32,16 @@ function dstatPlace(){ const scr=devScreen(),d=EXP&&EXP.depth||0,at=` ${Math.flo
 
 /* ---------- measuring ---------- */
 function dstatWrap(n,name){ const w=/** @type {any} */(window),f=w[n]; if(typeof f!=='function'||DSTAT.back[n])return; DSTAT.back[n]=f;
- w[n]=function(...a){ const D=DSTAT; if(!D.deep)dstatFrame(); const what=name(a),t=performance.now(); D.deep++;
+ w[n]=function(...a){ const D=DSTAT; if(!D.deep)dstatFrame(); const what=name(a),t=performance.now();
+  D.deep++; if(what==='scene')D.drew=true;
   try{ return f.apply(this,a); }finally{ const ms=performance.now()-t; if(!--D.deep)D.own+=ms;
    if(ms>1.5||/^(painted|late)/.test(what))D.notes.push([what,ms]);
    const o=D.work[what]||(D.work[what]=[0,0,0]); o[0]++; o[1]+=ms; o[2]=Math.max(o[2],ms); } }; }
 function dstatTick(){ DSTAT.raf=requestAnimationFrame(dstatTick); dstatFrame(); }
 /** Has a new frame begun? Then the last one is over: close its books. Asked before the first work of a frame, whoever does it, so
  *  no work is booked to the wrong one. */
-function dstatFrame(){ const D=DSTAT,now=Number(document.timeline.currentTime),ms=now-D.last; if(!(ms>0))return; D.last=now;
+function dstatFrame(){ const D=DSTAT,now=Number(document.timeline.currentTime),ms=now-D.last; if(!(ms>0))return;
+ if(EVEN.half&&scene().raf&&!D.drew&&ms<40)return; D.last=now; D.drew=false; // a beat left out (stageBeat)
  const own=D.own,notes=D.notes; D.own=0; D.notes=[];
  if(ms<2500&&!document.hidden&&!DEVM.open){ // the drawer of the dev menu is not the game
   const S=dstatSlice(now); S.n++; S.ms+=ms; S.own+=own; if(dstatLate(ms))S.late++;
