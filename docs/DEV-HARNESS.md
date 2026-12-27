@@ -4,7 +4,7 @@ Code: `dev/dev-clock.js` (the clock of the tests), `dev/dev-core.js` (seed, help
 
 ## Verify (`npm run verify`): the default after an edit
 Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).
-`--dry` prints the plan, `--full` runs all 12 suites in parallel (~2 min in a 4-core cloud container, one browser per core; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note. Editing steps in `dev/dev-smoke.js` or `dev/dev-checks.js` runs only the parts edited (`TESTS`); editing the runner or a shared helper there runs all of them.
+`--dry` prints the plan, `--full` runs all 12 suites in parallel (just under 2 min in a 4-core cloud container, one browser per core; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note. Editing steps in `dev/dev-smoke.js` or `dev/dev-checks.js` runs only the parts edited (`TESTS`); editing the runner or a shared helper there runs all of them.
 
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=8&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
@@ -13,7 +13,12 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 - Flags: `npm run smoke -- --steps` lists every step with its seconds (look here first when a suite gets slow); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
 - `--slow=6` gives the page a sixth of the processor. A step that fails only then would fail now and then on a busy computer: run it so before trusting a new one.
 - A run has no time limit as a whole; it fails when one step gets nowhere for two minutes, and names that step.
-- Long suites run in parts side by side: `hub` + `combat` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` (control), `frames` (`--gl`) + `finds` (perf). Every part must set out by itself.
+- Long suites run in parts side by side: `hub` + `combat` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` (control), `ahead` + `frames` (both `--gl`) + `finds` (perf). Every part must set out by itself.
+- Time runs up to four times as fast as on the wall (`--rate=4`, `dev/dev-clock.js`), but never more than 34 ms a frame, and Chrome draws frames as
+  fast as it can: the game sees the frames of a busy computer, only sooner. CSS animations are sped up by as much through the DevTools protocol.
+  `--show` runs at the pace of the wall. A page opened by hand with `?smoke=` does too.
+- Suites that ask what happens and not how it looks (`PLAIN` in `tools/smoke.mjs`) paint the stage at half its sharpness (`?px=.5`); perf and phone runs,
+  single steps and `--show` stay sharp, `--sharp` keeps all of them so. A step that reads pixels off the stage belongs in a perf suite.
 - WebGL is off without `--gl` (`--disable-3d-apis`): cloud containers emulate it on the CPU even with `--disable-gpu`, which cost 40 % of every suite.
 
 ### Writing a step that does not fail by chance

@@ -9,8 +9,8 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's or constant's body too (one call, no extra Read).
 3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, RoadLeg, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
 4. Verify with **`npm run verify`** once per logical change (not after every edit). It reads `git diff`, runs `check` (+ `tsc` if code changed) and only the smoke suites that cover the changed files, in parallel (a few seconds to ~50 s; docs/art/audio-only changes run `check` alone). `npm run verify -- --dry` shows the plan.
-   **`-- --full` runs every suite (~2 min in a 4-core cloud container): at most once, right before a push**, and only if code changed since the last run of every suite or foreign commits were merged in. Never for docs-only changes, never on top of a `verify` that already ran every suite. The file-to-suite map is `RULES` in `tools/verify.mjs`: add new `js/` files there.
-   Underlying tools, for targeted use: `npm run check` (~5 s), `npm run smoke -- <suite>` (~2-35 s; suites: campaign road village location control errand mine summit save economy visit perf). Never run the unfiltered `npm run smoke` (every suite one after another) during iteration, and never hand-drive an interactive browser subagent for routine checks (~150k tokens).
+   **`-- --full` runs every suite (just under 2 min in a 4-core cloud container): at most once, right before a push**, and only if code changed since the last run of every suite or foreign commits were merged in. Never for docs-only changes, never on top of a `verify` that already ran every suite. The file-to-suite map is `RULES` in `tools/verify.mjs`: add new `js/` files there.
+   Underlying tools, for targeted use: `npm run check` (~5 s), `npm run smoke -- <suite>` (~2-30 s; suites: campaign road village location control errand mine summit save economy visit perf). Never run the unfiltered `npm run smoke` (every suite one after another) during iteration, and never hand-drive an interactive browser subagent for routine checks (~150k tokens).
    **Visual / styling-only changes** (CSS, terrain, art): skip smoke; capture a single downscaled screenshot or contact sheet via **`npm run shot`** (`npm run shot -- village` or `npm run shot -- "?fixture=..."`) and read that one image (~1.5k tokens).
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
 6. The code map regenerates itself inside `npm run check` (no manual step). One commit per logical change.
@@ -75,7 +75,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`; its big attack and shadow: end of `docs/DESIGN-FOES.md`.
 - **Add a village page**: a house in `VBUILD` (`js/village-state.js`) + its page in `villagePage` (`js/village.js`), or a cell of the bottom bar (`villageBarHTML`); smoke list in `dev/dev-smoke.js`.
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
-- **Add a location** (missions, words, rooms, boss, art): the checklist in `docs/DESIGN-LOCATIONS.md`.
+- **Add a location** (missions, words, rooms, boss, art, **its own music and sound**): the checklist in `docs/DESIGN-LOCATIONS.md`.
 - **Add a fixture/smoke step**: `dev/dev-fixtures.js` / `dev/dev-smoke.js`.
 
 ## Runtime-drawn figures

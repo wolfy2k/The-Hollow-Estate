@@ -5,6 +5,7 @@
    Usage: npm run smoke [-- [filter] [--steps] [--show] [--speed=N] [--phone] [--slow=N]]
    --phone: an upright phone-shaped window (500x900 or so), for the steps named 'upright phone' (elsewhere they pass without a check)
    --gl: with an emulated GPU, for the steps named 'figure press' (WebGL2; without it figures take their 2D fallback, which is faster here)
+   --rate=N: how fast time may run where the computer keeps up (4; with --show 1): dev/dev-clock.js. --sharp: the stage in full sharpness
    --slow=N: the page gets 1/N of the processor, to find a step that only passes on a quiet, fast computer
    filter runs matching suite/steps (e.g. `npm run smoke -- village`); --steps lists every step with its seconds; --show opens a visible window; --speed=N overrides speed=8 (the most); --lang=xx plays it in another language (steps that read English words fail). Needs Node 22+ and Chrome/Edge;
    set CHROME=<path> to override. No dependencies. Replaces driving the browser by hand. */
@@ -27,10 +28,16 @@ const show = process.argv.includes('--show');
 const speed = (process.argv.find(a => a.startsWith('--speed=')) || '--speed=8').slice(8);
 const filter = (process.argv.find(a => a.startsWith('--filter='))?.slice(9))
   || process.argv.slice(2).find(a => !a.startsWith('--')) || '1';
+const rate = +(process.argv.find(a => a.startsWith('--rate=')) || (show ? '--rate=1' : '--rate=4')).slice(7); // dev/dev-clock.js
+/* Suites that ask what happens, not how it looks: the stage is painted at half its sharpness, which saves a quarter of their time. The
+   perf and phone runs, single steps and --show stay sharp (--sharp: all do). */
+const PLAIN = ['campaign', 'hub', 'combat', 'road', 'exterior', 'camp', 'ways', 'people', 'wager', 'village', 'location', 'control', 'keyboard', 'skills',
+  'foes', 'errand', 'mine', 'summit', 'save', 'economy', 'visit'];
+const px = PLAIN.includes(filter) && !['--show', '--phone', '--gl', '--sharp'].some(a => process.argv.includes(a)) ? '&px=.5' : '';
 /* No WebGL without --gl: some machines (cloud containers) emulate it even with --disable-gpu, and copying figures out of it cost 40 % of every suite. */
-const url = pathToFileURL(join(ROOT, 'index.html')).href + `?${(process.argv.find(a => a.startsWith('--lang=')) || '').slice(2)}&dev=1&speed=${speed}&seed=1&smoke=${encodeURIComponent(filter)}`;
+const url = pathToFileURL(join(ROOT, 'index.html')).href + `?${(process.argv.find(a => a.startsWith('--lang=')) || '').slice(2)}&dev=1&speed=${speed}&seed=1&rate=${rate}${px}&smoke=${encodeURIComponent(filter)}`;
 const prof = mkdtempSync(join(tmpdir(), 'hollow-smoke-'));
-const chrome = spawn(exe, [...(show ? ['--window-size=1280,860'] : ['--headless=new', ...(process.argv.includes('--gl') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis']), ...(process.argv.includes('--phone') ? ['--window-size=500,1050'] : [])]), '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${prof}`, url], { stdio: 'ignore' });
+const chrome = spawn(exe, [...(show ? ['--window-size=1280,860'] : ['--headless=new', '--disable-frame-rate-limit', '--disable-gpu-vsync', ...(process.argv.includes('--gl') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis']), ...(process.argv.includes('--phone') ? ['--window-size=500,1050'] : [])]), '--no-first-run', '--js-flags=--expose-gc', '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
 const done = (code, msg) => { if (msg) console.log(msg); setTimeout(() => { try { chrome.kill(); } catch {}
   setTimeout(() => { try { rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(code); }, 300); }, show && code < 2 ? 5000 : 0); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -43,10 +50,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   while (!target && Date.now() - t0 < 70000) { try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch {} if (!target) await sleep(150); }
   if (!target) return done(2, 'SMOKE ERROR no page target');
   const ws = new WebSocket(target.webSocketDebuggerUrl); let id = 0; const pend = new Map();
-  ws.onmessage = e => { const m = JSON.parse(e.data); pend.get(m.id)?.(m); pend.delete(m.id); };
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.method === 'Page.domContentEventFired') cssRate(); pend.get(m.id)?.(m); pend.delete(m.id); };
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
   const evalJs = expr => new Promise(res => { const i = ++id; pend.set(i, res); setTimeout(res, 30000, {}); // the page may be stuck
     ws.send(JSON.stringify({ id: i, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } })); });
+  const tell = (method, params = {}) => ws.send(JSON.stringify({ id: ++id, method, params }));
+  const cssRate = () => tell('Animation.setPlaybackRate', { playbackRate: rate }); // a new page starts at 1 again
+  tell('Page.enable'); tell('Animation.enable'); cssRate(); tell('Page.navigate', { url });
   const slow = +(process.argv.find(a => a.startsWith('--slow=')) || '').slice(7);
   const less = Math.max(1, slow); if (slow > 1) ws.send(JSON.stringify({ id: ++id, method: 'Emulation.setCPUThrottlingRate', params: { rate: slow } }));
   const start = Date.now(); let at = '', since = start;

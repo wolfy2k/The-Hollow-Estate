@@ -146,6 +146,19 @@ const THEMES=/** @type {Record<string,any>} */({
     choir:'E4+B3:8 | F4+C4:8 | E4+B3:8 | D4+A3:8 | E4+C4:8 | E4+B3:8',low:'E2+B2:8 | F2+C3:8 | .:8 | D2+A2:8 | C2+G2:8 | .:8'},
    C:{low:'E2+B2:8 | .:8 | F2+B2:8 | .:8',knock:'.:8 | o:3 o:3 x:2 | .:8 | o:2 o:2 x:4',far:'.:8 | .:8 | ?E5:2/6 ?D#5:6 | .:8'}}},
 
+ /* the prisons: somebody taps the days on the bars, four strokes and one across, and hums the waltz to himself, in B */
+ prison:{vol:1.2,bpm:50,sub:2,bar:8,form:['A','C','B','C'],rest:[8,18],
+  P:{tap:{i:'iron',v:.21,pan:.4,wet:1},hum:{i:'choir',v:.115,pan:-.25,wet:.9},low:{i:'str',v:.14,wet:.6},gate:{i:'drum',v:.22,pan:-.4,
+   wet:1,p:.7},fear:{i:'trem',v:.13,wet:.7,when:'dark'}},
+  S:{I:{tap:'!o:1 o:1 o:1 o:1 !x:4 | .:8',low:'B2+F#3:8 | G2+D3:8',hum:'.:4 ?F#4:4 | D4+B3:8'},
+   A:{tap:'o:2 o:2 o:2 o:2 | !x:8 | .:8 | % | ?o:2 ?o:2 .:4 | .:8 | % | %',
+    hum:'.:8 | % | B3:2 D4:2 F#4:4 | G4:5 F#4:3 | .:8 | % | E4:3 C#4:2 A#3:3 | B3:8',
+    low:'B2+F#3:8 | .:8 | B2+F#3:8 | G2+D3:8 | .:8 | E2+B2:8 | F#2+C#3:8 | B2+F#3:8',
+    gate:'.:8 | % | % | % | x:8 | .:8 | % | %',fear:'.:8 | F3+B3:8 | .:8 | % | F3+B3:8 | .:8 | % | %'},
+   B:{hum:'D4+B3:8 | D4+G3:8 | E4+C4:8 | C#4+A#3:8 | D4+B3:8 | .:8',low:'B2+F#3:8 | G2+D3:8 | C3+G3:8 | F#2+C#3:8 | .:8 | B2+F#3:8',
+    tap:'.:8 | .:6 ?o:2 | .:8 | o:2 o:2 o:2 o:2 | !x:8 | .:8',gate:'.:8 | % | x:8 | .:8 | % | %'},
+   C:{low:'B2+F#3:8 | .:8 | C3+F#3:8 | .:8',tap:'.:8 | o:2 o:2 .:4 | .:8 | .:4 ?o:4',hum:'.:8 | % | .:4 ?F#4:4 | .:8'}}},
+
  /* the summit: open sky, a horn, voices in the wind */
  summit:{vol:.74,bpm:50,sub:2,bar:8,form:['A','C','B','C'],rest:[6,16],
   P:{horn:{i:'horn',v:.36,pan:-.1,wet:1},choir:{i:'choir',v:.28,pan:.1,wet:1},low:{i:'str',v:.19,wet:.6},ice:{i:'box',v:.18,pan:.3,
