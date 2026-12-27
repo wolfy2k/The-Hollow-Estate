@@ -211,9 +211,11 @@ function helpFight(){ return [
      +'<b class="gold">open</b> (a gold sign): the next hit on it is a sure critical. '
      +'Ordinary attacks come without a word, except in a boss’s room, where a small sign under every name says what comes next.'),
    Tx('In a fight, use <b>Flee</b>: {pct}% to escape, +{fleeStressOk} stress each on success; a failed attempt costs the turn and '
-     +'+{fleeStressFail} stress. The foes keep their wounds but heal {pct2}% of their HP before you meet them again. On the road, '
-     +'a successful flight falls back to the last crossroads (the foes keep their crossroads) and drops {pct3}% of carried gold (at '
-     +'least {fleeGoldMin}g) and {fleeTorch} light. There is <b>no fleeing from a boss</b>, or from a prisoner’s keepers. A wiped '
+     +'+{fleeStressFail} stress. A successful flight '
+     +'falls back to the last crossroads, or off the road to the room or clearing you came from, and drops {pct3}% of carried gold (at '
+     +'least {fleeGoldMin}g) and {fleeTorch} light. The foes hold their ground: the way past them leads through a fight. They keep their '
+     +'wounds but heal {pct2}% of their HP before you meet them again. A place held by foes counts as explored once they are beaten. '
+     +'There is <b>no fleeing from a boss</b>, or from a prisoner’s keepers. A wiped '
      +'party ends the expedition, not the campaign — the stagecoach always brings more hopeful '
      +'fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:TUNE.combat.fleeStressOk,fleeStressFail:TUNE.combat.fleeStressFail,pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch}),
    Tx('<b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. '

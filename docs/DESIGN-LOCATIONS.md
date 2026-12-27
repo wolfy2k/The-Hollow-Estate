@@ -26,6 +26,12 @@ Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extS
   the word also counts the line-up (`lineupOdds`): x`noFront` when nobody has two skills that work from rank 1 (the Road Gate says so), and more for
   skills that do not work from where their heroes stand. XP (`fitLesson`) uses the plain gear and level ratio (`gear`), so a bad party earns no more.
 
+## Fleeing (owner, 2026-12-27)
+As on the road: a flight falls back to the room (clearing) the party came from (`fleeBack`, `fallBackToRoom`), costs the same (stress, 15 % of carried gold but at least 25 g, 10 light: `fleeCost`),
+and the foes hold theirs, wounds and all, less `fledHeal`. The way past them leads through a fight; the others are another door or Retreat. A room with foes counts as explored
+once they are beaten (`Room.owed`), not on entering it. Since fights can no longer be walked past, fewer rooms hold foes: `TUNE.expedition.foeRooms`, 36 % (was 45 %).
+Before, the party stayed in the room, the foes vanished and every door stood open. A flight that fails has no animation.
+
 ## The prisoner quest (one per location)
 A location with `hero` (a `CLASSES` key) and `heroQuest` (a mission id with `objective:'captive'`) keeps that class out of the stagecoach
 (`classAvailable`, used by `refreshCoach`) until the quest is cleared. The first clear recruits a Level 2 hero of that class straight into the roster

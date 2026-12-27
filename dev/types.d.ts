@@ -13,7 +13,7 @@ interface Scene {
   // --- camera / framing
   camX: number; zoom: number; zoomT: number; focusX: number; focusXT: number; focusY: number | null; focusYT: number | null;
   shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string; flashAt?: {x:number,y:number} | null;
-  hitStop: number; resolveZoom: number; celebrate: number; bgBlur: number; vig?: number; stageShift?: number;
+  hitStop: number; resolveZoom: number; celebrate: number; /** how far the party is into a flight, 0 = it does not flee (partyFlees); winded: it gets its breath back */ flight: number; winded: boolean; bgBlur: number; vig?: number; stageShift?: number;
   /** celebrate: how far the party is into taking in a won fight, 0..1, 0 = it is not (partyWins). rankGap: px each rank stands further
       behind the next than on the walk, while the party leaves a fight (leaveFight) */ rankGap?: number;
   /** just out of a fight: the figures' height there (px of rank 1) and how far they are to the height they walk at, 0..1 */ sizing?: { h: number; u: number } | null;
@@ -99,6 +99,8 @@ interface Unit {
   hurt?: number; poseQ?: number; poseT?: number; /** the breath he was at when the fight was won */ winQ?: number;
   /** the strike he is at: how far, 0..3 (scene-paint-strike.js), its style + his breath as it began, and which strikeTo moves it */
   act?: { at: number; part: number; flip: boolean; turn?: number } | null;
+  /** he runs from the fight (fleeStep, scene-poses.js): his legs, and whether his back is to the foes */
+  flee?: { flip: boolean; pose: any; lastStep?: number | null; puff?: boolean } | null;
   /** how far he has stepped out of the line because it is his turn, px */ stepD?: number;
   /** Skill rules (js/combat-rules.js): rounds of rest left and uses spent by skill key; blows to halve; rounds of: no death, taunt, no
       new stun; strike back {m: damage share, r: rounds}; guarded by a unit for r rounds. */
@@ -156,8 +158,9 @@ interface Combat {
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
   fled?: Array<{ key: string; hp: number }> | null;
+  /** Entered, but its foes still stand: it counts as explored once they are beaten. */ owed?: boolean;
   /** What a soldier gone ahead left of these foes' HP and damage (foesEase). */ eased?: number;
-  depth?: number; roadName?: string; expanded?: boolean; branchIdx?: number; parent?: number;
+  depth?: number; roadName?: string; expanded?: boolean; branchIdx?: number; /** the room it was last entered from */ parent?: number;
   /** The road (js/expedition-paths.js): one stop off a way; what the light has shown of it (1 = its kind, 2 = all). */
   turning?: boolean; known?: number;
   /** Who stands here ('person', js/expedition-people.js); a camp a smuggler's path leads to; what the messenger paid, until it is told. */

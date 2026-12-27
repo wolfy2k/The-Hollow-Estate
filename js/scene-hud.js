@@ -160,9 +160,9 @@ function toggleLoot(){ roadPanel('lootOpen'); }
 /** Spoils panel: the map dialog's frame (title, intro, picture, the cost of leaving last). */
 function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const med=(ic,n,l)=>`<div class="lt-med${n?'':' none'}"><i class="lt-ring" aria-hidden="true">${ic}</i><b>${n}</b><span>${l}</span></div>`;
- const risk=ext?`${Tx('Retreat drops <b>{retreatGoldKeep}g</b>',{retreatGoldKeep:EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)})} · ${
-   Tx('Flee <b>{fleeGoldLoss}g</b>',{fleeGoldLoss:fleeGoldLoss(EXP.gold)})} · ${Tx('a wipe loses all')}`
-  :`${Tx('Retreat keeps what you carry')} · ${Tx('a wipe loses all')}`;
+ const home=ext?Tx('Retreat drops <b>{retreatGoldKeep}g</b>',{retreatGoldKeep:EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)})
+  :Tx('Retreat keeps what you carry');
+ const risk=`${home} · ${Tx('Flee <b>{fleeGoldLoss}g</b>',{fleeGoldLoss:fleeGoldLoss(EXP.gold)})} · ${Tx('a wipe loses all')}`;
  const g=EXP.lastGain,last=g?`<div class="lt-head">${Tx('Last gain')}</div><div class="lt-last"><b>${g.title}</b>${
    g.chips.map(gainChipHTML).join('')}</div>`:'';
  const finds=EXP.loot.length?`<div class="lt-head">${

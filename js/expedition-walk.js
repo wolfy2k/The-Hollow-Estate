@@ -160,11 +160,12 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  // walkSteps steps at a human cadence (~4.9 s at any screen size); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
  await walkRooms(id,id===intBackId(EXP.room),()=>{ corridorEvent(id,wasVisited); });
- EXP.prevRoom=EXP.room; EXP.room=id; EXP.turns++;
+ to.parent=EXP.prevRoom=EXP.room; EXP.room=id; EXP.turns++;
  s.transit=null; stageAhead();
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;
- if(!wasVisited){ to.visited=true; EXP.explored++;
+ if(!wasVisited){ to.visited=true;
+  if((to.type==='battle'||to.type==='boss')&&!to.cleared)to.owed=true; else EXP.explored++; // foes: once beaten (combatVictory)
   EXP.map.adj[id].forEach(n=>{ if(Math.random()<darkScout(TUNE.expedition.roomScoutChance))EXP.map.rooms[n].scouted=true; }); }
  summitEnter(to);
  await settleBreaks(); if(EXP!==exp)return;
@@ -175,6 +176,9 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
   if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
    hint(howTo(Tx('Tap the glowing object to investigate')));
   else hint(walkOnHint()); } }
+/** After a flight off the road: back in the room before it, whose own way back is again the one it had. */
+function fallBackToRoom(id){ const s=scene(); EXP.room=id; EXP.prevRoom=EXP.map.rooms[id].parent??-1;
+ s.curioChoice=false; s.approachCam=0; }
 /** What to tap to walk on: a signpost board on the road and up the summit, a door in a building. */
 function walkOnHint(){ return howTo(atLastCamp()?Tx('The road ends here for this expedition. Tap the carriage to ride home')
  :isExterior()?Tx('Tap a signpost to march forward')

@@ -51,7 +51,7 @@ function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:V
  mapOpen:false,lightOpen:false,lootOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,transit:null,heartT:0,
   stepAlt:false,
  heroAnim:{},raf:0,lastT:0,ended:false,summary:null,lootPop:false,trapT:0,trapX:0,recoilHero:null,recoilT:0,
- resolveZoom:0,celebrate:0,bgBlur:0,hitStop:0});
+ resolveZoom:0,celebrate:0,flight:0,winded:false,bgBlur:0,hitStop:0});
  return SC; }
 window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().speed;},
  get speed(){return scene().speed;},

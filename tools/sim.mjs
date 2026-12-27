@@ -82,7 +82,7 @@ if (cmd === 'fights') {
   const { runCampaign } = await import('./sim/campaign.mjs');
   const party = [parseParty('L3g3s2')], fa = { ...common, camps: [5], missions: ['boss'], best: [5], parties: party, n: 3, threat: 2 };
   const a = await runFights(fa), b = await runFights(fa);
-  const r = await runRuns({ ...common, policy: { oilAt: 95, oilCamp: 95 }, pack: { food: 4, oil: 6 }, from: [0], parties: party, n: 2 });
+  const r = await runRuns({ ...common, policy: { oilAt: 95, oilCamp: 95, flee: 'avoid' }, pack: { food: 4, oil: 6 }, from: [0], parties: party, n: 2 });
   const c = await runCampaign({ ...common, policy: {}, road: {}, weeks: 4, every: 1, seeds: 1, vs: '' });
   const same = JSON.stringify(a.rows) === JSON.stringify(b.rows);
   if (!same || a.rows.length !== 2 || r.rows.length !== 1 || c.rows.length !== 4) {

@@ -95,8 +95,8 @@ function exploreExteriorProps(ctx,t,dt,s){
   }
 }
 /** A few small snow puffs kicked up where a hero's foot lands. */
-function footPuff(s,x,y){ if(intOn()&&(s.transit&&s.transit.dark>.2||fxRandom()<.7))return; for(let k=FRI(2,3);k>0;k--)
- s.particles.push({k:'dust',x:x+FR(-9,9),y:y-2,vx:FR(-14,14)-s.facing*22,vy:FR(-26,-8),
+function footPuff(s,x,y,dir=s.facing){ if(intOn()&&(s.transit&&s.transit.dark>.2||fxRandom()<.7))return; for(let k=FRI(2,3);k>0;k--)
+ s.particles.push({k:'dust',x:x+FR(-9,9),y:y-2,vx:FR(-14,14)-dir*22,vy:FR(-26,-8),
   life:FR(.3,.55),max:.55,col:'215,230,245',size:FR(1.6,3.2),grav:60}); }
 /* Party hero figures and exploration nameplates. */
 function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
@@ -140,7 +140,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   show.push([x,pos.y,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
-   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
+   {flip:(s.facing<0&&(!PORTRAIT||!!s.flight))||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
@@ -166,7 +166,7 @@ function exploreLantern(ctx,t,s,sit=0){
  const sp=L.sprite*(lead?fp.scale:1),K=clamp(sp/190,.3,1.25); // the lantern keeps its size next to the hero (phones: tiny heroes)
  const ang=rmL?0:walk?face*.07+Math.sin(s.walkPhase-.7)*.15:Math.sin(t*.8+.5)*.035; // trails the stride, hangs and sways at rest
  const bob=rmL?0:walk?Math.sin(s.walkPhase*2-.7)*1.4:Math.sin(t*1.15)*1.2;
- const hx=fp.x+(PORTRAIT?(fp.flip?-1:1):face)*sp*.085,hy=fp.y-sp*.55+bob; // the belt
+ const hx=fp.x+(PORTRAIT&&!s.flight?(fp.flip?-1:1):face)*sp*.085,hy=fp.y-sp*.55+bob; // the belt
  const d=(LANT_CHAIN+LANT_DROP)*K,lx=hx-Math.sin(ang)*d,ly=hy+Math.cos(ang)*d; // the glass centre
  const haloR=(62+26*torchL)*(.45+.44*K),haloA=.36*(.16+.84*torchL);
  ctx.globalCompositeOperation='screen';
@@ -206,7 +206,7 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,
   if(isT||isA){ ctx.save();ctx.strokeStyle=isT?'rgba(255,255,255,.95)':'rgba(255,215,106,.95)';
    ctx.lineWidth=2; if(isT)ctx.setLineDash([4,3]);
    ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.stroke();ctx.restore(); }
-  ctx.globalAlpha=1-clamp((s.celebrate||0)*5,0,1); // the fight is won: its marks leave the floor
+  ctx.globalAlpha=1-clamp((s.celebrate||s.flight||0)*5,0,1); // the fight is over: its marks leave the floor
   still(ctx,`badge|${hero?1:0}|${i}`,PORTRAIT?'tall':'wide',x-28,y-15,56,30,g=>rankBadge(g,x,y,i,hero,col)); ctx.globalAlpha=1; };
  C.heroes.forEach((u,i)=>badge(u,i,true));
  C.enemies.forEach((u,i)=>badge(u,i,false));

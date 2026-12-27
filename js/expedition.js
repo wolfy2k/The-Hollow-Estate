@@ -27,7 +27,7 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  if(bossObjective(mission))rooms[far].type='boss';
  if(mission.objective==='ascent')rooms[far].peak=true; // the summit cross stays an empty clearing
  const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5);
- const battleCount=Math.max(2,Math.round(n*.45));
+ const battleCount=Math.max(2,Math.round(n*TUNE.expedition.foeRooms));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';
@@ -59,6 +59,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
   h.breaking=!!h.breaking&&h.stress>=TUNE.stress.resolve;}); // broke on the way home: relief in the village settles it
  const s=scene(); s.errand=null; s.narrSeen={};
  s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.transit=null;
+ s.flight=0;s.winded=false;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
  s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  const te=$('#toast'); if(te)te.className='toast';
@@ -122,7 +123,7 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  if(cs.extra)EXP.combat.extra=EXP.combat.queue[0];
  EXP.party=heroes.map(u=>u.hero.id);
  const s=scene(); s.errand=null;
- s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null;
+ s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null; s.dark=0;s.flight=0;s.winded=false;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  showEvent(Tx('The fight resumes'),isExterior()?Tx('The road kept your place, exactly where you left it.'):place().resume,{icon:'swords'});
  updateHUD(); advanceQueue(); return true; }
