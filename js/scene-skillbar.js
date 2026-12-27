@@ -16,7 +16,7 @@ function curioCard(o){ const [gp,bp]=curioOdds(o.table),fire=o.table[0][0]==='be
   sub:`<span class="od-good">${good}</span><span class="${fire&&o.a1==='true'?'od-good':'od-bad'}">${bad}</span>`}); }
 /** A weather cross is no gamble: it always catches, and the choice is who pays for the fire (lightBeacon). */
 function beaconWords(oil){ return [Tx('Lights the beacon'),oil?Tx('Lantern keeps its light')
- :Tx('Lantern −{n} light',{n:Math.min(TUNE.summit.beaconLight,Math.round(EXP.torch))})]; }
+ :beaconPrice()>0?Tx('Lantern −{n} light',{n:beaconPrice()}):Tx('The lantern is out')]; }
 const _htmlLast=new WeakMap();
 /** Write a piece of the HUD only when it really changes: no parsing and no new layout for nothing, and the rise-in of new buttons
  *  plays once per set, never on a HUD tick. */
@@ -65,7 +65,8 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  let h='';
  if(s.curioChoice){ const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
   const n=curio.item?EXP.prov[curio.item]||0:0;
-  h=curioCard({art:'hand',act:'resolveCurio',a1:'false',label:Tx('Bare-handed'),table:curio.bare,cls:curio.item?'':'curio-wide'})
+  h=curioCard({art:'hand',act:'resolveCurio',a1:'false',label:Tx('Bare-handed'),table:curio.bare,disabled:beaconDead(curio),
+    cls:curio.item?'':'curio-wide'})
    +(curio.item?curioCard({art:curio.item,act:'resolveCurio',a1:'true',label:curio.itemLabel,n,disabled:n<=0,
     table:curio.withItem||curio.bare}):'')
    +uiBtn({act:'leaveCurio',flat:true,cls:'dock-leave',label:Tx('Leave it be')});
@@ -191,7 +192,9 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
   line=`<span class="pv-line">→ ${whom?`<b>${whom}</b> · `:''}<b>${esc(nm)}</b> · ${
     Tx('HP <b>{x}{x2}</b>',{x:Math.max(0,Math.round(hover.hp)),x2:short?'':'/'+hover.maxHp})}${tpText?` · <b>${tpText}</b>`:''}${tp.crit!=null?` · ${
     Tx('crit <b>{crit}%</b>',{crit:tp.crit})}`:''}${kill}</span>`; }
- const rules=fxText(u,sk,hover)||esc(sk.desc||''),long=rules.replace(/<[^>]*>/g,'').length>84;
+ const said=line&&hover?targetPreview(u,sk,hover).text:''; // the heal stands beside the name already
+ const rules=skillFacts(sk,unitStats(u),hover).filter(f=>f!==said).join(' · ')||esc(sk.desc||'');
+ const long=rules.replace(/<[^>]*>/g,'').length>84;
  line+=`<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>`;
  setPreview(`<span class="pv-name">${sk.n}</span>${line}
   ${instant?uiBtn({label:Tx('Use'),act:'confirmSkill',flat:true,tone:'primary'})

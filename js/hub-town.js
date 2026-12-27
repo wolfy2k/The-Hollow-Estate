@@ -127,6 +127,10 @@ function shopOffer(){ return (G.shopStock||[]).filter(id=>!G.trinkets.includes(i
 /* ---- Storehouse: provisions are bought here and packed from G.store on the embark screen ---- */
 /** Supply price multiplier: the further the road is known, the dearer the village (TUNE.supplyScale), never above its cap. */
 function provMult(){ const S=TUNE.supplyScale; return Math.min(S.cap,1+S.perCamp*((G.path&&G.path.best)||0)); }
+/** So many of one kind of supplies, in words: "1 Bandage", "2 Shovels". */
+function provCount(k,n){ return k==='food'?Txn(n,'{n} Ration','{n} Rations'):k==='bandage'?Txn(n,'{n} Bandage','{n} Bandages')
+ :k==='key'?Txn(n,'{n} Skeleton Key','{n} Skeleton Keys'):k==='shovel'?Txn(n,'{n} Shovel','{n} Shovels')
+ :k==='flare'?Txn(n,'{n} Signal Flare','{n} Signal Flares'):k==='antivenom'?Tx('{n} Antivenom',{n}):Tx('{n} Lantern Oil',{n}); }
 function provPrice(k){ return Math.round(PROVISIONS[k].price*provMult()); }
 /** How many of a provision can be bought now, up to n: limited by storehouse room and gold. */
 function provBuyable(k,n){ const room=storeCap(k)-(G.store[k]||0);
@@ -141,11 +145,11 @@ function restockPlan(){ let gold=G.gold; const plan={},want=Object.entries(TUNE.
   flare:has('flare',TUNE.shop.restock.flare)}; }
 function buyProv(k,n){ if(!PROVISIONS[k]||!villageHouses().shop)return; const c=provBuyable(k,n==='fill'?Infinity:+n||1);
  if(!c)return; const cost=c*provPrice(k); G.gold-=cost; G.store[k]=(G.store[k]||0)+c;
- SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · ${Tx('+{c} {n} in the Supplies house',{c,n:PROVISIONS[k].n})}`); }
+ SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · ${Tx('+{x} in the Supplies house',{x:provCount(k,c)})}`); }
 function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); if(!r.cost)return;
  Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
  SFX.coin(); save(); popRes('gold'); render(); 
- const got=Object.entries(r.plan).map(([k,c])=>`${c} ${PROVISIONS[k].n}`).join(', ');
+ const got=Object.entries(r.plan).map(([k,c])=>provCount(k,c)).join(', ');
  toast(`−${r.cost}g · ${!r.enough?Tx('bought {x}: still less than the usual pack',{x:got})
   :r.flare?Tx('the Supplies house is stocked for the road'):Tx('stocked for the road, but for a Signal Flare')}`); }
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);

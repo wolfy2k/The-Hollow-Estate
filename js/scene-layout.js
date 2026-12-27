@@ -136,6 +136,12 @@ function layoutCamera(w,wasPortrait,oldW){
 }
 /* One level ground line per side: every rank's feet and shadow sit on the
    same baseline; only horizontal position (and ≤3% scale) separates ranks. */
+/** The path out of doors (the road, the summit's trail, on an upright screen also the foes' row): how far it reaches behind the line
+ *  the figures stand on, and before it. A figure's near sole is on that line, the far one about .04 of its height behind: so every
+ *  foot lands on the middle of the path, never on its edge. */
+const pathUp=()=>PORTRAIT?16:SHORT?14:21,pathDn=()=>PORTRAIT?11:SHORT?9:13;
+/** Ground line of what stands beside the path (signposts, finds, camps): on its far edge; upright on the snow before the upper row. */
+const vergeY=()=>PORTRAIT?EFLOOR+42:FLOOR-pathUp()+4;
 function heroPos(i){ if(PORTRAIT)return{x:L.centerX+(1.5-i)*L.spacing, // rank 1 stands rightmost, as in landscape (reads 4·3·2·1)
    y:FLOOR,scale:RANK_SCALE[i]};
  return{x:L.centerX-L.gap/2-i*L.spacing,y:FLOOR,scale:RANK_SCALE[i]}; }

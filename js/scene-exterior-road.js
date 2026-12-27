@@ -29,16 +29,16 @@ function extDrawRoadside(ctx,s,camX){
  const walls=extRoadWallCache(),depth=(EXP&&EXP.depth)||0,pool=depth>=10?walls.length:walls.length-1;
  const scroll=camX*.88,step=PORTRAIT?260:320;
  const i0=Math.floor((scroll-220)/step),i1=Math.ceil((scroll+VW+220)/step);
- const vergeY=FLOOR-12,k=PORTRAIT?.72:(SHORT?.76:1);
+ const baseY=FLOOR-pathUp()-5,k=PORTRAIT?.72:(SHORT?.76:1);
  for(let i=i0;i<=i1;i++){
   const h1=extHash(i*31.7+5.3),h2=extHash(i*13.1+9.7);
   const x=i*step-scroll+(h2-.5)*90;
   if(x<-220||x>VW+220)continue;
-  if(h1<.16){ extDrawMilepost(ctx,x,vergeY+2,k,Math.max(1,Math.floor(depth/5)+1)); continue; }
+  if(h1<.16){ extDrawMilepost(ctx,x,baseY+2,k,Math.max(1,Math.floor(depth/5)+1)); continue; }
   if(h1<.44)continue;
   const idx=depth>=14&&h2>.62?3:Math.floor(h2*pool);
   const spr=walls[idx],w=spr.width/WALL_PX*k,h=spr.height/WALL_PX*k;
-  ctx.drawImage(spr,x-w/2,vergeY-h*.86,w,h);
+  ctx.drawImage(spr,x-w/2,baseY-h*.86,w,h);
  }
  if(extRoadLit(s)){
   const rm=EXP.map&&EXP.map.rooms&&EXP.map.rooms[EXP.room];
@@ -55,8 +55,8 @@ function extDrawRoadside(ctx,s,camX){
 const RAMP_POOL='0:255,206,118:1 .48:255,172,78:.395 1:255,152,60:0';
 /* Layer 6: Ground-locked snowy mountain road (1.0x camX) with inked snowbank, cobbles, boot tracks & lantern bounce. */
 function extDrawRoad(ctx,s,camX){
- if(PORTRAIT)strip(ctx,'terrace',''+EFLOOR,camX*.75,EFLOOR+4,78,extPaintTerrace);
- strip(ctx,'road',''+FLOOR,camX,FLOOR-40,66,extPaintRoad);
+ if(PORTRAIT)strip(ctx,'terrace',''+EFLOOR,camX,EFLOOR-44,126,extPaintTerrace); // at walking speed, like all that stands on it
+ strip(ctx,'road',''+FLOOR,camX,FLOOR-64,90,extPaintRoad);
  extPartyTrail(ctx,camX);
  const lp=partyPos(0),torchF=clamp((EXP?EXP.torch:100)/100,0,1);
  ctx.save(); ctx.globalCompositeOperation='screen';
@@ -70,25 +70,38 @@ function groundLine(g,W,y,fresh=true){ if(fresh)g.beginPath();
  for(let x=-40;x<=W+40;x+=20)x===-40&&fresh?g.moveTo(x,y(x)):g.lineTo(x,y(x)); }
 /** The road, seen by a camera at cam, 0 to W px across: bank, trodden snow, stones and ruts. */
 function extPaintRoad(g,cam,W){
- const bankY=FLOOR-17,top=dy=>x=>bankY-extBankH(x+cam)+dy;
- const bkG=g.createLinearGradient(0,bankY-18,0,FLOOR+12);
+ const far=FLOOR-pathUp(),bankY=far-7,top=dy=>x=>bankY-extBankH(x+cam)+dy;
+ const bkG=g.createLinearGradient(0,bankY-18,0,far+8);
  bkG.addColorStop(0,'#547496'); bkG.addColorStop(.38,'#283e58'); bkG.addColorStop(1,'#121f30');
  g.fillStyle=bkG; g.beginPath(); g.moveTo(-40,FLOOR+26); groundLine(g,W,top(0),false); g.lineTo(W+40,FLOOR+26); g.closePath(); g.fill();
  g.strokeStyle='rgba(5,9,17,.76)'; g.lineWidth=2.2; groundLine(g,W,top(-1)); g.stroke();
  g.strokeStyle='rgba(220,238,255,.54)'; g.lineWidth=2.4; groundLine(g,W,top(1.2)); g.stroke();
- const rdG=g.createLinearGradient(0,FLOOR-8,0,FLOOR+26);
- rdG.addColorStop(0,'#243850'); rdG.addColorStop(.36,'#1a2b40');
- rdG.addColorStop(.76,'#121e30'); rdG.addColorStop(1,'#0a121e');
- g.fillStyle=rdG; g.fillRect(-40,FLOOR-7,W+80,33);
- extDrawRoadTracks(g,cam,W);
+ extPaintPath(g,cam,W,FLOOR,FLOOR+26);
 }
-/* Portrait upper ridge terrace under EFLOOR so signpost and props stand on solid snow. */
+/** The surface of the road for figures standing on the line y, down to y=bot: a trodden bed between a lit far edge and the near bank,
+ *  with what lies on it. */
+function extPaintPath(g,cam,W,y,bot){
+ const far=y-pathUp(),edge=dy=>x=>far+Math.sin((x+cam)*.017)*1.7+Math.sin((x+cam)*.043)*.9+dy;
+ const rdG=g.createLinearGradient(0,far,0,y+26);
+ rdG.addColorStop(0,'#2b3d55'); rdG.addColorStop(.22,'#40546d'); rdG.addColorStop(.62,'#2c3d53'); rdG.addColorStop(1,'#0f1a29');
+ g.fillStyle=rdG; g.beginPath(); g.moveTo(-40,bot); groundLine(g,W,edge(0),false); g.lineTo(W+40,bot); g.closePath(); g.fill();
+ g.strokeStyle='rgba(5,9,17,.6)'; g.lineWidth=2.2; groundLine(g,W,edge(0)); g.stroke();
+ g.strokeStyle='rgba(206,228,250,.3)'; g.lineWidth=1.2; groundLine(g,W,edge(1.8)); g.stroke();
+ extDrawRoadTracks(g,cam,W,y);
+}
+/* Portrait upper ridge terrace: the road goes on up there under the foes' feet (EFLOOR); signposts stand in the snow before it. */
 function extPaintTerrace(g,cam,W){
- const ty=EFLOOR+38,tg=g.createLinearGradient(0,ty-22,0,ty+44),top=x=>ty-14+Math.sin((x+cam)*.020)*4+Math.sin((x+cam)*.052)*2;
+ const ty=EFLOOR+38,y0=EFLOOR-pathUp()-9,tg=g.createLinearGradient(0,y0-6,0,ty+44);
+ const top=x=>y0+Math.sin((x+cam)*.020)*4+Math.sin((x+cam)*.052)*2;
  tg.addColorStop(0,'#2e4662'); tg.addColorStop(.32,'#1b2e46');
  tg.addColorStop(.78,'#0f1b2c'); tg.addColorStop(1,'rgba(10,18,30,0)');
  g.fillStyle=tg; g.beginPath(); g.moveTo(-40,ty+44); groundLine(g,W,top,false); g.lineTo(W+40,ty+44); g.closePath(); g.fill();
  g.strokeStyle='rgba(206,230,252,.44)'; g.lineWidth=2.2; groundLine(g,W,top); g.stroke();
+ const near=EFLOOR+pathDn()+4,lip=x=>near+Math.sin((x+cam)*.023+2)*2+Math.sin((x+cam)*.061)*1.1;
+ g.save(); g.beginPath(); g.moveTo(-40,y0-10); g.lineTo(W+40,y0-10);
+ for(let x=W+40;x>=-40;x-=20)g.lineTo(x,lip(x)); g.closePath(); g.clip();
+ extPaintPath(g,cam,W,EFLOOR,near+6); g.restore();
+ g.strokeStyle='rgba(212,232,252,.5)'; g.lineWidth=2.4; groundLine(g,W,lip); g.stroke(); // the snow heaped along its near side
 }
 /** Did the party step back for a fight? Only on a lying screen: an upright phone fights where it walks, on the very same picture. */
 function extSteppedBack(){ return !PORTRAIT&&!!(EXP&&EXP.combat); }
@@ -101,7 +114,7 @@ function extPartyTrail(ctx,camX){
   for(let k=k0;k<=k1;k++){
    const x=k*stride+i*9+(extHash(k*3.7+i)-.5)*8-camX,d=start-x;
    if(d<0||d>reach)continue;
-   const a=.8*(1-d/reach),y=FLOOR+1+i*2.6+((k+i)%2?2.2:-2.2)+(extHash(k*5.1+i)-.5)*2;
+   const a=.8*(1-d/reach),y=FLOOR-6+i*2.6+((k+i)%2?2.2:-2.2)+(extHash(k*5.1+i)-.5)*2;
    if(STILL.inside)extPrint(ctx,x,y,1.3,`rgba(205,225,247,${a*.22})`,`rgba(4,8,16,${a*.44})`);
    else{ const o=ctx.globalAlpha; ctx.globalAlpha=o*a*.44; sheetDraw(ctx,extPrintSprite(),x-14,y-7,28,14); ctx.globalAlpha=o; } } }
 }
@@ -109,28 +122,29 @@ function extPartyTrail(ctx,camX){
 function extPrintSprite(){ return sheetPic('print',28*CAMP_PX,14*CAMP_PX,g=>{ g.scale(CAMP_PX,CAMP_PX);
  extPrint(g,14,7,1.3,'rgba(205,225,247,.5)','rgb(4,8,16)'); }); }
 /* Embedded weathered road flagstones, snow drifts, roadside stones and wheel ruts along the road. */
-function extDrawRoadTracks(ctx,camX,W){
+function extDrawRoadTracks(ctx,camX,W,y0){ const far=y0-pathUp(),deep=pathUp()+10;
  const tile=116,k0=Math.floor((camX-tile)/tile),k1=Math.ceil((camX+W+tile)/tile);
  for(let k=k0;k<=k1;k++){
   const x=k*tile-camX,h1=extHash(k*19.3),h2=extHash(k*7.9),h3=extHash(k*29.1);
   ctx.fillStyle='rgba(196,222,250,.13)';
-  ctx.beginPath(); ctx.ellipse(x+38+h1*44,FLOOR+3+(h2-.5)*10,24+h1*22,3.6,0,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x+38+h1*44,y0-3+(h2-.5)*14,24+h1*22,3.6,0,0,6.283); ctx.fill();
   ctx.fillStyle='rgba(5,9,16,.42)';
-  ctx.beginPath(); ctx.ellipse(x+16+h2*66,FLOOR+11,18+h1*18,2.6,0,0,6.283); ctx.fill();
-  for(let c=0;c<3;c++){
-   const cx=x+14+c*36+extHash(k*11+c)*18,cy=FLOOR-1+extHash(k*17+c)*15,cw=11+extHash(k*5+c)*9,ch=3.2+extHash(k*3+c)*1.8;
-   ctx.fillStyle=c%2?'#364960':'#2b3b4e'; ctx.strokeStyle='rgba(5,8,15,.72)'; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.ellipse(x+16+h2*66,y0+8,18+h1*18,2.6,0,0,6.283); ctx.fill();
+  for(let c=0;c<5;c++){ // flagstones over the whole breadth, bigger the nearer
+   const u=(c*2%5+.3+extHash(k*17+c)*.5)/5,z=.7+.5*u,cx=x+8+c*23+extHash(k*11+c)*14,cy=far+4+u*deep;
+   const cw=(11+extHash(k*5+c)*9)*z,ch=(3.2+extHash(k*3+c)*1.8)*z;
+   ctx.fillStyle=c%2?'#54687f':'#43566c'; ctx.strokeStyle='rgba(5,8,15,.6)'; ctx.lineWidth=1.2;
    ctx.beginPath(); ctx.roundRect(cx-cw/2,cy-ch/2,cw,ch,1.6); ctx.fill(); ctx.stroke();
    ctx.fillStyle='rgba(216,234,252,.24)'; ctx.fillRect(cx-cw*.32,cy-ch*.36,cw*.64,1);
   }
   if(h1>.42){
-   const sx=x+h3*tile,sy=FLOOR-9;
+   const sx=x+h3*tile,sy=far+1;
    ctx.fillStyle='#3f546e'; ctx.strokeStyle='#050811'; ctx.lineWidth=1.5;
    ctx.beginPath(); ctx.ellipse(sx,sy,8+h1*6,4.8,0,Math.PI,0); ctx.closePath(); ctx.fill(); ctx.stroke();
    ctx.fillStyle='rgba(220,238,255,.76)'; ctx.beginPath(); ctx.ellipse(sx,sy-1.8,5.5+h1*3.5,2.4,0,Math.PI,0); ctx.fill();
   }
  }
- for(const ry of [FLOOR+1,FLOOR+12]){ const rut=dy=>x=>ry+Math.sin((x+camX)*.014)*1.9+Math.cos((x+camX)*.033)*.8+dy;
+ for(const ry of [far+pathUp()*.42,y0+8]){ const rut=dy=>x=>ry+Math.sin((x+camX)*.014)*1.9+Math.cos((x+camX)*.033)*.8+dy;
   ctx.strokeStyle='rgba(5,9,16,.5)'; ctx.lineWidth=2.6; groundLine(ctx,W,rut(0)); ctx.stroke();
   ctx.strokeStyle='rgba(198,226,252,.14)'; ctx.lineWidth=1.1; groundLine(ctx,W,rut(1.8)); ctx.stroke();
  }

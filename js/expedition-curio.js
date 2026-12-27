@@ -144,6 +144,8 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  const isRoad=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio');
  const curio=activeCurio();
  if(s.busy)return;
+ if(!useItem&&beaconDead(curio)){ SFX.deny();
+  msgNote(Tx('The lantern is out and has no fire to give. Burn oil first, or feed the basket with it.')); return; }
  if(useItem&&curio.item){ if(EXP.prov[curio.item]<=0)return; EXP.prov[curio.item]--; }
  s.curioChoice=false; s.busy=true; hint(''); updateHUD();
  if(!errandHero())await errandOut(); // normally he is already at the object since the approach

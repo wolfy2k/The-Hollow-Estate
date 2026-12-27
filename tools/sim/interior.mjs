@@ -52,7 +52,7 @@ export async function playMission(w, bot, flee = true, feed = 0) {
     const s = ctx.scene(), room = E.map.rooms[E.room];
     if (s.curioChoice) { ctx.approachObject(); await w.settle(); continue; }
     const curio = room.type === 'curio' && !room.cleared && ctx.findCurio(room.curio);
-    const want = curio && (curio.beacon || m.objective === 'gather' || (w.can && w.can.has('curios') && curioWorth(ctx, curio)));
+    const want = curio && ((curio.beacon && (E.torch > 0 || E.prov.oil > 0)) || m.objective === 'gather' || (w.can && w.can.has('curios') && curioWorth(ctx, curio)));
     if (!room.cleared && (room.type === 'treasure' || room.type === 'rest' || want)) {
       await ctx.approachObject(); await w.settle(); if (!ctx.scene().curioChoice) room.cleared = true; continue; }
     if (wantRetreat(ctx, startN)) { await feedBeforeHome(w, feed); ctx.retreat(); await w.settle(); break; }

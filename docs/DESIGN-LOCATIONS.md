@@ -100,8 +100,8 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   | id | counterpart | kind (`objective`) | goal |
   |---|---|---|---|
   | `steps` | short | `ascent` | reach the summit cross (the far room, `peak`); progress is the height (depth) reached |
-  | `crosses` | gather | `kindle` | light `need` (3) weather-cross beacons, curios with `beacon`; `need+1` stand on the map. Lit from the lantern costs `beaconLight` (15) light, from oil nothing more |
-  | `wolfroad` | medium | `hunt` | beat the White Alpha `need` (3) times; `need+huntSpare` rooms hold it (⚑ on the map). At 0 HP it runs off (`alphaEscapes`) until its last beating, then dies |
+  | `crosses` | gather | `kindle` | light `need` (3) weather-cross beacons, curios with `beacon`; `need+1` stand on the map, only where a curio or a bare crag would be: the 3 foe rooms, the stash and the rest stay (10 rooms, one more than `gather`). Lit from the lantern costs `beaconLight` (15) light or all that is left, from oil nothing more; a lantern that is out lights nothing (`beaconDead`) |
+  | `wolfroad` | medium | `hunt` | beat the White Alpha `need` (3) times; `need+huntSpare` rooms hold it (⚑ on the map); `huntSpare` is 0, so one of the four foe rooms is an ordinary pack. Once the hunt is won it is gone from the map, the signs and the fights (`alphaWaits`). At 0 HP it runs off (`alphaEscapes`) until its last beating, then dies |
   | `storm` | long | `race` | explore `need` rooms while `EXP.storm` rises one per step: each step drains `storm x stormDrain` light; from `stormHard` (8) on, the blizzard adds `stormStress` per step |
   | `hermit` | captive | `captive` | the Hermit's Keepers (its own `foeMix`) |
   | `krakonos` | boss | `boss` | Krakonoš: at half HP "The mountain turns" throws the party into a new rank order once (`BOSS_ACTS.krakonos.shuffle`) |
@@ -121,6 +121,8 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   text from `summitSignInfo`, names `summitTrail`). The party walks like on the road: it stays put while the land scrolls
   (`summitWalk`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band
   (`summitBand`): clear night and forest low down, low cloud and stunted trees higher, blizzard and bare scree at the top
-  and the boss; the storm quest by `EXP.storm`. Room objects: `js/scene-props-summit.js`.
+  and the boss; the storm quest by `EXP.storm`; the Pilgrim Steps stay under a clear sky (at the cross the whole valley is seen). On a walk the next
+  clearing's weather comes over the old one (`summitMix`, `sumOver`), never at a stroke; how hard it snows is `summitWind` (`sumFlurry`).
+  The stash is the weather hut (`propWeatherHut`), a rest is a shelter. Beside a find the boards are short (`extPostObj`), so they never reach it. Room objects: `js/scene-props-summit.js`.
 - Art: the map peak and Krakonoš are painted (2026-12-27); the White Alpha is a recoloured wolf (`python dev/make_summit_art.py`); `assets/loc-summit.webp` (he before
   his seat) and `loc-summit-end.webp` (the seat empty) are painted too. Prompts: `docs/ART-PROMPTS-SUMMIT.md`.

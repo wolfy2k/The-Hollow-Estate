@@ -141,10 +141,14 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walk
  const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
  s.facing=dir; s.walking=dir;
  const tr=s.transit={from:EXP.room,to:id,back,dir,door:{id,kind:'right'},arrived:false,p:0,travelled:0,dist:D,
-  pan:0,partyX:0,dark:0,swing:0,cam0:back?cam0-D:cam0};
- await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d;
+  pan:0,partyX:0,dark:0,swing:0,cam0:back?cam0-D:cam0,bands:[summitBand(),summitBand(id,1)]};
+ // going back they walk a step past their place, turn as the first moment of a step on, and come up to it (as at a camp fire)
+ const past=back?gaitStepPx()*.9:0;
+ await gaitTween(D+past,(e,p)=>{ const d=(D+past)*e; tr.p=p; tr.travelled=d;
   if(d>=D*.5&&!tr.arrived){ tr.arrived=true; if(onMid)onMid(); }
   s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
+ if(past){ s.facing=s.walking=1; const ph1=s.walkPhase; await gaitTween(past,e=>{ tr.travelled=D+past*(1-e);
+  s.camX=cam0-D-past*(1-e); s.walkPhase=ph1+gaitPhase(past*e); stepTick(s,last); }); }
  s.walking=0; s.facing=1; }
 /** Does a fight begin as the party walks into room r? */
 function foesWait(r){ return (r.type==='battle'||r.type==='boss')&&!r.cleared; }

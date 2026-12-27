@@ -170,7 +170,7 @@ const visitStressNow=n=>{ const h=G.roster.slice().sort((a,b)=>b.stress-a.stress
 const visitCalm=n=>['+',Tx('All heroes: −{n} stress',{n}),visitStressNow(-n)];
 const visitPays=c=>['-',costStr(c),Tx('you have {x}',{x:costStr(Object.fromEntries(Object.keys(c).map(k=>[k,G[k]])))})];
 const visitFree=()=>['',Tx('It costs you nothing')];
-const visitGoods=g=>Object.keys(g).map(k=>`${g[k]}× ${PROVISIONS[k].n.toLowerCase()}`).join(', ');
+const visitGoods=g=>Object.keys(g).map(k=>provCount(k,g[k]).toLowerCase()).join(', ');
 /** Half of every shelf, rounded down: what a thief takes. */
 function visitHalf(){ const out=/** @type {Record<string,number>} */({});
  for(const k in G.store){ const n=Math.floor((G.store[k]||0)/2); if(n)out[k]=n; } return out; }

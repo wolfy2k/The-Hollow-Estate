@@ -36,7 +36,7 @@
   /** The foot (left edge + ground) the drawers would publish for an object kind in the current layout. */
   function fakeFoot(ext, kind) {
     const x = ext ? (PORTRAIT ? VW * .78 : VW * .87) : (PORTRAIT ? VW * .5 : VW * .765);
-    const y = ext ? (PORTRAIT ? EFLOOR + 42 : FLOOR) : L.objFloor;
+    const y = ext ? vergeY() : L.objFloor;
     const k = ext ? clamp(L.sprite / 272, .52, 1.08) : clamp(L.sprite / 272, .52, 1.18);
     setObjFoot(x, y, k, (ext ? FOOT_EXT : FOOT_ROOM)[kind]);
     return scene().objFoot;
@@ -83,7 +83,7 @@
         if (!(Math.abs(e - FOOT_EXT[k]) <= 8)) bad.push('ext ' + k + ' art ' + e + ' table ' + FOOT_EXT[k]);
       }
       for (const k of Object.keys(FOOT_ROOM)) {
-        const room = k === 'chest' ? { type: 'treasure' } : ROOMS[k];
+        const room = k === 'chest' ? { type: 'treasure' } : k === 'weatherhut' ? { type: 'treasure' } : k === 'summitcross' ? { type: 'empty', peak: true } : ROOMS[k];
         const e = leftEdge((g, x, y) => k === 'brazier' ? propBrazier(g, 0, x, y) : k === 'shelterfire' ? propShelterFire(g, 0, x, y)
           : drawRoomPropKind(g, 0, room, x, y)); // the mine's and the summit's rests
         if (!(Math.abs(e - FOOT_ROOM[k]) <= 8)) bad.push('room ' + k + ' art ' + e + ' table ' + FOOT_ROOM[k]);

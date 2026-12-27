@@ -155,7 +155,7 @@ function extDrawRidgesAndShafts(ctx,camX,band,horY){
 function extDrawMidForest(ctx,camX,band){
  const {c:wood,pines,birches}=extWood(); // all on one canvas: a forest is one job for the GPU
  const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1),altSc=1-climb*.17,skipCut=.20+climb*.14;
- const baseY=FLOOR-12,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
+ const baseY=FLOOR-pathUp()-5,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
  const dScroll=camX*.42,dStep=PORTRAIT?86:94;
  for(let i=Math.floor((dScroll-220)/dStep);i<=Math.ceil((dScroll+VW+220)/dStep);i++){
   const h1=extHash(i*29.3+7.1),h2=extHash(i*13.7+5.3);

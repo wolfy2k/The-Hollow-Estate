@@ -81,16 +81,22 @@
       for (const id of ['steps', 'crosses', 'wolfroad']) {
         await DEV.toExplore({ mission: id }); const R = EXP.map.rooms, m = mission(), e = R[0];
         if (R.some(r => r.y > e.y + .5)) return id + ': a room a row below the entrance'; // rows jitter by ±.22
-        if (id === 'steps') { const p = R.filter(r => r.peak); if (p.length !== 1 || p[0].type !== 'empty') return 'peak ' + p.length; }
+        if (id === 'steps') { const p = R.filter(r => r.peak); if (p.length !== 1 || p[0].type !== 'empty') return 'peak ' + p.length;
+          if (roomTitle(p[0]) !== 'The Summit Cross' || !/iron cross/.test(roomFlavor(p[0]))) return 'the top has no name';
+          if (roomPropKind(p[0]) !== 'summitcross') return 'no cross at the top'; }
         if (id === 'crosses' && R.filter(r => r.type === 'curio' && findCurio(r.curio).beacon).length !== m.need + 1) return 'beacons';
-        if (id === 'wolfroad' && R.filter(r => r.alpha).length < m.need) return 'alpha rooms ' + R.filter(r => r.alpha).length;
+        const foes = R.filter(r => r.type === 'battle').length, alpha = R.filter(r => r.alpha).length;
+        if (foes < 3 || !R.some(r => r.type === 'treasure')) return id + ': foe rooms ' + foes + ', or no stash'; // the beacons take neither
+        if (id === 'wolfroad' && (alpha < m.need || alpha >= foes)) return 'alpha rooms ' + alpha + ' of ' + foes;
         if (!summitProgress(m) || summitDone(m)) return id + ': progress';
       }
       return true;
     });
     await step('summit: ascent ends at the summit cross', async () => {
       await DEV.toExplore({ mission: 'steps' }); const p = EXP.map.rooms.find(r => r.peak);
-      if (summitProgress(mission()).cur !== 0) return 'starts high'; summitEnter(p);
+      if (summitProgress(mission()).cur !== 0) return 'starts high';
+      const other = EXP.map.rooms.find(r => r.id && !r.peak); EXP.map.depth[other.id] = ascentTop(); other.visited = true; // as high as the cross
+      if (summitProgress(mission()).cur >= ascentTop()) return 'another clearing reads as the top'; summitEnter(p);
       return (summitDone(mission()) && summitProgress(mission()).cur === ascentTop()) || 'not done at the cross';
     });
     await step('summit: a beacon lit from the lantern costs light, from oil costs nothing more', async () => {
@@ -103,6 +109,20 @@
         if (EXP.torch !== (use ? 80 : 80 - TUNE.summit.beaconLight) || EXP.prov.oil !== (use ? 1 : 2)) return 'cost ' + EXP.torch + ' ' + use;
       }
       return true;
+    });
+    await step('summit: a lantern that is out lights no beacon, one that is nearly out gives what it has', async () => {
+      const b = SUMMIT_CURIOS.find(c => c.beacon); await DEV.toExplore({ mission: 'crosses' }); scene().speed = 8;
+      const room = EXP.map.rooms[EXP.room]; room.type = 'curio'; room.curio = b.key; room.cleared = false; _intSlots.clear();
+      EXP.prov.oil = 1; EXP.torch = 0; scene().curioChoice = true; updateHUD(); const cards = $$('.curio-btn');
+      if (!cards[0].disabled || cards[1].disabled || !/is out/.test(cards[0].textContent)) return 'cards: ' + cards.map(c => c.textContent + c.disabled);
+      await resolveCurio(false); if (EXP.goal || room.cleared) return 'lit from a dead lantern';
+      EXP.torch = 4; await resolveCurio(false); return (EXP.goal === 1 && EXP.torch === 0) || 'not lit from the last light: ' + EXP.torch;
+    });
+    await step('summit: when the hunt is won the Alpha is nowhere: no tracks, no fight, no pay', async () => {
+      await DEV.toExplore({ mission: 'wolfroad' }); const r = EXP.map.rooms.find(a => a.alpha);
+      if (!summitMapMark(r) || !huntComposition(r)) return 'no tracks before'; EXP.goal = mission().need;
+      if (summitMapMark(r) || huntComposition(r) || /Alpha/.test(summitSignInfo(r).lbl)) return 'the tracks stayed';
+      huntWin(r); return EXP.goal === mission().need || 'paid again: ' + EXP.goal;
     });
     await step('summit: the storm rises with each step, eats light and, as a blizzard, nerve', async () => {
       await DEV.toExplore({ mission: 'storm' }); const T = TUNE.summit, h = partyHeroes()[0];
@@ -170,6 +190,51 @@
       r.type = 'empty'; r.cleared = true; moveToRoom(to); if (!await waitFor(() => EXP.room === to && !scene().busy, 12000)) return 'never arrived';
       if (!EXP.storm) return 'the storm did not rise';
       moveToRoom(from); return (await waitFor(() => EXP.room === from && !scene().busy, 12000)) || 'never came back';
+    });
+    await step('summit, upright phone: going back every hero turns round, both signposts slide by, the way back points back', async () => {
+      await DEV.toExplore({ mission: 'steps' }); const s = scene(), from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to], w = /** @type {any} */(window);
+      r.type = 'empty'; r.cleared = true; r.visited = true; EXP.prevRoom = from; EXP.room = to; _intSlots.clear(); updateHUD(); s.speed = 2; await sleep(150);
+      const looks = () => partyHeroes().map(h => (s.heroAnim[h.id] || {}).back ? -1 : 1), place = w.summitPlace, posts = /** @type {Record<string,number[]>} */({});
+      const q = { back: true }, st = /** @type {any} */({ walking: 1, facing: 1 });
+      if (!heroBack(q, st, false) || heroBack(q, st, true)) return 'a hero turns on the spot, not with his step';
+      if (!summitSignInfo(EXP.map.rooms[from]).back) return 'the board of the way back points ahead';
+      if (looks().some(l => l !== 1)) return 'standing, they look ' + looks();
+      w.summitPlace = (c, t, id, off, D) => { if (s.facing < 0) (posts[id] = posts[id] || []).push(off); place(c, t, id, off, D); };
+      try { moveToRoom(from);
+        if (!await waitFor(() => s.walking && looks().every(l => l === -1), 3000)) return 'walking back, they look ' + looks();
+        if (!await waitFor(() => s.walking > 0, 12000)) return 'no step up to their place';
+        if (!await waitFor(() => EXP.room === from && !s.busy, 12000)) return 'never came back';
+      } finally { w.summitPlace = place; }
+      for (const id of [from, to]) { const p = posts[id] || []; if (p.length < 2) return 'no signpost of ' + id + ' on the way';
+        if (p.some((x, i) => i && x < p[i - 1] - 1)) return 'the signpost of ' + id + ' slides the wrong way'; }
+      return (await waitFor(() => looks().every(l => l === 1), 2000)) || 'there, they still look ' + looks();
+    });
+    await step('summit, upright phone: a trail wide enough for every foot, finds and signposts stand beside it', async () => {
+      for (const go of [() => DEV.toExplore({ mission: 'steps' }), () => DEV.toExterior({ camp: '4' })]) { await go();
+        if (pathUp() < 12 || pathDn() < 8) return 'the path is a thread: ' + [pathUp(), pathDn()]; // boots reach some 9 px up from the line
+        const off = PORTRAIT ? vergeY() - EFLOOR - pathDn() : FLOOR - 9 - vergeY(); if (off < 0) return 'finds stand on the path: ' + off; }
+      return true;
+    });
+    await step('summit: the weather of the next clearing comes on the way there, not at a stroke on arrival', async () => {
+      const f = summitMix, off = QUAL.off, was = QUAL.step; QUAL.off = true; QUAL.step = 0;
+      try { await DEV.toExplore({ mission: 'storm' }); const s = scene(), to = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[to]; r.type = 'empty'; r.cleared = true;
+        EXP.storm = TUNE.summit.stormHard - 1; await sleep(120); if (f().join() !== '1,1,0') return 'before: ' + f(); s.speed = 3; moveToRoom(to);
+        if (!await waitFor(() => s.transit, 3000)) return 'no walk'; const tr = s.transit; // every point of the walk, however few frames a busy machine draws
+        const at = p => { s.transit = { ...tr, p }; const [x, , k] = f(); s.transit = tr; return k || (x === 2 ? 1 : 0); }, seen = Array.from({ length: 101 }, (_, i) => at(i / 100));
+        if (seen[0] !== 0 || seen[100] !== 1) return `from ${seen[0]} to ${seen[100]}`;
+        const jump = Math.max(...seen.map((k, i) => i ? k - seen[i - 1] : 0)); if (seen.some((k, i) => i && k < seen[i - 1]) || jump > .06) return 'at a stroke: ' + jump;
+        if (!await waitFor(() => !s.busy, 12000)) return 'never arrived'; await sleep(120);
+        return f().join() === '2,2,0' && !SUM_OVER || 'after: ' + f() + (SUM_OVER ? ', its canvas is kept' : '');
+      } finally { QUAL.off = off; QUAL.step = was; }
+    });
+    await step('summit, upright phone: no board reaches the find beside it, the summit cross and Krakonoš’s seat included', async () => {
+      for (const [mission, set] of /** @type {[string, any][]} */([['steps', { peak: 1 }], ['krakonos', { type: 'boss' }], ['steps', { type: 'treasure' }], ['steps', { type: 'curio', curio: 'The Hay Rack' }]])) {
+        await DEV.toExplore({ mission }); const s = scene(), m = EXP.map, r = m.rooms.find(q => set.peak ? q.peak : set.type === 'boss' ? q.type === 'boss' : q.id && m.adj[q.id].length > 1);
+        if (!set.peak) Object.assign(r, set); r.cleared = set.type === 'boss' || !!set.peak; r.visited = true; EXP.prevRoom = m.adj[r.id][0]; EXP.room = r.id; s.suppressAuto = r.id; _intSlots.clear(); updateHUD();
+        await sleep(150); if (!s.signBox) return 'no signpost: ' + JSON.stringify(set);
+        const k = clamp(L.sprite / 272, .52, 1.18), half = { summitcross: 62, boss: 104 }[roomPropKind(r)] || -FOOT_ROOM[roomPropKind(r)]; // its body, not its snow
+        const gap = roomObjX(r.type) - half * k - s.signBox.r; if (gap < -8) return `${roomPropKind(r)}: the boards reach ${Math.round(-gap)} px into it`; }
+      return true;
     });
     await step('summit: all its curios work with and without their tool', async () => {
       for (const c of SUMMIT_CURIOS) for (const use of c.item ? [true, false] : [false]) {
