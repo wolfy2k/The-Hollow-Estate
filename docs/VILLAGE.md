@@ -177,6 +177,10 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 - `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail), lane surface (mud / cobble / paved).
   The Hamlet's lamps are torches (`vTorch`, `.vlamp-glow.torch`). `villageSig()` ends in `#g<stage>`, so the decor and terrain re-roll on a change.
   Stage 1 is the look the village had before stages. Dev: `?fixture=village&stage=0|1|2` forces a stage (all houses stay standing).
+- **The wall** (`js/village-wall.js`, owner 2026-12-27) joins the Road Gate and runs into the woods on both sides: Hamlet = what time left of it (`VRUIN`: gaps, fallen
+  stones), Village = mended, low, with piers, Town = higher, battlements and two towers (cut at runtime out of the gate's own picture, `VTOWER`). Painted into the terrain, no rule reads it,
+  nothing to tap. Upright it is seen from the front (`vWallAcross`), sideways from above and outside (`vWallAlong`). The open ground along it (`VSTYLE.wallClear`) is the same at every
+  stage, so the forest never changes.
 - House pictures per level: `VLEVEL_ART` (`js/village-state.js`) lists delivered levels, e.g. `{tavern:[1,2]}`, files `assets/v-<id>-<n>.webp`.
   `vPicKey(id)` / `vHouseImg(id)` give the highest delivered level at or below the house's upgrade level (else level 0). Frame rule: a level picture keeps
   the level-0 canvas size, footprint, door and chimney, so `VDOOR_X`, `VSMOKE` and the forge/horse/waiting spots stay per house (`<id>-<n>` keys may override
@@ -205,6 +209,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-mood.js` | the village after your last expedition: greeting, feast, mourners, sounds |
 | `js/village-wilds.js` | the danger past the gate: eyes, howl, wolves, crosses by the road |
 | `js/village-growth.js` | village stage names, `vTorch`, `villageGrowthCheck()` stage toast, per-picture lookups |
+| `js/village-wall.js` | the wall beside the Road Gate, per village stage |
 | `js/village-scaffold.js` | scaffolding and builder drawn over a house under construction |
 | `js/village-construct.js` | the 5.4 s construction sequence when a house is raised or upgraded to a new picture |
 | `js/village-sound.js` | house sounds in view, the new-week bell |

@@ -934,6 +934,20 @@
       _vHidAt = Date.now() - VTER_AWAY - 1; back();
       return $('.vterrain') !== fresh || 'ground not repainted after a long absence';
     });
+    await step('village wall: a ruin with gaps in the Hamlet, whole in the Village, high with two towers in the Town; the road stays free, the forest the same', async () => {
+      await DEV.toVillage({}); const was = _vStageForce, woods = new Set();
+      try {
+        for (const portrait of [false, true]) { const high = [];
+          for (const st of [0, 1, 2]) { _vStageForce = st; const geo = { ...villageGeo(), portrait }, items = vWallItems(geo), ds = Array.from({ length: 52 }, (_, i) => i / 10);
+            const h = [0, 1].flatMap(s => ds.map(d => vWallHigh(st, s, d))); high.push(Math.max(...h));
+            if ((Math.min(...h) < .05) !== (st === 0)) return `stage ${st}: gaps are ${st ? 'left' : 'missing'}`;
+            if (items.filter(o => o.tower).length !== (st === 2 ? 2 : 0)) return `stage ${st}: towers`;
+            if ([0, 1].some(s => ds.some(d => { const [x, y] = vWallAt(portrait, s, d); return Math.abs((portrait ? x : y) - VMID) < VSTYLE.roadHW; }))) return 'the wall stands on the road';
+            woods.add(portrait + JSON.stringify(vForestTrees(geo))); }
+          if (high[2] <= high[1] || high[1] < high[0]) return 'the wall does not grow: ' + high; }
+      } finally { _vStageForce = was; }
+      return woods.size === 2 || 'the forest changed with the stage';
+    });
     await step('village growth: stage from charters and levels, never back, one toast per stage, none on load', async () => {
       await toHub({}); _vStageForce = null; G.village = { houses: {}, grid: VGRID, owned: [] }; G.upgrades = { smith: 0, guild: 0, tavern: 0, abbey: 0, coach: 0, sanitarium: 0 };
       G.stageSeen = 0; if (villageStage() !== 0) return 'a fresh campaign is not stage 0';
