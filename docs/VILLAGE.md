@@ -180,7 +180,8 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 - **The wall** (`js/village-wall.js`, owner 2026-12-27) joins the Road Gate and runs into the woods on both sides: Hamlet = what time left of it (`VRUIN`: gaps, fallen
   stones), Village = mended, low, with piers, Town = higher, battlements and two towers (cut at runtime out of the gate's own picture, `VTOWER`). Painted into the terrain, no rule reads it,
   nothing to tap. Upright it is seen from the front (`vWallAcross`), sideways from above and outside (`vWallAlong`). The open ground along it (`VSTYLE.wallClear`) is the same at every
-  stage, so the forest never changes.
+  stage, so the forest never changes. **Nobody walks through it**: every walk passes `vWallWay` (in `villageWalkOne`), which sends a way that would cross it round by the gate
+  (also past the Hamlet's gaps). The gate picture is there twice (`villageGateArt`): whole below the people, its arch and towers above them (`.vgate-front`, a `clip-path`).
 - House pictures per level: `VLEVEL_ART` (`js/village-state.js`) lists delivered levels, e.g. `{tavern:[1,2]}`, files `assets/v-<id>-<n>.webp`.
   `vPicKey(id)` / `vHouseImg(id)` give the highest delivered level at or below the house's upgrade level (else level 0). Frame rule: a level picture keeps
   the level-0 canvas size, footprint, door and chimney, so `VDOOR_X`, `VSMOKE` and the forge/horse/waiting spots stay per house (`<id>-<n>` keys may override

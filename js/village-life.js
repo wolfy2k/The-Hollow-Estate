@@ -79,7 +79,7 @@ function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let 
 /** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). `c`, `v`: the look of a
  *  villager who walks on after a stop (village-doings.js), else drawn by lot. */
 function villageWalkOne(w,geo,pts,o,delay,gen){
- const {frames,dur,flips,face0,rows}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin,o.fout),h=o.hero;
+ const {frames,dur,flips,face0,rows}=villageWalkFrames(geo,vWallWay(geo,pts),o.sp,o.fade,o.fin,o.fout),h=o.hero;
  const c=o.c||VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],v=o.v??FRI(0,5),art=o.svg||(h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v));
  const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
  const d=delay<0?Math.max(-dur*.82,delay):delay;

@@ -4,8 +4,9 @@
    tower on either side. Painted into the ground (villageDrawTerrain), upright across the map, sideways from top to bottom.
    Purely cosmetic: nothing to tap, no rule reads it. Classic script (not a module): loaded after village-growth.js. */
 'use strict';
-/** Height in cells per stage; `pitch`: how often a pier (Village) or a merlon (Town) comes; `tower`: cells from the gate. */
-const VWALL={h:[.42,.45,.56],row:.078,thick:.23,low:.72,face:.11,len:5.4,chunk:.6,pier:1.02,merlon:.2,tower:2.15};
+/** Height in cells per stage; `pitch`: how often a pier (Village) or a merlon (Town) comes; `tower`: cells from the gate;
+ *  `arch`: half the way through the gate. */
+const VWALL={h:[.42,.45,.56],row:.078,thick:.23,low:.72,face:.11,len:5.4,chunk:.6,pier:1.02,merlon:.2,tower:2.15,arch:.3};
 /** What is left standing in the Hamlet, on the two sides of the gate: [cells from the gate, part of the full height]. */
 const VRUIN=[[[0,1],[.3,.95],[.5,.62],[.72,.4],[.86,.14],[1,0],[1.2,0],[1.3,.5],[1.5,.85],[1.95,.92],[2.15,.55],[2.35,.5],[2.5,.1],[2.8,0],
   [2.95,.35],[3.2,.8],[3.9,.7],[4.2,.2],[5.5,.5]],
@@ -26,6 +27,19 @@ function vWallAt(portrait,s,d){ const w=Math.sin(d*1.7+s*2)*.05*Math.min(1,d);
 /** How open the ground beside the wall is at road coordinates (u, v), for vClearing: the same at every stage. */
 function vWallOpen(portrait,u,v){ const w=VSTYLE.wallClear[portrait?1:0];
  return 1-Math.hypot(Math.max(0,Math.abs(v-VMID)-w.half),Math.max(0,Math.abs(u-w.u)-w.deep))/.7; }
+/** How far a point of the map lies outside the wall (cells along the road; below 0 = on the village's side). */
+function vWallSide(geo,at){ const [u,v]=vUV(geo,at[0],at[1]),s=v>VMID?1:0,p=geo.portrait;
+ const d=Math.max(0,Math.abs(v-VMID)-(p?.84:s?1.12:.42)),w=vWallAt(p,s,d); return u-vUV(geo,w[0],w[1])[0]; }
+/** Does the straight step a > b go through the wall anywhere but under the gate's arch? */
+function vWallHit(geo,a,b){ const p=vWallSide(geo,a),q=vWallSide(geo,b); if((p<0)===(q<0))return false;
+ const k=p/(p-q),v=vUV(geo,a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k)[1]; return Math.abs(v-VMID)>VWALL.arch; }
+/** A way on the map that never leads through the wall: where it would, it goes round by the Road Gate. Also in the Hamlet: a gap
+ *  between the ruins is no road. Every walk passes here (villageWalkOne). */
+function vWallWay(geo,pts){ const out=[pts[0]];
+ for(let i=1;i<pts.length;i++){ if(vWallHit(geo,pts[i-1],pts[i])){ const gate=[vPt(geo,VE-.1,VMID),vPt(geo,V_U0+.2,VMID)];
+   out.push(...(vWallSide(geo,pts[i-1])<0?gate:gate.reverse())); }
+  out.push(pts[i]); }
+ return out; }
 /** How high it stands there now. */
 function vWallHigh(stage,s,d){ if(stage)return VWALL.h[stage]; const R=VRUIN[s]; let i=1; while(i<R.length-1&&R[i][0]<d)i++;
  const [a,b]=[R[i-1],R[i]],k=clamp((d-a[0])/(b[0]-a[0]),0,1); return VWALL.h[0]*(a[1]+(b[1]-a[1])*k); }

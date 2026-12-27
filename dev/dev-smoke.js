@@ -948,6 +948,29 @@
       } finally { _vStageForce = was; }
       return woods.size === 2 || 'the forest changed with the stage';
     });
+    await step('village wall: nobody walks through it (every kind of walk, both ways round), people pass over the cobbles and under the arch of the gate', async () => {
+      const w = /** @type {any} */ (window), real = w.villageWalkFrames, ways = /** @type {number[][][]} */ ([]); let raw = 0;
+      const over = (geo, p) => p.some((b, i) => i && vWallHit(geo, p[i - 1], b));
+      try {
+        w.villageWalkFrames = (geo, pts, ...rest) => { ways.push(pts); return real(geo, pts, ...rest); };
+        for (const box of [[1280, 800], [390, 844]]) { UI.vBox = box; const tag = box[0] > box[1] ? 'wide ' : 'upright ';
+          for (const mood of ['won', 'boss', 'death']) { ways.length = 0; await DEV.toVillage({ mood, up: '1' }); const geo = villageGeo(), P = _vTer.paths, W = $('#vworld'), gen = _vWalkGen;
+            if (geo.portrait !== box[0] < box[1]) return tag + 'is not the way round it should be';
+            const seat = villageFireSeat(geo, 1), all = [...vDoFireWays(geo, P, seat.to), [seat.from, seat.mid, seat.to], worksRoute(geo, 0), worksRoute(geo, 1), villageRoadIn(geo, 1, villageRoadEdge(geo)).pts,
+              ...Array.from({ length: 30 }, () => villageLaneRoute(P)).filter(Boolean)];
+            if (all.some(p => over(geo, p))) return tag + 'a way was laid through the wall';
+            for (const k of ['fire', 'well', 'board', 'lamp', 'grave']) { _vDoAt.clear(); vDoSolo(k, geo, gen, false); }
+            for (const board of [0, 1]) { UI.visitGo = { k: Object.keys(VISIT_LOOK).find(k => k !== 'thief'), at: visitSpot(geo), board: !!board }; visitLeaves(geo, gen); }
+            // the guard itself: straight from every house over the wall, and back
+            for (const id in villageHouses()) for (const v of [-4, -1.5, 1.5, 4]) { const [x, y] = villageHouses()[id], a = [x + 2, y + 2], b = vPt(geo, V_U0 + 1.5, VMID + v);
+              for (const p of [[a, b], [b, a]]) { if (over(geo, p)) raw++; villageWalkOne(W, geo, p, { kind: 'wife', sz: 1, sp: 1 }, 0, gen); } }
+            const bad = ways.find(p => over(geo, p)); if (bad) return tag + 'through the wall: ' + JSON.stringify(bad.map(p => p.map(n => +n.toFixed(1))));
+            const z = sel => +getComputedStyle($(sel)).zIndex, at = vPt(geo, VE + .9, VMID), rows = villageWalkFrames(geo, [at, [at[0] + .1, at[1]]], 1, [0, 0]).rows[0][1];
+            if (!(z('.vgate-art:not(.vgate-front)') < rows && rows < z('.vgate-front') && z('.vgate-front') < z('.vgate .vl'))) return tag + 'the layers of the gate: ' + rows;
+            for (let x = 1; x < VGRID; x++) for (let y = 1; y < VGRID; y++) if (over(geo, vWeekTracks([x, y], geo.portrait).map(p => [p[0] + VMARGIN, p[1] + VMARGIN]))) return tag + 'tracks through the wall'; } }
+      } finally { w.villageWalkFrames = real; UI.vBox = null; UI.visitGo = null; _vPage = null; }
+      return raw > 50 || 'the guard was not put to the test: ' + raw;
+    });
     await step('village growth: stage from charters and levels, never back, one toast per stage, none on load', async () => {
       await toHub({}); _vStageForce = null; G.village = { houses: {}, grid: VGRID, owned: [] }; G.upgrades = { smith: 0, guild: 0, tavern: 0, abbey: 0, coach: 0, sanitarium: 0 };
       G.stageSeen = 0; if (villageStage() !== 0) return 'a fresh campaign is not stage 0';

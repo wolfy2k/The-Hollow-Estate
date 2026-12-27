@@ -44,7 +44,7 @@ function villageWeekItems(houses,deco,portrait){ const out=[],P=deco.paths,ids=O
  const put=(n,c,p=0,dx=.5)=>{ if(!c)return; const i=cells.indexOf(c); if(i>=0)cells.splice(i,1);
   out.push({t:'week',n,p,x:c.x+dx,y:c.y+.68,flip:villageHash(n+salt+c.k)%2>0}); };
  for(const it of villageWeekPlan()){ const [n,ph]=it.split(':'),p=+ph||1;
-  if(n==='tracks')out.push({t:'week',n,x:0,y:0,flat:true,pts:vWeekTracks(mid(ids[villageHash(n+G.week+salt)%ids.length]))});
+  if(n==='tracks')out.push({t:'week',n,x:0,y:0,flat:true,pts:vWeekTracks(mid(ids[villageHash(n+G.week+salt)%ids.length]),portrait)});
   else if(n==='drifts')out.push({t:'week',n,x:0,y:0,flat:true,at:[...ids.flatMap(id=>
    vWeekDrifts(houses[id][0],houses[id][1],vSize(id)[0],vSize(id)[1])),
    ...P.aprons.flatMap(([x,y])=>[[x-.36,y+.02,.26],[x+.36,y+.02,.26],[x-.4,y+.2,.2],[x+.4,y+.2,.2]])]});
@@ -72,9 +72,14 @@ function vWeekNearer(cells,far,p,mids){ const edge=cells.filter(c=>c.x===0||c.y=
   at=next; been.add(at.k); }
  return at; }
 /** Out of the wood on the near side, once around the house whose middle is given, and back beside its own track. */
-function vWeekTracks(at){ const [x,y]=at,s=x<VGRID/2?-1:1,up=y<VGRID/2?-1:1,out=[[s<0?-1.4:VGRID+.4,y+up*1.9],[x+s*2.3,y+up*1.5]];
- for(let i=0;i<=9;i++){ const a=(i/10+.02)*6.283; out.push([x+s*Math.cos(a)*1.42,y+up*Math.sin(a)*1.38+.25]); }
- return vSmoothLine([...out,[x+s*2.4,y+up*.9],[s<0?-1.4:VGRID+.4,y+up*1.1]]); }
+function vWeekTracks(at,portrait){ const [x,y]=at,s=x<VGRID/2?-1:1,up=y<VGRID/2?-1:1;
+ // sideways the wall stands on the right: there the animal comes along its foot, from the wood above or below
+ const wall=!portrait&&s>0,far=up<0?-1.4:VGRID+.4;
+ const out=wall?[[VGRID-.25,far]]:[[s<0?-1.4:VGRID+.4,y+up*1.9],[x+s*2.3,y+up*1.5]];
+ for(let i=0;i<=9;i++){ const a=(i/10+.02)*6.283,tx=x+s*Math.cos(a)*1.42;
+  out.push([portrait?tx:Math.min(tx,VGRID+.1),y+up*Math.sin(a)*1.38+.25]); }
+ const back=wall?[[VGRID+.1,y+up*1.7],[VGRID+.05,far]]:[[x+s*2.4,y+up*.9],[s<0?-1.4:VGRID+.4,y+up*1.1]];
+ return vSmoothLine([...out,...back]); }
 /** Snow blown against a house: [x, y, half width], banked up at the foot of its walls (the picture of the house hides the inner half). */
 const vWeekDrifts=(x,y,w,h)=>[[0,.7,.62],[-.2,.79,.4],[.16,.86,.5],[1,.71,.6],[1.1,.8,.38],[.86,.87,.48],[.5,.9,.4]]
  .map(([a,b,r])=>[a*w+x+VMARGIN,b*h+y+VMARGIN,r*(w>1?1:.6)]);
