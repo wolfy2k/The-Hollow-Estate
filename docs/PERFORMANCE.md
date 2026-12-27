@@ -109,6 +109,10 @@ Words and buttons are HTML and stay sharp. It learns: a step that did not help i
 It changes only while the party stands or fights: another sharpness means painting all that is kept anew.
 Off in dev sessions; `?pace=1` turns it on.
 
+**An even pace** (`stageBeat`, same file) comes before it: on a screen of 100 beats a second or more a phone draws the stage on every second beat. A phone that cannot keep 120 shows one
+picture for one beat and the next for two, and the world behind the heroes scrolls by jerks (owner, 2026-12-27: walks at 64 to 82 frames a second felt worse than a plain 60). A computer
+does it only after its own walks were uneven. The village is the browser's own animation and keeps the full speed. The report counts pictures drawn, not beats.
+
 ## Numbers from a real phone (`js/dev-stats.js`)
 Open the game with `?devmenu=1`, then **Dev → Performance → Stats on screen**, play until it stutters, **Copy report**, and paste it to whoever looks into it.
 Its first line names the version of the game. Nothing is sent anywhere by itself. While it is off no function is wrapped; while it is on it costs a little itself. How to read the report:

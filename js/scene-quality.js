@@ -32,3 +32,15 @@ function stageJudge(mid){ const q=QUAL,going=UI.screen==='expedition'&&scene().w
  else if(q.calm>=60&&q.step>q.best)stageStep(q.step-1); }
 /** The small pictures of the old sharpness would only fill the sheet. */
 function stageStep(n){ QUAL.step=n; SHEET.pics.clear(); QUAL.slow=QUAL.calm=0; QUAL.buf.length=0; }
+/** An even pace on a fast screen. One of 120 beats a second shows every picture for one beat or for two when the phone cannot keep up, and
+ *  a world that scrolls by jerks, though 80 pictures a second sound like plenty. So the stage draws on every second beat there, a steady
+ *  60: on phones and tablets always (it also keeps them cool), on a computer once its walks were uneven. last, drawn: when the last
+ *  beat and the last picture were; beat: how long one is; gaps: the beats of this window; bad: how many windows were uneven. */
+const EVEN={half:matchMedia('(pointer:coarse)').matches,last:0,drawn:0,beat:16.7,gaps:/** @type {number[]} */([]),bad:0};
+const EVEN_FAST=10.5; // ms: a beat shorter than this is one of a screen of 100 a second or more (half of 90 is too few)
+/** Call on every beat of the screen: is this one to be drawn? */
+function stageBeat(now){ const E=EVEN,ms=now-E.last; E.last=now; if(QUAL.off)return true;
+ if(ms>0&&ms<100&&E.gaps.push(ms)>=30){ const g=E.gaps.sort((a,b)=>a-b),mean=g.reduce((s,v)=>s+v,0)/g.length; E.beat=g[6]; E.gaps=[];
+  if(!E.half&&scene().walking>.05){ E.bad=E.beat<EVEN_FAST&&mean>E.beat*1.2?E.bad+1:Math.max(0,E.bad-.5); E.half=E.bad>=4; } }
+ if(E.half&&E.beat<EVEN_FAST&&now-E.drawn<EVEN_FAST)return false;
+ E.drawn=now; return true; }

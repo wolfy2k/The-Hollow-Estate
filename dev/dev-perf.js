@@ -358,6 +358,16 @@
       if (h !== '0000000') return 'another sharpness in the middle of a walk: ' + h;
       const d = paceRun(...times(20, 16.7)); return d === '0'.repeat(20) || 'fast phone: ' + d;
     });
+    await step('an even pace: every second beat of a fast screen is drawn, every beat of a slow one', () => {
+      const keep = structuredClone(EVEN), off = QUAL.off, s = scene(), w = s.walking; QUAL.off = false; let t = 5000;
+      /** Beats of these lengths; the gaps between the pictures drawn in the second half of them. */
+      const run = (half, walking, beats) => { Object.assign(EVEN, { half, last: t, drawn: 0, beat: 16.7, gaps: [], bad: 0 }); s.walking = walking; const at = [];
+        beats.forEach((ms, i) => { if (stageBeat(t += ms) && i > beats.length / 2) at.push(t); }); return [...new Set(at.slice(1).map((v, i) => (v - at[i]).toFixed(1)))].sort().join(); };
+      const all = ms => Array(400).fill(ms), jerky = Array.from({ length: 800 }, (_, i) => i % 3 ? 8.3 : 16.6);
+      try { const got = { '120 on a phone': [run(true, 1, all(8.3)), '16.6'], '60 on a phone': [run(true, 1, all(16.7)), '16.7'], '90 on a phone': [run(true, 1, all(11.1)), '11.1'],
+        '144 on a computer': [run(false, 1, all(6.9)), '6.9'], 'uneven walks on a computer': [run(false, 1, jerky), '16.6'] };
+        for (const [k, [is, want]] of Object.entries(got)) if (is !== want) return `${k}: ${is}, not ${want}`; return true;
+      } finally { Object.assign(EVEN, keep); QUAL.off = off; s.walking = w; } });
     await step('figure press: heroes are posed live on the GPU, breathe, and come back after a lost context', async () => {
       const C = await toCombat({ enemies: 'hound,servant' }); if (!pressOn()) return true;
       const up = () => heroSlots(C).every(s => s && s.fig);

@@ -15,6 +15,7 @@ function stageRests(now){ const el=$('#summary'),cv=$('#game'); if(!EXP.over||!e
 function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(); stageAhead();
  const step=now=>{ s.raf=requestAnimationFrame(step);
   if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;aheadGo();return;}
+  if(!stageBeat(now))return;
   const dt=Math.min(.05,(now-s.lastT)/1000); s.lastT=now; aheadPace(now);
   tweenPump(now); // move first, then draw
   if(stageRests(now)){ aheadWork(12); return; }
