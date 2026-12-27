@@ -202,7 +202,7 @@ function paintSignPost(ctx,postX,topY,baseY,postH){
 /* Central hand-hewn crossroads signpost with forged iron fittings, frost crust & scrolled iron lantern. */
 function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const s=scene();
- if(interactive){ s.doors=[]; s.doorLabelBottom=null; }
+ if(interactive){ s.doors=[]; s.doorLabelBottom=null; s.signBox=null; }
  if(alpha<=.01)return;
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
  if(!adj.length&&!(rm&&rm.type==='milestone'))return;
@@ -211,7 +211,6 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
- if(interactive)s.doorLabelBottom=topY-6;
  ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);
  still(ctx,`post|${roomId}`,[baseY-topY,postH,summitOn()?1:0].join('|'),postX-62,topY-14,138,baseY-topY+40,
   g=>paintSignPost(g,postX,topY,baseY,postH)); const pw=summitOn()?11:18;
@@ -228,6 +227,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const firstY=topY+22+bh/2+Math.max(0,Math.min(26,(availH-stackH)*.38));
  const bw=PORTRAIT?Math.min(VW*(hasObj?.48:.635),hasObj?192:240) // with an object beside it: long, but never onto the well or a label
   :hasObj?Math.min(VW*.272,clamp(VW*.18,194,228)):clamp(VW*.214,236,284);
+ if(interactive){ s.doorLabelBottom=topY-6; s.signBox={x:postX-12,r:postX+bw+6,y:firstY-bh/2-4}; }
  kids.forEach((r,idx)=>{
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1),by=firstY+idx*stepY;
   drawSignBoard(ctx,r,postX,by,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit);

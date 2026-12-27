@@ -37,7 +37,7 @@ function extDrawRoadside(ctx,s,camX){
   if(h1<.16){ extDrawMilepost(ctx,x,vergeY+2,k,Math.max(1,Math.floor(depth/5)+1)); continue; }
   if(h1<.44)continue;
   const idx=depth>=14&&h2>.62?3:Math.floor(h2*pool);
-  const spr=walls[idx],w=spr.width*k,h=spr.height*k;
+  const spr=walls[idx],w=spr.width/WALL_PX*k,h=spr.height/WALL_PX*k;
   ctx.drawImage(spr,x-w/2,vergeY-h*.86,w,h);
  }
  if(extRoadLit(s)){
@@ -153,9 +153,7 @@ function extDrawWater(ctx,camX,band){ const S=extStream(); if(!S)return; const {
  ctx.fillStyle=skyRef; ctx.fillRect(-VW,waterTop-6,VW*3,refH+6);
  const rTile=extRidgeTile(1,EXT_WATER_RIDGE,band),s1=camX*.30;
  ctx.save(); ctx.translate(0,waterTop+refH*.90); ctx.scale(1,-1); ctx.globalAlpha=.32;
- for(let k=Math.floor((s1-24)/rTile.width);k*rTile.width-s1<VW+24;k++)
-  ctx.drawImage(rTile,k*rTile.width-s1,0,rTile.width,refH*.90);
- ctx.restore();
+ extRidgeRow(ctx,rTile,s1,0,refH*.90); ctx.restore();
 }
 /** What moves on the water: reflections of the moon and the lamps, ripples. dim: of bgLayers. */
 function extStreamLive(ctx,t,s,camX,moon,lights,dim){ const S=extStream(); if(!S)return; const {waterTop,botY,refH}=S,rm=reducedMotion();

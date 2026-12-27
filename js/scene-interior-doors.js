@@ -73,14 +73,18 @@ function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.roun
  if(INT_SIDE.size>14)INT_SIDE.clear();
  INT_SIDE.set(key,a); return a; }
 /** The estate's front door, standing open: night, pines and moonlit snow beyond it, a drift blown over the sill. */
-function intFrontDoorSnow(q,p,x,DF){ const hw=p.w/2,top=DF-p.h,h=p.h,gy=DF-h*.2;
+function intFrontDoorSnow(q,p,x,DF){ const hw=p.w/2,top=DF-p.h,h=p.h,gy=DF-h*.24;
  q.save(); intDoorShape(q,x,hw*.84,top+h*.05,DF); q.clip();
  intFade(q,x-hw,top,p.w,h,0,top,0,gy,[[0,'#0d1c38'],[.6,'#2a4a78'],[1,'#7f9cc2']]);
  for(let i=0;i<7;i++){ const px=x-hw+p.w*(i+.5)/7,ph=h*(.2+.22*extHash(i*3.7)),pw=p.w*.12; q.fillStyle=i%2?'#0b1626':'#13233a';
   for(let k=0;k<3;k++){ const y=gy-ph+ph*k*.28; intPoly(q,[[px,y],[px-pw*(.5+k*.3),y+ph*.44],[px+pw*(.5+k*.3),y+ph*.44]]); q.fill(); } }
- intFade(q,x-hw,gy,p.w,DF-gy,0,gy,0,DF,[[0,'#8ca6c6'],[1,'#d5e3f2']]);
+ // two swells of snow: the far one lies over the feet of the pines, the near one is lighter
+ for(const [y0,a,ph,c0,c1] of /** @type {[number,number,number,string,string][]} */([[gy-h*.03,.022,1,'#5d789c','#7b96b8'],
+  [gy+h*.085,.03,3.6,'#8099b9','#b3c6dc']])){ const f=q.createLinearGradient(0,y0-h*a,0,DF); f.addColorStop(0,c0); f.addColorStop(1,c1);
+  q.fillStyle=f; q.beginPath(); q.moveTo(x-hw,DF); for(let i=0;i<=16;i++){ const u=i/16;
+   q.lineTo(x-hw+p.w*u,y0+h*a*(Math.sin(u*4.4+ph)+.35*Math.sin(u*11+ph))); } q.lineTo(x+hw,DF); q.fill(); }
  q.fillStyle='rgba(236,244,253,.85)'; for(let i=0;i<26;i++)q.fillRect(x-hw+extHash(i*5.1)*p.w,top+extHash(i*2.7)*h,1.6,1.6);
- q.restore(); q.fillStyle='rgba(226,238,250,.92)'; q.beginPath(); q.moveTo(x-hw-6,DF+8);
+ q.restore(); q.fillStyle='rgba(206,221,238,.94)'; q.beginPath(); q.moveTo(x-hw-6,DF+8);
  q.quadraticCurveTo(x-hw*.2,DF-h*.09,x+hw*.5,DF-h*.045); q.quadraticCurveTo(x+hw,DF-2,x+hw+8,DF+8); q.fill(); }
 /* ---- drawing and tapping ---- */
 function intDoorOpen(d,r,s){ const tr=s.transit;
@@ -90,7 +94,7 @@ function intDoorOpen(d,r,s){ const tr=s.transit;
 /** The doorways of the room on stage as they stand now: d the slot, r its room, open, hover, B its box on the screen. Lights
  *  them in the dark and offers them as taps. */
 function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.combat,out=/** @type {any[]} */([]);
- s.doors=[]; s.doorLabelBottom=null;
+ s.doors=[]; s.doorLabelBottom=null; s.signBox=null;
  const recT=live?Math.max(s.mapOpen?1:0,approachRecede(s)):0;
  s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,.13);
  for(const d of intDoors(st.room,st.back)){ const r=d.id==null?null:EXP.map.rooms[d.id];

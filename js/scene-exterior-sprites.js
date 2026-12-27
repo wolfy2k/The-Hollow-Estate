@@ -76,38 +76,48 @@ function extMtnGrad(g,y0,y1,band){
  else{ mg.addColorStop(0,'#1e2e44'); mg.addColorStop(.48,'#111e30'); mg.addColorStop(1,'#09111d'); }
  return mg;
 }
-/* Iconic mountain tower: a slender hyperboloid flaring into the hotel ring at its foot, a needle mast above.
-   Returns the y of the beacon (needle tip). */
-function extPeakTower(g,peakX,peakY,h,band){
- const th=Math.min(118,Math.max(50,h*.22)),tw=th*.3;
- const ty=Math.max(peakY(peakX-tw),peakY(peakX+tw))+4,top=ty-th,nw=tw*.13;
- const shell=()=>{ g.beginPath(); g.moveTo(peakX-tw,ty);
-  g.bezierCurveTo(peakX-tw*.42,ty-th*.18,peakX-nw*1.2,ty-th*.6,peakX-nw,top);
-  g.lineTo(peakX+nw,top); g.bezierCurveTo(peakX+nw*1.2,ty-th*.6,peakX+tw*.42,ty-th*.18,peakX+tw,ty); g.closePath(); };
- const tg=g.createLinearGradient(peakX-tw,0,peakX+tw,0);
- tg.addColorStop(0,'#5a6f8c'); tg.addColorStop(.32,'#30435e'); tg.addColorStop(.62,'#18263a'); tg.addColorStop(1,'#0a121e');
- shell(); g.fillStyle=tg; g.fill();
- g.save(); shell(); g.clip(); // the shell's horizontal ribs catching the moon
- g.strokeStyle='rgba(205,225,248,.16)'; g.lineWidth=.8;
- for(let i=1;i<9;i++){ const yy=ty-th*(i/9)*.96; g.beginPath(); g.moveTo(peakX-tw,yy); g.lineTo(peakX+tw,yy); g.stroke(); }
- g.restore();
- g.strokeStyle='rgba(225,240,255,.55)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(peakX-tw+1,ty);
- g.bezierCurveTo(peakX-tw*.42,ty-th*.18,peakX-nw*1.2,ty-th*.6,peakX-nw,top); g.stroke();
- shell(); g.strokeStyle='rgba(4,8,14,.7)'; g.lineWidth=1; g.stroke();
- // hotel ring at the foot: a pale band of lit windows following the flare
- g.fillStyle='#1a273a'; g.beginPath(); g.ellipse(peakX,ty-1,tw*1.04,2.6,0,0,6.283); g.fill();
- for(const [fy,a] of [[.07,.92],[.15,.7]]){ const yy=ty-th*fy,hw=tw*(1-fy*2.4);
-  for(let i=-3;i<=3;i++){ const wx=peakX+i*hw*.27;
-   g.fillStyle=`rgba(255,${206+i*4},${126+i*6},${a*(1-Math.abs(i)*.08)})`; g.fillRect(wx-1.1,yy,2.2,1.9); } }
- // needle mast with a cross-arm, and the snow saddle the tower stands in
- g.strokeStyle='#22324a'; g.lineCap='round';
- g.lineWidth=2.2; g.beginPath(); g.moveTo(peakX,top); g.lineTo(peakX,top-th*.42); g.stroke();
- g.lineWidth=1; g.beginPath(); g.moveTo(peakX-3,top-th*.18); g.lineTo(peakX+3,top-th*.18); g.stroke();
- g.strokeStyle='rgba(225,240,255,.4)'; g.beginPath(); g.moveTo(peakX-.6,top); g.lineTo(peakX-.6,top-th*.4); g.stroke();
- const sn=g.createRadialGradient(peakX,ty+3,2,peakX,ty+3,tw*1.3);
- sn.addColorStop(0,band===2?'rgba(170,192,218,.3)':'rgba(205,224,246,.32)'); sn.addColorStop(1,'rgba(205,224,246,0)');
- g.fillStyle=sn; g.beginPath(); g.ellipse(peakX,ty+4,tw*1.3,5,0,0,6.283); g.fill();
- return top-th*.42;
+/** The mountain tower, a picture of its own at TOWER_PX px per stage px, for it is slender and its edges show: a smooth
+ *  hyperboloid that sweeps up out of the hotel's lit rings into the mast. th: from the foot to the top of the shell; the foot
+ *  stands at (ox,oy), the beacon at (ox,oy-up). */
+const TOWER_PX=2.5; // about what a sharp screen shows it at: shrunk much more than that, its bright edge turns to dots
+function extTowerSprite(th,band){
+ const tw=th*.33,up=th*1.42,ox=tw*1.5,oy=up+4,c=document.createElement('canvas'),w=ox*2,h=oy+7;
+ c.width=Math.ceil(w*TOWER_PX); c.height=Math.ceil(h*TOWER_PX);
+ const g=c.getContext('2d'); g.scale(TOWER_PX,TOWER_PX); g.translate(ox,oy);
+ const half=f=>tw*(.085+.915*Math.pow(1-f,2.7)),bow=u=>-(1-u*u)*1.3; // seen from below: every ring bends up in the middle
+ const face=(u0,u1,f0=0,f1=1)=>{ g.beginPath();                      // a piece of the shell, u -1..1 across it, f 0..1 up it
+  for(let i=0;i<=30;i++){ const f=f0+(f1-f0)*i/30; g.lineTo(u0*half(f),-th*f+bow(u0)*(1-f)); }
+  for(let i=30;i>=0;i--){ const f=f0+(f1-f0)*i/30; g.lineTo(u1*half(f),-th*f+bow(u1)*(1-f)); } g.closePath(); };
+ extTowerMast(g,th,up,half(1));
+ // the shell, turned round by its shading: moon on the west, night on the east, a breath of light back from the snow at the far edge
+ const lum=band===1?[122,158,178]:band===2?[112,130,152]:[126,150,184],N=36;
+ for(let i=0;i<N;i++){ const u=-1+(i+.5)*2/N,k=.17+.83*Math.pow(Math.max(0,Math.cos((u+.62)*1.25)),1.7)+.1*Math.max(0,u-.7);
+  g.fillStyle=`rgb(${lum.map(v=>Math.round(v*k)).join()})`; face(-1+i*2/N,Math.min(1,-1+(i+1.6)*2/N)); g.fill(); }
+ g.fillStyle='rgba(236,246,255,.24)'; for(const u of [-.93,-.84]){ face(-1,u); g.fill(); } // moonlight along its edge
+ const foot=g.createLinearGradient(0,-th*.34,0,0); // the lower storeys sink into the dusk of the summit
+ foot.addColorStop(0,'rgba(8,15,28,0)'); foot.addColorStop(1,'rgba(8,15,28,.5)'); g.fillStyle=foot; face(-1,1,0,.34); g.fill();
+ extTowerRings(g,th,half,bow);
+ const sn=g.createRadialGradient(0,0,1,0,0,tw*1.08); // the snow saddle it stands in
+ sn.addColorStop(0,band===2?'rgba(170,192,218,.42)':'rgba(205,224,246,.46)'); sn.addColorStop(1,'rgba(205,224,246,0)');
+ g.save(); g.translate(0,1.5); g.scale(1,.1); g.fillStyle=sn; g.beginPath(); g.arc(0,0,tw*1.08,0,6.283); g.fill(); g.restore();
+ return {c,w,h,ox,oy,up};
+}
+/** The mast: a slim tube out of the shell (r: its half width there), two collars, a needle to the beacon. */
+function extTowerMast(g,th,up,r){ const q=g.createLinearGradient(-r,0,r,0);
+ q.addColorStop(0,'#a9bfd8'); q.addColorStop(.35,'#5d7391'); q.addColorStop(1,'#1a2638'); g.fillStyle=q;
+ const mid=th+(up-th)*.56;
+ g.beginPath(); g.moveTo(-r,-th+2); g.lineTo(-r*.62,-mid); g.lineTo(r*.62,-mid); g.lineTo(r,-th+2); g.fill();
+ g.beginPath(); g.moveTo(-r*.34,-mid+1); g.lineTo(-r*.14,-up); g.lineTo(r*.14,-up); g.lineTo(r*.34,-mid+1); g.fill();
+ for(const [y,w] of [[th,1.5],[mid,1.05]]){ g.beginPath(); g.ellipse(0,-y,r*w,r*.42,0,0,6.283); g.fill(); } }
+/** The hotel at the foot: two storeys of small lit windows round the curve, closer together towards its edges, and a gallery high up. */
+function extTowerRings(g,th,half,bow){
+ for(const [f,n,h,a] of [[.045,11,.026,.95],[.115,9,.022,.8],[.8,3,.014,.6]]){ const R=half(f),tall=th*h;
+  g.strokeStyle='rgba(5,10,20,.5)'; g.lineWidth=tall*2; g.beginPath();
+  for(let i=0;i<=16;i++){ const u=-1+i/8; g.lineTo(u*R*.985,-th*f+bow(u)*(1-f)); } g.stroke();
+  for(let i=0;i<n;i++){ const t=(i-(n-1)/2)/n*2.7,u=Math.sin(t),turn=Math.cos(t),w=R*1.5/n*(.25+.75*turn);
+   if(extHash(i*7.3+f*90)<.16)continue; // nobody is in
+   g.fillStyle=`rgba(255,${200+Math.round(turn*18)},${118+Math.round(turn*30)},${a*(.45+.55*turn)})`;
+   g.fillRect(u*R*.95-w/2,-th*f+bow(u)*(1-f)-tall/2,w,tall); } }
 }
 /* The main peak's ridge line: a broad cone on a pedestal with shoulders, crags strongest near the summit. */
 function extPeakProfile(h,peakX){ const baseY=h;
@@ -152,11 +162,12 @@ function extPeakTexture(g,peakX,peakY,peakW,baseY,h){
   g.fillStyle='rgba(6,13,24,.72)'; g.beginPath(); g.moveTo(x,y-th); g.lineTo(x-th*.32,y); g.lineTo(x+th*.32,y); g.closePath(); g.fill();
   g.fillStyle='rgba(210,228,248,.22)'; g.beginPath(); g.moveTo(x,y-th); g.lineTo(x-th*.14,y-th*.55); g.lineTo(x,y-th*.62); g.fill(); }
 }
-/* Standalone unique main peak & tower sprite (drawn once, never tiled across wide screens). */
+/* Standalone unique main peak (drawn once, never tiled across wide screens), at PEAK_PX px per stage px; its tower: extTowerSprite. */
+const PEAK_PX=2;
 function extPeakSprite(h,band){
  const peakW=920,peakX=peakW/2,baseY=h;
- const c=document.createElement('canvas'); c.width=peakW; c.height=h;
- const g=c.getContext('2d'),peakY=extPeakProfile(h,peakX);
+ const c=document.createElement('canvas'); c.width=peakW*PEAK_PX; c.height=h*PEAK_PX;
+ const g=c.getContext('2d'),peakY=extPeakProfile(h,peakX); g.scale(PEAK_PX,PEAK_PX);
  const summitY=peakY(peakX);
  g.beginPath(); g.moveTo(0,baseY);
  for(let x=0;x<=peakW;x+=3)g.lineTo(x,peakY(x));
@@ -179,9 +190,12 @@ function extPeakSprite(h,band){
  // moonlit crest along the west ridge, fading down the slope
  for(let x=peakX-300;x<peakX+40;x+=4){ const a=.42*Math.max(0,1-Math.abs(x-peakX+60)/260);
   g.strokeStyle=`rgba(226,240,255,${a})`; g.lineWidth=1.6; g.beginPath(); g.moveTo(x,peakY(x)); g.lineTo(x+4,peakY(x+4)); g.stroke(); }
- const tipY=extPeakTower(g,peakX,peakY,h,band);
- return {canvas:c,peakW,peakX,tipY};
+ const th=clamp(h*.22,50,118),footY=Math.max(peakY(peakX-th*.33),peakY(peakX+th*.33))+3; // its foot dug in across the whole summit
+ return {canvas:c,peakW,peakX,th,footY};
 }
+/** The main peak and its tower, the peak's top at y, its middle at x, sc times the size asked for. */
+function extDrawPeak(q,m,x,y,sc,h=m.h){ const T=m.tower,k=sc*h/m.h;
+ q.drawImage(m.peak,x-m.peakX*sc,y,m.peakW*sc,h*sc); q.drawImage(T.c,x-T.ox*k,y+(m.footY-T.oy)*k,T.w*k,T.h*k); }
 /* Seamless tiling Bohemian mountain ranges (distant + foothill) paired with one unique main-peak sprite; h: the height they were
    painted at, drawn at the one asked for (extLike). */
 function extMountainCache(h,band){ return extLike(EXT_MTN,'m'+band,h)||runSteps(extMountainSteps(h,band)); }
@@ -230,7 +244,8 @@ function* extMountainSteps(h,band){
  mist.addColorStop(1,'rgba(14,24,40,.42)');
  rg.fillStyle=mist; rg.fillRect(0,h*.62,tileW,h*.38);
  yield; const jp=extPeakSprite(h,band);
- const out={h,far,ridge,tileW,peak:jp.canvas,peakW:jp.peakW,peakX:jp.peakX,tipY:jp.tipY};
+ yield; const tower=extTowerSprite(jp.th,band);
+ const out={h,far,ridge,tileW,peak:jp.canvas,peakW:jp.peakW,peakX:jp.peakX,tower,footY:jp.footY,tipY:jp.footY-tower.up};
  while(EXT_MTN.size>1)EXT_MTN.delete(EXT_MTN.keys().next().value); // this region's and the next one's
  EXT_MTN.set('m'+band+'|'+h,out); return out;
 }

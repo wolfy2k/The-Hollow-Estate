@@ -134,7 +134,8 @@ function mineTrack(q,g,p){ const a=PORTRAIT?g.sAt(FLOOR-24):1+(g.sF-1)*.66,b=POR
  for(const [y,t] of [[ya+d*.06,3.6],[yb-d*.06,5.4]]){ q.fillStyle='rgba(2,3,6,.6)'; q.fillRect(-VW*.34,y+t*.7,VW*1.68,t*.9);
   q.fillStyle=INT_INK; q.fillRect(-VW*.34,y-t/2-1.2,VW*1.68,t+2.4); q.fillStyle='#6a5146'; q.fillRect(-VW*.34,y-t/2,VW*1.68,t);
   q.fillStyle='rgba(225,235,245,.5)'; q.fillRect(-VW*.34,y-t/2,VW*1.68,t*.34); } }
-/** The room mirrored in its standing water: the baked wall upside down, cut to pools. Moved in wobbling strips by mineWater. */
+/** The room mirrored in its standing water: the baked wall upside down, cut to pools, laid on the floor row by row in its perspective
+ *  (so mineWater only sways it: no steps down the sides). */
 function* minePool(g,look,seed,wall,S){ const wet=INT_PAL[look].wet,W=g.xR-g.xL,h=Math.min(VH+40-g.J,g.U*.8),s=Math.min(1,S),
  {c,q}=intCanvas(W,h,s);
  q.save(); q.translate(0,h); q.scale(1,-1); q.globalAlpha=.8; q.drawImage(wall,0,0,wall.width,wall.height,0,h-(g.J-g.T),W,g.J-g.T);
@@ -146,16 +147,21 @@ function* minePool(g,look,seed,wall,S){ const wet=INT_PAL[look].wet,W=g.xR-g.xL,
   for(let j=0;j<5;j++){ m.q.beginPath(); // a pool: overlapping flat lobes
    m.q.ellipse(x+(j-2)*rx*.42,y+(extHash(i*3+j+seed)-.5)*h*.06,rx*(.5+.3*extHash(j+i*7)),h*(.035+.035*extHash(j*3+i))*k,0,0,6.283);
     m.q.fill(); } }
- q.globalCompositeOperation='destination-in'; q.drawImage(m.c,0,0,W,h); q.globalCompositeOperation='source-over'; return{c,W,h}; }
+ q.globalCompositeOperation='destination-in'; q.drawImage(m.c,0,0,W,h); q.globalCompositeOperation='source-over';
+ yield; const mx=VW*.34,w2=VW+mx*2,o=intCanvas(w2,h,s),n2=Math.ceil(h*s); o.q.setTransform(1,0,0,1,0,0);
+ for(let r=0;r<n2;r++){ if(r%90===89)yield; const f=g.spr(g.sAt(g.J+(r+.5)/s));
+  o.q.drawImage(c,0,r,c.width,1,(g.C+(g.xL-g.C)*f+mx)*s,r,W*f*s,1); }
+ c.width=c.height=m.c.width=m.c.height=0; return{c:o.c,x:-mx,W:w2,h}; }
 
 /* ---- live ---- */
 /** Standing water: the mirrored room in strips that sway a little, lamp light broken on it, rings where drips land. */
 function mineWater(ctx,t,g,P,art){ const A=art.pool; if(!A)return;
- const rm=reducedMotion(),n=PORTRAIT?34:56,kx=A.c.width/A.W,ky=A.c.height/A.h;
+ const rm=reducedMotion(),n=PORTRAIT?34:56,ky=A.c.height/A.h;
  ctx.save(); ctx.globalAlpha=.82;
- for(let i=0;i<n;i++){
-  const y=A.h*i/n,h=A.h/n,s=g.sAt(g.J+y),f=g.spr(s),w=A.W*f,x=g.C+(g.xL-g.C)*f-P*f*g.wf+(rm?0:Math.sin(t*1.1+y*.16)*(.7+y*.018));
-  ctx.drawImage(A.c,0,y*ky,A.W*kx,Math.min(h*ky+1,A.c.height-y*ky),x,g.J+y,w,h+.8); }
+ const at=y=>-P*g.spr(g.sAt(g.J+y))*g.wf+(rm?0:Math.sin(t*1.1+y*.09)*(.7+y*.014)),h=A.h/n; // how far a row has moved
+ for(let i=0;i<n;i++){ const y=h*i,a=at(y),k=(at(y+h)-a)/h; // each strip leans to meet the next one
+  ctx.save(); ctx.transform(1,0,k,1,a-k*(g.J+y),0);
+  ctx.drawImage(A.c,0,y*ky,A.c.width,Math.min(h*ky,A.c.height-y*ky),A.x,g.J+y,A.W,h+.3); ctx.restore(); }
  ctx.restore(); ctx.save(); ctx.globalCompositeOperation='screen';
  art.flames.forEach((L2,i)=>{ if(L2.pf)return; // a lamp on the wall: its light lies on the water in broken bars
   for(let k=0;k<9;k++){ const y=g.J+8+k*k*1.6+k*5; if(y>VH)break;
