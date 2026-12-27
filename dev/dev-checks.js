@@ -197,6 +197,13 @@
       return (a && b && c && b.ratio < a.ratio && c.ratio === b.ratio
         && partyFit(MISSIONS.find(x => x.id === 'exterior'), ids) === null) || 'fit ' + JSON.stringify([a, b, c]);
     });
+    await step('locations: the word for a quest counts how long it is, the word of a boss only his fight', async () => {
+      await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), of = id => MISSIONS.find(x => x.id === id);
+      const m = of('short'), f = partyFit(m, ids), far = partyFit({ ...m, rooms: 13 }, ids), b = of('boss'), k = Math.sqrt(13 / m.rooms);
+      if (Math.abs(far.ratio / f.ratio - k) > 1e-9) return 'a long quest reads like a short one: ' + [f.ratio, far.ratio];
+      if (far.gear !== f.gear) return 'the length of a quest changed what its fights teach';
+      return partyFit({ ...b, rooms: 13 }, ids).ratio === partyFit(b, ids).ratio || 'the way to a boss changed his word';
+    });
     await step('road: every camp is harder and pays more, the same for every party; the embark ladder shows what the run pays', async () => {
       await toHub({ estate: 1 }); const hs = G.roster.slice(0, 4), ids = hs.map(h => h.id);
       const gear = g => hs.forEach(h => { h.weapon = h.armor = g; h.hp = maxHp(h); h.stress = 0; });

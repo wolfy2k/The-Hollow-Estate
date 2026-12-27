@@ -19,8 +19,8 @@ const PLAYERS = [
   { id: 'adapt', n: 'Přizpůsobivý', d: 'začíná pod nejlepším campem, po ztrátě hrdiny couvne', flags: '--from=adapt', share: 1, P: { from: 'adapt' } },
   { id: 'opatrny', n: 'Vyhýbavý', d: 'vybírá cesty bez boje a po ztrátě zůstane týden doma', flags: '--from=par --boards=dodge --home=1', share: .5,
     P: { from: 'par', home: true }, road: { boards: 'dodge' } },
-  { id: 'slaby', n: 'Slabší', d: 'bez trinketů, předmětů v boji, taktiky a pracovišť', flags: '--from=par --can=none --works=none', share: .5,
-    P: { from: 'par', can: 'none', works: [] } }];
+  { id: 'slaby', n: 'Slabší', d: 'každý třetí tah v boji náhodný, bez pracovišť', flags: '--from=par --sloppy=.33 --works=none', share: .5,
+    P: { from: 'par', sloppy: .33, works: [] } }];
 const BOSSES = [['boss', 'Steward', '15–20'], ['perkmistr', 'Perkmistr', '35–40'], ['krakonos', 'Krakonoš', '55–60']];
 
 if (!isMainThread && workerData && workerData.simReport) {

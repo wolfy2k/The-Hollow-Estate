@@ -153,6 +153,9 @@ const TUNE={
   // x (4 / heroes left)^wornSize; a road foes board weighs road[threat - 1] x (mean group size / 4). Fitted the same way
   // (sim fights from 25-100% HP, 0-100 stress, 3 or 4 heroes; road camps 3-20 at all three threats).
   fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:525, setExp:.75, bands:[.85,1.15,1.5],
+   // a quest is a row of fights: its ratio x sqrt(rooms / questRooms), so Comfortable = finished about 3 times of 4 or better, Fair about
+   // half, Hard seldom. Fitted 2026-12-27 to 12 quests x 7 parties played whole; a boss or captors room counts as itself (its weight)
+   questRooms:5.4,
    road:[.71,1.38,1.85], wornHp:.43, wornStress:.15, wornSize:1.1,
    // the line-up (lineupOdds): x noFront when nobody can fight from the front rank, x e^(asleep x (share of skills that do not work from
    // their hero's rank - asleepFree)). Fitted 2026-12-26 to sim fights: 240 random parties, and 5 parties x road and all missions

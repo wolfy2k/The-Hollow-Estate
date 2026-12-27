@@ -218,7 +218,9 @@ function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]
 function bossShares(m){ const T=TUNE.locations,b=m.objective==='boss'?1:T.bossShare;
  return T.captorsOwn[m.id]||{hp:b,dmg:b,fit:b}; }
 function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!s||!hs.length)return null;
- if(!bossObjective(m))return {...fitAgainst(s,hs),...foeSkilled(s,s.camp)};
+ if(!bossObjective(m)){ const F=TUNE.locations.fit,f=fitAgainst(s,hs);
+  const ratio=f.ratio*Math.sqrt(m.rooms/F.questRooms),i=F.bands.findIndex(b=>ratio<b); // a quest is a row of fights
+  return {...f,ratio,label:FIT_LABELS[i<0?3:i],...foeSkilled(s,s.camp)}; }
  const b=bossShares(m),sh=(v,k)=>1+(v-1)*k; // captors take a share of the scale (foeScaleFor); hp, dmg = the real multipliers
  return {...fitAgainst({hp:sh(s.hp,b.fit),dmg:sh(s.dmg,b.fit)},hs,setPieceWeight(m)),
   ...foeSkilled({hp:sh(s.hp,b.hp),dmg:sh(s.dmg,b.dmg)},s.camp)}; }

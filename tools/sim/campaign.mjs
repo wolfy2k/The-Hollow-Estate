@@ -173,7 +173,9 @@ function pushCamp(ctx, ids, fit, par) {
 }
 
 function pickQuest(ctx, ids, P) {
-  const ok = FITS.indexOf(P.fit);
+  // with the best gear there is, waiting makes nobody readier: then a quest one word harder is tried too
+  const cap = ctx.TUNE.shop.gearCap, full = cap > 0 && ids.every(id => { const h = ctx.heroById(id); return h.weapon >= cap && h.armor >= cap; });
+  const ok = FITS.indexOf(P.fit) + (full ? 1 : 0);
   for (const l of ctx.questLocations()) for (const e of ctx.questSchedule(l)) {
     const m = ctx.MISSIONS.find(x => x.id === e.id);
     if (!m || !ctx.missionAvailable(m) || ctx.questCleared(m.id) || (m.objective === 'boss' && ctx.bossWon(m))) continue;

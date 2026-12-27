@@ -177,7 +177,7 @@ function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n}
    {resolve:TUNE.stress.resolve}))}>⚠ ${
    Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
  return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
-  Tx('{label} fight',{label:f.label})}</span>`:'')+mind; }
+  m.mode==='exterior'?Tx('{label} fight',{label:f.label}):Tx('{label} quest',{label:f.label})}</span>`:'')+mind; }
 function embarkModal(){ villageShutBoard(); // it shows the same quests and needs the whole width, also on a computer
  ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length; partyAhead(ids.map(heroById).filter(Boolean));

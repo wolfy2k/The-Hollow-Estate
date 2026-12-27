@@ -26,8 +26,9 @@ Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extS
 - `LOCATIONS[].rec[missionId] = [lo,hi]` advised hero level as shown to the player. The embark screen warns when the party's average is below `lo`;
   heroes below `lo` (and any hero 2+ levels below the roster's best, on every trip) get `TUNE.quests.catchUpXp` extra XP on a completed mission. Advice only, never a lock.
 - `rec` is a level only, so the embark bar also shows a **Fit** line (`partyFit` → `fitAgainst`, `TUNE.locations.fit`): the mission's danger (foe HP x foe damage multiplier; a boss or captors room also x `setPieceWeight`, from its own foes' HP and damage) against what the chosen party's gear and levels can take, as Comfortable / Fair / Hard / Brutal (Hard and Brutal warn). The coefficients were fitted on 2026-12-21 to `npm run sim -- fights` (12 parties x all 18 missions): Comfortable ~<40% of party HP lost per fight, Fair ~25-60%, Hard ~55-85%, Brutal more. Refit them the same way after a big change to foes or heroes.
-  The weight of a boss or captors room (`setRef`, `setExp`) was refitted on 2026-12-27 to all 9 of them x 11 parties: Krakonoš is Hard for the best party there is (it said Fair and cost 80%). Since 2026-12-26
-  the word also counts the line-up (`lineupOdds`): x`noFront` when nobody has two skills that work from rank 1 (the Road Gate says so), and more for
+  The weight of a boss or captors room (`setRef`, `setExp`) was refitted on 2026-12-27 to all 9 of them x 11 parties: Krakonoš is Hard for the best party there is (it said Fair and cost 80%). Since the same day
+  the word for a quest counts how long it is (ratio x sqrt(rooms / `questRooms`)): it promised "Comfortable" where half the parties turned back. Comfortable = finished about 3 times
+  of 4 or better, Fair about half. A boss's word is about his fight alone. Since 2026-12-26 both count the line-up (`lineupOdds`): x`noFront` when nobody has two skills that work from rank 1 (the Road Gate says so), and more for
   skills that do not work from where their heroes stand. XP (`fitLesson`) uses the plain gear and level ratio (`gear`), so a bad party earns no more.
 
 ## Fleeing (owner, 2026-12-27)
