@@ -48,6 +48,7 @@
     if (!G.tut.special) return 'nobody explains the gold medallion';
     if ($$('.skill-card.special .sp-med').length !== 1) return 'the bar does not mark one special';
     turnTips(u.cantor); if (!G.tut.limits) return 'nobody explains the limits';
+    turnTips(u.cantor); if (!G.tut.belt) return 'nobody says that a move or Pass uses the turn';
     // combos and the honest stun chance
     const shard = skill('witch', 'Ice Shard'), t = foe[0], plain = targetPreview(u.witch, shard, t).dmg[1];
     t.dazed = 2; const hot = targetPreview(u.witch, shard, t).dmg[1];

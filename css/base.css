@@ -513,7 +513,7 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .mc-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.mc-top b{font-family:Cinzel,serif}
 .mc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:3px}
 .fit-0{color:#9fe8b0}.fit-1{color:#ffd76a}.fit-2{color:#ffb07a}.fit-3{color:#ff8a7a}
-.foot-info .warn{color:#ffd76a}.foot-cells small{display:block;font:400 calc(13px*var(--ts,1))/1.2 'Crimson Pro',serif;letter-spacing:0;color:#cdc0a0}
+.foot-info .warn{color:#ffd76a}.foot-info .warn[role=button]{cursor:pointer}.foot-cells small{display:block;font:400 calc(13px*var(--ts,1))/1.2 'Crimson Pro',serif;letter-spacing:0;color:#cdc0a0}
 .title-fs{
  position:absolute;top:max(calc(12px + var(--edge-t)),env(safe-area-inset-top,0px));right:max(calc(12px + var(--edge)),env(safe-area-inset-right,0px));z-index:3;
  min-width:44px;padding:0;font-size:calc(18px*var(--ts,1))}

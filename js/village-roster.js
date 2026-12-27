@@ -101,10 +101,9 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
     <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div></div>
   ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroWorkHTML(h)}${heroDismissHTML(h)}`; }
 /** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them.
- *  Each says what it means on hover and on a tap, like a quirk (tellTagHTML). */
+ *  Each explains itself on a tap (tellAttrs); one line under them says so instead of nine underlines. */
 function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v),{dotResMax,critMult}=TUNE.combat;
- const tile=(k,v,tip)=>`<div class="hp-tile" title="${tip}" tabindex="0" role="button"
-  data-act="tellStat" data-a1="${k}"><b>${v}</b><span>${k}</span></div>`;
+ const tile=(k,v,tip)=>`<div class="hp-tile" ${tellAttrs(tip,k)}><b>${v}</b><span>${k}</span></div>`;
  const t=[tile(Tx('HP'),st.maxHp,Tx('The most health this hero can have. At 0 they stand at Death’s Door, and the next blow may kill')),
   tile(Tx('Damage'),hitRange(st).join('–'),Tx('What a full-strength skill deals, before the foe’s protection')),
   tile(Tx('Speed'),st.spd,Tx('The higher, the sooner this hero acts in a round; luck changes the order a little')),
@@ -119,9 +118,8 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
   Tx('Stress from every source: −{levelRes}% per level above the first; quirks and trinkets add or remove more (never cut by more '
     +'than {maxRes}%)',{levelRes:TUNE.stress.levelRes,maxRes:TUNE.stress.maxRes})));
  if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing this hero gives (Guild Hall training, trinkets)')));
- return `<div class="hp-tiles">${t.join('')}</div>`; }
-/** A tap on a stat: its name and what it means (a phone has no hover). */
-function tellStat(k,_,el){ toast(`${k}: ${el.title}`); }
+ return `<div class="hp-tiles">${t.join('')}</div>
+  <p class="small hp-tell">${Tx('{tap} a number to read what it means.',{tap:tapVerb()})}</p>`; }
 /** Gear & training, read-only: level bars and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);
  const adds={weapon:z=>{ const d=hitRange(st),d0=hitRange(z); return Tx('+{x}–{x2} damage',{x:d[0]-d0[0],x2:d[1]-d0[1]}); },
@@ -164,4 +162,4 @@ function heroDismissHTML(h){ const c=dismissCost(h);
   ${uiBtn({label:`${Tx('Yes, dismiss')} · ${c}g`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}
   ${uiBtn({size:'sm',label:Tx('Keep'),act:'dismissNo',a1:h.id})}</div>`
   :`<div class="hp-foot">${uiBtn({label:Tx('Dismiss hero'),act:'dismissHero',a1:h.id,size:'sm',tone:'danger',disabled:!!h.work})}</div>`; }
-registerFns({heroDetail, heroStep, rosterBack, tellStat});
+registerFns({heroDetail, heroStep, rosterBack});

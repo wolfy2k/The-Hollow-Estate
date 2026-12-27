@@ -19,13 +19,15 @@ function comboMult(sk,t){ return (sk.vs||[]).reduce((a,[k,b])=>a+(foeState(t,k)?
 /** Would the skill get something extra out of this target now? (the glow on the card and on the foe) */
 function comboHot(sk,t){ const fx=sk.fx||{};
  return comboMult(sk,t)>1||!!(fx.detonate&&t.dots.blight)||!!(fx.healIf&&foeState(t,fx.healIf)); }
-/** First-time words for what the cards show: the hero's special, a combo in reach, then a resting or counted skill. One per turn. */
+/** First-time words for what the cards show: the hero's special, a combo in reach, then a resting or counted skill,
+ *  then what the belt costs. One per turn. */
 function turnTips(u){ const sks=skillsOf(u);
  if(tut('special',Tx('The gold medallion marks what this hero does best. Every hero has one such skill.')))return;
  if(sks.some(sk=>skillReady(u,sk)&&validTargets(u,sk).some(t=>comboHot(sk,t)))&&tut('combo',
   Tx('A card that glows from within is a chance: a foe in reach is in the state that skill waits for, so it does more now.')))return;
- if(sks.some(sk=>restLeft(u,sk)>0||(u.used&&u.used[sk.key])))tut('limits',
-  Tx('Strong skills rest: the number on the card counts the rounds. Diamonds are the uses left in this fight.')); }
+ if(sks.some(sk=>restLeft(u,sk)>0||(u.used&&u.used[sk.key]))&&tut('limits',
+  Tx('Strong skills rest: the number on the card counts the rounds. Diamonds are the uses left in this fight.')))return;
+ tut('belt',Tx('Back, Fwd and Pass each use up the hero’s turn. Pass also eases {n} stress.',{n:TUNE.combat.passStressHeal})); }
 /** Real chance to stun this target now, in %. */
 function stunChance(fx,t){ return t.dazed>0?0:clamp(fx.stun-((t.side==='enemy'&&ENEMIES[t.key].stunRes)||0),0,100); }
 /** Rounds an effect gets so that it covers that many of the target's OWN turns, whether or not it has acted this round. */

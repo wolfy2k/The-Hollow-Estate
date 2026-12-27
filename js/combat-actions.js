@@ -110,17 +110,17 @@ function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*
    EXP.combat.roadAmbush?Tx('these foes do not follow')
     :Tx('the foes heal {pct}% of their HP',{pct:Math.round(TUNE.combat.fledHeal*100)})} · ${
    Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:TUNE.combat.fleeStressFail})}`; }
-/** On the road a flight costs gold and light, so the Flee button asks first; indoors it goes straight through. */
+/** A flight always costs something (on the road also gold and light), so the Flee button asks first and names it. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
  if(isBossFight()){ SFX.deny(); msgNote(Tx('The way back is cut off. No fleeing from this one.')); return; }
- if(!isExterior()){ fleeCombat(); return; }
- const T=TUNE.exterior; SFX.click();
- const B=TUNE.combat,pct=v=>Math.round(v*100);
+ const T=TUNE.exterior,B=TUNE.combat,pct=v=>Math.round(v*100); SFX.click();
+ const failed=Tx('A failed try costs the turn and +{stress} stress.',{stress:B.fleeStressFail});
+ if(!isExterior()){ confirmModal(`${Tx('Flee? {pct}% chance. On success you fall back, every hero takes +{stress} stress and the foes '
+   +'heal {heal}% of their HP.',{pct:pct(B.fleeChance),stress:B.fleeStressOk,heal:pct(B.fledHeal)})} ${failed}`,fleeCombat); return; }
  const foes=C.roadAmbush?'':` ${Tx('The foes hold the crossroads and heal {pct}% of their HP.',{pct:pct(B.fledHeal)})}`;
  confirmModal(`${Tx('Flee? {pct}% chance. On success you fall back to the last crossroads, drop {pct2}% of carried gold (at least '
    +'{fleeGoldMin}g) and {fleeTorch} light, and every hero takes +{stress} stress.',{pct:pct(B.fleeChance),
-   pct2:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,stress:B.fleeStressOk})}${foes} ${
-   Tx('A failed try costs the turn and +{stress} stress.',{stress:B.fleeStressFail})}`,fleeCombat); }
+   pct2:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,stress:B.fleeStressOk})}${foes} ${failed}`,fleeCombat); }
 async function fleeCombat(){ const C=EXP.combat,s=scene();
  if(!C||C.phase!=='player'||isBossFight())return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();

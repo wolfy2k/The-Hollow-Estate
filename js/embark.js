@@ -165,15 +165,15 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
   ${short.length?`<div class="row store-note"><span class="small">${
     Tx('The storehouse has less than this expedition usually needs: {x}.',{x:short.join(', ')})}</span>${toShop}</div>`:''}`; }
 /** Beside the go button, two short lines: who is missing or how the foes match, then the one thing to mind most (levels, a strained hero),
-    else what is packed. The heroes' own rows above say the rest. */
+    else what is packed. The heroes' own rows above say the rest. A ⚠ explains itself on a tap. */
 function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n} item','Pack: {n} items'),cnt=ids.length;
  if(cnt!==4)return `<span class="warn">${Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes')}</span>`;
  const f=m.mode==='exterior'?roadFitAt(ids,startCampChoice()):partyFit(m,ids),lv=levelWarnText(m,ids),h=strained[0];
- const mind=f&&!f.front?`<span class="warn" title="${
-   Tx('No hero here has two skills that work from rank 1. Every fight will be harder.')}">⚠ ${
+ const mind=f&&!f.front?`<span class="warn" ${tellAttrs(
+   Tx('No hero here has two skills that work from rank 1. Every fight will be harder.'))}>⚠ ${
    Tx('Nobody for the front rank')}</span>`
-  :lv?`<span class="warn" title="${lv.long}">⚠ ${lv.short}</span>`
-  :h?`<span class="warn" title="${Tx('Near their breaking point: the Tavern and the Abbey exist for a reason')}">⚠ ${
+  :lv?`<span class="warn" ${tellAttrs(lv.long)}>⚠ ${lv.short}</span>`
+  :h?`<span class="warn" ${tellAttrs(Tx('Near their breaking point: the Tavern and the Abbey exist for a reason'))}>⚠ ${
    Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
  return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
   Tx('{label} fight',{label:f.label})}</span>`:'')+mind; }
