@@ -171,8 +171,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (314) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:53 WorkSite:70 LangPack:78 Named:80 Skill:82 HeroClass:85 Curio:89 Unit:92 Provision:119 Mission:123 Place:131 RoadLeg:133 Msg:139 GainChip:141 Omen:145 Combat:147 Room:157 Wager:182 PersonChoice:186 Person:187 Expedition:189 Game:227 BuildJob:270 VisitState:276 VisitRow:280 VisitOpt:281 Visitor:282 UIState:288
-- dev/types.d.ts (312) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:54 WorkSite:71 LangPack:79 Named:81 Skill:83 HeroClass:86 Curio:90 Unit:93 Provision:118 Mission:122 Place:130 RoadLeg:132 Msg:138 GainChip:140 Omen:144 Combat:146 Room:156 Wager:180 PersonChoice:184 Person:185 Expedition:187 Game:225 BuildJob:268 VisitState:274 VisitRow:278 VisitOpt:279 Visitor:280 UIState:286
+- dev/types.d.ts (315) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:54 WorkSite:71 LangPack:79 Named:81 Skill:83 HeroClass:86 Curio:90 Unit:93 Provision:120 Mission:124 Place:132 RoadLeg:134 Msg:140 GainChip:142 Omen:146 Combat:148 Room:158 Wager:183 PersonChoice:187 Person:188 Expedition:190 Game:228 BuildJob:271 VisitState:277 VisitRow:281 VisitOpt:282 Visitor:283 UIState:289
 
 ## css/
 - css/base.css (597) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:36 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -181,5 +180,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (823) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:100 · Over the map: plan tray, first steps:143 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):152 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:201 · Pages in modals:223 · Supplies page: storehouse list, curios beside the heirloom broker:319 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:349 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:813
 
-Total JS: 24342 lines in 148 files.
-Total JS: 24339 lines in 148 files.
+Total JS: 24378 lines in 148 files.
