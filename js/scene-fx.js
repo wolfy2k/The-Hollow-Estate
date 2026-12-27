@@ -51,7 +51,7 @@ function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:V
  mapOpen:false,lightOpen:false,lootOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,transit:null,heartT:0,
   stepAlt:false,
  heroAnim:{},raf:0,lastT:0,ended:false,summary:null,lootPop:false,trapT:0,trapX:0,recoilHero:null,recoilT:0,
- resolveZoom:0,celebrate:0,bgBlur:0,hitStop:0});
+ resolveZoom:0,celebrate:0,flight:0,winded:false,bgBlur:0,hitStop:0});
  return SC; }
 window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().speed;},
  get speed(){return scene().speed;},
@@ -123,6 +123,10 @@ function floater(x,y,text,col='#fff',size=30){ const k=clamp(L.sprite/262,.7,1.1
    const fy2=f.y-clamp(f.t/(f.life||1.35),0,1)*rise,minG=(sz+f.size)*.54+7;
    if(Math.abs(y-fy2)<minG)y=torso||fy2<L.stageTop+150?fy2+minG:fy2-minG;
   }
+  // no room left above his feet (below them lie the buttons): on top of the pile instead
+  if(torso&&pu&&pu.side==='hero'&&near.length){ const hy=pu.homeY!=null?pu.homeY:pu.y,on=near.filter(f=>f.torso);
+   if(y>hy+4&&on.length){ const lag=lane*.13; // it starts later, and those before it rise meanwhile
+    y=Math.max(P.top+sz,Math.min(...on.map(f=>f.y-clamp((f.t+lag)/(f.life||1.35),0,1)*rise-(sz+f.size)*.54-5))); floorOff=0; } }
  }
  s.floaters.push({x,y,text,col,size:sz,t:-lane*.13,floorOff,torso,life:1.35}); }
 /* Minimal impact shake: a few px, damped out in ~200ms, only on

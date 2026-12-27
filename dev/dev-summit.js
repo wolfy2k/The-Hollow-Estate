@@ -23,6 +23,24 @@
       if (camp(at - 1) || !camp(at) || camp(at).id !== 'loc:summit') return 'signs at the wrong camps';
       return (questRevealed('steps') && questRevealed('crosses') && !questRevealed('krakonos')) || 'first quests: ' + G.quests.revealed;
     });
+    await step('summit: a finger\'s tap on its sign, or on the carriage, opens a window that stays open', async () => {
+      await DEV.toExterior({ camp: String(TUNE.exterior.summitCamp), estate: 1 }); await waitFor(() => !scene().busy && scene().objectRect);
+      const cv = $('#game'), r = cv.getBoundingClientRect(), a = toVirtual(cv, r.left, r.top), b = toVirtual(cv, r.right, r.bottom);
+      const tap = async o => { const clientX = r.left + (o.x + o.w / 2 - a.x) / (b.x - a.x) * r.width, clientY = r.top + (o.y + o.h / 2 - a.y) / (b.y - a.y) * r.height;
+        const at = { clientX, clientY, bubbles: true, cancelable: true };
+        for (const t of ['pointerdown', 'pointerup']) cv.dispatchEvent(new PointerEvent(t, { ...at, pointerType: 'touch' }));
+        if (!$('#modal-root .modal')) return 'nothing opened';
+        // the click of a touch goes to what lies under the finger by now
+        const under = document.elementFromPoint(clientX, clientY); if (under === cv) return 'the window does not cover the stage';
+        let hit = false; const got = () => { hit = true; }; document.addEventListener('click', got);
+        under.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 })); document.removeEventListener('click', got); await sleep(40);
+        if (hit || !$('#modal-root .modal')) return 'its own click reached the window';
+        const wrap = $('#modal-root .modal-wrap'), away = { bubbles: true, detail: 1 }; // the next tap, beside the window, closes it
+        wrap.dispatchEvent(new PointerEvent('pointerdown', away)); wrap.dispatchEvent(new MouseEvent('click', away));
+        return $('#modal-root .modal') ? 'a tap beside it does not close it' : ''; };
+      const sign = await tap(scene().doors.find(d => String(d.id) === 'loc:summit')); if (sign) return 'the sign: ' + sign;
+      const coach = await tap(scene().objectRect); return !coach || 'the carriage: ' + coach;
+    });
     await step('summit: every quest is its estate counterpart moved to the summit\'s camp (tier, offset, heirlooms)', async () => {
       await DEV.toHub({ estate: 1 }); const a = locationById('estate'), b = locationById('summit');
       const clear = (l, id) => JSON.stringify((l.firstClear || TUNE.quests.firstClear)[id]);

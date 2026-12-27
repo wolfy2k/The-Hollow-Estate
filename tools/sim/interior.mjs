@@ -6,7 +6,7 @@
      rooms    stashes and rest spots are used; curios are left alone, except the ones the objective needs (the summit's beacon crosses;
               every curio on a gather mission: curios give relics), which are worked with the matching provision if packed.
      supplies oil when the light is under 40; a ration when a hero is under 50% HP (two left at least: hunger takes the rest).
-     fights   the fight bot with FLEE on (a fled room keeps its wounded foes: the route may lead back through it)
+     fights   the fight bot with FLEE on: it falls back to the room before; the fled foes hold theirs, which counts as unvisited again
      ending   Return in Triumph as soon as the objective is done; RETREAT (no reward, +retreat stress) when a hero has died, when two
               heroes are under 30% HP, or when every room is visited and the objective is still open. */
 import { playFight } from './fight.mjs';
@@ -24,12 +24,12 @@ function nextStep(ctx, mem) {
   const isFoe = id => ['battle', 'boss', 'foes'].includes(mem.seen.get(id));
   const prev = new Map([[E.room, -1]]), cost = new Map([[E.room, 0]]), q = [E.room];
   while (q.length) { q.sort((a, b) => cost.get(a) - cost.get(b)); const a = q.shift();
-    for (const b of M.adj[a]) { const c = cost.get(a) + 1 + (!M.rooms[b].visited && isFoe(b) ? 1 : 0);
+    for (const b of M.adj[a]) { const c = cost.get(a) + 1 + (!M.rooms[b].cleared && isFoe(b) ? 1 : 0);
       if (!cost.has(b) || c < cost.get(b)) { cost.set(b, c); prev.set(b, a); q.push(b); } } }
   const bossId = boss ? [...mem.seen].find(([, t]) => t === 'boss')?.[0] : undefined;
   let goal = -1;
   if (bossId !== undefined && cost.has(bossId)) goal = bossId;
-  else for (const r of M.rooms) if (r.id !== E.room && !r.visited && cost.has(r.id) && (goal < 0 || cost.get(r.id) < cost.get(goal))) goal = r.id;
+  else for (const r of M.rooms) if (r.id !== E.room && (!r.visited || r.owed) && cost.has(r.id) && (goal < 0 || cost.get(r.id) < cost.get(goal))) goal = r.id;
   if (goal < 0) return -1;
   let s = goal; while (prev.get(s) !== E.room) s = prev.get(s);
   return s;

@@ -75,6 +75,7 @@ const TUNE={
   restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
+  foeRooms:.36, // share of a location's rooms held by foes (at least two; the boss's room comes on top)
   victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.03, victoryRelicChance:.5,
   treasureTrinketChance:.05, treasureHeirloomChance:.6, trinketCarryCap:8,
   hintRuns:2, // "tap a door" and "tap to hurry" hints show until this many expeditions are done
@@ -109,7 +110,8 @@ const TUNE={
   letFly:100, // the end of the windup, in which a hero's shot leaves his hands
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
   roundBanner:450, win:2300, winSpoils:800, // the party takes in a won fight; its spoils are told as the weapons go up
-  turnEnd:240, fleeRun:900, fleeFail:950,
+  turnEnd:240,
+  fleeRun:1350, fleeDark:420, fleeBreath:1300, fleeFail:950, // a flight: the run, the dark after it, a breath; one that fails is only told
   // the message panel: a fight waits eventHold for an event (a tap ends it); lineRead: an attack line stays
   // eventQueue: an event with another one waiting behind it
   omenFirst:1500, omen:800, omenBlow:700, // the shadow falls (the first of a fight is given its time), and the pause before its blow
@@ -262,7 +264,7 @@ const TUNE={
   // per stretch: chance of ONE roadside ambush on a leg (never into a camp, a turning or beside foes; it can miss the short way)
   ambushChance:.2,
   fleeGoldDrop:.15, fleeGoldMin:25, fleeTorch:10,
-  // a successful flee on the road drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
+  // a flight, on or off the road, drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
   retreatGoldKeep:.6, depthBonusHeirloomAt:5,
   walkSteps:9, legSplit:[.46,.58], // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
   partMin:{port:1.3,land:.75} // a leg stopped by a find or an ambush is walked in two parts: each at least this many screen widths

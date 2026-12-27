@@ -348,6 +348,17 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
  padding:2.5px 7px;border-radius:4px;border:1.5px solid #080706;white-space:nowrap;pointer-events:none;z-index:5}
 .room-btn .here-tag:before{content:'';position:absolute;left:50%;top:-6px;transform:translateX(-50%);
  border:3.5px solid transparent;border-bottom-color:#f3e5c0}
+/* a small map: smaller discs, so that neighbours stand apart (a finger still finds them: 44px) */
+@media (orientation:portrait) and (max-width:520px){.room-btn{width:42px;height:42px;min-height:42px;font-size:calc(17px*var(--ts,1))}
+ .room-btn.here{width:50px;height:50px;min-height:50px}
+ .room-btn.reachable:before{content:'';position:absolute;inset:-6px;border-radius:50%}}
+@media (orientation:landscape) and (max-height:540px){.room-btn{width:32px;height:32px;min-height:32px;font-size:calc(14px*var(--ts,1))}
+ .room-btn.here{width:40px;height:40px;min-height:40px;border-width:3px}
+ .room-btn.here:after{inset:-8px}
+ .room-btn.reachable:before{content:'';position:absolute;inset:-6px;border-radius:50%}}
+/* where a room lies below, the tag stands above */
+.room-btn .here-tag.up{top:auto;bottom:calc(100% + 9px)}
+.room-btn .here-tag.up:before{top:auto;bottom:-7.5px;border-bottom-color:transparent;border-top-color:#f3e5c0}
 /* keep the tag inside the map when the current room hugs an edge */
 .room-btn .here-tag.tag-l{transform:translateX(-16%)}
 .room-btn .here-tag.tag-l:before{left:16%}
