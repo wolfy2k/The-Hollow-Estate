@@ -640,9 +640,9 @@
     await toExterior({ camp: '2' }); if ((bad = at('camp/camp'))) return bad;
     const mission = MISSIONS[0].id;
     await toExplore({ mission }); if ((bad = at('estate/estate'))) return bad;
-    await toCombat({ mission: 'tollgaol' }); if ((bad = at('prison/battle'))) return bad;
-    if (!musicKept('battle').includes('mine')) return 'the music of the prison is not kept: ' + musicKept('battle'); // it once stopped the fight
-    const mute = Object.keys(AIR).filter(a => !THEMES[airTheme(a)]); if (mute.length) return 'no theme for ' + mute;
+    await toExplore({ mission: 'tollgaol' }); if ((bad = at('prison/prison'))) return bad;
+    // a place without its own theme once stopped the fight there
+    const mute = Object.keys(AIR).filter(a => !THEMES[a]); if (mute.length) return 'no theme for ' + mute;
     await toCombat({ mission }); if ((bad = at('estate/battle'))) return bad;
     const u = EXP.combat.heroes[0], hp = u.hp; u.hp = 1; soundMood();
     const danger = MUS.mood.has('danger'); u.hp = hp; soundMood();

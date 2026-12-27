@@ -79,7 +79,9 @@ const INST=/** @type {Record<string,any>} */({
  toll:{step:5,rel:3,slack:0,make:m=>offline(5,1,24000,B=>B.ring(0,noteHz(m),4.8,.2,P_BELL)).then(b=>levelled(b,.2))},
  /* only for the effects (SND.with): */ thing:{rel:1,slack:0,make:k=>_things[k]||(_things[k]=playerAsk(thingJob(k)).then(b=>levelled(b,
    .3)))},
- drum:{rel:1,slack:.006,takes:2,make:(k,e,d)=>playerAsk(drumJob(k==='x'?'big':'tenor',{d})).then(b=>levelled(b,.3))}});
+ drum:{rel:1,slack:.006,takes:2,make:(k,e,d)=>playerAsk(drumJob(k==='x'?'big':'tenor',{d})).then(b=>levelled(b,.3))},
+ /* knuckles of iron on the bars: o a stroke, x the heavy one across */ iron:{rel:1.2,slack:.03,takes:2,
+  make:k=>playerAsk(thingJob(k==='x'?'anvil':'iron')).then(b=>levelled(b,.3))}});
 /** The rendered note nearest to `n`, and how much faster it must run: [entry, rate]. d = strength (0 soft, 1 hard), t = take. */
 function instNote(id,n,pri=4,d=0,t=0){ const I=INST[id],z=I.step?Math.round(n/I.step)*I.step:n;
  return [bake('note|'+id+z+(d?'!':'')+(t?'~'+t:''),e=>I.make(z,e,d,t),pri),I.step?Math.pow(2,(n-z)/12):1]; }
@@ -112,7 +114,7 @@ function musicWarm(name,pri=4,only=''){ const T=THEMES[name],S=scoreRead(name),o
  *  rendered again. What sounds just now plays on. */
 const KEEP_MB=28;
 /** The themes that stay when room is made: what is wanted, the two stings, and on an expedition the fight's and the place's own. */
-const musicKept=name=>[name,'win','warn',...(UI.screen==='expedition'?['battle',airTheme(soundWhere().air)]:[])].filter(n=>THEMES[n]);
+const musicKept=name=>[name,'win','warn',...(UI.screen==='expedition'?['battle',soundWhere().air]:[])].filter(n=>THEMES[n]);
 function musicForget(name){ let mb=0; const old=[...BAKED.values()].filter(e=>e.buf&&(!e.key.startsWith('sfx|')||SND_FAR.has(e.name)));
  for(const e of old)mb+=e.buf.length*e.buf.numberOfChannels*4/1e6;
  if(mb<KEEP_MB)return; const A=AIR[soundWhere().air];
