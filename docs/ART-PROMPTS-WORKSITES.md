@@ -1,7 +1,7 @@
 # Gemini prompts: Estate and Mine map pictures
 
 Both are map-village cut-outs (`assets/v-estate.webp` 640x722, `assets/v-mine.webp` 573x660), painted on white, high 3/4 view.
-Today's `v-estate` is the style target (painted). Today's `v-mine` is a code-made placeholder (`dev/make_mine_art.py`): a bare wooden
+The estate was repainted on 2026-12-27 as the ruined manor of the title (720x567): **section 4** holds its prompt, section 2 is the old castle, do not use it. Today's `v-mine` is a code-made placeholder (`dev/make_mine_art.py`): a bare wooden
 headframe, a forge hut and a dark adit. It looks flatter than the houses, so the Mine is the main job here.
 Reference pictures on white, 2x: `.tmp/gemini-refs/estate-today.png`, `.tmp/gemini-refs/mine-today.png`.
 
@@ -71,9 +71,9 @@ Painterly, no people, no text, no frame, focal point in the centre, edges darker
 Give me the PNGs and say which prompt each answers. I check anchors (door/adit position vs `VLOC_ART` use in `js/village-state.js`),
 cut to the exact canvas size, and swap the file (one line per site in `WORKSITES`/`VLOC_ART`).
 
-## 4. The Estate on the map must be the house of the title (owner 2026-12-27)
-`title.webp` is the look of the Estate: it is the first thing a player sees, and also its card and ending. The map's `v-estate.webp` is another house (an intact
-castle with a spire and a keep), and it is cut badly (a straight slice through the snow, bottom left). Style picture: the house cropped from `title.webp` on the
+## 4. The Estate on the map must be the house of the title (owner 2026-12-27; painted and in the game)
+`title.webp` is the look of the Estate: it is the first thing a player sees, and also its card and ending. The map used to show another house (an intact
+castle with a spire and a keep). The house on the map, on the title and in the tab icon must stay the same one. Style picture: the house cropped from `title.webp` on the
 left, `v-bridewell.webp` and `v-keep.webp` on the right, on white. Cut like the prisons (`docs/ART-PROMPTS-PRISONS.md`), then VWIN `estate` in `js/village-art.js`.
 ```
 Create ONE image (square 1:1, the highest resolution you can make) with ONE building. It is a map picture for my dark gothic game.

@@ -29,9 +29,11 @@ const VBUILD=[
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit',
  toll:'v-toll',bridewell:'v-bridewell',keep:'v-keep'};
-/** Its size on the map in cells: a place, a prison (whose picture has a twin with the lights out, `-empty`), the peak. */
-const VLOC_SIZE=[{bw:3.25,bh:3.65},{bw:2.8,bh:2.8},{bw:3.25,bh:4}];
-const vLocSize=l=>VLOC_SIZE[l.prison?1:l.id==='summit'?2:0];
+/** Its size on the map in cells: a place, a prison (its picture has a twin, `-empty`), the peak, the estate (broad). */
+const VLOC_SIZE=[{bw:3.25,bh:3.65},{bw:2.8,bh:2.8},{bw:3.25,bh:4},{bw:4.1,bh:3.25}];
+const vLocSize=l=>VLOC_SIZE[l.prison?1:l.id==='summit'?2:l.id==='estate'?3:0];
+/** Its gate stands low in the picture, so its name plate hangs lower (`.vloc.gated`). */
+const vLocGated=l=>!!l.prison||l.id==='estate';
 /** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */
 const VLEVEL_ART={tavern:[1,2,3],smith:[1,2,3],coach:[1,2,3],guild:[1,2,3],abbey:[1,2,3],sanitarium:[1,2,3]};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */

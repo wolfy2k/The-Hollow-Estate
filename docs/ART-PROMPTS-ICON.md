@@ -1,7 +1,7 @@
 # Gemini prompt: the icon of the browser tab and of the installed app
 
-`assets/icon.webp` (256x256, browser tab) is a beige toy castle that has nothing to do with the game; `assets/app/icon-192.png` and `icon-512.png` (home screen,
-square, the outer tenth may be cut off by a round mask) come from the same painting. Style picture: `title.webp`.
+**Painted and in the game (2026-12-27)**; kept for a redo. `assets/icon.webp` (256x256, browser tab: cropped close to the lantern, a little brighter, round corners) and
+`assets/app/icon-192.png`, `icon-512.png` (installed app: square, with 8 % more dark edge, so a round mask never cuts the lantern). Style picture: `title.webp`.
 
 ```
 Create ONE square image (1:1, the highest resolution you can make): an app icon for my dark gothic game "The Hollow Estate".

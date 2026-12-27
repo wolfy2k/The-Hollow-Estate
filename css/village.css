@@ -97,7 +97,7 @@ body.reduce-motion .vplot{animation:none}
 .vport .vh.vg-hi::after,.village .vgate.vg-hi::after{z-index:41}
 .vloc .vl{bottom:calc(var(--cs)*.08)}
 .vloc.rumour .vl{bottom:calc(var(--cs)*-.06)}
-.vloc.gaol .vl{bottom:calc(var(--cs)*-.34)} /* the toll bar and the gates stay in sight */
+.vloc.gated .vl{bottom:calc(var(--cs)*-.34)} /* the toll bar and the gates stay in sight */
 /* ===== Build mode ===== */
 .vgrid{position:absolute;pointer-events:none;z-index:2;border:1px solid rgba(232,207,148,.42);border-radius:4px;background-color:rgba(232,207,148,.05);
  background-image:linear-gradient(rgba(232,207,148,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(232,207,148,.2) 1px,transparent 1px);

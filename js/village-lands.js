@@ -46,7 +46,7 @@ function vLandItems(geo){ const out=[];
 function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,open=disc&&prisonEmpty(l);
  const pic=o.art+(open?'-empty':''),n=disc?destMissions(l.id).length:0;
  const sub=open?Tx('cells empty'):disc?Txn(n,'{n} quest','{n} quests'):Tx('rumour');
- return `<button class="vloc${disc?l.prison?' gaol':'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
+ return `<button class="vloc${disc?vLocGated(l)?' gated':'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
   style="left:${o.x*cs-w/2}px;top:${o.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${open?Tx('{x}, its cells empty',{x:esc(l.n)}):disc?Tx('{x}, embark',{x:esc(l.n)}):Tx('Rumour of a place beyond the road')}">
   ${disc?`<img src="assets/${pic}.webp" alt="" draggable="false">${open?'':villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
