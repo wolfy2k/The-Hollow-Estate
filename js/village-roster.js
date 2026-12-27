@@ -98,12 +98,15 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
    <span class="hp-cls">${c.name} · <span class="hp-lv">${
      Tx('Level {level} {levelBars}',{level:shownLevel(h),levelBars:levelBars(shownLevel(h),maxHeroLevel()+1)})}</span></span></div>
    <div class="hp-sum"><p class="small">${c.desc}</p><div class="pg-tags">${heroTags(h)}</div>
-    <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div></div>
+    <div class="hp-bars">${pgHp(h)}${pgStress(h,null,false,stressSay())}</div></div></div>
   ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroWorkHTML(h)}${heroDismissHTML(h)}`; }
+/** What stress does to a hero, for the word on the hero page. */
+const stressSay=()=>Tx('At {resolve} a hero breaks: most gain an affliction, a few a virtue. At {max} the heart gives out: Death’s Door',
+ {resolve:TUNE.stress.resolve,max:TUNE.stress.max});
 /** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them.
  *  Each explains itself on hover and on a tap, underlined like a quirk (tellAttrs). */
 function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v),{dotResMax,critMult}=TUNE.combat;
- const tile=(k,v,tip)=>`<div class="hp-tile" ${tellAttrs(tip,k)}><b>${v}</b><span>${k}</span></div>`;
+ const tile=(k,v,tip)=>`<div class="hp-tile" ${tellAttrs(tip,k)}><b>${v}</b><span class="tell">${k}</span></div>`;
  const t=[tile(Tx('HP'),st.maxHp,Tx('The most health this hero can have. At 0 they stand at Death’s Door, and the next blow may kill')),
   tile(Tx('Damage'),hitRange(st).join('–'),Tx('What a full-strength skill deals, before the foe’s protection')),
   tile(Tx('Speed'),st.spd,Tx('The higher, the sooner this hero acts in a round; luck changes the order a little')),

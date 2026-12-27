@@ -174,6 +174,14 @@
       dismissHero(b.id); $('#modal-root [data-act="dismissYes"]').click(); await sleep(40);
       return (!heroById(b.id) && !!one() && one().dataset.hero !== b.id) || 'dismiss did not return to the roster';
     });
+    await step('tell: Stress, an affliction, missing crests or busts and pack items explain themselves on a tap', async () => {
+      await toHub({ up: 1 }); const h = G.roster[0], a = AFFLICTIONS[0]; h.affliction = a.key; G.crests = G.busts = 0;
+      const tap = (sel, want) => { const e = $('#modal-root ' + sel); if (!e) return 'nothing to tap: ' + sel; toast('-'); e.click();
+        return $('#toast').textContent.includes(want) ? '' : `${sel} says: ${$('#toast').textContent}`; };
+      heroDetail(h.id); let bad = tap('.pg-stat .tell', String(TUNE.stress.resolve)); if (bad) return bad;
+      villageModal('sanitarium'); bad = tap('.pg-prob .tell.aff', a.d) || tap('.pg-up .need .tell', 'Supplies'); if (bad) return bad;
+      h.affliction = null; await toEmbark({}); return tap('.pack-row .tell', PROVISIONS.food.d) || true;
+    });
     await step('trinkets: a tile fills a free slot; with both full it is picked, the slots say what changes, one more tap swaps', async () => {
       const bare = TRINKETS.find(t => !TRINKET_ART[t.id]); if (bare) return 'no picture: ' + bare.id;
       await toHub({}); const [h, o] = G.roster, ids = () => h.trinkets.join();

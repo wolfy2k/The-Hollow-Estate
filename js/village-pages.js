@@ -22,10 +22,13 @@ function pgRow(h,mid,acts,off){ return `<div class="pg-row${off?' pg-off':''}">$
 /** A disabled action with its one-word reason under it (a hero the house cannot help now). */
 function pgOffBtn(label,why){ return `<div class="act">${uiBtn({size:'sm',label,disabled:true})}${needText(why)}</div>`; }
 /** A small stress bar with the number, and where an action would take it (`deal`: a visitor's, in colour, see fromTo). */
-function pgStress(h,after,deal=false){ const s=Math.round(h.stress);
+function pgStress(h,after,deal=false,say=''){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
-  <span class="small">${Tx('Stress {x}',{x:after!=null&&deal?fromTo(s,Math.round(after),after>s)
+  <span class="small${say?' tell':''}"${say?' '+tellAttrs(say,Tx('Stress')):''}>${
+   Tx('Stress {x}',{x:after!=null&&deal?fromTo(s,Math.round(after),after>s)
    :`<b>${s}</b>${after!=null?` → ${Math.round(after)}`:''}`})}</span></div>`; }
+/** Where crests and busts come from, for a house that needs more of them. */
+const HEIRLOOM_SAY=Tx('Crests and busts come from quests, stashes, curios and Hard foes on the road. Supplies sells them too');
 /** The house's own upgrade on one bar under the facts of its page, above the heroes (the ◆ on the map leads to it): its price, or while
  *  the builders are on it, what comes next week. */
 function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:upCost(u,job?!!job.cut:undefined);
@@ -39,7 +42,8 @@ function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lv
   <div class="act">${job?uiBtn({size:'sm',label:Tx('Stop the work'),act:'villageJobStop'})+needText(villageBackText(villageJob()))
    :cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost,upCost(u,false))}`,
     act:'buyUpgrade',a1:u.id,disabled:!!busy||!canAfford(cost)})
-   +needText(busy||(miss.length?Tx('Need {x}',{x:listAnd(miss)}):''))
+   +needText(busy||(miss.length?`<span class="tell" ${tellAttrs(HEIRLOOM_SAY)}>${
+    Tx('Need {x}',{x:listAnd(miss)})}</span>`:''))
    :uiBtn({size:'sm',label:Tx('Max level'),disabled:true})}</div></div>`; }
 /** Heroes in page order: those the house can help first (most stressed first), then the others. */
 const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.stress);
@@ -89,8 +93,8 @@ function pageRelief(kind,up){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=
 /* ---- Sanitarium: afflictions and flaws ---- */
 /** "Need Ng more" under a button that is off only for lack of gold (not for a full house or a resting hero). */
 const pgPoor=(off,price)=>!off&&G.gold<price?needText(Tx('Need {x}g more',{x:price-G.gold})):'';
-/** One treatable problem: its tag, what it does, and the button. */
-function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="tag ${cls}">${tag}</span>
+/** One treatable problem: its tag, what it does, and the button. `say`: what the tag tells on a tap, if `what` does not. */
+function pgProblem(tag,cls,what,btn,say=''){ return `<div class="pg-prob">${tellTagHTML(cls,tag,say)}
  <span class="small">${what}</span>${btn}</div>`; }
 /** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy heroes and those resting
     elsewhere are dimmed; its own patients come first. */
@@ -104,7 +108,8 @@ function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.s
  const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
   off=!s.left||!heroReady(h)||short;
   const probs=(h.affliction?pgProblem(moodName(h.affliction),'aff',`${Tx('affliction')} · ${Tx('stress capped at {cap}',{cap})}`,
-   uiBtn({size:'sm',label:`${Tx('Cure')} · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a)):'')
+   uiBtn({size:'sm',label:`${Tx('Cure')} · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a),
+   (byKey(AFFLICTIONS,h.affliction)||{d:''}).d):'')
    +neg(h).map(n=>pgProblem(quirkName(n),'neg',(quirkObj(n)||{d:''}).d,
     uiBtn({size:'sm',label:`${Tx('Remove')} · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
   const note=h.work?`<span class="small">${WORK_AWAY}.</span>`

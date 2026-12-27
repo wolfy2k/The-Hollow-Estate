@@ -145,7 +145,7 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 /* words that mark a state: coloured letters, no pill */
 .grid:empty{display:none}
 .tag,.cond,.mc-fit,.rank-fit,.nb-new{display:inline-block;padding:0;border:0;background:none;font-size:calc(13px*var(--ts,1));line-height:1.5}
-.tag{margin-right:12px}.tag.tell{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.cond{margin-left:8px;vertical-align:2px}
+.tag{margin-right:12px}.tell{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.cond{margin-left:8px;vertical-align:2px}
 .nb-new{color:var(--amber);font-family:Cinzel,serif;font-weight:700;letter-spacing:.1em}
 button:focus-visible,.hero-card:focus-visible,.mission-card:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 button.btn-flat:focus-visible{outline-offset:-3px}

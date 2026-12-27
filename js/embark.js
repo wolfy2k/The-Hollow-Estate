@@ -155,7 +155,7 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
  return head+`<div class="store-list pack-list">${shown.map(([k,p])=>{
    const cnt=UI.prov[k]||0,cap=packCap(k),have=G.store[k]||0;
    return `<div class="store-row pack-row${k==='flare'?' sr-flare':''}${have?'':' sr-na'}">${provIcon(k)}
-    <div class="sr-name"><b>${p.n}</b><span class="small sr-d">${p.d}</span>
+    <div class="sr-name"><b class="tell" ${tellAttrs(p.d,p.n)}>${p.n}</b><span class="small sr-d">${p.d}</span>
      <span class="small">${Tx('{have} in store',{have})}</span></div>
     <div class="sr-btns pack-ctl">
      ${uiBtn({size:'sm',label:'−',act:'adjProv',a1:k,a2:'-1',disabled:cnt<=0,aria:Tx('Leave one {item} at home',{item:p.n})})}
