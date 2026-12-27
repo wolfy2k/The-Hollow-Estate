@@ -96,7 +96,11 @@ function campPalisade(ctx,x0,x1,y){
   ctx.fillStyle='rgba(224,240,254,.82)'; ctx.fillRect(px-8,y-h+13,16,3);
  }
  for(const tx of [x0+14,x1-14]){
-  ctx.strokeStyle='#181c24'; ctx.lineWidth=3.2; ctx.beginPath(); ctx.moveTo(tx,y-65); ctx.lineTo(tx,y-50); ctx.stroke();
+  ctx.strokeStyle='#05070c'; ctx.lineWidth=5.4; ctx.beginPath(); ctx.moveTo(tx,y-74); ctx.lineTo(tx,y-34); ctx.stroke();
+  ctx.strokeStyle='#4a3521'; ctx.lineWidth=2.8; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx-7.5,y-86); ctx.lineTo(tx+7.5,y-86); ctx.lineTo(tx+4,y-73); ctx.lineTo(tx-4,y-73); ctx.closePath();
+  ctx.fillStyle='#3a1c0e'; ctx.fill(); ctx.strokeStyle='#10141b'; ctx.lineWidth=2.2; ctx.stroke(); // the iron basket
+  ctx.beginPath(); ctx.moveTo(tx,y-86); ctx.lineTo(tx,y-73); ctx.stroke();
  }
 }
 
@@ -149,8 +153,7 @@ function extPropCamp(ctx,t,x,y,camp=1){ const big=camp>=10?3:camp>=5?2:camp>=3?1
 /** What flickers behind the coach: the lit tent's doorway, the palisade's two torches, the lookout's lamp. */
 function campBackLive(ctx,t,x,y,big){ const rm=reducedMotion();
  if(big>2){ ctx.fillStyle=`rgba(255,200,110,${.7+.2*(rm?0:Math.sin(t*3))})`; ctx.fillRect(x+84,y-190,40,20); }
- if(big>1)for(const tx of [x-176,x+116]){ const fl=.8+.2*(rm?0:Math.sin(t*9+tx));
-  ctx.fillStyle='#ff9a3c'; ctx.beginPath(); ctx.ellipse(tx,y-86,4.8,8.5*fl,0,0,6.283); ctx.fill(); }
+ if(big>1)for(const tx of [x-176,x+116])pFlame(ctx,t,tx,y-97,2,tx,58);
  campTentGlow(ctx,t,x-214,y-3,46,80); }
 
 /** The party's campfire hearth in its own clearing ahead of the party: bench behind, stone ring, tripod pot & set-down lantern. */
@@ -309,20 +312,18 @@ const CAMP_MOODS=[
  {wash:[[132,66,98,.32],[216,120,92,.28],[248,184,120,.24]]},
  {wash:[[16,60,68,.32],[56,92,68,.16],[204,120,50,.22]],aurora:true}
 ];
-function campAurora(ctx,t,amt){
- ctx.save(); ctx.globalCompositeOperation='screen';
- for(let b=0;b<3;b++){
-  const y0=L.stageTop+30+b*34,drift=reducedMotion()?0:t*(.18+b*.07);
-  const g=ctx.createLinearGradient(0,y0-40,0,y0+70);
-  g.addColorStop(0,'rgba(80,255,190,0)');
-  g.addColorStop(.5,`rgba(${70+b*40},${230-b*30},${170+b*30},${.48*amt})`);
-  g.addColorStop(1,'rgba(60,160,255,0)');
-  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(-40,y0+80);
-  for(let x=-40;x<=VW+40;x+=40)ctx.lineTo(x,y0+Math.sin(x*.006+drift+b*1.7)*26+Math.sin(x*.017+drift*1.6)*8);
-  ctx.lineTo(VW+40,y0+90); ctx.closePath(); ctx.fill();
- }
- ctx.restore();
-}
+function campAurora(ctx,t,amt){ if(reducedMotion())t=0; ctx.save(); ctx.globalCompositeOperation='screen';
+ AURORA.forEach((c,b)=>{ ctx.globalAlpha=amt*(.8+.2*Math.sin(t*(.31+b*.09)+b*2));
+  sumScroll(ctx,campAuroraTile(b),t*(7+b*5)*(b%2?-1:1)+b*330,1,L.stageTop-40+b*30,.5); });
+ ctx.restore(); }
+const AURORA=['70,235,165','100,215,205','120,150,235'];
+/** One curtain of the northern lights: rays of uneven length over a waving foot, soft on every side; it meets itself at the ends. */
+function campAuroraTile(b){ return sumKept('aurora|'+b,1200,170,(q,w,H)=>{ const T=6.2832/w,c=AURORA[b];
+ for(let x=0;x<w;x+=2){ const a=x*T,ray=.5+.3*Math.sin(a*23+b)*Math.sin(a*5+b*2)+.2*Math.sin(a*41+b*3),
+   foot=H*(.78+.1*Math.sin(a*2+b*1.7)+.045*Math.sin(a*5+b)),top=foot-H*(.42+.24*ray),
+   I=(.34+.3*ray)*(.55+.45*Math.sin(a*3+b*2.1)),g=q.createLinearGradient(0,top,0,foot+18);
+  for(const [at,k] of [[0,0],[.35,.22],[.68,.72],[.82,1],[.91,.55],[1,0]])g.addColorStop(at,`rgba(${c},${(I*k).toFixed(3)})`);
+  q.fillStyle=g; q.fillRect(x,top,2,foot+18-top); } },.5); }
 function extCampAtmosphere(ctx,t,s,dt,{amt,camp},dim){ if(amt<=.01)return;
  const mood=CAMP_MOODS[(Math.max(1,camp)-1)%CAMP_MOODS.length];
  const k=clamp(L.sprite/272,.52,1.08),gy=partyPos(0).y+8*k,fx=extCampFireX(s),rm=reducedMotion();

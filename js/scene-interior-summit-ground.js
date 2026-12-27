@@ -81,9 +81,9 @@ function sumNearStill(ctx,camX,band,horY){ const far=sumFarTile(band,horY); sumS
  const fh=sumFoothillTile(band,horY); sumScroll(ctx,fh,camX,.14,horY+(FLOOR-horY)*.3-fh.height*.4);
  const fo=sumForestTile(band,horY),sh=sumShoulderTile(band),gTop=FLOOR-14;
  sumScroll(ctx,fo,camX,.28,FLOOR-fo.height+22);
- if(band){ const fg=ctx.createLinearGradient(0,L.stageTop,0,FLOOR); fg.addColorStop(0,`rgba(130,140,158,${band===2?.1:0})`); // cloud on the
-  fg.addColorStop(1,`rgba(130,140,158,${band===2?.42:.16})`); ctx.fillStyle=fg; ctx.fillRect(-VW,L.stageTop,VW*3,FLOOR-L.stageTop);
- } // ridge
+ if(band){ // cloud on the ridge: from nothing at the top of this layer (its kept picture ends there, a veil would show the cut)
+  const y0=horY-far.height+6,a=band===2?.42:.16; intFade(ctx,-VW,y0,VW*3,FLOOR-y0,0,y0,0,FLOOR,
+   [[0,'rgba(130,140,158,0)'],[.3,`rgba(130,140,158,${a*.62})`],[1,`rgba(130,140,158,${a})`]]); }
  if(band){ const mi=sumMistTile(band); sumScroll(ctx,mi,camX,.45,gTop-mi.height+8); }
  sumScroll(ctx,sh,camX,.62,gTop-sh.height+16);
  if(PORTRAIT){ ctx.save(); ctx.beginPath(); ctx.rect(-VW,EFLOOR+20,VW*3,gTop-EFLOOR-12);

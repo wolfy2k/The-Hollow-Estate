@@ -30,7 +30,7 @@ function intSideMap(G2,P,side){ const d=side<0?G2.C-G2.xL:G2.C-G2.xR; return{a:1
 /** Where a room object stands (centre x, without pan). */
 function roomObjX(type){ if(intOn()&&summitOn())return VW*(PORTRAIT?.78:.86); // on the ridge: clear of the trail sign
  if(type==='boss')return PORTRAIT?VW*.5:VW*.8;
- return PORTRAIT?VW*(intOn()?.43:.5):VW*.765; }
+ return PORTRAIT?VW*(intOn()?.36:.5):VW*.765; } // indoors on a phone: left, the doors ahead stand beside it
 /** How far an object on the upper ground line moves with the pan. */
 function intObjOff(P){ const g=intGeo(); return -P*g.spr(g.sAt(L.objFloor))*g.wf; }
 
@@ -66,7 +66,8 @@ function intWallSlots(g,cur,ids){ const n=ids.length; if(!n)return [];
  const k=clamp(L.walk/272,.52,1.18),ox=roomObjX(cur.type),obj=intHasObj(cur)||cur.type==='boss';
  const z0=PORTRAIT?g.xL+10:VW*.515,z1=g.xR-(PORTRAIT?4:16),ideal=PORTRAIT?intDoorH(g)*.46:clamp(VW*.1,66,160);
  let zones=[[z0,z1]];
- if(obj)zones=PORTRAIT?[[ox+74*k,z1]]:[[z0,ox-104*k],[ox+104*k,z1]].filter(z=>z[1]-z[0]>ideal*.7);
+ const half=-(FOOT_ROOM[roomPropKind(cur)]||-74); // how far the object itself reaches: no door behind it
+ if(obj)zones=PORTRAIT?[[Math.max(ox+74*k,Math.min(ox+half*k+3,z1-n*54)),z1]]:[[z0,ox-104*k],[ox+104*k,z1]].filter(z=>z[1]-z[0]>ideal*.7);
  if(!zones.length)zones=[[z0,z1]];
  const size=z=>z[1]-z[0],counts=zones.map(()=>0);
  for(let i=0;i<n;i++){ let b=0; zones.forEach((z,j)=>{ if(size(z)/(counts[j]+1)>size(zones[b])/(counts[b]+1))b=j; }); counts[b]++; }
