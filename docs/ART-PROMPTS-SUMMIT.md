@@ -1,9 +1,8 @@
 # Image prompts: enemies of the Summit (Muse AI or any image generator)
 
-The summit has two new foes. Today both are code-made placeholders built from older paintings (`dev/make_summit_art.py`):
-- `assets/e-krakonos.webp` (boss, 540x900): the antlered warden repainted storm-grey, with a hat and beard laid on top. It reads as
-  Krakonoš at game size, but the hat and beard are flatter than the painting under them. **The main job.**
-- `assets/e-alpha.webp` (704x421): the road wolf repainted frost-white. It already looks right; a new painting is optional.
+- `assets/e-krakonos.webp` (boss, 617x900): **painted and in the game (2026-12-27)**. Cut with `cutout.py --ground`, then cooled (warm browns
+  towards slate, a tenth darker, eyes brighter) to stand beside the other foes. The prompt in section 1 is kept for a redo.
+- `assets/e-alpha.webp` (704x421): the road wolf repainted frost-white (`dev/make_summit_art.py`). It already looks right; a new painting is optional.
 
 Reference pictures on white, at 2x scale, are in `.tmp/muse-refs/` (made from the game's own sprites):
 `e-warden.png`, `e-wolf.png`, `e-perkmistr.png` (style), `e-krakonos.png`, `e-alpha.png` (today's placeholders).
@@ -39,7 +38,7 @@ cropped limbs, cut-off feet, cut-off tail, multiple characters, cute, chibi, car
 saturated colours, gore
 ```
 
-## 1. Krakonoš, old lord of the mountains (boss) — replaces the placeholder
+## 1. Krakonoš, old lord of the mountains (boss) — done
 Style reference: `e-warden.png` (also `e-perkmistr.png`, the other location boss). Layout reference: `e-krakonos.png`.
 Canvas: portrait 2:3.
 ```
@@ -111,10 +110,21 @@ Fix lines: "Too big and realistic. A small, compact model of a peak, seen from a
 "The snow melts into the white background. Paint it darker blue-grey with a crisp edge." · "Make the path and the cross clearer and larger, everything else simpler."
 Then measure the lit spots with `python tools/winfind.py assets/v-summit.webp` and update `summit` in `VWIN` (`js/village-art.js`).
 
-**Location card** (`assets/loc-summit.webp`, 1200x750, landscape, full scene, no cutout):
+**Location card and ending** (`assets/loc-summit.webp` with him, `assets/loc-summit-end.webp` without; 1200x750). Today captures of the code-drawn
+clearing, the painted Krakonoš laid in. Style picture: the four `place-*.webp` scenes and `e-krakonos.webp` side by side on white. Message 1:
 ```
-Night on the bare summit of a Bohemian mountain above the forest line: crags crusted with snow, a line of waymark posts going up into
-drifting cloud, a full moon. In the middle, Krakonoš, the old lord of the mountains, stands on the path with his staff, his
-grey beard and broad hat white with rime, eyes glowing pale blue. Wind tearing snow off the ridges. Cold, lonely, huge.
+Create ONE painting (landscape 16:9, the highest resolution you can make), a scene for my dark gothic game.
+
+STYLE: the first four pictures in the attached image are scenes that are already in the game. Use them only as the style reference: the same loose ink-and-watercolour painting, black ink lines, deep blue-green night shadows, one small warm light. The figure on the right is Krakonos, the old lord of the mountains: paint exactly this man, with the same hat, beard, torn cloak and staff.
+
+THE SCENE: night on the bare top of a Bohemian mountain, high above the clouds. In the middle Krakonos stands before his seat, a rough throne of black rock under a spruce split by lightning, and looks down at us, his eyes glowing pale blue. A storm turns round him: long streaks of snow, torn clouds, a full moon behind the cloud. In front of him a line of crooked wooden poles marks the path up to his feet, and one of them carries a small amber lantern. Far below, a sea of cloud and a few dark ridges.
+
+RULES:
+- fills the whole picture to the edges; the corners darker than the middle
+- Krakonos in the middle, from hat to boots in the middle three fifths of the height, because the picture is cut to a wide strip
+- cold, lonely, huge; no other people, no animals, no text, no letters, no frame
 ```
-Make `assets/loc-summit-end.webp` from the same picture without him (the end screen after he is beaten).
+Message 2, in the same chat with the accepted picture attached:
+```
+Edit the attached picture. Keep everything EXACTLY as it is: the same rock, seat, spruce, poles, lantern, colours and painting style. Change only this: Krakonos is gone, his seat is empty, his staff leans against it, and his hat lies in the snow in front of it. The storm is over: the snow has stopped, the clouds have opened, the moon is clear, the first pale light of morning lies on the horizon. Nobody in the picture.
+```
