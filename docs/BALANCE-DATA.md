@@ -45,6 +45,8 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 - 2026-12-27, **méně místností s nepřáteli v lokacích** (majitel): `TUNE.expedition.foeRooms` .45 → .36, tj. o jednu méně všude kromě nejkratší výpravy (7 místností: dál 3). Stejných 40 kampaní, .45 → .36:
   ústupy 19 % → 12 %, padlí 4,4 → 2,8, medián zlata 18 → 46 tis., Krakonoš 26 → 28 ze 40, zlato na výpravu beze změny (2 150 → 2 180). Zkoušeno i .30 (ústupy 11 %, skoro nic navíc) a .25 (7 %, téměř stará obtížnost,
   ale jen 2–3 boje na výpravu a vlčí lov bez náhradní smečky).
+- 2026-12-27, **opravy úkolů na Vrcholu**: The Weather Crosses má vždy 3 souboje, skrýš a odpočinek (10 míst místo 9; dřív majáky braly místo nepřátelům, často 0–1 souboj),
+  a vyhaslá lucerna maják nezapálí; na The Wolf Road je Alfa ve 3 ze 4 smeček (`huntSpare` 1 → 0). Vlčí lov L6g7s7, 120 výprav: výhry 102 → 97, L4g5s5 22 → 9.
 
 ## Naměřené tabulky
 

@@ -10,7 +10,7 @@ const SUMMIT_MISSIONS=[
  {id:'steps',n:'The Pilgrim Steps',tier:1,rooms:8,objective:'ascent',need:1,reward:350,
   d:'Climb the old pilgrim way to the summit cross. The path forks and doubles back, and only the cross counts.'
   +' Every detour costs light.'},
- {id:'crosses',n:'The Weather Crosses',tier:1,rooms:9,objective:'kindle',need:3,reward:450,
+ {id:'crosses',n:'The Weather Crosses',tier:1,rooms:10,objective:'kindle',need:3,reward:450,
   d:'Light 3 of the beacons at the weather crosses, so the valley sees the mountain is watched again.'
   +' The fire comes from your lantern, or from a flask of oil.'},
  {id:'wolfroad',n:'The Wolf Road',tier:2,rooms:11,objective:'hunt',need:3,reward:650,

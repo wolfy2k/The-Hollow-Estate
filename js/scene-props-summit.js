@@ -1,6 +1,6 @@
 /* The Hollow Estate · js/scene-props-summit.js
    Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
-   under the snow, the surveyor's iron box, the hay rack, the wayside shrine), the hermit's shelter fire (rest) and
+   under the snow, the surveyor's iron box, the hay rack, the wayside shrine), the hermit's shelter fire (rest), the summit cross and
    Krakonoš's seat (the boss's clearing). Drawn like the landscape round them: no ink, soft shading lit by the moon from the upper left,
  rime on the
    windward (left) edges, snow lying in lumps. Baked once (campBake) on their ground point (x,y); fire and swings are drawn live.
@@ -266,6 +266,26 @@ function propShelterFire(ctx,t,x,y){ sumPropBake(ctx,'shelter',300,170,x,y,g=>{ 
  sumFire(ctx,t,x,y-8,.9); }
 /** A point as a pair (for spreading into canvas calls). @returns {[number,number]} */
 function pt2(p){ return [p[0],p[1]]; }
+/** The summit cross, the goal of the climb: wrought iron on a stepped cairn, taller than the weather crosses, hung with what
+ *  pilgrims left: a wreath, faded ribbons, a string of small bells. Nothing on it moves, so it is one picture. */
+function propSummitCross(ctx,t,x,y){ sumPropBake(ctx,'peakcross',240,350,x,y,g=>{ sumBank(g,230,18);
+ for(const [a,b,rx,ry,sd] of [[-34,-14,40,20,2],[36,-14,44,21,5],[0,-34,48,20,9],[-6,-56,32,16,13]])sumStone(g,a,b,rx,ry,sd);
+ sumSnow(g,-34,26,-68,8,3); sumSnow(g,40,76,-30,7,6);
+ sumBar(g,0,-62,0,-336,13); sumBar(g,-62,-262,62,-262,12);
+ for(const [x0,y0,x1,y1] of [[-34,-262,0,-226],[34,-262,0,-226],[-34,-262,0,-298],[34,-262,0,-298]]){ // the braces, a lozenge
+  g.strokeStyle='#22262e'; g.lineWidth=4; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke(); }
+ for(const [a,b] of [[0,-340],[-66,-262],[66,-262]]){ g.beginPath(); g.arc(a,b,8,0,6.283); sumLit(g,a-8,b-8,a+8,b+8,SUM_IRON,.6); }
+ for(let i=0;i<26;i++){ const a=i/26*6.283,r=19+3*extHash(i*2.7); g.strokeStyle=i%3?'#2c3a2c':'#46543c'; g.lineWidth=4; // the wreath
+  g.beginPath(); g.moveTo(Math.cos(a)*r,-262+Math.sin(a)*r); g.lineTo(Math.cos(a+.5)*(r+5),-262+Math.sin(a+.5)*(r+5)); g.stroke(); }
+ const ribbons=/** @type {[number,number,string][]} */([[-48,66,'#7c2f2c'],[-40,48,'#8d7f62'],[46,58,'#4c5f7c'],[54,40,'#7c2f2c']]);
+ for(const [a,l,c] of ribbons){ // blown to the right
+  g.strokeStyle=c; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(a,-256);
+  g.bezierCurveTo(a+4,-256+l*.4,a+16,-256+l*.5,a+12,-256+l); g.stroke(); }
+ g.strokeStyle='#3a332a'; g.lineWidth=1.6; g.beginPath(); g.moveTo(-6,-196); g.quadraticCurveTo(4,-168,30,-160); g.stroke();
+ for(const [a,b] of [[0,-184],[12,-172],[28,-160]]){ g.beginPath(); g.moveTo(a-5,b+10); g.quadraticCurveTo(a-4,b,a,b);
+  g.quadraticCurveTo(a+4,b,a+5,b+10); g.closePath(); sumLit(g,a-5,b,a+5,b+10,['#d9b368','#6d5226'],.6); } // the bells
+ sumRimeEdge(g,-7,-326,-7,-74,14,6); sumSnow(g,-68,-24,-269,5,5); sumSnow(g,24,68,-269,5,8); sumSnow(g,-9,9,-348,5,9);
+ sumFoot(g,-74,80,8,13,4); }); }
 /** A lightning-struck spruce, dead and split, a red rag tied to it: where Krakonoš waits. */
 function propSeat(ctx,t,x,y){ sumPropBake(ctx,'struck',300,350,x,y,g=>{ sumBank(g,290,16);
  sumSnowGhost(g,118,-4,120,41); sumSnowGhost(g,-122,-4,96,23);

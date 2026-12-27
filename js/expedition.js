@@ -27,7 +27,8 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  if(bossObjective(mission))rooms[far].type='boss';
  if(mission.objective==='ascent')rooms[far].peak=true; // the summit cross stays an empty clearing
  const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5);
- const battleCount=Math.max(2,Math.round(n*TUNE.expedition.foeRooms));
+ const spare=mission.objective==='kindle'?1:0; // the spare weather cross has ground of its own: it adds no foes and takes no foes' room
+ const battleCount=Math.max(2,Math.round((n-spare)*TUNE.expedition.foeRooms));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';
@@ -176,10 +177,10 @@ function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior(),sum
    Tx('Signposts unseen'):Tx('Doors unseen')),
   ...(ext||place().narr==='summit'?[e(Tx('Wisps lead astray ({pct}%)',{pct:Math.round(B.strayChance*100)}),'bad',Tx('Wisps'))]:[])]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
- return place().rooms[r.type]||Tx('A Room'); }
+ return r.peak?Tx('The Summit Cross'):place().rooms[r.type]||Tx('A Room'); }
 function roomFlavor(r){ if(isExterior())return exteriorRoomFlavor(r);
  if(r.cleared&&r.type==='battle')return Tx('The quiet after violence. It never lasts.');
- return place().flavor[r.type]||pickNarr('room'); }
+ return r.peak?peakWords():place().flavor[r.type]||pickNarr('room'); }
 function expLog(msg){ EXP.log.push(msg); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({startExpedition});

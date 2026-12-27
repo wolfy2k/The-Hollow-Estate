@@ -81,16 +81,22 @@
       for (const id of ['steps', 'crosses', 'wolfroad']) {
         await DEV.toExplore({ mission: id }); const R = EXP.map.rooms, m = mission(), e = R[0];
         if (R.some(r => r.y > e.y + .5)) return id + ': a room a row below the entrance'; // rows jitter by ±.22
-        if (id === 'steps') { const p = R.filter(r => r.peak); if (p.length !== 1 || p[0].type !== 'empty') return 'peak ' + p.length; }
+        if (id === 'steps') { const p = R.filter(r => r.peak); if (p.length !== 1 || p[0].type !== 'empty') return 'peak ' + p.length;
+          if (roomTitle(p[0]) !== 'The Summit Cross' || !/iron cross/.test(roomFlavor(p[0]))) return 'the top has no name';
+          if (roomPropKind(p[0]) !== 'summitcross') return 'no cross at the top'; }
         if (id === 'crosses' && R.filter(r => r.type === 'curio' && findCurio(r.curio).beacon).length !== m.need + 1) return 'beacons';
-        if (id === 'wolfroad' && R.filter(r => r.alpha).length < m.need) return 'alpha rooms ' + R.filter(r => r.alpha).length;
+        const foes = R.filter(r => r.type === 'battle').length, alpha = R.filter(r => r.alpha).length;
+        if (foes < 3 || !R.some(r => r.type === 'treasure')) return id + ': foe rooms ' + foes + ', or no stash'; // the beacons take neither
+        if (id === 'wolfroad' && (alpha < m.need || alpha >= foes)) return 'alpha rooms ' + alpha + ' of ' + foes;
         if (!summitProgress(m) || summitDone(m)) return id + ': progress';
       }
       return true;
     });
     await step('summit: ascent ends at the summit cross', async () => {
       await DEV.toExplore({ mission: 'steps' }); const p = EXP.map.rooms.find(r => r.peak);
-      if (summitProgress(mission()).cur !== 0) return 'starts high'; summitEnter(p);
+      if (summitProgress(mission()).cur !== 0) return 'starts high';
+      const other = EXP.map.rooms.find(r => r.id && !r.peak); EXP.map.depth[other.id] = ascentTop(); other.visited = true; // as high as the cross
+      if (summitProgress(mission()).cur >= ascentTop()) return 'another clearing reads as the top'; summitEnter(p);
       return (summitDone(mission()) && summitProgress(mission()).cur === ascentTop()) || 'not done at the cross';
     });
     await step('summit: a beacon lit from the lantern costs light, from oil costs nothing more', async () => {
@@ -103,6 +109,20 @@
         if (EXP.torch !== (use ? 80 : 80 - TUNE.summit.beaconLight) || EXP.prov.oil !== (use ? 1 : 2)) return 'cost ' + EXP.torch + ' ' + use;
       }
       return true;
+    });
+    await step('summit: a lantern that is out lights no beacon, one that is nearly out gives what it has', async () => {
+      const b = SUMMIT_CURIOS.find(c => c.beacon); await DEV.toExplore({ mission: 'crosses' }); scene().speed = 8;
+      const room = EXP.map.rooms[EXP.room]; room.type = 'curio'; room.curio = b.key; room.cleared = false; _intSlots.clear();
+      EXP.prov.oil = 1; EXP.torch = 0; scene().curioChoice = true; updateHUD(); const cards = $$('.curio-btn');
+      if (!cards[0].disabled || cards[1].disabled || !/is out/.test(cards[0].textContent)) return 'cards: ' + cards.map(c => c.textContent + c.disabled);
+      await resolveCurio(false); if (EXP.goal || room.cleared) return 'lit from a dead lantern';
+      EXP.torch = 4; await resolveCurio(false); return (EXP.goal === 1 && EXP.torch === 0) || 'not lit from the last light: ' + EXP.torch;
+    });
+    await step('summit: when the hunt is won the Alpha is nowhere: no tracks, no fight, no pay', async () => {
+      await DEV.toExplore({ mission: 'wolfroad' }); const r = EXP.map.rooms.find(a => a.alpha);
+      if (!summitMapMark(r) || !huntComposition(r)) return 'no tracks before'; EXP.goal = mission().need;
+      if (summitMapMark(r) || huntComposition(r) || /Alpha/.test(summitSignInfo(r).lbl)) return 'the tracks stayed';
+      huntWin(r); return EXP.goal === mission().need || 'paid again: ' + EXP.goal;
     });
     await step('summit: the storm rises with each step, eats light and, as a blizzard, nerve', async () => {
       await DEV.toExplore({ mission: 'storm' }); const T = TUNE.summit, h = partyHeroes()[0];

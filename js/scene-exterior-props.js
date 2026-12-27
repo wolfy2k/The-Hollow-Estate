@@ -51,7 +51,7 @@ function extSignHint(r){
     the signpost must not shift sideways when the party finishes with the object. */
 function extRoomHasObj(rm){ return !!rm&&(roomHasThing(rm)||rm.type==='milestone'); }
 /** Where the signpost of a crossroads stands on screen (x, party at rest). */
-function extPostX(rm){ const obj=extRoomHasObj(rm)||(summitOn()&&rm.type==='boss'); // Krakonoš's seat stands right
+function extPostX(rm){ const obj=extRoomHasObj(rm)||(summitOn()&&(rm.type==='boss'||rm.peak)); // Krakonoš's seat and the summit cross stand right
  return PORTRAIT?VW*(obj?.22:.30):VW*(obj?.59:.68); }
 /** Opacity of what the party leaves behind on a part of a split leg: gone just before the next thing enters the screen. */
 function extPartFade(tr){ const to=tr.to!=null&&EXP.map.rooms[tr.to];
