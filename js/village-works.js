@@ -82,7 +82,7 @@ function worksWords(gold,goods,xp){
 /** What a week of `plan` brings a hero, as words. */
 function worksYieldText(h,plan){ const y=weekYield(h,plan); return worksWords(y.gold,y.goods,y.xp); }
 /** Delivered supplies by name: "3 Rations, 2 Bandages". */
-function worksGoodsText(goods){ return Object.keys(goods||{}).map(k=>`${goods[k]} ${PROVISIONS[k].n}`).join(', '); }
+function worksGoodsText(goods){ return Object.keys(goods||{}).map(k=>provCount(k,goods[k])).join(', '); }
 /** Ledger chips of a site: last week's report, the total, weeks worked (nothing on a new site). */
 function worksLedger(s){ if(!s.worked&&!s.last)return ''; const l=s.last,t=s.total,sum=worksWords(t.gold,t.goods,t.xp)||Tx('nothing yet');
  const last=!l||l.week!==G.week?'':l.idle?Tx('idle')

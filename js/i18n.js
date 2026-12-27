@@ -60,7 +60,8 @@ const heroTF=h=>({h:esc(h.name),g:heroG(h)});
 /** Slots about a fighter: {who} the name, {g:..|..} by gender (a foe counts as 'm': write foes' lines so that they fit). */
 const unitT=u=>({who:esc(u.name),g:u.hero?heroG(u.hero):'m'});
 /** "a, b and c" / "a, b or c" in the player's language. */
-const listAnd=a=>a.join(` ${Tx('and')} `), listOr=a=>a.join(` ${Tx('or')} `);
+const listJoin=(a,w)=>a.length<2?a.join(''):`${a.slice(0,-1).join(', ')} ${w} ${a[a.length-1]}`;
+const listAnd=a=>listJoin(a,Tx('and')), listOr=a=>listJoin(a,Tx('or'));
 /** Settings: switch the language. The page reloads (the tables are translated as they load); the campaign is saved first. */
 function setLang(code){ if(!LANGS[code]||code===LANG)return; settings().lang=code; save();
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(settings())); }catch(e){} location.reload(); }

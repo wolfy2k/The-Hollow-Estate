@@ -9,7 +9,7 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
  const reason=skillDisabledReason(u,sk);
  if(reason){ C.selSkill=null; C.hoverSkill=null; s.selTargetUid=null; s.hoverUid=null;
   SFX.miss(); updateHUD(); srSay(reason);
-  setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line" style="color:#ffab9e">${reason}</span>
+  setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line pv-why">${reason}</span>
    ${uiBtn({label:Tx('Close'),act:'closePreview',flat:true})}`);
   return; }
  SFX.click(); tipDone();
