@@ -70,3 +70,33 @@ Painterly, no people, no text, no frame, focal point in the centre, edges darker
 ## After Gemini
 Give me the PNGs and say which prompt each answers. I check anchors (door/adit position vs `VLOC_ART` use in `js/village-state.js`),
 cut to the exact canvas size, and swap the file (one line per site in `WORKSITES`/`VLOC_ART`).
+
+## 4. The Estate on the map must be the house of the title (owner 2026-12-27)
+`title.webp` is the look of the Estate: it is the first thing a player sees, and also its card and ending. The map's `v-estate.webp` is another house (an intact
+castle with a spire and a keep), and it is cut badly (a straight slice through the snow, bottom left). Style picture: the house cropped from `title.webp` on the
+left, `v-bridewell.webp` and `v-keep.webp` on the right, on white. Cut like the prisons (`docs/ART-PROMPTS-PRISONS.md`), then VWIN `estate` in `js/village-art.js`.
+```
+Create ONE image (square 1:1, the highest resolution you can make) with ONE building. It is a map picture for my dark gothic game.
+
+THE ATTACHED PICTURE HAS TWO PARTS:
+- LEFT, the big night painting: THE HOUSE. This is the Hollow Estate, the ruined manor house from the title of my game. Paint exactly this house, so that a player recognises it at once.
+- RIGHT, the two small buildings on white: THE STYLE. Paint the house the same way as these: the same high three-quarter view from above at about 40 degrees, the same black ink outlines, the same cold blue-grey colours, the same kind of small patch of snowy ground.
+
+THE HOUSE, seen from above, with everything that makes it recognisable:
+- a long two-storey manor house of crumbling grey-brown plaster and stone, its two wings meeting at an angle, wider than it is tall
+- the LEFT wing is a ruin: the roof has fallen in, bare black rafters stick out, the end wall is broken to a jagged point, all its windows are black holes
+- in the middle a small entrance porch with columns and a few snowy steps
+- the RIGHT wing still stands: a snowy roof with holes, a pointed gable at its end with two tall narrow gothic windows
+- three or four square stone chimneys, one with a thin wisp of smoke
+- ONLY the right wing is lit: the two tall gothic windows and two ground-floor windows glow amber, every other window is dark
+- in front of the house a snowy yard with fallen branches, closed off by a black wrought-iron fence with spikes; in the middle of the fence a double iron gate stands open between two stone pillars
+- one big bare crooked tree on each side of the yard
+
+RULES:
+- NO towers, NO spire, NO battlements, NO church, NO castle: it is a country manor house, low and broad
+- one compact shape, filling about 85% of the width of the picture; big, simple shapes, because it is shown very small
+- the snow on the ground is clearly blue-grey, darker than the background, and ends in a crisp irregular edge; nothing is cut off, the whole edge of the snow is in the picture
+- pure flat white background, no shadow on the background, no sky, no moon, no hills, no falling snow, no people, no text, no letters, no frame
+
+One house, nothing else in the picture.
+```
