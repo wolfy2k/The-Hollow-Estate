@@ -27,11 +27,10 @@ const VBUILD=[
  {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions and bad quirks'),
   about:Tx('Treats a hero’s lasting afflictions and bad quirks, so they can take the road again.')}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
-const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit',prison:'v-prison'};
-/** The picture's key of a place (VLOC_ART, VWIN): the prisons share one. */
-const vLocKey=l=>l.prison?'prison':l.id;
-/** Its size on the map in cells: a place, a prison. */
-const VLOC_SIZE=[{bw:3.25,bh:3.65},{bw:2.8,bh:2.5}];
+const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit',
+ toll:'v-toll',bridewell:'v-bridewell',keep:'v-keep'};
+/** Its size on the map in cells: a place, a prison (whose picture has a twin with the lights out, `-empty`). */
+const VLOC_SIZE=[{bw:3.25,bh:3.65},{bw:2.8,bh:2.8}];
 /** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */
 const VLEVEL_ART={tavern:[1,2,3],smith:[1,2,3],coach:[1,2,3],guild:[1,2,3],abbey:[1,2,3],sanitarium:[1,2,3]};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */

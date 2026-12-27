@@ -42,6 +42,15 @@ function vLandItems(geo){ const out=[];
   for(const [n,du,dv,w] of VLANDS[vLandOf(k)].set){ const x=px+du*mir,y=py-dv*.8;
    out.push({t:n==='dead'?'tree':'land',n,x,y,w,s:w,k:6+((r()*3)|0),flip:r()<.5,flat:n==='pool',sortY:y}); } }
  return out; }
+/** A place on the map: a big one, a prison (its twin picture once it is empty), or only a rumour. */
+function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,open=disc&&prisonEmpty(l);
+ const pic=o.art+(open?'-empty':''),n=disc?destMissions(l.id).length:0;
+ const sub=open?Tx('cells empty'):disc?Txn(n,'{n} quest','{n} quests'):Tx('rumour');
+ return `<button class="vloc${disc?l.prison?' gaol':'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
+  style="left:${o.x*cs-w/2}px;top:${o.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14"
+  aria-label="${open?Tx('{x}, its cells empty',{x:esc(l.n)}):disc?Tx('{x}, embark',{x:esc(l.n)}):Tx('Rumour of a place beyond the road')}">
+  ${disc?`<img src="assets/${pic}.webp" alt="" draggable="false">${open?'':villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
+  <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${sub}</small></span></button>`; }
 /** A place on the map was tapped: the Road Gate opens on it, unless it is a prison that holds nobody any more. */
 function vLocOpen(id){ const l=locationById(id);
  if(l&&prisonEmpty(l))toast(Tx('{x} stands open and empty. Its prisoner walks free.',{x:l.n})); else embarkTo(id); }

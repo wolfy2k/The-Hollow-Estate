@@ -28,7 +28,7 @@ function villageGeo(){
  LOCATIONS.forEach(l=>{ const disc=locationDiscovered(l.id),camp=locationCamp(l),u=vCampU(camp);
   if(!(disc||(nu&&nu.id===l.id))||camp>K)return;
   const [x,y]=vPt(geo,u,VMID+vRoadWave(u)+l.side*VSTYLE.locSide);
-  geo.locs.push({l,disc,x,y,...VLOC_SIZE[l.prison?1:0],art:VLOC_ART[vLocKey(l)]||l.art}); geo.spots.push([x,y,disc?VSTYLE.locClearR:2.05]);
+  geo.locs.push({l,disc,x,y,...VLOC_SIZE[l.prison?1:0],art:VLOC_ART[l.id]||l.art}); geo.spots.push([x,y,disc?VSTYLE.locClearR:2.05]);
   geo.glows.push([x,y+.8,disc?2.35:1.5,disc?'255,186,102':'255,196,120',disc?.22:.11]); });
  const g=vPt(geo,geo.portrait?VE+.85:VE+.55,VMID),gg=VSTYLE.gateGlow;
  geo.glows.push([g[0],g[1],+gg[2],String(gg[0]),+gg[1]]);
@@ -75,13 +75,6 @@ function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.
   style="left:${c.x*cs-w/2}px;top:${c.y*cs-h*.56}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${ok?Tx('Camp {k}, embark from here',{k:c.k}):Tx('Camp {k}, not reached yet',{k:c.k})}">${
    villageCampArt(c.k,geo.best)}<span class="vl">${Tx('Camp {k}',{k:c.k})}</span></button>`; }
-function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,open=disc&&prisonEmpty(l);
- const n=disc?destMissions(l.id).length:0,sub=open?Tx('cells empty'):disc?Txn(n,'{n} quest','{n} quests'):Tx('rumour');
- return `<button class="vloc${disc?'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
-  style="left:${o.x*cs-w/2}px;top:${o.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14"
-  aria-label="${open?Tx('{x}, its cells empty',{x:esc(l.n)}):disc?Tx('{x}, embark',{x:esc(l.n)}):Tx('Rumour of a place beyond the road')}">
-  ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">${open?'':villageWindowsHTML(vLocKey(l),'loc')}`:villageRumourArt()}
-  <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${sub}</small></span></button>`; }
 /** Over the map: the plan tray in Build mode, and the first steps. */
 function villageHudHTML(){
  return `<div class="vhud">${UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:''}${villageGuideHTML()}</div>`; }

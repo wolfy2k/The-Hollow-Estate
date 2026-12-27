@@ -1,6 +1,7 @@
 # Gemini prompts: the three prisons on the village map
 
-Today all three share one stand-in (`assets/v-prison.webp`, `dev/make_prison_art.py`, a reworked graveyard). These prompts paint a building for each, **three in one picture**.
+**Painted and in the game (2026-12-27)**, both sheets at the first try: `assets/v-toll|v-bridewell|v-keep.webp` and the same with `-empty`. Cut with `tools/cutout.py --ground ... 640 640`,
+then the snow toned down to the estate's (pale pixels x .76 .86 .97), because Gemini paints it whiter than the map. The prompts, **three in one picture**, for a redo:
 What the places are: `docs/DESIGN-LOCATIONS.md` ("The prisons").
 
 ## How to work

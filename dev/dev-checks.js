@@ -290,7 +290,7 @@
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== who || !/THE PRISONER IS FREE/.test($('#summary').innerHTML)) return 'the hero did not join';
       returnToVillage(); await sleep(150); const l = locationById('toll');
       if (!prisonEmpty(l) || locationBoardOf(camp) || destinations().includes('toll')) return 'an empty prison is still offered';
-      if (!/cells empty/.test(villageLocHTML({ l, disc: true, x: 1, y: 1, bw: 2, bh: 2, art: 'v-prison' }, { cs: 40 }))) return 'the map does not say so';
+      if (!/v-toll-empty[^]*cells empty/.test(villageLocHTML({ l, disc: true, x: 1, y: 1, bw: 2, bh: 2, art: 'v-toll' }, { cs: 40 }))) return 'the map does not say so';
       villageLoc('toll'); await sleep(60); return !$('.dest-tabs') || 'an empty prison opened the Road Gate';
     });
     await step('prisons: every room of all six is drawn as a prison, and its curios answer', async () => {
