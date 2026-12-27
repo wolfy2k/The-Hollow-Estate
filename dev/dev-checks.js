@@ -2,15 +2,15 @@
    Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling. */
 'use strict';
 (function (DEV) {
-  const { sleep, waitFor, pageErrors, toHub, toExplore, toCombat, toExterior } = DEV;
+  const { sleep, waitFor, pageErrors, toHub, prisonState, toExplore, toCombat, toExterior } = DEV;
 
   async function smokeLocationsAndQuests(step, embarkOffer) {
-    await step('locations: new game hides the estate in embark and on the map; embark shows a rumour', async () => {
+    await step('locations: new game: of all places only a rumour of the toll gaol shows, on the map and in embark', async () => {
       await toHub({}); if (G.locations.estate !== 'hidden') return 'estate not hidden: ' + JSON.stringify(G.locations);
-      if ($('.vloc')) return 'a location shows on the map before it is in reach';
+      const seen = $$('.vloc'); if (seen.length !== 1 || !seen[0].matches('.rumour[data-a1="toll"]')) return 'the map shows ' + seen.map(e => e.dataset.a1);
       const gate = $('.vgate'); if (!gate) return 'no Road Gate'; gate.click(); await sleep(40);
       if (!$('#modal-root .vembark')) return 'Road Gate did not open embark';
-      if (!/Rumours of an old estate/.test($('#modal-root').innerHTML) || !$('.dest-unknown')) return 'no rumour card in embark';
+      if (!/cannot pay the mountain toll/.test($('#modal-root').innerHTML) || !$('.dest-unknown')) return 'no rumour card in embark';
       if ($('[data-act="pickDest"][data-a1="estate"]')) return 'estate offered before discovery';
       const ids = embarkOffer();
       return (ids === 'exterior' && UI.mission === 'exterior') || 'embark lists ' + ids;
@@ -245,13 +245,13 @@
       return (strong < weak && strong < deep && strong >= F.xpMin && hurt === strong && /few XP/.test(tip))
         || 'lesson ' + JSON.stringify({ weak, strong, deep, hurt, tip });
     });
-    await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
+    await step('locations: the Chained Guest frees a hero the stagecoach never brings before, once, and is off the board', async () => {
       await toHub({ estate: 1 }); const cls = 'harpooner';
       if (classAvailable(cls)) return 'class available before the quest';
       if (!HERO_QUEST_CLASSES.every(c => !classAvailable(c)) || Object.keys(CLASSES).filter(classAvailable).length !== 6) return 'not 6 starting classes';
-      G.quests.revealed.push('captive'); if (questRevealed('captive')) return 'captive posted without a hero quest';
-      G.quests.heroQuest = { cls, mission: 'captive' }; if (!questRevealed('captive')) return 'hero quest not posted';
-      if (postHeroQuest()) return 'a second hero quest was posted';
+      if (questRevealed('captive')) return 'captive posted too early';
+      G.quests.revealed.push('captive'); assignCaptives(); if (!questRevealed('captive')) return 'nobody is held in a posted rescue';
+      G.quests.captives.captive = cls; assignCaptives(); if (G.quests.captives.captive !== cls) return 'the prisoner was swapped';
       for (let i = 0; i < 40; i++) { G.coachWeek = -1; G.coach = []; refreshCoach(); if (G.coach.some(h => h.cls === cls)) return 'stagecoach brought the locked hero'; }
       const run = async () => {
         gotoEmbark(); UI.mission = 'captive'; applySuggestedProv(); startExpedition();
@@ -265,10 +265,61 @@
       const n0 = G.roster.length; finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== cls || !classAvailable(cls)) return 'the hero did not join';
       if (!/THE PRISONER IS FREE/.test($('#summary').innerHTML) || !/joins the roster/.test($('#summary').innerHTML)) return 'summary lacks the rescue';
-      if (G.quests.heroQuest || questRevealed('captive')) return 'the hero quest stayed open';
-      G.quests.sinceHero = 99; const nq = postHeroQuest(); if (!nq || !G.quests.heroQuest || G.quests.heroQuest.cls === cls) return 'no next hero quest';
+      if (questRevealed('captive') || !questCleared('captive')) return 'the rescue stayed open';
+      for (let i = 0; i < 9; i++) questExpeditionDone('estate'); if (questRevealed('captive')) return 'The Chained Guest came back';
       await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
       return (EXP.locScale.camp === TUNE.exterior.estateCamp + 2 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 1.1) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
+    });
+    await step('prisons: six rescues hold six heroes, each place harder than the one before; an old save finds those it walked past', async () => {
+      await toHub({ estate: 1 }); const ids = captiveIds(); if (ids.length !== HERO_QUEST_CLASSES.length) return ids.length + ' rescues';
+      ids.forEach(prisonState); const held = Object.values(G.quests.captives); if (new Set(held).size !== 6 || held.length !== 6) return 'held: ' + held;
+      const at = ids.map(id => locationCampFor(missionLocation(MISSIONS.find(m => m.id === id)), id)).sort((a, b) => a - b);
+      if (new Set(at).size !== 6) return 'two rescues are equally hard: ' + at;
+      const keys = Object.keys(PLACES.estate).filter(k => !(k in PLACES.prison)); if (keys.length) return 'the prison lacks words: ' + keys;
+      const old = JSON.parse(JSON.stringify(G)); old.locations = { estate: 'discovered' }; old.quests = { revealed: ['short', 'captive'], freed: ['nun'], heroQuest: null }; old.path.best = 12;
+      const g = normalizeSave(old), c = g.quests.captives;
+      return (g.locations.toll === 'discovered' && g.locations.bridewell === 'discovered' && g.locations.keep === 'hidden' && c.tollgaol && c.bridewell && c.captive
+        && !Object.values(c).includes('nun')) || 'old save: ' + JSON.stringify([g.locations, g.quests]);
+    });
+    await step('prisons: found at its camp, won once, then the sign, the map and the Road Gate all say it is empty', async () => {
+      const at = TUNE.exterior.tollCamp; await toExterior({ camp: String(at) }); await sleep(250);
+      if (!locationDiscovered('toll') || locationDiscovered('estate')) return 'the toll gaol was not discovered at camp ' + at;
+      const camp = { type: 'milestone', camp: at }, cls = G.quests.captives.tollgaol; if (!cls || !locationBoardOf(camp)) return 'no sign to a prison with a prisoner';
+      EXP = null; await toExplore({ mission: 'tollgaol' }); if (EXP.map.rooms.length !== 5 || !prisonOn()) return 'not a small prison';
+      const n0 = G.roster.length, who = G.quests.captives.tollgaol; finishExpedition(true); await sleep(150);
+      if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== who || !/THE PRISONER IS FREE/.test($('#summary').innerHTML)) return 'the hero did not join';
+      if (!$('#summary .ending-art')) return 'the rescue shows no picture';
+      returnToVillage(); await sleep(150); const l = locationById('toll');
+      if (!prisonEmpty(l) || locationBoardOf(camp) || destinations().includes('toll')) return 'an empty prison is still offered';
+      if (!/v-toll-empty[^]*cells empty/.test(villageLocHTML({ l, disc: true, x: 1, y: 1, bw: 2, bh: 2, art: 'v-toll' }, { cs: 40 }))) return 'the map does not say so';
+      villageLoc('toll'); await sleep(60); return !$('.dest-tabs') || 'an empty prison opened the Road Gate';
+    });
+    await step('map village: every place has its own way: from the road to its door, clear of camps and trees, the picture on the map', async () => {
+      await DEV.toVillage({ best: '23', estate: '1' }); LOCATIONS.forEach(l => { G.locations[l.id] = 'discovered'; });
+      for (const box of [[1280, 800], [390, 844]]) {
+        UI.vBox = box; const geo = villageGeo(), up = geo.portrait, trees = vForestTrees(geo), tag = up ? 'portrait ' : 'desktop ', edge = geo.crop / geo.cs;
+        for (const w of vLocWays(up)) {
+          const o = geo.locs.find(q => q.l.id === w.id), [u, v] = vUV(geo, w.pts[0][0], w.pts[0][1]), end = w.pts[w.pts.length - 1];
+          if (!o || o.x !== w.x || Math.abs(v - VMID - vRoadWave(u)) > .05) return tag + w.id + ': the way does not start on the road';
+          if (Math.abs(end[0] - o.x) > o.bw / 2 || Math.abs(end[1] - o.y) > o.bh / 2) return tag + w.id + ': the way ends beside the place';
+          if (o.y - o.bh / 2 < 0 || o.y + o.bh / 2 > geo.HC - .3 || o.x - o.bw / 2 < edge || (up && o.x + o.bw / 2 > VSIDE - edge)) return tag + w.id + ': off the map';
+          if (geo.camps.some(c => Math.abs(c.x - o.x) < o.bw / 2 + .6 && Math.abs(c.y - o.y) < o.bh / 2 + .5)) return tag + w.id + ': over a camp';
+          if (w.pts.some((p, i) => i > w.pts.length * .3 && geo.camps.some(c => Math.hypot(c.x - p[0], c.y - p[1]) < .8))) return tag + w.id + ': the way runs through a camp';
+          const t = trees.find(q => w.pts.some(p => Math.hypot(q.x - p[0], q.y - p[1]) < .4)); if (t) return tag + w.id + ': a tree stands on the way';
+        }
+        if (new Set(vLocWays(up).map(w => w.pts.length)).size < 3) return tag + 'the ways are all alike';
+      }
+      UI.vBox = null; return true;
+    });
+    await step('prisons: every room of all six is drawn as a prison, and its curios answer', async () => {
+      for (const id of captiveIds()) { await toExplore({ mission: id }); const r = EXP.map.rooms[EXP.room], at = missionLocation(mission()).id;
+        for (const [type, curio] of [['entrance'], ['battle'], ['treasure'], ['rest'], ['empty'], ['boss'], ...PRISON_CURIOS.map(c => ['curio', c.key])]) {
+          r.type = type; r.curio = curio || null; r.cleared = true; const look = intLook(r);
+          if (!look.startsWith(at + '-') || !INT_ROOMS[look] || !INT_PAL[look]) return id + ' ' + type + ': ' + look;
+          if (curio && (findCurio(curio).key !== curio || FOOT_ROOM[roomPropKind(r)] == null)) return 'no prop for ' + curio;
+          updateHUD(); await sleep(40); }
+        if (pageErrors.length) return id + ': ' + pageErrors[0]; }
+      return soundWhere().air === 'prison' || 'sounds like ' + soundWhere().air;
     });
     await step('locations: contracts do not need the Notice Board; old saves still load', async () => {
       await toHub({ estate: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);

@@ -8,7 +8,7 @@ const INT_DOOR=new Map();
 const INT_RIM=9;
 function intDoorSeed(d){ return(d.id==null?5:d.id)%6; }
 /** Baked doorway of size w×h: `frame` (passage + stone + sill) and `leaves` (closed timber), same canvas box. LRU. */
-function intDoorParts(w,h,seed){ const rock=mineOn(),key=(rock?'m':'')+w+'x'+h+':'+seed; let a=INT_DOOR.get(key);
+function intDoorParts(w,h,seed){ const rock=mineOn(),bars=prisonOn(),key=(rock?'m':bars?'p':'')+w+'x'+h+':'+seed; let a=INT_DOOR.get(key);
  if(a){ INT_DOOR.delete(key); INT_DOOR.set(key,a); return a; }
  const S=1.5,P=INT_RIM+12,T=Math.ceil(INT_RIM*1.15+18),cw=w+P*2,ch=h+T+14,x=P+w/2,DF=T+h;
  const mk=()=>{ const c=document.createElement('canvas'); c.width=Math.ceil(cw*S); c.height=Math.ceil(ch*S);
@@ -16,7 +16,8 @@ function intDoorParts(w,h,seed){ const rock=mineOn(),key=(rock?'m':'')+w+'x'+h+'
  const f=mk(),l=mk();
  if(rock)mineDoorArt(f.g,l.g,x,T,w,h,DF,seed);
  else{ intPassage(f.g,x,T,w,h,DF); doorStones(f.g,x,T,w,h,DF,seed,INT_RIM); doorSillArt(f.g,x,w,DF,seed,INT_RIM);
-  doorPlanks(l.g,x,T,w,h,DF,seed); doorIron(l.g,x,T,w,h,DF,seed); doorShade(l.g,x,T,w,h,DF); }
+  if(bars)prisonGate(l.g,x,T,w,h,DF); else{ doorPlanks(l.g,x,T,w,h,DF,seed); doorIron(l.g,x,T,w,h,DF,seed); }
+  doorShade(l.g,x,T,w,h,DF); }
  a={frame:f.c,leaves:l.c,S,P,T,cw,ch,w,h}; INT_DOOR.set(key,a);
  if(INT_DOOR.size>18)INT_DOOR.delete(INT_DOOR.keys().next().value);
  return a; }
@@ -63,7 +64,7 @@ function* intOntoSide(flat,g,side,s0,s1,y0,y1,S){ const X=s=>g.C+((side<0?g.xL:g
   q.drawImage(flat,clamp(u,0,.9999)*(flat.width-1),0,1,flat.height,i,(a-yT)*S,1.35,(b-a)*S); }
  return{c,x,y:yT,w,h:yB-yT}; }
 function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.round(open*8)/8;
- const key=`${g.key}|${side}|${o}|${seed}|${d.w}x${d.h}|${d.front?1:0}${mineOn()?'m':''}`; let a=INT_SIDE.get(key);
+ const key=`${g.key}|${side}|${o}|${seed}|${d.w}x${d.h}|${d.front?1:0}${mineOn()?'m':prisonOn()?'p':''}`; let a=INT_SIDE.get(key);
  if(a)return a;
  const p=intDoorParts(d.w,d.h,seed),S=1.5,f=document.createElement('canvas');
  f.width=Math.ceil(p.cw*S); f.height=Math.ceil(p.ch*S); const q=f.getContext('2d'); q.scale(S,S);
@@ -95,7 +96,7 @@ function intDoorOpen(d,r,s){ const tr=s.transit;
  *  them in the dark and offers them as taps. */
 function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.combat,out=/** @type {any[]} */([]);
  s.doors=[]; s.doorLabelBottom=null; s.signBox=null;
- const recT=live?Math.max(s.mapOpen?1:0,approachRecede(s)):0;
+ const recT=live?approachRecede(s):0;
  s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,.13);
  for(const d of intDoors(st.room,st.back)){ const r=d.id==null?null:EXP.map.rooms[d.id];
   const open=fight&&d.kind!=='back'?0:intDoorOpen(d,r,s),hover=live&&r&&s.hoverDoor===d.id,o={d,r,open,hover,B:null,seed:intDoorSeed(d)};

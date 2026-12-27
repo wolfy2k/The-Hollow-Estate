@@ -33,7 +33,7 @@ function vLandSpot(portrait,k){ if(VLANDS[vLandOf(k)]?.at!==k)return null;
  const g={portrait},u=vCampU(k)+V_CAMPGAP/2,first=villageHash('land'+k)%2?1:-1;
  for(const sg of [first,-first]){ const v=VMID+vRoadWave(u)+sg*VSTYLE.landSide,[x,y]=vPt(g,u,v);
   const others=[...vLocSpots(portrait),...vPlotBase(portrait).map(p=>[p.x,p.y])];
-  if(!others.some(p=>Math.hypot(p[0]-x,p[1]-y)<VSTYLE.landFree))return [u,v]; }
+  if(!others.some(p=>Math.hypot(p[0]-x,p[1]-y)<VSTYLE.landFree)&&!vNearWay(portrait,x,y,1.3))return [u,v]; }
  return null; }
 /** The landmarks that are there: only between camps the party has already walked. `flat` lies on the snow. */
 function vLandItems(geo){ const out=[];
@@ -42,6 +42,18 @@ function vLandItems(geo){ const out=[];
   for(const [n,du,dv,w] of VLANDS[vLandOf(k)].set){ const x=px+du*mir,y=py-dv*.8;
    out.push({t:n==='dead'?'tree':'land',n,x,y,w,s:w,k:6+((r()*3)|0),flip:r()<.5,flat:n==='pool',sortY:y}); } }
  return out; }
+/** A place on the map: a big one, a prison (its twin picture once it is empty), or only a rumour. */
+function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,open=disc&&prisonEmpty(l);
+ const pic=o.art+(open?'-empty':''),n=disc?destMissions(l.id).length:0;
+ const sub=open?Tx('cells empty'):disc?Txn(n,'{n} quest','{n} quests'):Tx('rumour');
+ return `<button class="vloc${disc?vLocGated(l)?' gated':'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
+  style="left:${o.x*cs-w/2}px;top:${o.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14"
+  aria-label="${open?Tx('{x}, its cells empty',{x:esc(l.n)}):disc?Tx('{x}, embark',{x:esc(l.n)}):Tx('Rumour of a place beyond the road')}">
+  ${disc?`<img src="assets/${pic}.webp" alt="" draggable="false">${open?'':villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
+  <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${sub}</small></span></button>`; }
+/** A place on the map was tapped: the Road Gate opens on it, unless it is a prison that holds nobody any more. */
+function vLocOpen(id){ const l=locationById(id);
+ if(l&&prisonEmpty(l))toast(Tx('{x} stands open and empty. Its prisoner walks free.',{x:l.n})); else embarkTo(id); }
 /** The colour of the land on the snow of the stretches that have been walked, and the ice that lies flat on it. */
 function vPaintLands(c,geo,items){
  for(let k=1;k<geo.best;k++){ const L=VLANDS[vLandOf(k)]; if(!L)continue; const r=villageRng(villageHash('wash'+k));

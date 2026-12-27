@@ -139,7 +139,8 @@ const TUNE={
  locations:{share:0, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
   // bosses met by a strong party take their own shares of the scale (bossShares): hp, dmg, and fit = the share the Fit word reckons
   // with, fitted to `npm run sim -- fights` (a word means the same HP lost as in a normal fight). Others: bossShare for all three
-  bossOwn:{perkmistr:{hp:1.3,dmg:2.45,fit:.9},krakonos:{hp:1.2,dmg:1.95,fit:.9}},
+  bossOwn:{tollgaol:{hp:1,dmg:1,fit:1},bridewell:{hp:1.4,dmg:2.2,fit:1},coldkeep:{hp:1.4,dmg:2.2,fit:1},
+   perkmistr:{hp:1.3,dmg:2.45,fit:.9},krakonos:{hp:1.2,dmg:1.95,fit:.9}},
   heirloomMult:1.5, // victory heirloom chance in a location's rooms x this (the road also gets a per-step trickle)
   // "Fit" shown at embark (fitAgainst): danger = foe HP x foe damage multiplier (x setPieceWeight for a boss or captors room), and
   // ratio = danger^exp / (base + perGear x average gear ((weapon + armour) / 2) + perLevel x (average shown level - 1)).
@@ -253,6 +254,8 @@ const TUNE={
   // worth it: a week costs the same however long the run, so an endless easy walk from the village would pay best.
   campPay:250, campPayStep:40, runCamps:5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
+  // the prisons (js/data-prisons.js) stand between the big places: one short rescue each
+  tollCamp:3, bridewellCamp:10, keepCamp:18,
   estateCamp:6,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
   mineCamp:14,            // ... and the same for the Drowned Mine
   summitCamp:22,          // ... and the Summit

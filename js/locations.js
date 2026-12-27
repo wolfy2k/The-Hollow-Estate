@@ -20,7 +20,10 @@ function missionLocation(m){ return m&&m.mode!=='exterior'?LOCATIONS.find(l=>l.m
 /** Is a mission enterable now? The Endless Path always; location missions once their location is discovered. */
 function missionAvailable(m){ const l=missionLocation(m); return !!m&&(!l||(locationDiscovered(l.id)&&questRevealed(m.id))); }
 /** The words of the location the party is in, or of a given mission's (PLACES); the estate's when there is none. @returns {Place} */
-function place(m=EXP&&mission()){ const l=missionLocation(m); return PLACES[l&&PLACES[l.id]?l.id:'estate']; }
+function place(m=EXP&&mission()){ if(m&&m.objective==='captive')return PLACES.prison; // every rescue happens in a prison, wherever it is
+ const l=missionLocation(m); return PLACES[l&&PLACES[l.id]?l.id:'estate']; }
+/** A prison whose hero is free (or has nobody left to hold): it stands empty and is no longer offered. */
+function prisonEmpty(l){ return !!l.prison&&!l.missions.some(questRevealed); }
 function availableMissions(){ return MISSIONS.filter(missionAvailable); }
 /** Keep the embark selection on an available mission (e.g. a fresh game opens on the Endless Path). */
 function ensureMission(){
@@ -34,7 +37,7 @@ function locationAtCamp(c){ return c>0?LOCATIONS.find(l=>locationCamp(l)===c)||n
 /** The sign of a camp room: the place at that camp, once discovered (it stays: the sign is the way in), or null. */
 function locationBoardOf(room){
  if(!room||room.type!=='milestone')return null;
- const loc=locationAtCamp(room.camp||campAtDepth(room.depth||0)); if(!loc||!locationDiscovered(loc.id))return null;
+ const loc=locationAtCamp(room.camp||campAtDepth(room.depth||0)); if(!loc||!locationDiscovered(loc.id)||prisonEmpty(loc))return null;
  return /** @type {any} */({id:'loc:'+loc.id,type:'location',roadName:loc.n.replace(/^The /,''),branchIdx:99});
 }
 /** Hint at a camp with a sign ('' without one). */
@@ -78,9 +81,8 @@ function defaultQuests(saved){
   done:Object.fromEntries(LOCATIONS.filter(l=>l.id!=='estate').map(l=>[l.id,n(saved&&saved.done&&saved.done[l.id])])),
   seen:arr(saved&&saved.seen),cleared:arr(saved&&saved.cleared),
   freed:Array.isArray(saved&&saved.freed)?saved.freed.filter(c=>HERO_QUEST_CLASSES.includes(c)):[],
-  sinceHero:n(saved&&saved.sinceHero),
-  heroQuest:saved&&saved.heroQuest&&HERO_QUEST_CLASSES.includes(saved.heroQuest.cls)&&MISSIONS.some(m=>m.id===saved.heroQuest.mission)
-   ?{cls:saved.heroQuest.cls,mission:saved.heroQuest.mission}:null};
+  captives:Object.fromEntries(Object.entries(saved&&saved.captives||{})
+   .filter(([id,c])=>captiveIds().includes(id)&&HERO_QUEST_CLASSES.includes(c)))};
 }
 /** Has this location mission been completed before (first-clear rewards are paid once)? */
 /** Saves from before hero quests: a locked class already on the roster or in the graveyard counts as freed. */
@@ -91,12 +93,12 @@ function questCleared(id){ return !!(G&&G.quests&&G.quests.cleared.includes(id))
 function firstClearOf(m){ const l=missionLocation(m); if(!l||questCleared(m.id))return null;
  const t=(l.firstClear||TUNE.quests.firstClear)[m.id],tr=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
  return t?{crests:t.crests||0,busts:t.busts||0,trinket:tr&&!G.trinkets.includes(tr.id)?tr.n:'',
-  hero:heroOf(m,l)?Tx('a new hero'):''}:null; }
+  hero:heroOf(m)?Tx('a new hero'):''}:null; }
 /** What a REPEAT clear pays ({crests,busts,repeat}): the bigger missions give one heirloom again (TUNE.quests.repeatClear), else null. */
 function repeatClearOf(m){ const l=missionLocation(m); if(!l||!questCleared(m.id))return null;
  const t=(l.repeatClear||TUNE.quests.repeatClear)[m.id]; return t?{crests:t.crests||0,busts:t.busts||0,repeat:true}:null; }
-/** The class a captive mission frees now (the posted hero quest), null for any other mission. */
-function heroOf(m,l){ const hq=G.quests.heroQuest; return m.objective==='captive'&&hq&&hq.mission===m.id&&CLASSES[hq.cls]?hq.cls:null; }
+/** The class held in a captive mission (set when it was posted), null for any other mission. */
+function heroOf(m){ return m.objective==='captive'&&G.quests.captives[m.id]||null; }
 /** "+1 ◆ +2 ♟" for a first-clear reward (HTML: crests and busts in the colours of the top bar). */
 function firstClearText(f){
  return [f.crests?`<span class="crest">+${f.crests} ◆</span>`:'',
@@ -104,19 +106,19 @@ function firstClearText(f){
   f.hero?'✦ '+f.hero:''].filter(Boolean).join(' '); }
 /** A location mission was completed: pay its first clear (once) into the run's spoils and remember it. Returns the reward or null. */
 function claimFirstClear(m){ const f=firstClearOf(m),r=repeatClearOf(m),l=missionLocation(m); if(!l)return null;
- if(m.objective!=='captive'&&!questCleared(m.id))G.quests.cleared.push(m.id); // every prisoner pays a first clear
+ if(!questCleared(m.id))G.quests.cleared.push(m.id);
  if(r){ EXP.crests+=r.crests; EXP.busts+=r.busts; return r; }
  if(!f)return null;
  EXP.crests+=f.crests; EXP.busts+=f.busts;
  const t=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
  if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.key)){ EXP.loot.push(t.key); f.trinket=t.n; }
- const cls=heroOf(m,l);
+ const cls=heroOf(m);
  if(cls){ const h=newHero(cls,1); h.stress=0; G.roster.push(h); f.hero=Tx('{h} joins the roster',heroTF(h));
-  G.quests.freed.push(cls); G.quests.heroQuest=null; G.quests.sinceHero=0; }
+  G.quests.freed.push(cls); delete G.quests.captives[m.id]; }
  return f; }
 function questRevealed(id){ if(!(G&&G.quests))return false;
  const m=MISSIONS.find(x=>x.id===id);
- if(m&&m.objective==='captive')return !!G.quests.heroQuest&&G.quests.heroQuest.mission===id; // posted only while open
+ if(m&&m.objective==='captive')return !!G.quests.captives[id]; // only while somebody is held there
  return G.quests.revealed.includes(id); }
 /** Quests posted but not yet looked at (the "new" marker on the notice board). */
 function unseenQuests(){ return G&&G.quests?G.quests.revealed.filter(id=>questRevealed(id)&&!G.quests.seen.includes(id)):[]; }
@@ -125,22 +127,17 @@ function markQuestsSeen(){ if(G&&G.quests)G.quests.seen=G.quests.revealed.filter
 function revealInitialQuests(g=G){
  const q=g.quests,ids=questLocations(g).filter(l=>!questSchedule(l).some(e=>q.revealed.includes(e.id)))
   .flatMap(l=>questSchedule(l).filter(e=>e.how==='start').slice(0,questTune(l).initial).map(e=>e.id));
- if(!ids.length)return [];
- q.revealed.push(...ids); q.sinceReveal=0;
- return ids.map(id=>MISSIONS.find(m=>m.id===id).n);
+ if(ids.length){ q.revealed.push(...ids); q.sinceReveal=0; }
+ assignCaptives(q); return ids.map(id=>MISSIONS.find(m=>m.id===id).n);
 }
 /** Ids of the missions that free a hero (objective 'captive'). */
 function captiveIds(){ return MISSIONS.filter(m=>m.objective==='captive').map(m=>m.id); }
-/** Post the next hero quest: a random still-locked class, freed by `prefer` or by a captive mission of a random
-    discovered location (one already posted there, if any).
-    At most one is open at a time. Returns the mission's name, or null (one is open, nobody is left, no such mission). */
-function postHeroQuest(prefer=''){ const q=G.quests; if(q.heroQuest)return null;
- const locked=HERO_QUEST_CLASSES.filter(c=>!q.freed.includes(c)),
-  all=questLocations().flatMap(l=>l.missions.filter(id=>captiveIds().includes(id))),posted=all.filter(id=>q.revealed.includes(id)),
-  ids=prefer?[prefer]:posted.length?posted:all;
- if(!locked.length||!ids.length)return null;
- q.heroQuest={cls:pick(locked),mission:pick(ids)}; q.sinceHero=0; q.seen=q.seen.filter(id=>id!==q.heroQuest.mission);
- return MISSIONS.find(m=>m.id===q.heroQuest.mission).n; }
+/** Decide who is held in each posted rescue that has nobody yet: a random hero still to be freed and not held elsewhere. Six rescues,
+    six heroes: each frees one, once. */
+function assignCaptives(q=G.quests){ for(const id of captiveIds()){
+  if(!q.revealed.includes(id)||q.cleared.includes(id)||q.captives[id])continue;
+  const left=HERO_QUEST_CLASSES.filter(c=>!q.freed.includes(c)&&!Object.values(q.captives).includes(c)); if(!left.length)return;
+  q.captives[id]=pick(left); q.seen=q.seen.filter(x=>x!==id); } }
 /** Open a location's boss when every other quest of it is posted and enough of its missions are done. Returns its mission name or ''. */
 function maybeOpenBoss(l){
  const q=G.quests,sch=questSchedule(l),boss=sch.find(e=>e.how==='boss');
@@ -159,9 +156,7 @@ function questExpeditionDone(at,foundHere=false){
  if(!foundHere)q.sinceReveal++;
  const next=nextTimedQuest();
  if(next&&q.sinceReveal>=questTune(next.l).perReveal){ const id=next.e.id; q.revealed.push(id); q.sinceReveal=0;
-  const n=captiveIds().includes(id)?postHeroQuest(id):MISSIONS.find(m=>m.id===id).n; if(n)out.push(n); }
- if(!q.heroQuest&&q.revealed.some(id=>captiveIds().includes(id))&&++q.sinceHero>=TUNE.quests.perReveal){ // the next hero, elsewhere
-  const n=postHeroQuest(); if(n)out.push(n); }
+  assignCaptives(q); if(questRevealed(id))out.push(MISSIONS.find(m=>m.id===id).n); }
  questLocations().forEach(l=>{ const n=maybeOpenBoss(l); if(n)out.push(n); });
  return out;
 }
@@ -220,7 +215,7 @@ function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);
  return Math.pow(raw/F.setRef,F.setExp); }
 /** The shares of its location's scale a set piece takes: {hp,dmg} in the fight, `fit` in the Fit word. */
-function bossShares(m){ const T=TUNE.locations,b=T.bossShare; return m.objective==='boss'&&T.bossOwn[m.id]||{hp:b,dmg:b,fit:b}; }
+function bossShares(m){ const T=TUNE.locations,b=T.bossShare; return T.bossOwn[m.id]||{hp:b,dmg:b,fit:b}; }
 function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!s||!hs.length)return null;
  if(!bossObjective(m))return {...fitAgainst(s,hs),...foeSkilled(s,s.camp)};
  const b=bossShares(m),sh=(v,k)=>1+(v-1)*k; // set pieces take a share of the scale (foeScaleFor); hp, dmg = the real multipliers

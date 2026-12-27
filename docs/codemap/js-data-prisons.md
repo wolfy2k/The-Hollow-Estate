@@ -1,0 +1,3 @@
+# js/data-prisons.js · 103 lines
+The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares
+Consts: PRISON_JOINS:7 PRISONS:26 PRISON_CURIOS:51

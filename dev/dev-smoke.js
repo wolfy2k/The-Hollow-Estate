@@ -483,6 +483,21 @@
   }
 
   async function smokeRoad(step) {
+    await step('foes in the way: no tap in the breath before the fight leads past them (a room, a boss, a crossroads)', async () => {
+      const W = /** @type {any} */ (window), real = W.gsleep;
+      for (const kind of ['battle', 'boss', 'road']) {
+        await (kind === 'road' ? toExterior({}) : toExplore({ mission: kind === 'boss' ? 'boss' : 'short' }));
+        const from = EXP.room, id = EXP.map.adj[from][0], r = EXP.map.rooms[id];
+        r.type = kind === 'boss' ? 'boss' : 'battle'; r.cleared = false; let tries = 0;
+        // the first wait after the arrival is that breath: press every door while it lasts
+        W.gsleep = ms => { if (EXP.room === id && !EXP.combat && !tries) { tries++; if (!scene().busy) tries = 99;
+          for (const n of EXP.map.adj[id]) { goWay(n); moveToRoom(n); } retreat(); } return real(ms); };
+        try { if (kind === 'road') await plainWalk(id); else await moveToRoom(id); } finally { W.gsleep = real; }
+        if (tries !== 1) return `${kind}: ${tries ? 'the way was free to a tap' : 'no breath before the fight'}`;
+        if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000)) return `${kind}: no fight, the party stands in room ${EXP.room} of ${id}`;
+        if (EXP.room !== id || EXP.combat.roomId !== id) return kind + ': the fight is in another room';
+      } return true;
+    });
     await step('exterior: embark + signal flare cap', async () => {
       await toEmbark(); UI.mission = 'short'; applySuggestedProv();
       if ((UI.prov.flare || 0) !== 0) return 'interior suggested flare=' + UI.prov.flare;
@@ -517,7 +532,7 @@
       await toHub({ estate: 1 }); const c = devMissing().find(x => !classAvailable(x)), n = G.roster.length;
       if (!c || !devMenuHTML('village').includes('hire_' + c)) return 'no button for ' + c;
       devDo('hire_' + c); if (G.roster.length !== n + 1 || !classAvailable(c) || devMissing().includes(c)) return 'not hired: ' + c;
-      devDo('heroes'); if (!Object.keys(CLASSES).every(classAvailable) || G.quests.heroQuest) return 'somebody is still hidden';
+      devDo('heroes'); if (!Object.keys(CLASSES).every(classAvailable) || captiveIds().some(questRevealed)) return 'somebody is still hidden';
       devDo('hireAll'); return !devMissing().length && G.roster.length > 11 || 'missing: ' + devMissing();
     });
     await step('exterior: a leg split by a find or an ambush: long halves, one landmark at a time', async () => {
@@ -1343,6 +1358,15 @@
         if (open() !== b) return `${a} > ${b}: ${open() || 'nothing'}`;
       }
       closeModal(); roadPanelsOff(); updateHUD(); return true;
+    });
+    await step('the open map leaves the signposts and door signs readable', async () => {
+      const go = { road: () => toExterior({}), estate: () => toExplore(), summit: () => toExplore({ mission: 'steps' }) };
+      for (const k in go) {
+        await go[k](); const s = scene(); if (!await waitFor(() => !s.busy && s.doors.length > 0, 4000)) return k + ': no way on';
+        toggleMap(); await sleep(500); const rec = s.doorRec || 0, open = s.mapOpen; roadPanelsOff(); updateHUD();
+        if (!open) return k + ': the map did not open'; if (rec > .05) return `${k}: signs faded by ${rec.toFixed(2)}`;
+      }
+      return true;
     });
     await step('road: a fight puts away the open map, pack and lantern', async () => {
       for (const k of ['mapOpen', 'lootOpen', 'lightOpen']) {

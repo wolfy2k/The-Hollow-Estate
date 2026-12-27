@@ -20,6 +20,7 @@ const MISSIONS=[
   foeMix:[['knight','revenant','warden','hulk'],['knight','revenant','warden','hulk'],['widow','doll','shade','bride','spinner','cert']],
   foeName:'The Cellar Wardens',
   foeLine:'They keep the keys. And the one in chains.',foeShort:'the Wardens',
+  freed:'The wardens fall. A chain slides to the cellar floor, and someone who owes this house nothing walks out beside you.',
   d:'Someone is kept in the cellars, and the jailers will not give them up.'
   +' Defeat them and the prisoner joins your heroes, and the stagecoach will carry their kind.'},
  {id:'adit',n:'Below the Frost Line',tier:1,rooms:8,objective:'explore',need:6,reward:350,
@@ -36,6 +37,7 @@ const MISSIONS=[
   foeMix:[['miner','hulk','warden'],['miner','vodnik','ratcatcher'],['permonik','spinner','leech']],
   foeName:'The Last Shift',
   foeLine:'They never clocked out. They will not let you, either.',foeShort:'the Last Shift',
+  freed:'The last shift lays down its tools. Behind the cave-in someone is still knocking, and this time it is a living hand.',
   d:'Someone is still alive behind the cave-in, and the dead are still on shift.'
   +' Break them and the survivor joins your heroes, and the stagecoach will carry their kind.'},
  {id:'perkmistr',n:'Stop the Great Wheel',tier:3,rooms:10,objective:'boss',need:1,reward:2000,
@@ -88,11 +90,12 @@ const MINE_CURIOS=[
    ['stress',.15,'It comes away in sheets, and underneath it is still growing.']]}];
 /** Discoverable locations (framework: more can be added). `tune` = TUNE.exterior key of the camp where its signpost board first appears;
     `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
-/* Location fields: `curios` / `foes` = its own curio table and foe pools by mission tier (absent = the estate's, js/combat.js);
+/* Location fields: `side` = the side of the road it stands on (village map); `prison` = one short rescue (js/data-prisons.js);
+   `curios` / `foes` = its own curio table and foe pools by mission tier (absent = the estate's, js/combat.js);
    `heavy` = [chance, front-line heavies, light escorts] of a heavy group. Its words are in PLACES (js/data-places.js). */
 /** @type {Array<Record<string,any>>} */
 const LOCATIONS=[
- {id:'estate',n:'The Hollow Estate',tune:'estateCamp',art:'title',missions:['short','gather','medium','long','captive','boss'],
+ {id:'estate',n:'The Hollow Estate',tune:'estateCamp',side:-1,art:'title',missions:['short','gather','medium','long','captive','boss'],
   bossTrinket:'t11',
   rec:{short:[2,3],gather:[2,3],medium:[3,3],long:[3,4],captive:[3,4],boss:[3,4]},
   // ^ recommended hero level (as shown) per mission: advice, never a lock
@@ -100,7 +103,7 @@ const LOCATIONS=[
   d:'The estate house the village once served. Its halls are cold, and not empty.',
   found:'Between the pines, chimney smoke: the Hollow Estate, its gate ajar.'
    +' Its signpost stands at this camp, and the village carriage can take you there too.'},
- {id:'mine',n:'The Drowned Mine',tune:'mineCamp',art:'loc-mine',
+ {id:'mine',n:'The Drowned Mine',tune:'mineCamp',side:1,art:'loc-mine',
   missions:['adit','votive','pumps','level13','lastshift','perkmistr'],bossTrinket:'t17',
   rec:{adit:[3,4],votive:[3,4],pumps:[4,4],level13:[4,4],lastshift:[4,4],perkmistr:[4,4]},
   offset:{adit:1,votive:1,pumps:3,level13:5,lastshift:2,perkmistr:4},
@@ -247,4 +250,4 @@ const CURIO_RENAMED={'Frozen Pilgrim':'Horn Sledge','Frozen Waterfall':'Wayside 
 stableKeys(MINE_CURIOS,CURIOS,EXT_CURIOS);
 /** A curio by its key, in any table (the estate's, the road's, or a location's own). */
 function findCurio(name){ name=CURIO_RENAMED[name]||name;
- return [CURIOS,EXT_CURIOS,...LOCATIONS.map(l=>l.curios||[])].flat().find(c=>c.key===name)||CURIOS[0]; }
+ return [CURIOS,EXT_CURIOS,PRISON_CURIOS,...LOCATIONS.map(l=>l.curios||[])].flat().find(c=>c.key===name)||CURIOS[0]; }

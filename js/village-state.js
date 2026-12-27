@@ -27,15 +27,21 @@ const VBUILD=[
  {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions and bad quirks'),
   about:Tx('Treats a hero’s lasting afflictions and bad quirks, so they can take the road again.')}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
-const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit'};
+const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit',
+ toll:'v-toll',bridewell:'v-bridewell',keep:'v-keep'};
+/** Its size on the map in cells: a place, a prison (its picture has a twin, `-empty`), the peak, the estate (broad). */
+const VLOC_SIZE=[{bw:3.25,bh:3.65},{bw:2.8,bh:2.8},{bw:3.25,bh:4},{bw:4.1,bh:3.25}];
+const vLocSize=l=>VLOC_SIZE[l.prison?1:l.id==='summit'?2:l.id==='estate'?3:0];
+/** Its gate stands low in the picture, so its name plate hangs lower (`.vloc.gated`). */
+const vLocGated=l=>!!l.prison||l.id==='estate';
 /** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */
 const VLEVEL_ART={tavern:[1,2,3],smith:[1,2,3],coach:[1,2,3],guild:[1,2,3],abbey:[1,2,3],sanitarium:[1,2,3]};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
 const VDOOR_X={'sanitarium-3':.36,abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36,board:.48};
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={
- campStart:2.9, campGap:3.4, locSide:3.1,
- landSide:2.35, landClearR:1.05, landFree:2.7, campClearR:1.75, locClearR:2.95, roadHalfClear:1.25,
+ campStart:2.9, campGap:3.4,
+ landSide:2.35, landClearR:1.05, landFree:2.7, campClearR:1.75, roadHalfClear:1.25,
  laneHW:.245, spurHW:.245, roadHW:.345,
  snowBase:'#9db0c4', roadBed:'#5d6b7d', roadInner:'#6b7686', cobbles:['#8797a9','#718296','#9aaaba','#657588'],
  houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],

@@ -17,6 +17,7 @@
     stonecairn: { type: 'curio', curio: 'Travellers’ Cairn' }, herbs: { type: 'curio', curio: 'Herbs under the Snow' },
     ironbox: { type: 'curio', curio: 'Surveyor’s Iron Box' }, echostone: { type: 'curio', curio: 'The Hay Rack' },
     shrine: { type: 'curio', curio: 'Wayside Shrine' },
+    stocks: { type: 'curio', curio: 'The Stocks' }, ledger: { type: 'curio', curio: 'The Gaoler’s Ledger' },
     rest: { type: 'rest', curio: '' }
   };
   const fin = (...n) => n.every(v => Number.isFinite(v));

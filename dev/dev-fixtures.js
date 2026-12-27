@@ -131,7 +131,7 @@
   function mineState(done) {
     G.locations.mine = 'discovered'; revealInitialQuests(); const l = locationById('mine');
     l.missions.forEach(id => { if (!G.quests.revealed.includes(id)) G.quests.revealed.push(id); });
-    G.quests.heroQuest = { cls: 'nun', mission: 'lastshift' }; G.quests.done.mine = done || 0;
+    G.quests.captives.lastshift = 'nun'; G.quests.done.mine = done || 0;
     G.path.best = Math.max(G.path.best, TUNE.exterior.mineCamp);
   }
   async function toEmbark(p) {
@@ -153,9 +153,12 @@
       if (!CLASSES[c] || !G.roster[i]) return; const h = newHero(c); h.stress = 0; G.roster[i] = h;
     });
   }
+  /** A rescue is posted: its place is found and somebody is held there. */
+  function prisonState(id) { const l = missionLocation(MISSIONS.find(m => m.id === id)); G.locations[l.id] = 'discovered'; revealInitialQuests();
+    if (!G.quests.revealed.includes(id)) G.quests.revealed.push(id); assignCaptives(); G.path.best = Math.max(G.path.best, locationCamp(l)); }
   async function toExplore(p) {
     await toHub({ estate: 1, best: p && p.best }); swapParty(p); gotoEmbark(); await sleep(60);
-    if (p && p.mission) { if (missionLocation(MISSIONS.find(m => m.id === p.mission) || MISSIONS[0]).id === 'mine') mineState(); UI.mission = p.mission; } // &mission=<id> &best=N: a scaled location mission (boss: &mission=boss)
+    if (p && p.mission) { if (captiveIds().includes(p.mission)) prisonState(p.mission); else if (missionLocation(MISSIONS.find(m => m.id === p.mission) || MISSIONS[0]).id === 'mine') mineState(); UI.mission = p.mission; } // &mission=<id> &best=N: a scaled location mission (boss: &mission=boss)
     startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
     hideGuide();
@@ -259,6 +262,6 @@
     return r;
   }
 
-  Object.assign(DEV, { buildAll, mineState, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, meetPerson, runFixture });
+  Object.assign(DEV, { buildAll, mineState, prisonState, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, meetPerson, runFixture });
   window.__dev = { runFixture };
 })(window.DEV);

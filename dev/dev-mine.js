@@ -89,7 +89,7 @@
       await DEV.toExplore({ mission: 'adit' }); const r = EXP.map.rooms[EXP.room], was = r.type, id = EXP.missionId, seen = [];
       try {
         for (const [type, mis] of [...['entrance', 'battle', 'curio', 'treasure', 'rest', 'empty'].map(k => [k, id]),
-          ['boss', 'perkmistr'], ['boss', 'lastshift']]) {
+          ['boss', 'perkmistr']]) {
           r.type = type; EXP.missionId = mis; _intSlots.clear(); const look = intLook(r);
           if (seen.includes(look) || !INT_PAL[look].rock) return 'look ' + look; seen.push(look);
           for (const back of [null, EXP.map.adj[EXP.room][0]]) {
@@ -98,7 +98,7 @@
           }
         }
       } finally { r.type = was; EXP.missionId = id; _intSlots.clear(); }
-      return seen.length === 8 || seen.join();
+      return seen.length === 7 || seen.join();
     });
     await step('mine: walk to the next chamber and back', async () => {
       await DEV.toExplore({ mission: 'adit' }); scene().speed = 6; const from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to];

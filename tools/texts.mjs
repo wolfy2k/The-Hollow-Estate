@@ -58,7 +58,7 @@ for (const f of ['i18n.js', ...files]) {
 }
 
 /* 2. The data tables: load the data files with localize() reporting what it meets */
-const DATA = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'data-missions', 'data-narration', 'data-places', 'data-tuning', 'data-summit'];
+const DATA = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'data-missions', 'data-narration', 'data-places', 'data-tuning', 'data-prisons', 'data-summit'];
 const nop = () => {}, seen = [];
 const ctx = vm.createContext({ console, URLSearchParams, location: { search: '' }, localStorage: { getItem: () => null }, __seen: s => seen.push(s),
   document: { addEventListener: nop, querySelector: () => null, querySelectorAll: () => [], documentElement: {} }, window: {} });

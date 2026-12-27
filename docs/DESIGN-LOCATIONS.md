@@ -18,7 +18,7 @@ Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extS
 ## First clear, boss trinket, advised level
 - `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only, except the two biggest missions: `TUNE.quests.repeatClear` (medium 1 ◆, long 1 ♟).
 - Won fights inside a location drop an heirloom with `TUNE.expedition.victoryHeirloomChance` x `TUNE.locations.heirloomMult` (1.5); the road has no such multiplier but gets a per-step heirloom trickle.
-- A prisoner (captive) mission pays its first clear every time: each freed hero is a new first clear (`claimFirstClear` never records it as cleared), so over the six prisoners it pays 6 ◆ + 6 ♟ in total.
+- A rescue (captive mission) is won once, like any quest: 1 ◆ + 1 ♟ each, 6 ◆ + 6 ♟ over the six. It is never offered again.
 - `LOCATIONS[].bossTrinket` (a trinket id marked `unique:true` in `TRINKETS`: never a random drop or shop item) is granted with the boss's first clear.
 - `LOCATIONS[].rec[missionId] = [lo,hi]` advised hero level as shown to the player. The embark screen warns when the party's average is below `lo`;
   heroes below `lo` (and any hero 2+ levels below the roster's best, on every trip) get `TUNE.quests.catchUpXp` extra XP on a completed mission. Advice only, never a lock.
@@ -32,11 +32,29 @@ and the foes hold theirs, wounds and all, less `fledHeal`. The way past them lea
 once they are beaten (`Room.owed`), not on entering it. Since fights can no longer be walked past, fewer rooms hold foes: `TUNE.expedition.foeRooms`, 36 % (was 45 %).
 Before, the party stayed in the room, the foes vanished and every door stood open. A flight that fails has no animation.
 
-## The prisoner quest (one per location)
-A location with `hero` (a `CLASSES` key) and `heroQuest` (a mission id with `objective:'captive'`) keeps that class out of the stagecoach
-(`classAvailable`, used by `refreshCoach`) until the quest is cleared. The first clear recruits a Level 2 hero of that class straight into the roster
-(`claimFirstClear`), plus the normal first-clear heirlooms. Its last room is a set-piece fight: the mission's `foes` (enemy keys), `foeName`, `foeLine`, `foeShort`.
-Without those fields the boss room is the Steward (`objective:'boss'`). The captors are drawn anew each run from the mission's `foeMix` (estate: two different heavies and one light).
+## The prisons: six rescues, six heroes (2026-12-27)
+Owner's idea: small prison missions between the big places, and a prison look for every rescue. Six classes (`HERO_QUEST_CLASSES`) never come by
+stagecoach (`classAvailable`) until they are freed; there are six rescues, each frees **one hero, once**, and each is harder than the one before:
+
+| Place | Camp | Mission | Rooms | Strength (camp) |
+|---|---|---|---|---|
+| **The Toll Gaol** | 3 | `tollgaol` The Unpaid Toll | 5 | 4 |
+| Hollow Estate | 6 | `captive` The Chained Guest | 9 | 8 |
+| **The Bridewell** | 10 | `bridewell` Hard Labour | 5 | 12 |
+| Drowned Mine | 14 | `lastshift` The Last Shift | 9 | 16 |
+| **The Cold Keep** | 18 | `coldkeep` The Forgotten Cell | 5 | 20 |
+| Summit | 22 | `hermit` The Hermit's Cell | 9 | 24 |
+
+- A prison is a `LOCATIONS` entry with `prison:true` and one mission, posted the moment its camp is reached (`js/data-prisons.js`). It has no boss and no seal.
+- Who is held where: `G.quests.captives` (mission id -> class), drawn when the rescue is posted (`assignCaptives`). The first clear brings that hero at
+  Level 2 (`claimFirstClear`). Then the rescue is off every list; a prison says "cells empty" on the map and loses its camp sign (`prisonEmpty`).
+- The last room is a set-piece fight: the mission's `foes` / `foeMix`, `foeName`, `foeLine`, `foeShort`; `freed` = the summary's line. A short prison lives by that one
+  fight, so the two later ones take their own share of the scale (`TUNE.locations.bossOwn`): 35-45 % of a fitting party's HP.
+- **Every rescue is walked through a prison**, also in the estate, the mine and the summit: `place()` returns `PLACES.prison`, curios are `PRISON_CURIOS`, rooms
+  `js/scene-interior-prison.js` (cells, gates of bars, the prisoner at the bars of the last cell), stone coloured by place (`PRISON_STONE`).
+- Why: The Chained Guest used to come back for each hero at the same strength and filled a third of weeks 21-30 with easy fights. Tried and refused: Mine and
+  Summit further up the road (camps 15 / 24): simulated players never beat Krakonoš.
+- Art: painted `assets/v-toll|v-bridewell|v-keep.webp`, each with a twin `-empty` (lights out, doors open) shown once its prisoner is free (`docs/ART-PROMPTS-PRISONS.md`); `loc-toll`, `loc-bridewell`, `loc-keep` are painted (`docs/ART-PROMPTS-SCENES.md`), and `loc-keep` (the open door) also ends every rescue.
 
 ## Notice Board
 Optional: it gives advice, estate notices and the village needs list. Location missions never require it (the gate was removed).
@@ -51,11 +69,11 @@ It lists only quests still to be won (owner 2026-12-26): a won quest leaves the 
 3. Its camp in `TUNE.exterior` (unique: one place per camp). Reaching it discovers the place; its sign there is its door (`js/expedition-gate.js`).
 4. Its words in `PLACES` (`js/data-places.js`): same keys as the estate's (`npm run smoke -- mine` and `-- summit` compare them); code reads them with `place()`.
    Narrator pools `<narr>Start/Room/Crit/...` in `NARR` (`js/data-narration.js`) fall back to the plain ones.
-5. Art: `assets/v-<id>.webp` + its `VWIN` entry + `VLOC_ART` (village map), `assets/<art>.webp` (card and ending), a look per room type
+5. Art: `assets/v-<id>.webp` + its `VWIN` entry + `VLOC_ART` + its way `VLOC_WAY` (village map), `assets/<art>.webp` (card and ending), a look per room type
    (`intLook`), props for its curios (`roomPropKind`, `FOOT_ROOM`).
 6. A boss: `ENEMIES` + `BOSS_ACTS` (intro colours, the turn at half HP, last words).
 
-Quest state is per location: one shared posting clock (every 2 finished expeditions; the first location in `LOCATIONS` order, estate > mine > summit, that still has a timed quest to post goes first: `nextTimedQuest`), finished missions in
+Quest state is per location: one shared posting clock (every 2 finished expeditions; the first location in `LOCATIONS` order, in road order, that still has a timed quest to post goes first: `nextTimedQuest`), finished missions in
 `G.quests.estateDone` (estate) and `G.quests.done[id]` (others). Each boss opens on its own location's count. Each boss's first win gives a seal (`sealsHeld`); no location boss ends the campaign, the final boss (not built yet, `TODO.md`) will.
 
 ## The Drowned Mine (camp 14)
@@ -66,7 +84,7 @@ Saint Barbara's silver mine, flooded in one night with the last shift below; the
 - Foes: its own pools (`foes`, `heavy`): frozen miners, permoníci (small thieves of the dark, `permonik`) and the road's dead. Boss **Perkmistr**: at half HP
   "The lamps go out" drops the lantern to `BOSS_ACTS.perkmistr.torch` (24) once; oil brings the light back, so packing oil is the counterplay.
 - Curios (`MINE_CURIOS`): ore cart, Saint Barbara's niche, canary cage, flooded winch, powder store, vein of silver. Trinket `t17` The Perkmistr's Lamp.
-- Sprites and the map pit-head are generated by `python dev/make_mine_art.py`; `assets/loc-mine.webp` is a capture of the wheel chamber.
+- Sprites and the map pit-head are generated by `python dev/make_mine_art.py`; `assets/loc-mine.webp` (the wheel chamber) is painted.
 
 ## The Summit (camp 22)
 The third location and the first one out of doors (owner's go-ahead 2026-12): the pilgrim way above the forest line, weather crosses,
@@ -98,5 +116,5 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   (`summitWalk`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band
   (`summitBand`): clear night and forest low down, low cloud and stunted trees higher, blizzard and bare scree at the top
   and the boss; the storm quest by `EXP.storm`. Room objects: `js/scene-props-summit.js`.
-- Art: sprites and the map peak are generated by `python dev/make_summit_art.py` (placeholders); `assets/loc-summit.webp` is a capture
-  of the boss clearing with Krakonoš laid in, `loc-summit-end.webp` the same clearing empty. Prompts for painted replacements: `docs/ART-PROMPTS-SUMMIT.md`.
+- Art: the map peak and Krakonoš are painted (2026-12-27); the White Alpha is a recoloured wolf (`python dev/make_summit_art.py`); `assets/loc-summit.webp` (he before
+  his seat) and `loc-summit-end.webp` (the seat empty) are painted too. Prompts: `docs/ART-PROMPTS-SUMMIT.md`.

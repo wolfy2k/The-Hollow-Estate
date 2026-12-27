@@ -234,7 +234,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - **Učení od veteránů** (owner 2026-12-22): hrdina 2+ úrovně pod nejlepším v rosteru (`catchUpGap`) dostane +1 XP (`catchUpXp`) z každé výpravy, na které
   nějaké XP získal, na Cestě i v lokaci stejně. Totéž +1 (nesčítá se) dostane po dokončené misi hrdina pod doporučenou úrovní; varování před výpravou je jen rada, nikdy zámek.
 - Zámecké mise se berou bez Nástěnky (brána byla odstraněna); Nástěnka je jen rady, oznámení a seznam potřeb vesnice.
-  Každá lokace má jednu misi „osvoboď vězně“ (Zámek: `captive`, Chain Harpooner): hrdina, kterého dostavník do jejího splnění nevozí (`classAvailable`), po první výhře vstoupí rovnou do party. Podrobnosti a návod na novou lokaci: `docs/DESIGN-LOCATIONS.md`.
+  Šest záchran, každá osvobodí jednoho hrdinu a jen jednou: tři malé věznice (campy 3, 10, 18) a po jedné misi v Zámku, Dole a na Vrcholu. Hrdinu do té doby dostavník nevozí (`classAvailable`). Podrobnosti: `docs/DESIGN-LOCATIONS.md`.
 
 ---
 

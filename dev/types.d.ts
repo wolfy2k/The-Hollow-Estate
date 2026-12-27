@@ -126,6 +126,7 @@ interface Mission {
   mode?: 'interior' | 'exterior';
   /** Set-piece fight of the mission's last room: enemy keys, banner title, banner line, button label (default: the Steward). */
   foes?: string[]; foeMix?: string[][]; foeName?: string; foeLine?: string; foeShort?: string;
+  /** The summary's line when this rescue is won (default: the prison's). */ freed?: string;
 }
 
 /** The words of one location (PLACES, js/data-places.js). */
@@ -238,7 +239,7 @@ interface Game {
   locations: Record<string, 'hidden' | 'discovered'>;
   /** Estate quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, estate missions done, ids already viewed. */
   quests: { revealed: string[]; sinceReveal: number; estateDone: number; done: Record<string, number>; seen: string[]; cleared: string[];
-    freed: string[]; sinceHero: number; heroQuest: { cls: string; mission: string } | null };
+    freed: string[]; /** who is held in each posted rescue: mission id -> class */ captives: Record<string, string> };
   // optional, set lazily
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
       owned = buildings paid for once (the charter is kept on demolish, so raising it again is free);

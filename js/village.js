@@ -25,10 +25,10 @@ function villageGeo(){
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);
   geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k>best?.08:k>best-2?.32:.17]); }
  const nu=nextUndiscovered();
- LOCATIONS.forEach((l,i)=>{ const disc=locationDiscovered(l.id),camp=locationCamp(l),u=vCampU(camp);
+ LOCATIONS.forEach(l=>{ const disc=locationDiscovered(l.id),camp=locationCamp(l);
   if(!(disc||(nu&&nu.id===l.id))||camp>K)return;
-  const [x,y]=vPt(geo,u,VMID+vRoadWave(u)+(i%2?1:-1)*VSTYLE.locSide);
-  geo.locs.push({l,disc,x,y,bw:3.25,bh:3.65,art:VLOC_ART[l.id]||l.art}); geo.spots.push([x,y,disc?VSTYLE.locClearR:2.05]);
+  const {x,y}=vLocWays(portrait).find(w=>w.id===l.id);
+  geo.locs.push({l,disc,x,y,...vLocSize(l),art:VLOC_ART[l.id]||l.art}); geo.spots.push([x,y,disc?2.4:2.05]);
   geo.glows.push([x,y+.8,disc?2.35:1.5,disc?'255,186,102':'255,196,120',disc?.22:.11]); });
  const g=vPt(geo,geo.portrait?VE+.85:VE+.55,VMID),gg=VSTYLE.gateGlow;
  geo.glows.push([g[0],g[1],+gg[2],String(gg[0]),+gg[1]]);
@@ -74,14 +74,7 @@ function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.
  return `<button class="vcamp${ok?'':' dim'}" data-act="villageCamp" data-a1="${c.k}"
   style="left:${c.x*cs-w/2}px;top:${c.y*cs-h*.56}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${ok?Tx('Camp {k}, embark from here',{k:c.k}):Tx('Camp {k}, not reached yet',{k:c.k})}">${
-   villageCampArt(c.k,geo.best)}<span class="vl">${
-    Tx('Camp {k}',{k:c.k})}</span></button>`; }
-function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,n=disc?destMissions(l.id).length:0;
- return `<button class="vloc${disc?'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
-  style="left:${o.x*cs-w/2}px;top:${o.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14"
-  aria-label="${disc?Tx('{x}, embark',{x:esc(l.n)}):Tx('Rumour of a place beyond the road')}">
-  ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">${villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
-  <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${disc?Txn(n,'{n} quest','{n} quests'):Tx('rumour')}</small></span></button>`; }
+   villageCampArt(c.k,geo.best)}<span class="vl">${Tx('Camp {k}',{k:c.k})}</span></button>`; }
 /** Over the map: the plan tray in Build mode, and the first steps. */
 function villageHudHTML(){
  return `<div class="vhud">${UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:''}${villageGuideHTML()}</div>`; }
@@ -316,7 +309,7 @@ function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
 function villageCamp(k){ if(_vSwallow)return;
  if(k>pathBest()){ toast(Tx('You have not reached Camp {k} yet — walk the road to find it.',{k})); return; }
  embarkTo('road'); UI.startCamp=k; render(); }
-function villageLoc(id){ if(!_vSwallow)embarkTo(id); }
+function villageLoc(id){ if(!_vSwallow)vLocOpen(id); }
 function villageRumour(id){ if(_vSwallow)return; const l=locationById(id); if(l)toast(l.rumour); }
 /** Quick jump: the village or the furthest camp, centred (on a low stage the road stays in its middle). */
 function villageJump(to){ const m=$('#vmap'); if(!m)return; SFX.click(); const geo=villageGeo(),cs=geo.cs;

@@ -46,15 +46,16 @@ const AIR=/** @type {Record<string,any>} */({
  estate:{beds:{room:.6},space:'hall',ground:'board',every:[7,17],
   spots:[['creak',4,.55],['tick',2,1],['whisper',2,1],['chime',1,.7],['door',1,.25]]},
  mine:{beds:{rock:.65},space:'cave',ground:'stone',every:[2.5,7],spots:[['drip',8,1],['pick',2,.6],['rock',1,.7],['creak',1,.5]]},
+ prison:{beds:{room:.45},space:'cave',ground:'stone',every:[4,11],spots:[['door',4,.4],['drip',3,.8],['whisper',2,1],['creak',2,.5]]},
  summit:{beds:{storm:.6,wind:.3},space:'open',every:[9,20],spots:[['crack',3,.8],['rock',1,.6],['howl',1,.5]]}});
 /** Where the player is, for the ear: {air: a key of AIR, music: a key of THEMES or ''}. */
 function soundWhere(){ const scr=UI.screen; if(scr==='hub')return {air:'village',music:'village'};
  if(scr!=='expedition'||!EXP)return {air:'title',music:'title'};
- const ext=isExterior(),in_=/** @type {Record<string,string>} */({mine:'mine',summit:'summit'})[place().narr]||'estate';
+ const ext=isExterior(),in_=/** @type {Record<string,string>} */({mine:'mine',summit:'summit',prison:'prison'})[place().narr]||'estate';
  const air=ext?(extAtCamp()?'camp':extBand(EXP.depth)?'pass':'road'):in_,C=EXP.combat;
  if(EXP.over){ const m=villageMood(); return {air,music:m.grief&&!m.joy?'elegy':'camp'}; }
  if(C)return {air,music:C.ending?'':isBossFight()?'boss':'battle'};
- return {air,music:air}; }
+ return {air,music:air==='prison'?'mine':air}; } // the strings struck in the dark suit the cells too
 /** What the music should know (THEMES: when). */
 function soundMood(){ const m=MUS.mood,C=UI.screen==='expedition'&&EXP&&EXP.combat,set=(k,on)=>{ if(on)m.add(k); else m.delete(k); };
  set('dark',UI.screen==='expedition'&&!!EXP&&torchBand()<=1); set('danger',!!C&&C.heroes.some(u=>!u.dead&&(u.dd||u.hp<u.maxHp*.3)));

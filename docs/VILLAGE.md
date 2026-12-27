@@ -26,7 +26,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   painted high-angle gatehouse art (`v-gate`, `v-gate-port`). No house can cover it; it cannot be moved or demolished. Click = embark.
 - **Road:** leaves the gate in one direction. Camps 1..N are laid out without compression (`VSTYLE.campGap` cells apart). Camps beyond the furthest
   reached (`G.path.best`) are shown dimmed and refuse a click. Click a reached camp = embark from there.
-- **Locations** (Hollow Estate at camp 5, Drowned Mine at camp 10, more are just data in `LOCATIONS`) alternate sides of the road. A discovered one is clickable
+- **Locations** (camps: `TUNE.exterior`; data in `LOCATIONS`) stand on the side of the road their `side` says, each with **its own way in** (`VLOC_WAY`, `js/village-ways.js`, owner 2026-12-27: how far off, the bends, the open ground round it; the Mountain Road swings aside for it, `vRoadSwing`, so there is a wood between them; the forest is cut to the way and stays the same for everybody); the three prisons are smaller (`VLOC_SIZE`) and change to their `-empty` picture, "cells empty", once won. A discovered one is clickable
   (embark to it); the next undiscovered one appears as a "? ? ?" rumour once it is within reach (`best + 2` camps).
 - **Two quiet bars, nothing floating on the map** (owner, 2026-12; the look: `docs/SUBSYSTEMS.md`): `topbar()` above (brand, week, gold/crests/busts with
   spend pops, How to play, Settings, Exit, Fullscreen) and `#vdock` below (`villageBarHTML`): Roster (heroes, ↑N when someone can level up) | Build | Notices

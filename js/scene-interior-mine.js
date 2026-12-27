@@ -14,8 +14,7 @@ Object.assign(INT_PAL,{
  orevault:{rock:[76,82,100],vein:'190,222,245',wood:['#33282a','#1c1516','#54424a'],wet:.12,ice:0},
  chapel:{rock:[98,88,78],vein:'240,206,140',wood:['#46301f','#291b11','#6d4c31'],wet:.1,ice:0},
  sump:{rock:[58,74,80],vein:'96,200,196',wood:['#2f2820','#191510','#4a3f31'],wet:1,ice:0},
- wheel:{rock:[70,74,92],vein:'150,225,235',wood:['#35291f','#1d1610','#564231'],wet:.8,ice:0},
- cavein:{rock:[84,78,72],vein:'120,214,214',wood:['#3a2a1e','#21170f','#5a412d'],wet:.3,ice:0}});
+ wheel:{rock:[70,74,92],vein:'150,225,235',wood:['#35291f','#1d1610','#564231'],wet:.8,ice:0}});
 Object.assign(INT_ROOMS,{
  adit:{wall:['tallies','tools','sidedrift'],small:['lamp','sprags'],near:['cartnear','timbers'],lit:true},
  drift:{wall:['sidedrift','oreface','lagging','tools'],small:['lamp','sprags'],near:['spoil','timbers','cartnear'],lit:true},
@@ -23,11 +22,9 @@ Object.assign(INT_ROOMS,{
  orevault:{wall:['bullion','oreface','bullion'],small:['lamp','crystals'],near:['ingots','crate'],lit:true},
  chapel:{wall:['altar','votives','lagging'],small:['lamp','votives'],near:['candles','candles'],lit:true},
  sump:{wall:['pump','sidedrift','oreface'],small:['sprags','crystals'],near:['timbers','barrel'],lit:false},
- wheel:{wall:['oreface','pump','oreface'],small:['lamp','crystals'],near:['spoil'],lit:true},
- cavein:{wall:['lagging','oreface','sidedrift'],small:['lamp','sprags'],near:['spoil','timbers','spoil'],lit:true}});
+ wheel:{wall:['oreface','pump','oreface'],small:['lamp','crystals'],near:['spoil'],lit:true}});
 /** Which look a chamber of the mine wears. */
-function mineLook(r){ if(r.type==='boss')return mission().objective==='captive'?'cavein':'wheel';
- return{entrance:'adit',curio:'stope',treasure:'orevault',rest:'chapel',empty:'sump'}[r.type]||'drift'; }
+function mineLook(r){ return{boss:'wheel',entrance:'adit',curio:'stope',treasure:'orevault',rest:'chapel',empty:'sump'}[r.type]||'drift'; }
 
 /* ---- rock ---- */
 /** Height of the rock face at a lattice point: two sizes of bump, so facets catch the light in clumps. */

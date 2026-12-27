@@ -5,7 +5,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** Per look: `wall` = large pieces in turn between the doors, `small` = narrow gaps in turn, `near` = pieces on the floor, `lit` = candles.
- *  @type {Record<string,{wall:string[],small:string[],near:string[],lit:boolean}>} */
+ *  @type {Record<string,{wall:string[],small:string[],near:string[],lit:boolean,guest?:number}>} */
 const INT_ROOMS={
  hall:{wall:['window','portrait'],small:['sconce','portrait'],near:['coats','heap'],lit:true},
  gallery:{wall:['window','hearth','window','portrait'],small:['sconce','portrait'],near:['chair','table','heap'],lit:true},
@@ -13,12 +13,10 @@ const INT_ROOMS={
  vault:{wall:['rack','slit','grille'],small:['sconce','slit'],near:['sacks','crate'],lit:true},
  servants:{wall:['dresser','fire','window','pegs'],small:['pegs','sconce'],near:['stool','bucket'],lit:true},
  steward:{wall:['banner','window','clock','window'],small:['sconce','banner'],near:['candles','candles','chair'],lit:true},
- empty:{wall:['window','ghost'],small:['ghost'],near:['sheet','heap','sheet'],lit:false},
- cellar:{wall:['casks','slit','wine','chains'],small:['chains','sconce'],near:['barrel','heap','barrel'],lit:true}};
+ empty:{wall:['window','ghost'],small:['ghost'],near:['sheet','heap','sheet'],lit:false}};
 /** Which look a room wears. */
-function intLook(r){ if(mineOn())return mineLook(r);
- if(r.type==='boss')return mission().objective==='captive'?'cellar':'steward';
- return{entrance:'hall',curio:'library',treasure:'vault',rest:'servants',empty:'empty'}[r.type]||'gallery'; }
+function intLook(r){ if(prisonOn())return prisonLook(r); if(mineOn())return mineLook(r);
+ return{boss:'steward',entrance:'hall',curio:'library',treasure:'vault',rest:'servants',empty:'empty'}[r.type]||'gallery'; }
 const INT_PIECES=()=>({shelf:intShelf,rack:intRack,grille:intGrille,slit:intSlit,dresser:intDresser,pegs:intPegs,fire:intFire,
  banner:intBanner,clock:intClock,ghost:intGhost,casks:intCasks,wine:intWine,chains:intChains});
 const INT_FLOOR_PIECES=()=>({coats:intCoats,heap:intHeap,chair:intChair,table:intTable,books:intBooks,lectern:intLectern,sacks:intSacks,

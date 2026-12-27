@@ -55,14 +55,15 @@ function devVisit(){ const k=visitTurn(); if(k)visitCome(k); devDone(k?'visitor:
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
 /** Every class counts as freed: the Stagecoach may bring all of them, and an open rescue is off the board. */
-function devHeroes(){ const q=G.quests; q.freed=[...HERO_QUEST_CLASSES]; q.heroQuest=null; q.sinceHero=0; G.coachWeek=-1; refreshCoach();
+function devHeroes(){ const q=G.quests; q.freed=[...HERO_QUEST_CLASSES]; q.captives={}; G.coachWeek=-1; refreshCoach();
  devDone('all 12 heroes discovered'+(coachStands()?', fresh recruits at the Stagecoach':'')); }
 /** The classes nobody on the roster has yet. */
 const devMissing=()=>Object.keys(CLASSES).filter(c=>!G.roster.some(h=>h.cls===c));
 /** Hire a Level 1 hero of each of these classes for nothing, room or not; a prisoner's class counts as freed then. */
 function devHire(list){ const q=G.quests;
  for(const c of list){ G.roster.push(newHero(c)); if(classAvailable(c))continue; q.freed.push(c);
-  if(q.heroQuest&&q.heroQuest.cls===c)q.heroQuest=null; }
+  for(const id in q.captives)if(q.captives[id]===c)delete q.captives[id];
+  assignCaptives(q); }
  if(list.length)SFX.bell();
  devDone(list.length?`${list.map(c=>CLASSES[c].name).join(', ')} hired (${G.roster.length}/${rosterCap()})`:'nobody is missing'); }
 function devHireSec(){ const m=devMissing(),all=m.length>1?[['All '+m.length,'hireAll']]:[];

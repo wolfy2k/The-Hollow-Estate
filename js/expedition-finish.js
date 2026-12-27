@@ -50,16 +50,16 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const finds=newTrinkets.filter(n=>!first||n!==first.trinket); // the boss's own is named in the First clear line
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
  passWeek(); const built=villageDoneText(); if(built)notes.unshift(built); if(bet&&!lostLine)notes.push(bet);
- const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
+ const wasBoss=m.objective==='boss'&&success,freed=m.objective==='captive'&&success,wonAll=false, // wonAll: the final boss will set it
   dead=G.graveyard.length; const H=G.homecoming;
  G.homecoming={week:G.week,won:success,boss:wasBoss,ash:!!H&&H.boss&&H.week===G.week-1}; save(); // how the village receives them
  const sum=$('#summary');
- const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?place().freedTitle
+ const title=gateSumTitle()||(wasBoss?place().endTitle:freed?place().freedTitle
   :ext&&EXP.extractedBy==='flare'?Tx('SIGNAL FLARE EXTRACTION')
   :ext&&EXP.extractedBy==='milestone'?Tx('SAFE RETURN FROM CAMP')
   :ext&&retreated?Tx('EMERGENCY RETREAT')
   :success?Tx('EXPEDITION COMPLETE'):retreated?Tx('A PRUDENT RETREAT'):Tx('THE PARTY IS LOST'));
- const line=gateSumLine()||(m.objective==='captive'&&success?place().freed
+ const line=gateSumLine()||(freed?m.freed||place().freed
   :wasBoss?place().endLine
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlareHome')
   :ext&&EXP.extractedBy==='milestone'?pickNarr('extCampHome')
@@ -70,7 +70,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if(success)SFX.fanfare(); else if(retreated)SFX.bell(); else SFX.toll();
  if(sum){ sum.hidden=false;
   const goldSub=summaryGoldSub(ext,reward,retreated,lostLine);
-  sum.innerHTML=`<div class="sum-box">${uiHead(title,{x:''})}${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
+  sum.innerHTML=`<div class="sum-box">${uiHead(title,{x:''})}${wasBoss||freed?`<img class="ending-art" src="assets/${place().endArt}.webp"
    alt="${place().endAlt}">`:''}
    <p class="narrator" style="margin:14px 0">“${line}”</p>
    ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}

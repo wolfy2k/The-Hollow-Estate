@@ -26,6 +26,8 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2026-12-27: tři malé věznice (campy 3, 10, 18), každá záchrana osvobodí jednoho hrdinu a jen jednou (The Chained Guest se nevrací). Týdny 21–30 (24 kampaní, `player` bot):
+  lehkých soubojů 66 → 60 % (nepozorný) a 69 → 62 % (silný), Perkmistr o 3 týdny později, Krakonoš poražen 12 → 11 a 21 → 22 z 24. Přidaná místa: přeměřit na konci bloku.
 - 2026-12-24: ohlášené velké útoky, chytřejší nepřátelé, oblasti na Cestě, odkrytý nepřítel, nepřátelé až 1,35x odolnější (Camp 18), oheň v campu vrátí 90 % chybějících životů.
   Lehkých soubojů o 10–12 bodů méně, nepozorný hráč porazí Krakonoše v 62 % kampaní místo 78 %, silný beze změny (`docs/PLAN-FUN.md`). Bot čte stíny místo záměrů. Přeměřit, až bude hotový celý blok.
 - 2026-12-24, stavba trvá týden a vždy jen jedna (domy i upgrady). Změřeno cíleně, 60 týdnů, před → po. Silný hráč (40 kampaní): 9 domů týden 4 → 8, týdny s něčím novým ve vesnici 11–20 29 % → 100 %, 21–30 26 % → 55 %, Steward 16 → 15, Perkmistr 28 → 28, Krakonoš 39 → 39 (36 → 33 ze 40 kampaní), vyhlazené party celkem 2 → 8. Slabší hráč (24 kampaní): 9 domů 5 → 8, vyhlazené party 17 → 14. Tabulky níž jsou ještě před touto změnou.

@@ -89,8 +89,9 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0)),depart:normalizeDepart(g.path&&g.path.depart)};
  g.locations=defaultLocations(g.locations); g.works=normalizeWorks(g.works); g.visit=normalizeVisit(g.visit);
- g.quests=defaultQuests(g.quests); revealInitialQuests(g);
- migrateFreed(g); g.bossUnlocked=g.quests.revealed.includes('boss');
+ LOCATIONS.forEach(l=>{ if(l.prison&&locationCamp(l)<=g.path.best)g.locations[l.id]='discovered'; }); // a save older than the prisons
+ g.quests=defaultQuests(g.quests); migrateFreed(g); revealInitialQuests(g);
+ g.bossUnlocked=g.quests.revealed.includes('boss');
  g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];
  g.roster=g.roster.filter(h=>h&&CLASSES[h.cls]&&h.id);
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
