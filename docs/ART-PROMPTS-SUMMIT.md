@@ -1,6 +1,6 @@
 # Image prompts: enemies of the Summit (Muse AI or any image generator)
 
-- `assets/e-krakonos.webp` (boss, 617x900): **painted and in the game (2026-12-27)**. Cut with `cutout.py --ground`, then cooled (warm browns
+- `assets/e-krakonos.webp` (boss, 610x900): **painted and in the game (2026-12-27)**, the second painting, where he stands. Cut with `cutout.py --ground`, then cooled (warm browns
   towards slate, a tenth darker, eyes brighter) to stand beside the other foes. The prompt in section 1 is kept for a redo.
 - `assets/e-alpha.webp` (704x421): the road wolf repainted frost-white (`dev/make_summit_art.py`). It already looks right; a new painting is optional.
 
@@ -51,7 +51,7 @@ gnarled, thorny walking staff of mountain pine in his right hand (the hand neare
 twisted like a root. Big worn boots. He stands slightly hunched but huge, patient and menacing, a mountain storm in the shape of
 an old man. Not a skeleton, no antlers, no armour.
 ```
-**He must stand, not walk** (owner 2026-12-27: the first painting strides; foes stand still in a fight). Edit for it, with the painting attached:
+**He must stand, not walk** (owner 2026-12-27: the first painting strode; foes stand still in a fight). The edit that fixed it, with the painting attached:
 ```
 Edit the attached picture. Keep the same man EXACTLY: the same face, eyes, hat, beard, hands, staff, torn cloak, colours, painting style and pure white background. Change only his pose from the waist down: he is NOT walking. He stands still and heavy, like an old tree. Both feet are flat on the ground at the same height, close together, about as far apart as his shoulders, both boots equally large, equally dark and fully painted. His weight rests on the staff, whose lower end stands on the ground right beside his front boot, at the same height as the boots. His long coat hangs straight down to his shins and covers the knees; only the torn edges of the cloak still blow to the right. The whole figure and the whole staff stay in the picture.
 ```
