@@ -122,17 +122,16 @@ function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
  confirmModal(`${Tx('Flee? {pct}% chance. On success you fall back to the last crossroads, drop {pct2}% of carried gold (at least '
    +'{fleeGoldMin}g) and {fleeTorch} light, and every hero takes +{stress} stress.',{pct:pct(B.fleeChance),
    pct2:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,stress:B.fleeStressOk})}${foes} ${failed}`,fleeCombat); }
-async function fleeCombat(){ const C=EXP.combat,s=scene();
+async function fleeCombat(){ const C=EXP.combat,s=scene(),exp=EXP;
  if(!C||C.phase!=='player'||isBossFight())return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
  if(Math.random()<TUNE.combat.fleeChance){
   const wasRoad=!!C.roadAmbush,ext=isExterior(); // ext && !wasRoad: a Foes crossroads on the road (the foes keep holding it)
   const lost=ext?roadFleeCost():''; // on the road a flight is never free: gold and light are left in the snow
   const head=wasRoad?Tx('You break back toward the crossroads!'):Tx('You fall back from the foes!');
-  showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail();
-  EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.run(-.4); await flushResolves();
-  const heroes=C.heroes;
-  await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
+  guideReset(); showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail(); // a tip about fighting is stale now
+  EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); await flushResolves(); if(EXP!==exp)return;
+  SFX.run(-.4); await partyFlees(); if(EXP!==exp)return;
   if(wasRoad){
    if(EXP.roadLeg){ EXP.room=EXP.roadLeg.from; rerollAmbush(EXP.map,EXP.map.rooms[EXP.roadLeg.to].depth||0); }
    EXP.roadLeg=null; s.extRoadObj=null; s.extCurve=0;
@@ -143,12 +142,11 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
    if(ext&&room.parent>=0)fallBackToSignpost(room.parent);
   }
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null;
-  s.suppressAuto=wasRoad||ext?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff;
-  s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null;
-  s.busy=true; stageAhead(); updateHUD(); await walkIn(); s.busy=false;
+  s.suppressAuto=wasRoad||ext?-1:EXP.room; s.doorOff=0; s.transit=null;
+  s.busy=true; stageAhead(); updateHUD(); await flightEnds(ext); s.busy=false; if(EXP!==exp)return;
   save(); updateHUD(); }
  else { const n=Math.max(...C.heroes.map(u=>applyStress(u,TUNE.combat.fleeStressFail))); SFX.stress();
   showEvent(Tx('No escape'),Tx('Turn lost, +{n} stress for all.',{n}),{icon:'flee',bad:true,ms:TUNE.ms.refuseHold});
-  updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }
+  updateHUD(); await partyCutOff(); endTurn(); } }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({askFlee, combatProv, fleeCombat, moveActive, passTurn, selectSkill});
