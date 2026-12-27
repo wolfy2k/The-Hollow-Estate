@@ -48,7 +48,7 @@ stagecoach (`classAvailable`) until they are freed; there are six rescues, each 
   `js/scene-interior-prison.js` (cells, gates of bars, the prisoner at the bars of the last cell), stone coloured by place (`PRISON_STONE`).
 - Why: The Chained Guest used to come back for each hero at the same strength and filled a third of weeks 21-30 with easy fights. Tried and refused: Mine and
   Summit further up the road (camps 15 / 24): simulated players never beat Krakonoš.
-- Art: `assets/v-prison.webp` by `python dev/make_prison_art.py`; `loc-toll`, `loc-bridewell`, `loc-keep` are captures of their last cells.
+- Art: `assets/v-prison.webp` by `python dev/make_prison_art.py` (stand-in for all three; prompts for painted ones: `docs/ART-PROMPTS-PRISONS.md`); `loc-toll`, `loc-bridewell`, `loc-keep` are captures of their last cells.
 
 ## Notice Board
 Optional: it gives advice, estate notices and the village needs list. Location missions never require it (the gate was removed).
