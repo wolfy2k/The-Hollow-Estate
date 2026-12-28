@@ -1,4 +1,4 @@
-# js/expedition-input.js · 172 lines
+# js/expedition-input.js · 173 lines
 Pointer/keyboard input inside expeditions and combat target cycling.
 Consts: RETREAT_TIP:17
-Functions: pickUnit:9 onCanvasMove:20 canvasLetGo:35 onCanvasTap:46 hitOnward:62 hitObject:63 hitDoor:64 onCanvasCancel:66 onCanvasRelease:68-124 cycleDoor:125 doorName:131 cycleTarget:142 confirmSkill:148 useSkillOn:154 walkDirection:156
+Functions: pickUnit:9 onCanvasMove:20 canvasLetGo:35 onCanvasTap:46 hitOnward:63 hitObject:64 hitDoor:65 onCanvasCancel:67 onCanvasRelease:69-125 cycleDoor:126 doorName:132 cycleTarget:143 confirmSkill:149 useSkillOn:155 walkDirection:157

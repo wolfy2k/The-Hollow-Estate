@@ -274,7 +274,7 @@
       if (!EXP.map.rooms.some(r => r.type === 'boss')) return 'no set-piece room';
       const n0 = G.roster.length; finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== cls || !classAvailable(cls)) return 'the hero did not join';
-      if (!/THE PRISONER IS FREE/.test($('#summary').innerHTML) || !/joins the roster/.test($('#summary').innerHTML)) return 'summary lacks the rescue';
+      if (!/THE PRISONER IS FREE/.test($('#summary').innerHTML) || !/Joins your heroes/.test($('#summary .sum-freed')?.innerHTML || '')) return 'summary lacks the rescue';
       if (questRevealed('captive') || !questCleared('captive')) return 'the rescue stayed open';
       for (let i = 0; i < 9; i++) questExpeditionDone('estate'); if (questRevealed('captive')) return 'The Chained Guest came back';
       await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
@@ -320,6 +320,22 @@
         if (new Set(vLocWays(up).map(w => w.pts.length)).size < 3) return tag + 'the ways are all alike';
       }
       UI.vBox = null; return true;
+    });
+    await step('prisons: the freed hero walks out of the cell, is the one on the summary and in the roster; a tap ends it, closing the game loses nothing', async () => {
+      for (const [mission, held, tap] of [['tollgaol', 'nun', false], ['captive', 'reaver', true]]) {
+        await DEV.toRescue({ mission, held }); const s = scene(), n0 = G.roster.length;
+        if (!await waitFor(() => s.freed && s.freed.gate > .2, 15000, 10)) return mission + ': the cell never opened';
+        const F = s.freed, h = F.hero, saved = JSON.parse(localStorage.getItem(SAVE_KEY)).expedition; if (h.cls !== held) return 'freed a ' + h.cls;
+        if (!saved.objectiveDone || !saved.freed || saved.freed.id !== h.id) return 'closing the game now would lose the rescue';
+        if (!intRoomArt(EXP.room, intBackId(EXP.room)).guest) return 'the last room has no cell to open';
+        if (tap) { const r = $('#game').getBoundingClientRect(); onCanvasTap(/** @type {any} */ ({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1 })); if (!s.skip) return 'a tap does not hurry it'; }
+        const W = freedWay(); if (W.to.x < 40 || W.to.x > VW - 40 || (!PORTRAIT && W.to.x - partyPos(0).x < L.spacing * .7)) return 'he stops off the screen or in the party: ' + Math.round(W.to.x);
+        if (!await waitFor(() => EXP.over, 15000)) return mission + ': no summary';
+        if (F.gate < 1 || F.u < 1 || F.plate < 1 || s.skip) return 'cut short: ' + [F.gate, F.u, F.plate, s.skip];
+        if (G.roster.length !== n0 + 1 || G.roster[n0].id !== h.id) return 'another hero joined the roster';
+        const box = $('#summary .sum-freed'); if (!box || !box.textContent.includes(h.name) || !box.querySelector(`img[src*="pt-${held}"]`)) return 'the summary does not show who was freed';
+        returnToVillage(); await sleep(120); if (s.freed) return 'he is still on the stage'; }
+      return !pageErrors.length || pageErrors[0];
     });
     await step('prisons: every room of all six is drawn as a prison, and its curios answer', async () => {
       for (const id of captiveIds()) { await toExplore({ mission: id }); const r = EXP.map.rooms[EXP.room], at = missionLocation(mission()).id;

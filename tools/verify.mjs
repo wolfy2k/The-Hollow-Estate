@@ -47,7 +47,7 @@ const RULES = [
   [/^dev\/dev-replay\.js$/, ['replay']],
   [/^dev\/dev-perf\.js$/, ['perf']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
-  [/^js\/(data-prisons|scene-interior-prison)\.js$/, ['location', 'errand', 'village']],
+  [/^js\/(data-prisons|scene-interior-prison|scene-freed)\.js$/, ['location', 'errand', 'village']],
   [/^dev\/dev-summit\.js$|^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['summit', 'errand']],
   [/^js\/(record|record-store|replay|replay-mini)\.js$/, ['campaign', 'control', 'economy', 'save']],
   [/^js\/(archive|village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit', 'perf']],

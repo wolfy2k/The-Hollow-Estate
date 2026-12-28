@@ -48,8 +48,9 @@ function prisonNiche(q,g,it,pal,light=0){ const H=g.J-g.T,w=it.w*1.02,h=g.U*.6,x
  for(let i=0;i<34;i++){ const a=x-w*.5+extHash(it.seed+i*2.3)*w,b2=H-2-extHash(i*4.1+it.seed)*h*.05;
   q.moveTo(a,b2); q.lineTo(a+(extHash(i*7.7)-.5)*20,b2-extHash(i*1.9)*5); } q.stroke();
  q.restore(); return {x,y,w,h,H}; }
+const prisonBarsN=B=>Math.max(4,Math.round(B.w/15)); // spaces between the uprights of a cell
 /** Bars before a cell: uprights, two flat rails, and a gate with its lock. from/to = the share of the width they cover. */
-function prisonBars(q,B,from=0,to=1,lock=true){ const {x,y,w,h,H}=B,n=Math.max(4,Math.round(w/15)),x0=x-w/2+w*from,W=w*(to-from),up=[];
+function prisonBars(q,B,from=0,to=1,lock=true){ const {x,y,w,h,H}=B,n=prisonBarsN(B),x0=x-w/2+w*from,W=w*(to-from),up=[];
  for(let i=0;i<=n;i++){ const f=i/n; if(f*w<W-1||i===n)up.push([[x0+Math.min(W,f*w),y],[x0+Math.min(W,f*w),H]]); }
  intBars(q,up,3.6,'#3f4856'); for(const f of [.2,.62])intBars(q,[[[x0,y+h*f],[x0+W,y+h*f]]],5.4,'#4a5463');
  for(const f of [.2,.62])for(const p of up){ q.beginPath(); q.arc(p[0][0],y+h*f,1.7,0,6.283); q.fillStyle='#8c97a7'; q.fill(); }
@@ -86,9 +87,14 @@ function prisonOpenCell(q,g,it,_o,pal){ const B=prisonNiche(q,g,it,pal,.06); pri
  const x=B.x+B.w/2,d=B.w*.26; intBars(q,[[[x,B.y],[x+d,B.y+B.h*.05],[x+d,B.H+4],[x,B.H]],
   ...[.33,.66].map(f=>[[x+d*f,B.y+B.h*.05*f],[x+d*f,B.H+4*f]]),
   [[x,B.y+B.h*.6],[x+d,B.y+B.h*.63]]],3.2,'#4a5463'); }
-/** The last cell: a candle burns in it, and the one the party came for stands at the bars. */
-function prisonGuestCell(q,g,it,out,pal){ const B=prisonNiche(q,g,{...it,w:it.w*1.12},pal,.62),{x,y,w,h,H}=B,k=h/150,X=x-w*.1;
- out.flames.push({x:g.xL+x+w*.3,y:g.T+y+h*.67,k:.8*k,r:88}); q.save(); q.translate(X,H-2); q.scale(k,k);
+const PRISON_CANDLE=.62; // the light in the last cell
+/** The last cell: a candle burns in it, and the one the party came for stands at the bars. out.guest: what it takes to paint it
+ *  again in parts when it is opened (js/scene-freed.js). */
+function prisonGuestCell(q,g,it0,out,pal){ const it={...it0,w:it0.w*1.12},B=prisonNiche(q,g,it,pal,PRISON_CANDLE),{x,y,w,h}=B;
+ out.guest={it,pal,B}; out.flames.push({x:g.xL+x+w*.3,y:g.T+y+h*.67,k:.8*h/150,r:88});
+ prisonGuest(q,B); prisonBars(q,B); prisonGuestHands(q,B); prisonNumber(q,B,9); }
+/** The one the party came for: rags, ragged hair, two eyes in the light of the candle. */
+function prisonGuest(q,{x,w,h,H}){ const k=h/150,X=x-w*.1; q.save(); q.translate(X,H-2); q.scale(k,k);
  const rim='rgba(255,206,140,.75)',cloth=q.createLinearGradient(-24,0,24,0); cloth.addColorStop(0,'#1d1b20');
   cloth.addColorStop(1,'#54453a');
  q.beginPath(); q.moveTo(-19,0); q.quadraticCurveTo(-24,-46,-15,-78); q.quadraticCurveTo(0,-90,15,-78); q.quadraticCurveTo(25,-44,20,0);
@@ -103,12 +109,12 @@ function prisonGuestCell(q,g,it,out,pal){ const B=prisonNiche(q,g,{...it,w:it.w*
  q.fillStyle='#120c0a'; for(const s of [-3,4]){ q.beginPath(); q.ellipse(s,-94,1.5,1.1,0,0,6.283); q.fill(); }
  for(const s of [-1,1]){ q.strokeStyle=INT_INK; q.lineWidth=9; q.lineCap='round'; q.beginPath(); q.moveTo(s*13,-72); q.lineTo(s*21,-58);
   q.lineTo(s*17,-70); q.stroke();
-  q.strokeStyle='#3d332f'; q.lineWidth=6.4; q.stroke(); } q.restore(); prisonBars(q,B);
- // hands on the bars
+  q.strokeStyle='#3d332f'; q.lineWidth=6.4; q.stroke(); } q.restore(); }
+/** His hands on the bars. */
+function prisonGuestHands(q,{x,w,h,H}){ const k=h/150,X=x-w*.1;
  for(const s of [-1,1]){ q.beginPath(); q.ellipse(X+s*17*k,H-73*k,4.4*k,5.2*k,0,0,6.283); intInk(q,s>0?'#dcae80':'#a87f5e',1.5);
   q.strokeStyle='rgba(20,10,6,.7)'; q.lineWidth=1; q.beginPath(); for(const d of [-2,.4,2.6]){ q.moveTo(X+(s*17-4)*k,H-(73+d)*k);
-   q.lineTo(X+(s*17+4)*k,H-(73+d)*k); } q.stroke(); }
- prisonNumber(q,B,9); }
+   q.lineTo(X+(s*17+4)*k,H-(73+d)*k); } q.stroke(); } }
 
 /* ---- walls ---- */
 /** A board of keys, a hook to each cell; some hooks are bare. */

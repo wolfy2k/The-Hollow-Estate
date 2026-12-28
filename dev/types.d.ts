@@ -28,6 +28,9 @@ interface Scene {
   /** the party on its way to ('in'), round ('at') or away from ('out') the fire of camp room id (js/scene-camp-gather.js) */
   gather?: CampGathering | null;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
+  /** a rescue won: the hero who walks out of the last cell of `room` (js/scene-freed.js), each 0..1: hide (the one at the bars steps back),
+      gate (it is open), out (he is out of the dark), u (his way), plate (its strength); gait: his walk */
+  freed?: { hero: Hero; exp: any; room: number; hide: number; gate: number; out: number; u: number; plate: number; gait: { d: number; D: number } | null } | null;
   // --- effects
   particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[]; /** landed blows still flashing (fxImpact) */ impacts?: any[]; /** marks closing and life drifting (fxMoment) */ moments?: any[];
   /** what an element does to whoever it struck, the marks it leaves on the floor (of the fight stainsOf), this frame's lights of the effects,
@@ -206,6 +209,7 @@ interface Expedition {
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
+  /** The hero this rescue frees, once the last cell is opened (freedHero, js/locations.js). */ freed?: Hero;
   /** Its recorded fights and the stops of its way so far (js/record.js). */ fights?: FightLine[]; route?: RouteStop[];
   /** What the last won fight, chest or find gave, for the Bag (absent until something was won). */
   lastGain?: { title: string; chips: GainChip[] };

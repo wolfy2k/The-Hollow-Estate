@@ -73,7 +73,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   sum.innerHTML=`<div class="sum-box">${uiHead(title,{x:''})}${wasBoss||freed?`<img class="ending-art" src="assets/${place().endArt}.webp"
    alt="${place().endAlt}">`:''}
    <p class="narrator" style="margin:14px 0">“${line}”</p>
-   ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}
+   ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}${first&&first.joined?freedHTML(first.joined):''}
    <div class="sum-gains"><b class="gold">${Tx('+{totalGold} gold',{totalGold})}</b><b class="crest">◆ ${
      Txn(EXP.crests,'+{n} crest','+{n} crests')}</b><b class="bust">♟ ${Txn(EXP.busts,'+{n} bust','+{n} busts')}</b>${
      EXP.relics?`<b>✦ ${Txn(EXP.relics,'{n} relic','{n} relics')}</b>`:''}</div>
@@ -99,10 +99,14 @@ function summaryMetaLine(ext){
    :`${place().narr==='summit'?Txn(EXP.explored,'{n} clearing explored','{n} clearings explored')
     :`${Txn(EXP.explored,'{n} room explored','{n} rooms explored')} · ${Txn(EXP.turns,'{n} corridor walked','{n} corridors walked')}`} · ${
      Tx('light {x}/100 on return',{x:Math.round(EXP.torch)})}`; }
+/** The hero a rescue has freed, right under its picture: who it is and what they do best. */
+function freedHTML(h){ const c=CLASSES[h.cls]; return `<div class="sum-freed">${portraitHTML(h.cls,'big')}<div class="sh-main">
+  <b class="hname">${esc(h.name)}</b><span class="small">${c.name} · ${Tx('Level {level}',{level:shownLevel(h)})}</span>
+  <b class="gold">${Tx('Joins your heroes')}</b><p class="small">${c.special.say}</p></div></div>`; }
 /** Summary lines for the quests: the first-clear heirlooms paid, and the notices newly pinned. */
 function questNotesHTML(posted,first){
  return (first?`<p class="gold" style="margin-top:6px">${first.repeat?Tx('Repeat bonus'):
-   Tx('First clear')}: ${firstClearText(first)}</p>`:'')
+   Tx('First clear')}: ${firstClearText({...first,hero:''})}</p>`:'')
   +(posted.length?`<p class="gold quest-posted" style="margin-top:8px">${Tx('New quest posted: {x}',{x:posted.join(', ')})}</p>`:''); }
 /** Summary note under the gold total: what the camps paid, the retreat's drop, or what a wipe lost. */
 function summaryGoldSub(ext,reward,retreated,lostLine){
@@ -226,6 +230,6 @@ function returnToVillage(){ if(EXP&&EXP.over)G.sealsSeen=sealsHeld(); // the sum
  save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
 /** The scene as no run left it. */
 function resetSceneAfterRun(){ const s=scene();
- s.errand=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null; }
+ s.errand=null; s.freed=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({confirmNewCampaign, finishExpedition, returnToVillage});

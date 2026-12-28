@@ -1,4 +1,4 @@
-# js/scene-interior.js · 176 lines
+# js/scene-interior.js · 180 lines
 Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
-Consts: RAMP_SCONCE:139
-Functions: intOn:8 intGeo:13 intPan:27 intSideMap:29 roomObjX:31 intObjOff:35 intBackId:39 intStage:41 intHasObj:44 intDoors:48 intDoorH:63 intWallSlots:65 intDoorAt:80 intSeed:87 drawInteriorBG:92 intBack:108 intFloor:112 intSides:115 intLight:119 intWindowSnow:121 intMoonlight:128 intFlames:141 intMotes:149 intProps:154 drawInteriorFront:159 intWalkPose:171
+Consts: RAMP_SCONCE:143
+Functions: intOn:8 intGeo:13 intPan:27 intSideMap:29 roomObjX:31 bossDeadEnd:36 intObjOff:38 intBackId:42 intStage:44 intHasObj:47 intDoors:51 intDoorH:66 intWallSlots:68 intDoorAt:83 intSeed:90 drawInteriorBG:95 intBack:112 intFloor:116 intSides:119 intLight:123 intWindowSnow:125 intMoonlight:132 intFlames:145 intMotes:153 intProps:158 drawInteriorFront:163 intWalkPose:175

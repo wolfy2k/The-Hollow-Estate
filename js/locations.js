@@ -99,6 +99,8 @@ function repeatClearOf(m){ const l=missionLocation(m); if(!l||!questCleared(m.id
  const t=(l.repeatClear||TUNE.quests.repeatClear)[m.id]; return t?{crests:t.crests||0,busts:t.busts||0,repeat:true}:null; }
 /** The class held in a captive mission (set when it was posted), null for any other mission. */
 function heroOf(m){ return m.objective==='captive'&&G.quests.captives[m.id]||null; }
+/** The hero a rescue frees: made when the cell is opened (js/scene-freed.js), the same one until he joins. */
+function freedHero(cls){ if(!EXP.freed||EXP.freed.cls!==cls){ EXP.freed=newHero(cls,1); EXP.freed.stress=0; } return EXP.freed; }
 /** "+1 ◆ +2 ♟" for a first-clear reward (HTML: crests and busts in the colours of the top bar). */
 function firstClearText(f){
  return [f.crests?`<span class="crest">+${f.crests} ◆</span>`:'',
@@ -113,7 +115,7 @@ function claimFirstClear(m){ const f=firstClearOf(m),r=repeatClearOf(m),l=missio
  const t=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
  if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.key)){ EXP.loot.push(t.key); f.trinket=t.n; }
  const cls=heroOf(m);
- if(cls){ const h=newHero(cls,1); h.stress=0; G.roster.push(h); f.hero=Tx('{h} joins the roster',heroTF(h));
+ if(cls){ const h=freedHero(cls); G.roster.push(h); f.joined=h;
   G.quests.freed.push(cls); delete G.quests.captives[m.id]; }
  return f; }
 function questRevealed(id){ if(!(G&&G.quests))return false;

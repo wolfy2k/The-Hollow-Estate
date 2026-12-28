@@ -21,6 +21,7 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
   :s.standBlend+(standT-s.standBlend)*Math.min(1,dt*4.5);
  if(Math.abs(standT-s.standBlend)<.01)s.standBlend=standT;
  if(isExterior())campGather(s,dt); else s.gather=null;
+ drawFreed(ctx,t,s);
  exploreParty(ctx,t,s,heroes,rmWalk);
  // hand lantern on the front hero's belt, on the side they face. It hangs
  // and sways like something carried — a slow, small pendulum (a couple

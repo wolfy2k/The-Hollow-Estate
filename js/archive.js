@@ -33,7 +33,7 @@ function bookTrip(m,success,retreated,first,finds,gold){ const ext=isExterior(),
  const fell=G.graveyard.filter(d=>d.week===G.week);
  const how=!success&&!retreated?'lost':ext?(EXP.extractedBy==='flare'?'flare':EXP.extractedBy==='retreat'?'foot':'camp')
   :retreated?'back':m.objective==='boss'?'boss':'done';
- const joined=first&&first.hero?G.roster[G.roster.length-1]:null; // a freed hero has just joined the roster
+ const joined=first&&first.joined; // the hero a rescue has just freed
  routeEnd(how); const fights=EXP.fights&&EXP.fights.length?{fights:EXP.fights}:{};
  bookWeek().trip={m:m.id,...fights,...(l?{at:l.id}:{}),how,who:[...partyHeroes(),...fell].map(h=>({n:h.name,c:h.cls})),
   ...(ext?{from:EXP.startCamp||0,camp:EXP.camp||0,...(EXP.newBest?{best:true}:{})}:{}),

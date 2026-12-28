@@ -29,8 +29,11 @@ function intPan(s){ return s.transit?s.transit.pan||0:-(s.doorOff||0); }
 function intSideMap(G2,P,side){ const d=side<0?G2.C-G2.xL:G2.C-G2.xR; return{a:1+P*G2.wf/d,b:-P*G2.wf*G2.C/d}; }
 /** Where a room object stands (centre x, without pan). */
 function roomObjX(type){ if(intOn()&&summitOn())return VW*(PORTRAIT?.80:.86); // on the ridge: clear of the trail sign
- if(type==='boss')return PORTRAIT?VW*.5:VW*.8;
+ // upright, the key rack of a prison leaves the last cell in view
+ if(type==='boss')return VW*(PORTRAIT&&!(prisonOn()&&bossDeadEnd())?.5:.8);
  return PORTRAIT?VW*(intOn()?.36:.5):VW*.765; } // indoors on a phone: left, the doors ahead stand beside it
+/** Does the way end in the last room? (Else the doors ahead need the place beside its object.) */
+function bossDeadEnd(){ const M=EXP.map,r=M.rooms.find(q=>q.type==='boss'); return !!r&&M.adj[r.id].length<2; }
 /** How far an object on the upper ground line moves with the pan. */
 function intObjOff(P){ const g=intGeo(); return -P*g.spr(g.sAt(L.objFloor))*g.wf; }
 
@@ -95,13 +98,14 @@ function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt)
  const front=q=>{ if(wet)intSides(q,g,P,art,doors); near(q); };
  const B=bgLayers(ctx,'room',[g.key,L.walk,EXP.room,st.room,st.back,art.look,art.seed,P.toFixed(2),dk].join('|'),.36);
  if(B.rest){ const all=q=>{ intBack(q,g,P,art); intFloor(q,g,P,art); intSides(q,g,P,art,doors); near(q); intLight(q,g,P,art); };
-  B.layer('all',-my,VH+my*2,all); intWindowSnow(ctx,t,g,P,art);
+  B.layer('all',-my,VH+my*2,all); drawFreedCell(ctx,g,P,art); intWindowSnow(ctx,t,g,P,art);
   if(wet){ mineWheel(ctx,t,g,P,art); mineLive(ctx,t,g,P,art); }
   intDoorsGlow(ctx,t,doors,(x,y)=>B.dim(x)*bgFloorDim(y)); intFlames(ctx,t,g,P,art,B.dim);
   const top=wet?-my:art.near.y,h=wet?VH+my*2:art.near.h; B.layer('front',top,h,q=>stillMask(q,all,front)); }
  else{ intBack(ctx,g,P,art); intWindowSnow(ctx,t,g,P,art); mineWheel(ctx,t,g,P,art); intFloor(ctx,g,P,art);
   if(art.pool)mineLive(ctx,t,g,P,art);
-  intSides(ctx,g,P,art,doors); intDoorsGlow(ctx,t,doors); intFlames(ctx,t,g,P,art,()=>1); near(ctx); intLight(ctx,g,P,art); }
+  intSides(ctx,g,P,art,doors); drawFreedCell(ctx,g,P,art);
+  intDoorsGlow(ctx,t,doors); intFlames(ctx,t,g,P,art,()=>1); near(ctx); intLight(ctx,g,P,art); }
  B.veil(); intMotes(s,dt);
 }
 /** Night outside the windows, the back wall. */

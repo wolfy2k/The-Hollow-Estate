@@ -49,7 +49,7 @@ function* intRoomSteps({key,g,look,seed,onWall,ahead}){
  yield* intWallBase(wall.q,W,g,look,seed); yield; for(const it of plan){ intItem(wall.q,g,look,it,out); yield; }
  intWallFinish(wall.q,W,g,seed,INT_PAL[look].ice); yield;
  const near=intNearArt(g,look,seed,plan,S); out.flames.push(...near.flames); yield;
- const a={look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,near,
+ const a={look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,guest:out.guest||null,near,
   pool:INT_PAL[look].rock?yield* minePool(g,look,seed,wall.c,S):null,
   floor,left,right};
  _intArt.set(key,a); if(_intArt.size>10)_intArt.delete(_intArt.keys().next().value); _intJobs.delete(key); }
@@ -156,11 +156,13 @@ function intCornice(q,W,top,wood,U){ const h=U*.07; q.fillStyle='#0a0b0f'; q.fil
  q.strokeStyle=INT_INK; q.lineWidth=1.6; q.strokeRect(-4,top,W+8,h);
  intFade(q,0,top+h,W,h*2.5,0,top+h,0,top+h*3.4,[[0,'rgba(2,3,7,.72)'],[1,'rgba(2,3,7,0)']]); }
 /** After the furniture: icicles on the beam and corner shadows, so the wall reads as one lit surface. */
-function intWallFinish(q,W,g,seed,ice){ const H=g.J-g.T,top=g.top-g.T+g.U*.07;
+function intWallFinish(q,W,g,seed,ice){ const top=g.top-g.T+g.U*.07;
  for(let i=0;i<W/34;i++){ if(extHash(seed+i*1.9)>.55*ice)continue; const x=i*34+extHash(i+seed)*24,l=8+extHash(i*3.1+seed)*g.U*.11;
   const ig=q.createLinearGradient(0,top,0,top+l); ig.addColorStop(0,'rgba(196,220,242,.5)'); ig.addColorStop(1,'rgba(214,234,252,.12)');
   q.fillStyle=ig; q.beginPath(); q.moveTo(x-3.4,top-1); q.lineTo(x+3.4,top-1); q.lineTo(x+.4,top+l); q.closePath(); q.fill(); }
- q.globalCompositeOperation='source-atop'; // never over the window openings
+ intWallShade(q,W,g); }
+/** The shadows in the wall's corners and at its foot, over what is painted there (never over the window openings). */
+function intWallShade(q,W,g){ const H=g.J-g.T; q.globalCompositeOperation='source-atop';
  const dark=[[0,'rgba(2,3,7,.6)'],[1,'rgba(2,3,7,0)']],cw=W*.13;
  intFade(q,0,0,cw,H+2,0,0,cw,0,dark); intFade(q,W-cw,0,cw,H+2,W,0,W-cw,0,dark);
  intFade(q,0,H-g.U*.1,W,g.U*.1+2,0,H,0,H-g.U*.1,dark);
