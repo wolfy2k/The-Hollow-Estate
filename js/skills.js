@@ -58,8 +58,7 @@ function boonFacts(sk,st,t){ const fx=sk.fx||{},out=[],mods=(m,r)=>Txn(r,'{x} fo
  if(fx.selfBuff)out.push(sk.to==='ally'?Tx('self: {x}',{x:mods(fx.selfBuff,fx.selfRounds||2)}):mods(fx.selfBuff,fx.selfRounds||2));
  if(fx.selfBlock)out.push(sk.to==='ally'?Txn(fx.selfBlock,'self: next blow halved','self: next {n} blows halved')
   :Txn(fx.selfBlock,'halves the next blow taken','halves the next {n} blows taken'));
- if(fx.selfRiposte)out.push(Txn(fx.selfRiposte[1],'self: strikes back at every blow, {n} round',
-  'self: strikes back at every blow, {n} rounds'));
+ if(fx.selfRiposte)out.push(Txn(fx.selfRiposte[1],'self: strikes back, {n} round','self: strikes back, {n} rounds'));
  return out; }
 /** What the skill does to a foe besides plain damage; with a target the chances are the true ones (resistances counted). */
 function harmFacts(sk,st,t,tst){ const fx=sk.fx||{},out=[];
@@ -98,7 +97,8 @@ function skillTags(sk,st){ const fx=sk.fx||{},tags=[],p=v=>Math.round(v*100);
  if(fx.block)tags.push(Tx('Block {n}',{n:fx.block}));
  if(fx.stressHeal)tags.push(Tx('−{stressHeal} stress',{stressHeal:fx.stressHeal}));
  if(sk.vs)tags.push(comboWords(...sk.vs[0])[0]);
- if(fx.detonate)tags.push(Tx('Bursts blight')); if(fx.stun)tags.push(Tx('Stun {stun}%',{stun:fx.stun})); if(fx.mark)tags.push(Tx('Mark'));
+ if(fx.detonate)tags.push(Tx('Bursts blight')); if(fx.mark)tags.push(Tx('Mark'));
+ if(fx.stun)tags.push(Tx('Stun {stun}%',{stun:fx.stun}));
  if(fx.pull)tags.push(Tx('Pull {pull}',{pull:fx.pull})); if(fx.push)tags.push(Tx('Push {push}',{push:fx.push}));
  if(fx.bleed||fx.bleedP)tags.push(Tx('Bleed')); if(fx.blight||fx.blightP)tags.push(Tx('Blight'));
  if(fx.leechAlly)tags.push(Tx('Heals ally')); if(fx.healSelfP)tags.push(Tx('Feeds {pct}%',{pct:p(fx.healSelfP)}));
