@@ -46,7 +46,8 @@ function tickRound(u){ u.buffs=u.buffs.filter(b=>--b.rounds>0);
 function guardOf(t){ const u=t.guard&&unitByUid(t.guard.by); return u&&!u.dead&&!u.stun?u:null; }
 /** Whom a foe's single blow falls on: a taunting hero in reach, else the foe's own choice; a guarded hero's guard steps in.
     Returns {t, guarded}: guarded = the ally the guard stepped in for. */
-function foeTarget(targets,u=null,sk=null){ const lure=targets.find(t=>t.taunt>0&&!t.stun);
+function foeTarget(targets,u=null,sk=null){ return fateAim(u,()=>foeTargetNow(targets,u,sk)); }
+function foeTargetNow(targets,u,sk){ const lure=targets.find(t=>t.taunt>0&&!t.stun);
  let t=lure||targets[0];
  if(!lure&&targets.length>1&&u&&!plainIntent(u))t=foeAim(targets,u,sk);
  else if(!lure&&targets.length>1){ const s=[...targets].sort((a,b)=>((+(b.mark>0))-(+(a.mark>0)))||(a.hp-b.hp));
@@ -107,7 +108,8 @@ async function skillAfter(actor,t,fx,dmg,fed){
    sayOver(h,Tx('+{a} HP',{a}),'#8affb0',28); motes(h.x,cy(h),18,'140,255,170'); } } }
 /** A hero set to strike back answers a blow that hurt. */
 async function strikeBack(t,foe,dmg){ if(!t.riposte||!(dmg>0)||t.dead||t.stun||foe.dead||t.side===foe.side)return;
- const a=unitStats(t),n=Math.max(1,Math.round(R(a.dmg[0],a.dmg[1])*t.riposte.m*(1+a.dmgPct/100)*(1-unitStats(foe).prot/100)));
+ const a=unitStats(t),n=fate('back',t,()=>Math.max(1,
+  Math.round(R(a.dmg[0],a.dmg[1])*t.riposte.m*(1+a.dmgPct/100)*(1-unitStats(foe).prot/100))));
  sayOver(t,Tx('STRIKES BACK'),'#ffd76a',24);
  const posed=strikeBegin(t,'melee',foe); if(posed){ await strikeTo(t,1,TUNE.ms.letFly); await strikeTo(t,2,TUNE.ms.letFly);
   strikeTo(t,3,TUNE.ms.lungeReturn); }
@@ -117,7 +119,7 @@ async function strikeBack(t,foe,dmg){ if(!t.riposte||!(dmg>0)||t.dead||t.stun||f
  await damageUnit(foe,n); updateHUD(); await gsleep(TUNE.ms.hitStopHit-(posed?TUNE.ms.letFly*2:0)); }
 /** The extra fields of a unit that a reload must bring back (snapshotCombat / resumeCombat); guard is kept by hero id. */
 function ruleState(u){ const g=u.guard&&unitByUid(u.guard.by);
- return JSON.parse(JSON.stringify({cd:u.cd||{},used:u.used||{},block:u.block||0,ward:u.ward||0,taunt:u.taunt||0,dazed:u.dazed||0,
+ return JSON.parse(JSON.stringify({no:u.no,cd:u.cd||{},used:u.used||{},block:u.block||0,ward:u.ward||0,taunt:u.taunt||0,dazed:u.dazed||0,
   omenRest:!!u.omenRest,open:!!u.open,lastSkill:u.lastSkill||null,
   riposte:u.riposte||null,guard:g&&g.hero?{id:g.hero.id,r:u.guard.r}:null})); }
 function restoreRules(units,states){ units.forEach((u,i)=>{ const s=states[i]&&states[i].rules; if(!s)return;

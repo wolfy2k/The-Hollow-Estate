@@ -89,8 +89,8 @@ function huntWin(room){ if(!alphaWaits(room))return; room.alpha=false;
  EXP.goal=(EXP.goal||0)+1; const m=mission();
  gainAdd('relic',1,Tx('The Alpha beaten {x}/{need}',{x:Math.min(EXP.goal,m.need),need:m.need})); }
 /** The White Alpha at 0 HP before its last beating: it runs for the ridge instead of dying. True when it ran. */
-async function alphaEscapes(u){ const C=EXP.combat; if(u.key!=='alpha'||!C||mission().objective!=='hunt')return false;
- if((EXP.goal||0)+1>=mission().need)return false;
+async function alphaEscapes(u){ const C=EXP.combat; if(u.key!=='alpha'||!C)return false;
+ if(!fate('away',u,()=>mission().objective==='hunt'&&(EXP.goal||0)+1<mission().need))return false;
  u.dead=true; u.hp=0; clog(Tx('The White Alpha breaks away and runs for the ridge.')); SFX.creak();
  showEvent(Tx('The White Alpha runs for the ridge'),
   Tx('It is gone up the slope, bleeding. It will be waiting higher up.'),{icon:'flee'});
@@ -98,8 +98,10 @@ async function alphaEscapes(u){ const C=EXP.combat; if(u.key!=='alpha'||!C||miss
  C.enemies=C.enemies.filter(x=>x!==u); layoutCombat(); updateHUD(); return true; }
 /** Krakonoš's turn: the party lands in a new order (never the same one). */
 async function shuffleParty(){ const C=EXP.combat; if(!C)return; const was=C.heroes.slice();
- for(let k=0;k<8;k++){ C.heroes.sort(()=>Math.random()-.5); if(C.heroes.some((u,i)=>u!==was[i]))break; }
- if(C.heroes.every((u,i)=>u===was[i])&&C.heroes.length>1)C.heroes.push(C.heroes.shift());
+ const row=fate('thrown',null,()=>{ for(let k=0;k<8;k++){ C.heroes.sort(()=>Math.random()-.5); if(C.heroes.some((u,i)=>u!==was[i]))break; }
+  if(C.heroes.every((u,i)=>u===was[i])&&C.heroes.length>1)C.heroes.push(C.heroes.shift());
+  return C.heroes.map(u=>u.no); });
+ C.heroes.sort((a,b)=>row.indexOf(a.no)-row.indexOf(b.no));
  SFX.gust(-.3); SFX.fall(-.3); layoutCombat();
  C.heroes.forEach(u=>{ u.recoil=1; floater(u.x,fy(u,70),Tx('THROWN'),'#bfe3ff',20); }); await gsleep(500); }
 /** Extra map legend for the marks of the summit's quest kinds. */

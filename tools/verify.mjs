@@ -19,7 +19,7 @@ import { cpus } from 'node:os';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
 /* The tags of a suite's parts (dev/dev-smoke.js, `suites`). */
-const FILTER = { campaign: ['hub', 'combat'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
+const FILTER = { campaign: ['hub', 'combat', 'replay'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
 /* The longest first, so that none of them is left running alone at the end (seconds: `npm run smoke -- <suite> --steps`). */
 const LONG = ['ahead', 'village', 'combat', 'phone', 'frames', 'summit', 'camp', 'economy', 'finds', 'mine', 'people', 'location', 'exterior', 'wager', 'foes'];
 const partsOf = s => FILTER[s] || [s], PARTS = ALL.flatMap(partsOf);
@@ -44,10 +44,12 @@ const RULES = [
   [/^dev\/dev-people\.js$/, ['people']],
   [/^dev\/dev-(works|archive)\.js$/, ['economy']],
   [/^dev\/dev-visits\.js$/, ['visit']],
+  [/^dev\/dev-replay\.js$/, ['replay']],
   [/^dev\/dev-perf\.js$/, ['perf']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
   [/^js\/(data-prisons|scene-interior-prison)\.js$/, ['location', 'errand', 'village']],
   [/^dev\/dev-summit\.js$|^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['summit', 'errand']],
+  [/^js\/(record|record-store|replay)\.js$/, ['campaign', 'control', 'economy', 'save']],
   [/^js\/(archive|village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit', 'perf']],
   [/^js\/embark(-drag|-party)?\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
@@ -68,7 +70,7 @@ const RULES = [
 
 /* Files the balance simulator (tools/sim.mjs) loads or is: a change runs its selftest (~1 s), so a game edit that breaks the vm
    loader (a new DOM call in a logic file, a renamed function) is caught here. Its file list: FILES in tools/sim/engine.mjs. */
-const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|archive|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-visit|village-growth|embark|embark-party'
+const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|archive|record|replay|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-visit|village-growth|embark|embark-party'
   + '|expedition[\\w-]*|combat[\\w-]*)\\.js$|^tools/sim');
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);

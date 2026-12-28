@@ -10,6 +10,7 @@ function bookData(){ const b=G.book; return b&&b.weeks&&b.read&&b.foes&&b.known?
 function normalizeBook(b){ const o=b&&typeof b==='object'?b:{},out=/** @type {Book} */({weeks:{},read:[],foes:{},known:[]});
  for(const w in o.weeks||{}){ const p=o.weeks[w]; if(!(+w>0)||!p||typeof p!=='object')continue;
   const trip=p.trip&&Array.isArray(p.trip.who)&&missionById(p.trip.m)?{trip:p.trip}:{};
+  if(trip.trip&&!Array.isArray(trip.trip.fights))delete trip.trip.fights;
   out.weeks[+w]={ev:Array.isArray(p.ev)?p.ev.filter(n=>n&&n.k):[],...trip}; }
  for(const k in o.foes||{})if(ENEMIES[k])out.foes[k]={w:Math.max(1,+o.foes[k].w||1),n:Math.max(0,+o.foes[k].n||0)};
  out.read=Array.isArray(o.read)?o.read.filter(w=>out.weeks[w]):[]; out.known=Array.isArray(o.known)?o.known.filter(k=>out.foes[k]):[];
@@ -33,7 +34,8 @@ function bookTrip(m,success,retreated,first,finds,gold){ const ext=isExterior(),
  const how=!success&&!retreated?'lost':ext?(EXP.extractedBy==='flare'?'flare':EXP.extractedBy==='retreat'?'foot':'camp')
   :retreated?'back':m.objective==='boss'?'boss':'done';
  const joined=first&&first.hero?G.roster[G.roster.length-1]:null; // a freed hero has just joined the roster
- bookWeek().trip={m:m.id,...(l?{at:l.id}:{}),how,who:[...partyHeroes(),...fell].map(h=>({n:h.name,c:h.cls})),
+ routeEnd(how); const fights=EXP.fights&&EXP.fights.length?{fights:EXP.fights}:{};
+ bookWeek().trip={m:m.id,...fights,...(l?{at:l.id}:{}),how,who:[...partyHeroes(),...fell].map(h=>({n:h.name,c:h.cls})),
   ...(ext?{from:EXP.startCamp||0,camp:EXP.camp||0,...(EXP.newBest?{best:true}:{})}:{}),
   ...(how==='lost'?{}:{gold,crests:EXP.crests,busts:EXP.busts,finds}),
   ...(how==='boss'&&first&&!first.repeat?{seal:true}:{}),...(joined?{freed:{n:joined.name,c:joined.cls}}:{})}; }

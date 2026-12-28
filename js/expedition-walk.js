@@ -182,7 +182,7 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
   if((to.type==='battle'||to.type==='boss')&&!to.cleared)to.owed=true; else EXP.explored++; // foes: once beaten (combatVictory)
   EXP.map.adj[id].forEach(n=>{ if(Math.random()<darkScout(TUNE.expedition.roomScoutChance))EXP.map.rooms[n].scouted=true; }); }
  summitEnter(to);
- await settleBreaks(); if(EXP!==exp)return;
+ await settleBreaks(); if(EXP!==exp)return; routeStop();
  const foes=foesWait(to); s.busy=foes; save(); updateHUD(); checkObjective();
  if(foes){ if(to.type==='boss')narrate(roomFlavor(to),4200); await foesStir(to); }
  else { narrate(roomFlavor(to),3800);
@@ -190,7 +190,7 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
    hint(howTo(Tx('Tap the glowing object to investigate')));
   else hint(walkOnHint()); } }
 /** After a flight off the road: back in the room before it, whose own way back is again the one it had. */
-function fallBackToRoom(id){ const s=scene(); EXP.room=id; EXP.prevRoom=EXP.map.rooms[id].parent??-1;
+function fallBackToRoom(id){ const s=scene(); EXP.room=id; EXP.prevRoom=EXP.map.rooms[id].parent??-1; routeStop();
  s.curioChoice=false; s.approachCam=0; }
 /** What to tap to walk on: a signpost board on the road and up the summit, a door in a building. */
 function walkOnHint(){ return howTo(atLastCamp()?Tx('The road ends here for this expedition. Tap the carriage to ride home')

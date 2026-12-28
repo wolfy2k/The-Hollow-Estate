@@ -60,15 +60,42 @@ function archShut(id,lines){ const price=archPrice(id),poor=G.gold<price;
 function archParty(t,fell){ return `<div class="arch-party">${t.who.map(h=>{ const dead=fell.some(d=>d.name===h.n);
  return `<span${dead?' class="dead"':''}>${portraitHTML(h.c,'pg-pt')}<span class="small">${
   dead?'† ':''}${bookFirst(h.n)}</span></span>`; }).join('')}</div>`; }
+/** The fights of a week worth seeing first: bosses, those where somebody fell, those lost, and the closest win. */
+function bookBestFights(list){ const won=list.filter(f=>f.how==='won'),close=won.sort((a,b)=>a.left-b.left)[0];
+ return list.filter(f=>f.boss||f.fell||f.how==='lost'||f===close); }
+/** Foes of a fight in words: “2 Hollow Wolves and …” is glued grammar, so a count stands beside the name: Wolf ×2. */
+function fightFoes(f){ const n={}; f.foes.forEach(k=>{ if(ENEMIES[k])n[k]=(n[k]||0)+1; });
+ return Object.keys(n).map(k=>ENEMIES[k].name+(n[k]>1?` ×${n[k]}`:'')).join(', '); }
+/** One fight: against whom, how it went, and the way to see it again (if this browser still has it: archHave). */
+function archFightRow(w,f){ const there=archHave(w).includes(f.n);
+ const say=[{won:Tx('Won'),fled:Tx('The party fled'),lost:Tx('Lost')}[f.how]||'',Txn(f.r,'{n} round','{n} rounds'),
+  f.fell?Tx('fallen: {x}',{x:listAnd(f.fell.map(n=>esc(bookFirst(n))))})
+  :f.how==='won'?Tx('{n}% of HP left',{n:f.left}):''].filter(Boolean).join(' · '),foes=fightFoes(f);
+ return `<div class="arch-fight${f.boss?' boss':''}"><div class="ros-txt"><b>${foes}</b><span class="small">${say}</span></div>${
+  there?uiBtn({label:Tx('Watch'),icon:'play',size:'sm',act:'replayOpen',a1:w,a2:f.n,aria:Tx('Watch the fight: {x}',{x:foes})}):''}</div>`; }
+function archFightsHTML(w,t){ const all=(t.fights||[]).filter(f=>f.foes&&fightFoes(f)); if(!all.length)return '';
+ const top=bookBestFights(all),open=all.length-top.length<2||UI.archFights===w,none=!archHave(w).length&&archHave.w===w;
+ return `<div class="arch-fights">${(open?all:top).map(f=>archFightRow(w,f)).join('')}${open?''
+  :uiBtn({label:Tx('All fights ({n})',{n:all.length}),size:'sm',flat:true,act:'archiveFights',a1:w})}${
+  none?`<p class="small arch-hint">${Tx('This browser keeps no pictures of these fights, only the words.')}</p>`:''}</div>`; }
+/** Which fights of week w can be watched. Asked once a page is opened; the answer comes a moment later and the page is drawn again. */
+function archHave(w){ if(archHave.w===w)return archHave.list; if(archHave.ask===w)return []; archHave.ask=w;
+ recHave(w).then(list=>{ Object.assign(archHave,{w,list,ask:0}); if($('#modal-root .arch')&&!archFoes()&&archSel()===w)archiveDialog(); });
+ return []; }
+archHave.w=0; archHave.ask=0; archHave.list=/** @type {number[]} */([]);
+function archiveFights(w){ SFX.click(); UI.archFights=+w; archiveDialog(); }
 function archWeekHTML(w){ const p=bookData().weeks[w],t=p.trip,title=Tx('Week {week}',{week:w});
  const sub=t?bookPlace(t)+(t.at?` · ${missionById(t.m).n}`:''):Tx('At home');
  if(!bookHas('page',w))return archHead(title,sub)+archShut(w,[...(t?[Tx('who marched and how it ended'),
-  Tx('what they found and what they brought home')]:[]),Tx('what happened in the village')]);
+  Tx('what they found and what they brought home'),
+  t.fights?Txn(t.fights.length,'{n} fight, to watch again','{n} fights, to watch again'):'']:[]),
+  Tx('what happened in the village')].filter(Boolean));
  const fell=G.graveyard.filter(d=>d.week===w),line=x=>`<p>${x}</p>`,home=bookVillageLines(w,p);
  return `${archHead(title,sub)}${t?archParty(t,fell)+archTiles([
    t.camp?[Tx('camp'),t.camp]:null,...(t.how==='lost'?[]:[[Tx('gold'),t.gold||0],
    [Tx('crests'),t.crests||0],[Tx('busts'),t.busts||0]]),[Tx('fallen'),fell.length]]):''}<div class="arch-text">${
   t?archPart(t.at?t.how==='lost'?Tx('The last anybody heard'):Tx('The quest'):Tx('On the road'),line(bookRoadText(w,p))):''}${
+  archPart(Tx('Fights'),t?archFightsHTML(w,t):'')}${
   archPart(Tx('The fallen'),fell.map(d=>line(`<b>${esc(d.name)}</b>, ${CLASSES[d.cls].name}. ${
    esc(d.cause||Tx('Nobody saw how.'))}`)).join(''))}${
   archPart(Tx('In the village'),(home.length?home:[Tx('Snow. Nothing else to report.')]).map(line).join(''))}</div>`; }
@@ -142,5 +169,5 @@ function archiveStep(d){ const ids=archIds(),i=ids.indexOf(archSel());
 function archiveBuy(id){ const what=archWhat(); if(!bookBuy(what,what==='page'?+id:id))return;
  archivePick(id,true); sfxPlay('page'); SFX.coin(); save(); popRes('gold'); render(); }
 /** The house on the map was tapped: the list first, at the latest page. */
-function archiveFresh(){ UI.archOpen=false; UI.archWeek=undefined; UI.archTab=UI.archTab||'weeks'; }
-registerFns({archivePick,archiveBack,archiveTab,archiveStep,archiveBuy});
+function archiveFresh(){ UI.archOpen=false; UI.archFights=0; archHave.w=0; UI.archWeek=undefined; UI.archTab=UI.archTab||'weeks'; }
+registerFns({archivePick,archiveBack,archiveTab,archiveStep,archiveBuy,archiveFights});

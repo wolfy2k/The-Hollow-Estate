@@ -68,7 +68,7 @@ function combatProvs(u,C){ if(C.provUsed)return [];
 function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  if(!u||u.side!=='hero'||C.phase!=='player'||!combatProvs(u,C).some(([k])=>k===kind))return;
  const kb=!!document.activeElement&&!!document.activeElement.closest('#action-bar');
- C.provUsed=true; if(kind!=='oil')EXP.prov[kind]--; // pourOil takes its own
+ C.provUsed=true; recDeed('i',kind); if(kind!=='oil')EXP.prov[kind]--; // pourOil takes its own
  if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
   floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
  if(kind==='antivenom'){delete u.dots.blight;const a=healUnit(u,RI(2,4),u);
@@ -81,12 +81,12 @@ async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  if(!u||C.phase!=='player')return;
  const arr=C.heroes,i=arr.indexOf(u),j=i+dir;
  if(j<0||j>=arr.length){ SFX.deny(); toast(j<0?Tx('Already at the front of the line'):Tx('Already at the back of the line')); return; }
- tipDone(true); [arr[i],arr[j]]=[arr[j],arr[i]]; layoutCombat();
+ recDeed('m',dir); tipDone(true); [arr[i],arr[j]]=[arr[j],arr[i]]; layoutCombat();
  clog(Tx('{who} repositions to rank {x}.',{...unitT(u),x:(j+1)}));
  C.phase='anim'; C.selSkill=null; SFX.step(true); updateHUD();
  await gsleep(620); endTurn(); }
 async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='player')return;
- tipDone(true);
+ recDeed('p',1); tipDone(true);
  clog(Tx('{who} holds position, breathing hard.',unitT(u)));
  const sh=Math.min(u.hero.stress,TUNE.combat.passStressHeal); u.hero.stress-=sh; if(sh)SFX.calm(panAt(u.x)); else SFX.click();
  if(sh)floater(u.x,fy(u,40),Tx('−{sh} stress',{sh}),'#bfe3ff',22);
@@ -130,13 +130,14 @@ function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
   Tx('A failed try costs the turn and +{stress} stress.',{stress:B.fleeStressFail})].filter(Boolean).join(' '),fleeCombat); }
 async function fleeCombat(){ const C=EXP.combat,s=scene(),exp=EXP;
  if(!C||C.phase!=='player'||isBossFight())return;
- C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
- if(Math.random()<TUNE.combat.fleeChance){
+ C.phase='anim'; C.selSkill=null; hint(''); updateHUD(); recDeed('x',1);
+ if(fate('flee',null,()=>Math.random()<TUNE.combat.fleeChance)){
   const wasRoad=!!C.roadAmbush,ext=isExterior(),lost=fleeCost(); // never free: gold and light are left behind
   const head=wasRoad?Tx('You break back toward the crossroads!'):Tx('You fall back from the foes!');
   guideReset(); showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail(); // a tip about fighting is stale now
   EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); await flushResolves(); if(EXP!==exp)return;
   SFX.run(-.4); await partyFlees(); if(EXP!==exp)return;
+  if(replaying())return replayDone(); recEnd('fled');
   if(wasRoad){
    if(EXP.roadLeg){ EXP.room=EXP.roadLeg.from; rerollAmbush(EXP.map,EXP.map.rooms[EXP.roadLeg.to].depth||0); }
    EXP.roadLeg=null; s.extRoadObj=null; s.extCurve=0;

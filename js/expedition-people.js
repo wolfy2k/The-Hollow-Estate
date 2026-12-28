@@ -182,7 +182,8 @@ function speakPerson(){ const r=personHere(); if(!r||scene().busy)return; SFX.cl
 /** Take the offer: it is done, a line says what came of it, and they have nothing more to say. */
 function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who],o=personOpts(r.who)[+i];
  closeModal(); if(!o||o.why)return;
- r.cleared=true; const had=EXP.gold,news=o.run(); if(EXP.gold!==had)SFX.coin(); else SFX.click(); expLog(`${P.n}: ${news}`);
+ r.cleared=true; routeNote('person',{who:r.who,o:+i});
+ const had=EXP.gold,news=o.run(); if(EXP.gold!==had)SFX.coin(); else SFX.click(); expLog(`${P.n}: ${news}`);
  if(r.who!=='gambler')showEvent(P.n,news,{icon:'traveller',chips:gainTake(),now:true});
  save(); updateHUD(); hint(walkOnHint()); }
 /** What the people met still do for the party, for the Pack. */

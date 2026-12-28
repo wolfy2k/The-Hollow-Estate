@@ -1,7 +1,8 @@
 # Plan: recorded fights and the expedition's route, replayed in the Archive
 
-Status: **plan, not built** (2026-12-28). Agreed by the owner: every fight and the route are recorded; a fight is replayed on the real stage
-from the week's page in the Archive (included in the page's price); the expedition map comes later. Open: "Owner's decisions" at the end.
+Status: **steps 1-4 built** (2026-12-28), step 6 (the expedition map) is open. Agreed by the owner: every fight and the route are recorded; a
+fight is replayed on the real stage from the week's page in the Archive (included in the page's price). How the code works:
+`docs/SUBSYSTEMS.md`, "Recorded fights"; the proof: `npm run sim -- replays` and the smoke suite `replay`.
 
 ## Measured before planning
 150 fights a row in the simulator (`playFight`, smart bot), the size of a draft record as JSON with its start state:
@@ -47,8 +48,8 @@ fights there. Plus the shape of the map walked. A few kB per expedition.
 | Flight, then a return to the same foes | Two records; the second starts with the wounds the foes kept. |
 | A record is missing or broken | "Watch the fight" is not offered. The campaign never waits for a record and never fails because of one. |
 | No IndexedDB (private window, blocked, full) | Nothing is recorded and the game plays as today; the Archive says so in one line. |
-| The browser clears its data | Save and records go together, as today. `navigator.storage.persist()` is asked for once. |
-| New campaign | See owner's decision 1. Every campaign gets an id (`G.cid`), so records never mix. |
+| The browser clears its data | Save and records go together, as today. (`navigator.storage.persist()` is left out: Firefox would ask the player for a permission.) |
+| New campaign | The old records are deleted. Every campaign gets an id (`G.cid`), so records never mix. |
 | An older save comes back (the backup) | The key is campaign + week + fight number: playing the week again overwrites it. |
 | Two tabs with the same game | As with the save: the last one writes. |
 | Can a replay hurt the campaign? | It runs on copies of `G` and `EXP`. `save`, graveyard, book, tips, loot and XP are off through one switch, `replaying()`. |
@@ -64,8 +65,8 @@ fights there. Plus the shape of the map walked. A few kB per expedition.
 | Speed is not a player control (`core.js`) | Stays so in play. The replay is the one exception, and it resets on leaving. |
 
 ## What the player sees
-- **Week page:** "The fights". On top the ones worth it: bosses, a hero's death, the closest win. The rest folded under "All fights (6)".
-  A row: foes, rounds, how it ended, who fell, `Watch the fight`. An unread page only tells how many fights there were.
+- **Week page:** "Fights". On top the ones worth it: bosses, a hero's death, the closest win. The rest folded under "All fights (6)".
+  A row: foes, rounds, how it ended, who fell, `Watch`. An unread page only tells how many fights there were.
 - **Stage:** the dock with skills is replaced by one bar: round before · pause · round after · speed ×1 ×2 ×4 · close. Above it "Week 12 · Round 3 of 8".
   The used skill is named as for foes today. A tap on a figure still tells its state.
 - **Keys:** Space, ←/→, Esc. On a phone the bar is one row of the size of today's dock buttons. Reduced motion as set in the game.
@@ -92,6 +93,6 @@ fights there. Plus the shape of the map walked. A few kB per expedition.
 2. A side effect that gets round the switch: caught by the identical-save test.
 3. Jumping backwards is a rebuild from the check state of that round, so it lands at the start of a round, not on a single blow.
 
-## Owner's decisions
-1. **New campaign:** delete the old campaign's records? Recommended: yes, the game already says that the old village is forgotten.
-2. **Speed a replay starts at:** ×1 (as played) or ×2? Recommended: ×2, a late fight takes 3-4 minutes at ×1.
+## Owner's decisions (2026-12-28)
+1. **New campaign:** the old campaign's records are deleted with it.
+2. **A replay starts at ×2** and can be switched at any time.

@@ -15,7 +15,7 @@ function curSkill(){ const u=activeUnit(),C=EXP.combat;
 function usableSkills(u){ const rank=rankOf(u)+1;
  return skillsOf(u).filter(sk=>sk.from.includes(rank)&&skillReady(u,sk)&&validTargets(u,sk).length); }
 /* the enemy's next skill is rolled once and kept, so the telegraph is the truth */
-function nextSkillOf(u){ const usable=usableSkills(u);
+function nextSkillOf(u){ if(replaying())return replaySkill(u); const usable=usableSkills(u);
  if(!usable.length){ u.nextSkill=null; return null; }
  if(!u.nextSkill||!byKey(usable,u.nextSkill))u.nextSkill=pick(foeChoice(u,usable)).key;
  return byKey(usable,u.nextSkill); }
@@ -74,12 +74,12 @@ function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,fs=foeScale
  const sc=fs?fs.hp*mul:e.boss?1:e.mini?1:(1+(t-1)*.38)*mul;
  const hp=Math.round(e.hp*sc*foeSturdy()*R(.92,1.08));
  const pos=enemyPos(i);
- return {uid:uid(),side:'enemy',key,name:e.name,img:e.img,hp,maxHp:hp,dispHp:hp,
+ return {uid:uid(),no:10+i,side:'enemy',key,name:e.name,img:e.img,hp,maxHp:hp,dispHp:hp,
   buffs:[],dots:{},stun:false,mark:0,dd:false,dead:false,big:!!e.big,small:!!e.small,
   x:pos.x,y:pos.y,homeX:pos.x,homeY:pos.y,scale:pos.scale*R(.94,1.05),alpha:0,phase:R(0,6.28),recoil:0,flash:0,lean:0,deathP:0,
   tint:RI(-14,14)}; }
 function makeHeroUnit(h,i){ const pos=heroPos(i),pp=partyPos(i);
- return {uid:uid(),side:'hero',hero:h,name:h.name,img:CLASSES[h.cls].img,
+ return {uid:uid(),no:i,side:'hero',hero:h,name:h.name,img:CLASSES[h.cls].img,
  hp:h.hp,maxHp:maxHp(h),dispHp:h.hp,buffs:[],dots:{},stun:false,mark:0,dd:h.hp<=0,dead:false,
  x:pp.x,y:pp.y,homeX:pos.x,homeY:pos.y,scale:pos.scale,alpha:1,phase:R(0,6.28),recoil:0,flash:0,lean:0,deathP:0}; }
 /** Endless Path fight: row of TUNE.exterior.comp for the fight's camp level; Weak/Hard shift the group size by one. */
@@ -157,7 +157,7 @@ async function enterRoomCombat(opts){ const s=scene();
  bookMeet(comp); EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
   selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
- layoutCombat(); omenWarm(enemies); // spread wide enemies before they walk in
+ recStart(EXP.combat); layoutCombat(); omenWarm(enemies); // spread wide enemies before they walk in
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.run=false;
  s.suppressAuto=-1; s.transit=null;
  SFX.fight(!roadAmbush&&room.type==='boss'); shake(1.8);

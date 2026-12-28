@@ -22,6 +22,7 @@ function onBackButton(){
  if($('#modal-root').innerHTML){ closeWindow(); return; }
  if(s&&(s.mapOpen||s.lightOpen||s.lootOpen)){ s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; updateHUD(); return; }
  if(s&&s.retreatConfirm){ cancelRetreat(); return; }
+ if(replaying())return replayClose();
  if(UI.screen==='hub'&&villageBack())return;
  confirmModal(Tx('Leave the game? Progress is saved at every step; you can continue from the title screen.'),
   ()=>{ window.removeEventListener('popstate',onBackButton); history.go(-2); },Tx('Leave the game')); }

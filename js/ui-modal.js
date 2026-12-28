@@ -152,7 +152,7 @@ function setMutedSetting(v){ applyMute(v); showSettings(); }
    count as already taught. Turn it off any time in Settings. */
 /** `here` = about the place where the party stands: it goes when they walk on; 'pick' = about the skill in hand (guide).
  *  @param {string} key @param {string} text @param {boolean|'pick'} here */
-function tut(key,text,here=false){ if(!G||G.tutDone||settings().tutOff)return false;
+function tut(key,text,here=false){ if(!G||G.tutDone||replaying()||settings().tutOff)return false;
  G.tut=G.tut||{};
  if(G.tut[key])return false;
  if(key==='combat'&&G.seenCombat)return false;

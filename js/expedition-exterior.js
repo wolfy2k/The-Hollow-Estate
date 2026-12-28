@@ -202,7 +202,7 @@ async function arriveExterior(nextId){
  stageAhead(); s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
  s.approachCam=0; s.extCurve=0; s.extRoadObj=null; s.dark=0; s.enterT=1;
  s.zoomT=1; s.focusXT=VW/2;
- await settleBreaks(); if(EXP!==exp)return;
+ await settleBreaks(); if(EXP!==exp)return; routeStop();
  const foes=foesWait(to); s.busy=foes; save(); updateHUD();
  if(foes)return foesStir(to);
  if(to.type==='milestone'){ campArrivalFx(to,campRecordArrival(to)); return; }
@@ -221,7 +221,7 @@ function fallBackToSignpost(parentId){
  const s=scene(),to=EXP.map.rooms[parentId];
  if(!to)return;
  EXP.prevRoom=EXP.room; EXP.room=parentId;
- EXP.depth=to.depth!=null?to.depth:Math.max(0,(EXP.depth||0)-1); EXP.foeDepth=EXP.depth;
+ EXP.depth=to.depth!=null?to.depth:Math.max(0,(EXP.depth||0)-1); EXP.foeDepth=EXP.depth; routeStop();
  s.extRoadObj=null; s.extCurve=0; s.curioChoice=false; s.approachCam=0;
 }
 /* Safe extraction from a camp (everything carried comes home). Internal names keep 'milestone' for save compatibility. */
@@ -244,7 +244,7 @@ async function useFlare(){
  const room=EXP.map.rooms[EXP.room];
  if(!room||(room.type==='battle'&&!room.cleared)||room.type==='milestone'||(EXP.depth||0)<=0)return;
  if(!(EXP.prov.flare>0))return;
- EXP.prov.flare--; EXP.extractedBy='flare'; s.busy=true; s.flareT=1.35;
+ EXP.prov.flare--; routeNote('flare'); EXP.extractedBy='flare'; s.busy=true; s.flareT=1.35;
  SFX.flare(); updateHUD();
  showEvent(Tx('Signal flare fired'),pickNarr('extFlare'),{icon:'fire'});
  await gsleep(1300);

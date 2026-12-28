@@ -768,3 +768,7 @@ body .modal:has(.person-win){max-width:none;border-radius:0;border-width:1px 0 0
  /* large text on a small phone's side: every line counts, and the cross closes the sheet as well */
  .ts-big .modal:has(.person-win){width:66%;padding-bottom:5px}.ts-big .offers{margin-top:4px}.ts-big .modal-wrap:not(.over-bar) .person-win .foot{display:none}
 }
+
+/* ===== A fight played again (js/replay.js): only the stage, the turn order and one bar. ===== */
+.game-shell.replay :is(.hud-btns,.hud-menu,#loot-tray,.hud-track){display:none}
+.rp-x{font-family:Cinzel,serif;font-size:calc(17px*var(--ts,1));line-height:26px;color:var(--gold2)}

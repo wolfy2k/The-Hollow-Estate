@@ -79,3 +79,19 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
   plain facts of the road (a ration eaten, hunger) go through `msgNote`, so they show with narration off too.
 - Not shown any more, kept in `NARR` / `BARKS` in case they are wanted again: crit, heroCritTaken, dd, afflict, virtue, extVictory lines,
   the crit / dd / saved barks, `extCamp`, `LOCATIONS[].found` and `PLACES[].hunger`.
+
+## Recorded fights (`js/record.js`, `js/record-store.js`, `js/replay.js`; why so: `docs/PLAN-REPLAY.md`)
+Every fight is written down and can be watched again from its week's page in the Archive. The same code draws the fight both times.
+- **`fate(kind,unit,fn)` is the one door to chance in a fight.** In play it runs `fn` and writes the answer down, in a replay it returns the
+  written one. A new random draw in a fight goes through it (final numbers, not dice), else replays drift; a kind whose neutral answer is
+  not in `FATE_NONE` gets one there. Same for whom a foe aims at (`fateAim`) and its big attack (`fateCast`). Cosmetic chance (`FR`) stays out.
+- **A record** = start state, then acts: rounds (with the whole state once the order is known) and turns (skill and targets, item, move, pass,
+  flight; the fates in them). Units by `u.no` (heroes 0-3, foes 10+), all else by key. 5-20 kB. New state of a unit that lasts over a turn
+  belongs in `ruleState`, as for a reload: the same shape serves both.
+- **`replaying()`** switches off `save`, tips, victory, wipe and flight; the fight runs on copies of `G` and `EXP`. `replaySync` compares each
+  round with the written state and corrects it (`RP.drift` counts, 0 as long as the rules are those of the record).
+- **Every wait of a fight is `gsleep`, `tween` or `msgHold`**: they belong to the `RP` they began under and never end once it is another one.
+  That is how a replay is left or jumps in the middle of a blow; a raw timer would run on into the village.
+- **The store** never stops the game: whatever fails, there is no record and no button. Tests and fixtures record nothing without `&record=1`.
+- **The way walked** (`EXP.route`: stops, light, HP, what happened) is kept as number 0 of the week, for the later map; nothing shows it yet.
+- Proof: `npm run sim -- replays --n=300` (all classes, foes, bosses; part of `selftest`; `--out=f.json` keeps records for a browser), smoke `replay`.

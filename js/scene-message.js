@@ -78,8 +78,8 @@ function showEvent(title,sub='',o={}){ if(!$('#msg'))return; const C=EXP&&EXP.co
   html:msgCard(o.icon||'sign',title,gainRow(chips)+(sub?`<div class="m-sub">${sub}</div>`:''))});
  msgSync(); }
 /** The fight waits until the last event is read or tapped away. */
-function msgHold(){ const e=MSG.events.filter(m=>m.kind==='event').pop(),t0=performance.now(); if(!e)return Promise.resolve();
- return new Promise(r=>{ (function chk(){ if(!MSG.events.includes(e)||!$('#msg')||performance.now()-t0>12000)r();
+function msgHold(){ const e=MSG.events.filter(m=>m.kind==='event').pop(),t0=performance.now(),rp=RP; if(!e)return Promise.resolve();
+ return new Promise(r=>{ (function chk(){ if(rp!==RP)return; if(!MSG.events.includes(e)||!$('#msg')||performance.now()-t0>12000)r();
   else setTimeout(chk,24); })(); }); } // check-ok: waits for reading time, already speed-scaled
 /** A short answer to a tap that did nothing ("The lantern is full"): a quiet line that comes at once. */
 function msgNote(text){ const M=MSG,html=`<p>${text}</p>`,was=M.events.find(m=>m.html===html); srSay(text);

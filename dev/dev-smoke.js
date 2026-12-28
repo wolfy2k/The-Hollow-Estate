@@ -48,6 +48,7 @@
     const suites = [
       [['campaign', 'hub'], () => smokeCampaign(step)],
       [['campaign', 'combat'], () => smokeFights(step)],
+      [['campaign', 'replay'], () => DEV.replayChecks(step)],
       [['road', 'exterior'], () => smokeRoad(step)],
       [['road', 'camp'], () => smokeCamps(step)],
       [['village', 'vworld'], () => smokeVillage(step)],

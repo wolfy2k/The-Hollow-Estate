@@ -846,6 +846,10 @@ body.reduce-motion .hp-skill{transition:none}
 .arch-party .dead{color:#b9ad94}.arch-party .dead .portrait{filter:grayscale(1) brightness(.72)}
 .arch-text p{margin:0 0 8px;line-height:1.5}.arch-text .arch-h{padding-top:0}
 .arch-hint{margin:6px 0 8px;color:#b9ad94}
+.arch-fights{display:flex;flex-direction:column;align-items:flex-start}
+.arch-fight{display:flex;align-items:center;gap:12px;align-self:stretch;min-height:52px;padding:6px 0;border-bottom:1px solid var(--bar-rule)}
+.arch-fight .ros-txt{flex:1;min-width:0}.arch-fight .ros-txt b{white-space:normal;line-height:1.25}.arch-fight.boss b{color:var(--gold2)}
+.arch-fight .btn{flex:none;min-width:44px;min-height:40px}
 .arch-fact{display:grid;grid-template-columns:calc(96px*var(--ts,1)) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--bar-rule);
  line-height:1.4}
 .arch-fact b{font-family:Cinzel,serif;font-size:var(--fs-meta);color:var(--gold2);line-height:1.7}

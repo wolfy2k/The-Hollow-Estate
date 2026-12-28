@@ -91,7 +91,7 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['clock','core','fixtures','smoke','checks','skills','foes','wager','road','people','errand','mine','summit','works','archive','visits','perf','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['clock','core','fixtures','smoke','checks','skills','foes','wager','road','people','errand','mine','summit','works','archive','replay','visits','perf','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/pictures.js"></script>
 <script src="js/i18n.js"></script>
@@ -114,6 +114,8 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <script src="js/skills.js"></script>
 <script src="js/locations.js"></script>
 <script src="js/archive.js"></script>
+<script src="js/record.js"></script>
+<script src="js/record-store.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ui-widgets.js"></script>
 <script src="js/ui-modal.js"></script>
@@ -259,6 +261,7 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <script src="js/combat-effects.js"></script>
 <script src="js/combat-foes.js"></script>
 <script src="js/combat-flow.js"></script>
+<script src="js/replay.js"></script>
 <script src="js/audio-scene.js"></script>
 <script src="js/dev-menu.js"></script>
 <script src="js/dev-stats.js"></script>

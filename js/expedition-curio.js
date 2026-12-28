@@ -3,8 +3,9 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-function addStress(h,amt,why){ const st=heroStats(h);
- const real=Math.round(amt*(1-st.stressRes/100));
+/** Stress that gets through a hero's resistance. */
+function stressFelt(h,amt){ return Math.round(amt*(1-heroStats(h).stressRes/100)); }
+function addStress(h,amt,why,real=stressFelt(h,amt)){
  h.stress=clamp(h.stress+real,0,TUNE.stress.max);
  // outside a fight the breaking point waits for the next arrival (settleBreaks); resting before then does not undo it
  if(!(EXP&&EXP.combat)&&h.stress>=TUNE.stress.resolve&&!h.resolved)h.breaking=true;
@@ -158,7 +159,9 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  /** @type {any[][]} */ const outcomes=table; // rows are [kind, weight, ...]
  let roll=Math.random(),outcome=outcomes[outcomes.length-1];
  for(const o of outcomes){ if(roll<o[1]){outcome=o;break;} roll-=o[1]; }
- const kind=outcome[0],crests=EXP.crests; let text=outcome[2],extra='';
+ const kind=outcome[0],crests=EXP.crests;
+ routeNote('find',{c:curio.key,o:kind,...(useItem&&curio.item?{i:curio.item}:{})});
+ let text=outcome[2],extra='';
  const sp=errandSpot(hi),hx=sp.x,hy=sp.y-L.sprite*sp.sc-42;
  if(kind==='loot'||kind==='lootSmall'||kind==='heirloom'){ extra=gainLoot(kind);
   if(kind==='heirloom'&&EXP.crests===crests)text=outcome[3]; } // [2] tells of a crest, [3] of a bust
@@ -209,7 +212,7 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(isExterior())msg+=sureHeirlooms(TUNE.exterior.paths.stashHeirlooms);
  else if(Math.random()<TUNE.expedition.treasureHeirloomChance)msg+=' '+gainLoot('heirloom');
  if(Math.random()<TUNE.expedition.treasureTrinketChance)msg+=' '+gainLoot('trinket');
- room.cleared=true; s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
+ room.cleared=true; routeNote('chest'); s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
  if(mission().objective==='gather'){ gainRelic(); msg+=' '+place().relic; }
  narrRelease(); showGain(isExterior()?Tx('Roadside Stash'):place().strong,gainTake());
@@ -224,7 +227,7 @@ function restLightGain(){ return Math.max(0,Math.round(restLightAfter()-EXP.torc
 /** The party rests here; `share` of the HP each hero is missing comes back on top of the usual few. */
 async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
  const n=isExterior()&&room.type!=='rest'?TUNE.exterior.restCalm:TUNE.expedition.restStressHeal;
- s.busy=true; updateHUD(); room.cleared=true;
+ s.busy=true; updateHUD(); room.cleared=true; routeNote('rest');
  partyHeroes().forEach((h,i,all)=>{ const was=h.hp,m=maxHp(h); h.hp=Math.min(m,h.hp+RI(...TUNE.expedition.restHp));
   h.hp+=Math.round((m-h.hp)*share);
   h.stress=Math.max(0,h.stress-n);

@@ -58,6 +58,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  // no preventDefault on 'contextlost': on a 2D canvas that forbids the restore (the opposite of WebGL)
  cv.addEventListener('contextrestored',()=>{fsRelayout();});
  startLoop(); updateHUD();
+ if(replaying())return; // replayFrom sets the fight up
  const room=EXP.map.rooms[EXP.room];
  if(!EXP.combat&&EXP.combatState&&resumeCombat())return; // reload mid-fight: resume the turn
  if(isExterior()&&!EXP.combat&&EXP.roadLeg){
@@ -97,8 +98,10 @@ function cancelRetreat(){ scene().retreatConfirm=false; SFX.click(); updateHUD()
 /** Title: a small eyebrow (mission, or the fight kind) over the place or the round. textContent reads both. */
 function hudTitle(room,C){ const t=$('#hud-title'); if(!t)return;
  const legDest=isExterior()&&!C&&EXP.roadLeg&&EXP.map.rooms[EXP.roadLeg.to];
- const bet=wagerEye(C),eye=bet||(C?(C.roadAmbush?Tx('Roadside ambush'):mission().n):mission().n);
- const main=C?Tx('Round {x}',{x:Math.max(1,C.round)}):legDest?(legDest.roadName?Tx(legDest.roadName):roomTitle(legDest)):roomTitle(room);
+ const bet=wagerEye(C),week=replaying()?Tx('Week {week}',{week:RP.rec.w}):'';
+ const eye=week||bet||(C?(C.roadAmbush?Tx('Roadside ambush'):mission().n):mission().n);
+ const x=C?Math.max(1,C.round):0,main=C?week?Tx('Round {x} of {n}',{x,n:RP.rec.end.r}):Tx('Round {x}',{x})
+  :legDest?(legDest.roadName?Tx(legDest.roadName):roomTitle(legDest)):roomTitle(room);
  setHTML(t,`<span class="ot-m${bet?' bet':''}${bet&&wagerTight(C)?' tight':''}">${esc(eye)}</span><span class="ot-sep"> — </span>`
   +`<span class="ot-l">${legDest?`<span class="ot-pre">${Tx('En route')} · </span>`:''}${
    esc(main).replace(/\S+-\S+/g,'<span class="nb">$&</span>')}</span>`); titleFit(t); }
@@ -183,7 +186,7 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  roadLook(); if(isExterior()&&!C&&!EXP.roadLeg)roadMapAhead(); // another light, another map
  hudTitle(room,C); hudTrack(room);
  const mb=$('#btn-map'); if(mb)mb.setAttribute('aria-pressed',String(!!s.mapOpen));
- const sh=$('.game-shell'); if(sh)sh.classList.toggle('in-combat',!!C);
+ const sh=$('.game-shell'); if(sh){ sh.classList.toggle('in-combat',!!C); sh.classList.toggle('replay',replaying()); }
  const rb=$('#btn-retreat'),atCamp=extAtCamp();
  if(rb){ rb.disabled=!!C||atCamp;
   rb.title=C?(isBossFight()?Tx('Not during a fight — there is no fleeing from this one'):Tx('Not during a fight — use Flee')):atCamp?

@@ -34,6 +34,7 @@ const BAR_ICONS={
  bag:'<path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2M5.5 8h13l1.5 12.5H4zM9 12.5h6"/>',
  // fight actions (pouches of the combat belt) and the three skill roles (medallion of a skill card)
  swap:'<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>',
+ play:'<path d="M7.5 4.5l11 7.5-11 7.5z"/>',pause:'<path d="M8.5 5v14M15.5 5v14"/>',
  back:'<path d="M19.5 12h-14M11 6l-6 6 6 6"/>',fwd:'<path d="M4.5 12h14M13 6l6 6-6 6"/>',
  // the same arrow, up and down (jumps along the village road in portrait)
  north:'<path d="M12 19.5v-14M6 11l6-6 6 6"/>',south:'<path d="M12 4.5v14M6 13l6 6 6-6"/>',

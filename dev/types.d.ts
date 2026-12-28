@@ -100,7 +100,7 @@ interface Curio { key?: string; n: string; d: string; item?: string; itemLabel?:
 
 /** A fighter during combat (hero or enemy). */
 interface Unit {
-  uid: string; side: string; /* 'hero' | 'enemy' */ name: string; img: string; hero?: Hero; key?: string;
+  uid: string; /** its number for the whole fight: heroes 0-3, foes from 10 (js/record.js) */ no: number; side: string; /* 'hero' | 'enemy' */ name: string; img: string; hero?: Hero; key?: string;
   hp: number; maxHp: number; dispHp: number; buffs: any[]; dots: Record<string, any>; stun: boolean; mark: number; dd: boolean; dead: boolean;
   x: number; y: number; homeX: number; homeY: number; scale: number; alpha: number; phase: number;
   recoil: number; flash: number; lean: number; deathP: number;
@@ -203,6 +203,7 @@ interface Expedition {
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
+  /** Its recorded fights and the stops of its way so far (js/record.js). */ fights?: FightLine[]; route?: RouteStop[];
   /** What the last won fight, chest or find gave, for the Bag (absent until something was won). */
   lastGain?: { title: string; chips: GainChip[] };
   /** picks the estate rooms' decoration for this run (cosmetic; absent on older saves) */
@@ -262,6 +263,7 @@ interface Game {
   homeWeek?: number;
   /** How the last expedition ended: decides the mood of the village in week `week` (js/village-mood.js). `met` = the greeting was played. */
   homecoming?: { week: number; won: boolean; boss: boolean; met?: boolean; ash?: boolean };
+  /** The campaign's own id: its records in the browser's store (js/record-store.js). */ cid?: string;
   /** Which order the weekly things of the village come in (js/village-weekly.js); set by newGame, absent on old saves. */
   salt?: number;
   /** Highest village stage already announced (0 Hamlet, 1 Village, 2 Town); absent on old saves (taken silently). */
@@ -286,7 +288,24 @@ interface BookWeek { ev: Array<{ k: string; [x: string]: any }>; trip?: BookTrip
 /** m = quest id, at = place id (none = the road), how = lost | flare | foot | camp | back | done | boss, who = who marched (name, class). */
 interface BookTrip {
   m: string; at?: string; how: string; who: { n: string; c: string }[]; from?: number; camp?: number; best?: boolean; seal?: boolean;
-  gold?: number; crests?: number; busts?: number; finds?: string[]; freed?: { n: string; c: string };
+  gold?: number; crests?: number; busts?: number; finds?: string[]; freed?: { n: string; c: string }; /** its recorded fights */ fights?: FightLine[];
+}
+/** A recorded fight in one line: number in its week, how it ended (won | fled | lost), rounds, foes, party HP left in %, who fell; an ambush. */
+interface FightLine { n: number; how: string; r: number; foes: string[]; left: number; fell?: string[]; boss?: boolean; road?: boolean }
+/** A stop of the way: room, light, gold, the party (name, HP, stress), and what happened there or on the way on (routeNote). */
+interface RouteStop { r: number; l: number; g: number; h: [string, number, number][]; e: { k: string; [x: string]: any }[] }
+/** One entry of a fight's record: a round (r, st) or a turn (u and what was done); f = the fates. All in js/record.js. */
+interface FightAct {
+  f: [string, any, number?][]; r?: number; st?: any; u?: number; s?: string; t?: number[]; i?: string[]; m?: number; p?: number; x?: number;
+}
+interface FightRecord {
+  v: number; w: number; n: number; start: { exp: any; heroes: Hero[]; foes: string[]; st: any }; acts: FightAct[];
+  end?: { how: string; r: number; fell: string[] }; /** goes on from here once the part before is read back */ wait?: number;
+}
+/** A fight that is played again (js/replay.js): i = the act that comes next, act = the one going on, f = its fates not used yet,
+    lost / drift = how often the rules of now no longer matched, G = the real campaign, put back at the end. */
+interface Replay {
+  rec: FightRecord; i: number; act: FightAct | null; f: FightAct['f']; lost: number; drift: number; paused: boolean; over: boolean; speed: number; G: Game;
 }
 
 /** The builders' job: a paid house on its site (x, y = top-left grid cell), `up` = the next level of a standing house, or a worksite on `plot`. */
@@ -333,6 +352,6 @@ interface UIState {
   /** The visit window: the choice whose rows are shown ('' = the two choices); the visitor just answered, on the way out. */
   visitStep?: string; visitGo?: { k: string; at: number[]; board: boolean } | null;
   /** The Archive: which book, the page open in each, and on a phone whether the page shows instead of the list. */
-  archTab?: string; archWeek?: number; archFoe?: string; archOpen?: boolean;
+  archTab?: string; archWeek?: number; archFoe?: string; archOpen?: boolean; /** the week whose fights are all shown */ archFights?: number;
   vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[]; /** Phones: the Notice Board a window was opened from (its scroll, the tile). */ vBoardBack?: { top: number; act: string; a1?: string } | null; /** Road Gate: the chosen rank (0 = front), or the chosen hero who waits for a place. */ embSlot?: number | null; embHero?: string | null; /** Road Gate: the ready-made party tapped last. */ embPreset?: string;
 }
