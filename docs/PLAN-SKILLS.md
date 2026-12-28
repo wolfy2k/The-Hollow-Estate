@@ -210,8 +210,8 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | | Skill | Ranks | What it does |
 |---|---|---|---|
 | L1 | Harpoon Throw | 2-4 › 2-4 | x0.8 damage · 90% bleed 4×3 |
-| L1 | Reel In | 2-4 › 2-4 | x0.75 damage · +60% damage to a bleeding foe · pulls 2 ranks forward · a moved foe stands open · rests 1 round |
-| L1 | Gaff Spike | 1-3 › 1-2 | x0.95 damage |
+| L1 | Reel In | 2-4 › 1-4 | x0.75 damage · +60% damage to a bleeding foe · pulls 2 ranks forward · a moved foe stands open · rests 1 round |
+| L1 | Gaff Spike | 1-3 › 1-2 | x0.8 damage · 80% bleed 3×3 |
 | L3 | Chain Bind | 1-3 › 1-3 | x0.6 damage · 65% stun · rests 2 rounds |
 | L3 | Lantern Glare | 2-4 › 1-4 | x0.3 damage · −25 ACC, −15 dodge for 2 rounds |
 | **L5** | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · a moved foe stands open · once per fight |
