@@ -37,7 +37,7 @@ function villageGeo(){
 /** Chimney spots (% across the house) that breathe a little smoke. */
 // a level picture may override (key '<id>-<n>'); 0 = none: guild levels 0, 1, 3 draw no chimney,
 // sanitarium-3 has painted smoke
-const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
+const VSMOKE={smith:30,tavern:46,sanitarium:66,archive:42,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
 /** Sideways the plates are wider than the houses: slide a house's plate the shortest way that clears the gate, camps and neighbours. */
 function villageLabelsApart(){ const w=$('#vworld'); if(!w||w.closest('.vport'))return; const cs=+w.dataset.cs,wr=w.getBoundingClientRect();
  const min=villageGeo().crop+3,els=$$('#vworld :is(.vh,.vws) .vl');
@@ -223,13 +223,13 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
  if(!villageHouses()[id])return villageNotBuilt(id); UI.place=place||vBuildOf(id).n;
  if(id==='board'){ villageOpenBoard(); return; }
  villageModal(id); }
-function villageModal(id){ const b=vBuildOf(id);
+function villageModal(id){ const b=vBuildOf(id); if(id==='archive')return archiveDialog();
  modal(`<div class="vmodal" data-vh="${id}">${
    uiHead(b.n,{art:vHouseImg(id)})}
   ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); villageGuideMark(); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return;
  if(id===villageSiteId()){ SFX.click(); villageJobPage(id); return; } if(!villageHouses()[id])return; SFX.click();
- UI.pgIdle=null; UI.place=vBuildOf(id).n;
+ UI.pgIdle=null; UI.place=vBuildOf(id).n; if(id==='archive')archiveFresh();
  if(id==='board'){ villageToggleBoard(); return; }
  villageModal(id); }
 function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a redraw keeps the phone on the hero page

@@ -71,7 +71,7 @@ async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
  if(dims){ EXP.torch=A.torch; updateHUD(); }
  if(A.shuffle)await shuffleParty();
  await msgHold(); }
-async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0; omenBreak(u);
+async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0; bookKill(u.key); omenBreak(u);
  clog(Tx('{who} is destroyed.',unitT(u)));
  const boss=BOSS_ACTS[u.key]; if(boss)showEvent(Tx('{who} falls',unitT(u)),boss.dies,{icon:'skull'});
  if(boss)SFX.death(panAt(u.x)); else SFX.fall(panAt(u.x)); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);

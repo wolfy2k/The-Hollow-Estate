@@ -5,7 +5,8 @@ const VSTAGE_LABEL=[Tx('Hamlet'),Tx('Village'),Tx('Town')];
 function villageGrowthCheck(){ const s=villageStage();
  if(G.stageSeen===undefined){ G.stageSeen=s; return; }
  if(s<=G.stageSeen)return;
- G.stageSeen=s; SFX.bell(); toast(s===1?Tx('The hamlet has grown into a village.'):Tx('The village has grown into a town.')); }
+ G.stageSeen=s; bookNote('stage',{n:s}); SFX.bell();
+ toast(s===1?Tx('The hamlet has grown into a village.'):Tx('The village has grown into a town.')); }
 
 /** Picture key of a house as shown now: '<id>-<n>' for the highest delivered level picture n <= its upgrade level, else the id.
     `back` = that many levels ago. A worksite has one picture. */

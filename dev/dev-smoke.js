@@ -62,7 +62,7 @@
       [['mine'], () => DEV.smokeMine(step)],
       [['summit'], () => DEV.smokeSummit(step)],
       [['save'], () => DEV.smokeSaves(step)],
-      [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }],
+      [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); await DEV.smokeArchive(step); }],
       [['visit'], () => DEV.smokeVisits(step)],
       [['perf', 'ahead'], () => DEV.perfChecks(step)],
       [['perf', 'frames'], () => DEV.perfStage(step)],

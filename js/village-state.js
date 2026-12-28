@@ -16,6 +16,7 @@ const VBUILD=[
  {id:'graveyard',img:'v-graveyard',n:Tx('Graveyard'),tab:'graveyard',cost:150,d:Tx('New recruits arrive calm, with no bad quirks'),
   about:Tx('Where fallen heroes are remembered. Recruits who arrive while it stands come calm, with no stress and no bad quirks.')},
  {id:'board',img:'v-board',n:Tx('Notice Board'),tab:'board',cost:150,sz:[1,1],d:Tx('Advice and quests')},
+ {id:'archive',img:'v-archive',n:Tx('Archive'),tab:'archive',cost:150,d:Tx('Read about your weeks and the foes you have met')},
  {id:'tavern',img:'v-tavern',n:Tx('Tavern'),tab:'tavern',up:'tavern',cost:300,d:Tx('−25 stress, and the hero can still march'),
   about:Tx('Cheap, quick relief: a hero sheds some stress and stays ready to march.')},
  {id:'smith',img:'v-smith',n:Tx('Blacksmith'),tab:'smith',up:'smith',cost:500,d:Tx('Better weapons and armour'),
@@ -38,7 +39,8 @@ const vLocGated=l=>!!l.prison||l.id==='estate';
 /** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */
 const VLEVEL_ART={tavern:[1,2,3],smith:[1,2,3],coach:[1,2,3],guild:[1,2,3],abbey:[1,2,3],sanitarium:[1,2,3]};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
-const VDOOR_X={'sanitarium-3':.36,abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36,board:.48};
+const VDOOR_X={archive:.38,'sanitarium-3':.36,abbey:.36,sanitarium:.41,tavern:.39,guild:.48,
+ smith:.5,coach:.52,shop:.48,graveyard:.36,board:.48};
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={
  campStart:2.9, campGap:3.4,
@@ -61,8 +63,8 @@ const VSTYLE={
  dusk:{edge:.32, edgePx:148, far:.36, farCells:11, wild:.38, wildCells:2.6}
 };
 /** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */
-const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],board:[7,3],
-  coach:[0,6],shop:[3,6],graveyard:[6,6]};
+const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],archive:[-1,3],guild:[1,3],smith:[4,3],board:[7,3],
+  coach:[-1,6],shop:[3,6],graveyard:[6,6]};
  for(const k in b)b[k]=[b[k][0]+o,b[k][1]+o];
  return b; })();
 /** Is the map village the chosen one (Settings)? */
@@ -101,7 +103,7 @@ function villageCost(id){ const b=vBuildOf(id); return !b||villageOwned(id)?0:jo
 function villageRaise(id,x,y){ const cost=villageCost(id); if(villageSites()[id]||G.gold<cost||(cost&&villageBusyWhy()))return false;
  if(cost){ if(!vFits(villageSites(),x,y,id))return false; G.gold-=cost; villageJobStart({id,x,y}); save(); return true; }
  if(!villagePlace(id,x,y))return false;
- const v=villageData(); if(!v.owned.includes(id))v.owned.push(id);
+ const v=villageData(); if(!v.owned.includes(id)){ v.owned.push(id); bookNote('house',{id}); }
  // raising the Stagecoach brings this week's arrivals at once (once a week: a rebuild does not reroll them)
  if(id==='coach'&&G.coachWeek!==G.week)refreshCoach();
  save(); return true; }
@@ -140,6 +142,7 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
   case 'abbey': return f(reliefCan('abbey').length,Tx('strained'));
   case 'sanitarium': return aff?S(Tx('{aff} afflicted',{aff}),true):f(quirkCan().length,Tx('to treat'));
   case 'graveyard': return S(fell?Txn(fell,'{n} new grave','{n} new graves'):'');
+  case 'archive': { const w=bookPages()[0]; return S(w===G.week-1&&!bookHas('page',w)?Tx('new page'):''); }
   case 'board': {
    const news=unseenQuests().length,needs=villageNeeds(),acts=needs.tiles.length+needs.ups.length;
    const parts=[]; if(news)parts.push(Tx('{news} new!',{news})); if(acts)parts.push(Txn(acts,'{n} action','{n} actions'));

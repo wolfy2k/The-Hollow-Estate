@@ -154,7 +154,7 @@ function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.restAt=null; h.tav
 function homeWhy(){ return !worksStanding().length?Tx('Needs a worksite outside the village')
  :G.homeWeek===G.week?Tx('You stayed home last week: march first'):''; }
 /** A week at home (owner 2026-12-22): nobody marches, the worksites deliver. False if refused. */
-function homeWeek(){ if(homeWhy())return false; passWeek(); G.homeWeek=G.week; return true; }
+function homeWeek(){ if(homeWhy())return false; bookNote('home'); passWeek(); G.homeWeek=G.week; return true; }
 function workSetPlan(id,k){ workSet(id,'plan',k); }
 function workSetWeeks(id,n){ workSet(id,'weeks',n); }
 function workSetStop(id,k){ workSet(id,'stop',k); }

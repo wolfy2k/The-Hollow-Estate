@@ -44,11 +44,12 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  G.stats=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
  G.stats.expeditions++; G.stats.goldEarned+=totalGold;
  if(retreated)G.stats.retreats++; if(!success&&!retreated)G.stats.wipes++;
- EXP.combatState=null; EXP.roadLeg=null; const newTrinkets=[];
+ EXP.combatState=null; EXP.roadLeg=null; const newTrinkets=[],newFinds=[];
  EXP.loot.forEach(k=>{ const t=byKey(TRINKETS,k);
-  if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
+  if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);newFinds.push(k);} });
  const finds=newTrinkets.filter(n=>!first||n!==first.trinket); // the boss's own is named in the First clear line
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
+ bookTrip(m,success,retreated,first,newFinds,totalGold);
  passWeek(); const built=villageDoneText(); if(built)notes.unshift(built); if(bet&&!lostLine)notes.push(bet);
  const wasBoss=m.objective==='boss'&&success,freed=m.objective==='captive'&&success,wonAll=false, // wonAll: the final boss will set it
   dead=G.graveyard.length; const H=G.homecoming;
@@ -56,8 +57,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const sum=$('#summary');
  const title=gateSumTitle()||(wasBoss?place().endTitle:freed?place().freedTitle
   :ext&&EXP.extractedBy==='flare'?Tx('SIGNAL FLARE EXTRACTION')
-  :ext&&EXP.extractedBy==='milestone'?Tx('SAFE RETURN FROM CAMP')
-  :ext&&retreated?Tx('EMERGENCY RETREAT')
+  :ext&&EXP.extractedBy==='milestone'?Tx('SAFE RETURN FROM CAMP'):ext&&retreated?Tx('EMERGENCY RETREAT')
   :success?Tx('EXPEDITION COMPLETE'):retreated?Tx('A PRUDENT RETREAT'):Tx('THE PARTY IS LOST'));
  const line=gateSumLine()||(freed?m.freed||place().freed
   :wasBoss?place().endLine

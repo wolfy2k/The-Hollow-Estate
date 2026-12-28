@@ -30,6 +30,7 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 | foe | enemy, battle (as a place label) | |
 | pack, supplies | bag, provisions | what the party carries; the usable things in it |
 | Supplies, the Supplies house | storehouse, store | the house where supplies are bought and kept (`G.store`); what lies there is "in stock" |
+| Archive, the archivist | library, chronicler, scribe (a person on the road) | the house that sells the chronicle (a page a week) and the notes on foes |
 | expedition | run, trip | from Embark to the summary |
 | HP | health | |
 | burn oil | pour oil | |

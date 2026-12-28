@@ -51,6 +51,7 @@ function levelUpDearer(h){ const m=TUNE.shop.gearLevelMult,at=l=>m[clamp(l,0,m.l
 /** The Level up button: raise one level (the new HP comes filled), then a short flourish on the hero page. */
 function levelUpHero(id){ const h=heroById(id); if(!h||levelUpWhy(h))return;
  const hp0=maxHp(h); h.level++; h.hp=Math.min(maxHp(h),h.hp+maxHp(h)-hp0);
+ if(h.level===maxHeroLevel())bookNote('top',{n:h.name,l:shownLevel(h)});
  SFX.fanfare(); save(); render(); heroDetail(id,'again');
  const head=$('#modal-root .hp-head'); if(head){ void head.offsetWidth; head.classList.add('lvl-flash'); } // again, also twice in a row
  const i=[3,5].find(n=>TUNE.combat.skillLevels[n]===h.level),row=i&&$(`#modal-root [data-row="${i}"]`); // a choice of skill: show it
@@ -77,7 +78,8 @@ function dismissNo(id){ UI.heroAsk=null; heroDetail(id,'again'); }
 /** Gold a hero is owed severance on dismissal: more for a veteran, so rolling fresh recruits is never free. */
 const dismissCost=h=>TUNE.shop.dismissPerLevel*(h.level+1);
 function dismissYes(id){ const h=heroById(id); if(!h||h.work||UI.heroAsk!==id||G.gold<dismissCost(h))return; UI.heroAsk=null;
- const cost=dismissCost(h); G.gold-=cost; G.roster=G.roster.filter(x=>x.id!==id); SFX.creak(); save(); popRes('gold'); render();
+ const cost=dismissCost(h); G.gold-=cost; G.roster=G.roster.filter(x=>x.id!==id); bookNote('left',{n:h.name});
+ SFX.creak(); save(); popRes('gold'); render();
  toast(`−${cost}g · ${Tx('{h} leaves the village',heroT(h))}`); }
 /** Price of shuffling this week's arrivals: rises with every shuffle in the week, resets with the week. */
 const shuffleCost=()=>TUNE.shop.shuffleStep*((G.coachRolls||0)+1);
@@ -94,7 +96,8 @@ function rosterLine(){ const names={};
 /** Gold to hire an arrival: a Level 1 recruit is free (seatVolunteer: a wipe is never a dead end), a veteran costs per level above it. */
 const recruitCost=h=>TUNE.shop.recruitPerLevel*h.level;
 function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.gold<recruitCost(h))return; const cost=recruitCost(h);
- G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); const gift=visitGift(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
+ G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); bookNote('hire',{n:h.name,c:h.cls});
+ const gift=visitGift(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
  toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
   +(gift?' · '+Tx('the widow’s gift: a +{n} weapon',{n:gift}):'')); }
 /* controls reachable via data-act (see core.js registerFns) */

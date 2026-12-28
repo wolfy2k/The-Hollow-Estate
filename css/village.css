@@ -822,3 +822,35 @@ body.reduce-motion .hp-skill{transition:none}
 .ws-plan+.pg-why{margin-top:14px}
 .ws-note{flex:1 0 100%;margin:0;color:#a89c82}
 .ws-stay{color:var(--gold2)}
+/* ===== Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page ===== */
+/* the two books stay in reach however long the list is */
+.arch .ros-list{padding-top:0}.arch .ros-sort{position:sticky;top:0;z-index:2;flex:none;margin:0 0 4px;padding:12px 0 6px;background:var(--bar-bg)}
+.arch-row{flex:none;min-height:52px;padding:6px 10px 6px 8px}
+.arch-row b{color:#b9ad94}.arch-row.has b{color:#fff}.arch-row .ros-txt b{white-space:normal;line-height:1.2}
+.arch-no{flex:none;width:calc(34px*var(--ts,1));text-align:center;font-family:Cinzel,serif;font-size:var(--fs-h3);color:#8d8370}
+.arch-row.has .arch-no{color:var(--gold2)}
+.arch-face{flex:none;width:40px;height:40px;border-radius:3px;object-fit:cover;object-position:50% 8%;opacity:.7}
+.arch-row.has .arch-face{opacity:1}
+.arch-g{flex:none;font-family:Cinzel,serif;font-size:var(--fs-meta)}
+.arch-h{margin:16px 0 6px;font-family:Cinzel,serif;font-size:var(--fs-meta);color:var(--gold2)}
+.ros-list .arch-h{margin:10px 8px 2px;color:#b9ad94}
+.arch .ros-detail>*{max-width:640px}
+.arch-top{display:flex;align-items:flex-start;gap:6px 16px;margin-bottom:10px}
+.arch-name{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}.arch-top.pic .arch-name{align-self:center}
+.arch-name h3{margin:0;color:var(--gold2);font-size:var(--fs-h2)}.arch-name .small{color:#cdbd93}
+.arch-nav{display:flex;flex:none}.arch-nav .ros-nav{width:44px;padding:0}
+.arch-fig{flex:none;width:130px;height:150px;object-fit:contain}
+.arch-tiles{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}.arch-tiles .hp-tile{cursor:default}
+.arch-party{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}
+.arch-party>span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.arch-party .dead{color:#b9ad94}.arch-party .dead .portrait{filter:grayscale(1) brightness(.72)}
+.arch-text p{margin:0 0 8px;line-height:1.5}.arch-text .arch-h{padding-top:0}
+.arch-hint{margin:6px 0 8px;color:#b9ad94}
+.arch-fact{display:grid;grid-template-columns:calc(96px*var(--ts,1)) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--bar-rule);
+ line-height:1.4}
+.arch-fact b{font-family:Cinzel,serif;font-size:var(--fs-meta);color:var(--gold2);line-height:1.7}
+.arch .hs-grid{margin:8px 0 16px}
+.arch-shut{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bar-rule)}
+.arch-shut ul{margin:0 0 6px;padding-left:20px;line-height:1.6}.arch-shut .small{color:#cdbd93}
+@media (max-width:620px){.arch-tiles.six{grid-template-columns:repeat(3,1fr)}.arch-fig{width:96px;height:120px}.arch-shut .btn{align-self:stretch}
+ .arch-fact{grid-template-columns:1fr;gap:0}}
