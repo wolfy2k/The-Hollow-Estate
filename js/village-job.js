@@ -40,8 +40,9 @@ function villageJobRefund(){ const j=villageJob(); if(!j)return; const c=village
 /** The week turns: the house (its charter is kept) or the worksite stands, or the level goes up.
  *  `done` waits until the village has shown it (`now` = the master carpenter's crew: no week, no scaffold before). */
 function villageJobWeek(now=false){ const v=villageData(),j=v.job; if(!j)return; delete v.job;
- if(j.up)G.upgrades[j.id]++; else if(j.plot!=null)worksRaise(j.id,j.plot);
- else { v.houses[j.id]=[j.x,j.y]; if(!v.owned.includes(j.id))v.owned.push(j.id); }
+ if(j.up){ G.upgrades[j.id]++; bookNote('level',{id:j.id,n:G.upgrades[j.id]+1}); }
+ else if(j.plot!=null){ worksRaise(j.id,j.plot); bookNote('site',{id:j.id}); }
+ else { v.houses[j.id]=[j.x,j.y]; if(!v.owned.includes(j.id))v.owned.push(j.id); bookNote('house',{id:j.id}); }
  v.done={id:j.id,...(j.up?{up:true}:{}),...(now?{now}:{})}; }
 /** Paid buildings the purse can cover while the builders are free. */
 function villagePlansReady(){ return villageBusyWhy()?[]:villagePlans().filter(b=>villageCost(b.id)>0&&villageCost(b.id)<=G.gold); }

@@ -62,7 +62,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script src="js/scene-lantern-art.js"></script>
 <script>(function(){
 if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))return;
-var FIG=12,ART=60,TOTAL=370, // rough download weights: a plain script = 1, a figure script, the painting; a wrong total only skews the bar
+var FIG=12,ART=60,TOTAL=373, // rough download weights: a plain script = 1, a figure script, the painting; a wrong total only skews the bar
  sum=0,shown=0,over=false,el=document.createElement('div');
 el.id='boot';el.setAttribute('aria-hidden','true');el.innerHTML='<canvas></canvas><i class="boot-bar"><b></b></i>';
 try{var st=JSON.parse(localStorage.getItem('hollow-estate-settings'));if(st&&st.motion&&st.motionSet)el.className='still'}catch(e){}
@@ -91,7 +91,7 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['clock','core','fixtures','smoke','checks','skills','foes','wager','road','people','errand','mine','summit','works','visits','perf','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['clock','core','fixtures','smoke','checks','skills','foes','wager','road','people','errand','mine','summit','works','archive','visits','perf','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/pictures.js"></script>
 <script src="js/i18n.js"></script>
@@ -113,6 +113,7 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <script src="js/state.js"></script>
 <script src="js/skills.js"></script>
 <script src="js/locations.js"></script>
+<script src="js/archive.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ui-widgets.js"></script>
 <script src="js/ui-modal.js"></script>
@@ -146,6 +147,8 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <script src="js/village-hero.js"></script>
 <script src="js/village-roster.js"></script>
 <script src="js/village-trinkets.js"></script>
+<script src="js/village-archive.js"></script>
+<script src="js/village-archive-page.js"></script>
 <script src="js/village-build.js"></script>
 <script src="js/village-keys.js"></script>
 <script src="js/village-works.js"></script>

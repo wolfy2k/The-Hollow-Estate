@@ -55,7 +55,26 @@
     if (!G.graveyard.length) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
     visitCome(k);
   }
-  /** ?fixture=village[&rest=abbey,sanitarium&visit=who&mood=won|boss|death|lost&week=N&weekly=snowman:2,crows&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** &book=N: the archivist has N weeks written down (every way a week can end) and has met a dozen foes; &read=1: half of it is paid for. */
+  function bookFixture(n, read) {
+    const b = bookData(), who = ['knight', 'nun', 'witch', 'hunter'].map(c => ({ n: newHero(c).name, c })), m = (id, at) => ({ m: id, ...(at ? { at } : {}), who });
+    const road = 'exterior', trips = [
+      { ...m(road), how: 'camp', from: 0, camp: 2, best: true, gold: 340, crests: 2, busts: 1, finds: [TRINKETS[1].key] }, null,
+      { ...m('short', 'estate'), how: 'done', gold: 610, crests: 3, busts: 0, finds: [] }, { ...m(road), how: 'foot', from: 1, camp: 1, gold: 90, crests: 0, busts: 1, finds: [] },
+      { ...m(road), how: 'lost', from: 2, camp: 3, best: true }, { ...m('boss', 'estate'), how: 'boss', seal: true, gold: 2300, crests: 6, busts: 4, finds: [TRINKETS[5].key, TRINKETS[2].key] },
+      { ...m(road), how: 'flare', from: 2, camp: 3, gold: 420, crests: 1, busts: 0, finds: [] }];
+    const ev = [[{ k: 'house', id: 'coach' }, { k: 'hire', n: 'Anna Havran', c: 'nun' }, { k: 'hire', n: 'Jan Sova', c: 'hunter' }], [{ k: 'home' }, { k: 'visit', who: 'widow', o: 'refuse' }],
+      [{ k: 'level', id: 'smith', n: 2 }], [{ k: 'visit', who: 'merchant', o: 'ware1' }, { k: 'left', n: 'Jan Sova' }], [{ k: 'found', id: 'estate' }], [{ k: 'stage', n: 1 }, { k: 'site', id: 'mine' }],
+      [{ k: 'top', n: 'Anna Havran', l: 6 }, { k: 'heir', n: 'Petr Vrba' }]];
+    G.week = n + 1; for (let w = 1; w <= n; w++) {
+      const t = trips[(w - 1) % 7]; b.weeks[w] = { ev: ev[(w - 1) % 7], ...(t ? { trip: t } : {}) };
+      if (t && t.how === 'lost') who.forEach(h => G.graveyard.push({ name: h.n, cls: h.c, level: 1, weapon: 0, week: w, cause: 'Fell on the Mountain Road.' }));
+    }
+    const foes = ['wolf', 'ghoul', 'footman', 'hulk', 'servant', 'doll', 'alpha', 'steward', 'widow', 'miner', 'bride', 'cert'];
+    foes.forEach((k, i) => { b.foes[k] = { w: 1 + i % n, n: i * 3 % 8 }; });
+    if (read) { b.read = bookPages().filter(w => w % 2 || w === 6); b.known = foes.filter((k, i) => i % 2 === 0); }
+  }
+  /** ?fixture=village[&book=N&read=1&rest=abbey,sanitarium&visit=who&mood=won|boss|death|lost&week=N&weekly=snowman:2,crows&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     villageConstructStop();
     window.__fixtureReady = false;
@@ -77,6 +96,7 @@
     _vWeekForce = p.weekly != null ? String(p.weekly).split(',').filter(Boolean) : null; if (p.week) G.week = Math.max(1, parseInt(p.week, 10) || 1);
     if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
     if (p.job) jobFixture(String(p.job));
+    if (p.book) bookFixture(Math.max(1, parseInt(p.book, 10) || 1), !!p.read);
     if (p.visit) visitFixture(String(p.visit));
     if (p.mood) moodFixture(String(p.mood));
     if (p.rest) restFixture(String(p.rest).split(','));

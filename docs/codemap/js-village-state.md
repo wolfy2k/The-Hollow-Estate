@@ -1,4 +1,4 @@
-# js/village-state.js · 153 lines
+# js/village-state.js · 156 lines
 Map village (the village screen): which house stands where on the build grid,
-Consts: VGRID:8 VMARGIN:8 VSIDE:9 VMID:9 VE:9 VBUILD:12 VLOC_ART:30 VLOC_SIZE:34 VLEVEL_ART:39 VDOOR_X:41 VSTYLE:43
-Functions: vLocSize:35 vLocGated:37 VDEFAULT:64 vBuildOf:69 vSize:70 vFits:72 villageData:80 villageStage:92 villageOwned:96 villageCost:98 villageRaise:101 villageHouses:108 villagePlans:110 villagePlace:112 villageDemolish:116 vFirstSpot:119 villageRichness:124 villageSig:126 villageSub:130 villageUpMark:152
+Consts: VGRID:8 VMARGIN:8 VSIDE:9 VMID:9 VE:9 VBUILD:12 VLOC_ART:31 VLOC_SIZE:35 VLEVEL_ART:40 VDOOR_X:42 VSTYLE:45
+Functions: vLocSize:36 vLocGated:38 VDEFAULT:66 vBuildOf:71 vSize:72 vFits:74 villageData:82 villageStage:94 villageOwned:98 villageCost:100 villageRaise:103 villageHouses:110 villagePlans:112 villagePlace:114 villageDemolish:118 vFirstSpot:121 villageRichness:126 villageSig:128 villageSub:132 villageUpMark:155

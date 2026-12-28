@@ -67,8 +67,11 @@ function vWeekNearer(cells,far,p,mids){ const edge=cells.filter(c=>c.x===0||c.y=
  const from=(edge.length?edge:cells).slice().sort((a,b)=>far(b)-far(a)||villageHash('crow'+a.k)-villageHash('crow'+b.k))[0];
    if(!from)return null;
  const to=mids.slice().sort((a,b)=>Math.hypot(a[0]-from.x,a[1]-from.y)-Math.hypot(b[0]-from.x,b[1]-from.y))[0],been=new Set();
+ // a full village has few free places: every step nearer than the last, and enough nearer ones left for the steps to come
+ const below=c=>new Set(cells.map(o=>Math.round(far(o)*10)).filter(d=>d<Math.round(far(c)*10))).size;
  let at=from; for(let i=0;i<p;i++){ const t=[0,.34,.6,.8][i],x=from.x+(to[0]-.5-from.x)*t,y=from.y+(to[1]-.5-from.y)*t;
-  const next=cells.filter(c=>!been.has(c.k)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]; if(!next)break;
+  const left=cells.filter(c=>!been.has(c.k)),near=left.filter(c=>(!i||far(c)<far(at)-.05)&&below(c)>=3-i);
+  const next=(near.length?near:left).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]; if(!next)break;
   at=next; been.add(at.k); }
  return at; }
 /** Out of the wood on the near side, once around the house whose middle is given, and back beside its own track. */

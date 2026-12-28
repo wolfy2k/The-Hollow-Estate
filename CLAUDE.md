@@ -87,6 +87,6 @@ review every walk frame with `node dev/fig_walk.cjs <cls>` + `python dev/fig_rev
 ## Design rules & status
 Foes' big attacks (shadows, the four kinds, what the player sees): **`docs/DESIGN-FOES.md`**, read it before touching `js/combat-foes.js` or `js/scene-omens.js`.
 Owner decisions for the Mountain Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
-The village economy (empty start, building prices and charters, the 9 houses' roles, relief, Supplies shop, provision prices/caps,
+The village economy (empty start, building prices and charters, the 10 houses' roles, relief, Supplies shop, provision prices/caps,
 trinket drop rates, loot scaling) is locked in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
 Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.

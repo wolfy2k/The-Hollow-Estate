@@ -29,7 +29,7 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
   upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0,sanitarium:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
   stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},village:{houses:{},owned:[]},shopStock:rollShopStock([]),store:{},
   coach:[],reliefUsed:{tavern:0,abbey:0,sanitarium:0},expedition:null,seenIntro:false,path:{best:0},
-  works:{cleared:[],sites:{}},visit:{seen:[],last:0},
+  works:{cleared:[],sites:{}},visit:{seen:[],last:0},book:{weeks:{},read:[],foes:{},known:[]},
   locations:defaultLocations(),quests:defaultQuests()}; }
 /** Storehouse limit of a provision: TUNE.shop.storeMult × its pack limit. */
 function storeCap(k){ return PROVISIONS[k].max*TUNE.shop.storeMult; }
@@ -88,7 +88,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.store=normalizeStore(g.store);
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0)),depart:normalizeDepart(g.path&&g.path.depart)};
- g.locations=defaultLocations(g.locations); g.works=normalizeWorks(g.works); g.visit=normalizeVisit(g.visit);
+ g.locations=defaultLocations(g.locations); g.works=normalizeWorks(g.works); g.visit=normalizeVisit(g.visit); g.book=normalizeBook(g.book);
  LOCATIONS.forEach(l=>{ if(l.prison&&locationCamp(l)<=g.path.best)g.locations[l.id]='discovered'; }); // a save older than the prisons
  g.quests=defaultQuests(g.quests); migrateFreed(g); revealInitialQuests(g);
  g.bossUnlocked=g.quests.revealed.includes('boss');

@@ -1,6 +1,6 @@
 # Finální specifikace ekonomiky, stavby vesnice a zásob — *The Hollow Estate*
 
-Tento dokument drží **platná pravidla a rozhodnutí vlastníka** o ekonomice: prázdná startovní vesnice, stavba za zlato, role všech 9 domů, úleva stresu, trinkety a zásoby (*Provisions*). Všechno je ve hře. Čísla žijí v kódu
+Tento dokument drží **platná pravidla a rozhodnutí vlastníka** o ekonomice: prázdná startovní vesnice, stavba za zlato, role všech 10 domů, úleva stresu, trinkety a zásoby (*Provisions*). Všechno je ve hře. Čísla žijí v kódu
 (`js/data-tuning.js`, `UPGRADES` v `js/hub-town.js`, `PROVISIONS` v `js/data.js`): když se liší, platí kód a tady je potřeba oprava. **Co hra skutečně dělá (příjmy, tempo, ztráty), je změřené v `docs/BALANCE-DATA.md`.** Kontrola proti kódu: 2026-12-22.
 
 Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → stres 45, jinak Affliction), při **200** infarkt (0 HP, Death's Door, stres 170). Zkratka **g/bod** = zlato za 1 odebraný bod stresu.
@@ -53,9 +53,9 @@ Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po 
 
 ---
 
-## 4. Kompletní přehled všech 9 budov, rolí a cen
+## 4. Kompletní přehled všech 10 budov, rolí a cen
 
-Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí mimo stavební mřížku). Všech 9 stávajících domů dostává čistou, nepřekrývající se roli. Celková cena placených staveb je **`3,300g`** (včetně Notice Boardu za `150g`).
+Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí mimo stavební mřížku). Jediná výjimka vlastníka je **Archive** (2026-12-27). Každý z 10 domů má čistou, nepřekrývající se roli. Celková cena placených staveb je **`3,450g`** (včetně Notice Boardu a Archivu, každý za `150g`).
 
 | Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`, `Lv 1–3`) |
 |---|---|---:|---|---|
@@ -63,6 +63,7 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 | **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `700g`** + **směna `170g → ◆/♟`** | Žádné |
 | **1. vlna** | **Graveyard** (`graveyard`) | **150g** | Kronika padlých + noví rekruti přicházejí se stresem **`0`** a **bez negativního quirku** | Žádné |
 | **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, estate questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
+| **1. vlna** | **Archive** (`archive`) | **150g** | Písař prodává čtení: **kroniku** po týdnech a **poznámky o nepřátelích**, které už parta potkala. **Do hry nic nedává** (viz níže) | Žádné |
 | **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `21◆` (+1 slot, −10g) |
 | **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆`, `26◆`, `43◆` (max úroveň výbavy 3–7) |
 | **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟`, `26♟`, `41♟` (max úroveň tréninku 3–7) |
@@ -92,6 +93,12 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
      - **`170g → +1 ◆ Crest`**
      - **`170g → +1 ♟ Bust`**
      - *Rovnováha:* Nález dědictví na cestě dává 1–2 kusy, takže `170g` za kus je cena, za kterou se broker skutečně vyplatí použít při deficitu. Všechny upgrady budov dohromady stojí 180 ◆ + 163 ♟.
+
+- **`Archive` (`archive`) — `150g` (rozhodnutí vlastníka 2026-12-27):**
+   - Zapisuje se **od prvního týdne, i když dům nestojí**; dům záznamy jen zpřístupní. Starý save začíná s prázdnou kronikou.
+   - **Každý týden je zvláštní stránka a platí se jednou.** Minulý týden stojí `30g`, za každý týden zpátky je to o `10g` víc (`TUNE.archive.page`, `pageStep`), takže nepřečtená stránka týden co týden zdražuje. Běžící týden se neprodává.
+   - **Poznámky o nepříteli** se platí jednou: běžný `150g`, velký `300g`, boss `500g`. Jsou **jen ke čtení**, v souboji nic nemění. Nepřítel, kterého nikdo nepotkal, v seznamu není.
+   - Vedle návštěv a pozdních vylepšení je to další dobrovolné utrácení pro pozdní hru; na sílu party nemá vliv.
 
 2. **`Graveyard` (`graveyard`) — `150g`:**
    - Dokud nestojí, noví rekruti z `newHero()` mají stres `RI(0, 15)` a 45% šanci na negativní quirk.

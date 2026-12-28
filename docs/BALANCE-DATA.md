@@ -28,6 +28,8 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
 - (prázdný: tabulky níž jsou z 2026-12-27 a obsahují všechno do verze 1.182 i slovo Fit pro celý quest. Starší záznamy jsou v historii gitu tohoto souboru.)
 
+- 2026-12-27: **Archive** (150 g, stránky od 30 g, poznámky o nepřátelích 150–500 g). Nic nedává, takže síla party beze změny; bot ho nestaví. Hráč, který ho chce, odloží jeden týden stavby a pár set zlatých.
+
 ### Co ukázalo měření 2026-12-27
 - **Slovo Fit slibovalo u dlouhých questů moc.** Hodnotilo jeden souboj, ne řadu. Poslušný hráč šel na The Deep Winter jako na „Comfortable“ a dokončil ho v 54 % pokusů (The Thirteenth Level 50 %,
   Before the Storm 49 %): skoro nikdo neumřel, parta se jen utahaná vracela. Nově se poměr násobí √(místností / 5,4) (`locations.fit.questRooms`). Nepřátelé ani odměny se nezměnili.

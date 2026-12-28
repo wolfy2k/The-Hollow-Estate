@@ -274,7 +274,19 @@ interface Game {
   works?: { cleared: number[]; sites: Record<string, WorkSite> };
   /** Who waits in the village, whose turn it was and the favours still open (js/village-visit.js). */
   visit?: VisitState;
+  /** The archivist's records (js/archive.js). */
+  book: Book;
   settings?: Record<string, any>; muted?: boolean; last?: any; /** The line-up kept at the Road Gate (front first, null = an empty place). */ party?: (string | null)[]; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
+}
+
+/** The archivist's records: a page a week (ev = notes in the order they happened, trip = the expedition), pages paid for (read), foes met
+    (w = first week, n = slain) and foes whose notes are paid for (known). */
+interface Book { weeks: Record<number, BookWeek>; read: number[]; foes: Record<string, { w: number; n: number }>; known: string[] }
+interface BookWeek { ev: Array<{ k: string; [x: string]: any }>; trip?: BookTrip }
+/** m = quest id, at = place id (none = the road), how = lost | flare | foot | camp | back | done | boss, who = who marched (name, class). */
+interface BookTrip {
+  m: string; at?: string; how: string; who: { n: string; c: string }[]; from?: number; camp?: number; best?: boolean; seal?: boolean;
+  gold?: number; crests?: number; busts?: number; finds?: string[]; freed?: { n: string; c: string };
 }
 
 /** The builders' job: a paid house on its site (x, y = top-left grid cell), `up` = the next level of a standing house, or a worksite on `plot`. */
@@ -320,5 +332,7 @@ interface UIState {
   vJobT?: number;
   /** The visit window: the choice whose rows are shown ('' = the two choices); the visitor just answered, on the way out. */
   visitStep?: string; visitGo?: { k: string; at: number[]; board: boolean } | null;
+  /** The Archive: which book, the page open in each, and on a phone whether the page shows instead of the list. */
+  archTab?: string; archWeek?: number; archFoe?: string; archOpen?: boolean;
   vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[]; /** Phones: the Notice Board a window was opened from (its scroll, the tile). */ vBoardBack?: { top: number; act: string; a1?: string } | null; /** Road Gate: the chosen rank (0 = front), or the chosen hero who waits for a place. */ embSlot?: number | null; embHero?: string | null; /** Road Gate: the ready-made party tapped last. */ embPreset?: string;
 }

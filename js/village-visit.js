@@ -217,10 +217,10 @@ function visitWeek(){ const v=visitData(),T=TUNE.visits; delete v.now; visitHeir
 function visitHeir(){ const v=visitData(); if(!v.heir||G.week<v.heir||G.roster.length>=rosterCap())return;
  const h=newArrival(visitHeirLevel()),good=QUIRKS_POS.map(q=>q.key); h.quirks=[]; h.stress=0;
  while(h.quirks.length<TUNE.visits.who.family.quirks)h.quirks.push(good.splice(RI(0,good.length-1),1)[0]);
- h.hp=maxHp(h); G.roster.push(h); delete v.heir; v.came=h.id; }
+ h.hp=maxHp(h); G.roster.push(h); bookNote('heir',{n:h.name}); delete v.heir; v.came=h.id; }
 /** The choices of whoever waits now. */
 function visitOpts(){ const now=visitNow(); return now?VISITORS[now.k].opts(now):[]; }
 /** Take a choice (`arg` = the picked row, where there are rows): the visitor leaves. The news, or null when it cannot be taken. */
 function visitDo(id,arg){ const o=visitOpts().find(x=>x.id===id); if(!o||o.why)return null;
  if(o.rows&&!o.rows().some(r=>r.arg===arg&&!r.why))return null;
- const text=o.run(arg); delete visitData().now; return text; }
+ const text=o.run(arg); bookNote('visit',{who:visitData().now.k,o:id}); delete visitData().now; return text; }

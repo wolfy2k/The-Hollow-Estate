@@ -219,6 +219,9 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-hero.js` | the hero on the hero page: whole and breathing, posed by the figure press; its loop runs only while the figure can be seen |
 | `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, dismiss) |
 | `js/village-trinkets.js` | trinkets on the hero page: two worn slots that stay in view, tiles of the spare ones, the swap; `TRINKET_ART` = their pictures |
+| `js/archive.js` | the archivist's records (`G.book`): notes of the village, expeditions, foes met; what a page or a foe costs (rules only, loaded by the simulator) |
+| `js/village-archive.js` | the words of a week: notes, visits, how an expedition ended |
+| `js/village-archive-page.js` | the Archive's window: list of weeks or foes beside the open page, the notes on a foe |
 | `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
 | `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
 | `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |
@@ -227,7 +230,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-guide.js` | first steps of a new campaign: the 4-step card and the pulse (`.vg-hi`) on the one thing to press; the step is computed from the campaign state, ends with the first expedition, on Skip, or with the tutorial off |
 | `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
-| `assets/v-*.webp` | cut-out, high-angle art: 9 houses, `v-gate` & `v-gate-port`, `v-camp` (the source of the map's `v-camp-*`, itself used by Embark and the road map), `v-lands`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites are `v-lodge`, `v-goldmine` and `v-veterans` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture) |
+| `assets/v-*.webp` | cut-out, high-angle art: 10 houses, `v-gate` & `v-gate-port`, `v-camp` (the source of the map's `v-camp-*`, itself used by Embark and the road map), `v-lands`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites are `v-lodge`, `v-goldmine` and `v-veterans` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture) |
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `villageNeeds`, `noticeBoardHTML`),
 `hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (hero rules; the roster dialog and hero page are drawn in `village-roster.js`, hero upgrades, `recruit`).
@@ -235,7 +238,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 ## State and saving
 
 - `G.village = { houses: { id: [x, y] }, owned, job?, done? }` is the saved village data (top-left cell of each standing house; `job` / `done`: the builders, above). A save without it gets
-  `VDEFAULT` (all nine houses standing). A demolished house is simply absent; `villageData()` repairs bad or overlapping entries.
+  `VDEFAULT` (all ten houses standing). A demolished house is simply absent; `villageData()` repairs bad or overlapping entries.
 - UI-only (not saved): `UI.vBuild`, `UI.vSel`, `UI.vPlace`, `UI.vScroll`. Declared in `dev/types.d.ts`.
 - The first-visit tip lives in the settings (`localStorage` `hollow-estate-settings`).
 
@@ -249,6 +252,14 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 | Blacksmith, Guild Hall | every hero with level pips, price and next-level preview per upgrade (`pageForge`) |
 | Supplies | storehouse list, Restock the usual pack, curios beside the heirloom broker (`pageShop`) |
 | Graveyard | the fallen as a list with epitaphs (`pageGraveyard`) |
+| Archive | two books, Chronicle and Foes (`archiveDialog`, `js/village-archive-page.js`): below |
+
+**The Archive** uses the Roster's frame (`.ros`): the list on the left, the open page on the right; an upright phone shows one at a time, with
+"All weeks" / "All foes" at the foot. The list says everything needed to choose: bright = read, dim with a price = for sale; weeks in tens, foes in
+Bosses / Big foes / Foes. A page that is not paid for says what will stand in it, its price and one button; nothing is hidden behind a second window.
+The arrows (also the arrow keys) turn to the next page. The records are written from the first week, house or not: a new kind of event is one
+`bookNote(kind,{ids})` where it happens and one entry of `BOOK_NOTES`; a new choice of a visitor needs its line in `BOOK_VISITS` (the smoke step fails without).
+A note keeps ids, keys and names, never a sentence. The notes on foes are for reading only and change no rule; a foe no party has met is not listed.
 
 Every page: the house picture and name stay fixed at the top (the purse is in the top bar, which stays in use: `docs/DESIGN-SYSTEM.md`, "One frame"), fact chips
 under it (never what the intro line or a button already says), compact rows, the reason buttons are off said once (`pgWhy`), and the

@@ -45,7 +45,7 @@ function boardHint(room){ const b=locationBoardOf(room);
  return b?Tx('The signpost to {n} stands here — tap it to go in',{n:locationById(b.id.slice(4)).n}):''; }
 /** Standing at camp c (arriving or setting out) discovers the place there. Returns the place when newly found. */
 function discoverAtCamp(c){ const l=locationAtCamp(c); if(!l||locationDiscovered(l.id))return null;
- G.locations[l.id]='discovered'; revealInitialQuests(); if(EXP)EXP.foundHere=true; save(); return l; }
+ G.locations[l.id]='discovered'; revealInitialQuests(); if(EXP)EXP.foundHere=true; bookNote('found',{id:l.id}); save(); return l; }
 /** The fanfare of a discovery (after the camp's own event). */
 function discoveryFx(l){ SFX.bell(); SFX.fanfare();
  showEvent(Tx('{place} discovered',{place:l.n}),Tx('Tap its signpost to go in.'),{icon:'sign'}); }

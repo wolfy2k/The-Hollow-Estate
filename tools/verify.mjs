@@ -42,13 +42,13 @@ const RULES = [
   [/^dev\/dev-wager\.js$/, ['wager']],
   [/^dev\/dev-road\.js$/, ['ways']],
   [/^dev\/dev-people\.js$/, ['people']],
-  [/^dev\/dev-works\.js$/, ['economy']],
+  [/^dev\/dev-(works|archive)\.js$/, ['economy']],
   [/^dev\/dev-visits\.js$/, ['visit']],
   [/^dev\/dev-perf\.js$/, ['perf']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
   [/^js\/(data-prisons|scene-interior-prison)\.js$/, ['location', 'errand', 'village']],
   [/^dev\/dev-summit\.js$|^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['summit', 'errand']],
-  [/^js\/(village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit', 'perf']],
+  [/^js\/(archive|village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit', 'perf']],
   [/^js\/embark(-drag|-party)?\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
   [/^js\/(expedition-(exterior|camp|paths|people|map-land|dark|gate|curio|walk|finish|map|wager)|locations|scene-exterior[\w-]*|scene-camp-gather)\.js$/, ['road', 'location', 'mine', 'summit', 'perf']],
@@ -68,7 +68,7 @@ const RULES = [
 
 /* Files the balance simulator (tools/sim.mjs) loads or is: a change runs its selftest (~1 s), so a game edit that breaks the vm
    loader (a new DOM call in a logic file, a renamed function) is caught here. Its file list: FILES in tools/sim/engine.mjs. */
-const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-visit|village-growth|embark|embark-party'
+const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|archive|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-visit|village-growth|embark|embark-party'
   + '|expedition[\\w-]*|combat[\\w-]*)\\.js$|^tools/sim');
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);

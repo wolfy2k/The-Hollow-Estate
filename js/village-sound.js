@@ -17,6 +17,7 @@ const VSOUND={
  tavern:(v,pan)=>{ sfxPlay('murmur',{v,pan}); vsDance(v,pan); },
  abbey:(v,pan)=>sfxPlay('chant',{v:v*.6,pan}),
  graveyard:(v,pan)=>sfxPlay('crow',{v,pan}),
+ archive:(v,pan)=>sfxPlay('page',{v,pan}),
  coach:(v,pan)=>{ if(G.coach.length)sfxPlay('horse',{v,pan}); },
  sanitarium:(v,pan)=>{ if(G.roster.some(h=>h.affliction))sfxPlay('wail',{v:v*.25,pan,rate:.62}); }};
 /** The house sounds near the middle of the map view: [{id, v, pan}]. */
