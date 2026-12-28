@@ -144,7 +144,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    // a hero taking a hit reddens the screen EDGES; ordinary hits no longer
    // flash the whole screen (only a crit keeps its brief gold flash)
    if(t.side==='hero')vignette(crit?.85:(heavy||lethal)?.65:.5);
-   if(crit)flash('255,200,80',t.side==='hero'?.2:.3,{x:t.x,y:cy(t)});
+   if(crit){ flash('255,200,120',t.side==='hero'?.12:.18,{x:t.x,y:cy(t)}); s.critT=reducedMotion()?0:1; }
    t.recoil=PORTRAIT?0:dir*(16+dmg*1.5);
    fxImpact(t,skill,PORTRAIT?(actor.x<=t.x?1:-1):dir,crit||heavy||lethal);
    if(crit)burst(t.x,cy(t),18,'255,215,106',300,.75,3.2);
@@ -212,8 +212,10 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
   let died=false;
   for(const kind of ['bleed','blight']){ const d=u.dots[kind]; if(!d||again)continue;
    clog(Tx(kind==='bleed'?'{who} suffers {dmg} bleed damage.':'{who} suffers {dmg} blight damage.',{...unitT(u),dmg:d.dmg}));
-   if(kind==='bleed'){SFX.bleed(panAt(u.x));burst(u.x,cy(u),22,'158,16,20',170,.8,3.2,520,'blood');}
-   else{SFX.blight(panAt(u.x));motes(u.x,cy(u),14,'150,230,100');burst(u.x,cy(u),9,'104,160,62',50,1.1,17,-40,'smoke');}
+   if(kind==='bleed'){SFX.bleed(panAt(u.x));burst(u.x,cy(u),22,'158,16,20',170,.8,3.2,520,'blood');
+    fxStain('blood',u.x,u.y+12,UH(u)*.2);}
+   else{SFX.blight(panAt(u.x));motes(u.x,cy(u),14,'150,230,100');burst(u.x,cy(u),9,'104,160,62',50,1.1,17,-40,'smoke');
+    fxAura('poison',u,1,.6);}
    floater(u.x,fy(u,55),d.dmg+' '+(kind==='bleed'?Tx('BLEED'):Tx('BLIGHT')),
     kind==='bleed'?'#ff6a5c':'#9fe86a',30);
    u.flash=1; u.recoil=(u.side==='hero'?-1:1)*12;

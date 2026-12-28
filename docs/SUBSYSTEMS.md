@@ -46,6 +46,11 @@
   coords while drawing; figures call `sceneFigureLight` (one pool per side). The lantern (`js/scene-lantern-art.js`: chain, brass, flame) and its glass (`lanternGlass`, four panes = light bands) is
   the light gauge, carried or set down at camp (`lanternBody`); the Light button beside Map (4-pane gauge = band +
   what the light does now, `torchEffects(band)`) opens the lantern panel, which shares the map's `#minimap` panel (`s.lightOpen`, key L).
+- **Combat effects as light** (`js/scene-fx-aura.js`): `skillElem` says what a skill is made of; `fxImpact` calls `fxAura(el,unit,dir,k)`, which holds the
+  unit for about a second (`FXAURA`: flames, crystals, fumes, a shaft, shades, a cut; `FXAURA_BACK`: its half behind the figure) and leaves a mark on the floor (`fxStain`).
+  Auras and flying flasks, orbs and shards are lights (`FX_LIT`: colour, strength, reach): `fxBack` lays them on wall and floor behind the figures and opens the dark (`sceneLight`),
+  `fxSpot` gives each figure the strongest one, which the press's shader paints on it (`lit` in `scene-press-gl.js`; the 2D fallback goes without). They show more the less light the party has.
+  A crit darkens the backdrop for a blink (`s.critT`), not with reduced motion. A new element: a line in `FX_COL`, `FX_LIT`, `FX_LAST`, `FXAURA`.
 - **Errand** (curio / stash): one random hero walks up to the object, takes the outcome, walks home. State is only `scene().errand = {id,u,dir}`
   (u 0..1 along his route, dir 1/-1/0), owned by `expedition-errand.js` (`errandOut` starts him WITH the party's short step, `errandReturn` runs
   with `returnWalk`). Where he is drawn is never stored: `errandPose(i,u,dir)` (scene-errand.js) recomputes it each frame from the live layout, so

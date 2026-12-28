@@ -204,6 +204,7 @@ function rankBadge(ctx,x,y,i,hero,col){ const front=i===0;
   if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8);}
 }
 function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
+ fxCritDark(ctx,s,dt); fxBack(ctx,s); // the light of the effects on wall and floor (scene-fx-aura.js)
  // rank badges on the floor: numbered diamonds, front rank brightest,
  // with a chevron pointing toward the opposing line
  const targeting=C.phase==='player'&&C.selSkill!=null;
@@ -227,7 +228,7 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,
  drawOpenSigns(ctx,C); drawOmenSigns(ctx,omen,t); omenGlow(ctx,C,omen);
 }
 function drawEffects(ctx,t,dt){ const s=scene();
- fxRings(ctx,s,dt); fxProjectiles(ctx,s,t,dt); fxSlashes(ctx,s,dt); fxImpacts(ctx,s,dt); fxMoments(ctx,s,dt);
+ fxRings(ctx,s,dt); fxAuras(ctx,s,dt); fxProjectiles(ctx,s,t,dt); fxSlashes(ctx,s,dt); fxImpacts(ctx,s,dt); fxMoments(ctx,s,dt);
  fxParticles(ctx,s,t,dt); // scene-fx-draw.js
  fxFloaters(ctx,dt,s);
 }
