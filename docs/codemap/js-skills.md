@@ -1,3 +1,3 @@
-# js/skills.js · 118 lines
+# js/skills.js · 128 lines
 Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
-Functions: skillLevel:7 skillOpen:9 heroPick:11 heroHasSkill:13 heroSkills:15 isSpecial:17 specialSay:18 skillsAtNext:20 limitText:24 comboWords:27 healRange:34 dotOf:37 boonFacts:41 harmFacts:64 skillFacts:87 skillTags:92 hitRange:111 skillDmg:114 skillRole:116
+Functions: skillLevel:7 skillOpen:9 placesFree:11 heroPlaces:15 placeChoice:20 placeHarmless:23 heroSkills:25 isSpecial:27 specialSay:28 skillsAtNext:30 limitText:34 comboWords:37 healRange:44 dotOf:47 boonFacts:51 harmFacts:74 skillFacts:97 skillTags:102 hitRange:121 skillDmg:124 skillRole:126

@@ -27,7 +27,7 @@ const TUNE={
   fledHeal:.25, // foes you fled from recover this share of their max HP before you meet them again (no chip-and-return)
   critHeroStress:6, critPartyStress:1, critKillStressHeal:2,
   dodgeThreshold:12, heavyDmgAbs:14, heavyDmgFrac:.28,
-  skillLevels:[0,0,0,2,2,4], // hero level (0-based) opening each of a class's six skills; of 3, 4, 5 a hero carries one (Hero.pick)
+  skillLevels:[0,0,0,2,2,4], // hero level (0-based) opening each of a class's six skills; a hero carries four (heroPlaces)
   dazedRounds:2,           // after a lost turn: no new stun this round and the next, but stun combos still count
   lowHp:.5, blockMult:.5,  // "badly hurt" = under this share of max HP; a blocked blow does this share of its damage
   // foes answer the skills heroes gain on the way: from camp `from` on, +hp / +dmg per camp up to `cap` camps later (inside a fight only:

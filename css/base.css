@@ -54,9 +54,6 @@ button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.4)}
 .btn-danger{color:#eda797}
 @media (hover:hover) and (pointer:fine){.btn-danger:hover:not(:disabled){color:#eda797}}
 .btn-sm{min-height:40px;padding:6px 14px}
-/* a side matter inside a card, one line high; a finger may miss it by 8px */
-.btn-xs{position:relative;min-height:26px;padding:1px 9px;font-size:calc(12px*var(--ts,1));letter-spacing:.04em}
-.btn-xs::after{content:'';position:absolute;inset:-8px}
 .btn[aria-pressed="true"],.btn.btn-on{background:var(--on);color:#ffe9a8;box-shadow:var(--on-line)}
 /* gauge prop: the line along the bottom is the button's own meter, so "open" is the plate alone (the amber line would read as a full meter) */
 .btn.btn-gauge[aria-pressed="true"]{box-shadow:none}

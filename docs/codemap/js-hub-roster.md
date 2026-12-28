@@ -1,4 +1,4 @@
-# js/hub-roster.js · 106 lines
+# js/hub-roster.js · 108 lines
 Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 Consts: HERO_UP:7
-Functions: heroUpBase:11 heroUpCost:12 heroUpMax:16 heroUpName:18 heroUpWhy:20 heroUpPreview:25 heroUp:31 levelUpWhy:37 levelUpPreview:40 levelUpDearer:49 levelUpHero:52 pickSkill:64 spentGold:68 upWeapon:69 upArmor:70 upSkill:71 equipTrinket:72 unequipTrinket:73 dismissHero:75 dismissNo:77 dismissCost:79 dismissYes:80 shuffleCost:85 shuffleCoach:87 rosterLine:90 recruitCost:97 recruit:98
+Functions: heroUpBase:11 heroUpCost:12 heroUpMax:16 heroUpName:18 heroUpWhy:20 heroUpPreview:25 heroUp:31 levelUpWhy:37 levelUpPreview:40 levelUpDearer:49 levelUpHero:52 pickWhy:64 pickSkill:67 spentGold:70 upWeapon:71 upArmor:72 upSkill:73 equipTrinket:74 unequipTrinket:75 dismissHero:77 dismissNo:79 dismissCost:81 dismissYes:82 shuffleCost:87 shuffleCoach:89 rosterLine:92 recruitCost:99 recruit:100

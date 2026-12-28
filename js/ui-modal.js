@@ -202,7 +202,8 @@ function helpRoad(){ return [
 function helpFight(){ return [
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
      +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
-     +'skills</b>, chooses a <b>fourth at Level {l4}</b>; from Level {l5} a <b>master skill</b> may take its place (once per fight). '
+     +'skills</b>. From <b>Level {l4}</b> it carries four and you choose two of them on the hero’s page; at Level {l5} a <b>master '
+     +'skill</b> joins the choice (once per fight). '
      +'◆ on a skill are the uses left in this fight; a number means rounds of rest. Skills that hit marked, stunned, '
      +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)}),
    Tx('<b class="gold">Shadows</b> are warnings. Now and then a foe gives up its turn, the light sinks and its shadow falls: next round it '

@@ -1,6 +1,6 @@
 /* The Hollow Estate · js/village-roster.js
    The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, dismissing;
-   its trinkets: village-trinkets.js).
+   its skills: village-skills.js, its trinkets: village-trinkets.js).
    Uses the shared page pieces of village-pages.js; the rules it calls stay in hub-roster.js.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -43,7 +43,7 @@ function rosterFoot(n){ const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
  const ls=old?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
- if(!same)UI.trkPick=null; // a trinket half swapped does not wait for another hero or another visit
+ if(!same){ UI.trkPick=null; UI.skillAt=undefined; } // a trinket half swapped does not wait for another hero or another visit
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;
  const rest=G.roster.filter(x=>x.resting).length,aff=G.roster.filter(x=>x.affliction).length;
  const spare=G.trinkets.filter(t=>!G.roster.some(x=>x.trinkets.includes(t))).length;
@@ -61,7 +61,7 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
   const at=s.indexOf(h),L=s.length; heroFigure(h,L>1?[s[(at+1)%L],s[(at+L-1)%L]]:[]); } }
 /** Show a hero (from the list: 'pick', from the map: none, a redraw: 'again'); on a phone this opens the hero page. */
 function heroDetail(id,from){ const h=heroById(id); if(!h)return;
- if(from!=='again'){ SFX.click(); UI.heroAsk=UI.trkPick=null; UI.rosOpen=true; }
+ if(from!=='again'){ SFX.click(); UI.heroAsk=UI.trkPick=null; UI.skillAt=undefined; UI.rosOpen=true; }
  UI.selHero=id; rosterDialog(); }
 /** Phones: back from the hero page to the list. */
 function rosterBack(){ SFX.click(); UI.rosOpen=false; UI.heroAsk=UI.trkPick=null; rosterDialog(); }
@@ -150,28 +150,6 @@ function heroGearHTML(h){ const st=heroStats(h);
   :`<span class="small">${Tx('{v} not built',{v:v.n})}</span>`; };
  return `<h3 class="cz hp-h">${Tx('Gear & training')}</h3><div class="hp-gear">${Object.keys(HERO_UP).map(row).join('')}</div>
   <div class="hp-where"><span class="small">${Tx('Upgraded at')}</span>${where('smith')}${where('guild')}</div>`; }
-/** Skills by the level that opens them: three from the start, then a fourth to choose, from Level 5 also the master (free swap). */
-function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,busy=!!(G.expedition&&G.expedition.party.includes(h.id));
- const card=i=>{ const s=sks[i],open=skillOpen(h,i),on=heroHasSkill(h,i),pick=i>2,tap=pick&&open&&!on&&!busy,d=skillDmg(s,st);
-  const tag=!open?`${barIcon('lock')} ${Tx('Level {level}',{level:skillLevel(i)})}`:pick?on?`✓ ${Tx('Chosen')}`:busy?'':Tx('Choose'):'';
-  return `<div class="hp-skill${on?' on':''}${i===c.special.i?' special':''}${open?'':' shut'}${tap?'':' lock'}" ${tap
-   ?`tabindex="0" role="button" data-act="pickSkill" data-a1="${h.id}" data-a2="${i}"
-    aria-label="${Tx('Choose {skill}',{skill:esc(s.n)})}"`:''}>
-   <div class="hs-top">${i===c.special.i?emblem(h.cls):''}<b>${s.n}</b><span class="hs-tag">${tag}</span></div>
-   <div class="hs-line">${skillRanksHTML(s)}${skillShowBtn(h,i,s)}</div>
-   <span class="hs-rules">${[...(d?[Tx('{x} damage',{x:d[0]+'–'+d[1]})]:[]),...skillFacts(s,st)].join(' · ')}</span>
-   <span class="small">${s.desc}</span></div>`; };
- const row=(title,note,ids)=>`<div class="hs-row" data-row="${ids[0]}"><h4>${title}${
-  note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
-   ids.map(card).join('')}</div></div>`;
- return `<h3 class="cz hp-h">${Tx('Skills')}</h3>
-  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes’ ranks 1·2·3·4.')}</p>
-  ${row(Tx('The special'),c.special.say,[c.special.i])}
-  ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
-  ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')
-    :skillOpen(h,3)?Tx('swap for free, any time in the village'):'',[3,4])}
-  ${row(Tx('Level {level}: the master skill',{level:skillLevel(5)}),
-    Tx('may take the place of the fourth'),[5])}`; }
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${

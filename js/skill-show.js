@@ -20,7 +20,8 @@ function showFate(k,u,fn){ if(k in SHOW_LUCK)return SHOW_LUCK[k]; if(k==='crit')
 function showParty(h,i){ const sk=CLASSES[h.cls].skills[i],at=sk.from.includes(1)?0:2;
  const level=Math.max(h.level,TUNE.combat.skillLevels[i]),mine={level,weapon:h.weapon,armor:h.armor,skill:h.skill};
  const well={stress:20,affliction:null,virtue:null,resolved:true,breaking:false,resting:false};
- const me={...JSON.parse(JSON.stringify(h)),...well,level,pick:i>2?i:3},names=[...NAMES_M,...NAMES_F].filter(n=>n!==h.name.split(' ')[0]);
+ const me={...JSON.parse(JSON.stringify(h)),...well,level,third:undefined,pick:i>2?i:3};
+ const names=[...NAMES_M,...NAMES_F].filter(n=>n!==h.name.split(' ')[0]);
  const some=(l,n)=>l.filter(c=>c!==h.cls).slice(0,n).map(cls=>({id:'show-'+cls,cls,xp:0,quirks:[],trinkets:[],pick:3,...mine,...well,
   name:names[cls==='witch'?NAMES_M.length:Object.keys(CLASSES).indexOf(cls)%NAMES_M.length]}));
  const front=some(SHOW_WITH.front,at||1),back=some(SHOW_WITH.back,at?1:2),l=at?[...front,me,...back]:[me,...front,...back];
@@ -71,11 +72,8 @@ function skillShowRec(h,i){ const P=showParty(h,i),sk=CLASSES[h.cls].skills[i],o
  o.acts=[{r:1,f:[],st:o.start.st},{u:P.me,s:sk.key,t:on,f:[]},...showAfter(sk,P,on)]; return o; }
 
 /* ---- the page ---- */
-/** The skills in the order of the hero page (heroKitHTML): the special first. */
-const showOrder=h=>{ const s=CLASSES[h.cls].special.i; return [s,...[0,1,2,3,4,5].filter(i=>i!==s)]; };
-/** The button on a skill's card. */
-const skillShowBtn=(h,i,sk)=>uiBtn({label:`${barIcon('play')}<span>${Tx('Preview')}</span>`,act:'skillShow',a1:h.id,a2:i,
- size:'xs',cls:'hs-play',aria:Tx('Preview {skill}',{skill:esc(sk.n)})});
+/** The skills in the order of the hero page: the two that are always carried, then those to choose from. */
+const showOrder=h=>[...heroPlaces({...h,level:0}),3,4,5];
 /** The hero's page in the open Roster, if it is his. */
 const showBox=id=>/** @type {HTMLElement|null} */($(`#modal-root .ros .ros-detail[data-is="${id}"]`));
 /** Around the stage: the skill's name above, its rules below. */
@@ -86,6 +84,7 @@ function skillShowHTML(){ const {id,i}=RP.show,h=RP.G.roster.find(x=>x.id===id),
    aria:Tx('Back to the hero')})}</span></div>
   <canvas id="game" role="img"></canvas><div id="msg"></div><div id="rp-bar"></div>
   <p class="hs-rules">${[...(d?[Tx('{x} damage',{x:d.join('–')})]:[]),...skillFacts(sk,st)].join(' · ')}</p>
+  <p class="small">${sk.desc}</p>
   <p class="small">${Tx('In the preview every chance comes true. In a fight the numbers above decide.')}</p></div>`; }
 /** The bar under the stage: the skill before, again, the next. */
 function skillShowBar(){ const p=RP.paused,b=(art,name,act,a1,aria)=>pouchBtn({art,name,act,a1,aria});
@@ -108,8 +107,9 @@ async function skillShow(id,i){ const h=(RP?RP.G:G).roster.find(x=>x.id===id),at
 /** The next skill (1) or the one before (-1), round and round. */
 function skillShowStep(d){ const {id,i}=RP.show,l=showOrder(RP.G.roster.find(x=>x.id===id));
  skillShow(id,l[(l.indexOf(i)+ +d+l.length)%l.length]); }
-/** Back on the hero page, at the card it was opened from. */
-function skillShowBack(show,top){ rosterDialog(); const box=showBox(show.id); if(!box)return; box.scrollTop=top;
+/** Back on the hero page, at the skill that was seen last, in its place. */
+function skillShowBack(show,top){ const h=heroById(show.id); if(h)UI.skillAt=skillPlaceOf(h,show.i);
+ rosterDialog(); const box=showBox(show.id); if(!box)return; box.scrollTop=top;
  const b=/** @type {HTMLElement|null} */(box.querySelector(`[data-act="skillShow"][data-a2="${show.i}"]`)); if(!b)return;
  b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest'}); }
 registerFns({skillShow,skillShowStep});

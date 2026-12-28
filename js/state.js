@@ -9,6 +9,8 @@ const SAVE_KEY='hollow-estate-campaign';
 /** @type {Expedition} */ let EXP=null;
 /** @type {UIState} */
 let UI={screen:'title',vBoardOpen:false,selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0}};
+/** A skill's index as it stands in a save, or undefined. */
+const skillIndex=v=>[0,1,2,3,4,5].includes(v)?v:undefined;
 function newHero(cls,level=0){ const female=['warden','witch','pilgrim','nun'].includes(cls)||Math.random()<.4;
  const taken=new Set(G?G.roster.concat(G.coach||[]).map(h=>h.name.split(' ')[0]):[]);
  let first=female?pick(NAMES_F):pick(NAMES_M);
@@ -97,7 +99,8 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
   h.trinkets=Array.isArray(h.trinkets)?h.trinkets:[]; h.level=clamp(+h.level||0,0,maxHeroLevel());
   h.xp=Math.max(+h.xp||0,xpForLevel(h.level)); h.stress=clamp(+h.stress||0,0,200); h.weapon=+h.weapon||0;
-  h.armor=+h.armor||0; h.skill=+h.skill||0; h.pick=h.pick===4||h.pick===5?h.pick:3; delete h.kit;
+  h.armor=+h.armor||0; h.skill=+h.skill||0; delete h.kit;
+  h.pick=skillIndex(h.pick)??3; h.third=skillIndex(h.third); // what the class cannot place is put right by heroPlaces
   // hp 0 is Death's Door mid-expedition, not a corrupt value — never resurrect to full
   h.hp=(h.hp==null||isNaN(+h.hp))?maxHp(h):clamp(Math.round(+h.hp),0,maxHp(h)); });
  g.roster.concat(g.coach).forEach(h=>{ if(h.work&&!g.works.sites[h.work])h.work=null; });

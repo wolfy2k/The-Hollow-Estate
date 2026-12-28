@@ -62,7 +62,7 @@ export async function runReplays(args) {
     w.reseed(args.seed * 7919 + i); const r = w.rand, lv = 1 + Math.floor(r() * 5), g = Math.min(5, lv);
     const party = Array.from({ length: 4 }, (_, k) => classes[(i * 5 + k * 3 + Math.floor(r() * 3)) % classes.length]);
     const ids = setupParty(w, parseParty(`L${lv}g${g}s${g}`), party, Math.floor(r() * 90));
-    ids.forEach(id => { const h = c.heroById(id); h.pick = 3 + Math.floor(r() * 3); h.hp = Math.max(1, Math.round(h.hp * (.4 + r() * .6))); });
+    ids.forEach(id => { const h = c.heroById(id); h.pick = 3 + Math.floor(r() * 3); h.third = [c.CLASSES[h.cls].swap, 3, 4, 5][Math.floor(r() * 4)]; h.hp = Math.max(1, Math.round(h.hp * (.4 + r() * .6))); });
     const src = r() < .5 ? { camp: 1 + Math.floor(r() * 24), threat: 1 + Math.floor(r() * 3), key: 'r' } : { mission: missions[Math.floor(r() * missions.length)], best: 5 + Math.floor(r() * 25), key: 'm' };
     c.UI.screen = 'expedition'; w.run('STORE.clear();');
     startFight(w, ids, src, Math.floor(r() * 100)); w.can = new Set(['tactics', 'items']); w.sloppy = .3; w.srand = w.rand;
