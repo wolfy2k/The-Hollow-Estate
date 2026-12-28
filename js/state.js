@@ -49,7 +49,7 @@ function rollShopStock(owned){ const pool=commonTrinkets().map(t=>t.id).filter(i
  return out; }
 let saveCorrupt=false;
 let _saveWarned=false; // warn about a failing save only once
-function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
+function save(){ if(replaying())return; try{ if(G){G.expedition=EXP?serializeExp():null;
   const prev=localStorage.getItem(SAVE_KEY);
   if(prev){ try{JSON.parse(prev);localStorage.setItem(SAVE_KEY+'-backup',prev);}catch(e){} }
   localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate(Tx('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.'),5000); } } }

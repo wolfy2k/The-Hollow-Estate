@@ -27,8 +27,9 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  if(bossObjective(mission))rooms[far].type='boss';
  if(mission.objective==='ascent')rooms[far].peak=true; // the summit cross stays an empty clearing
  const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5);
- const spare=mission.objective==='kindle'?1:0; // the spare weather cross has ground of its own: it adds no foes and takes no foes' room
- const battleCount=Math.max(2,Math.round((n-spare)*TUNE.expedition.foeRooms));
+ // foes never push out what the quest promises: two curios and a stash, or all the weather crosses, a stash and a rest
+ const kept=mission.objective==='kindle'?mission.need+3:3;
+ const battleCount=Math.max(2,Math.min(rest.length-kept,Math.round(n*TUNE.expedition.foeRooms)));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';
@@ -64,7 +65,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
  s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  const te=$('#toast'); if(te)te.className='toast';
- UI.screen='expedition'; save(); render();
+ UI.screen='expedition'; routeStop(); save(); render();
  SFX.door();
  showEvent(mission.n,sc>0?Tx('Setting out from Camp {sc}',{sc}):objectiveText(),{icon:'map'});
  narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
@@ -85,25 +86,26 @@ function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
    room against fresh horrors. A reload mid-animation rolls back only to the
    current turn's start, provisions included, so nothing is duplicated. */
 function snapshotCombat(queueIds,extra=false){ const C=EXP&&EXP.combat; if(!C)return;
+ EXP.combatState={...combatState(C,queueIds,extra),rec:recMark()};
+ EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
+/** The fight as plain data. */
+function combatState(C,queueIds,extra=false){
  const ref=u=>u.side==='hero'?['h',u.hero.id]:['e',C.enemies.indexOf(u)];
  const byUid=id=>unitByUid(id);
- EXP.combatState={v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,extra,omen:omenSave(C),
-  heroes:C.heroes.filter(u=>!u.dead).map(u=>({id:u.hero.id,hp:Math.round(u.hp),dd:!!u.dd,
+ return {v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,extra,omen:omenSave(C),
+  heroes:C.heroes.filter(u=>!u.dead).map(u=>({id:u.hero.id,hp:Math.round(u.hp),maxHp:u.maxHp,dd:!!u.dd,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
-   stun:!!u.stun,mark:u.mark||0,rules:ruleState(u)})),
+   stun:!!u.stun,mark:u.mark||0,breaks:resolveQueue.includes(u),rules:ruleState(u)})), // breaks: at the breaking point, not yet told
   enemies:C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.round(u.hp),maxHp:u.maxHp,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
    stun:!!u.stun,mark:u.mark||0,rules:ruleState(u),phase2:!!u.phase2,tint:u.tint||0})),
   queue:queueIds.map(byUid).filter(u=>u&&!u.dead).map(ref),
-  order:(C.order||[]).map(byUid).filter(u=>u&&!u.dead).map(ref)};
- EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
-function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
- const room=EXP.map.rooms[EXP.room];
- const isRoadAmbush=!!(cs.roadAmbush&&isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='ambush');
- if(!isRoadAmbush&&(!room||room.cleared||cs.roomId!==EXP.room||(room.type!=='battle'&&room.type!=='boss')))return false;
+  order:(C.order||[]).map(byUid).filter(u=>u&&!u.dead).map(ref)}; }
+/** Set the fight up again from its plain data (a reload, a replay); false = nobody is left of one side. */
+function combatFrom(cs,roadAmbush){
  const heroes=cs.heroes.map((s2,i)=>{ const h=heroById(s2.id); if(!h)return null;
-  h.hp=s2.dd?0:clamp(s2.hp,1,maxHp(h));
-  const u=makeHeroUnit(h,i); u.hp=s2.dd?0:s2.hp; u.dispHp=u.hp; u.dd=!!s2.dd;
+  h.hp=s2.dd?0:clamp(s2.hp,1,s2.maxHp||maxHp(h));
+  const u=makeHeroUnit(h,i); if(s2.maxHp)u.maxHp=s2.maxHp; u.hp=s2.dd?0:s2.hp; u.dispHp=u.hp; u.dd=!!s2.dd;
   u.dots=s2.dots||{}; u.buffs=s2.buffs||[]; u.stun=!!s2.stun; u.mark=s2.mark||0;
   u.x=u.homeX; u.y=u.homeY; u.alpha=1; return u; }).filter(Boolean);
  const enemies=cs.enemies.map((s2,i)=>{ const u=makeEnemyUnit(s2.key,i);
@@ -113,16 +115,22 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  if(!heroes.length||!enemies.length)return false;
  restoreRules(heroes,cs.heroes); restoreRules(enemies,cs.enemies);
  const resolve=r=>r[0]==='h'?heroes.find(u=>u.hero.id===r[1]):enemies[r[1]];
- EXP.combat={heroes,enemies,round:cs.round||1,
+ EXP.combat={heroes,enemies,round:cs.round||0,
   queue:(cs.queue||[]).map(resolve).filter(Boolean).map(u=>u.uid),
   order:(cs.order||[]).map(resolve).filter(Boolean).map(u=>u.uid),
-  activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush:isRoadAmbush,
+  activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush,
   omen:omenLoad(cs.omen,heroes,enemies),omenSeen:true};
  layoutCombat(); omenWarm(enemies); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
  if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
  if(cs.extra)EXP.combat.extra=EXP.combat.queue[0];
- EXP.party=heroes.map(u=>u.hero.id);
+ resolveQueue.length=0; heroes.forEach(u=>{ if((cs.heroes.find(s2=>s2.id===u.hero.id)||{}).breaks)resolveQueue.push(u); });
+ EXP.party=heroes.map(u=>u.hero.id); return true; }
+function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
+ const room=EXP.map.rooms[EXP.room];
+ const isRoadAmbush=!!(cs.roadAmbush&&isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='ambush');
+ if(!isRoadAmbush&&(!room||room.cleared||cs.roomId!==EXP.room||(room.type!=='battle'&&room.type!=='boss')))return false;
+ if(!combatFrom(cs,isRoadAmbush))return false; recResume(cs.rec);
  const s=scene(); s.errand=null;
  s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null; s.dark=0;s.flight=0;s.winded=false;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;

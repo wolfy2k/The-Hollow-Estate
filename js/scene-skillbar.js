@@ -55,6 +55,7 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
 function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  if(s.ended){setHTML(bar,'');return;}
+ if(replaying()){ setHTML(bar,replayBarHTML()); syncMid(); return; }
  if(C){ const u=activeUnit();
   if(C.phase==='player'&&u&&u.side==='hero'){
    setHTML(bar,combatBelt(u,C));
@@ -108,7 +109,7 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null;
  if(!C){setHTML(bar,'');bar.onpointerover=bar.onpointerleave=null;return;}
  C.hoverSkill=null; // the bar is rebuilt below; hover is re-read from the pointer
- if(C.phase!=='player'||!u||u.side!=='hero'){
+ if(C.phase!=='player'||!u||u.side!=='hero'||replaying()){
   bar.onpointerover=bar.onpointerleave=null;
   setHTML(bar,'');
   return; }

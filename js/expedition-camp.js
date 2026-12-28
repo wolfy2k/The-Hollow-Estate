@@ -95,7 +95,7 @@ function campRecordArrival(room){
  G.path=G.path||{best:0};
  const isBest=c>G.path.best;
  if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; }
- room.wagerDone=wagerArrive(c); room.escorted=escortArrive()||null; // told by campArrivalFx, like a discovery
+ routeNote('camp',{c}); room.wagerDone=wagerArrive(c); room.escorted=escortArrive()||null; // told by campArrivalFx, like a discovery
  const found=discoverAtCamp(c); if(found)room.loc=found.id; // the fanfare (campArrivalFx) clears the mark
  save();
  return isBest;

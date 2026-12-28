@@ -84,3 +84,31 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
   plain facts of the road (a ration eaten, hunger) go through `msgNote`, so they show with narration off too.
 - Not shown any more, kept in `NARR` / `BARKS` in case they are wanted again: crit, heroCritTaken, dd, afflict, virtue, extVictory lines,
   the crit / dd / saved barks, `extCamp`, `LOCATIONS[].found` and `PLACES[].hunger`.
+
+## Recorded fights (`js/record.js`, `js/record-store.js`, `js/replay.js`; why so: `docs/PLAN-REPLAY.md`)
+Every fight is written down and can be watched again from its week's page in the Archive. The same code draws the fight both times.
+- **`fate(kind,unit,fn)` is the one door to chance in a fight.** In play it runs `fn` and writes the answer down, in a replay it returns the
+  written one. A new random draw in a fight goes through it (final numbers, not dice), else replays drift; a kind whose neutral answer is
+  not in `FATE_NONE` gets one there. Same for whom a foe aims at (`fateAim`) and its big attack (`fateCast`). Cosmetic chance (`FR`) stays out.
+- **A record** = start state, then acts: rounds (with the whole state once the order is known) and turns (skill and targets, item, move, pass,
+  flight; the fates in them). Units by `u.no` (heroes 0-3, foes 10+), all else by key. 5-20 kB. New state of a unit that lasts over a turn
+  belongs in `ruleState`, as for a reload: the same shape serves both.
+- **`replaying()`** switches off `save`, tips, victory, wipe and flight; the fight runs on copies of `G` and `EXP`. `replaySync` compares each
+  round with the written state and corrects it (`RP.drift` counts, 0 as long as the rules are those of the record).
+- **Every wait of a fight is `gsleep`, `tween` or `msgHold`**: they belong to the `RP` they began under and never end once it is another one.
+  That is how a replay is left or jumps in the middle of a blow; a raw timer would run on into the village.
+- **The store** never stops the game: whatever fails, there is no record and no button. Tests and fixtures record nothing without `&record=1`.
+- **Two views of one replay.** `RP.mini` (`js/replay-mini.js`): on the page of the week, inside the Archive's window; the canvas has a fixed layout
+  (`MINI`, drawn to size by `stageK`), no place, no dock, plain bars (`miniPlate`), and the village's own sound. The village stays on screen under it,
+  so whatever is pressed outside the view goes through `replayDrop` first. Enlarge (`replayBig`) runs the same round on the whole stage.
+- **The way walked** (`EXP.route`: stops, light, HP, what happened) is kept as number 0 of the week with the rooms and the depths of the camps
+  (`WayRecord`). The week's page draws it as a map (`js/village-archive-way.js`; the light on it: `js/village-archive-land.js`): the road through the snow and forest of the road map, to and
+  fro from camp to camp; a house, prison, mine or the summit exactly as on its own map (below). The land is painted once, the lantern lights it along the way walked. Every
+  fight hangs on its stop. Without it the page lists the fights as before. Pictures: `DEV.demoWay(week,mission,camp,stops,records)` with `&record=1`.
+- **The maps of an expedition** (key M, `#minimap`): the Mountain Road in `js/expedition-map*.js`; house, prison, mine and summit in `js/expedition-map-plan.js`.
+  `planLay` places the rooms, `planHouse` paints a floor plan (`PLAN_FLOOR`: boards, flagstones, rock), `planRidge` the ridge; `planLight` lights what was
+  walked and hangs the lantern where the party is. The painting must never tell what the light does not show: carpets go by the number of a room, the
+  marks (`planMark`) by `doorSight`/`darkKind`. The Archive paints with the same functions. A finished picture is hung up as a copy (`mapHang`): Safari shows
+  nothing of a canvas that is taken out of the page and put back unchanged.
+- Proof: `npm run sim -- replays --n=300` (all classes, foes, bosses; part of `selftest`; `--out=f.json` keeps records for a browser), smoke `replay`. `--reload=.15` closes the game in the middle of
+  fights: what the save of a turn (`combatState`) forgets shows up as drift or a missing answer, with its name.

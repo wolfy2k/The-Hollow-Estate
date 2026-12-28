@@ -12,7 +12,7 @@
      npm run sim -- fun      [--seeds=8] [--weeks=60] [--players=careless,strong] [--vs="name:a.b=1;name2:c.d=2"]   (easy / close / lost fights, repeats, bosses
                              up to Krakonoš's fall, for a careless and a strong player)
      npm run sim -- report   [--seeds=40] [--weeks=80] [--out=file.md]   (measures the whole game again into docs/BALANCE-DATA.md)
-     npm run sim -- selftest (fights, runs and 4 campaign weeks once, and the same fights twice: identical; used by npm run verify)
+     npm run sim -- selftest (fights, runs and 4 campaign weeks once, the same fights twice: identical, 60 recorded fights played again; used by npm run verify)
    Common flags: --seed (default 1), --bot (default smart), --set=a.b=1,c.d=2 (TUNE overrides, JSON values), --classes. */
 import { parseFlags, list } from './sim/util.mjs';
 import { parseSets } from './sim/engine.mjs';
@@ -73,6 +73,9 @@ if (cmd === 'fights') {
   await runFun({ seeds: +(f.seeds ?? 8), weeks: +(f.weeks ?? 60), seed: +(f.seed ?? 11001), set: common.set, vs: typeof f.vs === 'string' ? f.vs : '',
     players: list(f.players, ['careless', 'strong']) });
   console.log(`(${((Date.now() - t0) / 1000).toFixed(0)}s)`); process.exit(0);
+} else if (cmd === 'replays') { // recorded fights played again must run as written (docs/PLAN-REPLAY.md)
+  const { runReplays } = await import('./sim/replays.mjs'), r = await runReplays({ ...common, out: typeof f.out === 'string' ? f.out : '', n: +(f.n ?? 300), reload: +(f.reload ?? 0) });
+  console.log(r.text + `\n(${((Date.now() - t0) / 1000).toFixed(1)}s)`); if (r.bad.length) process.exit(1);
 } else if (cmd === 'report') { // refresh the measured tables of docs/BALANCE-DATA.md (~3 min on 4 cores)
   const { writeReport } = await import('./sim/report.mjs');
   await writeReport({ seeds: +(f.seeds ?? 40), weeks: +(f.weeks ?? 80), seed: common.seed, set: common.set, out: typeof f.out === 'string' ? f.out : '' });
@@ -84,11 +87,13 @@ if (cmd === 'fights') {
   const a = await runFights(fa), b = await runFights(fa);
   const r = await runRuns({ ...common, policy: { oilAt: 95, oilCamp: 95, flee: 'avoid' }, pack: { food: 4, oil: 6 }, from: [0], parties: party, n: 2 });
   const c = await runCampaign({ ...common, policy: {}, road: {}, weeks: 4, every: 1, seeds: 1, vs: '' });
+  const { runReplays } = await import('./sim/replays.mjs'), rp = await runReplays({ ...common, n: 60, reload: .1 });
+  if (rp.bad.length) { console.log('sim selftest FAIL: recorded fights do not play as written (npm run sim -- replays)\n' + rp.text); process.exit(1); }
   const same = JSON.stringify(a.rows) === JSON.stringify(b.rows);
   if (!same || a.rows.length !== 2 || r.rows.length !== 1 || c.rows.length !== 4) {
     console.log('sim selftest FAIL', { same, fights: a.rows.length, runs: r.rows.length, weeks: c.rows.length }); process.exit(1); }
   console.log(`sim selftest OK (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
 } else {
-  console.log('usage: npm run sim -- fights|runs|campaign|report [flags]   (docs/BALANCE-TOOLS.md)');
+  console.log('usage: npm run sim -- fights|runs|campaign|fun|replays|report [flags]   (docs/BALANCE-TOOLS.md)');
   process.exit(cmd ? 1 : 0);
 }

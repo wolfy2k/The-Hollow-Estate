@@ -217,8 +217,7 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,
    ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.stroke();ctx.restore(); }
   ctx.globalAlpha=1-clamp((s.celebrate||s.flight||0)*5,0,1); // the fight is over: its marks leave the floor
   still(ctx,`badge|${hero?1:0}|${i}`,PORTRAIT?'tall':'wide',x-28,y-15,56,30,g=>rankBadge(g,x,y,i,hero,col)); ctx.globalAlpha=1; };
- C.heroes.forEach((u,i)=>badge(u,i,true));
- C.enemies.forEach((u,i)=>badge(u,i,false));
+ if(!replayMini()){ C.heroes.forEach((u,i)=>badge(u,i,true)); C.enemies.forEach((u,i)=>badge(u,i,false)); }
  drawGuardLinks(ctx,C,t,reducedMotion());
  // draw back ranks first; a hero who strikes comes in front of everyone, or his weapon would be lost behind them
  const order=[...[...C.heroes].reverse(),...[...C.enemies].reverse()];

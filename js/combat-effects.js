@@ -8,14 +8,14 @@ function syncHeroesFromCombat(){ const C=EXP.combat; if(!C)return;
  EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
 function healUnit(u,amt,source){ if(u.dead)return 0;
  const pct=source?unitStats(source).healPct:0;
- const before=u.hp,real=Math.round(amt*(1+pct/100));
+ const before=u.hp,real=fate('heal',u,()=>Math.round(amt*(1+pct/100)));
  u.hp=Math.min(u.maxHp,u.hp+real);
  if(u.dd&&u.hp>0){u.dd=false;clog(Tx('{who} is pulled back from Death’s Door!',unitT(u)));
   floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30); SFX.saved(panAt(u.x));}
  if(u.side==='hero')u.hero.hp=Math.round(u.hp);
  return Math.round(u.hp-before); }
 function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;
- const real=addStress(u.hero,amt,'combat');
+ const real=addStress(u.hero,amt,'combat',fate('stress',u,()=>stressFelt(u.hero,amt)));
  if(u.hero.hp<=0&&!u.dd){u.dd=true;u.hp=0;}
  if(u.hero.stress>=TUNE.stress.resolve&&!u.hero.resolved)resolveQueue.push(u);
  return real; }
@@ -30,9 +30,9 @@ async function settleBreaks(){ const exp=EXP;
   if(u)await checkResolve(u); if(EXP!==exp)return; } }
 async function checkResolve(u){ const h=u.hero,s=scene();
  if(h.resolved||(h.stress<TUNE.stress.resolve&&!h.breaking)||u.dead)return;
+ const mood=fate('mood',u,()=>{ const v=Math.random()<TUNE.stress.virtueChance; return [v,pick(v?VIRTUES:AFFLICTIONS).key]; });
+ if(!mood)return; const virtue=mood[0],obj=byKey(virtue?VIRTUES:AFFLICTIONS,mood[1]); if(!obj)return;
  h.resolved=true; h.breaking=false;
- const virtue=Math.random()<TUNE.stress.virtueChance;
- const obj=virtue?pick(VIRTUES):pick(AFFLICTIONS);
  if(virtue){h.virtue=obj.key;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
  else{h.affliction=obj.key;h.virtue=null;}
  clog(Tx(virtue?'{h} is {mood}! {d}.':'{h} becomes {mood}! {d}.',{...heroTF(h),mood:obj.n,d:obj.d}));
@@ -57,7 +57,8 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
    SFX.sting(panAt(u.x)); SFX.heart(); flash('160,20,25',.4); shake(2.8);
    applyStress(u,TUNE.stress.ddEntry); } // the fight waits for it once the attacker is back in line (endTurn)
   else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?TUNE.stress.ddDeathDot:TUNE.stress.ddDeathHit;
-   if(!(u.ward>0)&&Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?Tx('The winter collects.'):place().collects));
+   if(!(u.ward>0)&&fate('door',u,()=>Math.random()*100<deathChance))
+    await killHero(u,opts.cause||(isExterior()?Tx('The winter collects.'):place().collects));
    else{u.hp=0;floater(u.x,fy(u,60),u.ward>0?Tx('THE SONG HOLDS'):Tx('REFUSES TO DIE'),'#ff8a7a',24);} } }
  else if(u.hp<=0)await killEnemy(u);
  if(BOSS_ACTS[u.key]&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2)await bossTurn(u); }

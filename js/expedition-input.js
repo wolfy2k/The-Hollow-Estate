@@ -44,6 +44,7 @@ document.addEventListener('click',e=>{ const own=_stagePress&&e.detail>0&&e.targ
 /** Press: skipping animations acts at once; every other tap only records what was pressed (and previews it).
     Release commits it, so sliding a finger off a target cancels. */
 function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)return;
+ if(replaying())return replayTap(e);
  audio(); s.press=null;
  const p=toVirtual(cv,e.clientX,e.clientY);
  if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){
@@ -93,6 +94,7 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
  if((e.key===' '||e.key==='Enter')&&e.target&&e.target.closest&&e.target.closest('button,input,select,[role="button"]'))return;
  if(/INPUT|TEXTAREA|SELECT/.test(tag||''))return;
  if(EXP.over)return;
+ if(replaying())return replayKey(e);
  if(e.key==='m'||e.key==='M'){toggleMap();return;}
  if(e.key==='l'||e.key==='L'){toggleLight();return;}
  if(e.key==='i'||e.key==='I'){toggleLoot();return;}

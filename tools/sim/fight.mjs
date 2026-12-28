@@ -96,6 +96,7 @@ export async function playFight(w, bot, opts = {}) {
     if (now.round > MAX_ROUNDS || ++guard > 4000) { ctx.EXP.combat = null; return done({ win: false, rounds: now.round, stalemate: true }); }
     if (now.phase !== 'player') { if (now.ending) continue; break; }
     const u = ctx.activeUnit(); if (!u) break;
+    if (opts.reload && opts.reload()) continue; // the game was closed here and goes on from its save
     if (opts.flee && ((wantFlee(ctx, now, n0) && (!w.judge || judge(ctx, now))) || (opts.avoid && opts.avoid(now)))) { ctx.fleeCombat(); continue; }
     const can = w.can || new Set(); if (can.has('items')) useItem(ctx, u, now);
     const c = (w.sloppy && w.srand() < w.sloppy && slip(w, u)) || (can.has('tactics') && chooseTactic(ctx, u, expDmg, can.has('moves')))

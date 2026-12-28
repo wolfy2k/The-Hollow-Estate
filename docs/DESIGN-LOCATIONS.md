@@ -14,7 +14,7 @@ Owner rule: locations are more dangerous AND better paid than the road, and the 
 The scale is fixed at departure into `EXP.locScale`. **One rule for all foes (owner, 2026-12-27): a boss takes the whole scale of his camp, hp and dmg, like every foe beside him**
 (`foeScaleFor` in `combat.js`). What makes him a boss are his own numbers in `ENEMIES`: to make one harder or easier, change his `hp` / `dmg`, never add a multiplier; the Fit word follows by itself.
 The numbers were set so that the fights stayed as they were under the older special shares (`bossOwn`): Steward 106 HP, Krakonoš 219; the Perkmistr (224) was then made a little weaker,
-205 HP and 22 damage, so that the bosses rise in order on paper too (owner, 2026-12-27). A stronger Steward was tried and only wiped young parties.
+205 HP and 22 damage, so that the bosses rise in order on paper too (owner, 2026-12-27). When the heroes were reworked, Krakonoš went from 219 to 280 HP and from 24 to 27 damage, so that the game did not get easier (owner, 2026-12-28). A stronger Steward was tried and only wiped young parties.
 Only the captors of a rescue, who are ordinary foes, take a share of it: `TUNE.locations.bossShare` (0.5), the later prisons `captorsOwn`. `loot` is divided by the loot factor of `estateCamp` (6) for EVERY location, so authored rewards are "pay at camp 6" and a location found later pays more by itself; a boss takes only `bossShare` of that growth. Mission gold = authored reward x `loot` (`missionReward`); room loot = `loot` x (1 + (tier-1) x `tierLoot` 0.5).
 Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extScaleAt`): the estate's short foes are x2.2 HP (camp 6; the road at camp 5: x2.0) and its long ones x3.0 (camp 10), at any best camp; the mine's long is camp 15, the summit's camp 20.
 
@@ -34,7 +34,7 @@ Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extS
 ## Fleeing (owner, 2026-12-27)
 As on the road: a flight falls back to the room (clearing) the party came from (`fleeBack`, `fallBackToRoom`), costs the same (stress, 15 % of carried gold but at least 25 g, 10 light: `fleeCost`),
 and the foes hold theirs, wounds and all, less `fledHeal`. The way past them leads through a fight; the others are another door or Retreat. A room with foes counts as explored
-once they are beaten (`Room.owed`), not on entering it. Since fights can no longer be walked past, fewer rooms hold foes: `TUNE.expedition.foeRooms`, 36 % (was 45 %).
+once they are beaten (`Room.owed`), not on entering it. The share of rooms with foes is `TUNE.expedition.foeRooms`, 45 %. It was 36 % for a day (2026-12-27, to make up for fights that can no longer be walked past), but that made the whole game easier for a careless player (owner, 2026-12-28).
 Before, the party stayed in the room, the foes vanished and every door stood open. A flight that fails has no animation.
 
 ## The prisons: six rescues, six heroes (2026-12-27)
