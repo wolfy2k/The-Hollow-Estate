@@ -10,6 +10,7 @@ Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN
   falls, so stepping back helps.
 - **A spoiled attack leaves the foe open** (`omenOpen`, `Unit.open`): stunned while its shadow stands, or its blow caught by a guard or a taunt, it wears a gold sign (a cracked shield) and the next hero's
   blow that lands on it is a sure critical. Killing the foe, stepping out of the way or a plain stun opens nothing.
+  A foe that a hero drags or shoves to another rank stands open too (`fx.open`, `shoveUnit`, 2026-12-28): that is what the moving skills are for.
 - **No hero at Death's Door is ever chosen** (chance hits may still find one).
 - **Ordinary attacks are not announced.** The small intent labels stay only in bosses' rooms and on the White Alpha, which the plan left as they were (`plainIntent`).
 - **A tap on a figure** opens its card (`unitInfo`, css `.who`): as tall as its words, the news first (what strikes next round, "open"), then states, habit and numbers. Never cut a line there.

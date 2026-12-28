@@ -142,6 +142,8 @@ function foeValue(ctx, C, u, sk, t, expDmg, moves) {
   if (fx.mark && !t.mark && left > 6) v += Math.min(left, avg * 3) * 0.25 * hit;
   if (fx.debuff && left > 0 && !t.buffs.some(x => x.src === sk.key)) { const q = fx.debuff;
     v += hit * (-(q.acc || 0) / 100 * m * 1.6 - (q.dmg || 0) / 100 * m * 1.6 - (q.prot || 0) / 100 * avg * 2.5 - (q.dodge || 0) / 100 * avg * 2); }
+  if (moves && fx.open && left > 0 && !t.open) { const i = C.enemies.indexOf(t); // moved = the next hit on it is a sure crit
+    if (fx.pull ? i > 0 : i < C.enemies.length - 1) v += avg * 0.55 * hit; }
   if (moves && (fx.pull || fx.push) && left > 0) v += lineWorth(ctx, C, u, fx, t, expDmg) * hit;
   if (fx.healSelfP && ctx.foeState(t, fx.healIf)) v += Math.min(u.maxHp * fx.healSelfP, u.maxHp - u.hp) * hit;
   if (fx.leechAlly) { const l = Math.min(...C.heroes.map(h => h.hp / h.maxHp)); if (l < 0.95) v += e * fx.leechAlly * (l < 0.5 ? 1.6 : 0.8); }

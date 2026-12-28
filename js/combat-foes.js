@@ -77,12 +77,13 @@ function omenEnd(how){ const C=EXP.combat; if(!C||!C.omen)return; C.omenGone={..
 /** The party stopped the attack of foe `u`: stunned, it stands open; dead, it only loses its shadow. */
 function omenBreak(u){ const C=EXP.combat; if(!C||!C.omen||C.omen.by!==u.uid)return; omenEnd('broken'); u.omenRest=true;
  clog(Tx('The shadow of {who} breaks.',unitT(u))); if(!u.dead)omenOpen(u); }
-/** A big attack spoiled by a stun, or caught by a guard or a taunt, leaves the foe open: the next blow that lands on it is a sure
-    crit (skillTarget). */
-function omenOpen(u){ u.open=true; SFX.open(panAt(u.x));
- floater(u.x,fy(u,5),Tx('OPEN'),'#ffd76a',27); // on the body: STUNNED stands over the head
+/** A big attack spoiled by a stun, or caught by a guard or a taunt, leaves the foe open, and so does a hero's drag or shove
+    (`moved`): the next blow that lands on it is a sure crit (skillTarget). */
+function omenOpen(u,moved){ u.open=true; SFX.open(panAt(u.x));
+ floater(u.homeX,fy(u,5),Tx('OPEN'),'#ffd76a',27); // on the body: STUNNED stands over the head
  clog(Tx('{who} stands open: the next hit is a sure critical.',unitT(u)));
- tut('open',Tx('You spoiled its big attack, so the foe stands open (the gold sign): the next hit on it is a sure critical.')); }
+ tut('open',moved?Tx('A foe dragged or shoved out of its place stands open (the gold sign): the next hit on it is a sure critical.')
+  :Tx('You spoiled its big attack, so the foe stands open (the gold sign): the next hit on it is a sure critical.')); }
 /** The hero it was meant for has died: it looks for another, who gets a turn's warning too, or fades. */
 function omenLost(u){ const C=EXP.combat,o=C&&C.omen; if(!o||o.to!==u.uid)return;
  const f=omenFoe(o),p=f&&omenPlan(f);

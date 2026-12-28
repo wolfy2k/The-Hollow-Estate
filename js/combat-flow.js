@@ -177,12 +177,14 @@ function skillStatus(skill,t,tst,fx,ast){
    if(fx.mark){ t.mark=TUNE.combat.markRounds; SFX.mark(panAt(t.x)); floater(t.x,fy(t,75),`◎ ${Tx('MARKED')}`,'#ff9ecf',23); }
    if(fx.debuff){ SFX.hex(panAt(t.x)); addMod(t,fx.debuff,fxRounds(t,fx.rounds),skill.key);
     floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${statName(k)}`).join(' '),'#c9a7e8',21); }
-   if(fx.pull){const r0=rankOf(t);shiftUnit(t,-fx.pull);
-    if(rankOf(t)!==r0){SFX.drag(panAt(t.x));floater(t.x,fy(t,75),Tx('DRAGGED'),'#bfe3ff',22);}}
-   if(fx.push){const r0=rankOf(t);shiftUnit(t,fx.push);
-    if(rankOf(t)!==r0){SFX.drag(panAt(t.x));floater(t.x,fy(t,75),Tx('SHOVED'),'#bfe3ff',22);}}
+   if(fx.pull||fx.push)shoveUnit(t,(fx.push||0)-(fx.pull||0),fx.open);
   }
 }
+/** Drag (n < 0) or shove a unit along its line (the word stands where it is going). A foe a hero has moved is off its feet and
+    stands open (combat-foes.js omenOpen). */
+function shoveUnit(t,n,open){ const r0=rankOf(t); shiftUnit(t,n); if(rankOf(t)===r0)return;
+ SFX.drag(panAt(t.x)); floater(t.homeX,fy(t,75),n<0?Tx('DRAGGED'):Tx('SHOVED'),'#bfe3ff',22);
+ if(open&&t.side==='enemy')omenOpen(t,true); }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
  C.round++; wagerFail(C.round);
  allUnits().forEach(tickRound);

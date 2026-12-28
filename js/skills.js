@@ -73,6 +73,7 @@ function harmFacts(sk,st,t,tst){ const fx=sk.fx||{},out=[];
  if(fx.mark)out.push(Tx('marks target (+{pct}% dmg taken)',{pct:Math.round((TUNE.combat.markMult-1)*100)}));
  if(fx.pull)out.push(Tx('pulls {pull} ranks forward',{pull:fx.pull}));
  if(fx.push)out.push(Txn(fx.push,'pushes {n} rank back','pushes {n} ranks back'));
+ if(fx.open)out.push(Tx('a moved foe stands open'));
  if(fx.debuff)out.push(Txn(fx.rounds||2,'{x} for {n} round','{x} for {n} rounds',
   {x:Object.entries(fx.debuff).map(([k,v])=>`−${Math.abs(v)} ${statName(k)}`).join(', ')}));
  if(fx.healSelf)out.push(Tx('heals {x} HP',{x:fx.healSelf}));

@@ -9,6 +9,7 @@
    rank in `to`, vs = [[state, bonus]] extra damage to a foe in that state (mark, stun, low, bleed, blight), look = flies as this.
    special = what this hero does best: i = its skill (one of the first three, so it is always carried), say = in one sentence; it has the
    hero's emblem (EMBLEM, js/ui-widgets.js) in a gold medallion wherever the skill shows.
+   fx.open: a foe the pull or push has moved stands open, its next blow taken is a sure crit (omenOpen).
    fx shares: healP of the target's max HP; bleedP / blightP = [share of the hero's mean damage, rounds, chance]. */
 /** @type {Record<string,HeroClass>} */
 const CLASSES={
@@ -35,7 +36,7 @@ const CLASSES={
   skills:[
    {n:'Halberd Sweep',from:[1,2,3],to:[1,2],acc:86,crit:6,mult:0.72,sweep:1,
     desc:'Long reach, longer grudges.'},
-   {n:'Hook & Drag',from:[1,2,3],to:[2,3,4],acc:90,crit:5,mult:0.7,cd:1,fx:{pull:2},
+   {n:'Hook & Drag',from:[1,2,3],to:[2,3,4],acc:90,crit:5,mult:0.7,cd:1,fx:{pull:2,open:1},
     desc:'Nobody hides behind the first row of graves.'},
    {n:'Reaping Arc',from:[1,2,3],to:[1,2],acc:90,crit:10,mult:0.95,cd:1,vs:[['low',.7]],
     desc:'The half-buried are buried properly.'},
@@ -85,7 +86,7 @@ const CLASSES={
     desc:'One bolt, one argument ended.'},
    {n:'Mark Prey',from:[2,3,4],to:[1,2,3,4],acc:100,crit:4,mult:0.4,cd:1,look:'bolt',fx:{mark:1,debuff:{dodge:-12},rounds:3},
     desc:'Chalk on the bolt head. Now everyone can see it.'},
-   {n:'Snare Shot',from:[2,3,4],to:[1,2],acc:95,crit:8,mult:0.8,cd:1,look:'bolt',fx:{push:2},
+   {n:'Snare Shot',from:[2,3,4],to:[1,2],acc:95,crit:8,mult:0.8,cd:1,look:'bolt',fx:{push:2,open:1},
     desc:'A wire, a bolt, and a sudden change of mind.'},
    {n:'Kill Shot',from:[3,4],to:[1,2,3,4],acc:92,crit:16,mult:1.3,cd:2,vs:[['mark',.8]],look:'bolt',
     desc:'Breathe out. Wait. There.'},
@@ -119,7 +120,7 @@ const CLASSES={
     desc:'The axe’s beard bites.'},
    {n:'Hart’s Hunger',from:[1,2],to:[1,2],acc:88,crit:8,mult:0.9,cd:1,fx:{healSelfP:.16,healIf:'bleed'},
     desc:'Feeds on an open wound.'},
-   {n:'Antler Gore',from:[1,2],to:[1,2],acc:88,crit:6,mult:0.8,cd:2,fx:{push:2},
+   {n:'Antler Gore',from:[1,2],to:[1,2],acc:88,crit:6,mult:0.8,cd:2,fx:{push:2,open:1},
     desc:'Head down, and through.'},
    {n:'Rut Call',from:[1,2],to:[1,2],acc:85,crit:14,mult:1.9,cd:2,fx:{selfBuff:{prot:-20},selfRounds:2},
     desc:'Everything into one blow, and nothing kept for later.'},
@@ -145,7 +146,7 @@ const CLASSES={
   desc:'She walked to every shrine on the mountain road. The censer has not gone out since, and neither has her patience.',
   special:{i:2,say:'Halves the next blows an ally takes, before they land.'},
   skills:[
-   {n:'Cross-Staff',from:[1,2,3],to:[1,2],acc:90,crit:5,mult:0.95,fx:{push:1},
+   {n:'Cross-Staff',from:[1,2,3],to:[1,2],acc:90,crit:5,mult:0.95,fx:{push:1,open:1},
     desc:'Blessed and blunt.'},
    {n:'Censer Smoke',from:[2,3,4],to:'allA',acc:100,uses:2,fx:{healP:.08,cure:1},
     desc:'Sweet smoke for everyone.'},
@@ -195,7 +196,7 @@ const CLASSES={
   skills:[
    {n:'Harpoon Throw',from:[2,3,4],to:[2,3,4],acc:90,crit:8,mult:0.8,look:'bolt',fx:{bleedP:[.32,3,90]},
     desc:'Barbed iron, on a chain.'},
-   {n:'Reel In',from:[2,3,4],to:[2,3,4],acc:90,crit:6,mult:0.75,cd:1,vs:[['bleed',.6]],look:'bolt',fx:{pull:2},
+   {n:'Reel In',from:[2,3,4],to:[2,3,4],acc:90,crit:6,mult:0.75,cd:1,vs:[['bleed',.6]],look:'bolt',fx:{pull:2,open:1},
     desc:'The barb is already in. Now it is only work.'},
    {n:'Gaff Spike',from:[1,2,3],to:[1,2],acc:90,crit:12,mult:0.95,
     desc:'The butt-spike, for when they come close.'},
@@ -203,7 +204,7 @@ const CLASSES={
     desc:'Wrapped twice and stepped on.'},
    {n:'Lantern Glare',from:[2,3,4],to:[1,2,3,4],acc:100,crit:0,mult:0.3,look:'orb',fx:{debuff:{acc:-25,dodge:-15},rounds:2},
     desc:'Pond light, straight in the eyes.'},
-   {n:'Haul the Line',from:[2,3,4],to:[2,3,4],acc:92,crit:10,mult:1.2,uses:1,vs:[['bleed',.6]],look:'bolt',fx:{pull:3,stun:60},
+   {n:'Haul the Line',from:[2,3,4],to:[2,3,4],acc:92,crit:10,mult:1.2,uses:1,vs:[['bleed',.6]],look:'bolt',fx:{pull:3,open:1,stun:60},
     desc:'Whatever is on the end of it, it is coming up.'}]}
 };
 stableKeys(...Object.values(CLASSES).map(c=>c.skills));

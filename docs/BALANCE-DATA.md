@@ -31,8 +31,9 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
   Hook & Drag 1 % tahů, Reel In 6 %, Snare Shot 5 %, Antler Gore 2 %.
 - 2026-12-28 · **Rytíř:** Lantern Bash označí cíl (omráčení 70 → 45 %, odpočinek 2 → 1 kolo), Stand Behind Me vrací rány poloviční silou. Oathblade v těžkých bojích 57–68 → 33–43 % tahů,
   stejná dovednost dvakrát po sobě 30–55 → 11–24 %, jeho parta vyhraje 83–86 → 89–91 % těžkých bojů. Kampaň (10 semínek × 60 týdnů): silný hráč beze změny, slabší hroby 6 → 4 (malý vzorek).
-- Vyzkoušeno, **nepostaveno** (čeká na vlastníka): nepřítel, kterého hrdina přitáhne nebo odstrčí, „stojí otevřený“ (stav `open`). Hook & Drag 1 → 4–8 % tahů, Reel In 6 → 10–12 %, Snare Shot
-  3–6 → 13–18 %, Antler Gore 2–4 → 10–13 %; těžké boje v průměru asi +3 výhry ze sta. Jen pro přitažení: Snare Shot a Antler Gore (strkají) zůstanou mrtvé.
+- 2026-12-28 · **Nepřítel, kterého hrdina přitáhne nebo odstrčí, stojí otevřený** (`fx.open`: další zásah je jistý kritický). Hook & Drag 1 → 4–8 % tahů, Reel In 6 → 10–12 %, Snare Shot
+  3–6 → 13–18 %, Antler Gore 2–4 → 10–13 %; těžké boje v průměru asi +3 výhry ze sta; kampaň (10 semínek × 60 týdnů): silný i slabší hráč prakticky beze změny.
+  Zkoušeno i jen pro přitažení: Snare Shot a Antler Gore (strkají) zůstanou mrtvé.
 - (tabulky níž jsou z 2026-12-27 a obsahují všechno do verze 1.182 i slovo Fit pro celý quest. Starší záznamy jsou v historii gitu tohoto souboru.)
 
 - 2026-12-27: **Archive** (150 g, stránky od 30 g, poznámky o nepřátelích 150–500 g). Nic nedává, takže síla party beze změny; bot ho nestaví. Hráč, který ho chce, odloží jeden týden stavby a pár set zlatých.

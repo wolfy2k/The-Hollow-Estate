@@ -75,7 +75,14 @@
     foe.stun = false; foe.dazed = 0; TUNE.omen.chance = 0; skillBoons(h[0], h[3], { guard: 3 }); cast(C, foe); await turn(C, foe);
     if (!foe.open) return 'a blow caught by the guard does not open the foe';
     const s = ruleState(foe); foe.open = false; restoreRules([foe], [{ rules: s }]); if (!foe.open) return 'a reload closes it'; foe.open = false;
-    h[0].guard = h[3].guard = null; cast(C, foe); await turn(C, foe); return !foe.open || 'a blow that landed as meant opens the foe'; }
+    h[0].guard = h[3].guard = null; cast(C, foe); await turn(C, foe); if (foe.open) return 'a blow that landed as meant opens the foe';
+    // a hero's drag or shove opens the foe it has moved, not one that had nowhere to go; the foes' own drags open nobody
+    const all = Object.values(CLASSES).flatMap(c => c.skills), pulls = all.filter(s => s.fx && (s.fx.pull || s.fx.push)), [a1, b1] = C.enemies;
+    if (pulls.some(s => !s.fx.open || !/stands open/.test(skillFacts(s, unitStats(h[0])).join()))) return 'a moving skill does not open the foe, or does not say so';
+    const hook = pulls.find(s => s.fx.pull), push = pulls.find(s => s.fx.push), use = (s, t) => skillStatus(s, t, unitStats(t), s.fx, unitStats(h[0]));
+    use(hook, a1); if (a1.open) return 'a foe that did not move stands open'; use(hook, b1); if (!b1.open || C.enemies[0] !== b1) return 'a dragged foe is not open'; b1.open = false;
+    use(push, b1); if (!b1.open || C.enemies[0] !== a1) return 'a shoved foe is not open';
+    use({ key: 'y' , fx: { pull: 2 } }, h[3]); return !h[3].open || 'a dragged hero stands open'; }
   const statusOpen = u => { unitInfo(u); return /Open:/.test($('#preview .who').textContent); };
 
   /** The card of a tapped figure shows all its words and its Close; the Alpha still shows its intent, the others only a habit. */
