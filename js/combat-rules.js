@@ -65,6 +65,7 @@ function skillOwn(u,sk,fx){
    sayOver(u,Tx('BURNS {n} HP',{n}),'#ffa05c',27); updateHUD(); } }
  if(fx.selfBlock||fx.selfBuff)SFX.brace(panAt(u.x));
  if(fx.selfBlock)u.block=Math.max(u.block||0,fx.selfBlock);
+ if(fx.selfRiposte)u.riposte={m:fx.selfRiposte[0],r:fx.selfRiposte[1]};
  if(fx.selfBuff)addMod(u,fx.selfBuff,fxRounds(u,fx.selfRounds),sk.key+'*'); }
 /** Block, ward, guard, taunt, strike back, a cure and an extra turn for an ally or the user. */
 function skillBoons(actor,t,fx){ const ring=col=>(scene().rings=scene().rings||[]).push({x:t.x,y:t.y-6,t:0,col});

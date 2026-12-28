@@ -71,7 +71,11 @@
     n.block = 1; if (blockBlow(n, 10) !== 5 || n.block !== 0 || blockBlow(n, 10) !== 10) return 'block';
     n.ward = 2; n.hp = 0; n.dd = true; for (let i = 0; i < 12; i++) await damageUnit(n, 9); if (n.dead) return 'killed under a ward';
     const hp = foe[0].hp; h.riposte = { m: .8, r: 2 }; await strikeBack(h, foe[0], 5);
-    return foe[0].hp < hp || 'no strike back';
+    if (!(foe[0].hp < hp)) return 'no strike back';
+    const stand = skill('knight', 'Stand Behind Me'), bash = skill('knight', 'Lantern Bash'); k.riposte = null; skillOwn(k, stand, stand.fx);
+    if (!k.riposte || k.riposte.r !== stand.fx.guard || !/strikes back/.test(skillFacts(stand, unitStats(k)).join())) return 'the Knight guards but does not strike back, or does not say so';
+    foe[0].mark = 0; skillStatus(bash, foe[0], unitStats(foe[0]), bash.fx, unitStats(k));
+    return foe[0].dead || foe[0].mark > 0 || 'the lantern does not light the foe up';
   }
 
   async function turnsCheck() {

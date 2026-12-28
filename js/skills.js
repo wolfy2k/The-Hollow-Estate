@@ -58,6 +58,8 @@ function boonFacts(sk,st,t){ const fx=sk.fx||{},out=[],mods=(m,r)=>Txn(r,'{x} fo
  if(fx.selfBuff)out.push(sk.to==='ally'?Tx('self: {x}',{x:mods(fx.selfBuff,fx.selfRounds||2)}):mods(fx.selfBuff,fx.selfRounds||2));
  if(fx.selfBlock)out.push(sk.to==='ally'?Txn(fx.selfBlock,'self: next blow halved','self: next {n} blows halved')
   :Txn(fx.selfBlock,'halves the next blow taken','halves the next {n} blows taken'));
+ if(fx.selfRiposte)out.push(Txn(fx.selfRiposte[1],'self: strikes back at every blow, {n} round',
+  'self: strikes back at every blow, {n} rounds'));
  return out; }
 /** What the skill does to a foe besides plain damage; with a target the chances are the true ones (resistances counted). */
 function harmFacts(sk,st,t,tst){ const fx=sk.fx||{},out=[];
@@ -91,7 +93,8 @@ function skillTags(sk,st){ const fx=sk.fx||{},tags=[],p=v=>Math.round(v*100);
  if(fx.healP)tags.push(Tx('Heal {pct}%',{pct:Math.round(fx.healP*(100+st.healPct/2))}));
  if(fx.heal){ const [x,x2]=healRange(fx,st,0); tags.push(Tx('Heal {x}–{x2}',{x,x2})); }
  if(fx.extra)tags.push(Tx('Acts again')); if(fx.guard)tags.push(Tx('Guards'));
- if(fx.taunt)tags.push(Tx('Draws blows')); if(fx.riposte)tags.push(Tx('Strikes back')); if(fx.ward)tags.push(Tx('Cannot die'));
+ if(fx.taunt)tags.push(Tx('Draws blows')); if(fx.riposte||fx.selfRiposte)tags.push(Tx('Strikes back'));
+ if(fx.ward)tags.push(Tx('Cannot die'));
  if(fx.block)tags.push(Tx('Block {n}',{n:fx.block}));
  if(fx.stressHeal)tags.push(Tx('−{stressHeal} stress',{stressHeal:fx.stressHeal}));
  if(sk.vs)tags.push(comboWords(...sk.vs[0])[0]);

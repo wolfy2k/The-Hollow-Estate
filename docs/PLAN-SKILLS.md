@@ -100,8 +100,8 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | | Skill | Ranks | What it does |
 |---|---|---|---|
 | L1 | Oathblade | 1-2 › 1-2 | x1 damage |
-| L1 | Lantern Bash | 1-2 › 1-2 | x0.5 damage · 70% stun · rests 2 rounds |
-| L1 | Stand Behind Me | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20 PROT for 3 rounds · self: next blow halved · rests 2 rounds |
+| L1 | Lantern Bash | 1-2 › 1-2 | x0.5 damage · 45% stun · marks target (+25% dmg taken) · rests 1 round |
+| L1 | Stand Behind Me | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20 PROT for 3 rounds · self: next blow halved · self: strikes back at half strength, 3 rounds · rests 2 rounds |
 | L3 | Radiant Ward | 1-3 › ally | heals 18% of max HP · −8 stress · 2 times per fight |
 | L3 | Executioner’s Arc | 1-2 › 1-2 | x0.95 damage · +80% damage to a foe under half HP · rests 1 round |
 | **L5** | Unshuttered | 1-2 › 1-2 | x0.6 damage · hits every rank it reaches at once · 60% stun · once per fight |
@@ -216,7 +216,7 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | L3 | Lantern Glare | 2-4 › 1-4 | x0.3 damage · −25 ACC, −15 dodge for 2 rounds |
 | **L5** | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · once per fight |
 
-**Who sets up whom.** Mark: Hunter, Cantor, Zealot → Hunter (and +25% from everyone). Bleed: Reaver, Nun, Harpooner, Hunter, Zealot, Alchemist → Reaver, Nun, Harpooner.
+**Who sets up whom.** Mark: Knight, Hunter, Cantor, Zealot → Hunter (and +25% from everyone). Bleed: Reaver, Nun, Harpooner, Hunter, Zealot, Alchemist → Reaver, Nun, Harpooner.
 Stun: Knight, Witch, Nun, Harpooner → Witch. Under half HP: anyone → Knight, Warden. Blight: Alchemist, Warden → Alchemist.
 
 ## 6. Does it work?

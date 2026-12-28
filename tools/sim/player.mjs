@@ -157,6 +157,7 @@ function allyValue(ctx, C, u, sk, t, expDmg) {
   if (fx.cure) for (const k of ['bleed', 'blight']) if (t.dots[k]) v += t.dots[k].dmg * t.dots[k].rounds * 0.9;
   if (fx.block && !t.block) v += inc * 0.45 * (frac < 0.5 ? 1.4 : 1) * Math.min(1.5, fx.block);
   if (fx.guard && !t.guard) v += inc * (0.25 + (0.9 - frac) * 0.6) * (u.hp / u.maxHp > 0.4 ? 1 : 0.2);
+  if (fx.selfRiposte && !u.riposte) v += C.enemies.length * 1.2 + AVG(a.dmg) * 0.35;
   if (fx.taunt && !t.taunt) v += inc * (1.2 * u.hp / u.maxHp - 0.3);
   if (fx.ward && t.dd) v += 14;
   if (fx.riposte && !t.riposte) v += C.enemies.length * 2 + avg * 0.5;

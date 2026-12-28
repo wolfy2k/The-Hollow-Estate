@@ -14,13 +14,14 @@
 const CLASSES={
  knight:{name:'Lantern Knight',img:'assets/h-knight.webp',hp:38,dmg:[6,11],spd:4,dodge:5,prot:25,crit:6,
   desc:'A sworn shield of the mountain roads. Where this lantern stands, the dark must knock first.',
-  special:{i:2,say:'Steps in front of an ally and takes the blows meant for them.'},
+  special:{i:2,say:'Steps in front of an ally, takes the blows meant for them and strikes back.'},
   skills:[
    {n:'Oathblade',from:[1,2],to:[1,2],acc:90,crit:6,mult:1,
     desc:'A sworn cut. Reliable, honest steel.'},
-   {n:'Lantern Bash',from:[1,2],to:[1,2],acc:88,crit:4,mult:0.5,cd:2,fx:{stun:70},
-    desc:'The light, weaponised.'},
-   {n:'Stand Behind Me',from:[1,2,3],to:'ally',acc:100,cd:2,fx:{guard:3,selfBuff:{prot:20},selfRounds:3,selfBlock:1},
+   {n:'Lantern Bash',from:[1,2],to:[1,2],acc:88,crit:4,mult:0.5,cd:1,fx:{stun:45,mark:1},
+    desc:'The light, weaponised. Now everybody can see where to strike.'},
+   {n:'Stand Behind Me',from:[1,2,3],to:'ally',acc:100,cd:2,
+    fx:{guard:3,selfBuff:{prot:20},selfRounds:3,selfBlock:1,selfRiposte:[.5,3]},
     desc:'The lantern goes in front. So does the knight.'},
    {n:'Radiant Ward',from:[1,2,3],to:'ally',acc:100,uses:2,fx:{healP:.18,stressHeal:8},
     desc:'Warm light, held close.'},
