@@ -23,16 +23,9 @@ function wayRoad(way,W){ const D=way.d,P=WAY.side,at={},dir={},row=dep=>{ let i=
   at[r.no]=[x,camp?y:y+clamp(r.y||0,-1.5,1.5)*WAY.lane+Math.sin(x*.021+i*2)*7]; dir[r.no]=bend?[0,1]:[i%2?-1:1,0]; });
  return {H:2*WAY.top+(rows-1)*WAY.row,at,dir}; }
 /** A house as its own map lies, only drawn as wide as the page. */
-function wayRooms(way,W){ const xs=way.rooms.map(r=>r.x||0),ys=way.rooms.map(r=>r.y||0),x0=Math.min(...xs),y0=Math.min(...ys),at={},P=W/9;
- const w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,sx=Math.min((W-2*P)/(w||1),135),sy=Math.min(sx*1.15,84),off=(W-w*sx)/2,top=44;
- way.rooms.forEach(r=>{ at[r.no]=[off+((r.x||0)-x0)*sx,top+((r.y||0)-y0)*sy]; });
- const on=new Set(way.rooms.map(r=>r.no)),doors=way.rooms.flatMap(r=>(r.to||[]).filter(id=>on.has(id)&&(id>r.no
-  ||!((way.rooms.find(q=>q.no===id)||{}).to||[]).includes(r.no))).map(id=>[r.no,id]));
- return {H:2*top+h*sy,at,doors,...wayRoomSize(way.rooms.map(r=>at[r.no]))}; }
-/** The size of a room: as large as leaves a passage between any two. */
-function wayRoomSize(list){ let rw=76,rh=46; list.forEach(([x,y],i)=>list.slice(0,i).forEach(([a,b])=>{ const dx=Math.abs(x-a),
- dy=Math.abs(y-b);
-  if(dx>=dy*1.2)rw=Math.min(rw,dx-14); else rh=Math.min(rh,dy-14); })); return {rw:Math.max(28,rw),rh:Math.max(26,rh)}; }
+function wayRooms(way,W){ const by=new Map(way.rooms.map(r=>[r.no,r])),doors=way.rooms.flatMap(r=>(r.to||[]).filter(id=>by.has(id)
+  &&(id>r.no||!(by.get(id).to||[]).includes(r.no))).map(id=>[r.no,id]));
+ return {...planLay(way.rooms,W,wayOutside(way)),doors}; }
 /** The fight a note tells of, from the week's list. */
 const wayFight=(t,e)=>(t.fights||[]).find(f=>f.n===e.n);
 /** The mark of a room: what stood there, in the colour it has on the signposts, and whether somebody fell. */
@@ -57,7 +50,7 @@ function wayMapHTML(way,t){ const V=wayPlan(way),now=wayAt(way),S=way.stops,here
    aria:name+(g.fell?', '+Tx('somebody fell here'):''),cls:`way-b${mine[0]<=now?' gone':''}${camp?' camp':g.ic?'':' plain'}`,
    attrs:`style="left:${pc(V.at[r.no][0],V.W)};top:${pc(V.at[r.no][1],V.H)};--wc:${g.col}"`}); });
  return `<div class="way-map" style="aspect-ratio:${V.W}/${Math.round(V.H)}"><canvas class="way-land" aria-hidden="true" width="${
-  V.W*WLAND.px}" height="${Math.round(V.H*WLAND.px)}"></canvas>${btns.join('')}</div>`; }
+  V.W*PLAN.px}" height="${Math.round(V.H*PLAN.px)}"></canvas>${btns.join('')}</div>`; }
 
 /* ---- what happened at a stop ---- */
 /** One thing that happened, as a line; a fight with its button to watch. */

@@ -84,7 +84,7 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  for(const k of [...foes].slice(0,PRESS_KEEP-4)){ const {big,small}=ENEMIES[k];
   pressAhead(`assets/e-${k}.webp`,()=>pressFH(UH({side:'enemy',key:k,big,small}),false)); }
  if(ext)EXP.map.rooms.forEach(r=>{ if(r.who&&!r.visited)personPic(r.who); });
- if(ext&&!leg)roadMapAhead(); }
+ if(ext&&!leg)roadMapAhead(); else if(!ext)planMapAhead(); }
 /** Jobs for a stage that is not there yet: `line` lines them up, and each of them sees the game as `there` [G, EXP, screen] for that
  *  moment. They are of no more use once `on` is false. Their keys start with `as`. */
 function aheadBehind(as,there,on,line){ const inside=f=>{ const g=G,exp=EXP,scr=UI.screen; [G,EXP,UI.screen]=there;

@@ -227,67 +227,10 @@ function sceneLabel(){ const cv=$('#game'),t=$('#hud-title'); if(!cv||!EXP)retur
  cv.setAttribute('aria-label',Tx('{x}. Party: {x2}.{x3}',{x:t?t.textContent:'',x2:party.join('; '),x3:foes.length?` ${
    Tx('Foes: {x}.',{x:foes.join('; ')})}`:''})); }
 registerFns({toggleLoot, cancelRetreat, confirmRetreat, retreatClick, toggleMap, toggleMuteScene});
-/** The "you are here" tag of the room at (x,y): below or above it, where it covers none of the other rooms (at: their places).
- *  z = screen px to one unit of the map. Where there is no such place it stays away: the bright double disc and the legend say the same. */
-function hereTag(x,y,W,H,at,z){ const k=(settings().text||1)/z,w=100*k,h=17*k;
- for(const up of [0,1])for(const [c,s] of /** @type {[string,number][]} */([['',.5],['tag-l',.16],['tag-r',.84]])){
-  const l=x-w*s,t=up?y-39-h:y+39; if(l<-6||l+w>W+6||t<-4||t+h>H+20)continue;
-  if(!at.some(([a,b])=>a+27>l&&a-27<l+w&&b+27>t&&b-27<t+h))
-   return `<span class="here-tag ${c}${up?' up':''}">${Tx('YOU ARE HERE')}</span>`; }
- return ''; }
 function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
  const s=scene(); mm.hidden=!(s.mapOpen||s.lightOpen||s.lootOpen); mm.classList.toggle('lantern',!!s.lightOpen); if(mm.hidden)return;
  requestAnimationFrame(()=>document.documentElement.style.setProperty('--mm-w',mm.offsetWidth+'px')); // an event is told beside it
  if(s.lootOpen){ renderLootPanel(mm); return; }
  if(s.lightOpen){ renderLanternPanel(mm); return; } // the lantern shares the map's panel
  if(isExterior()){ renderExteriorMinimap(mm,s); return; }
- const rooms=EXP.map.rooms;
- const minX=Math.min(...rooms.map(r=>r.x)),maxX=Math.max(...rooms.map(r=>r.x));
- const minY=Math.min(...rooms.map(r=>r.y)),maxY=Math.max(...rooms.map(r=>r.y));
- const W=340,H=Math.max(180,(maxY-minY+1)/(maxX-minX+1)*W);
- // inset by a room disc's radius so edge rooms are never clipped by the panel
- const px=r=>[36+(maxX>minX?(r.x-minX)/(maxX-minX):.5)*(W-72),
-             36+(maxY>minY?(r.y-minY)/(maxY-minY):.5)*(H-72)];
- const adj=EXP.map.adj[EXP.room];
- // paths: unknown = thin dashed, known = solid, exits from the current
- // room = thick and bright with a dark casing, so the way onward reads
- // by weight and brightness alone
- let lines='';
- const edge=(a,b,attrs)=>{const [x1,y1]=px(rooms[a]),[x2,y2]=px(rooms[b]);
-  lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-linecap="round" ${attrs}/>`;};
- EXP.map.edges.forEach(([a,b])=>{ if(a===EXP.room||b===EXP.room)return;
-  const known=rooms[a].visited||rooms[b].visited;
-  edge(a,b,known?'stroke="#a8915d" stroke-width="5"'
-   :'stroke="#5b4d33" stroke-width="4" stroke-dasharray="2 7"');});
- EXP.map.edges.forEach(([a,b])=>{ if(a!==EXP.room&&b!==EXP.room)return;
-  edge(a,b,'stroke="#080706" stroke-width="11"');
-  edge(a,b,'stroke="#e8c36a" stroke-width="6"');});
- const typeName={entrance:Tx('Entrance'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().strong,rest:
-   Tx('Rest'),boss:place().bossName,empty:summitOn()?Tx('Empty clearing'):Tx('Empty room')};
- const btns=rooms.map(r=>{const [x,y]=px(r),here=r.id===EXP.room,reach=adj.includes(r.id);
-  const sight=doorSight(r),known=sight===2,kind=sight===1?darkKind(r):null; // the map reads what the doors do
-  const mark=known?summitMapMark(r):null;
-  const icon=mark?mark[0]:kind?kind.ic:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔'
-   :r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
-  const state=here?Tx('you are here'):r.cleared&&r.visited?Tx('cleared'):r.visited?Tx('visited'):r.scouted&&sight?Tx('scouted'):Tx('unexplored');
-  const lbl=mark?mark[1]:kind?kind.lbl:known?typeName[r.type]||(summitOn()?Tx('Clearing'):Tx('Room')):'';
-  const cls=[here?'here':r.visited?'visited':r.scouted&&sight?'scouted':'',
-   r.cleared&&r.visited&&!here?'cleared':'',reach?'reachable':''].join(' ');
-  return `<button class="room-btn ${cls}" data-ic="${icon}"
-   style="left:${x/W*100}%;top:${y/H*100}%"
-   aria-label="${here?(summitOn()?Tx('Current clearing'):Tx('Current room')):reach?Tx('Walk to'):summitOn()?Tx('Clearing'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${wayMark(icon)}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?hereTag(x,y,W,H,rooms.filter(o=>o!==r).map(px),mm.clientWidth?(mm.clientWidth-32)/W:1):''}</button>`;}).join('');
- mm.innerHTML=`${uiHead(place().map,{x:'toggleMap',tip:Tx('Close (M)')})}<p class="small map-intro">${
-   summitOn()?Tx('Tap a dashed gold ring to walk there. Signposts work too{kbd}.',{kbd:kbd('(←/→)',' ')})
-   :Tx('Tap a dashed gold ring to walk there. Doors work too{kbd}.',{kbd:kbd('(←/→)',' ')})}</p>
-  <div class="map-wrap" style="margin:8px 0 24px"><svg class="map-svg" viewBox="0 0 ${W} ${H}">${lines}</svg>${btns}</div>
-  <div class="map-legend">
-   <span class="lg"><span class="sw here"></span>${Tx('You are here')}</span>
-   <span class="lg"><span class="sw reach"></span>${Tx('Walk there')}</span>
-   <span class="lg"><span class="sw visited"></span>${Tx('Visited')}</span>
-   <span class="lg"><span class="sw cleared">✓</span>${Tx('Cleared')}</span>
-   <span class="lg"><span class="sw scouted"></span>${Tx('Scouted')}</span>
-   <span class="lg"><span class="sw"></span>${Tx('Unexplored')}</span>
-   <span class="lg lg-icons">${mapLegend([['⚔',Tx('foes')],['✦',Tx('curio')],['◆',place().strong.toLowerCase()],
-     ['☾',Tx('rest')],['♜',place().bossShort],
-     ['⌂',Tx('entrance')],...summitLegend(),...(torchBand()===1?[['✧',Tx('something glints')]]:[])])}</span>
-  </div>`; }
+ renderPlanMinimap(mm); }

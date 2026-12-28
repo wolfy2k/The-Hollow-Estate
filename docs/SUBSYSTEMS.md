@@ -97,7 +97,11 @@ Every fight is written down and can be watched again from its week's page in the
   (`MINI`, drawn to size by `stageK`), no place, no dock, plain bars (`miniPlate`), and the village's own sound. The village stays on screen under it,
   so whatever is pressed outside the view goes through `replayDrop` first. Enlarge (`replayBig`) runs the same round on the whole stage.
 - **The way walked** (`EXP.route`: stops, light, HP, what happened) is kept as number 0 of the week with the rooms and the depths of the camps
-  (`WayRecord`). The week's page draws it as a map (`js/village-archive-way.js`; the picture: `js/village-archive-land.js`): the road through the snow and forest of the road map, to and
-  fro from camp to camp; a house, prison or mine as a floor plan (`WFLOOR`). The land is painted once, the lantern lights it along the way walked. Every
+  (`WayRecord`). The week's page draws it as a map (`js/village-archive-way.js`; the light on it: `js/village-archive-land.js`): the road through the snow and forest of the road map, to and
+  fro from camp to camp; a house, prison, mine or the summit exactly as on its own map (below). The land is painted once, the lantern lights it along the way walked. Every
   fight hangs on its stop. Without it the page lists the fights as before. Pictures: `DEV.demoWay(week,mission,camp,stops,records)` with `&record=1`.
+- **The maps of an expedition** (key M, `#minimap`): the Mountain Road in `js/expedition-map*.js`; house, prison, mine and summit in `js/expedition-map-plan.js`.
+  `planLay` places the rooms, `planHouse` paints a floor plan (`PLAN_FLOOR`: boards, flagstones, rock), `planRidge` the ridge; `planLight` lights what was
+  walked and hangs the lantern where the party is. The painting must never tell what the light does not show: carpets go by the number of a room, the
+  marks (`planMark`) by `doorSight`/`darkKind`. The Archive paints with the same functions.
 - Proof: `npm run sim -- replays --n=300` (all classes, foes, bosses; part of `selftest`; `--out=f.json` keeps records for a browser), smoke `replay`.
