@@ -101,7 +101,7 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 |---|---|---|---|
 | L1 | Oathblade | 1-2 › 1-2 | x1 damage |
 | L1 | Lantern Bash | 1-2 › 1-2 | x0.5 damage · 45% stun · marks target (+25% dmg taken) · rests 1 round |
-| L1 | Stand Behind Me | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20 PROT for 3 rounds · self: next blow halved · self: strikes back at half strength, 3 rounds · rests 2 rounds |
+| L1 | Stand Behind Me | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20 PROT for 3 rounds · self: next blow halved · self: strikes back at 30% strength, 3 rounds · rests 2 rounds |
 | L3 | Radiant Ward | 1-3 › ally | heals 18% of max HP · −8 stress · 2 times per fight |
 | L3 | Executioner’s Arc | 1-2 › 1-2 | x0.95 damage · +80% damage to a foe under half HP · rests 1 round |
 | **L5** | Unshuttered | 1-2 › 1-2 | x0.6 damage · hits every rank it reaches at once · 60% stun · once per fight |
@@ -119,10 +119,10 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 ### Frost Witch: control, then shatter (ranks 3-4)
 | | Skill | Ranks | What it does |
 |---|---|---|---|
-| L1 | Ice Shard | 2-4 › 1-4 | x0.95 damage · +50% damage to a stunned or dazed foe |
-| L1 | Winter’s Grasp | 2-4 › 1-3 | x0.4 damage · 65% stun · rests 2 rounds |
+| L1 | Ice Shard | 2-4 › 1-4 | x0.85 damage · +75% damage to a stunned or dazed foe |
+| L1 | Winter’s Grasp | 2-4 › 1-3 | x0.8 damage · 65% stun · rests 2 rounds |
 | L1 | Whiteout | 2-4 › all foes | x0.35 damage · −15 ACC for 2 rounds · rests 2 rounds |
-| L3 | Rime Armour | 2-4 › ally | +30 PROT for 3 rounds |
+| L3 | Rime Armour | 2-4 › party | +15 PROT for 3 rounds · rests 3 rounds |
 | L3 | Heartfreeze | 3-4 › 1-4 | x1.2 damage · +90% damage to a stunned or dazed foe · rests 2 rounds |
 | **L5** | Deep Winter | 3-4 › all foes | x0.45 damage · 45% stun · once per fight |
 
@@ -151,17 +151,17 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 |---|---|---|---|
 | L1 | Chastise | 2-4 › 1-3 | x0.85 damage · marks target (+25% dmg taken) |
 | L1 | Mending Hymn | 2-4 › ally | heals 26% of max HP · 3 times per fight |
-| L1 | Bell of Dawn | 2-4 › party | heals 3% of max HP · −10 stress · 2 times per fight |
-| L3 | Dirge of Frost | 2-4 › 1-4 | x0.85 damage · −40 dmg for 2 rounds |
+| L1 | Bell of Dawn | 2-4 › party | −10 stress · +15 dmg for 2 rounds · 2 times per fight |
+| L3 | Dirge of Frost | 2-4 › 1-4 | x0.9 damage · −40 dmg for 2 rounds · rests 1 round |
 | L3 | Sanctuary | 2-4 › ally | heals 18% of max HP · halves the next 2 blows taken · cannot be killed for 3 rounds · once per fight |
 | **L5** | Hymn of the Returned | 2-4 › party | heals 14% of max HP · −12 stress · once per fight |
 
 ### Antler Reaver: the bruiser who feeds on bleeding foes (ranks 1-2)
 | | Skill | Ranks | What it does |
 |---|---|---|---|
-| L1 | Splitting Chop | 1-2 › 1-2 | x1.15 damage |
+| L1 | Splitting Chop | 1-2 › 1-2 | x1.25 damage |
 | L1 | Bearded Hook | 1-2 › 1-3 | x0.6 damage · 90% bleed 5×3 |
-| L1 | Hart’s Hunger | 1-2 › 1-2 | x0.9 damage · heals self 16% if the foe bleeds · rests 1 round |
+| L1 | Hart’s Hunger | 1-2 › 1-2 | x0.9 damage · +35% damage to a bleeding foe · heals self 16% if the foe bleeds · rests 1 round |
 | L3 | Antler Gore | 1-2 › 1-2 | x0.8 damage · pushes 2 ranks back · a moved foe stands open · rests 2 rounds |
 | L3 | Rut Call | 1-2 › 1-2 | x1.9 damage · −20 PROT for 2 rounds · rests 2 rounds |
 | **L5** | Wild Hunt | 1-2 › 1-3 | x0.85 damage · hits every rank it reaches at once · +50% damage to a bleeding foe · once per fight |
@@ -181,7 +181,7 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 |---|---|---|---|
 | L1 | Cross-Staff | 1-3 › 1-2 | x0.95 damage · pushes 1 rank back · a moved foe stands open |
 | L1 | Censer Smoke | 2-4 › party | heals 8% of max HP · cures bleeding and blight · 2 times per fight |
-| L1 | Relic Ward | 2-4 › ally | cures bleeding and blight · halves the next 2 blows taken · rests 1 round |
+| L1 | Relic Ward | 2-4 › ally | cures bleeding and blight · halves the next 2 blows taken · +30 dmg for 2 rounds · rests 1 round |
 | L3 | Wayside Blessing | 2-4 › ally | heals 20% of max HP · −12 stress · 2 times per fight |
 | L3 | Incense in the Eyes | 2-4 › 1-2 | x0.4 damage · hits every rank it reaches at once · −20 ACC for 2 rounds · rests 2 rounds |
 | **L5** | The Last Shrine | 2-4 › party | cures bleeding and blight · halves the next blow taken · cannot be killed for 2 rounds · once per fight |
@@ -215,6 +215,9 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | L3 | Chain Bind | 1-3 › 1-3 | x0.6 damage · 65% stun · rests 2 rounds |
 | L3 | Lantern Glare | 2-4 › 1-4 | x0.3 damage · −25 ACC, −15 dodge for 2 rounds |
 | **L5** | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · a moved foe stands open · once per fight |
+
+**Reworked 2026-12-28** (Knight, Harpooner, Witch, Cantor, Pilgrim, Reaver, and every skill that moves a foe): a hero who pressed one skill on more than half of his turns got a second
+step that answers the first (light up, then strike; make it bleed, then haul; freeze, then shatter). Measure a hero with every fourth skill before changing one: numbers in `docs/BALANCE-DATA.md`.
 
 **Who sets up whom.** Mark: Knight, Hunter, Cantor, Zealot → Hunter (and +25% from everyone). Bleed: Reaver, Nun, Harpooner, Hunter, Zealot, Alchemist → Reaver, Nun, Harpooner.
 Stun: Knight, Witch, Nun, Harpooner → Witch. Under half HP: anyone → Knight, Warden. Blight: Alchemist, Warden → Alchemist.

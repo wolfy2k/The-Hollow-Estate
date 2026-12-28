@@ -78,6 +78,20 @@
     return foe[0].dead || foe[0].mark > 0 || 'the lantern does not light the foe up';
   }
 
+  /** A strengthening skill reaches everyone it names; Relic Ward shields in the same breath. */
+  async function boonCheck() {
+    const { C, u } = await setup('knight,pilgrim,cantor,witch');
+    for (const [who, name, to, mod] of [['pilgrim', 'Relic Ward', [u.knight], 'dmg'], ['witch', 'Rime Armour', C.heroes, 'prot'], ['cantor', 'Bell of Dawn', C.heroes, 'dmg']]) {
+      const sk = skill(who, name), got = new Set();
+      const all = () => { to.forEach(h => { if (h.buffs.some(b => b.src === sk.key && b.mod[mod] === sk.fx.buff[mod]) && (h.block || 0) >= (sk.fx.block || 0)) got.add(h); }); return got.size === to.length; };
+      C.activeUid = u[who].uid; C.phase = 'player'; C.queue = C.queue.filter(id => id !== u[who].uid); executeSkill(u[who], sk, [...to]);
+      await waitFor(() => all() || !EXP.combat || C.phase === 'player' && C.activeUid !== u[who].uid && C.activeUid !== null, 8000);
+      if (!all()) return `${name} reached ${got.size} of ${to.length}`;
+      await waitFor(() => !EXP.combat || C.phase === 'player' && C.activeUid !== null, 20000);
+    }
+    return true;
+  }
+
   async function turnsCheck() {
     const { C, u, foe } = await setup('knight,alchemist,nun,hunter'); const n = u.nun, a = u.alchemist;
     a.dots = { bleed: { dmg: 3, rounds: 3 } }; const hp = a.hp; C.queue = C.queue.filter(id => id !== a.uid); // it has already acted
@@ -120,6 +134,7 @@
     await step('skills: every class has six, opened by level, each with whole texts', dataCheck);
     await step('skills: rest and uses hold, combos and the real stun chance are shown', limitsCheck);
     await step('skills: guard, taunt, block, ward and strike back', protectCheck);
+    await step('skills: a skill with two gifts gives both, to everyone it names', boonCheck);
     await step('skills: an extra turn, a reload in mid-fight, the blight burst', turnsCheck);
   }
   Object.assign(DEV, { skillChecks });
