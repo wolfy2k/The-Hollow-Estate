@@ -37,11 +37,13 @@ again as wolf ridge 15, dead water 17, giants' steps 19, haunted pass 21, and th
 frequent in the quarries and on the steps, rarer elsewhere (`heavy`). Nothing announces a region or a new foe: the camp's "New foes: ..." is gone (owner).
 
 ## Look (owner: subtle, no neon, nothing that slides)
-- The light sinks, and when it comes back the shadow stands there; it does not move, only breathes. Broken: the lantern swells once and the shadow washes out.
+- The light sinks a little for about a second (a third of the old dimming: the owner did not like the whole screen going dark for three) while the shadow comes
+  out of the dark; it does not move, only breathes. Broken: the lantern swells once and the shadow washes out.
 - Half-transparent, soft, the wall shows through; only the lantern's quiet light behind it. Shapes are the foes' own outlines, no glued poses.
 - Out of doors (the road, the Summit) there is no wall, so a bank of moonlit mist stands there for the shadow to fall on (`omenMist`), and its feet dissolve in it (`omenFeet`). All light is the moon's:
   warm lantern light looked like a brown stain on the blue night.
-- Upright phones: the shadow uses the free floor between the two lines (`omenOnFloor`: a heavy blow falls from the foe's feet towards the ones it means); the others show head and
+- Upright phones: a heavy blow's shadow rises beside and over the foe that will strike, on the side where nobody stands (`omenOverFoe`; thrown over the ground between
+  the two lines it was a torn smudge in the sky); the others show head and
   shoulders over the row of plates, kept on the screen, in moonlight.
 - The one who is meant: a dull red edge and a small sign on the plate (hammer, claws, eye, hook), one red for all.
 
