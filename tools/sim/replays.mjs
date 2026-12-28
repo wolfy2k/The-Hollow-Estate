@@ -34,6 +34,26 @@ function world(seed) { const w = makeWorld({ seed });
   vm.runInContext(readFileSync(join(ROOT, 'js', 'replay.js'), 'utf8'), w.ctx, { filename: 'js/replay.js' }); vm.runInContext(RELOAD + WHY, w.ctx);
   return w; }
 
+/** Every preview of a skill (js/skill-show.js), for a fresh hero and for a strong one: it runs to its end by the rules of the fight, the skill
+    does something, nobody dies who should not, and the campaign is untouched. text = what is seen, one line a skill (--shows). */
+export async function runShows(seed) {
+  const w = world(seed), c = w.ctx, bad = [], lines = [];
+  vm.runInContext(readFileSync(join(ROOT, 'js', 'skill-show.js'), 'utf8'), w.ctx, { filename: 'js/skill-show.js' });
+  w.run('var SAID=[]; floater=(x,y,t)=>{ SAID.push(t); scene().floaters=[{}]; };');
+  for (const g of [0, 5]) for (const cls of Object.keys(c.CLASSES)) for (let i = 0; i < 6; i++) {
+    const [id] = setupParty(w, parseParty(`L${g || 1}g${g}s${g}`), [cls], 20); c.EXP = null; c.UI.screen = 'hub'; c.__id = id; c.__i = i;
+    const was = JSON.stringify(c.G), sk = c.CLASSES[cls].skills[i], at = `${cls} · ${sk.n} (gear ${g})`;
+    w.run('SAID=[]; __o=skillShowRec(heroById(__id),__i); RP={rec:__o,w:0,mini:true,show:{id:__id,i:__i},i:0,f:[],lost:0,speed:1,G}; replayFrom(0)');
+    for (let k = 0; k < 200 && !w.run('RP.over'); k++) await w.settle();
+    const e = w.run('({over:RP.over,left:RP.rec.acts.length-RP.i,lost:RP.lost,said:SAID.join(" | "),fell:4-EXP.combat.heroes.length,slain:4-EXP.combat.enemies.length})');
+    if (!e.over || e.left || e.lost) bad.push(`${at}: over ${e.over}, ${e.left} turns left, lost ${e.lost}`); if (!e.said) bad.push(`${at}: nothing is seen`);
+    if (e.fell || e.slain > (sk.fx && sk.fx.killCalm ? 1 : 0)) bad.push(`${at}: ${e.fell} heroes and ${e.slain} foes die`);
+    w.run('replayDrop()'); await w.settle(); if (JSON.stringify(c.G) !== was) bad.push(`${at}: the campaign has changed`);
+    lines.push(`${at}: ${e.said}`);
+  }
+  return { bad, text: lines.join('\n') };
+}
+
 export async function runReplays(args) {
   const w = world(args.seed), c = w.ctx, n = args.n, classes = Object.keys(c.CLASSES), bad = [], seen = { foes: new Set(), how: {}, lost: 0, drift: 0, kinds: {}, reloads: 0 };
   let bytes = 0, max = 0;

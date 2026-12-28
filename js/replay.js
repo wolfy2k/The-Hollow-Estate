@@ -13,7 +13,8 @@ function replayFits(o){ return !!o&&o.v<=REC_V&&!!o.start&&!!o.end
 
 /* ---- the stage, out of copies ---- */
 /** The village as a replay sees it: the settings of now, the party of then. */
-function replayWorld(o){ const g=JSON.parse(JSON.stringify({...RP.G,book:null,expedition:null})),S=JSON.parse(JSON.stringify(o.start));
+function replayWorld(o){ const g=JSON.parse(JSON.stringify({...(RP?RP.G:G),book:null,expedition:null})),
+  S=JSON.parse(JSON.stringify(o.start));
  g.roster=S.heroes; g.graveyard=[]; g.book={weeks:{},read:[],foes:{},known:[]};
  g.roster.forEach(h=>{ h.trinkets=(h.trinkets||[]).filter(id=>TRINKETS.some(t=>t.id===id)); });
  const e=/** @type {any} */({...S.exp,log:[],loot:[],start:{},combat:null,over:false,combatState:S.st});
@@ -31,7 +32,7 @@ function replayFrom(r){ RP={...RP,i:0,f:[],act:null,over:false}; const o=RP.rec,
  roadPanelsOff(); if(RP.mini){ if(!miniMount()){ replayDrop(); return; } msgReset(); }
  else if(!$('.game-shell')){ UI.screen='expedition'; render(); }else msgReset();
  const at=r>1?o.acts.findIndex(a=>a.r===r):-1; replayState(at<0?o.start.st:o.acts[at].st); RP.i=at+1; EXP.combat.round=at<0?0:r;
- updateHUD(); gsleep(at<0?900:500).then(()=>at<0?nextRound():advanceQueue()); }
+ updateHUD(); gsleep(RP.show?250:at<0?900:500).then(()=>at<0?nextRound():advanceQueue()); }
 
 /* ---- the fight asks, the record answers ---- */
 /** Is anything left to play after what goes on now? (Then no side can have lost yet.) */
@@ -66,7 +67,7 @@ async function replayHero(u){ const a=RP.act,who=`<b>${esc(u.name.split(' ')[0])
 
 /* ---- opening, closing, the end ---- */
 /** Have the figures and the place ready first (at most 2.5 s): a replay must not begin with a jerk. */
-function replayWarm(there){ let on=true; aheadBehind('rp:',there,()=>on,()=>stageAhead());
+function replayWarm(there,line=()=>stageAhead()){ let on=true; aheadBehind('rp:',there,()=>on,line);
  return new Promise(r=>{ const t0=performance.now(); (function chk(){
   if(AHEAD.q.some(j=>j.key.startsWith('rp:'))&&performance.now()-t0<2500){
   setTimeout(chk,60); return; } on=false; r(); })(); }); } // check-ok: the village is on screen, no game flow
@@ -84,13 +85,15 @@ async function replayOpen(w,n){ if(RP||UI.screen!=='hub')return; const b=/** @ty
 function replayBig(){ if(!replayMini()||!EXP.combat)return; const r=RP.over?0:EXP.combat.round; RP={...RP,mini:false,paused:false};
  replayFrom(r); }
 /** Back to the page it was opened from. The village was never touched. */
-function replayClose(){ if(!RP)return; const small=RP.mini,top=RP.top||0; SFX.click(); if(!small)closeModal(); replayDrop();
+function replayClose(){ if(!RP)return; const small=RP.mini,top=RP.top||0,show=RP.show; SFX.click(); if(!small)closeModal(); replayDrop();
+ if(show)return skillShowBack(show,top);
  if(!small)render(); archiveDialog();
  const page=$('#modal-root .ros-detail'); if(page)page.scrollTop=top; }
 /** The record is at its end: how it went, and once more or back. */
 async function replayDone(){ if(!RP||RP.over)return; RP.over=true; const e=RP.rec.end,C=EXP.combat;
  C.phase='anim'; C.activeUid=null; C.threat=null; hint('');
- updateHUD(); if(e.how==='won'){ SFX.win(); partyWins(); await gsleep(TUNE.ms.win); }
+ updateHUD(); if(RP.show)return;
+ if(e.how==='won'){ SFX.win(); partyWins(); await gsleep(TUNE.ms.win); }
  const end={won:Tx('The foes are beaten'),fled:Tx('The party got away'),lost:Tx('The party is lost')}[e.how];
  const how=Txn(e.r,'It took {n} round.','It took {n} rounds.')+(e.fell.length?' '+Tx('Fallen: {x}.',{x:listAnd(e.fell.map(esc))}):'');
  if(RP.mini){ MSG.line={kind:'line',tone:'',ms:Infinity,html:`<p><b>${end}.</b> ${how}</p>`}; msgSync(); return; }
@@ -124,7 +127,8 @@ function replayTap(e){ const cv=$('#game'),p=toVirtual(cv,e.clientX,e.clientY),u
 /** A figure of the small view in one line. */
 function replayUnitText(u){ const o={h:`<b>${esc(u.name)}</b>`,x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp};
  return u.side==='hero'?Tx('{h}: {x} of {maxHp} HP, stress {s}',{...o,s:Math.round(u.hero.stress)}):Tx('{h}: {x} of {maxHp} HP',o); }
-function replayKey(e){ const go={' ':()=>replayPause(),ArrowLeft:()=>replayStep(-1),ArrowRight:()=>replayStep(1),
+function replayKey(e){ const step=d=>RP.show?skillShowStep(d):replayStep(d);
+ const go={' ':()=>replayPause(),ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),
   Escape:()=>replayClose()}[e.key];
  if(go){ e.preventDefault(); go(); } return !!go; }
 registerFns({replayOpen,replayClose,replayStep,replayPause,replaySpeed,replayBig});

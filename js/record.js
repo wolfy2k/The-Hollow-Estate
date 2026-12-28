@@ -1,7 +1,8 @@
 /* The Hollow Estate · js/record.js
    What is written down of a fight and of the way walked, so that the Archive can play it again (docs/PLAN-REPLAY.md): outcomes, never dice.
    Every place in a fight that is left to chance asks fate(): in play it rolls and the answer is written down, in a replay the answer
-   is read. Rules only; where the records lie: record-store.js, how they are played: replay.js.
+   is read (the preview of a skill makes it up: skill-show.js). Rules only; where the records lie: record-store.js, how they are
+   played: replay.js.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -26,7 +27,7 @@ const FATE_NONE={hit:false,crit:false,dmg:0,heal:0,stress:0,bleed:null,blight:nu
 function fate(k,u,fn){ if(RP)return fateRead(k,u,fn); const v=fn(); fateNote(k,u,v); return v; }
 function fateNote(k,u,v){ const a=recAct(); if(a)a.f.push(u?[k,v,u.no]:[k,v]); }
 function fateRead(k,u,fn){ const f=RP.f,i=f.findIndex(e=>e[0]===k&&(!u||e[2]===u.no)); if(i>=0)return f.splice(i,1)[0][1];
- RP.lost++; return k in FATE_NONE?FATE_NONE[k]:fn(); }
+ if(RP.show)return showFate(k,u,fn); RP.lost++; return k in FATE_NONE?FATE_NONE[k]:fn(); }
 const unitByNo=no=>allUnits().find(u=>u.no===no);
 /** Whom a foe's blow falls on: {t, guarded} (foeTarget). */
 function fateAim(u,fn){ if(!RP){ const r=fn(); fateNote('aim',u,[r.t.no,r.guarded?r.guarded.no:-1]); return r; }

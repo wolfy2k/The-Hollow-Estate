@@ -157,7 +157,8 @@ function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,bus
   return `<div class="hp-skill${on?' on':''}${i===c.special.i?' special':''}${open?'':' shut'}${tap?'':' lock'}" ${tap
    ?`tabindex="0" role="button" data-act="pickSkill" data-a1="${h.id}" data-a2="${i}"
     aria-label="${Tx('Choose {skill}',{skill:esc(s.n)})}"`:''}>
-   <div class="hs-top">${i===c.special.i?emblem(h.cls):''}<b>${s.n}</b><span class="hs-tag">${tag}</span></div>${skillRanksHTML(s)}
+   <div class="hs-top">${i===c.special.i?emblem(h.cls):''}<b>${s.n}</b><span class="hs-tag">${tag}</span></div>
+   <div class="hs-line">${skillRanksHTML(s)}${skillShowBtn(h,i,s)}</div>
    <span class="hs-rules">${[...(d?[Tx('{x} damage',{x:d[0]+'–'+d[1]})]:[]),...skillFacts(s,st)].join(' · ')}</span>
    <span class="small">${s.desc}</span></div>`; };
  const row=(title,note,ids)=>`<div class="hs-row" data-row="${ids[0]}"><h4>${title}${

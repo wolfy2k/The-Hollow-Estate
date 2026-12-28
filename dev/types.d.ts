@@ -312,6 +312,7 @@ interface FightRecord {
 interface Replay {
   /** its week; mini = in the Archive's window (js/replay-mini.js) */ w: number; mini: boolean; /** how far its page was scrolled */ top?: number; /** the window's size as it opened */ at?: string;
   rec: FightRecord; i: number; act: FightAct | null; f: FightAct['f']; lost: number; drift: number; paused: boolean; over: boolean; speed: number; G: Game;
+  /** the preview of skill i of a hero (js/skill-show.js), not a record */ show?: { id: string; i: number };
 }
 
 /** The builders' job: a paid house on its site (x, y = top-left grid cell), `up` = the next level of a standing house, or a worksite on `plot`. */

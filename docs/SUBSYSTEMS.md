@@ -105,5 +105,9 @@ Every fight is written down and can be watched again from its week's page in the
   walked and hangs the lantern where the party is. The painting must never tell what the light does not show: carpets go by the number of a room, the
   marks (`planMark`) by `doorSight`/`darkKind`. The Archive paints with the same functions. A finished picture is hung up as a copy (`mapHang`): Safari shows
   nothing of a canvas that is taken out of the page and put back unchanged.
+- **The preview of a skill** (`js/skill-show.js`, the button on every skill card of the hero page) is a record written by hand and played on the same small
+  stage (`RP.show`). It reads only the keys of the skill: `showBefore` sets up what the skill waits for (a marked foe, a wounded friend), `showAfter` lets
+  those act who show what it leaves behind (a foe strikes the guarded friend, a stunned foe loses its turn). The rules and numbers are the hero's own;
+  only chance is kind (`showFate`), and the page says so. A new `fx` key wants a line in both. `npm run sim -- replays --shows` prints what each preview shows.
 - Proof: `npm run sim -- replays --n=300` (all classes, foes, bosses; part of `selftest`; `--out=f.json` keeps records for a browser), smoke `replay`. `--reload=.15` closes the game in the middle of
   fights: what the save of a turn (`combatState`) forgets shows up as drift or a missing answer, with its name.
