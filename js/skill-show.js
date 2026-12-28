@@ -75,7 +75,7 @@ function skillShowRec(h,i){ const P=showParty(h,i),sk=CLASSES[h.cls].skills[i],o
 const showOrder=h=>{ const s=CLASSES[h.cls].special.i; return [s,...[0,1,2,3,4,5].filter(i=>i!==s)]; };
 /** The button on a skill's card. */
 const skillShowBtn=(h,i,sk)=>uiBtn({label:`${barIcon('play')}<span>${Tx('Preview')}</span>`,act:'skillShow',a1:h.id,a2:i,
- size:'sm',cls:'hs-play',aria:Tx('Preview {skill}',{skill:esc(sk.n)})});
+ size:'xs',cls:'hs-play',aria:Tx('Preview {skill}',{skill:esc(sk.n)})});
 /** The hero's page in the open Roster, if it is his. */
 const showBox=id=>/** @type {HTMLElement|null} */($(`#modal-root .ros .ros-detail[data-is="${id}"]`));
 /** Around the stage: the skill's name above, its rules below. */
