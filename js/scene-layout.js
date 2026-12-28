@@ -24,14 +24,15 @@ const RANK_SCALE=[1,.99,.98,.97];
 const PARALLAX={far:.30};
 let _layoutKey='',_layoutWH='';
 function setLayout(w,h){
+ if(replayMini()){ w=MINI.w; h=MINI.h; }
  // transient zero/huge sizes during a fullscreen or rotate transition
  // must never collapse the staging: keep the last good layout until a
  // sane size settles
  if(!(w>=120&&h>=120&&w<=12000&&h<=12000))return;
  const portrait=w<h*1.02,short=!portrait&&h<=540;
  const tb=$('#topbar'),dk=$('#dock');
- const top=tb?tb.offsetHeight:(portrait?86:short?38:52);
- const dock=dk?dk.offsetHeight:(portrait?160:short?122:150);
+ const mini=replayMini(),top=mini?MINI.top:tb?tb.offsetHeight:(portrait?86:short?38:52);
+ const dock=mini?MINI.dock:dk?dk.offsetHeight:(portrait?160:short?122:150);
  // called every frame: bail out when nothing changed, so we never write
  // CSS vars or force layout mid-frame (a flicker/jank source on phones)
  const combat=!!(EXP&&EXP.combat),shell=$('.game-shell');
@@ -45,7 +46,7 @@ function setLayout(w,h){
  L.top=top; L.dock=dock; barSizes();
  // an upright phone walks on the very lines it fights on: a fight begins and the scene stays where it is
  const fighting=combat&&!!shell&&shell.classList.contains('in-combat'),bars=PORTRAIT&&!fighting?fightBars(shell,tb,dk):null;
- L.dockRef=bars?bars.ref:dockReference(shell,dk);
+ L.dockRef=mini?MINI.dock:bars?bars.ref:dockReference(shell,dk);
  L.stageTop=bars?bars.top:L.top; L.stageBot=h-L.dockRef; L.centerX=w/2;
  layoutStage(w); if(shell)shell.style.setProperty('--msg-y',L.msgY+'px');
  if(fighting)Object.assign(FIGHT_BARS,{key:barsKey(),top,ref:L.dockRef});
@@ -84,7 +85,8 @@ function layoutStage(w){
  const staging=L.stageBot-L.stageTop;
  L.spacing=PORTRAIT?clamp((w-112)/3.55,64,118):clamp((w-180)/8,62,160);
  L.name=clamp(L.spacing*.155,11.5,14.5)*clamp((G&&G.settings&&G.settings.text)||1,.9,1.3);
- if(!PORTRAIT){
+ if(replayMini()){ FLOOR=EFLOOR=L.stageBot-35; Object.assign(L,{spacing:MINI.spacing,gap:MINI.gap,sprite:MINI.sprite,walk:MINI.sprite}); }
+ else if(!PORTRAIT){
   FLOOR=EFLOOR=L.stageBot-35;
   L.gap=L.spacing*2; // a clear no-man's-land between the lines (was 1.55)
   L.sprite=L.walk=clamp(Math.min(FLOOR-L.stageTop-56,L.spacing*1.74),SHORT?72:104,330);

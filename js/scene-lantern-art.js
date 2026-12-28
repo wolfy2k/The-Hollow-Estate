@@ -86,6 +86,8 @@ function lanternTear(ctx){ const g=ctx.createLinearGradient(0,0,0,-13); g.addCol
  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(-5.18,-4.55,-1.85,-10.4,0,-13);
  ctx.bezierCurveTo(1.85,-10.4,5.18,-4.55,0,0); ctx.fill(); }
 
+/** The whole lantern on its chain from (0,0). Only the loading screen draws it (index.html; tools/check.mjs watches that it is here). */
+function lanternHang(ctx,torchL,t,rmL){ lanternChain(ctx); lanternBody(ctx,0,LANT_CHAIN+LANT_DROP,torchL,t,rmL); }
 /** The lantern itself, its glass centred on (lx,ly); its base stands at ly+15 (shared by the carried and the camp one). */
 function lanternBody(ctx,lx,ly,torchL,t,rmL){
  ctx.save(); ctx.translate(lx,ly); lanternKeep(ctx,'lantern.metal',-14,-34,28,51,g=>{ lanternTop(g); lanternFrame(g); });

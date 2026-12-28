@@ -48,6 +48,7 @@
     const suites = [
       [['campaign', 'hub'], () => smokeCampaign(step)],
       [['campaign', 'combat'], () => smokeFights(step)],
+      [['campaign', 'replay'], () => DEV.replayChecks(step)],
       [['road', 'exterior'], () => smokeRoad(step)],
       [['road', 'camp'], () => smokeCamps(step)],
       [['village', 'vworld'], () => smokeVillage(step)],
@@ -479,6 +480,15 @@
       C.phase = 'anim'; C.queue = [foe.uid, ...C.queue]; advanceQueue();
       if (!await waitFor(() => !EXP.combat && !scene().busy, 15000)) return 'the bleed did not end the fight';
       return (u.hero.resolved && !!(u.hero.affliction || u.hero.virtue)) || 'the last breaking point was dropped';
+    });
+    await step('a game closed in a fight keeps who is about to break and how much life a hero can have', async () => {
+      const C = await toCombat({ enemies: 'servant,servant' }), u = C.heroes[1], id = u.hero.id;
+      Object.assign(u.hero, { quirks: [], trinkets: [], stress: 95, affliction: null, virtue: null, resolved: false }); applyStress(u, 20);
+      u.maxHp += 7; const max = u.maxHp; snapshotCombat([C.heroes[0].uid, ...C.queue]); const saved = JSON.parse(JSON.stringify(serializeExp()));
+      EXP.combat = null; EXP = deserializeExp(saved); if (!resumeCombat()) return 'the fight did not go on';
+      const v = EXP.combat.heroes.find(x => x.hero.id === id); if (v.maxHp !== max) return `HP up to ${v.maxHp}, before it was ${max}`;
+      if (!resolveQueue.includes(v)) return 'the breaking point is forgotten';
+      await flushResolves(); return v.hero.resolved || 'nothing came of it';
     });
   }
 

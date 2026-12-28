@@ -301,6 +301,15 @@
       await DEV.toExterior({ camp: '2' }); if (!await waitFor(() => campPic() && vSnowReady(), 8000)) return 'the pictures never came';
       await drain(); _roadLand.key = ''; AHEAD.q.length = 0; const files = await filesDrawn(async () => { roadMapAhead(); await drain(); });
       return !_roadLand.key ? 'no map was painted' : !files.length || 'drawn from the file: ' + files; });
+    await step('the map of a house, a mine, a prison and the summit: painted ahead, and no room lies on another', async () => {
+      const bad = []; for (const mission of ['long', 'level13', 'bridewell', 'krakonos']) { await DEV.toExplore({ mission }); await waitFor(() => vSnowReady(), 8000);
+        await drain(); _plan.key = ''; planMapAhead(); await drain(); if (_plan.key !== planKey()) bad.push(mission + ': no map was painted'); const land = _plan.land;
+        scene().mapOpen = true; renderMinimap(); if (_plan.land !== land) bad.push(mission + ': painted again when it was opened');
+        const at = $$('#minimap .plan-stop').map(b => b.getBoundingClientRect()), lies = at.some((a, i) => at.some((b, j) => j < i && a.left < b.right - 1 && b.left < a.right - 1
+          && a.top < b.bottom - 1 && b.top < a.bottom - 1)); if (at.length !== EXP.map.rooms.length || lies) bad.push(`${mission}: ${at.length} rooms${lies ? ', one on another' : ''}`);
+        EXP.combat = /** @type {any} */ ({}); renderMinimap(); const ways = $$('#minimap [data-act="mapMove"]').length; EXP.combat = null; if (ways) bad.push(mission + ': ways on in a fight');
+        scene().mapOpen = false; renderMinimap(); }
+      return !bad.length || bad.join('; '); });
     await step('at rest: the dark is laid anew only a few times a second, and the figures breathe at their own pace', async () => {
       await DEV.toExterior({}); await sleep(1500); await drain(); await sleep(400); const t = performance.now(), dark = new Set(), f0 = PRESS.frame;
       while (performance.now() - t < 1500) { dark.add(VEIL.at); await sleep(8); } const sec = (performance.now() - t) / 1000;

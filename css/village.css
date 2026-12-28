@@ -846,6 +846,10 @@ body.reduce-motion .hp-skill{transition:none}
 .arch-party .dead{color:#b9ad94}.arch-party .dead .portrait{filter:grayscale(1) brightness(.72)}
 .arch-text p{margin:0 0 8px;line-height:1.5}.arch-text .arch-h{padding-top:0}
 .arch-hint{margin:6px 0 8px;color:#b9ad94}
+.arch-fights{display:flex;flex-direction:column;align-items:flex-start}
+.arch-fight{display:flex;align-items:center;gap:12px;align-self:stretch;min-height:52px;padding:6px 0;border-bottom:1px solid var(--bar-rule)}
+.arch-fight .ros-txt{flex:1;min-width:0}.arch-fight .ros-txt b{white-space:normal;line-height:1.25}.arch-fight.boss b{color:var(--gold2)}
+.arch-fight .btn{flex:none;min-width:44px;min-height:40px}
 .arch-fact{display:grid;grid-template-columns:calc(96px*var(--ts,1)) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--bar-rule);
  line-height:1.4}
 .arch-fact b{font-family:Cinzel,serif;font-size:var(--fs-meta);color:var(--gold2);line-height:1.7}
@@ -854,3 +858,38 @@ body.reduce-motion .hp-skill{transition:none}
 .arch-shut ul{margin:0 0 6px;padding-left:20px;line-height:1.6}.arch-shut .small{color:#cdbd93}
 @media (max-width:620px){.arch-tiles.six{grid-template-columns:repeat(3,1fr)}.arch-fig{width:96px;height:120px}.arch-shut .btn{align-self:stretch}
  .arch-fact{grid-template-columns:1fr;gap:0}}
+
+/* ===== A recorded fight on the page of its week (js/replay-mini.js) ===== */
+.rp-mini{display:flex;flex-direction:column}.arch .ros-detail>.rp-mini{max-width:640px}
+.rp-mini #game{position:static;width:100%;height:auto;aspect-ratio:540/246;border-radius:3px;background:#100e0c;cursor:pointer}
+.rp-mini #msg{position:static;min-height:calc(62px*var(--ts,1));padding:8px 6px;border:0;background:none;box-shadow:none;transform:none;text-shadow:none}
+.rp-mini #msg p{font-size:calc(16px*var(--ts,1))}.rp-mini #msg .m-sub{font-size:var(--fs-meta)}
+.rp-mini .rp-bar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--bar-rule)}
+.rp-mini .rp-bar .pouch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:54px;padding:4px 2px}
+@media (orientation:landscape) and (max-height:540px){ /* a phone on its side: the bar beside the stage, words short */
+ .rp-mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}.rp-mini .arch-top{grid-column:1/-1;align-items:center;margin-bottom:2px}
+ .rp-mini .arch-name{flex-direction:row;align-items:baseline;gap:12px}.rp-mini h3{overflow:hidden;font-size:var(--fs-meta);white-space:nowrap;text-overflow:ellipsis}
+ .rp-mini .arch-name .small{flex:none}.rp-mini #game{width:min(100%,calc((100dvh - 236px)*540/246));justify-self:center}
+ .rp-mini #msg{grid-row:3;grid-column:1/-1;min-height:34px;padding:2px 6px}.rp-mini #rp-bar{grid-row:2;grid-column:2}
+ .rp-mini .rp-bar{grid-template-columns:1fr;height:100%;border-top:0;border-left:1px solid var(--bar-rule)}.rp-mini .rp-bar .pouch{min-height:0}
+}
+
+/* ===== The way of an expedition on the page of its week (js/village-archive-way.js) ===== */
+.way-map{position:relative;margin:4px 0 8px;border:1px solid var(--bar-rule);border-radius:3px;overflow:hidden;background:#0c1018}
+.way-land{position:absolute;inset:0;width:100%;height:100%}
+.way-b.btn{position:absolute;display:flex;align-items:center;justify-content:center;width:26px;height:26px;min-width:0;min-height:0;margin:-13px 0 0 -13px;padding:0;
+ border:1px solid rgba(201,164,92,.45);border-radius:50%;background:rgba(12,13,17,.86);color:var(--wc);opacity:.6;transition:opacity .4s}
+.way-b.btn::after{content:'';position:absolute;inset:-9px}.way-b.btn>*{flex:none;margin:0}.way-b .wm .bi{width:16px;height:16px}
+.way-b.btn.gone{border-color:var(--gold2);opacity:1}.way-b.btn.plain,.way-b.btn.camp{border-color:transparent;background:none;box-shadow:none}
+.way-b.btn[aria-pressed=true]:not(.camp){opacity:0}.way-b.btn.plain:focus-visible,.way-b.btn[aria-pressed=true]:focus-visible{opacity:1}
+.way-b.btn.camp{width:52px;height:40px;margin:-22px 0 0 -26px}.way-b.btn[aria-pressed=true].camp{background:none;box-shadow:none}
+.way-camp{position:absolute;left:50%;top:calc(100% - 5px);transform:translateX(-50%);min-width:18px;padding:1px 5px;border-radius:2px;background:rgba(12,13,17,.86);
+ color:var(--gold2);font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));line-height:1.2}
+.way-fell{position:absolute;top:-12px;right:-7px;color:#ff8f7d;font-style:normal;font-weight:700;font-size:calc(17px*var(--ts,1));text-shadow:0 0 3px #000,0 0 3px #000}
+.way-now{margin-bottom:16px;padding:10px 0 4px;border-bottom:1px solid var(--bar-rule)}.way-now .arch-top{align-items:center;margin-bottom:8px}
+.way-name{color:#fff;font-family:Cinzel,serif;font-size:var(--fs-h3)}
+.way-party{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px}.way-party>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.way-party b{overflow:hidden;font-size:var(--fs-meta);text-overflow:ellipsis}.way-party .small{color:#b9ad94}
+.way-hp{display:block;height:5px;background:#3a2624}.way-hp>i{display:block;height:100%;background:#c93a3a;transform-origin:0 50%}
+.way-ev{padding-top:8px}.way-ev p{margin:6px 0;line-height:1.45}.way-ev .arch-fight:last-child{border-bottom:0}
+@media (max-width:620px){.way-party{grid-template-columns:repeat(2,minmax(0,1fr))}}

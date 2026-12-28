@@ -220,8 +220,11 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, dismiss) |
 | `js/village-trinkets.js` | trinkets on the hero page: two worn slots that stay in view, tiles of the spare ones, the swap; `TRINKET_ART` = their pictures |
 | `js/archive.js` | the archivist's records (`G.book`): notes of the village, expeditions, foes met; what a page or a foe costs (rules only, loaded by the simulator) |
+| `js/record.js`, `js/record-store.js`, `js/replay.js` | fights written down, kept in the browser's IndexedDB and played again from the page of their week: `docs/SUBSYSTEMS.md`, "Recorded fights" |
 | `js/village-archive.js` | the words of a week: notes, visits, how an expedition ended |
 | `js/village-archive-page.js` | the Archive's window: list of weeks or foes beside the open page, the notes on a foe |
+| `js/village-archive-way.js` | the map of a week's expedition: where its stops lie, what happened at each, walking it |
+| `js/village-archive-land.js` | the picture under that map: country or floor plan, and the light of the lantern on it |
 | `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
 | `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
 | `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |

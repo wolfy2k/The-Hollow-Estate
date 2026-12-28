@@ -320,63 +320,19 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px}
 .log{height:196px;overflow-y:auto;font-size:calc(15px*var(--ts,1));line-height:1.45}
 .log div{border-bottom:1px solid rgba(201,164,92,.14);padding:3px 0}
-.map-svg{width:100%;height:auto;display:block}
 .map-wrap{position:relative}
-/* Map states read without hue: unknown = dark + dashed rim, scouted =
-   blue + solid rim, visited = brighter + thick pale rim, cleared =
-   hatched + tick badge, reachable = dashed outer ring, and the current
-   room is the biggest, brightest disc with a double ring, a pulsing
-   halo and a YOU ARE HERE tag — findable in pure grayscale. */
-.room-btn{position:absolute;transform:translate(-50%,-50%);width:50px;height:50px;min-height:50px;border-radius:50%;padding:0;
- font-size:calc(19px*var(--ts,1));font-weight:700;line-height:1;border:2px dashed rgba(201,164,92,.5);background:#12100d;color:#b3a68a;z-index:2}
-.room-btn.scouted{border:2px solid #cdb27a;background:#2a2114;color:#f3e5c0}
-.room-btn.visited{border:3px solid #e8cf94;background:#3b2e1a;color:#fff}
-.room-btn.cleared{background:repeating-linear-gradient(45deg,#3b2e1a 0 6px,#251c0f 6px 12px)}
-.room-btn .room-check{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;
- background:#eef0e0;color:#14240f;border:1.5px solid #080706;font-size:calc(11px*var(--ts,1));font-weight:900;
- display:flex;align-items:center;justify-content:center;pointer-events:none}
+/* A stop of a map: where the party can go it is a button. Its picture and states: .road-stop and .plan-stop below. */
+.room-btn{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;font-size:calc(19px*var(--ts,1));font-weight:700;line-height:1;z-index:2}
 .room-btn:disabled{opacity:1;cursor:default}
-.room-btn.reachable{outline:2.5px dashed #ffd76a;outline-offset:3px;cursor:pointer}
-.room-btn.here{width:60px;height:60px;min-height:60px;font-size:calc(22px*var(--ts,1));z-index:4;cursor:default;
- background:#f0c75a;color:#1a1206;border:4px solid #fff4d6;
- box-shadow:0 0 0 3px #080706,0 0 22px rgba(240,199,90,.7)}
-.room-btn.here:after{content:'';position:absolute;inset:-13px;border-radius:50%;
- border:3px solid rgba(255,240,200,.85);animation:herePulse 1.8s ease-out infinite;pointer-events:none}
-@keyframes herePulse{0%{transform:scale(.82);opacity:.95}70%{transform:scale(1.08);opacity:0}100%{transform:scale(1.08);opacity:0}}
-.room-btn .here-tag{position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);
- background:#f3e5c0;color:#0a0806;font-family:Cinzel,serif;font-weight:900;font-size:calc(9.5px*var(--ts,1));letter-spacing:.06em;
- padding:2.5px 7px;border-radius:4px;border:1.5px solid #080706;white-space:nowrap;pointer-events:none;z-index:5}
-.room-btn .here-tag:before{content:'';position:absolute;left:50%;top:-6px;transform:translateX(-50%);
- border:3.5px solid transparent;border-bottom-color:#f3e5c0}
-/* a small map: smaller discs, so that neighbours stand apart (a finger still finds them: 44px) */
-@media (orientation:portrait) and (max-width:520px){.room-btn{width:42px;height:42px;min-height:42px;font-size:calc(17px*var(--ts,1))}
- .room-btn.here{width:50px;height:50px;min-height:50px}
- .room-btn.reachable:before{content:'';position:absolute;inset:-6px;border-radius:50%}}
-@media (orientation:landscape) and (max-height:540px){.room-btn{width:32px;height:32px;min-height:32px;font-size:calc(14px*var(--ts,1))}
- .room-btn.here{width:40px;height:40px;min-height:40px;border-width:3px}
- .room-btn.here:after{inset:-8px}
- .room-btn.reachable:before{content:'';position:absolute;inset:-6px;border-radius:50%}}
-/* where a room lies below, the tag stands above */
-.room-btn .here-tag.up{top:auto;bottom:calc(100% + 9px)}
-.room-btn .here-tag.up:before{top:auto;bottom:-7.5px;border-bottom-color:transparent;border-top-color:#f3e5c0}
-/* keep the tag inside the map when the current room hugs an edge */
-.room-btn .here-tag.tag-l{transform:translateX(-16%)}
-.room-btn .here-tag.tag-l:before{left:16%}
-.room-btn .here-tag.tag-r{transform:translateX(-84%)}
-.room-btn .here-tag.tag-r:before{left:84%}
-body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
+.room-btn .room-check{position:absolute;top:1px;right:1px;width:14px;height:14px;border-radius:50%;background:#eef0e0;color:#14240f;
+ font-size:calc(9px*var(--ts,1));font-weight:900;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .map-legend{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;
  display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:5px 10px;font-size:calc(12px*var(--ts,1));color:#d9ceb2;line-height:1.3}
 .map-legend .lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .map-legend .lg-icons{grid-column:1/-1;white-space:normal;color:var(--dim);font-size:calc(11.5px*var(--ts,1))}
 .map-legend .sw{width:17px;height:17px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;
  font-size:calc(10.5px*var(--ts,1));font-weight:900;border:2px dashed rgba(201,164,92,.5);background:#12100d;color:#b3a68a}
-.map-legend .sw.scouted{border:2px solid #cdb27a;background:#2a2114;color:#f3e5c0}
-.map-legend .sw.visited{border:3px solid #e8cf94;background:#3b2e1a;color:#fff}
-.map-legend .sw.cleared{border:3px solid #e8cf94;color:#fff;
- background:repeating-linear-gradient(45deg,#3b2e1a 0 4px,#251c0f 4px 8px)}
-.map-legend .sw.reach{border:2px solid #cdb27a;background:#2a2114;color:#f3e5c0;outline:2px dashed #ffd76a;outline-offset:2px}
-.map-legend .sw.here{width:19px;height:19px;border:3px solid #fff4d6;background:#f0c75a;color:#1a1206;box-shadow:0 0 0 2px #080706}
+.map-legend .sw.cleared{border:0;background:#eef0e0;color:#14240f;font-style:normal;width:15px;height:15px}
 /* A mark (wayMark, js/scene-ways.js): the icon of what waits somewhere, on both maps and in their legends; foes show a sword pair for each step of their size */
 .wm{display:inline-flex;align-items:center;justify-content:center}.wm .bi{stroke-width:2.1}
 .room-btn .wm{width:100%;height:100%;pointer-events:none}.room-btn .wm .bi{width:56%;height:56%}
@@ -397,9 +353,21 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .road-stop.room-btn.camp.reach{width:15%;background:none}
 .road-stop.room-btn.here:after{content:none}
 .road-map+.map-legend{border-top:0;padding-top:0}
-.road-map+.map-legend .sw.reach{border-color:var(--gold2);outline:0}
+.road-map+.map-legend .sw.reach{border:2px solid var(--gold2);outline:0}
 .road-map+.map-legend .sw.here{border:2px solid #cfa64a;background:var(--amber);border-radius:3px;width:13px}
 .road-map+.map-legend .sw.turn{border:0;border-top:3px dashed #8fa3bd;border-radius:0;height:0;background:none}
+/* The plan of a house and the chart of the summit (js/expedition-map-plan.js): the picture shows the rooms, dark or lit, and the lantern where the
+   party is. A stop is as large as its room; the ways on have a gold frame, what waits in a room is a mark on a small dark disc. */
+.plan-stop.room-btn{border:0;border-radius:4px;background:none;min-width:0;min-height:0}
+.plan-map.round .plan-stop{border-radius:50%}.plan-map.round .plan-stop.reach .room-check{top:-3px;right:-3px}
+.plan-stop.room-btn .wm{display:flex;margin:auto;width:28px;height:28px;border-radius:50%;background:rgba(12,13,17,.84)}
+.plan-stop.room-btn .wm .bi{width:18px;height:18px}
+.plan-stop.cleared:not(.reach) .wm{opacity:.6}.plan-stop.cleared .wm{color:#b9b09a}
+.plan-stop.reach{border:2px solid var(--gold2);background:rgba(255,206,120,.14);box-shadow:0 0 0 1.5px rgba(8,7,6,.85),0 0 12px rgba(255,190,90,.45);cursor:pointer;z-index:3}
+.plan-stop.reach:after{content:'';position:absolute;inset:-5px} /* a finger's width to tap */
+@media (orientation:landscape) and (max-height:540px){.plan-stop.room-btn .wm{width:24px;height:24px}.plan-stop.room-btn .wm .bi{width:16px;height:16px}
+ .plan-stop.reach:after{inset:-7px}}
+.plan-dot{display:block;width:7px;height:7px;margin:auto;border-radius:50%;background:#b9b09a}
 /* ===== Embark, Destinations & Party Slots ===== */
 .mission-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.mission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

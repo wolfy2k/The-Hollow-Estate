@@ -8,6 +8,7 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  if(actor.side==='hero')tipDone(true);
  C.phase='anim'; C.selSkill=null; s.selTargetUid=null; hint(''); updateHUD();
  if(skill.sweep)targets=validTargets(actor,skill); // whichever foe was tapped
+ targets=recSkill(skill,targets);
  spendSkill(actor,skill);
  const hostile=skill.to!=='ally'&&skill.to!=='self'&&skill.to!=='allA';
  const kind=skillKind(actor,skill);
@@ -51,7 +52,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   C.threat=null; // the blow lands: the telegraph has done its job
   const acc=skill.acc+ast.acc;
   const hitChance=clamp(acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
-  if(Math.random()*100>hitChance){
+  if(!fate('hit',t,()=>!(Math.random()*100>hitChance))){
    const dodged=tst.dodge>=TUNE.combat.dodgeThreshold;
    t.recoil=PORTRAIT?(dodged?(Math.random()<.5?-30:30):0):dir*(dodged?52:34);
    t.lean=dodged?(PORTRAIT?.07:-dir*.08):0;
@@ -61,15 +62,16 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    clog(Tx('{who}’s {skill} misses {target}.',{...unitT(actor),skill:skill.n,target:esc(t.name)}));
    updateHUD(); await gsleep(500); return; }
   const critChance=skill.crit+ast.crit;
-  const open=!!t.open&&actor.side==='hero'&&skill.mult>0,crit=open||Math.random()*100<critChance; // combat-foes.js omenOpen
+  const open=!!t.open&&actor.side==='hero'&&skill.mult>0,
+   crit=fate('crit',t,()=>open||Math.random()*100<critChance); // combat-foes.js omenOpen
   if(open)t.open=false;
   const fed=!fx.healIf||foeState(t,fx.healIf); // before the blow changes anything
   let dmg=0;
-  if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t);
-   if(t.mark>0)dmg*=TUNE.combat.markMult;
-   dmg*=1-tst.prot/100;
-   if(crit)dmg*=TUNE.combat.critMult;
-   dmg=blockBlow(t,Math.max(1,Math.round(dmg))); }
+  if(skill.mult>0)dmg=blockBlow(t,fate('dmg',t,()=>{ let n=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t);
+   if(t.mark>0)n*=TUNE.combat.markMult;
+   n*=1-tst.prot/100;
+   if(crit)n*=TUNE.combat.critMult;
+   return Math.max(1,Math.round(n)); }));
   // impact: hit-stop, recoil, burst — and a minimal few-px jolt only
   // when the blow earns it (crit, lethal, heavy, or a boss slam);
   // ordinary hits move the victim, not the screen
@@ -168,10 +170,11 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
 function skillStatus(skill,t,tst,fx,ast){
   if(!t.dead){
    for(const k of ['bleed','blight']){ const d=dotOf(fx,k,ast),bleed=k==='bleed'; if(!d)continue; // training strengthens DoTs
-    if(Math.random()*100<d.chance-tst[k+'Res']+TUNE.combat.dotBaseChance){ t.dots[k]={dmg:d.dmg,rounds:d.rounds}; SFX[k](panAt(t.x));
+    const dot=fate(k,t,()=>Math.random()*100<d.chance-tst[k+'Res']+TUNE.combat.dotBaseChance?{dmg:d.dmg,rounds:d.rounds}:null);
+    if(dot){ t.dots[k]={...dot}; SFX[k](panAt(t.x));
      floater(t.x,fy(t,75),bleed?Tx('BLEEDING'):Tx('BLIGHTED'),bleed?'#ff6a5c':'#9fe86a',23); }
     else floater(t.x,fy(t,75),`${bleed?'●':'☣'} ${Tx('resisted')}`,'#c9d4e4',19); }
-   if(fx.stun){ if(Math.random()*100<stunChance(fx,t)){ t.stun=true;
+   if(fx.stun){ if(fate('stun',t,()=>Math.random()*100<stunChance(fx,t))){ t.stun=true;
      floater(t.x,fy(t,75),Tx('STUNNED'),'#ffe9a8',27); SFX.stun(panAt(t.x)); omenBreak(t); }
     else floater(t.x,fy(t,75),`★ ${Tx('resisted')}`,'#c9d4e4',19); }
    if(fx.mark){ t.mark=TUNE.combat.markRounds; SFX.mark(panAt(t.x)); floater(t.x,fy(t,75),`◎ ${Tx('MARKED')}`,'#ff9ecf',23); }
@@ -186,7 +189,7 @@ function shoveUnit(t,n,open){ const r0=rankOf(t); shiftUnit(t,n); if(rankOf(t)==
  SFX.drag(panAt(t.x)); floater(t.homeX,fy(t,75),n<0?Tx('DRAGGED'):Tx('SHOVED'),'#bfe3ff',22);
  if(open&&t.side==='enemy')omenOpen(t,true); }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
- C.round++; wagerFail(C.round);
+ C.round++; if(recRound(C))return; wagerFail(C.round);
  allUnits().forEach(tickRound);
  if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
   SFX.stress(); narrate(Tx('Pitch black. The dark presses on every mind.'),0,true);}
@@ -195,18 +198,17 @@ async function nextRound(){ const C=EXP.combat; if(!C)return;
  C.order=allUnits().filter(u=>!u.dead)
   .map(u=>({u,init:unitStats(u).spd+R(0,TUNE.combat.initRollMax)}))
   .sort((a,b)=>b.init-a.init).map(x=>x.u.uid);
- C.queue=[...C.order];
+ C.queue=[...C.order]; recRolled(C);
  updateHUD(); await gsleep(TUNE.ms.roundBanner);
  advanceQueue(); }
 async function advanceQueue(){ const C=EXP.combat; if(!C)return;
  if(checkCombatEnd())return;
- while(C.queue.length){ omenFair(C); const id=C.queue.shift(),u=unitByUid(id);
-  if(!u||u.dead)continue;
+ for(let u=turnNext(C);u;u=turnNext(C)){ const id=u.uid;
   const again=C.extra===id; C.extra=null; // a borrowed turn: bleed and blight do not tick twice
   C.activeUid=id; C.provUsed=false; C.selSkill=null; scene().selTargetUid=null;
   // step forward highlight
   layoutCombat();
-  snapshotCombat([id,...C.queue],again); save(); // reload resumes this exact turn
+  snapshotCombat([id,...C.queue],again); save(); recTurn(u); // reload resumes this exact turn
   updateHUD();
   // DoT ticks animate
   let died=false;
@@ -229,7 +231,7 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
    updateHUD(); await gsleep(TUNE.ms.stunSkip); continue; }
   if(u.side==='hero'){
    const aff=byKey(AFFLICTIONS,u.hero.affliction);
-   if(aff&&Math.random()<aff.refuse){
+   if(aff&&fate('refuse',u,()=>Math.random()<aff.refuse)){
     showEvent(Tx('{h} refuses to act',heroT(u.hero)),'“'+pick(aff.barks)+'”',{icon:'stop',bad:true,ms:TUNE.ms.refuseHold});
     clog(Tx('{who} ({aff}) refuses to act!',{...unitT(u),aff:aff.n}));
     if(aff.key==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveRefuse);});
@@ -237,11 +239,15 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
    if(C.omen)C.omen.acts++; // this hero may answer the shadow
    C.phase='player'; save(); SFX.turn(panAt(u.x));
    srSay(Tx('{x}’s turn',{x:u.name})); // on screen the gold frame and ring say it
-   updateHUD(); turnTips(u); return;
+   updateHUD(); if(replaying())replayHero(u); else turnTips(u); return;
   } else {
    C.phase='anim'; updateHUD(); await gsleep(280);
    enemyAct(u); return; } }
  nextRound(); }
+/** Whose turn it is now: the next one alive in the queue (a replay follows what is written); null = the round is over. */
+function turnNext(C){ if(replaying())return replayNext(C);
+ while(C.queue.length){ omenFair(C); const u=unitByUid(C.queue.shift()); if(u&&!u.dead)return u; }
+ return null; }
 async function endTurn(){ const C=EXP.combat; if(!C)return;
  C.phase='anim'; await msgHold(); if(!EXP||EXP.combat!==C)return; // Death's Door is read before anyone else acts
  C.activeUid=null; C.threat=null; updateHUD();
@@ -257,7 +263,7 @@ async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;
   const moved=rankOf(u)!==r0; // a lone foe or one at the end of its row cannot shift
   const said=Tx(moved?'{who} scrabbles into position, out of place.':'{who} finds no opening and falls back on its guard.',unitT(u));
   clog(said); msgLine(said);
-  updateHUD(); setTimeout(endTurn,620/scene().speed); return; } // check-ok: already speed-scaled
+  updateHUD(); await gsleep(620); endTurn(); return; }
  // telegraph: name the kind of threat before it lands
  const intent=intentOf(u); u._intent=intent; // cached for the render loop (it must not call intentOf mid-action)
  // the target is chosen BEFORE the lean (same RNG draws, same order) so the
@@ -280,13 +286,14 @@ function attackText(u,skill,targets,saved){ const fx=skill.fx||{},all=skill.to==
   :fx.pull||fx.push?Tx('may drag'):fx.mark?Tx('may mark'):'';
  if(all)return may?Tx('{who} attacks everyone, {may}',{...p,may}):Tx('{who} attacks everyone',p);
  return may?Tx('{who} attacks {target}, {may}',{...p,may}):Tx('{who} attacks {target}',p); }
-function checkCombatEnd(){ const C=EXP.combat; if(!C)return true;
+function checkCombatEnd(){ const C=EXP.combat; if(!C)return true; if(replaying()&&replayMore())return false;
  if(C.enemies.filter(u=>!u.dead).length===0){combatVictory();return true;}
  if(C.heroes.filter(u=>!u.dead).length===0){combatWipe();return true;}
  return false; }
 async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP;
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  await flushResolves(); await settleBreaks(); if(EXP!==exp||EXP.combat!==C)return; // a bleed can end the fight before endTurn does this
+ if(replaying())return replayDone(); recEnd('won');
  const wasRoadAmbush=!!C.roadAmbush;
  const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush){ room.cleared=true; huntWin(room);
   if(room.owed){ room.owed=false; EXP.explored++; } } // entered, but not explored while its foes stood
@@ -324,5 +331,6 @@ async function combatWipe(){ const C=EXP.combat,s=scene();
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  showEvent(Tx('The party is lost'),'',{icon:'skull',bad:true}); SFX.death();
  await tween(1600,e=>{s.dark=e*.88;});
+ if(replaying())return replayDone(); recEnd('lost');
  EXP.combat=null; EXP.combatState=null; s.dark=0;
  finishExpedition(false); }

@@ -216,6 +216,10 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
  ctx.restore();
 }
 /* Queue the unit nameplate and target/active marker. */
+/** The short name on a plate. */
+function unitLabel(u){ return u.side==='hero'?u.name.split(' ')[0]:{servant:Tx('Servant'),ghoul:Tx('Ghoul'),hound:Tx('Hound'),
+ widow:Tx('Widow'),
+ doll:Tx('Doll'),revenant:Tx('Revenant'),leech:Tx('Leech'),steward:Tx('Steward'),perkmistr:Tx('Perkmistr')}[u.key]||u.name; }
 function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,t,dt,rm){
  // Compact plate entirely above the sprite, anchored to the rank (home)
  // position: it never covers the body, and it stays put — fading back —
@@ -227,9 +231,10 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
  const plateTarget=clamp(alpha*(dim?.72:1),0,1)*(u.lunging?.15:1)*clamp(1.2-distHome/300,0,1);
  u.plateA=u.plateA==null?plateTarget:u.plateA+(plateTarget-u.plateA)*Math.min(1,dt*9);
  if(Math.abs(plateTarget-u.plateA)<.01)u.plateA=plateTarget;
+ if(replayMini()){ (s._plateQ=s._plateQ||[]).push(()=>miniPlate(ctx,u,plateX,plateHeadY,threatened?'#ff5a4a':isActive?'#ffd76a':''));
+  return; }
  (s._plateQ=s._plateQ||[]).push(()=>{ if(u.plateA>.02){
-  const label=(u.side==='hero'?u.name.split(' ')[0]:({servant:Tx('Servant'),ghoul:Tx('Ghoul'),hound:Tx('Hound'),widow:Tx('Widow'),doll:
-    Tx('Doll'),revenant:Tx('Revenant'),leech:Tx('Leech'),steward:Tx('Steward'),perkmistr:Tx('Perkmistr')}[u.key]||u.name))+(u.dd?'  ☠':'');
+  const label=unitLabel(u)+(u.dd?'  ☠':'');
   const accent=isTarget?(u.side==='hero'?'#6effbe':'#ff7a5c'):threatened?'#ff5a4a':isActive?'#ffd76a':u.dd?'#ff5040':null;
   const lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
   const hiStr=u.side==='hero'&&u.hero&&(u.hero.stress>=100||!!u.hero.affliction);

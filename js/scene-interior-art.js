@@ -56,7 +56,7 @@ function* intRoomSteps({key,g,look,seed,onWall,ahead}){
 /** Paint a room before it is entered from `back`, as a job of scene-ahead.js: it stands the same in a fight and out of it.
  *  A layout that changed meanwhile (a turned phone) starts it anew. */
 function intAhead(roomId,back){ let it=/** @type {any} */(null),gk='';
- aheadJob('room:'+roomId,ms=>{ if(EXP.combat)return true;
+ aheadJob('room:'+roomId,ms=>{ if(!EXP||EXP.combat)return true;
   const g=intGeo(),end=performance.now()+ms; if(gk!==g.key){ gk=g.key; it=intAheadSteps(roomId,back,g); }
   do{ if(it.next().done)return true; }while(performance.now()<end); return false; }); }
 function* intAheadSteps(roomId,back,g){ const k=intRoomKey(roomId,back); if(!_intArt.has(k.key))yield* intRoomJob(k);

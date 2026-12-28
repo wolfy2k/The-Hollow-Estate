@@ -52,7 +52,9 @@
   async function mapAheadCheck() {
     await toExterior({}); EXP.torch = 30; EXP.map.rooms.forEach(r => { r.known = 0; }); updateHUD(); roadMapAhead();
     if (!await waitFor(() => _roadLand.key === roadLandKey(roadMapView()), 30000)) return 'the map was not painted ahead'; // last in the line, after all foes
-    const cv = _roadLand.cv; toggleMap(); const shown = $('#minimap .rm-land') === cv; toggleMap(); if (!shown) return 'opening the map painted it again';
+    const cv = _roadLand.cv; toggleMap(); const shown = () => { const p = $('#minimap .rm-land'); return !!p && p.isConnected && p.width === cv.width; };
+    if (_roadLand.cv !== cv) return 'opening the map painted it again'; const first = $('#minimap .rm-land'), ok = shown(); updateHUD();
+    if (!ok || !shown() || $('#minimap .rm-land') === first && first === cv) return 'the picture itself was hung up: Safari leaves it blank the second time'; toggleMap();
     const V = roadMapView(), known = V.ways.every(w => w.stub || w.a.known || w.a === V.here); if (!known) return 'a way nobody has seen is on the map';
     const n = V.ways.length; EXP.torch = 100; updateHUD(); return roadMapView().ways.length > n || 'more light, no more ways';
   }
