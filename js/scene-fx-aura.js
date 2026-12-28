@@ -145,3 +145,11 @@ function fxAuras(ctx,s,dt){ for(const m of s.stains||[])m.t+=dt; s.stains=(s.sta
 /** A critical blow: for a blink the world behind the figures goes dark, so the two of them stand alone. */
 function fxCritDark(ctx,s,dt){ if(!(s.critT>0))return; s.critT=Math.max(0,s.critT-dt*2.6); const a=Math.min(1,s.critT*1.6)*.58;
  ctx.fillStyle=`rgba(4,5,10,${a})`; ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480); }
+/** The pictures of the effects, painted before the first blow needs them: one a step (stageAhead). True when all are there. */
+const FX_PICS=[()=>fxTongue(false),()=>fxTongue(true),fxCrystal,fxShaft,()=>fxCut('255,206,140'),()=>fxCut('226,40,36'),
+ ...Object.keys(FX_STAIN).flatMap(el=>[0,1,2].map(n=>()=>fxStainPic(el,n))),
+ ...[...Object.values(FX_LIT).map(q=>q.c),'140,240,170'].map(c=>()=>glowPic(fxWash(c))),
+ ...[...Object.values(FX_COL),'255,250,236','255,120,90','255,176,80','255,232,170','186,140,255','255,226,176'].map(c=>()=>fxGlow(c)),
+ ...['190,225,245','70,56,50','116,176,70','92,62,140','176,186,196','196,226,246','96,150,52','150,206,84','128,88,200','26,14,46']
+  .map(c=>()=>fxGlow(c,true))];
+function fxAheadStep(){ for(const f of FX_PICS){ const n=SHEET.pics.size; f(); if(SHEET.pics.size!==n)return null; } return true; }
