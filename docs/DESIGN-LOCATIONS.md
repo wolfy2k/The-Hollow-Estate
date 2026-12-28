@@ -34,7 +34,7 @@ Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extS
 ## Fleeing (owner, 2026-12-27)
 As on the road: a flight falls back to the room (clearing) the party came from (`fleeBack`, `fallBackToRoom`), costs the same (stress, 15 % of carried gold but at least 25 g, 10 light: `fleeCost`),
 and the foes hold theirs, wounds and all, less `fledHeal`. The way past them leads through a fight; the others are another door or Retreat. A room with foes counts as explored
-once they are beaten (`Room.owed`), not on entering it. Since fights can no longer be walked past, fewer rooms hold foes: `TUNE.expedition.foeRooms`, 36 % (was 45 %).
+once they are beaten (`Room.owed`), not on entering it. The share of rooms with foes is `TUNE.expedition.foeRooms`, 45 %. It was 36 % for a day (2026-12-27, to make up for fights that can no longer be walked past), but that made the whole game easier for a careless player (owner, 2026-12-28).
 Before, the party stayed in the room, the foes vanished and every door stood open. A flight that fails has no animation.
 
 ## The prisons: six rescues, six heroes (2026-12-27)

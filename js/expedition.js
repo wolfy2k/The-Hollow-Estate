@@ -27,8 +27,9 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  if(bossObjective(mission))rooms[far].type='boss';
  if(mission.objective==='ascent')rooms[far].peak=true; // the summit cross stays an empty clearing
  const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5);
- const spare=mission.objective==='kindle'?1:0; // the spare weather cross has ground of its own: it adds no foes and takes no foes' room
- const battleCount=Math.max(2,Math.round((n-spare)*TUNE.expedition.foeRooms));
+ // foes never push out what the quest promises: two curios and a stash, or all the weather crosses, a stash and a rest
+ const kept=mission.objective==='kindle'?mission.need+3:3;
+ const battleCount=Math.max(2,Math.min(rest.length-kept,Math.round(n*TUNE.expedition.foeRooms)));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';

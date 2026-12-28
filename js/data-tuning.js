@@ -77,7 +77,7 @@ const TUNE={
   restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
-  foeRooms:.36, // share of a location's rooms held by foes (at least two; the boss's room comes on top)
+  foeRooms:.45, // share of a location's rooms held by foes (at least two; the boss's room comes on top)
   victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.03, victoryRelicChance:.5,
   treasureTrinketChance:.05, treasureHeirloomChance:.6, trinketCarryCap:8,
   hintRuns:2, // "tap a door" and "tap to hurry" hints show until this many expeditions are done

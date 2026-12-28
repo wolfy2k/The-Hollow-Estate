@@ -26,7 +26,11 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- (prázdné: tabulky níž jsou z 2026-12-28 a obsahují všechno včetně přepracovaných hrdinů. Starší záznamy jsou v historii gitu tohoto souboru.)
+- 2026-12-28 · **Místnosti s nepřáteli 36 → 45 %** (`expedition.foeRooms`, v misích od 8 místností většinou o jednu víc; The Pilgrim Steps a The Weather Crosses zůstávají na třech, jinak by přišly o poklad nebo kříž). Proti hře z prvního testu (`0b2cd2a`), stejný bot, 80 kampaní × 60 týdnů na políčko,
+  první test → 36 % → 45 %. Neopatrný: mrtvých na kampaň 4,9 → 3,2 → 4,2, Krakonoše porazí 60 → 76 → 64 %. Silný: mrtvých 3,0 → 1,9 → 1,7, Krakonoš 89 → 90 → 95 % (šum): na něj to nepůsobí. 40 % nestačí (3,7 a 71 %).
+  Cena: v misích s 8–10 místnostmi (všichni tři bossové, záchrany, sběr, Adit) zabere boj navíc místo ohniště, stejně jako v prvním testu.
+  Silný hráč ztrácí míň hrdinů hlavně u Stewarda a Perkmistra (na pokus 0,26 a 0,70 → 0,04 a 0,07); nejspíš je to poctivé slovo Fit (jde až připravený) a slabší Perkmistr, zvlášť to měřeno nebylo.
+- (tabulky níž jsou z 2026-12-28, ještě s 36 %, a obsahují přepracované hrdiny i silnějšího Krakonoše. Starší záznamy jsou v historii gitu tohoto souboru.)
 
 ### Co ukázalo měření 2026-12-28: přepracovaní hrdinové
 Hrdina, který víc než polovinu tahů opakoval jednu dovednost, dostal druhý krok, který na ten první odpovídá. Podíl tahů a výhry jsou z těžkých bojů s náhodnou partou, rozpětí přes tři volby čtvrté dovednosti.
