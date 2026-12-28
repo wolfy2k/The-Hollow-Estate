@@ -23,12 +23,13 @@ function replayState(st){ st.heroes.forEach(s=>{ const h=heroById(s.id); if(h)Ob
   virtue:s.vir||null,resolved:!!s.done,breaking:false}); });
  EXP.torch=st.torch||0; combatFrom(JSON.parse(JSON.stringify(st)),!!st.roadAmbush); }
 /** Play from round r on (0 = as the foes come). Whatever was still moving belongs to the old RP and stops for good (gsleep, tween). */
-function replayFrom(r){ RP={...RP,i:0,f:[],act:null,over:false}; const o=RP.rec,s=scene(); closeModal(); resolveQueue.length=0;
+function replayFrom(r){ RP={...RP,i:0,f:[],act:null,over:false}; const o=RP.rec,s=scene(); if(!RP.mini)closeModal(); resolveQueue.length=0;
  [G,EXP]=replayWorld(o); resetSceneAfterRun(); s.speed=RP.speed*DEV_SPEED;
  Object.assign(s,{particles:[],floaters:[],projectiles:[],slashes:[],rings:[],shake:0,flash:0,hitStop:0,flight:0,winded:false,skip:false,
   hoverUid:null,selTargetUid:null,lanternAt:null,zoom:1,focusX:VW/2,
   torchBand:null,suppressAuto:EXP.room});
- roadPanelsOff(); if(UI.screen!=='expedition'){ UI.screen='expedition'; render(); }else msgReset();
+ roadPanelsOff(); if(RP.mini){ if(!miniMount()){ replayDrop(); return; } msgReset(); }
+ else if(!$('.game-shell')){ UI.screen='expedition'; render(); }else msgReset();
  const at=r>1?o.acts.findIndex(a=>a.r===r):-1; replayState(at<0?o.start.st:o.acts[at].st); RP.i=at+1; EXP.combat.round=at<0?0:r;
  updateHUD(); gsleep(at<0?900:500).then(()=>at<0?nextRound():advanceQueue()); }
 
@@ -74,32 +75,40 @@ async function replayOpen(w,n){ if(RP||UI.screen!=='hub')return; const b=/** @ty
  const o=await recGet(recKey(+w,+n)); if(RP||UI.screen!=='hub')return;
  if(!replayFits(o)){ SFX.deny(); toast(Tx('This page has faded: the fight cannot be shown any more.')); return; }
  if(b&&b.dataset&&b.dataset.act==='replayOpen')b.setAttribute('aria-busy','true');
- const real=G; RP={rec:o,i:0,f:[],act:null,lost:0,drift:0,paused:false,over:false,speed:2,G:real}; const there=replayWorld(o); RP=null;
+ const real=G,run=()=>({rec:o,w:+w,mini:true,i:0,f:[],act:null,lost:0,drift:0,paused:false,over:false,speed:2,G:real});
+ RP=run(); const there=replayWorld(o); RP=null;
  await replayWarm([...there,'expedition']); if(RP||UI.screen!=='hub'||G!==real)return;
- RP={rec:o,i:0,f:[],act:null,lost:0,drift:0,paused:false,over:false,speed:2,G:real}; replayFrom(0); }
+ RP=run(); replayFrom(0); }
+/** From the page to the whole screen, with the place it happened in: the same round again. */
+function replayBig(){ if(!replayMini()||!EXP.combat)return; const r=RP.over?0:EXP.combat.round; RP={...RP,mini:false,paused:false};
+ replayFrom(r); }
 /** Back to the page it was opened from. The village was never touched. */
-function replayClose(){ if(!RP)return; const real=RP.G,s=scene(); SFX.click(); closeModal(); RP=null; G=real; EXP=null;
- resolveQueue.length=0; msgReset(); resetSceneAfterRun();
- Object.assign(s,{speed:DEV_SPEED,particles:[],floaters:[],projectiles:[],flight:0,winded:false,hitStop:0});
- UI.screen='hub'; render(); archiveDialog(); }
+function replayClose(){ if(!RP)return; const small=RP.mini,top=RP.top||0; SFX.click(); if(!small)closeModal(); replayDrop();
+ if(!small)render(); archiveDialog();
+ const page=$('#modal-root .ros-detail'); if(page)page.scrollTop=top; }
 /** The record is at its end: how it went, and once more or back. */
 async function replayDone(){ if(!RP||RP.over)return; RP.over=true; const e=RP.rec.end,C=EXP.combat;
  C.phase='anim'; C.activeUid=null; C.threat=null; hint('');
  updateHUD(); if(e.how==='won'){ SFX.win(); partyWins(); await gsleep(TUNE.ms.win); }
- modal(`${uiHead({won:Tx('The foes are beaten'),fled:Tx('The party got away'),lost:Tx('The party is lost')}[e.how],{x:'replayClose'})}
-  <p>${Txn(e.r,'It took {n} round.','It took {n} rounds.')}${e.fell.length?' '+Tx('Fallen: {x}.',{x:listAnd(e.fell.map(esc))}):''}</p>
+ const end={won:Tx('The foes are beaten'),fled:Tx('The party got away'),lost:Tx('The party is lost')}[e.how];
+ const how=Txn(e.r,'It took {n} round.','It took {n} rounds.')+(e.fell.length?' '+Tx('Fallen: {x}.',{x:listAnd(e.fell.map(esc))}):'');
+ if(RP.mini){ MSG.line={kind:'line',tone:'',ms:Infinity,html:`<p><b>${end}.</b> ${how}</p>`}; msgSync(); return; }
+ modal(`${uiHead(end,{x:'replayClose'})}<p>${how}</p>
   ${uiFoot([{label:Tx('Watch again'),act:'replayStep',a1:'0'},{label:Tx('To the Archive'),act:'replayClose',tone:'primary'}])}`); }
 
 /* ---- the bar and the keys ---- */
 /** The dock of a replay: one row in place of the skills. */
-function replayBarHTML(){ const p=RP.paused,cell=(art,name,act,a1,aria)=>pouchBtn({art,name,act,a1,aria});
+function replayBarHTML(){ const p=RP.paused||RP.over,again=RP.over,cell=(art,name,act,a1,aria)=>pouchBtn({art,name,act,a1,aria});
  return `<div class="belt fight-belt rp-bar" role="group" aria-label="${Tx('Replay')}">${
   cell(barIcon('back'),Tx('Previous'),'replayStep','-1',Tx('One round back'))}${
-  cell(barIcon(p?'play':'pause'),p?Tx('Play'):Tx('Pause'),'replayPause',null,p?Tx('Play'):Tx('Pause'))}${
+  cell(barIcon(p?'play':'pause'),again?Tx('Again'):p?Tx('Play'):Tx('Pause'),'replayPause',null,
+   again?Tx('Watch again'):p?Tx('Play'):Tx('Pause'))}${
   cell(barIcon('fwd'),Tx('Next'),'replayStep','1',Tx('Next round'))}${
   cell(`<b class="rp-x">×${RP.speed}</b>`,Tx('Speed'),'replaySpeed',null,Tx('Speed ×{n}, change it',{n:RP.speed}))}${
-  cell(barIcon('close'),Tx('Close'),'replayClose',null,Tx('To the Archive'))}</div>`; }
-function replayPause(on){ if(!RP||RP.over)return; RP.paused=typeof on==='boolean'?on:!RP.paused; SFX.click(); setPreview(''); updateHUD(); }
+  RP.mini?cell(barIcon('fullscreen'),Tx('Enlarge'),'replayBig',null,Tx('Watch it on the whole screen'))
+  :cell(barIcon('close'),Tx('Close'),'replayClose',null,Tx('To the Archive'))}</div>`; }
+function replayPause(on){ if(!RP)return; if(RP.over){ replayStep(0); return; } RP.paused=typeof on==='boolean'?on:!RP.paused; SFX.click();
+ setPreview(''); updateHUD(); }
 function replaySpeed(){ if(!RP)return; RP.speed=REPLAY_SPEEDS[(REPLAY_SPEEDS.indexOf(RP.speed)+1)%REPLAY_SPEEDS.length];
  scene().speed=RP.speed*DEV_SPEED; SFX.click(); updateHUD(); }
 /** One round back (-1) or on (1); 0 = from the beginning. After the last round comes the end. */
@@ -109,8 +118,12 @@ function replayStep(d){ if(!RP||!EXP.combat)return; SFX.page(); d=+d; const r=d?
 /** A tap on a figure stops the fight and tells its state, a tap beside it stops or goes on. */
 function replayTap(e){ const cv=$('#game'),p=toVirtual(cv,e.clientX,e.clientY),u=EXP.combat&&pickUnit(p,allUnits());
  audio(); if(RP.over)return;
- if(!u){ replayPause(); return; } replayPause(true); unitInfo(u); }
+ if(!u){ replayPause(); return; } replayPause(true);
+ if(RP.mini)msgNote(replayUnitText(u)); else unitInfo(u); }
+/** A figure of the small view in one line. */
+function replayUnitText(u){ const o={h:`<b>${esc(u.name)}</b>`,x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp};
+ return u.side==='hero'?Tx('{h}: {x} of {maxHp} HP, stress {s}',{...o,s:Math.round(u.hero.stress)}):Tx('{h}: {x} of {maxHp} HP',o); }
 function replayKey(e){ const go={' ':()=>replayPause(),ArrowLeft:()=>replayStep(-1),ArrowRight:()=>replayStep(1),
   Escape:()=>replayClose()}[e.key];
- if(go){ e.preventDefault(); go(); } }
-registerFns({replayOpen,replayClose,replayStep,replayPause,replaySpeed});
+ if(go){ e.preventDefault(); go(); } return !!go; }
+registerFns({replayOpen,replayClose,replayStep,replayPause,replaySpeed,replayBig});

@@ -180,7 +180,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
   ${wagerPackHTML()}${peoplePackHTML()}${packListHTML()}
   ${finds}
   <p class="small lt-risk">${risk}</p>`; }
-function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
+function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return; if(replayMini())return miniHUD();
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  if(!$('#hud-title'))return;
  roadLook(); if(isExterior()&&!C&&!EXP.roadLeg)roadMapAhead(); // another light, another map

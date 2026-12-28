@@ -28,10 +28,10 @@ function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(
 function toVirtual(cv,clientX,clientY){ const r=cv.getBoundingClientRect(),s=scene();
  const cz=s._camZoom||s.zoom,cx=s._camX!=null?s._camX:s.focusX;
  const fy2=s._camY!=null?s._camY:(s.focusY!=null?s.focusY:(L.stageTop+L.stageBot)/2);
- return {x:(clientX-r.left-VW/2)/cz+cx,
-         y:(clientY-r.top-(L.stageTop+L.stageBot)/2)/cz+fy2}; }
+ const k=stageK(cv); return {x:((clientX-r.left)/k-VW/2)/cz+cx,
+         y:((clientY-r.top)/k-(L.stageTop+L.stageBot)/2)/cz+fy2}; }
 function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
- const s=scene(),cw=cv.clientWidth,ch=cv.clientHeight;
+ const s=scene(),k=stageK(cv),cw=cv.clientWidth/k,ch=cv.clientHeight/k; // k: the small view of a replay
  if(!(cw>=120&&ch>=120&&cw<=12000&&ch<=12000)){
   // Stage collapsed (fullscreen transition / webview quirk): keep the
   // last good frame untouched; if it stays collapsed past ~500ms,
@@ -44,7 +44,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
    else fsRelayout(); }
   return; }
  s._badSizeSince=0; stagePace(performance.now());
- const dpr=stageDpr();
+ const dpr=stageDpr()*k;
  // integer backing size: comparing against a fractional clientWidth*dpr
  // never matched, so the canvas was resized (and cleared) every frame
  const bw2=Math.round(cw*dpr),bh2=Math.round(ch*dpr);
@@ -57,7 +57,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
     in real time below). Ordinary hits never trigger it. */
  const realDt=dt;
  if(s.hitStop>0){ s.hitStop-=realDt; dt=0; }
- const v={w:cv.clientWidth,h:cv.clientHeight};
+ const v={w:cw,h:ch},mini=replayMini();
  stillFrame(); pressRun(); // the figures, as the last frame wished them
  sceneEase(s,dt);
  sceneBlur(s,dt);
@@ -74,8 +74,9 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  if(shakeOff)ctx.translate((s.shakeDX||1)*shakeOff,(s.shakeDY||.32)*shakeOff);
  ctx.beginPath();ctx.rect(0,0,VW,VH);ctx.clip();
  ctx.translate(VW/2,(L.stageTop+L.stageBot)/2); ctx.scale(camZoom,camZoom); ctx.translate(-camX,-camY);
- drawBG(ctx,reducedMotion()?0:t,dt);
+ if(mini)miniGround(ctx); else drawBG(ctx,reducedMotion()?0:t,dt);
  if(EXP.combat)drawCombat(ctx,t,dt); else drawExplore(ctx,t,dt);
+ if(mini){ drawEffects(ctx,t,dt); return; }
  if(isExterior())drawExteriorForeground(ctx,reducedMotion()?0:t,dt); else if(summitOn())drawSummitFront(ctx,t);
  else if(intOn())drawInteriorFront(ctx);
  sceneLantern(ctx,t,s); // before the effects: damage numbers and sparks are never dimmed by the dark

@@ -80,9 +80,14 @@ function archFightsHTML(w,t){ const all=(t.fights||[]).filter(f=>f.foes&&fightFo
   none?`<p class="small arch-hint">${Tx('This browser keeps no pictures of these fights, only the words.')}</p>`:''}</div>`; }
 /** Which fights of week w can be watched. Asked once a page is opened; the answer comes a moment later and the page is drawn again. */
 function archHave(w){ if(archHave.w===w)return archHave.list; if(archHave.ask===w)return []; archHave.ask=w;
- recHave(w).then(list=>{ Object.assign(archHave,{w,list,ask:0}); if($('#modal-root .arch')&&!archFoes()&&archSel()===w)archiveDialog(); });
+ Promise.all([recHave(w),recGet(recKey(w,0))]).then(([list,way])=>{ Object.assign(archHave,{w,list,ask:0,way:wayFits(way)?way:null});
+  UI.archStop=0; if($('#modal-root .arch')&&!archFoes()&&archSel()===w)archiveDialog(); });
  return []; }
-archHave.w=0; archHave.ask=0; archHave.list=/** @type {number[]} */([]);
+/** Can this way still be drawn? */
+const wayFits=o=>!!o&&o.v<=REC_V&&!!missionById(o.m)&&o.stops.length>1&&o.stops.every(s=>o.rooms.some(r=>r.no===s.r));
+archHave.w=0; archHave.ask=0; archHave.way=/** @type {WayRecord|null} */(null); archHave.list=/** @type {number[]} */([]);
+/** The map of the way, where it was kept (asking for it is archHave's work). */
+function archWay(w,t){ archHave(w); return wayOf(w)?archPart(Tx('The way they took'),wayHTML(w,t)):''; }
 function archiveFights(w){ SFX.click(); UI.archFights=+w; archiveDialog(); }
 function archWeekHTML(w){ const p=bookData().weeks[w],t=p.trip,title=Tx('Week {week}',{week:w});
  const sub=t?bookPlace(t)+(t.at?` · ${missionById(t.m).n}`:''):Tx('At home');
@@ -93,9 +98,9 @@ function archWeekHTML(w){ const p=bookData().weeks[w],t=p.trip,title=Tx('Week {w
  const fell=G.graveyard.filter(d=>d.week===w),line=x=>`<p>${x}</p>`,home=bookVillageLines(w,p);
  return `${archHead(title,sub)}${t?archParty(t,fell)+archTiles([
    t.camp?[Tx('camp'),t.camp]:null,...(t.how==='lost'?[]:[[Tx('gold'),t.gold||0],
-   [Tx('crests'),t.crests||0],[Tx('busts'),t.busts||0]]),[Tx('fallen'),fell.length]]):''}<div class="arch-text">${
+   [Tx('crests'),t.crests||0],[Tx('busts'),t.busts||0]]),[Tx('fallen'),fell.length]])+archWay(w,t):''}<div class="arch-text">${
   t?archPart(t.at?t.how==='lost'?Tx('The last anybody heard'):Tx('The quest'):Tx('On the road'),line(bookRoadText(w,p))):''}${
-  archPart(Tx('Fights'),t?archFightsHTML(w,t):'')}${
+  t&&wayOf(w)?'':archPart(Tx('Fights'),t?archFightsHTML(w,t):'')}${
   archPart(Tx('The fallen'),fell.map(d=>line(`<b>${esc(d.name)}</b>, ${CLASSES[d.cls].name}. ${
    esc(d.cause||Tx('Nobody saw how.'))}`)).join(''))}${
   archPart(Tx('In the village'),(home.length?home:[Tx('Snow. Nothing else to report.')]).map(line).join(''))}</div>`; }
@@ -158,7 +163,7 @@ function archiveDialog(){ const b=bookData(),sel=archSel(),ids=archIds();
  const list=n.querySelector('.ros-list'); list.scrollTop=ls; n.querySelector('.ros-detail').scrollTop=ds;
  if(!same){ const r=list.querySelector('.sel'); if(r)r.scrollIntoView({block:'nearest'}); } }
 /** Open a page from the list (a phone turns to it). */
-function archivePick(id,quiet){ if(!quiet)sfxPlay('page'); if(archFoes())UI.archFoe=id; else UI.archWeek=+id;
+function archivePick(id,quiet){ UI.archWalk=false; if(!quiet)sfxPlay('page'); if(archFoes())UI.archFoe=id; else UI.archWeek=+id;
  UI.archOpen=true; archiveDialog(); }
 function archiveBack(){ SFX.click(); UI.archOpen=false; archiveDialog(); }
 function archiveTab(id){ SFX.click(); UI.archTab=id; UI.archOpen=false; archiveDialog(); }
@@ -169,5 +174,6 @@ function archiveStep(d){ const ids=archIds(),i=ids.indexOf(archSel());
 function archiveBuy(id){ const what=archWhat(); if(!bookBuy(what,what==='page'?+id:id))return;
  archivePick(id,true); sfxPlay('page'); SFX.coin(); save(); popRes('gold'); render(); }
 /** The house on the map was tapped: the list first, at the latest page. */
-function archiveFresh(){ UI.archOpen=false; UI.archFights=0; archHave.w=0; UI.archWeek=undefined; UI.archTab=UI.archTab||'weeks'; }
+function archiveFresh(){ UI.archOpen=false; UI.archFights=0; UI.archWalk=false; archHave.w=0; UI.archWeek=undefined;
+ UI.archTab=UI.archTab||'weeks'; }
 registerFns({archivePick,archiveBack,archiveTab,archiveStep,archiveBuy,archiveFights});

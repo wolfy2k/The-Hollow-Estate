@@ -90,14 +90,18 @@ function recResume(mark){ REC=null; if(!mark||!recOn())return;
 /** The party has come to a place: its room, the light, how everybody is, the gold. */
 function routeStop(){ if(!recOn()||!EXP||EXP.over)return; recKey(0,0); // the campaign's id is in the save from the first step
  (EXP.route=EXP.route||[]).push({r:EXP.room,l:Math.round(EXP.torch),g:EXP.gold,
-  h:partyHeroes().map(h=>[h.name,h.hp,Math.round(h.stress)]),e:[]}); }
+  h:partyHeroes().map(h=>[h.name,h.hp,maxHp(h),Math.round(h.stress)]),e:[]}); }
 /** Something happened there, or on the way from there: k = fight | find | chest | rest | camp | person | flare. */
 function routeNote(k,more={}){ const R=EXP&&EXP.route; if(!R||!R.length||RP)return;
  R[R.length-1].e.push({k,...more,...(EXP.roadLeg?{way:EXP.roadLeg.to}:{})}); }
+/** How deep the camps lie, from the one they set out from to the first they did not reach. */
+function routeCamps(){ const a=EXP.startCamp||0,n=stretchOf(EXP.maxDepth||EXP.depth||0)-a+2;
+ return Array.from({length:n},(_,i)=>campDepthOf(a+i)); }
 /** The expedition is over: its way goes to the store with the shape of the land it led through. */
 function routeEnd(how){ if(!recOn()||!EXP.route)return; const on=new Set(EXP.route.map(s=>s.r));
  const near=new Set([...on].flatMap(id=>[id,...(EXP.map.adj[id]||[])]));
  const rooms=EXP.map.rooms.filter(r=>near.has(r.id)).map(r=>recThin({
-  no:r.id,x:r.x,y:r.y,type:r.type,depth:r.depth,branch:r.branchIdx,camp:r.camp,
+  no:r.id,peak:r.peak,x:r.x,y:r.y,type:r.type,depth:r.depth,branch:r.branchIdx,camp:r.camp,
   threat:r.threat,curio:r.curio,who:r.who,on:on.has(r.id),to:(EXP.map.adj[r.id]||[]).filter(id=>near.has(id))}));
- recPut(recKey(G.week,0),{v:REC_V,w:G.week,n:0,m:EXP.missionId,how,from:EXP.startCamp||0,rooms,stops:EXP.route}); }
+ recPut(recKey(G.week,0),{v:REC_V,w:G.week,n:0,m:EXP.missionId,how,from:EXP.startCamp||0,rooms,...(isExterior()?{d:routeCamps()}:{}),
+  stops:EXP.route}); }

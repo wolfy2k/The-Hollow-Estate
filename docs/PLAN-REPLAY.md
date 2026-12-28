@@ -1,6 +1,6 @@
 # Plan: recorded fights and the expedition's route, replayed in the Archive
 
-Status: **steps 1-4 built** (2026-12-28), step 6 (the expedition map) is open. Agreed by the owner: every fight and the route are recorded; a
+Status: **built** (2026-12-28). Agreed by the owner: every fight and the route are recorded; a
 fight is replayed on the real stage from the week's page in the Archive (included in the page's price). How the code works:
 `docs/SUBSYSTEMS.md`, "Recorded fights"; the proof: `npm run sim -- replays` and the smoke suite `replay`.
 
@@ -78,7 +78,8 @@ fights there. Plus the shape of the map walked. A few kB per expedition.
 3. **Replay:** `js/replay.js` (copies, switch, playing, jumping) and its bar.
 4. **Week page:** the list and the button; texts; `docs/SUBSYSTEMS.md`, `types.d.ts`, `RULES` in `tools/verify.mjs`.
 5. **Release 1-4 together.** Recording alone would come sooner, but a mistake in the format only shows once something plays it.
-6. Later: the expedition map on the week page, from the routes recorded since step 5.
+6. Built: the expedition map on the week page (`js/village-archive-way.js`).
+7. Built, the owner's idea: the fight plays small on the page itself, without the place around it (`js/replay-mini.js`); the whole screen is behind Enlarge.
 
 ## Tests that decide it is done
 - Many random fights, each class, foe and boss: recorded, replayed, and the state after **every round** equals the record.

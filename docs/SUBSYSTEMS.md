@@ -93,5 +93,10 @@ Every fight is written down and can be watched again from its week's page in the
 - **Every wait of a fight is `gsleep`, `tween` or `msgHold`**: they belong to the `RP` they began under and never end once it is another one.
   That is how a replay is left or jumps in the middle of a blow; a raw timer would run on into the village.
 - **The store** never stops the game: whatever fails, there is no record and no button. Tests and fixtures record nothing without `&record=1`.
-- **The way walked** (`EXP.route`: stops, light, HP, what happened) is kept as number 0 of the week, for the later map; nothing shows it yet.
+- **Two views of one replay.** `RP.mini` (`js/replay-mini.js`): on the page of the week, inside the Archive's window; the canvas has a fixed layout
+  (`MINI`, drawn to size by `stageK`), no place, no dock, plain bars (`miniPlate`), and the village's own sound. The village stays on screen under it,
+  so whatever is pressed outside the view goes through `replayDrop` first. Enlarge (`replayBig`) runs the same round on the whole stage.
+- **The way walked** (`EXP.route`: stops, light, HP, what happened) is kept as number 0 of the week with the rooms and the depths of the camps
+  (`WayRecord`). The week's page draws it as a map (`js/village-archive-way.js`): the road in rows from camp to camp, a house as its map lies; every fight
+  hangs on its stop. Without it the page lists the fights as before. Pictures: `DEV.demoWay(week,mission,camp,stops,records)` with `&record=1`.
 - Proof: `npm run sim -- replays --n=300` (all classes, foes, bosses; part of `selftest`; `--out=f.json` keeps records for a browser), smoke `replay`.

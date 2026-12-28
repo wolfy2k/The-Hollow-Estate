@@ -49,7 +49,7 @@ const AIR=/** @type {Record<string,any>} */({
  prison:{beds:{room:.45},space:'cave',ground:'stone',every:[4,11],spots:[['door',4,.4],['drip',3,.8],['whisper',2,1],['creak',2,.5]]},
  summit:{beds:{storm:.6,wind:.3},space:'open',every:[9,20],spots:[['crack',3,.8],['rock',1,.6],['howl',1,.5]]}});
 /** Where the player is, for the ear: {air: a key of AIR, music: a key of THEMES or ''}. A place's theme has the key of its air. */
-function soundWhere(){ const scr=UI.screen; if(scr==='hub')return {air:'village',music:'village'};
+function soundWhere(){ const scr=UI.screen; if(scr==='hub'||replayMini())return {air:'village',music:'village'};
  if(scr!=='expedition'||!EXP)return {air:'title',music:'title'};
  const ext=isExterior(),in_=/** @type {Record<string,string>} */({mine:'mine',summit:'summit',prison:'prison'})[place().narr]||'estate';
  const air=ext?(extAtCamp()?'camp':extBand(EXP.depth)?'pass':'road'):in_,C=EXP.combat;
@@ -57,7 +57,8 @@ function soundWhere(){ const scr=UI.screen; if(scr==='hub')return {air:'village'
  if(C)return {air,music:C.ending?'':isBossFight()?'boss':'battle'};
  return {air,music:air}; }
 /** What the music should know (THEMES: when). */
-function soundMood(){ const m=MUS.mood,C=UI.screen==='expedition'&&EXP&&EXP.combat,set=(k,on)=>{ if(on)m.add(k); else m.delete(k); };
+function soundMood(){ const m=MUS.mood,C=UI.screen==='expedition'&&!replayMini()&&EXP&&EXP.combat,set=(k,on)=>{ if(on)m.add(k);
+ else m.delete(k); };
  set('dark',UI.screen==='expedition'&&!!EXP&&torchBand()<=1); set('danger',!!C&&C.heroes.some(u=>!u.dead&&(u.dd||u.hp<u.maxHp*.3)));
  set('press1',!!C&&C.round>=3); set('press2',!!C&&(C.round>=5||m.has('danger')&&C.round>=3));
  set('calm',UI.screen!=='hub'||!villageMood().grief); }
@@ -68,7 +69,7 @@ let _tickT=0,_spotAt=0,_airWas='',_musOff=true;
 function soundTick(){ if(!audible()||AC.state!=='running'){ soundGapsNew(); return; } soundGaps();
  const w=soundWhere(),A=AIR[w.air],off=!soundLevel('music'),
   back=_musOff&&!off; if(MUS.force)w.music=MUS.force; if(off)w.music=''; _musOff=off; // music switched off is not made either
- const fight=UI.screen==='expedition'&&!!EXP&&!!EXP.combat,t=AC.currentTime;
+ const fight=UI.screen==='expedition'&&!replayMini()&&!!EXP&&!!EXP.combat,t=AC.currentTime;
  soundMood(); soundSpace(A.space); sndGround=A.ground||'snow';
  bedsLay(Object.fromEntries(Object.entries(A.beds).map(([k,v])=>[k,fight?v*.45:v])));
  if(_airWas!==w.air){ _airWas=w.air; _spotAt=t+FR(4,10); }
@@ -76,8 +77,9 @@ function soundTick(){ if(!audible()||AC.state!=='running'){ soundGapsNew(); retu
  const was=MUS.want,out=was==='battle'||was==='boss';
  if(w.music!==was){ const go=w.music==='battle'||w.music==='boss'; // a fight cuts in, after it the world comes back slowly
   musicTo(w.music,{fade:go?.6:out?1.2:2.2,gap:go||back?.2:out||!was?4.5:.8,fresh:go||w.music==='elegy',
-   next:UI.screen==='expedition'&&!go&&!off?'battle':''});
-  if(UI.screen==='expedition'&&!go&&!off){ musicWarm('battle'); musicWarm('win'); musicWarm('warn'); if(!isExterior())musicWarm('boss'); } }
+   next:UI.screen==='expedition'&&!replayMini()&&!go&&!off?'battle':''});
+  if(UI.screen==='expedition'&&!replayMini()&&!go&&!off){ musicWarm('battle'); musicWarm('win'); musicWarm('warn');
+   if(!isExterior())musicWarm('boss'); } }
  if(fight)musicCool(EXP.combat.phase==='player'?0:.45); // it waits with you, and moves when they do
  musicTick(); }
 /** One of the sounds of the place, somewhere around. */

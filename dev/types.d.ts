@@ -292,8 +292,13 @@ interface BookTrip {
 }
 /** A recorded fight in one line: number in its week, how it ended (won | fled | lost), rounds, foes, party HP left in %, who fell; an ambush. */
 interface FightLine { n: number; how: string; r: number; foes: string[]; left: number; fell?: string[]; boss?: boolean; road?: boolean }
-/** A stop of the way: room, light, gold, the party (name, HP, stress), and what happened there or on the way on (routeNote). */
-interface RouteStop { r: number; l: number; g: number; h: [string, number, number][]; e: { k: string; [x: string]: any }[] }
+/** A stop of the way: room, light, gold, the party (name, HP, max HP, stress), and what happened there or on the way on (routeNote). */
+interface RouteStop { r: number; l: number; g: number; h: [string, number, number, number][]; e: { k: string; [x: string]: any }[] }
+/** The way of an expedition, kept as number 0 of its week (routeEnd): rooms walked (on) or seen from there, road: d = depths of the camps. */
+interface WayRecord {
+  v: number; w: number; m: string; how: string; from: number; d?: number[]; stops: RouteStop[];
+  rooms: { no: number; x?: number; y?: number; type: string; depth?: number; camp?: number; on?: boolean; to?: number[]; peak?: boolean }[];
+}
 /** One entry of a fight's record: a round (r, st) or a turn (u and what was done); f = the fates. All in js/record.js. */
 interface FightAct {
   f: [string, any, number?][]; r?: number; st?: any; u?: number; s?: string; t?: number[]; i?: string[]; m?: number; p?: number; x?: number;
@@ -305,6 +310,7 @@ interface FightRecord {
 /** A fight that is played again (js/replay.js): i = the act that comes next, act = the one going on, f = its fates not used yet,
     lost / drift = how often the rules of now no longer matched, G = the real campaign, put back at the end. */
 interface Replay {
+  /** its week; mini = in the Archive's window (js/replay-mini.js) */ w: number; mini: boolean; /** how far its page was scrolled */ top?: number;
   rec: FightRecord; i: number; act: FightAct | null; f: FightAct['f']; lost: number; drift: number; paused: boolean; over: boolean; speed: number; G: Game;
 }
 
@@ -353,5 +359,6 @@ interface UIState {
   visitStep?: string; visitGo?: { k: string; at: number[]; board: boolean } | null;
   /** The Archive: which book, the page open in each, and on a phone whether the page shows instead of the list. */
   archTab?: string; archWeek?: number; archFoe?: string; archOpen?: boolean; /** the week whose fights are all shown */ archFights?: number;
+  /** the stop of the way that is open, and whether the lantern walks on by itself (js/village-archive-way.js) */ archStop?: number; archWalk?: boolean;
   vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[]; /** Phones: the Notice Board a window was opened from (its scroll, the tile). */ vBoardBack?: { top: number; act: string; a1?: string } | null; /** Road Gate: the chosen rank (0 = front), or the chosen hero who waits for a place. */ embSlot?: number | null; embHero?: string | null; /** Road Gate: the ready-made party tapped last. */ embPreset?: string;
 }
