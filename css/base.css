@@ -359,7 +359,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 /* The plan of a house and the chart of the summit (js/expedition-map-plan.js): the picture shows the rooms, dark or lit, and the lantern where the
    party is. A stop is as large as its room; the ways on have a gold frame, what waits in a room is a mark on a small dark disc. */
 .plan-stop.room-btn{border:0;border-radius:4px;background:none;min-width:0;min-height:0}
-.plan-map.round .plan-stop{border-radius:50%}
+.plan-map.round .plan-stop{border-radius:50%}.plan-map.round .plan-stop.reach .room-check{top:-3px;right:-3px}
 .plan-stop.room-btn .wm{display:flex;margin:auto;width:28px;height:28px;border-radius:50%;background:rgba(12,13,17,.84)}
 .plan-stop.room-btn .wm .bi{width:18px;height:18px}
 .plan-stop.cleared:not(.reach) .wm{opacity:.6}.plan-stop.cleared .wm{color:#b9b09a}

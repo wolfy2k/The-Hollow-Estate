@@ -14,7 +14,7 @@
   const text = s => ($(s) || { textContent: '' }).textContent;
   let week = 0; const round = () => EXP.combat.round, speed = () => RP.speed;
   /** The page of the recorded week, open and paid for, with its button to watch. */
-  async function toPage() { G.gold = 9999; if (!bookHas('page', week)) bookBuy('page', week); UI.archTab = 'weeks'; archiveFresh();
+  async function toPage() { if (!bookHas('page', week)) { G.gold = 9999; bookBuy('page', week); } UI.archTab = 'weeks'; archiveFresh();
     archivePick(week, true); return waitFor(() => $('#modal-root [data-act="replayOpen"]'), 4000); }
 
   async function replayChecks(step) { const was = REC_STORE.off; REC_STORE.off = false; await recClear();
@@ -58,6 +58,9 @@
       key('Escape'); await sleep(100); if (RP || EXP || !$('.arch [data-act="replayOpen"]')) return 'Esc does not lead back to the page';
       press('replayOpen'); if (!await waitFor(() => RP && EXP && EXP.combat, 8000)) return 'did not open again';
       $('#vdock [data-act]').click(); await sleep(150); if (RP || EXP || UI.screen !== 'hub') return 'a press outside does not end it';
+      const real = G; if (!await toPage()) return 'no page'; press('replayOpen'); if (!await waitFor(() => RP && EXP && EXP.combat, 8000)) return 'did not open a third time';
+      onBackButton(); if (RP || EXP || G !== real) return 'the back button closes the window and the fight goes on without it';
+      if (!await toPage()) return 'no page'; press('replayOpen'); archiveTab('foes'); await sleep(2800); if (RP || $('.rp-mini')) return 'it plays on a page turned to meanwhile';
       if (JSON.stringify(G) !== g) return 'the campaign has changed'; return await toPage() || 'no page after it';
     });
     await step('replay: enlarged it runs as it was written, the keys lead through it, and the village is untouched', async () => {
@@ -95,7 +98,8 @@
   async function way(step) {
     await step('replay: the map of the way shows every stop, walks by itself, and its fights are where they were fought', async () => {
       for (const [id, camp, n] of /** @type {[string, number, number][]} */ ([['exterior', 0, 14], ['long', 0, 12]])) {
-        await demoWay(2, id, camp, n); hubTab('archive'); archivePick(2, true);
+        let got = 0; for (let k = 0; k < 9 && !got; k++) { await demoWay(2, id, camp, n); got = bookData().weeks[2].trip.fights.length; } // the map is another every time
+        hubTab('archive'); archivePick(2, true);
         if (!await waitFor(() => $('.way-map'), 3000)) return id + ': no map';
         const w = archHave.way, box = $('.way-map').getBoundingClientRect(), on = w.rooms.filter(r => r.on).length;
         if ($$('.way-b').length !== on) return `${id}: ${$$('.way-b').length} stops of ${on}`;

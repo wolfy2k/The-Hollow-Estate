@@ -68,8 +68,10 @@ function wayParty(way,s){ return `<div class="way-party">${s.h.map(([n,hp,max,
   Tx('{hp} HP · {st} stress',{hp,st})}</span></span>`).join('')}</div>`; }
 /** The words of a stop where nothing was written down. */
 function wayQuiet(S,i,r){ if(!i)return Tx('Here they set out.'); if(S.slice(0,i).some(s=>s.r===r.no))return Tx('They came back this way.');
+ if(r.type==='person')return Tx('Somebody stood here. They walked on without a word.');
  return roomHasThing(/** @type {any} */(r))?Tx('They walked past and left it alone.'):Tx('Nothing happened. They walked on.'); }
-function wayStopHTML(w,t,way){ const i=wayAt(way),S=way.stops,s=S[i],r=way.rooms.find(x=>x.no===s.r),got=i<S.length-1?S[i+1].g-s.g:0,
+function wayStopHTML(w,t,way){ const i=wayAt(way),S=way.stops,s=S[i],r=way.rooms.find(x=>x.no===s.r),
+ got=(i<S.length-1?S[i+1].g:t.how==='lost'?s.g:way.g||s.g)-s.g,
  last=i===S.length-1;
  const ev=s.e.map(e=>wayEvent(w,t,e)).filter(Boolean); if(got>0)ev.push(`<p class="gold">${Tx('+{n} gold',{n:got})}</p>`);
  if(last)ev.push(`<p><b>${bookEndWord(t)}.</b></p>`); else if(!ev.length)ev.push(`<p>${wayQuiet(S,i,r)}</p>`);
@@ -85,9 +87,14 @@ function wayHTML(w,t){ const way=wayOf(w); return way?wayMapHTML(way,t)+wayStopH
 
 /* ---- walking it ---- */
 let _wayT=0;
+/** Low windows (a phone on its side): the words of the stop lie under the edge, so the page moves up as far as the map allows. */
+function waySeen(){ const d=$('#modal-root .ros-detail'),m=$('#modal-root .way-map'),n=$('#modal-root .way-now'); if(!d||!m||!n)return;
+ const box=d.getBoundingClientRect(),up=m.getBoundingClientRect().top-box.top-6;
+ if(up>0&&n.getBoundingClientRect().bottom>box.bottom)d.scrollTop+=up; }
 function wayGo(i,walk=false){ const way=wayOf(archSel()); if(!way)return; UI.archStop=clamp(i,0,way.stops.length-1);
  UI.archWalk=walk&&UI.archStop<way.stops.length-1;
- clearTimeout(_wayT); archiveDialog(); if(!UI.archWalk)return; const w=archSel();
+ clearTimeout(_wayT); archiveDialog(); waySeen(); if(!UI.archWalk)return;
+ const w=archSel();
  _wayT=setTimeout(()=>{ if($('#modal-root .way-map')&&!archFoes()&&archSel()===w&&UI.archWalk)wayGo(UI.archStop+1,true);
   else UI.archWalk=false; },WAY.ms); } // check-ok: a page is read in real time
 function wayStop(i){ SFX.page(); wayGo(+i); }

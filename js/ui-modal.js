@@ -75,7 +75,8 @@ function barMark(){ const w=barWin(),dock=$('#vdock'),tb=$('.topbar')||$('#topba
  if(tb)wrap.style.setProperty('--bar-t',tb.offsetHeight+'px'); if(dock&&w)wrap.style.setProperty('--bar-h',dock.offsetHeight+'px'); }
 /** The player closes a window (its cross, Close, Esc, the phone's Back): on a phone back to the Notice Board, if it was opened there. */
 function closeWindow(){ const back=UI.vBoardBack; closeModal(); if(back)villageBoardBack(back); }
-function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML=''; UI.vBoardBack=null;
+function closeModal(){ if(replayMini())replayDrop(); // it plays in the window that goes (the phone's back button comes this way)
+ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML=''; UI.vBoardBack=null;
  barMark(); if(had&&UI.screen==='hub')toastHide();
  const r=_modalOpener; _modalOpener=null;
  if(had&&r&&r.isConnected&&r.focus&&!r.disabled)try{ r.focus({preventScroll:true}); }catch(e){} }

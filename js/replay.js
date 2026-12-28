@@ -78,6 +78,7 @@ async function replayOpen(w,n){ if(RP||UI.screen!=='hub')return; const b=/** @ty
  const real=G,run=()=>({rec:o,w:+w,mini:true,i:0,f:[],act:null,lost:0,drift:0,paused:false,over:false,speed:2,G:real});
  RP=run(); const there=replayWorld(o); RP=null;
  await replayWarm([...there,'expedition']); if(RP||UI.screen!=='hub'||G!==real)return;
+ if(!$('#modal-root .arch')||archFoes()||archSel()!==+w)return; // meanwhile the reader has turned the page
  RP=run(); replayFrom(0); }
 /** From the page to the whole screen, with the place it happened in: the same round again. */
 function replayBig(){ if(!replayMini()||!EXP.combat)return; const r=RP.over?0:EXP.combat.round; RP={...RP,mini:false,paused:false};

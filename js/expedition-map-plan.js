@@ -153,7 +153,8 @@ function planMark(r){ const sight=doorSight(r),m=sight===2?summitMapMark(r):null
   empty:summitOn()?Tx('Empty clearing'):Tx('Empty room')};
  return [{boss:'♜',battle:'⚔',curio:'✦',treasure:'◆',rest:'☾',entrance:'⌂'}[r.type]||'·',
   names[r.type]||(summitOn()?Tx('Clearing'):Tx('Room')),r.type==='entrance'?'#e8cf94':col(r.type)]; }
-function planStop(r,V){ const [x,y]=V.at[r.id],here=r.id===EXP.room,go=!here&&EXP.map.adj[EXP.room].includes(r.id),[ic,lbl,col]=planMark(r);
+function planStop(r,V){ const [x,y]=V.at[r.id],here=r.id===EXP.room,go=!here&&!EXP.combat&&EXP.map.adj[EXP.room].includes(r.id);
+ const [ic,lbl,col]=planMark(r);
  const done=r.cleared&&r.visited,plain=ic==='·'||ic==='⌂',sum=summitOn(),pc=(v,of)=>(v/of*100).toFixed(2)+'%';
  const state=here?Tx('you are here'):done?Tx('cleared'):r.visited?Tx('visited'):r.scouted&&doorSight(r)?Tx('scouted'):Tx('unexplored');
  const what=here?(sum?Tx('Current clearing'):Tx('Current room')):go?Tx('Walk to'):sum?Tx('Clearing'):Tx('Room');
@@ -165,7 +166,8 @@ function planStop(r,V){ const [x,y]=V.at[r.id],here=r.id===EXP.room,go=!here&&EX
 /** The map window inside and on the summit. */
 function renderPlanMinimap(mm){ const V=planView(),sum=V.out,round=sum||place().narr==='mine',keys=kbd('(←/→)',' ');
  mm.innerHTML=`${uiHead(place().map,{x:'toggleMap',tip:Tx('Close (M)')})}<p class="small map-intro road-intro">${
-   sum?Tx('Tap a gold ring to walk there. Signposts work too{kbd}.',{kbd:keys})
+   EXP.combat?Tx('Nobody walks away from a fight. The ways on open again when it is over.')
+   :sum?Tx('Tap a gold ring to walk there. Signposts work too{kbd}.',{kbd:keys})
    :round?Tx('Tap a gold ring to walk there. Doors work too{kbd}.',{kbd:keys})
    :Tx('Tap a gold frame to walk there. Doors work too{kbd}.',{kbd:keys})}</p>
   <div class="map-wrap road-map plan-map${round?' round':''}" style="aspect-ratio:${V.W}/${V.H}">${

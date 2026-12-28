@@ -12,7 +12,8 @@ const replayMini=()=>!!RP&&RP.mini;
 const stageK=cv=>replayMini()?Math.max(.2,cv.clientWidth/MINI.w):1;
 /** Put the view on the open page, in place of its text. */
 function miniMount(){ const box=$('#modal-root .arch .ros-detail'); if(!box||box.querySelector('.rp-mini'))return !!box;
- RP.top=box.scrollTop; box.innerHTML=`<div class="rp-mini"><div class="arch-top"><div class="arch-name"><h3>${
+ RP.top=box.scrollTop; RP.at=innerWidth+'x'+innerHeight;
+ box.innerHTML=`<div class="rp-mini"><div class="arch-top"><div class="arch-name"><h3>${
   fightFoes({foes:RP.rec.start.foes})}</h3>
    <span class="small" id="rp-round"></span></div><span class="arch-nav">${uiBtn({label:barIcon('close'),flat:true,act:'replayClose',
     cls:'ros-nav',
@@ -43,9 +44,10 @@ function miniPlate(ctx,u,x,head,mark){ const k=stageK($('#game')),w=L.spacing-14
   ctx.fillText((k>=.85?plateName(unitLabel(u),w+14,u.side).label:'')+(u.dd?' ☠':''),x,y-5); }
  ctx.globalAlpha=1; }
 /** The replay goes without a word and the village is itself again; what stands in the window is no longer current. */
-function replayDrop(){ if(!RP)return; const s=scene(); G=RP.G; RP=null; EXP=null; resolveQueue.length=0; msgReset(); resetSceneAfterRun();
+function replayDrop(){ if(!RP)return; const s=scene(),turned=RP.at&&RP.at!==innerWidth+'x'+innerHeight;
+ G=RP.G; RP=null; EXP=null; resolveQueue.length=0; msgReset(); resetSceneAfterRun();
  Object.assign(s,{speed:DEV_SPEED,particles:[],floaters:[],projectiles:[],flight:0,winded:false,hitStop:0,vig:0,flash:0}); _layoutKey='';
-  UI.screen='hub'; }
+  UI.screen='hub'; if(turned)requestAnimationFrame(()=>{ if(UI.screen==='hub')render(); }); } // the village did not hear of the new size
 /* Before anything else hears of it: a press outside the small view ends it, and the keys lead through it. */
 window.addEventListener('click',e=>{ if(!replayMini())return; const t=/** @type {HTMLElement} */(e.target),
  b=/** @type {HTMLElement|null} */(t.closest&&t.closest('[data-act]'));
@@ -54,3 +56,4 @@ window.addEventListener('keydown',e=>{ if(!replayMini())return; const t=/** @typ
  on=/** @type {HTMLElement|null} */(t.closest&&t.closest('button,[data-act]'));
  if(on&&(e.key===' '||e.key==='Enter')&&!(on.dataset.act==='modalBackdrop'))return;
  if(replayKey(e))e.stopImmediatePropagation(); },true);
+window.addEventListener('resize',()=>{ if(replayMini())barMark(); }); // the rest of the village follows once the replay is closed

@@ -104,4 +104,4 @@ function routeEnd(how){ if(!recOn()||!EXP.route)return; const on=new Set(EXP.rou
   no:r.id,peak:r.peak,x:r.x,y:r.y,type:r.type,depth:r.depth,branch:r.branchIdx,camp:r.camp,
   threat:r.threat,curio:r.curio,who:r.who,on:on.has(r.id),to:(EXP.map.adj[r.id]||[]).filter(id=>near.has(id))}));
  recPut(recKey(G.week,0),{v:REC_V,w:G.week,n:0,m:EXP.missionId,how,from:EXP.startCamp||0,rooms,...(isExterior()?{d:routeCamps()}:{}),
-  stops:EXP.route}); }
+  g:EXP.gold,stops:EXP.route}); }

@@ -296,7 +296,7 @@ interface FightLine { n: number; how: string; r: number; foes: string[]; left: n
 interface RouteStop { r: number; l: number; g: number; h: [string, number, number, number][]; e: { k: string; [x: string]: any }[] }
 /** The way of an expedition, kept as number 0 of its week (routeEnd): rooms walked (on) or seen from there, road: d = depths of the camps. */
 interface WayRecord {
-  v: number; w: number; m: string; how: string; from: number; d?: number[]; stops: RouteStop[];
+  v: number; w: number; m: string; how: string; from: number; d?: number[]; stops: RouteStop[]; /** gold at the very end */ g?: number;
   rooms: { no: number; x?: number; y?: number; type: string; depth?: number; camp?: number; on?: boolean; to?: number[]; peak?: boolean }[];
 }
 /** One entry of a fight's record: a round (r, st) or a turn (u and what was done); f = the fates. All in js/record.js. */
@@ -310,7 +310,7 @@ interface FightRecord {
 /** A fight that is played again (js/replay.js): i = the act that comes next, act = the one going on, f = its fates not used yet,
     lost / drift = how often the rules of now no longer matched, G = the real campaign, put back at the end. */
 interface Replay {
-  /** its week; mini = in the Archive's window (js/replay-mini.js) */ w: number; mini: boolean; /** how far its page was scrolled */ top?: number;
+  /** its week; mini = in the Archive's window (js/replay-mini.js) */ w: number; mini: boolean; /** how far its page was scrolled */ top?: number; /** the window's size as it opened */ at?: string;
   rec: FightRecord; i: number; act: FightAct | null; f: FightAct['f']; lost: number; drift: number; paused: boolean; over: boolean; speed: number; G: Game;
 }
 

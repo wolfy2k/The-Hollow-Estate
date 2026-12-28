@@ -24,7 +24,7 @@ function roadMapWays({M,rooms,trail,ahead,at,here}){ const out=[],S=ROADMAP.cell
  return out; }
 /** The stops: a way on is a button, and reads as its signpost does. Camps and the party's own place are in the picture. */
 function roadMapStops(V){ const {trail,ahead,next,on,at,here}=V;
- return V.seen.map(r=>{ const [x,y]=at(r),me=r===here,walked=trail.includes(r),go=on==null&&next.includes(r.id),camp=r.type==='milestone'||r.type==='entrance';
+ return V.seen.map(r=>{ const [x,y]=at(r),me=r===here,walked=trail.includes(r),go=!EXP.combat&&on==null&&next.includes(r.id),camp=r.type==='milestone'||r.type==='entrance';
   if(go&&signHidden(r))return ''; // Pitch Black: that ways lead on, not where
   const sign=walked||camp?null:extSignInfo(r);
   const icon=camp?'':sign?sign.ic:{battle:'⚔',curio:'✦',treasure:'◆',rest:'☾',person:'♙'}[r.type]||'·';
@@ -39,7 +39,8 @@ function roadMapStops(V){ const {trail,ahead,next,on,at,here}=V;
 function mapLegend(list){ return list.map(([ic,t])=>`<span class="lgi">${wayMark(ic)} ${t}</span>`).join(' '); }
 function renderExteriorMinimap(mm,_s){
  const V=roadMapView(),band=torchBand();
- const intro=atLastCamp()?Tx('The last camp of this expedition: the road home starts here.')
+ const intro=EXP.combat?Tx('Nobody walks away from a fight. The ways on open again when it is over.')
+  :atLastCamp()?Tx('The last camp of this expedition: the road home starts here.')
   :V.on!=null?Tx('Stopped mid-road — finish this encounter to reach the next crossroads.')
   :band===0?Tx('Too dark to see where the ways lead. Oil brings them back.')
   :band<4?Tx('Forward only. More light shows more of the road; tap a gold ring or a signpost to march on.')

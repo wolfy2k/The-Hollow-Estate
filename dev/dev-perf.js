@@ -307,6 +307,7 @@
         scene().mapOpen = true; renderMinimap(); if (_plan.land !== land) bad.push(mission + ': painted again when it was opened');
         const at = $$('#minimap .plan-stop').map(b => b.getBoundingClientRect()), lies = at.some((a, i) => at.some((b, j) => j < i && a.left < b.right - 1 && b.left < a.right - 1
           && a.top < b.bottom - 1 && b.top < a.bottom - 1)); if (at.length !== EXP.map.rooms.length || lies) bad.push(`${mission}: ${at.length} rooms${lies ? ', one on another' : ''}`);
+        EXP.combat = /** @type {any} */ ({}); renderMinimap(); const ways = $$('#minimap [data-act="mapMove"]').length; EXP.combat = null; if (ways) bad.push(mission + ': ways on in a fight');
         scene().mapOpen = false; renderMinimap(); }
       return !bad.length || bad.join('; '); });
     await step('at rest: the dark is laid anew only a few times a second, and the figures breathe at their own pace', async () => {
