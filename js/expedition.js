@@ -92,9 +92,9 @@ function combatState(C,queueIds,extra=false){
  const ref=u=>u.side==='hero'?['h',u.hero.id]:['e',C.enemies.indexOf(u)];
  const byUid=id=>unitByUid(id);
  return {v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,extra,omen:omenSave(C),
-  heroes:C.heroes.filter(u=>!u.dead).map(u=>({id:u.hero.id,hp:Math.round(u.hp),dd:!!u.dd,
+  heroes:C.heroes.filter(u=>!u.dead).map(u=>({id:u.hero.id,hp:Math.round(u.hp),maxHp:u.maxHp,dd:!!u.dd,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
-   stun:!!u.stun,mark:u.mark||0,rules:ruleState(u)})),
+   stun:!!u.stun,mark:u.mark||0,breaks:resolveQueue.includes(u),rules:ruleState(u)})), // breaks: at the breaking point, not yet told
   enemies:C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.round(u.hp),maxHp:u.maxHp,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
    stun:!!u.stun,mark:u.mark||0,rules:ruleState(u),phase2:!!u.phase2,tint:u.tint||0})),
@@ -103,7 +103,7 @@ function combatState(C,queueIds,extra=false){
 /** Set the fight up again from its plain data (a reload, a replay); false = nobody is left of one side. */
 function combatFrom(cs,roadAmbush){
  const heroes=cs.heroes.map((s2,i)=>{ const h=heroById(s2.id); if(!h)return null;
-  h.hp=s2.dd?0:clamp(s2.hp,1,maxHp(h));
+  h.hp=s2.dd?0:clamp(s2.hp,1,s2.maxHp||maxHp(h));
   const u=makeHeroUnit(h,i); if(s2.maxHp)u.maxHp=s2.maxHp; u.hp=s2.dd?0:s2.hp; u.dispHp=u.hp; u.dd=!!s2.dd;
   u.dots=s2.dots||{}; u.buffs=s2.buffs||[]; u.stun=!!s2.stun; u.mark=s2.mark||0;
   u.x=u.homeX; u.y=u.homeY; u.alpha=1; return u; }).filter(Boolean);
@@ -123,6 +123,7 @@ function combatFrom(cs,roadAmbush){
  if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
  if(cs.extra)EXP.combat.extra=EXP.combat.queue[0];
+ resolveQueue.length=0; heroes.forEach(u=>{ if((cs.heroes.find(s2=>s2.id===u.hero.id)||{}).breaks)resolveQueue.push(u); });
  EXP.party=heroes.map(u=>u.hero.id); return true; }
 function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  const room=EXP.map.rooms[EXP.room];

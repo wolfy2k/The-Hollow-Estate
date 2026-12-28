@@ -74,7 +74,7 @@ if (cmd === 'fights') {
     players: list(f.players, ['careless', 'strong']) });
   console.log(`(${((Date.now() - t0) / 1000).toFixed(0)}s)`); process.exit(0);
 } else if (cmd === 'replays') { // recorded fights played again must run as written (docs/PLAN-REPLAY.md)
-  const { runReplays } = await import('./sim/replays.mjs'), r = await runReplays({ ...common, out: typeof f.out === 'string' ? f.out : '', n: +(f.n ?? 300) });
+  const { runReplays } = await import('./sim/replays.mjs'), r = await runReplays({ ...common, out: typeof f.out === 'string' ? f.out : '', n: +(f.n ?? 300), reload: +(f.reload ?? 0) });
   console.log(r.text + `\n(${((Date.now() - t0) / 1000).toFixed(1)}s)`); if (r.bad.length) process.exit(1);
 } else if (cmd === 'report') { // refresh the measured tables of docs/BALANCE-DATA.md (~3 min on 4 cores)
   const { writeReport } = await import('./sim/report.mjs');
@@ -87,7 +87,7 @@ if (cmd === 'fights') {
   const a = await runFights(fa), b = await runFights(fa);
   const r = await runRuns({ ...common, policy: { oilAt: 95, oilCamp: 95, flee: 'avoid' }, pack: { food: 4, oil: 6 }, from: [0], parties: party, n: 2 });
   const c = await runCampaign({ ...common, policy: {}, road: {}, weeks: 4, every: 1, seeds: 1, vs: '' });
-  const { runReplays } = await import('./sim/replays.mjs'), rp = await runReplays({ ...common, n: 60 });
+  const { runReplays } = await import('./sim/replays.mjs'), rp = await runReplays({ ...common, n: 60, reload: .1 });
   if (rp.bad.length) { console.log('sim selftest FAIL: recorded fights do not play as written (npm run sim -- replays)\n' + rp.text); process.exit(1); }
   const same = JSON.stringify(a.rows) === JSON.stringify(b.rows);
   if (!same || a.rows.length !== 2 || r.rows.length !== 1 || c.rows.length !== 4) {

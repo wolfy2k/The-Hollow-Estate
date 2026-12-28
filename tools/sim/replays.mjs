@@ -18,14 +18,24 @@ const STUBS = `
  var MSG={}, msgSync=()=>{}, miniMount=()=>true, miniPage=()=>true, replayMini=()=>!!RP&&RP.mini, // js/replay-mini.js without its window
   replayDrop=()=>{ G=RP.G; RP=null; EXP=null; resolveQueue.length=0; resetSceneAfterRun(); UI.screen='hub'; };`;
 
+/** The game closed in a fight and opened again: what the turn's own save holds is all that is left (snapshotCombat, continueGame). */
+const RELOAD = `var SAVED=''; snapshotCombat=(q,x)=>{ const C=EXP.combat; EXP.combatState={...combatState(C,q,x),rec:recMark()};
+  EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); SAVED=JSON.stringify({g:G,e:serializeExp()}); };
+ var reloadNow=()=>{ const o=JSON.parse(SAVED); REC=null; resolveQueue.length=0; G=o.g; EXP=deserializeExp(o.e); return resumeCombat(); };`;
+/** What a round set right in a replay did not agree on: the paths of the values, for the report. */
+const WHY = `var LOST=[],DIFF={},_same=(a,b,p)=>{ if(a&&b&&typeof a==='object'&&typeof b==='object'){ for(const k of new Set([...Object.keys(a),...Object.keys(b)]))
+  if(!['order','queue','round'].includes(k))_same(a[k],b[k],p+'.'+(+k>=0?'#':k)); } else if(a!==b)DIFF[p]=(DIFF[p]||0)+1; };
+ var _sync=replaySync; replaySync=C=>{ if(!recSame(recState(C,[]),RP.act.st))_same(recState(C,[]),RP.act.st,''); _sync(C); };
+ var _read=fateRead; fateRead=(k,u,fn)=>{ const n=RP.lost,v=_read(k,u,fn); if(RP.lost>n)LOST.push(k+' of '+(u&&(u.key||u.hero.cls))+' r'+EXP.combat.round+' in '+JSON.stringify(RP.act)); return v; };`;
+
 /** One world with the recorder and the replay in it. */
 function world(seed) { const w = makeWorld({ seed });
   vm.runInContext(STUBS, w.ctx);
-  vm.runInContext(readFileSync(join(ROOT, 'js', 'replay.js'), 'utf8'), w.ctx, { filename: 'js/replay.js' });
+  vm.runInContext(readFileSync(join(ROOT, 'js', 'replay.js'), 'utf8'), w.ctx, { filename: 'js/replay.js' }); vm.runInContext(RELOAD + WHY, w.ctx);
   return w; }
 
 export async function runReplays(args) {
-  const w = world(args.seed), c = w.ctx, n = args.n, classes = Object.keys(c.CLASSES), bad = [], seen = { foes: new Set(), how: {}, lost: 0, drift: 0, kinds: {} };
+  const w = world(args.seed), c = w.ctx, n = args.n, classes = Object.keys(c.CLASSES), bad = [], seen = { foes: new Set(), how: {}, lost: 0, drift: 0, kinds: {}, reloads: 0 };
   let bytes = 0, max = 0;
   const kept = {}, missions = c.MISSIONS.filter(m => m.id !== 'exterior').map(m => m.id);
   for (let i = 0; i < n; i++) {
@@ -37,7 +47,7 @@ export async function runReplays(args) {
     c.UI.screen = 'expedition'; w.run('STORE.clear();');
     startFight(w, ids, src, Math.floor(r() * 100)); w.can = new Set(['tactics', 'items']); w.sloppy = .3; w.srand = w.rand;
     Object.assign(c.EXP.prov, { bandage: 3, antivenom: 3, oil: 3 });
-    const res = await playFight(w, 'smart', { flee: r() < .3 }); if (res.stalemate) continue;
+    const res = await playFight(w, 'smart', { flee: r() < .3, reload: () => !!args.reload && w.srand() < args.reload && ++seen.reloads && w.run('reloadNow()') }); if (res.stalemate) continue;
     const key = w.run('[...STORE.keys()][0]'); const rec = key && JSON.parse(w.run('STORE.get([...STORE.keys()][0])'));
     if (!rec || !rec.end) { bad.push(`${i}: no record`); continue; }
     const size = JSON.stringify(rec).length; bytes += size; max = Math.max(max, size);
@@ -58,6 +68,10 @@ export async function runReplays(args) {
     if (!end.over || end.left) bad.push(`${i}: stopped, ${end.left} left (${src.mission || 'camp ' + src.camp}) round ${end.round}/${rec.end.r}`);
     else if (end.round !== rec.end.r || !set.length && fell !== rec.end.fell.join()) bad.push(`${i}: round ${end.round}/${rec.end.r}, fell ${fell} / ${rec.end.fell.join()}`);
     else if (!set.length && (end.lost || end.drift)) bad.push(`${i}: lost ${end.lost}, drift ${end.drift} (${src.mission || 'camp ' + src.camp})`);
+    // back to some round and on from there to the end: the same again
+    c.__r = 1 + Math.floor(r() * rec.end.r); w.run('replayFrom(__r)'); for (let k = 0; k < 400 && !w.run('RP.over'); k++) await w.settle();
+    const again = w.run('({over:RP.over,lost:RP.lost,drift:RP.drift,round:EXP.combat.round})');
+    if (!again.over || again.round !== rec.end.r || !set.length && (again.lost > end.lost || again.drift > end.drift)) bad.push(`${i}: from round ${c.__r}: ${JSON.stringify(again)}`);
     w.run('replayClose()'); await w.settle();
     if (JSON.stringify(c.G) !== was) bad.push(`${i}: the campaign has changed`);
     for (const [k, v] of old) setPath(w.run('TUNE'), k, v);
@@ -65,6 +79,7 @@ export async function runReplays(args) {
   if (args.out) writeFileSync(args.out, JSON.stringify(kept));
   const all = Object.keys(c.ENEMIES).filter(k => !seen.foes.has(k));
   return { bad, text: [`replays · ${n} fights · seed ${args.seed} · ${Object.entries(seen.how).map(([k, v]) => k + ' ' + v).join(', ')} · ${(bytes / n / 1024).toFixed(1)} kB a fight, most ${(max / 1024).toFixed(1)}`,
-    `answers: ${Object.entries(seen.kinds).map(([k, v]) => k + ' ' + v).join(', ')}`, `foes never met: ${all.join() || 'none'}`, `lost ${seen.lost}, drift ${seen.drift}`,
+    `answers: ${Object.entries(seen.kinds).map(([k, v]) => k + ' ' + v).join(', ')}`, `foes never met: ${all.join() || 'none'}`, `lost ${seen.lost}, drift ${seen.drift}${args.reload ? `, closed in a fight ${seen.reloads}×` : ''}`,
+    ...(seen.lost ? ['missing: ' + w.run('LOST').slice(0, 6).join('\n         ')] : []), ...(seen.drift ? ['set right: ' + JSON.stringify(w.run('DIFF'))] : []),
     bad.length ? `BAD ${bad.length}\n ` + bad.slice(0, 25).join('\n ') : 'all played as written'].join('\n') };
 }

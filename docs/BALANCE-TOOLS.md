@@ -11,7 +11,7 @@ npm run sim -- fights   --camps=5,10,15,20 --party=L4g5s5 --n=50        # single
 npm run sim -- fights   --missions=long,level13,storm,boss,perkmistr,krakonos --best=15 --party=L4g5s5,L6g7s7
 npm run sim -- runs     --party=L3g3s2,L4g5s5 --from=0,10 --detail       # one road run per sample
 npm run sim -- fun      --seeds=60 --players=careless                    # how fights feel up to Krakonoš: easy / close / lost, repeats, bosses
-npm run sim -- replays  --n=300                                          # not balance: recorded fights must play again as written
+npm run sim -- replays  --n=300 [--reload=.15 the game closed in the fight]                                          # not balance: recorded fights must play again as written
 npm run sim -- campaign --weeks=60                                       # week by week from a fresh game
 npm run sim -- campaign --seeds=5 --vs="exterior.mineCamp=12,exterior.summitCamp=19;locations.share=0;shop.heirloomPrice=300"
 ```

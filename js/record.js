@@ -46,7 +46,7 @@ function recThin(o){ if(Array.isArray(o))return o.map(recThin); if(!o||typeof o!
 /** The whole state of the fight (combatState, as a reload uses it) with what a reload finds in the save: stress, moods, the light. */
 function recState(C,ids){ const o=combatState(C,ids),live=C.heroes.filter(u=>!u.dead);
  o.heroes.forEach((s,i)=>{ const u=live[i],h=u.hero;
-  Object.assign(s,{maxHp:u.maxHp,stress:h.stress,aff:h.affliction,vir:h.virtue,done:h.resolved}); });
+  Object.assign(s,{stress:h.stress,aff:h.affliction,vir:h.virtue,done:h.resolved}); });
  return {...recThin({...o,torch:EXP.torch}),omen:o.omen}; } // its places may be 0
 /** Are two written states the same, but for the turn order? (Keys may stand in another order.) */
 function recSame(a,b){ if(!a||!b||typeof a!=='object'||typeof b!=='object')return a===b;
