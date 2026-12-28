@@ -56,5 +56,5 @@ function renderExteriorMinimap(mm,_s){
     ['·',Tx('quiet track')],...(band===1?[['✧',Tx('something glints')]]:[])])}</span>
   </div>
   ${ladderHTML(EXP.startCamp||0,EXP.camp||0)}`;
- mm.querySelector('.road-map').prepend(roadLandCanvas(V));
+ mapHang(mm.querySelector('.road-map'),roadLandCanvas(V));
 }

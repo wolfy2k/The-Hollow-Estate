@@ -103,5 +103,7 @@ Every fight is written down and can be watched again from its week's page in the
 - **The maps of an expedition** (key M, `#minimap`): the Mountain Road in `js/expedition-map*.js`; house, prison, mine and summit in `js/expedition-map-plan.js`.
   `planLay` places the rooms, `planHouse` paints a floor plan (`PLAN_FLOOR`: boards, flagstones, rock), `planRidge` the ridge; `planLight` lights what was
   walked and hangs the lantern where the party is. The painting must never tell what the light does not show: carpets go by the number of a room, the
-  marks (`planMark`) by `doorSight`/`darkKind`. The Archive paints with the same functions.
-- Proof: `npm run sim -- replays --n=300` (all classes, foes, bosses; part of `selftest`; `--out=f.json` keeps records for a browser), smoke `replay`.
+  marks (`planMark`) by `doorSight`/`darkKind`. The Archive paints with the same functions. A finished picture is hung up as a copy (`mapHang`): Safari shows
+  nothing of a canvas that is taken out of the page and put back unchanged.
+- Proof: `npm run sim -- replays --n=300` (all classes, foes, bosses; part of `selftest`; `--out=f.json` keeps records for a browser), smoke `replay`. `--reload=.15` closes the game in the middle of
+  fights: what the save of a turn (`combatState`) forgets shows up as drift or a missing answer, with its name.

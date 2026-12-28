@@ -47,7 +47,9 @@ function miniPlate(ctx,u,x,head,mark){ const k=stageK($('#game')),w=L.spacing-14
  ctx.globalAlpha=1; }
 /** The replay goes without a word and the village is itself again; what stands in the window is no longer current. */
 function replayDrop(){ if(!RP)return; const s=scene(),turned=RP.at&&RP.at!==innerWidth+'x'+innerHeight;
- G=RP.G; RP=null; EXP=null; resolveQueue.length=0; msgReset(); resetSceneAfterRun();
+ G=RP.G; RP=null; EXP=null; resolveQueue.length=0;
+ AHEAD.q=AHEAD.q.filter(j=>!/^(prop|room|map|mountains|burn)/.test(j.key)); // nothing more to paint for its stage
+ msgReset(); resetSceneAfterRun();
  Object.assign(s,{speed:DEV_SPEED,particles:[],floaters:[],projectiles:[],flight:0,winded:false,hitStop:0,vig:0,flash:0}); _layoutKey='';
   UI.screen='hub'; if(turned)requestAnimationFrame(()=>{ if(UI.screen==='hub')render(); }); } // the village did not hear of the new size
 /* Before anything else hears of it: a press outside the small view ends it, and the keys lead through it. */

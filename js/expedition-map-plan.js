@@ -180,4 +180,4 @@ function renderPlanMinimap(mm){ const V=planView(),sum=V.out,round=sum||place().
      ['☾',Tx('rest')],['♜',place().bossShort],
      ['⌂',Tx('entrance')],...summitLegend(),['?',Tx('unexplored')],...(torchBand()===1?[['✧',Tx('something glints')]]:[])])}</span>
   </div>`;
- mm.querySelector('.plan-map').prepend(planPicture(V)); }
+ mapHang(mm.querySelector('.plan-map'),planPicture(V)); }

@@ -15,7 +15,7 @@ fight is replayed on the real stage from the week's page in the Archive (include
 | the Steward | 8 / 10 | 45 | 6-7 kB | 2-2.7 min |
 
 - With a check state per round count on 5-20 kB. 500 fights are then under 10 MB.
-- IndexedDB in Chromium on `file://`: works, .25 ms per 8 kB write. Safari and Firefox are not tested.
+- IndexedDB in Chromium on `file://`: works, .25 ms per 8 kB write. WebKit (the engine of Safari, WebKitGTK 2.52 on Linux): works. Firefox is not tested.
 - Tried in Chromium: from the village, `G` and `EXP` swapped for copies with a one-room map, `save` switched off, a road fight and the Steward's
   opened on the real stage and left after 5 s. No page errors, `G` and localStorage identical afterwards. The fight had tried to save 5-6 times
   and showed a tutorial tip, so both need the switch below.

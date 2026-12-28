@@ -94,6 +94,11 @@ function* roadLandSteps(V,key){ const lay=(c,cv)=>c.drawImage(cv,0,0,ROADMAP.w,R
 /** The picture for the map now; the same one as long as nothing on it has changed. */
 function roadLandCanvas(V){ const key=roadLandKey(V);
  return _roadLand.cv&&_roadLand.key===key?_roadLand.cv:runSteps(roadLandSteps(V,key)); }
+/** Hang the finished picture in the map's window: a copy, for Safari shows nothing of a canvas that was taken out of the page and put back
+ *  unchanged. The copy before it gives its memory back at once. */
+let _mapHung=/** @type {HTMLCanvasElement|null} */(null);
+function mapHang(box,cv){ const p=/** @type {HTMLCanvasElement} */(cv.cloneNode()); p.getContext('2d').drawImage(cv,0,0);
+ if(_mapHung)_mapHung.width=0; box.prepend(_mapHung=p); }
 /** Paint the map in the pauses between frames once the party stands somewhere, before anybody opens it (scene-ahead.js). */
 function roadMapAhead(){ let it=/** @type {any} */(null),at='';
  campPic(); vSnowReady(); // asking fetches them: here before the map's turn comes
