@@ -875,19 +875,17 @@ body.reduce-motion .hp-skill{transition:none}
 }
 
 /* ===== The way of an expedition on the page of its week (js/village-archive-way.js) ===== */
-.way-map{position:relative;margin:4px 0 8px;border-radius:3px;background:radial-gradient(120% 90% at 50% 40%,#17181b,#0f0e0d)}
-.way-map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.way-map>svg path{fill:none;stroke-linecap:round}
-.way-side{stroke:#3c382f;stroke-width:2;stroke-dasharray:2 6}.way-dot{fill:#3c382f}
-.way-next{stroke:#6d6250;stroke-width:3}.way-gone{stroke:var(--gold2);stroke-width:3.5}
-.way-lamp{transition:transform .7s cubic-bezier(.4,0,.3,1)}
-body.reduce-motion .way-lamp{transition:none}@media (prefers-reduced-motion:reduce){.way-lamp{transition:none}}
-.way-b.btn{position:absolute;display:flex;align-items:center;justify-content:center;width:30px;height:30px;min-width:0;min-height:0;margin:-15px 0 0 -15px;padding:0;border:1px solid #6d6250;border-radius:50%;
- background:#15130f;color:#a99f88}
-.way-b.btn::after{content:'';position:absolute;inset:-7px}.way-b.btn>*{flex:none;margin:0}.way-b.btn .wm{display:flex;align-items:center;justify-content:center;width:auto;height:auto}
-.way-b .wm .bi{width:17px;height:17px;margin:0}.way-quiet{width:6px;height:6px;border-radius:50%;background:currentColor}
-.way-b.gone{border-color:#a8915d;color:var(--gold2)}.way-b.btn[aria-pressed=true]{border-color:var(--amber);background:#3a2a10;color:#fff}
-.way-camp{font-family:Cinzel,serif;font-size:calc(14px*var(--ts,1))}.way-b.camp{border-width:2px;border-radius:6px}
-.way-fell{position:absolute;top:-9px;right:-6px;color:#ff9b8a;font-style:normal;font-size:calc(14px*var(--ts,1))}
+.way-map{position:relative;margin:4px 0 8px;border:1px solid var(--bar-rule);border-radius:3px;overflow:hidden;background:#0c1018}
+.way-land{position:absolute;inset:0;width:100%;height:100%}
+.way-b.btn{position:absolute;display:flex;align-items:center;justify-content:center;width:26px;height:26px;min-width:0;min-height:0;margin:-13px 0 0 -13px;padding:0;
+ border:1px solid rgba(201,164,92,.45);border-radius:50%;background:rgba(12,13,17,.86);color:var(--wc);opacity:.6;transition:opacity .4s}
+.way-b.btn::after{content:'';position:absolute;inset:-9px}.way-b.btn>*{flex:none;margin:0}.way-b .wm .bi{width:16px;height:16px}
+.way-b.btn.gone{border-color:var(--gold2);opacity:1}.way-b.btn.plain,.way-b.btn.camp{border-color:transparent;background:none;box-shadow:none}
+.way-b.btn[aria-pressed=true]:not(.camp){opacity:0}.way-b.btn.plain:focus-visible,.way-b.btn[aria-pressed=true]:focus-visible{opacity:1}
+.way-b.btn.camp{width:52px;height:40px;margin:-22px 0 0 -26px}.way-b.btn[aria-pressed=true].camp{background:none;box-shadow:none}
+.way-camp{position:absolute;left:50%;top:calc(100% - 5px);transform:translateX(-50%);min-width:18px;padding:1px 5px;border-radius:2px;background:rgba(12,13,17,.86);
+ color:var(--gold2);font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));line-height:1.2}
+.way-fell{position:absolute;top:-12px;right:-7px;color:#ff8f7d;font-style:normal;font-weight:700;font-size:calc(17px*var(--ts,1));text-shadow:0 0 3px #000,0 0 3px #000}
 .way-now{margin-bottom:16px;padding:10px 0 4px;border-bottom:1px solid var(--bar-rule)}.way-now .arch-top{align-items:center;margin-bottom:8px}
 .way-name{color:#fff;font-family:Cinzel,serif;font-size:var(--fs-h3)}
 .way-party{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px}.way-party>span{display:flex;flex-direction:column;gap:3px;min-width:0}

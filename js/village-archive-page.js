@@ -81,7 +81,7 @@ function archFightsHTML(w,t){ const all=(t.fights||[]).filter(f=>f.foes&&fightFo
 /** Which fights of week w can be watched. Asked once a page is opened; the answer comes a moment later and the page is drawn again. */
 function archHave(w){ if(archHave.w===w)return archHave.list; if(archHave.ask===w)return []; archHave.ask=w;
  Promise.all([recHave(w),recGet(recKey(w,0))]).then(([list,way])=>{ Object.assign(archHave,{w,list,ask:0,way:wayFits(way)?way:null});
-  UI.archStop=0; if($('#modal-root .arch')&&!archFoes()&&archSel()===w)archiveDialog(); });
+  UI.archStop=way&&way.stops?way.stops.length-1:0; if($('#modal-root .arch')&&!archFoes()&&archSel()===w)archiveDialog(); });
  return []; }
 /** Can this way still be drawn? */
 const wayFits=o=>!!o&&o.v<=REC_V&&!!missionById(o.m)&&o.stops.length>1&&o.stops.every(s=>o.rooms.some(r=>r.no===s.r));
@@ -159,7 +159,7 @@ function archiveDialog(){ const b=bookData(),sel=archSel(),ids=archIds();
   <div class="ros-split">${archList(sel)}<section class="ros-detail">${sel===undefined?`<p class="narrator pg-empty">${archFoes()
     ?Tx('“No party has met a foe yet. I have sharpened the quill.”'):Tx('“The first page is still wet. Come back next week.”')}</p>`
    :archFoes()?archFoeHTML(sel):archWeekHTML(sel)}</section></div>${archFoot()}</div>`);
- const n=$('#modal-root .arch'); if(!n)return;
+ const n=$('#modal-root .arch'); if(!n)return; if(n.querySelector('.way-land'))wayPaint();
  const list=n.querySelector('.ros-list'); list.scrollTop=ls; n.querySelector('.ros-detail').scrollTop=ds;
  if(!same){ const r=list.querySelector('.sel'); if(r)r.scrollIntoView({block:'nearest'}); } }
 /** Open a page from the list (a phone turns to it). */

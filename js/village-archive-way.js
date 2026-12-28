@@ -1,37 +1,46 @@
 /* The Hollow Estate · js/village-archive-way.js
    The map of an expedition on the page of its week: the way the party walked (js/record.js, routeStop), the light of its lantern going from
-   stop to stop, and under it what happened at the stop it stands on. The road is laid in rows, one from camp to camp, turning at every
-   camp; a house, a mine or the summit is drawn as its own map lies.
+   stop to stop, and under it what happened at the stop it stands on. The road runs to and fro, one row from camp to camp; a house, a mine
+   or the summit is laid out as its own map. The picture under it: js/village-archive-land.js.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const WAY={wide:620,slim:350,pad:30,row:62,top:36,lane:13,ms:1700}; // px of the drawing; ms a stop is shown when the way walks on by itself
+// px of the drawing; ms a stop is shown when the way walks on by itself
+const WAY={wide:620,slim:350,side:44,row:78,top:54,lane:10,ms:1900};
 /** The way of week w, if this browser has it. */
 const wayOf=w=>archHave.w===w?archHave.way:null;
-/** Where every room of the way lies: {W,H,at: room number -> [x,y]}. */
-function wayPlan(way){ const W=innerWidth<760?WAY.slim:WAY.wide,at={},P=WAY.pad;
- if(way.d){ const D=way.d,row=dep=>{ let i=0; while(i<D.length-2&&dep>D[i+1])i++; return i; };
-  const rows=1+Math.max(...way.rooms.filter(r=>r.on).map(r=>row(r.depth||0)));
-  way.rooms.forEach(r=>{ const i=Math.min(rows-1,row(r.depth||0)),k=clamp(((r.depth||0)-D[i])/(D[i+1]-D[i]),0,1),f=i%2?1-k:k;
-   at[r.no]=[P+f*(W-2*P),WAY.top+i*WAY.row+(r.type==='milestone'||r.type==='entrance'?0:clamp(r.y||0,-1.4,1.4)*WAY.lane)]; });
-  return {W,H:2*WAY.top+(rows-1)*WAY.row,at}; }
- const xs=way.rooms.map(r=>r.x||0),ys=way.rooms.map(r=>r.y||0),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,
-  h=Math.max(...ys)-y0;
- const sx=Math.min((W-2*P)/(w||1),130),sy=Math.min(sx,66),off=(W-w*sx)/2;
- way.rooms.forEach(r=>{ at[r.no]=[off+((r.x||0)-x0)*sx,P+((r.y||0)-y0)*sy]; });
- return {W,H:2*P+h*sy,at}; }
-/** One leg of the way as a path: level at both ends on the road, round the bend after a camp, straight between rooms. */
-function wayLeg(way,V,a,b){ const [x1,y1]=V.at[a],[x2,y2]=V.at[b]; if(!way.d)return `M${x1} ${y1}L${x2} ${y2}`;
- if(Math.abs(y2-y1)>WAY.row*.55){ const out=x1>V.W/2?24:-24; return `M${x1} ${y1}C${x1+out} ${y1} ${x1+out} ${y2} ${x2} ${y2}`; }
- const m=(x1+x2)/2; return `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`; }
+/** Where everything of the way lies: {W,H, at: room number -> [x,y], pairs: the legs walked, each once}. On the road also dir (the way
+    it runs at a room), inside doors (every passage known) and rw, rh (the size of a room). */
+function wayPlan(way){ const W=innerWidth<760?WAY.slim:WAY.wide,seen=new Set(),pairs=[];
+ way.stops.slice(1).forEach((s,i)=>{ const a=way.stops[i].r,b=s.r,k=Math.min(a,b)+':'+Math.max(a,b); if(a===b||seen.has(k))return;
+  seen.add(k); pairs.push([a,b]); });
+ return {W,pairs,...(way.d?wayRoad(way,W):wayRooms(way,W))}; }
+/** The road in rows from camp to camp, to and fro; a camp it goes on from lies in the bend. */
+function wayRoad(way,W){ const D=way.d,P=WAY.side,at={},dir={},row=dep=>{ let i=0; while(i<D.length-2&&dep>D[i+1])i++; return i; };
+ const rows=1+Math.max(...way.rooms.filter(r=>r.on).map(r=>row(r.depth||0)));
+ way.rooms.forEach(r=>{ const dep=r.depth||0,i=Math.min(rows-1,row(dep)),k=clamp((dep-D[i])/(D[i+1]-D[i]),0,1),x=P+(i%2?1-k:k)*(W-2*P);
+  const bend=k===1&&i<rows-1,y=WAY.top+(i+(bend?.5:0))*WAY.row,camp=r.type==='milestone'||r.type==='entrance';
+  at[r.no]=[x,camp?y:y+clamp(r.y||0,-1.5,1.5)*WAY.lane+Math.sin(x*.021+i*2)*7]; dir[r.no]=bend?[0,1]:[i%2?-1:1,0]; });
+ return {H:2*WAY.top+(rows-1)*WAY.row,at,dir}; }
+/** A house as its own map lies, only drawn as wide as the page. */
+function wayRooms(way,W){ const xs=way.rooms.map(r=>r.x||0),ys=way.rooms.map(r=>r.y||0),x0=Math.min(...xs),y0=Math.min(...ys),at={},P=W/9;
+ const w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,sx=Math.min((W-2*P)/(w||1),135),sy=Math.min(sx*1.15,84),off=(W-w*sx)/2,top=44;
+ way.rooms.forEach(r=>{ at[r.no]=[off+((r.x||0)-x0)*sx,top+((r.y||0)-y0)*sy]; });
+ const on=new Set(way.rooms.map(r=>r.no)),doors=way.rooms.flatMap(r=>(r.to||[]).filter(id=>on.has(id)&&(id>r.no
+  ||!((way.rooms.find(q=>q.no===id)||{}).to||[]).includes(r.no))).map(id=>[r.no,id]));
+ return {H:2*top+h*sy,at,doors,...wayRoomSize(way.rooms.map(r=>at[r.no]))}; }
+/** The size of a room: as large as leaves a passage between any two. */
+function wayRoomSize(list){ let rw=76,rh=46; list.forEach(([x,y],i)=>list.slice(0,i).forEach(([a,b])=>{ const dx=Math.abs(x-a),
+ dy=Math.abs(y-b);
+  if(dx>=dy*1.2)rw=Math.min(rw,dx-14); else rh=Math.min(rh,dy-14); })); return {rw:Math.max(28,rw),rh:Math.max(26,rh)}; }
 /** The fight a note tells of, from the week's list. */
 const wayFight=(t,e)=>(t.fights||[]).find(f=>f.n===e.n);
-/** The sign of a room: what stood there, a cross where somebody fell. */
-function waySign(way,t,r){ const ev=way.stops.filter(s=>s.r===r.no).flatMap(s=>s.e),fights=ev.filter(e=>e.k==='fight').map(e=>wayFight(t,
- e)).filter(Boolean);
- const ic=fights.some(f=>f.boss)?'♜':fights.length?'⚔':{milestone:'⌂',entrance:'⌂',curio:'✦',treasure:'◆',rest:'☾',person:'♙',battle:'⚔',
-  boss:'♜'}[r.type]||'';
- return {ic,fell:fights.some(f=>f.fell)}; }
+/** The mark of a room: what stood there, in the colour it has on the signposts, and whether somebody fell. */
+function waySign(way,t,r){ const ev=way.stops.filter(s=>s.r===r.no).flatMap(s=>s.e);
+ const fights=ev.filter(e=>e.k==='fight').map(e=>wayFight(t,e)).filter(Boolean),k=fights.length?'battle':r.type;
+ const ic=fights.some(f=>f.boss)?'♜':{curio:'✦',treasure:'◆',rest:'☾',person:'♙',battle:'⚔',boss:'♜',
+  entrance:wayOutside(way)?'':'⌂'}[k]||'';
+ return {ic,col:(EXT_SIGN_META[k]||EXT_SIGN_META.battle).col,fell:fights.some(f=>f.fell)}; }
 /** The name of a place on the way. */
 function wayName(way,r){ if(way.m==='exterior')return exteriorRoomTitle(/** @type {any} */(r));
  return r.peak?Tx('The Summit Cross'):place(missionById(way.m)).rooms[r.type]||Tx('A Room'); }
@@ -39,27 +48,16 @@ function wayName(way,r){ if(way.m==='exterior')return exteriorRoomTitle(/** @typ
 const wayAt=way=>clamp(UI.archStop||0,0,way.stops.length-1);
 
 /* ---- the drawing ---- */
-function wayMapHTML(way,t){ const V=wayPlan(way),now=wayAt(way),S=way.stops,here=S[now],[lx,ly]=V.at[here.r],pc=(v,
- of)=>(v/of*100).toFixed(2)+'%';
- const by=Object.fromEntries(way.rooms.map(r=>[r.no,r])),line=(a,b,c)=>`<path class="${c}" d="${wayLeg(way,V,a,b)}"/>`;
- const side=way.rooms.filter(r=>r.on).flatMap(r=>(r.to||[]).filter(id=>by[id]&&(!by[id].on||!way.d&&id>r.no)).map(id=>line(r.no,id,
-  'way-side')));
- const legs=S.slice(1).map((s,i)=>s.r===S[i].r?'':line(S[i].r,s.r,i<now?'way-gone':'way-next'));
- const dots=way.rooms.filter(r=>!r.on).map(r=>`<circle class="way-dot" cx="${V.at[r.no][0]}" cy="${V.at[r.no][1]}" r="3.5"/>`);
- const btns=way.rooms.filter(r=>r.on).map(r=>{ const g=waySign(way,t,r),i=S.findIndex((s,j)=>s.r===r.no&&(j>=now||!S.some((x,
-  q)=>q>=now&&x.r===r.no)));
-  const name=wayName(way,r),camp=r.type==='milestone'; return uiBtn({label:(camp?`<b class="way-camp">${
-   r.camp}</b>`:g.ic?wayMark(g.ic):'<i class="way-quiet"></i>')+(g.fell?'<i class="way-fell">†</i>':''),
-   flat:true,act:'wayStop',a1:i,pressed:r.no===here.r,aria:name+(g.fell?', '+Tx('somebody fell here'):''),
-   cls:'way-b'+(S.some((s,j)=>j<=now&&s.r===r.no)?' gone':'')+(camp?' camp':''),attrs:`style="left:${pc(V.at[r.no][0],
-    V.W)};top:${pc(V.at[r.no][1],V.H)}"`}); });
- return `<div class="way-map" style="aspect-ratio:${V.W}/${Math.round(V.H)}"><svg viewBox="0 0 ${V.W} ${
-  Math.round(V.H)}" aria-hidden="true">
-  <defs><radialGradient id="way-glow"><stop offset="0" stop-color="#ffc861" stop-opacity=".55"/>
-   <stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient></defs>
-  ${side.join('')}${dots.join('')}${legs.join('')}<g class="way-lamp"
-   style="transform:translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)"><circle r="${
-   Math.round(26+here.l*.34)}" fill="url(#way-glow)"/></g></svg>${btns.join('')}</div>`; }
+/** The picture (js/village-archive-land.js) and on it a button for every room they came to. */
+function wayMapHTML(way,t){ const V=wayPlan(way),now=wayAt(way),S=way.stops,here=S[now].r,pc=(v,of)=>(v/of*100).toFixed(2)+'%';
+ const btns=way.rooms.filter(r=>r.on).map(r=>{ const g=waySign(way,t,r),name=wayName(way,r),camp=r.type==='milestone'&&!!way.d;
+  const mine=S.map((s,j)=>s.r===r.no?j:-1).filter(j=>j>=0),i=mine.find(j=>j>=now)??mine[mine.length-1];
+  const face=camp?`<b class="way-camp">${r.camp}</b>`:g.ic?wayMark(g.ic):'';
+  return uiBtn({label:face+(g.fell?'<i class="way-fell">†</i>':''),flat:true,act:'wayStop',a1:i,pressed:r.no===here,
+   aria:name+(g.fell?', '+Tx('somebody fell here'):''),cls:`way-b${mine[0]<=now?' gone':''}${camp?' camp':g.ic?'':' plain'}`,
+   attrs:`style="left:${pc(V.at[r.no][0],V.W)};top:${pc(V.at[r.no][1],V.H)};--wc:${g.col}"`}); });
+ return `<div class="way-map" style="aspect-ratio:${V.W}/${Math.round(V.H)}"><canvas class="way-land" aria-hidden="true" width="${
+  V.W*WLAND.px}" height="${Math.round(V.H*WLAND.px)}"></canvas>${btns.join('')}</div>`; }
 
 /* ---- what happened at a stop ---- */
 /** One thing that happened, as a line; a fight with its button to watch. */
