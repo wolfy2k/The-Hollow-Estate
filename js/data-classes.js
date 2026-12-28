@@ -196,10 +196,10 @@ const CLASSES={
   skills:[
    {n:'Harpoon Throw',from:[2,3,4],to:[2,3,4],acc:90,crit:8,mult:0.8,look:'bolt',fx:{bleedP:[.32,3,90]},
     desc:'Barbed iron, on a chain.'},
-   {n:'Reel In',from:[2,3,4],to:[2,3,4],acc:90,crit:6,mult:0.75,cd:1,vs:[['bleed',.6]],look:'bolt',fx:{pull:2,open:1},
+   {n:'Reel In',from:[2,3,4],to:[1,2,3,4],acc:90,crit:6,mult:0.75,cd:1,vs:[['bleed',.6]],look:'bolt',fx:{pull:2,open:1},
     desc:'The barb is already in. Now it is only work.'},
-   {n:'Gaff Spike',from:[1,2,3],to:[1,2],acc:90,crit:12,mult:0.95,
-    desc:'The butt-spike, for when they come close.'},
+   {n:'Gaff Spike',from:[1,2,3],to:[1,2],acc:90,crit:12,mult:0.8,fx:{bleedP:[.2,3,80]},
+    desc:'The butt-spike, for when they come close. It is barbed too.'},
    {n:'Chain Bind',from:[1,2,3],to:[1,2,3],acc:90,crit:5,mult:0.6,cd:2,fx:{stun:65},
     desc:'Wrapped twice and stepped on.'},
    {n:'Lantern Glare',from:[2,3,4],to:[1,2,3,4],acc:100,crit:0,mult:0.3,look:'orb',fx:{debuff:{acc:-25,dodge:-15},rounds:2},

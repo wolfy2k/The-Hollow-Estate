@@ -34,6 +34,9 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 - 2026-12-28 · **Nepřítel, kterého hrdina přitáhne nebo odstrčí, stojí otevřený** (`fx.open`: další zásah je jistý kritický). Hook & Drag 1 → 4–8 % tahů, Reel In 6 → 10–12 %, Snare Shot
   3–6 → 13–18 %, Antler Gore 2–4 → 10–13 %; těžké boje v průměru asi +3 výhry ze sta; kampaň (10 semínek × 60 týdnů): silný i slabší hráč prakticky beze změny.
   Zkoušeno i jen pro přitažení: Snare Shot a Antler Gore (strkají) zůstanou mrtvé.
+- 2026-12-28 · **Harpunář:** Gaff Spike krvácí (síla ,95 → ,8) a Reel In dosáhne na všechny ranky; poslední nepřítel stojí vždy v ranku 1 (36 % jeho tahů) a tam měl jen Gaff Spike.
+  Gaff Spike 31–56 → 25–40 % tahů, Reel In 9–12 → 22–29 %, dvakrát totéž po sobě 32–59 → 21–31 %, výhry v těžkých bojích 84–89 → 85–90 %. Zkoušeno a zamítnuto: Harpoon Throw na všechny ranky
+  (opakuje se zase on, až 58 %), jen dosah Reel In bez krvácení (poloviční účinek), silnější krvácení (nic navíc).
 - (tabulky níž jsou z 2026-12-27 a obsahují všechno do verze 1.182 i slovo Fit pro celý quest. Starší záznamy jsou v historii gitu tohoto souboru.)
 
 - 2026-12-27: **Archive** (150 g, stránky od 30 g, poznámky o nepřátelích 150–500 g). Nic nedává, takže síla party beze změny; bot ho nestaví. Hráč, který ho chce, odloží jeden týden stavby a pár set zlatých.
