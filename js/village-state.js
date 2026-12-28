@@ -39,7 +39,7 @@ const vLocGated=l=>!!l.prison||l.id==='estate';
 /** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */
 const VLEVEL_ART={tavern:[1,2,3],smith:[1,2,3],coach:[1,2,3],guild:[1,2,3],abbey:[1,2,3],sanitarium:[1,2,3]};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
-const VDOOR_X={archive:.33,'sanitarium-3':.36,abbey:.36,sanitarium:.41,tavern:.39,guild:.48,
+const VDOOR_X={archive:.38,'sanitarium-3':.36,abbey:.36,sanitarium:.41,tavern:.39,guild:.48,
  smith:.5,coach:.52,shop:.48,graveyard:.36,board:.48};
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={

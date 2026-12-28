@@ -37,7 +37,7 @@ function villageGeo(){
 /** Chimney spots (% across the house) that breathe a little smoke. */
 // a level picture may override (key '<id>-<n>'); 0 = none: guild levels 0, 1, 3 draw no chimney,
 // sanitarium-3 has painted smoke
-const VSMOKE={smith:30,tavern:46,sanitarium:66,archive:39,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
+const VSMOKE={smith:30,tavern:46,sanitarium:66,archive:42,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
 /** Sideways the plates are wider than the houses: slide a house's plate the shortest way that clears the gate, camps and neighbours. */
 function villageLabelsApart(){ const w=$('#vworld'); if(!w||w.closest('.vport'))return; const cs=+w.dataset.cs,wr=w.getBoundingClientRect();
  const min=villageGeo().crop+3,els=$$('#vworld :is(.vh,.vws) .vl');
