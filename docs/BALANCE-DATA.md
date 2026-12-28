@@ -26,7 +26,10 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- (prázdný: tabulky níž jsou z 2026-12-27 a obsahují všechno do verze 1.182 i slovo Fit pro celý quest. Starší záznamy jsou v historii gitu tohoto souboru.)
+- 2026-12-28 · bot umí tahat a strkat nepřátele (`moves`, `docs/BALANCE-TOOLS.md`). Kampaň 12 semínek × 60 týdnů: Důl 19 → 18, Summit 34 → 31, bossové 3 → 3; tedy malý dopad,
+  hra se nezměnila. **Tahání samo moc nevydá:** z 32 nepřátel jsou v ranku 2 bezmocní 0, v ranku 1 čtyři, zato v ranku 4 dvanáct (strkat dozadu láme víc než tahat dopředu).
+  Hook & Drag 1 % tahů, Reel In 6 %, Snare Shot 5 %, Antler Gore 2 %.
+- (tabulky níž jsou z 2026-12-27 a obsahují všechno do verze 1.182 i slovo Fit pro celý quest. Starší záznamy jsou v historii gitu tohoto souboru.)
 
 ### Co ukázalo měření 2026-12-27
 - **Slovo Fit slibovalo u dlouhých questů moc.** Hodnotilo jeden souboj, ne řadu. Poslušný hráč šel na The Deep Winter jako na „Comfortable“ a dokončil ho v 54 % pokusů (The Thirteenth Level 50 %,

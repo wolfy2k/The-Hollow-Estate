@@ -18,7 +18,7 @@ export const FILES = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'd
   'expedition-summit', 'expedition-finish', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-foes', 'combat-flow'];
 /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
 const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'PEOPLE', 'UPGRADES', 'upMax', 'VBUILD', 'QUEST_SCHEDULE',
-  'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS', 'recruitCost', 'heroUpCost', 'openCost', 'dismissCost'];
+  'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS', 'recruitCost', 'heroUpCost', 'openCost', 'dismissCost', 'skillReady', 'plainIntent'];
 const SRC = Object.fromEntries(FILES.map(f => [f, readFileSync(join(ROOT, 'js', f + '.js'), 'utf8')]));
 
 /** mulberry32, as in dev/dev-core.js. */

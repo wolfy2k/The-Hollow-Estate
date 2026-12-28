@@ -98,7 +98,8 @@ export async function playFight(w, bot, opts = {}) {
     const u = ctx.activeUnit(); if (!u) break;
     if (opts.flee && ((wantFlee(ctx, now, n0) && (!w.judge || judge(ctx, now))) || (opts.avoid && opts.avoid(now)))) { ctx.fleeCombat(); continue; }
     const can = w.can || new Set(); if (can.has('items')) useItem(ctx, u, now);
-    const c = (w.sloppy && w.srand() < w.sloppy && slip(w, u)) || (can.has('tactics') && chooseTactic(ctx, u, expDmg)) || choose(ctx, u, bot);
+    const c = (w.sloppy && w.srand() < w.sloppy && slip(w, u)) || (can.has('tactics') && chooseTactic(ctx, u, expDmg, can.has('moves')))
+      || choose(ctx, u, bot);
     if (F && c.sk) F.turns.push([u.hero.cls, u.hero.id, c.sk.key, !!c.slip]);
     if (c.sk) ctx.executeSkill(u, c.sk, c.targets); else if (c.move) ctx.moveActive(c.move); else ctx.passTurn();
   }
