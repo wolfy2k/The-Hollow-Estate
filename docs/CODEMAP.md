@@ -63,7 +63,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-trinkets.js (96) Trinkets on the hero page of the Roster: the two worn slots, the tiles of the spare ones, and the swap between them.
 - js/village-archive.js (89) The Archive's words: the weeks of the campaign as the archivist tells them. The records and the prices: js/archive.js, the window:
 - js/village-archive-page.js (180) The Archive's window: a list on the left (weeks or foes: what is there, what is read, what the rest costs), the open page on the right;
-- js/village-archive-way.js (106) The map of an expedition on the page of its week: the way the party walked (js/record.js, routeStop), the light of its lantern going from
+- js/village-archive-way.js (109) The map of an expedition on the page of its week: the way the party walked (js/record.js, routeStop), the light of its lantern going from
 - js/village-archive-land.js (70) The picture under the map of an expedition (js/village-archive-way.js). The road: the snow, spruces and road of the
 - js/village-build.js (201) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/village-keys.js (33) Build mode from the keyboard: Enter takes the house in focus in hand, the arrows move it (or the plan being placed) cell by cell,
@@ -179,7 +179,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-people.js (160) ; run inside smoke(), suite "road" / "people").
 - dev/dev-perf.js (404) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
-- dev/dev-replay.js (148) A real fight is written down (js/record.js, js/record-store.js: the browser's store of tests), read back after a reload in the middle of it,
+- dev/dev-replay.js (149) A real fight is written down (js/record.js, js/record-store.js: the browser's store of tests), read back after a reload in the middle of it,
 - dev/dev-road.js (80) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (142) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1773) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
@@ -196,4 +196,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (896) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:102 · Over the map: plan tray, first steps:145 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):154 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:203 · Pages in modals:225 · Supplies page: storehouse list, curios beside the heirloom broker:321 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:351 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:815 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:825 · A recorded fight on the page of its week (js/replay-mini.js):862 · The way of an expedition on the page of its week (js/village-archive-way.js):877
 
-Total JS: 26067 lines in 162 files.
+Total JS: 26070 lines in 162 files.

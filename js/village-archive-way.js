@@ -67,14 +67,16 @@ function wayParty(way,s){ return `<div class="way-party">${s.h.map(([n,hp,max,
   clamp(hp/(max||1),0,1).toFixed(2)})"></i></i><span class="small">${
   Tx('{hp} HP · {st} stress',{hp,st})}</span></span>`).join('')}</div>`; }
 /** The words of a stop where nothing was written down. */
-function wayQuiet(S,i,r){ if(!i)return Tx('Here they set out.'); if(S.slice(0,i).some(s=>s.r===r.no))return Tx('They came back this way.');
+function wayQuiet(t,S,i,r){ if(!i)return Tx('Here they set out.');
+ const f=S[i-1].e.map(e=>e.k==='fight'&&wayFight(t,e)).filter(Boolean).pop();
+ if(S.slice(0,i).some(s=>s.r===r.no))return f&&f.how==='fled'?Tx('They fled back here from the fight.'):Tx('They came back this way.');
  if(r.type==='person')return Tx('Somebody stood here. They walked on without a word.');
  return roomHasThing(/** @type {any} */(r))?Tx('They walked past and left it alone.'):Tx('Nothing happened. They walked on.'); }
 function wayStopHTML(w,t,way){ const i=wayAt(way),S=way.stops,s=S[i],r=way.rooms.find(x=>x.no===s.r),
  got=(i<S.length-1?S[i+1].g:t.how==='lost'?s.g:way.g||s.g)-s.g,
  last=i===S.length-1;
  const ev=s.e.map(e=>wayEvent(w,t,e)).filter(Boolean); if(got>0)ev.push(`<p class="gold">${Tx('+{n} gold',{n:got})}</p>`);
- if(last)ev.push(`<p><b>${bookEndWord(t)}.</b></p>`); else if(!ev.length)ev.push(`<p>${wayQuiet(S,i,r)}</p>`);
+ if(last)ev.push(`<p><b>${bookEndWord(t)}.</b></p>`); else if(!ev.length)ev.push(`<p>${wayQuiet(t,S,i,r)}</p>`);
  const b=(icon,aria,act,a1,off=false)=>uiBtn({label:barIcon(icon),flat:true,act,a1,aria,disabled:off,cls:'ros-nav'});
  return `<div class="way-now"><div class="arch-top"><div class="arch-name"><b class="way-name">${wayName(way,r)}</b><span class="small">${
    Tx('Stop {i} of {n} · light {l}',{i:i+1,n:S.length,l:s.l})}</span></div><span class="arch-nav">${b('back',Tx('Stop before'),'wayStep',
@@ -101,5 +103,6 @@ function wayStop(i){ SFX.page(); wayGo(+i); }
 function wayStep(d){ SFX.page(); wayGo((UI.archStop||0)+ +d); }
 /** Let the lantern walk by itself, from the start again if it stands at the end. */
 function wayWalk(){ const way=wayOf(archSel()); SFX.click(); if(!way)return; const at=wayAt(way);
- if(UI.archWalk)wayGo(at); else wayGo(at>=way.stops.length-1?0:at+1,true); }
+ if(UI.archWalk){ wayGo(at); return; } if(at<way.stops.length-1){ wayGo(at+1,true); return; }
+ _way.at=0; wayGo(0,true); } // from the end it stands at the start at once: it never walks the whole way backwards
 registerFns({wayStop,wayStep,wayWalk});

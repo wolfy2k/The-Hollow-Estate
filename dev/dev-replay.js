@@ -110,7 +110,8 @@
         const f = w.stops.findIndex(s => s.e.some(e => e.k === 'fight')); if (f < 0) return id + ': no fight on the way';
         wayStop(f); if (!$('.way-ev .arch-fight')) return id + ': the fight is not at its stop';
         wayStop(0); if (!text('.way-now').includes('Stop 1 of ' + w.stops.length)) return id + ': ' + text('.way-now').slice(0, 60);
-        press('wayWalk'); if (!await waitFor(() => UI.archStop >= 1, 4000)) return id + ': it does not walk'; press('wayWalk');
+        wayStop(99); await waitFor(() => _way.at === w.stops.length - 1, 4000); press('wayWalk'); // from the end: at the start at once, never backwards
+        if (UI.archStop !== 0 || _way.at !== 0) return `${id}: the lantern walks back from ${_way.at}`; if (!await waitFor(() => UI.archStop >= 1, 4000)) return id + ': it does not walk'; press('wayWalk');
         const at = UI.archStop; await sleep(WAY.ms + 200); if (UI.archWalk || UI.archStop !== at) return id + ': it does not stop';
         wayStep(99); if (UI.archStop !== w.stops.length - 1 || !$('.way-now [data-act="wayStep"][disabled]')) return id + ': no end of the way';
       }

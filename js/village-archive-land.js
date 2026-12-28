@@ -57,12 +57,12 @@ function wayDraw(way,V,cv){ const {land,dusk,lit,mask}=_way,pos=_way.at,i=Math.f
  const c=cv.getContext('2d'); c.setTransform(PLAN.px,0,0,PLAN.px,0,0);
  const camp=!rest&&!!way.d&&way.rooms.some(r=>r.no===way.stops[i].r&&/milestone|entrance/.test(r.type));
  planLight(c,V,{land,dusk,lit,mask:light},x,y,Math.max(8,way.stops[i].l),out,camp); }
-/** Bring the picture to the open stop: at once on a new page, else the lantern walks there. */
+/** Bring the picture to the open stop: at once on a new page and more than a stop back, else the lantern walks there. */
 function wayPaint(){ const cv=/** @type {HTMLCanvasElement|null} */($('#modal-root .way-land')),way=wayOf(archSel()); if(!cv||!way)return;
  const V=wayPlan(way),to=wayAt(way),key=[G.cid,way.w,V.W,way.stops.length,!!vSnowReady()].join(),run=++_way.run,
   fresh=_way.key!==key||_way.cv!==cv;
  if(_way.key!==key){ wayLandNew(way,V); _way.key=key; } _way.cv=cv;
- if(fresh||reducedMotion()||_way.at===to){ _way.at=to; wayDraw(way,V,cv); return; }
+ if(fresh||reducedMotion()||_way.at===to||_way.at>to+1){ _way.at=to; wayDraw(way,V,cv); return; }
  const from=_way.at,t0=performance.now(),ms=WLAND.ms*Math.min(2,Math.sqrt(Math.abs(to-from)));
  requestAnimationFrame(function step(now){ if(run!==_way.run||!cv.isConnected)return; const p=clamp((now-t0)/ms,0,1),e=p*p*(3-2*p);
   _way.at=p<1?from+(to-from)*e:to; wayDraw(way,V,cv); if(p<1)requestAnimationFrame(step); }); }
