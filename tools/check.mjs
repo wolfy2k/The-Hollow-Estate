@@ -69,6 +69,9 @@ for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stri
   }
 }
 
+/* 3b. The loading screen runs before every script but the lantern's: what it draws with must be there. */
+for (const [, n] of html.matchAll(/[^.\w](lantern\w+)\(/g))
+  if (!new RegExp(`function ${n}\\(`).test(src['scene-lantern-art.js'])) err(`index.html (loading screen) calls ${n}(), which js/scene-lantern-art.js does not define`);
 /* 4. Element ids looked up by $('#x') / getElementById must exist in index.html or in a JS template. */
 const ids = new Set([...html.matchAll(/\bid="([\w-]+)"/g)].map(m => m[1]));
 for (const text of Object.values(src)) for (const m of text.matchAll(/\bid=\\?["']([\w-]+)\\?["']/g)) ids.add(m[1]);
