@@ -101,6 +101,7 @@ about 45 % of all fights) 70-73 % of weeks are road weeks and 16-25 % bring noth
 - Krakonoš, careless, 40 campaigns each: agreed 34, regions + open 33, with wagers 31: no difference that matters. Groups of 8-10 campaigns swing between 2 and 10 wins: do not trust them.
 - **The Knight's repetition is his kit:** three of his four skills rest or run out, only Oathblade is always ready. Executioner's Arc instead of Radiant Ward: 76 → 71 %. The computer player hardly
   ever uses Stand Behind Me (3 % of his turns). He needs a fix of his own.
+  **Fixed 2026-12-28:** Lantern Bash marks (45 % stun, rests 1 round) and Stand Behind Me strikes back at half strength; measured in `docs/BALANCE-DATA.md`.
 - **None of these ideas makes easy fights rarer.**
 
 ## Owner's decisions (2026-12-24)

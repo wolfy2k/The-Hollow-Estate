@@ -6,9 +6,11 @@
      curios    worked when the odds written on them are worth it (curioWorth): with the matching provision, or bare-handed; else left alone
      tactics   every usable skill on every target is weighed in HP (tacticValue): damage, kills, bleed / blight, stuns, heals, stress care;
                kills and stuns count for more on a foe whose readable intent (intentVeil) is worse; weights fitted on `fights`, three parties
+     moves     with tactics: a skill that drags or shoves a foe is worth what the new line of foes means (lineWorth): a foe out of its place has
+               only a Weak Blow (nothing in a boss's room), and one from the back row comes into the others' reach
      quirks    the Sanitarium cures a bad quirk of a marching hero when a fifth hero can stand in and gold is not short (one a week) */
 
-export const PLAYER_SKILLS = ['trinkets', 'items', 'curios', 'tactics', 'quirks'];
+export const PLAYER_SKILLS = ['trinkets', 'items', 'curios', 'tactics', 'moves', 'quirks'];
 /** The campaign's default: all but `quirks` (a cure benches a marching hero for a week and costs more than it gives, measured 2026-12-22). */
 const PLAYER = PLAYER_SKILLS.filter(k => k !== 'quirks');
 /** Parse `--can` into a Set. */
@@ -98,9 +100,35 @@ function answerWorth(ctx, C, u, fx, t) {
   if (fx.stressHeal && o.kind === 'dread' && t.hero.stress > 50) v += 5;
   return fx.ward && fells ? v + 8 : v;
 }
+/* ---- moving foes ---- */
+/** HP a foe's ordinary turn costs the party from this rank: the mean of the skills that work there, else a Weak Blow (js/combat-foes.js). */
+function threatAt(ctx, C, t, rank) {
+  const a = AVG(ctx.unitStats(t).dmg), n = C.heroes.length, l = ctx.skillsOf(t).filter(s => s.from.includes(rank) && ctx.skillReady(t, s));
+  if (!l.length) return ctx.plainIntent(t) ? 0 : a * 0.45;
+  return l.reduce((x, s) => { const fx = s.fx || {}, many = s.to === 'allE' ? n : 1; let v = a * (s.mult || 0) * 0.85 * many + (s.stress || 0) * 0.25 * many;
+    for (const k of ['bleed', 'blight']) if (fx[k]) v += fx[k][0] * fx[k][1] * 0.35 * many;
+    return x + v + (fx.stun ? a * fx.stun / 100 : 0) + (fx.debuff || fx.mark || fx.pull || fx.push ? 1.5 : 0); }, 0) / l.length;
+}
+/** The best blow each other hero could land on this line of foes, in HP, a kill counting more. */
+function reachOf(ctx, C, u, line, expDmg) {
+  return C.heroes.reduce((sum, h, i) => { if (h.dead || h.stun || h === u) return sum; let best = 0;
+    for (const s of ctx.skillsOf(h)) { if (!(s.mult > 0) || !s.from.includes(i + 1) || !Array.isArray(s.to) || !ctx.skillReady(h, s)) continue;
+      line.forEach((t, k) => { if (!s.to.includes(k + 1)) return; const e = Math.min(t.hp, expDmg(ctx, h, s, t));
+        best = Math.max(best, e + 7 * e / t.hp + (e >= t.hp * 0.95 ? 3 : 0)); }); }
+    return sum + best; }, 0);
+}
+/** What dragging or shoving foe `t` is worth: the turns the new line loses and the reach it gives the party, against the line as it stands. */
+function lineWorth(ctx, C, u, fx, t, expDmg) {
+  const old = C.enemies, i = old.indexOf(t), j = Math.max(0, Math.min(old.length - 1, i + (fx.push || 0) - (fx.pull || 0)));
+  if (i < 0 || i === j) return 0;
+  const line = old.filter(e => e !== t); line.splice(j, 0, t);
+  // a shadow strikes from any rank, and a stunned foe has no turn to lose
+  const cost = l => l.reduce((a, e, k) => a + (e.stun || omenWorth(ctx, e) > 0 ? 0 : threatAt(ctx, C, e, k + 1)), 0);
+  return (cost(old) - cost(line)) * 0.9 + (reachOf(ctx, C, u, line, expDmg) - reachOf(ctx, C, u, old, expDmg)) * 0.5;
+}
 const dotChance = (ctx, fx, res) => Math.min(1, Math.max(0, (fx[2] - res + ctx.TUNE.combat.dotBaseChance) / 100));
 /** What using `sk` on foe `t` is worth, in HP. */
-function foeValue(ctx, C, u, sk, t, expDmg) {
+function foeValue(ctx, C, u, sk, t, expDmg, moves) {
   const a = ctx.unitStats(u), d = ctx.unitStats(t), T = ctx.TUNE.combat, fx = sk.fx || {}, m = menace(ctx, t), avg = AVG(a.dmg);
   const hit = Math.min(T.hitMax, Math.max(T.hitMin, sk.acc + a.acc - d.dodge)) / 100, b = t.dots.blight;
   const burst = fx.detonate && b ? hit * b.dmg * b.rounds * fx.detonate : 0;
@@ -114,6 +142,9 @@ function foeValue(ctx, C, u, sk, t, expDmg) {
   if (fx.mark && !t.mark && left > 6) v += Math.min(left, avg * 3) * 0.25 * hit;
   if (fx.debuff && left > 0 && !t.buffs.some(x => x.src === sk.key)) { const q = fx.debuff;
     v += hit * (-(q.acc || 0) / 100 * m * 1.6 - (q.dmg || 0) / 100 * m * 1.6 - (q.prot || 0) / 100 * avg * 2.5 - (q.dodge || 0) / 100 * avg * 2); }
+  if (moves && fx.open && left > 0 && !t.open) { const i = C.enemies.indexOf(t); // moved = the next hit on it is a sure crit
+    if (fx.pull ? i > 0 : i < C.enemies.length - 1) v += avg * 0.55 * hit; }
+  if (moves && (fx.pull || fx.push) && left > 0) v += lineWorth(ctx, C, u, fx, t, expDmg) * hit;
   if (fx.healSelfP && ctx.foeState(t, fx.healIf)) v += Math.min(u.maxHp * fx.healSelfP, u.maxHp - u.hp) * hit;
   if (fx.leechAlly) { const l = Math.min(...C.heroes.map(h => h.hp / h.maxHp)); if (l < 0.95) v += e * fx.leechAlly * (l < 0.5 ? 1.6 : 0.8); }
   return v;
@@ -128,6 +159,7 @@ function allyValue(ctx, C, u, sk, t, expDmg) {
   if (fx.cure) for (const k of ['bleed', 'blight']) if (t.dots[k]) v += t.dots[k].dmg * t.dots[k].rounds * 0.9;
   if (fx.block && !t.block) v += inc * 0.45 * (frac < 0.5 ? 1.4 : 1) * Math.min(1.5, fx.block);
   if (fx.guard && !t.guard) v += inc * (0.25 + (0.9 - frac) * 0.6) * (u.hp / u.maxHp > 0.4 ? 1 : 0.2);
+  if (fx.selfRiposte && !u.riposte) v += C.enemies.length * 1.2 + AVG(a.dmg) * 0.35;
   if (fx.taunt && !t.taunt) v += inc * (1.2 * u.hp / u.maxHp - 0.3);
   if (fx.ward && t.dd) v += 14;
   if (fx.riposte && !t.riposte) v += C.enemies.length * 2 + avg * 0.5;
@@ -137,11 +169,11 @@ function allyValue(ctx, C, u, sk, t, expDmg) {
   return v;
 }
 /** The player's choice for the active hero: the skill and target worth the most; null = nothing usable. */
-export function chooseTactic(ctx, u, expDmg) {
+export function chooseTactic(ctx, u, expDmg, moves) {
   const C = ctx.EXP.combat; let best = null; const take = (sk, targets, v) => { if (!best || v > best.v) best = { sk, targets, v }; };
   for (const sk of ctx.usableSkills(u)) { const ts = ctx.validTargets(u, sk); if (!ts.length) continue;
     const fx = sk.fx || {}, price = (sk.cd || 0) * 0.3 + (sk.uses ? 1.2 : 0) + (fx.hpCost ? u.maxHp * fx.hpCost * (u.hp / u.maxHp < 0.4 ? 2 : 0.8) : 0);
-    const foe = t => foeValue(ctx, C, u, sk, t, expDmg), ally = t => allyValue(ctx, C, u, sk, t, expDmg);
+    const foe = t => foeValue(ctx, C, u, sk, t, expDmg, moves), ally = t => allyValue(ctx, C, u, sk, t, expDmg);
     if (sk.to === 'allE' || sk.sweep) take(sk, ts, ts.reduce((a, t) => a + foe(t), 0) - price);
     else if (sk.to === 'allA' || sk.to === 'self') take(sk, ts, ts.reduce((a, t) => a + ally(t), 0) - price);
     else ts.forEach(t => take(sk, [t], (sk.to === 'ally' ? ally(t) : foe(t)) - price)); }

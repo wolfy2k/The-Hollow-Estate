@@ -35,7 +35,7 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 | HP | health | |
 | burn oil | pour oil | |
 | shadow | omen, telegraph, intent | the warning of a foe's big attack; the foe "casts" it, a stun "breaks" it (intent = the small label in a boss's room) |
-| open | exposed, vulnerable, staggered | a foe whose big attack was spoiled: the next hit on it is a sure critical |
+| open | exposed, vulnerable, staggered | a foe whose big attack was spoiled, or that a hero has dragged or shoved: the next hit on it is a sure critical |
 | level | | how experienced a hero is, or how far a house is built up; a new house is level 1 (`shownHouseLevel`) |
 | +1, +2 (weapon, armour, skill training) | level 1 weapon | how far a hero's gear or training is improved |
 | wager, stake | bet | the offer by the camp fire, and the gold put down for it |

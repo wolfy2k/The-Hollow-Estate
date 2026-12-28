@@ -34,6 +34,8 @@ the definition of every column under it: quote both with any number.
   fight is not a boss's and a hero has died in it, a hero is at Death's Door, or the party is under 35% of its total HP.
 - **oilAt / oilCamp** (`runs` and `campaign`, both 50 since 2026-12-22): pour a flask at a crossroads / at a camp while the light is under this
   (50 = the lantern stays Bright). The old bot (`--oilAt=0 --oilCamp=75`) emptied the pack at the camps. Oil is never poured in a fight.
+- **moving foes**: `moves` (part of `player`, works with `tactics`) weighs a drag or a shove by the line of foes it leaves (`lineWorth`): what each foe can do from its new
+  rank (out of place = a Weak Blow, nothing in a boss's room) and whom the other heroes can reach. Its weight was tried at 0, 1, 2 and 4 (2400 fights each): 1 is the best or as good.
 - **shadows**: with `--can=tactics` (part of `player`) the bot reads an announced big attack as far as the light shows it: it stuns or kills the foe, guards, blocks, heals or calms the one who is meant. Ordinary
   intents are read only in bosses' rooms, like on screen.
 - **judge / sloppy** (`campaign`: `--flee=judge`, `--sloppy=.3`; both in `sim fun`, whose third player `--players=sly` also dodges fights for a wager): run only when the fight is not about to be won; that share of turns goes to a random skill on a random target.
@@ -121,7 +123,7 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
 
 ## The player's extras (`--can`, `tools/sim/player.mjs`)
 Default `player` in `campaign`, `none` in `fights` / `runs` (the Fit formula was fitted there without them: keep it so when refitting).
-`--can=none|player|all|trinkets,items,curios,tactics,quirks`; `player` = all but `quirks` (a cure benches a marching hero for a week and costs more than it gives).
+`--can=none|player|all|trinkets,items,curios,tactics,moves,quirks`; `player` = all but `quirks` (a cure benches a marching hero for a week and costs more than it gives).
 What each part is worth is in `docs/BALANCE-DATA.md`. Campaign tables made before 2026-12-22 used the weak bot (`--can=none --works=none --oilAt=0 --oilCamp=75` comes closest).
 
 ## `npm run sim -- report`

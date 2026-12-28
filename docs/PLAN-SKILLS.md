@@ -100,8 +100,8 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | | Skill | Ranks | What it does |
 |---|---|---|---|
 | L1 | Oathblade | 1-2 › 1-2 | x1 damage |
-| L1 | Lantern Bash | 1-2 › 1-2 | x0.5 damage · 70% stun · rests 2 rounds |
-| L1 | Stand Behind Me | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20 PROT for 3 rounds · self: next blow halved · rests 2 rounds |
+| L1 | Lantern Bash | 1-2 › 1-2 | x0.5 damage · 45% stun · marks target (+25% dmg taken) · rests 1 round |
+| L1 | Stand Behind Me | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20 PROT for 3 rounds · self: next blow halved · self: strikes back at half strength, 3 rounds · rests 2 rounds |
 | L3 | Radiant Ward | 1-3 › ally | heals 18% of max HP · −8 stress · 2 times per fight |
 | L3 | Executioner’s Arc | 1-2 › 1-2 | x0.95 damage · +80% damage to a foe under half HP · rests 1 round |
 | **L5** | Unshuttered | 1-2 › 1-2 | x0.6 damage · hits every rank it reaches at once · 60% stun · once per fight |
@@ -110,7 +110,7 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | | Skill | Ranks | What it does |
 |---|---|---|---|
 | L1 | Halberd Sweep | 1-3 › 1-2 | x0.72 damage · hits every rank it reaches at once |
-| L1 | Hook & Drag | 1-3 › 2-4 | x0.7 damage · pulls 2 ranks forward · rests 1 round |
+| L1 | Hook & Drag | 1-3 › 2-4 | x0.7 damage · pulls 2 ranks forward · a moved foe stands open · rests 1 round |
 | L1 | Reaping Arc | 1-3 › 1-2 | x0.95 damage · +70% damage to a foe under half HP · rests 1 round |
 | L3 | Grave Chill | 2-4 › 1-3 | x0.45 damage · 90% blight 5×3 |
 | L3 | Last Rites | 2-4 › ally | −24 stress · 2 times per fight |
@@ -141,7 +141,7 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 |---|---|---|---|
 | L1 | Crossbow Bolt | 2-4 › 1-4 | x0.9 damage · +40% damage to a marked foe |
 | L1 | Mark Prey | 2-4 › 1-4 | x0.4 damage · marks target (+25% dmg taken) · −12 dodge for 3 rounds · rests 1 round |
-| L1 | Snare Shot | 2-4 › 1-2 | x0.8 damage · pushes 2 ranks back · rests 1 round |
+| L1 | Snare Shot | 2-4 › 1-2 | x0.8 damage · pushes 2 ranks back · a moved foe stands open · rests 1 round |
 | L3 | Kill Shot | 3-4 › 1-4 | x1.3 damage · +80% damage to a marked foe · rests 2 rounds |
 | L3 | Broadhead | 2-4 › 1-4 | x0.7 damage · 90% bleed 5×3 |
 | **L5** | The Long Shot | 2-4 › 1-4 | x2.2 damage · +40% damage to a marked foe · once per fight |
@@ -162,7 +162,7 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | L1 | Splitting Chop | 1-2 › 1-2 | x1.15 damage |
 | L1 | Bearded Hook | 1-2 › 1-3 | x0.6 damage · 90% bleed 5×3 |
 | L1 | Hart’s Hunger | 1-2 › 1-2 | x0.9 damage · heals self 16% if the foe bleeds · rests 1 round |
-| L3 | Antler Gore | 1-2 › 1-2 | x0.8 damage · pushes 2 ranks back · rests 2 rounds |
+| L3 | Antler Gore | 1-2 › 1-2 | x0.8 damage · pushes 2 ranks back · a moved foe stands open · rests 2 rounds |
 | L3 | Rut Call | 1-2 › 1-2 | x1.9 damage · −20 PROT for 2 rounds · rests 2 rounds |
 | **L5** | Wild Hunt | 1-2 › 1-3 | x0.85 damage · hits every rank it reaches at once · +50% damage to a bleeding foe · once per fight |
 
@@ -179,7 +179,7 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 ### Censer Pilgrim: stops harm before it lands (ranks 2-3)
 | | Skill | Ranks | What it does |
 |---|---|---|---|
-| L1 | Cross-Staff | 1-3 › 1-2 | x0.95 damage · pushes 1 rank back |
+| L1 | Cross-Staff | 1-3 › 1-2 | x0.95 damage · pushes 1 rank back · a moved foe stands open |
 | L1 | Censer Smoke | 2-4 › party | heals 8% of max HP · cures bleeding and blight · 2 times per fight |
 | L1 | Relic Ward | 2-4 › ally | cures bleeding and blight · halves the next 2 blows taken · rests 1 round |
 | L3 | Wayside Blessing | 2-4 › ally | heals 20% of max HP · −12 stress · 2 times per fight |
@@ -210,13 +210,13 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | | Skill | Ranks | What it does |
 |---|---|---|---|
 | L1 | Harpoon Throw | 2-4 › 2-4 | x0.8 damage · 90% bleed 4×3 |
-| L1 | Reel In | 2-4 › 2-4 | x0.75 damage · +60% damage to a bleeding foe · pulls 2 ranks forward · rests 1 round |
+| L1 | Reel In | 2-4 › 2-4 | x0.75 damage · +60% damage to a bleeding foe · pulls 2 ranks forward · a moved foe stands open · rests 1 round |
 | L1 | Gaff Spike | 1-3 › 1-2 | x0.95 damage |
 | L3 | Chain Bind | 1-3 › 1-3 | x0.6 damage · 65% stun · rests 2 rounds |
 | L3 | Lantern Glare | 2-4 › 1-4 | x0.3 damage · −25 ACC, −15 dodge for 2 rounds |
-| **L5** | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · once per fight |
+| **L5** | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · a moved foe stands open · once per fight |
 
-**Who sets up whom.** Mark: Hunter, Cantor, Zealot → Hunter (and +25% from everyone). Bleed: Reaver, Nun, Harpooner, Hunter, Zealot, Alchemist → Reaver, Nun, Harpooner.
+**Who sets up whom.** Mark: Knight, Hunter, Cantor, Zealot → Hunter (and +25% from everyone). Bleed: Reaver, Nun, Harpooner, Hunter, Zealot, Alchemist → Reaver, Nun, Harpooner.
 Stun: Knight, Witch, Nun, Harpooner → Witch. Under half HP: anyone → Knight, Warden. Blight: Alchemist, Warden → Alchemist.
 
 ## 6. Does it work?
