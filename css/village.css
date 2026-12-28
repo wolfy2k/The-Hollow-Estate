@@ -799,9 +799,9 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .hp-skill{position:relative;display:flex;flex-direction:column;gap:6px;padding:9px 11px;cursor:pointer}
 .hp-skill.lock{cursor:default}
 .hp-skill.shut>:not(.hs-line),.hp-skill.shut .rk-line{opacity:.62}
-.hs-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:-4px -4px -4px 0}
-.hs-play.btn{position:relative;display:inline-flex;flex:none;align-items:center;gap:6px;min-width:44px;min-height:32px;padding:0 8px;color:var(--gold2)}
-.hs-play.btn::after{content:'';position:absolute;inset:-6px 0}.hs-play .bi{width:1.1em;height:1.1em}
+.hs-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hs-play.btn{display:inline-flex;flex:none;align-items:center;gap:6px}
+.hs-play .bi{width:1.1em;height:1.1em}
 .hs-top{display:flex;align-items:baseline;gap:8px}
 .hs-top b{color:#fff;font-family:Cinzel,serif;font-size:var(--fs-meta);flex:1}
 /* a class's special: the medallion of solid gold (the skill bar has the same, css/expedition.css) */
