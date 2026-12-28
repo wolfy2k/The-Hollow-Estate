@@ -15,7 +15,7 @@ const STUBS = `
   recPut=(k,o)=>{ STORE.set(k,JSON.stringify(o)); return Promise.resolve(); }, recGet=k=>Promise.resolve(STORE.has(k)?JSON.parse(STORE.get(k)):null);
  var toVirtual=()=>({}), pickUnit=()=>null, aheadBehind=(a,b,c,d)=>{}, AHEAD={q:[]}, archiveDialog=()=>{}, uiHead=()=>'', uiFoot=()=>'',
   pouchBtn=()=>'', unitInfo=()=>{}, render=()=>{};
- var MSG={}, msgSync=()=>{}, miniMount=()=>true, replayMini=()=>!!RP&&RP.mini, // js/replay-mini.js without its window
+ var MSG={}, msgSync=()=>{}, miniMount=()=>true, miniPage=()=>true, replayMini=()=>!!RP&&RP.mini, // js/replay-mini.js without its window
   replayDrop=()=>{ G=RP.G; RP=null; EXP=null; resolveQueue.length=0; resetSceneAfterRun(); UI.screen='hub'; };`;
 
 /** One world with the recorder and the replay in it. */
