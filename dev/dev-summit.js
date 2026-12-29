@@ -198,6 +198,7 @@
       const q = { back: true }, st = /** @type {any} */({ walking: 1, facing: 1 });
       if (!heroBack(q, st, false) || heroBack(q, st, true)) return 'a hero turns on the spot, not with his step';
       if (!summitSignInfo(EXP.map.rooms[from]).back) return 'the board of the way back points ahead';
+      const b = s.doors[s.doors.length - 1]; if (b.id !== from || b.x + b.w / 2 > extPostX(r)) return 'the way back is not the stub under the ways on, behind the post';
       if (looks().some(l => l !== 1)) return 'standing, they look ' + looks();
       w.summitPlace = (c, t, id, off, D) => { if (s.facing < 0) (posts[id] = posts[id] || []).push(off); place(c, t, id, off, D); };
       try { moveToRoom(from);

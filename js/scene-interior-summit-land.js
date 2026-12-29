@@ -53,8 +53,41 @@ function summitSignInfo(r,at=EXP.room){ let i; // at: the clearing it stands in,
  else if(r.cleared||r.type==='empty'||r.type==='entrance')i={ic:'·',lbl:r.type==='entrance'?Tx('The way down'):Tx('Quiet'),col:'#c6d6e6'};
  else i={...(EXT_SIGN_META[r.type]||EXT_SIGN_META.empty)};
  if(r.type==='rest'&&i.ic==='☾')i.lbl=Tx('Shelter'); // up here a wall of stones, not the hunters' lean-to
- if(back)i={...i,back:true,lbl:`◀ ${Tx('Back')} · ${i.lbl}`};
+ if(back)i={...i,back:true,lbl:`${Tx('Back')} · ${i.lbl}`};
  return i; }
+const SUMMIT_STUB={w:98,h:27,left:61,tip:14}; // the board of the way back; left: how far it reaches behind the post
+/** Takes the way back out of the boards of clearing `at`: it hangs under them as a stub (summitBackBoard). null: there is none. */
+function summitBackOut(kids,at){ const i=summitOn()?kids.findIndex(r=>summitSignInfo(r,at).back):-1; return i<0?null:kids.splice(i,1)[0]; }
+/** The way back: a short dark plank nailed across the post under the ways on, its tip behind the party (owner, 2026-12-29). It says
+    only "Back": what lies there the party has seen, the map and the spoken name (doorName) tell it. */
+function summitBackBoard(ctx,r,postX,by,rec,interactive,s,lit){ const {w,h,left}=SUMMIT_STUB,x0=postX-left,y0=by-h/2;
+ const hover=interactive&&s.hoverDoor===r.id,k=hover?1:lit;
+ if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-4,w:w+8,h:h+16}); // room for a thumb below, the ways on are above
+ sceneLight(x0+w/2,by,w*(.62+.16*k),h*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
+ const word=rec<.85?Tx('Back'):'';
+ still(ctx,`stub|${r.id}`,[hover?1:0,k.toFixed(2),word].join('|'),x0-8,y0-12,w+16,h+28,g=>paintBackBoard(g,x0,y0,hover,k,word)); }
+function paintBackBoard(ctx,x0,y0,hover,k,word){ const {w,h,left,tip}=SUMMIT_STUB,x1=x0+w,y1=y0+h,by=y0+h/2; ctx.save();
+ ctx.translate(x0+left,by); ctx.rotate(.022); ctx.translate(-x0-left,-by);
+ ctx.save(); ctx.translate(x0+x1,0); ctx.scale(-1,1); // painted pointing right like every plank, then turned
+ ctx.fillStyle='rgba(2,4,9,.6)'; signPlankPath(ctx,x0-1,y0+4,w+2,h,tip); ctx.fill();
+ signPlankPath(ctx,x0,y0,w,h,tip); const pg=ctx.createLinearGradient(0,y0,0,y1);
+ (hover?['#72542b','#4c3518','#281a0b']:['#4a515c','#30363f','#191d24']).forEach((c,i)=>pg.addColorStop(i/2,c));
+ ctx.fillStyle=pg; ctx.fill(); ctx.strokeStyle=hover?'#ffd76a':'#05080f'; ctx.lineWidth=hover?2.4:2.1; ctx.lineJoin='round'; ctx.stroke();
+ ctx.fillStyle='rgba(222,239,254,.74)'; ctx.beginPath(); ctx.moveTo(x0+4,y0+.5); // snow on its upper edge, one icicle
+ ctx.quadraticCurveTo(x0+w*.35,y0-3.4,x0+w*.6,y0-.2); ctx.quadraticCurveTo(x0+w*.76,y0-2.2,x1-tip-2,y0+.5);
+ ctx.lineTo(x1-tip-2,y0+2.6); ctx.lineTo(x0+4,y0+2.6); ctx.closePath(); ctx.fill();
+ ctx.fillStyle='rgba(190,224,252,.5)'; ctx.beginPath(); ctx.moveTo(x0+w*.28,y1); ctx.lineTo(x0+w*.3,y1+6); ctx.lineTo(x0+w*.32,y1);
+ ctx.closePath(); ctx.fill();
+ if(k<1){ ctx.fillStyle=`rgba(3,6,13,${.5*(1-k)})`; signPlankPath(ctx,x0,y0-4,w,h+8,tip); ctx.fill(); }
+ ctx.restore();
+ const nails=[x0+tip+4,x1-9];
+ for(const x of nails)for(const [c,y,r] of /** @type {[string,number,number][]} */([['#0a0d13',by+.6,2.8],['#76839a',by,1.8]])){
+  ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill(); }
+ if(word){ let fs=12; const max=nails[1]-nails[0]-8,cx=(nails[0]+nails[1])/2; ctx.textAlign='center';
+  do ctx.font=`700 ${fs}px Cinzel,serif`; while(ctx.measureText(word).width>max&&(fs-=.5)>8);
+  ctx.lineJoin='round'; ctx.lineWidth=2.6; ctx.strokeStyle='rgba(5,4,2,.85)'; ctx.strokeText(word,cx,by+4.2);
+  ctx.fillStyle=hover?'#fff9e6':'#d3d8df'; ctx.fillText(word,cx,by+4.2); }
+ ctx.restore(); }
 const SUMMIT_TRAILS=[Tx('Pilgrim Way'),Tx('Ridge Path'),Tx('Shepherds’ Track'),Tx('Cairn Trail'),Tx('Wind Gap'),Tx('Hermit’s Path'),
   Tx('Crag Steps'),
  Tx('Old Bridle Way'),Tx('Frost Saddle'),Tx('Spruce Track'),Tx('Echo Ledge'),Tx('Weather Ridge'),Tx('Wolf Gully')];
