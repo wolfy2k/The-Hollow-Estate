@@ -32,7 +32,9 @@ function expDmg(ctx, u, sk, t) {
 
 /** The bot's choice for the active hero: {sk, targets} or {move:±1} or {pass:true}. */
 export function choose(ctx, u, bot) {
-  const usable = ctx.usableSkills(u), tgs = sk => ctx.validTargets(u, sk);
+  // in the order of the class's list, not of the hero's places: which skill comes "first" must not hang on the player's choice
+  const all = ctx.CLASSES[u.hero.cls].skills;
+  const usable = [...ctx.usableSkills(u)].sort((a, b) => all.indexOf(a) - all.indexOf(b)), tgs = sk => ctx.validTargets(u, sk);
   const many = sk => sk.to === 'self' || sk.to === 'allE' || sk.to === 'allA' || !!sk.sweep;
   const hurt = ts => [...ts].sort((a, b) => (+b.dd - +a.dd) || (a.hp / a.maxHp - b.hp / b.maxHp))[0];
   const one = sk => { const ts = tgs(sk); return many(sk) ? ts : [sk.to === 'ally' ? hurt(ts) : ts[0]]; };

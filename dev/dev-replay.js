@@ -18,7 +18,7 @@
     archivePick(week, true); return waitFor(() => $('#modal-root [data-act="replayOpen"]'), 4000); }
 
   async function replayChecks(step) { const was = REC_STORE.off; REC_STORE.off = false; await recClear();
-    try { await record(step); await play(step); await old(step); await way(step); } finally { if (RP) replayClose(); await recClear(); REC_STORE.off = was; } }
+    try { await record(step); await play(step); await old(step); await way(step); await shows(step); } finally { if (RP) replayClose(); await recClear(); REC_STORE.off = was; } }
 
   async function record(step) {
     await step('replay: a fight is written down, also over a reload in the middle of it, and the way walked with it', async () => {
@@ -116,6 +116,29 @@
         wayStep(99); if (UI.archStop !== w.stops.length - 1 || !$('.way-now [data-act="wayStep"][disabled]')) return id + ': no end of the way';
       }
       closeModal(); return true;
+    });
+  }
+  async function shows(step) {
+    await step('replay: every skill has a preview; it plays on the hero page, steps from skill to skill, and leads back to its place', async () => {
+      closeModal(); const h = G.roster[0], g = JSON.stringify(G), saved = localStorage.getItem(SAVE_KEY); heroDetail(h.id);
+      const was = { level: h.level, pick: h.pick }, btns = () => $$('#modal-root .sk-row [data-act="skillShow"]');
+      h.level = 0; heroDetail(h.id);
+      const n = [0, 1, 2, 3].map(p => { $(`#modal-root [data-act="skillPlace"][data-a2="${p}"]`).click(); return btns().length; }).join();
+      const playing = i => waitFor(() => RP && RP.show && RP.show.i === i && EXP && EXP.combat && $('.rp-show #game'), 8000);
+      if (n !== '1,1,1,3') return 'previews: ' + n; const master = btns().find(b => b.dataset.a2 === '5');
+      master.scrollIntoView(); const top = $('.ros-detail').scrollTop; master.click(); if (!await playing(5)) return 'did not open';
+      if (text('.rp-show h3') !== CLASSES[h.cls].skills[5].n || $$('.rp-show .rp-bar [data-act]').length !== 3) return 'head: ' + text('.rp-show h3');
+      scene().speed = 12; if (!await waitFor(() => RP.over, 20000)) return 'no end';
+      if (RP.lost || RP.rec.acts.length > RP.i) return 'not to its end'; if (!/Again/.test(text('#rp-bar'))) return 'no way to see it again';
+      press('replayPause'); if (RP.over || !EXP.combat) return 'again does not start it';
+      const l = showOrder(h); key('ArrowRight'); if (!await playing(l[0])) return 'the next after the last is not the first';
+      press('skillShowStep'); if (!await playing(5)) return 'back does not lead to the last'; key('Escape'); await sleep(100);
+      if (RP || EXP || UI.screen !== 'hub' || btns().length !== 3) return 'not back on the page';
+      if (Math.abs($('.ros-detail').scrollTop - top) > 60 || (/** @type {any} */ (document.activeElement)).dataset.a2 !== '5') return 'not back at its card';
+      btns()[0].click(); btns()[1].click(); if (!await playing(4)) return 'two presses: ' + (RP && RP.show.i);
+      $('#vdock [data-act]').click(); await sleep(150); if (RP || EXP || UI.screen !== 'hub') return 'a press outside does not end it';
+      heroDetail(h.id); btns()[0].click(); closeModal(); await sleep(2800); if (RP || $('.rp-show')) return 'it plays in a window that is closed';
+      Object.assign(h, was); return JSON.stringify(G) === g && localStorage.getItem(SAVE_KEY) === saved || 'the campaign has changed';
     });
   }
   /** A made-up expedition of week w for pictures and checks: a real map, walked by the real writer (js/record.js), with one of everything

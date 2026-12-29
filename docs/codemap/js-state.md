@@ -1,4 +1,4 @@
-# js/state.js · 206 lines
+# js/state.js · 209 lines
 Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 Consts: SAVE_KEY:7 UI:11
-Functions: newHero:12 freshGame:24 storeCap:35 normalizeDepart:38 normalizeStore:41 commonTrinkets:46 rollShopStock:47 save:52 normalizeWorks:57 normalizeVisit:71 normalizeSave:80-137 load:138 heroReady:146 heroById:147 addQuirk:149 quirkObj:152 quirkName:154 lootName:155 modsOf:156 shownLevel:164 maxHeroLevel:166 xpForLevel:168 levelForXp:170 earnedLevel:172 levelReady:174 xpProgress:176 maxHp:178 heroStats:180 rosterCap:186 coachStands:188 newArrival:190 seatVolunteer:193 refreshCoach:196 arrivalLevel:203
+Functions: skillIndex:13 newHero:14 freshGame:26 storeCap:37 normalizeDepart:40 normalizeStore:43 commonTrinkets:48 rollShopStock:49 save:54 normalizeWorks:59 normalizeVisit:73 normalizeSave:82-140 load:141 heroReady:149 heroById:150 addQuirk:152 quirkObj:155 quirkName:157 lootName:158 modsOf:159 shownLevel:167 maxHeroLevel:169 xpForLevel:171 levelForXp:173 earnedLevel:175 levelReady:177 xpProgress:179 maxHp:181 heroStats:183 rosterCap:189 coachStands:191 newArrival:193 seatVolunteer:196 refreshCoach:199 arrivalLevel:206

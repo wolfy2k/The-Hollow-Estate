@@ -7,12 +7,22 @@
 const skillLevel=i=>TUNE.combat.skillLevels[i]+1;
 /** Has the hero reached the level of skill i? */
 const skillOpen=(h,i)=>h.level>=TUNE.combat.skillLevels[i];
-/** The fourth skill the hero carries: 3 or 4 (Level 3), or 5, the master skill (Level 5). */
-const heroPick=h=>h.pick>3&&h.pick<6&&skillOpen(h,h.pick)?h.pick:3;
-/** Is skill i carried into a fight? The first three always, of the others the picked one: never more than four. */
-const heroHasSkill=(h,i)=>skillOpen(h,i)&&(i<3||heroPick(h)===i);
+/** May the hero change the third and the fourth place yet? */
+const placesFree=h=>skillOpen(h,3);
+/** The places of a hero as skill indices, in the order of the hero page and of the fight: the special, the other one that is always
+    carried, then the two chosen ones (Hero.third, Hero.pick; what does not fit gives way to the first that does). The fourth comes at
+    Level 3: never more than four. */
+function heroPlaces(h){ const c=CLASSES[h.cls],sp=c.special.i,fixed=[0,1,2].find(i=>i!==sp&&i!==c.swap);
+ if(!placesFree(h))return [sp,fixed,c.swap];
+ const l=[c.swap,3,4,5].filter(i=>skillOpen(h,i)),third=l.includes(h.third)?h.third:c.swap;
+ return [sp,fixed,third,l.includes(h.pick)&&h.pick!==third?h.pick:l.find(i=>i!==third)]; }
+/** What place p (0-3) can hold: one skill, or all but the one in the other free place (some may still be locked). */
+function placeChoice(h,p){ const has=heroPlaces(h); if(p<2||p===2&&!placesFree(h))return [has[p]];
+ return [CLASSES[h.cls].swap,3,4,5].filter(i=>i!==has[5-p]); }
+/** Would skill i in place p leave the hero without a single attack? */
+const placeHarmless=(h,p,i)=>!heroPlaces(h).some((x,k)=>CLASSES[h.cls].skills[k===p?i:x].mult>0);
 /** The skills a hero takes into combat. */
-function heroSkills(h){ return CLASSES[h.cls].skills.filter((_,i)=>heroHasSkill(h,i)); }
+function heroSkills(h){ return heroPlaces(h).map(i=>CLASSES[h.cls].skills[i]); }
 /** Is this the skill the class is known for? (CLASSES[cls].special) */
 const isSpecial=(cls,sk)=>CLASSES[cls].skills[CLASSES[cls].special.i]===sk;
 const specialSay=cls=>Tx('Special: {say}',{say:CLASSES[cls].special.say});

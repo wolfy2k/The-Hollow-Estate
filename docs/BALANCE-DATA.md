@@ -30,6 +30,9 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
   první test → 36 % → 45 %. Neopatrný: mrtvých na kampaň 4,9 → 3,2 → 4,2, Krakonoše porazí 60 → 76 → 64 %. Silný: mrtvých 3,0 → 1,9 → 1,7, Krakonoš 89 → 90 → 95 % (šum): na něj to nepůsobí. 40 % nestačí (3,7 a 71 %).
   Cena: v misích s 8–10 místnostmi (všichni tři bossové, záchrany, sběr, Adit) zabere boj navíc místo ohniště, stejně jako v prvním testu.
   Silný hráč ztrácí míň hrdinů hlavně u Stewarda a Perkmistra (na pokus 0,26 a 0,70 → 0,04 a 0,07); nejspíš je to poctivé slovo Fit (jde až připravený) a slabší Perkmistr, zvlášť to měřeno nebylo.
+- 2026-12-28 · **Dvě ze čtyř dovedností si hráč vybírá** (od úrovně 3 může třetí místo místo `CLASSES[cls].swap` nést jinou; `js/skills.js`). 600 soubojů na políčko, náhodné party, dnešní nejlepší sady → nejlepší nové: ztráta HP o 0,6–4,8 bodu nižší
+  (nejvíc těžký souboj na úrovni 6), výhry +0 až +4 body (chyba do 2,5). Proto **Dirge of Frost** ×0,9 → ×0,75 a −40 → −30 % poškození: byla ve všech nejlepších sadách Kantora. Zkoušeno a nestačí: jen čekání 2 kola, jen ×0,75.
+  Bell of Dawn dál stojí HP a šetří stres (Kantor bez něj ztratí na úrovni 6 asi o 5 bodů HP míň, ale sebere zhruba o 6 stresu víc). Boti v `campaign` nesou pořád výchozí sadu, tedy i Dirge: party s ním ztratí v těžkých soubojích o 1–2 body HP víc než v tabulkách níž.
 - (tabulky níž jsou z 2026-12-28, ještě s 36 %, a obsahují přepracované hrdiny i silnějšího Krakonoše. Starší záznamy jsou v historii gitu tohoto souboru.)
 
 ### Co ukázalo měření 2026-12-28: přepracovaní hrdinové

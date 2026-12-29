@@ -218,6 +218,8 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-hero.js` | the hero on the hero page: whole and breathing, posed by the figure press; its loop runs only while the figure can be seen |
 | `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, dismiss) |
+| `js/village-skills.js` | the four places of skills on the hero page and what the open one can hold |
+| `js/skill-show.js` | the Preview arrow of a skill: the skill played on the small stage in place of the hero page (`docs/SUBSYSTEMS.md`, "Recorded fights") |
 | `js/village-trinkets.js` | trinkets on the hero page: two worn slots that stay in view, tiles of the spare ones, the swap; `TRINKET_ART` = their pictures |
 | `js/archive.js` | the archivist's records (`G.book`): notes of the village, expeditions, foes met; what a page or a foe costs (rules only, loaded by the simulator) |
 | `js/record.js`, `js/record-store.js`, `js/replay.js` | fights written down, kept in the browser's IndexedDB and played again from the page of their week: `docs/SUBSYSTEMS.md`, "Recorded fights" |

@@ -161,10 +161,20 @@
       if ($$('#modal-root .hp-tile').length < 9) return 'hero stats missing';
       for (const t of $$('#modal-root .hp-tile')) { t.click(); if (!t.title || $('#toast').textContent !== `${t.dataset.a1}: ${t.title}`) return 'a tap on a stat says nothing: ' + t.textContent; }
       $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
-      b.level = 2; pickSkill(b.id, 4); if (b.pick !== 4 || heroSkills(b).length !== 4) return 'the fourth skill was not chosen'; if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
+      b.level = 4; heroDetail(b.id, 'again'); const place = p => $(`#modal-root [data-act="skillPlace"][data-a2="${p}"]`).click();
+      const can = i => $(`#modal-root [data-act="pickSkill"][data-a2="${i}"]`); place(3); can(4).click();
+      if (b.pick !== 4 || heroSkills(b).length !== 4) return 'the fourth skill was not chosen';
+      if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
+      if ($$('#modal-root .sk-row').length !== 3) return 'the open place does not offer three skills';
+      place(2); if (can(4)) return 'a skill of the other place is offered';
+      can(5).click(); if (heroPlaces(b).slice(2).join() !== '5,4') return 'the third place did not change: ' + heroPlaces(b);
+      place(0); if ($('#modal-root [data-act="pickSkill"]')) return 'the special can be changed';
+      const cls = b.cls; Object.assign(b, { cls: 'pilgrim', pick: 3, third: 4 }); place(2); pickSkill(b.id, 5);
+      if (b.third !== 4 || can(5) || !/no attack/.test($$('#modal-root .sk-row')[2].textContent)) return 'the Pilgrim can leave without an attack';
+      Object.assign(b, { cls, third: undefined });
       b.level = 1; b.pick = 3; b.xp = xpForLevel(2); heroDetail(b.id, 'again'); if (!/Gear and training cost 20% more/.test($('#modal-root .hp-lvl').textContent)) return 'dearer gear is not told';
-      const det = $('#modal-root .ros-detail'); levelUpHero(b.id); const row = $('#modal-root [data-row="3"]').getBoundingClientRect(), box = $('#modal-root .ros-detail').getBoundingClientRect();
-      if (!det || row.top < box.top - 2 || row.top > box.bottom || !/choose the fourth skill/.test($('#toast').textContent)) return 'the new skill choice is not shown';
+      const det = $('#modal-root .ros-detail'); levelUpHero(b.id); const row = $('#modal-root .sk-open').getBoundingClientRect(), box = $('#modal-root .ros-detail').getBoundingClientRect();
+      if (!det || row.top < box.top - 2 || row.top > box.bottom || !/yours to choose/.test($('#toast').textContent)) return 'the new skill choice is not shown';
       b.quirks = [QUIRKS_NEG[0].key]; heroDetail(b.id, 'again'); $('#modal-root .tag.tell').click(); if (!$('#toast').textContent.includes(QUIRKS_NEG[0].d)) return 'a tap on a flaw says nothing';
       b.quirks = []; heroDetail(b.id, 'again'); $('#modal-root .ros-detail').scrollTop = 0;
       heroStep(1); const c = rosterSorted()[2]; if (one().dataset.hero !== c.id) return 'next did not step';
@@ -473,7 +483,9 @@
       const calm = h => Object.assign(h, { quirks: [], trinkets: [], level: 0, stress: 0, affliction: null, virtue: null });
       await toExplore(); const h = heroById(EXP.party[0]), id = EXP.map.adj[EXP.room][0], to = EXP.map.rooms[id];
       partyHeroes().forEach(calm); h.stress = 95; EXP.torch = 0; to.type = 'empty'; to.cleared = true;
-      await moveToRoom(id); if (EXP.room !== id || !h.resolved || !(h.affliction || h.virtue)) return 'no break in the next room, stress ' + h.stress;
+      const wisp = TUNE.torch.strayChance; TUNE.torch.strayChance = 0; // in the dark of the Summit it could lead them to another room
+      try { await moveToRoom(id); } finally { TUNE.torch.strayChance = wisp; }
+      if (EXP.room !== id || !h.resolved || !(h.affliction || h.virtue)) return `no break in room ${id}: room ${EXP.room}, stress ${h.stress}`;
       const C = await toCombat({ enemies: 'servant' }), u = C.heroes[0], foe = C.enemies[0];
       C.heroes.forEach(x => calm(x.hero)); u.hero.stress = 95; applyStress(u, 20);
       if (u.hero.resolved) return 'resolved before the bleed'; foe.hp = 1; foe.dots.bleed = { dmg: 9, rounds: 2 };

@@ -72,8 +72,10 @@ interface Hero {
   weapon: number; armor: number; skill: number; trinkets: string[]; resting: boolean; resolved: boolean;
   /** Crossed TUNE.stress.resolve outside a fight: the breaking point is rolled on the next arrival (settleBreaks). */
   breaking?: boolean;
-  /** The skill carried in the middle slot: index 3 or 4 of CLASSES[cls].skills (js/skills.js heroSkills). */
+  /** The skill in the fourth place, an index of CLASSES[cls].skills (heroPlaces, js/skills.js). */
   pick: number;
+  /** The skill in the third place (unset = the class's own, HeroClass.swap); heroPlaces puts right what does not fit. */
+  third?: number;
   /** Where a resting hero is: 'abbey', 'sanitarium' or 'chase' (after the thief, js/village-visit.js); absent in old saves. */
   restAt?: string | null;
   /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */
@@ -100,7 +102,8 @@ interface Skill { key?: string; n: string; from: number[]; to: any; acc: number;
   cd?: number; uses?: number; sweep?: number; vs?: [string, number][]; look?: string }
 interface HeroClass { name: string; img: string; hp: number; dmg: number[]; spd: number; dodge: number; prot: number; crit: number;
   desc: string; skills: Skill[];
-  /** What this hero does best: index of the skill (0-2) and one sentence. */ special: { i: number; say: string } }
+  /** What this hero does best: index of the skill (0-2) and one sentence. */ special: { i: number; say: string };
+  /** The one of the first three skills that may be left at home (0-2). */ swap: number }
 /** A curio (`key` as in Named); outcome rows are [kind, weight, text]. */
 interface Curio { key?: string; n: string; d: string; item?: string; itemLabel?: string; beacon?: number; bare: any[]; withItem?: any[] }
 
@@ -319,6 +322,7 @@ interface FightRecord {
 interface Replay {
   /** its week; mini = in the Archive's window (js/replay-mini.js) */ w: number; mini: boolean; /** how far its page was scrolled */ top?: number; /** the window's size as it opened */ at?: string;
   rec: FightRecord; i: number; act: FightAct | null; f: FightAct['f']; lost: number; drift: number; paused: boolean; over: boolean; speed: number; G: Game;
+  /** the preview of skill i of a hero (js/skill-show.js), not a record */ show?: { id: string; i: number };
 }
 
 /** The builders' job: a paid house on its site (x, y = top-left grid cell), `up` = the next level of a standing house, or a worksite on `plot`. */
@@ -352,6 +356,8 @@ interface UIState {
   /** Map village: build mode on, selected house id, plan being placed, saved scroll [left, top], optional test box [w, h]. */
   /** Roster dialog: on a phone, true = the hero page shows instead of the list; the hero id asked to be dismissed. */
   rosOpen?: boolean; heroAsk?: string | null;
+  /** Hero page: the open place of the four skills (0-3; unset = skillPlaceAt picks it). */
+  skillAt?: number;
   /** Hero page: the trinket picked from the spare ones while both slots are full; the list of those other heroes wear is unfolded. */
   trkPick?: string | null; trkAway?: boolean;
   /** Map village: ids of the party just back from the road (walk home once through the gate, then cleared). */

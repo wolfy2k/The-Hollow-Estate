@@ -22,6 +22,8 @@
       if (!(c.skills[0].mult > 0) || c.skills[0].cd || c.skills[0].uses) return k + ': the first skill must be an attack that is always ready';
       if (c.skills[5].uses !== 1) return k + ': the master skill is not once per fight';
       if (!(c.special.i < 3) || !c.special.say || !EMBLEM[k]) return k + ' has no special';
+      if (!(c.swap < 3) || c.swap === c.special.i) return k + ': no skill to swap';
+      const bad = placesOf(k); if (bad) return `${k}: ${bad}`;
       const st = heroStats(newHero(k, 5));
       for (const s of c.skills) {
         if (!skillTags(s, st).length && !(s.mult > 0)) return `${k}: ${s.n} says nothing on its card`;
@@ -33,6 +35,18 @@
     if (m(5) !== CLASSES.knight.skills[5] || m(3) !== CLASSES.knight.skills[3]) return 'the master skill comes at the wrong level';
     return b[3] === CLASSES.knight.skills[4] || 'the chosen skill is not carried';
   }
+
+  /** Whatever a save says, a hero carries three or four different open skills, the two fixed ones among them, and every pair can be chosen. */
+  function placesOf(cls) { const h = newHero(cls, 0), c = CLASSES[cls];
+    const sets = l => { const out = new Set();
+      for (const third of [undefined, 0, 1, 2, 3, 4, 5]) for (const pick of [0, 1, 2, 3, 4, 5]) {
+        const x = { ...h, level: l, third, pick }, has = heroPlaces(x);
+        if (has.length !== (l < 2 ? 3 : 4) || new Set(has).size !== has.length || has.some(i => !skillOpen(x, i))) return has.join();
+        if (has[0] !== c.special.i || [0, 1, 2].some(i => i !== c.swap && !has.includes(i))) return has.join();
+        out.add(has.slice(2).sort().join()); }
+      return out.size; };
+    const wrong = [1, 1, 3, 3, 6, 6].findIndex((n, l) => sets(l) !== n);
+    return wrong < 0 ? '' : `Level ${wrong + 1} carries ${sets(wrong)}`; }
 
   async function limitsCheck() {
     const { C, u, foe } = await setup('knight,reaver,cantor,witch'); const bash = skill('knight', 'Lantern Bash'), hymn = skill('cantor', 'Mending Hymn');

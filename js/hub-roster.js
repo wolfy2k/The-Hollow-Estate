@@ -43,7 +43,7 @@ function levelUpPreview(h){ const st=heroStats(h),n=heroStats({...h,level:h.leve
    Tx('Damage {x}–{x2} → {x3}–{x4}',{x:d[0],x2:d[1],x3:d2[0],x4:d2[1]}),
   Tx('Stress taken {pc}% → {pc2}%',{pc:pc(-st.stressRes),pc2:pc(-n.stressRes)}),
   ...(()=>{ const sk=skillsAtNext(h).map(x=>x.n); return !sk.length?[]:[`<b class="gold">${sk.length>1
-   ?Tx('New skill: {a} or {b}',{a:sk[0],b:sk[1]}):Tx('New skill: {a}',{a:sk[0]})}</b>`]; })(),
+   ?Tx('New skills: {a} and {b}',{a:sk[0],b:sk[1]}):Tx('New skill: {a}',{a:sk[0]})}</b>`]; })(),
   ...(up=>up>0?[Tx('Gear and training cost {pct}% more',{pct:up})]:[])(levelUpDearer(h))]; }
 /** How much more (%) the Blacksmith and the Guild Hall ask from a hero one level higher. */
 function levelUpDearer(h){ const m=TUNE.shop.gearLevelMult,at=l=>m[clamp(l,0,m.length-1)]; 
@@ -54,16 +54,18 @@ function levelUpHero(id){ const h=heroById(id); if(!h||levelUpWhy(h))return;
  if(h.level===maxHeroLevel())bookNote('top',{n:h.name,l:shownLevel(h)});
  SFX.fanfare(); save(); render(); heroDetail(id,'again');
  const head=$('#modal-root .hp-head'); if(head){ void head.offsetWidth; head.classList.add('lvl-flash'); } // again, also twice in a row
- const i=[3,5].find(n=>TUNE.combat.skillLevels[n]===h.level),row=i&&$(`#modal-root [data-row="${i}"]`); // a choice of skill: show it
- if(row)row.scrollIntoView({block:'center'});
+ const i=[3,5].find(n=>TUNE.combat.skillLevels[n]===h.level); // a choice of skill: show it
+ if(i){ UI.skillAt=3; heroDetail(id,'again'); const kit=$('#modal-root .sk-kit'); if(kit)kit.scrollIntoView({block:'nearest'}); }
  const p={...heroT(h),level:shownLevel(h)};
- toast(row?i===3?Tx('{h} reaches Level {level}: choose the fourth skill',p)
-   :Tx('{h} reaches Level {level}: a master skill may replace the fourth',p)
+ toast(i?i===3?Tx('{h} reaches Level {level}: a fourth skill, and two of the four are yours to choose',p)
+   :Tx('{h} reaches Level {level}: a master skill joins the choice',p)
   :Tx('{h} reaches Level {level}',p)); }
-/** Choose the fourth skill (index 3, 4 or 5, the master): free, any time the hero is in the village and has the level. */
-function pickSkill(id,i){ const h=heroById(id),n=+i;
- if(!h||![3,4,5].includes(n)||!skillOpen(h,n)||(G.expedition&&G.expedition.party.includes(id)))return;
- h.pick=n; SFX.click(); save(); heroDetail(id,'again'); }
+/** Why skill i cannot go to place p now ('' = it can): the choice is free, any time the hero is in the village and has the level. */
+function pickWhy(h,p,i){ return p<2||!placesFree(h)||!placeChoice(h,p).includes(i)||!skillOpen(h,i)?Tx('Not yet')
+ :G.expedition&&G.expedition.party.includes(h.id)?Tx('Away on the road'):placeHarmless(h,p,i)?Tx('Would leave no attack'):''; }
+/** Carry skill i in the place that is open on the hero page. */
+function pickSkill(id,i){ const h=heroById(id),p=h?skillPlaceAt(h):0; if(!h||pickWhy(h,p,+i))return;
+ const has=heroPlaces(h); has[p]=+i; h.third=has[2]; h.pick=has[3]; SFX.click(); save(); heroDetail(id,'again'); }
 /* The topbar sits behind the modal: re-render it too so the gold is current. */
 function spentGold(){ popRes('gold'); render(); }
 function upWeapon(id){ heroUp(id,'weapon',p=>Tx('{h}’s weapon is now +{lvl}',p)); }

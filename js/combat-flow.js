@@ -257,6 +257,7 @@ async function endTurn(){ const C=EXP.combat; if(!C)return;
  if(checkCombatEnd())return;
  advanceQueue(); }
 async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;}
+ if(replaying()&&RP.act.p){endTurn();return;} // it only suffers (skill-show.js)
  if(omenTurn(u))return; // it casts a shadow, or strikes with the attack it announced (combat-foes.js)
  const skill=nextSkillOf(u);
  if(!skill&&foeWeakBlow(u))return;

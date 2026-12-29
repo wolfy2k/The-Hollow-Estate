@@ -1,5 +1,6 @@
 /* The Hollow Estate · js/replay-mini.js
-   The small view of a recorded fight: it plays inside the Archive's window, on the page of its week. The figures and blows are those of the
+   The small view of a recorded fight: it plays inside the Archive's window, on the page of its week (and on a hero's page the preview of a
+   skill, js/skill-show.js). The figures and blows are those of the
    real stage (js/replay.js), without the place around them, without the dock, and with a plain bar over every head. The village stays where
    it is behind the window: whatever is pressed outside the view puts the replay away first (replayDrop).
    Classic script (not a module): all js/ files share one global scope
@@ -13,9 +14,10 @@ const stageK=cv=>replayMini()?Math.max(.2,cv.clientWidth/MINI.w):1;
 /** Is the page of week w open? */
 const miniPage=w=>!!$('#modal-root .arch')&&!archFoes()&&archSel()===w;
 /** Put the view on the open page, in place of its text. */
-function miniMount(){ const box=$('#modal-root .arch .ros-detail'); if(!box||box.querySelector('.rp-mini'))return !!box;
- RP.top=box.scrollTop; RP.at=innerWidth+'x'+innerHeight;
- box.innerHTML=`<div class="rp-mini"><div class="arch-top"><div class="arch-name"><h3>${
+function miniMount(){ const box=RP.show?showBox(RP.show.id):$('#modal-root .arch .ros-detail');
+ if(!box||box.querySelector('.rp-mini'))return !!box;
+ RP.top=RP.top??box.scrollTop; RP.at=innerWidth+'x'+innerHeight;
+ box.innerHTML=RP.show?skillShowHTML():`<div class="rp-mini"><div class="arch-top"><div class="arch-name"><h3>${
   fightFoes({foes:RP.rec.start.foes})}</h3>
    <span class="small" id="rp-round"></span></div><span class="arch-nav">${uiBtn({label:barIcon('close'),flat:true,act:'replayClose',
     cls:'ros-nav',
@@ -24,7 +26,8 @@ function miniMount(){ const box=$('#modal-root .arch .ros-detail'); if(!box||box
  box.scrollTop=0; $('#game').addEventListener('pointerdown',replayTap); _layoutKey=''; UI.screen='expedition'; msgReset(); startLoop();
   return true; }
 /** The HUD of the small view: the round and the bar. */
-function miniHUD(){ const r=$('#rp-round'),C=EXP.combat; if(!r||!C)return;
+function miniHUD(){ if(RP.show){ setHTML($('#rp-bar'),skillShowBar()); sceneLabel(); return; }
+ const r=$('#rp-round'),C=EXP.combat; if(!r||!C)return;
  r.textContent=[Tx('Week {week}',{week:RP.w}),Tx('Round {x} of {n}',{x:Math.max(1,C.round),n:RP.rec.end.r})].join(' · ');
  setHTML($('#rp-bar'),replayBarHTML()); sceneLabel(); }
 /** Nothing but the figures: a dark floor that fades into the page. */

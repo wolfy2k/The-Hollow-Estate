@@ -7,7 +7,7 @@ Status 2026-12-23: **built** on the owner's answers (section 8). The tables in s
 The old skills were not badly tuned, they were badly *structured*: most turns had one obvious answer and the strongest way to play was to stall (section 2).
 
 - **Every hero has one job** no other hero does as well.
-- **Four skills in a fight, never more:** three at Level 1, a fourth chosen at Level 3; from Level 5 a master skill may take that fourth place.
+- **Four skills in a fight, never more:** three at Level 1, a fourth from Level 3. The special and one more are always carried; the other two places are chosen from three skills at Level 3 and four at Level 5 (since 2026-12-28).
 - **Shared rules** give the player something to decide: limits, combos, protection, block and numbers that grow.
 
 ## 2. What was wrong (measured before the change)
@@ -152,7 +152,7 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | L1 | Chastise | 2-4 › 1-3 | x0.85 damage · marks target (+25% dmg taken) |
 | L1 | Mending Hymn | 2-4 › ally | heals 26% of max HP · 3 times per fight |
 | L1 | Bell of Dawn | 2-4 › party | −10 stress · +15 dmg for 2 rounds · 2 times per fight |
-| L3 | Dirge of Frost | 2-4 › 1-4 | x0.9 damage · −40 dmg for 2 rounds · rests 1 round |
+| L3 | Dirge of Frost | 2-4 › 1-4 | x0.75 damage · −30 dmg for 2 rounds · rests 1 round |
 | L3 | Sanctuary | 2-4 › ally | heals 18% of max HP · halves the next 2 blows taken · cannot be killed for 3 rounds · once per fight |
 | **L5** | Hymn of the Returned | 2-4 › party | heals 14% of max HP · −12 stress · once per fight |
 
@@ -272,6 +272,6 @@ Checks: `npm run smoke -- control` (`dev/dev-skills.js`).
 | # | Question | Decision |
 |---|---|---|
 | 1 | Limits on heals and strong attacks? | Yes, shown clearly |
-| 2 | How many skills? | Three, then four. At most four in a fight |
+| 2 | How many skills? | Three, then four. At most four in a fight. 2026-12-28: from Level 3 two of the four are chosen, one of them may replace a starting skill (`CLASSES[cls].swap`) |
 | 3 | Turn the Glass gives an extra turn instead of a heal? | Yes, shown clearly |
 | 4 | Who tests it? | Simulation, not the owner |
