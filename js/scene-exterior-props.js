@@ -280,8 +280,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
   }
  }
  if(!active&&!spent)return; // a finished object stays, spent: no halo, label or tap
- const x=(PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+(off||0);
- const y=vergeY();
+ const x=(PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+(off||0),y=vergeY();
  if(x<-240||x>VW+240)return;
  const fit=kind==='person'?(y-L.stageTop-46)/personTop(room.who):9; // room for his name over him
  const k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.4,fit));
