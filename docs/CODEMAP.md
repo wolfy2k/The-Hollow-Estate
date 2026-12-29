@@ -205,5 +205,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (922) sections: Map & world:3 · Houses, gate, camps, locations:17 · Build mode:103 · Over the map: plan tray, first steps:146 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):155 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:204 · Pages in modals:226 · Supplies page: storehouse list, curios beside the heirloom broker:322 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:352 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:837 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:847 · A recorded fight on the page of its week (js/replay-mini.js):884 · The way of an expedition on the page of its week (js/village-archive-way.js):903
 
-Total JS: 26710 lines in 171 files.
-Total JS: 26662 lines in 170 files.
+Total JS: 26707 lines in 171 files.
