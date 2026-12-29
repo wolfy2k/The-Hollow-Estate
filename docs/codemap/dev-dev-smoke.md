@@ -1,3 +1,2 @@
-# dev/dev-smoke.js · 1851 lines
-# dev/dev-smoke.js · 1854 lines
+# dev/dev-smoke.js · 1878 lines
 Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
