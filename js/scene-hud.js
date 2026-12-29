@@ -22,7 +22,7 @@ function hudButtonsHTML(){ return `
     ${fsBtn({size:'bar',flat:true,cls:'hud-utility'},false)}
     ${uiBtn({size:'bar',flat:true,tone:'danger',id:'btn-retreat',icon:'home',act:'retreatClick',aria:Tx('Retreat to the village'),
      label:Tx('Retreat')})}`; }
-function renderExpedition(){ const s=scene(); s.ended=false;
+function renderExpedition(){ const s=scene(); s.ended=false; UI.vZoom=1;
  $('#app').innerHTML=`<div class="game-shell">
   <canvas id="game" role="img" aria-label="${Tx('The expedition scene')}"></canvas>
   <div id="sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -53,7 +53,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  cv.addEventListener('pointerdown',onCanvasTap);
  cv.addEventListener('pointerup',onCanvasRelease);
  cv.addEventListener('pointercancel',onCanvasCancel);
- msgReset(); wayListen();
+ msgReset(); wayListen(); lookListen(cv);
  cv.addEventListener('pointermove',onCanvasMove);
  // no preventDefault on 'contextlost': on a 2D canvas that forbids the restore (the opposite of WebGL)
  cv.addEventListener('contextrestored',()=>{fsRelayout();});
