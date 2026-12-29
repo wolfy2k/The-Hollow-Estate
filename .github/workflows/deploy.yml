@@ -10,9 +10,11 @@ on:
 env:
   VERSION_MAJOR: 1 # raised by hand at a milestone
   VERSION_OFFSET: 122 # deploys made before this workflow existed; minor = this + the run number
+  PACKAGE: github-pages-${{ github.run_attempt }} # its own name each time, or Re-run finds two packages and refuses
 
 permissions:
   contents: read
+  actions: read # to see whether the uploaded package is listed yet
   pages: write
   id-token: write
 
@@ -28,7 +30,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+      url: ${{ steps.pages.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - name: Check (a failure leaves the last good version online)
@@ -41,6 +43,27 @@ jobs:
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ env.PACKAGE }}
           path: .tmp/site
+      - name: Wait until GitHub lists the package (deploy-pages looks once and gives up)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 40); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PACKAGE" --jq .total_count || echo 0)
+            if [ "$n" = 1 ]; then echo "listed after $i looks"; sleep 5; exit 0; fi
+            sleep 3
+          done
+          echo "::warning::not listed after two minutes, trying all the same"
       - id: pages
         uses: actions/deploy-pages@v5
+        continue-on-error: true # one more try below
+        with:
+          artifact_name: ${{ env.PACKAGE }}
+      - if: steps.pages.outcome == 'failure'
+        run: sleep 45
+      - id: again
+        if: steps.pages.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ env.PACKAGE }}

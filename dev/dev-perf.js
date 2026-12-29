@@ -282,6 +282,10 @@
       const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900); await drain();
       const room = await steady(() => frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;
       await toCombat({ mission: m }); await sleep(1500); const fight = await steady(() => frameCost(), BUDGET.fight); if (fight !== true) return 'fight: ' + fight;
+      // the dearest moment of a fight: every foe struck by another element at once, all their light, flames and marks on the stage
+      const s = scene(); EXP.combat.enemies.forEach((u, i) => fxAura(['fire', 'ice', 'poison', 'dread'][i % 4], u, 1)); s.auras.forEach(a => { a.max = 60; a.t = .5; });
+      const spells = await steady(() => frameCost(), BUDGET.fight); const lit = (s._fxL || []).length; s.auras.length = 0; if (spells !== true) return 'spells: ' + spells;
+      if (!lit) return 'the spells gave no light';
       await drain(); await swept(); const mb = canvasMB(); return mb < BUDGET.memory || `canvases hold ${mb.toFixed(0)} MB > ${BUDGET.memory} (docs/PERFORMANCE.md)`; });
   }
 

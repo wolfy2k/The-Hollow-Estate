@@ -9,7 +9,8 @@ Repository setting it needs, once: **Settings → Pages → Build and deployment
    - Every `<script src>` and `<link rel="stylesheet">` gets `?v=<print of its content>`: a new page never runs an old script, and only changed files
      download again. Pictures and fonts have no print; they follow the host's 10 minutes, or Settings → Update.
    - `sw.js` gets the list of every file of the game with its print (`const FILES`).
-3. The copy is published.
+3. The copy is published. GitHub sometimes lists the uploaded package only after some seconds, and `deploy-pages` looks once and gives up ("No artifacts named ...", every
+   push of the evening of 2026-12-28), so the workflow waits until it is listed and tries twice. Each attempt gives its package its own name: **Re-run** works.
 
 ## Installing and playing offline
 `manifest.webmanifest` (name, icons `assets/app/`, fullscreen) makes the page installable. `sw.js`, registered by `offlineCopy` (`js/ui.js`) on a

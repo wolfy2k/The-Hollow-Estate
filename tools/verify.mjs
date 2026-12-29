@@ -58,7 +58,7 @@ const RULES = [
   [/^js\/expedition-summit\.js$/, ['summit', 'campaign', 'location']],
   [/^js\/(combat[\w-]*|scene-omens|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine', 'summit', 'perf']],
-  [/^js\/scene-fx-draw\.js$/, ['perf', 'campaign', 'mine', 'summit']],
+  [/^js\/scene-fx-(draw|aura)\.js$/, ['perf', 'campaign', 'mine', 'summit']],
   [/^js\/scene-(press|paint|poses|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand']],
   [/^js\/(pictures|scene-(still|sheet|ahead|bg|bg-fx|quality|render|plates|passes|fx|lantern-art))\.js$/,
     ['perf', 'campaign', 'road', 'errand', 'mine']],

@@ -25,6 +25,7 @@ precision highp float; in vec2 v; out vec4 o;
 uniform sampler2D tex; uniform vec2 one; uniform vec4 box; uniform float u; uniform float u0;
 uniform vec4 glow; uniform vec4 warm; uniform vec4 cool; uniform vec2 dir; uniform mat3 hue;
 uniform vec3 mode; // dim, down, flash
+uniform vec4 spot; uniform vec3 spotAt; // the light of an effect: colour, strength; from where (figure heights from the feet), how far
 float al(vec2 p){ return textureLod(tex,p*one,0.).a; }
 float sil(vec2 p){ float a=al(p); a*=a; return a*a; }
 float soft(vec2 p,float r,float lod){ float s=textureLod(tex,p*one,lod).a*2.;
@@ -43,6 +44,10 @@ vec3 light(vec3 c,vec2 q){ // bakeLight: a cool form shadow, a warm wash and rim
  float big2=textureLod(tex,(v+far*vec2(1.,-.5)*26.*u)*one,4.).a,thin2=al(v+far*vec2(1.,-.45)*2.*u);
  c=screen(c,cool.rgb,.42*cool.a*field(q,vec2(mx,H*.12),H*.75)*(1.-big2));
  return screen(c,cool.rgb,.6*cool.a*field(q,vec2(mx,H*.1),H*.7)*(1.-thin2)); }
+vec3 lit(vec3 c,vec2 q){ // it brings the colours out on its side and draws a bright edge there
+ vec2 at=vec2(box.z*.5+spotAt.x*box.w,box.w*(1.+spotAt.y)),d=at-q; float k=spot.a*field(q,at,box.w*spotAt.z);
+ d/=max(length(d),box.w*.12); c=mix(c,min(vec3(1.),c/max(vec3(.004),1.-spot.rgb*.62)),.8*k);
+ c=screen(c,spot.rgb,.13*k); return screen(c,spot.rgb,min(1.,1.3*k)*(1.-al(v+d*4.5*u))); }
 void main(){ vec2 q=v-box.xy; vec4 f=textureLod(tex,v*one,0.); vec3 ink=vec3(2.,4.,10.)/255.; vec4 r=vec4(0.);
  if(f.a<.996){ // round the body: the halo (a grown silhouette and its blurred shadow), the contour, the glow of whoever acts
   if(q.y<box.w+6.){ vec2 g=box.xy+(q-vec2(-.035*box.z,-.02*box.w+4.*u0))/vec2(1.07,1.04);
@@ -54,9 +59,11 @@ void main(){ vec2 q=v-box.xy; vec4 f=textureLod(tex,v*one,0.); vec3 ink=vec3(2.,
  if(f.a>.002){ vec3 c=f.rgb/f.a;
   c=clamp((sat(min(c*1.08,1.),1.1)-.5)*1.05+.5,0.,1.); c=clamp(hue*c,0.,1.);
   if(mode.x>0.)c=sat(c*.42,.35); else if(dir!=vec2(0.))c=light(c,q);
+  if(spot.a>0.)c=lit(c,q);
   r=vec4(c*f.a,f.a)+r*(1.-f.a); }
  if(mode.y+mode.z>0.&&r.a>0.){ vec3 c=r.rgb/r.a; // Death's Door: drained of colour; a landed blow: a white flash
-  c=mode.z>0.?sat(min(c*(1.+mode.z*1.6),1.),1.-mode.z*.5):sat(c,.3)*.78; r.rgb=c*r.a; }
+  c=mode.z>0.?sat(min(c*(1.+mode.z*1.6),1.),1.-mode.z*.5)*mix(vec3(1.),min(spot.rgb*1.15,1.),min(1.,spot.a*1.3)*.6)
+   :sat(c,.3)*.78; r.rgb=c*r.a; }
  o=r; }`;
 const PGL_FS_CAST=`#version 300 es
 precision highp float; in vec2 v; out vec4 o; uniform sampler2D tex; uniform vec2 one; uniform vec4 box; // v = shadow pixels, 72 a figure
@@ -111,7 +118,8 @@ function pglDrop(t){ if(t&&PGL.gl)PGL.gl.deleteTexture(t); }
 function pglRehearse(){ const gl=PGL.gl,c=document.createElement('canvas'); c.width=c.height=2; const tex=pglTexture(c),no=[0,0,0,0];
  pglSheet(64,64+PGL_CAST);
  pglPress(new Float32Array([8,8,0,0,40,8,1,0,8,40,0,1]),new Uint16Array([0,1,2]),[{x:0,y:0,w:64,h:64,rw:64,rh:64+PGL_CAST,i0:0,n:3,tex,
-  pad:8,fw:48,fh:48,u:.1,cx:0,cy:64,cw:64,o:{glow:no,warm:no,cool:no,dir:[1,0],hue:pressHue(0),dim:0,down:0,flash:0}}]);
+  pad:8,fw:48,fh:48,u:.1,cx:0,cy:64,cw:64,
+  o:{glow:no,warm:no,cool:no,dir:[1,0],hue:pressHue(0),spot:no,spotAt:[0,0,1],dim:0,down:0,flash:0}}]);
  pglDrop(tex); const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush();
  return ()=>gl.isContextLost()||gl.getSyncParameter(f,gl.SYNC_STATUS)===gl.SIGNALED; }
 /** An empty sheet of at least w x h px. The work texture is made to measure, for all of it is worked through at every pressing; the
@@ -146,6 +154,6 @@ function pglPress(V,I,cells){ const gl=PGL.gl;
  for(const c of cells){ const o=c.o; pglQuad(gl,PGL.fin,c,c.x,c.y,c.w,c.h,false);
   gl.uniform1f(u.u,c.fh/480); gl.uniform1f(u.u0,c.u); gl.uniform4fv(u.glow,o.glow); gl.uniform4fv(u.warm,o.warm);
   gl.uniform4fv(u.cool,o.cool); gl.uniform2fv(u.dir,o.dir); gl.uniformMatrix3fv(u.hue,false,o.hue);
-  gl.uniform3f(u.mode,o.dim,o.down,o.flash);
+  gl.uniform3f(u.mode,o.dim,o.down,o.flash); gl.uniform4fv(u.spot,o.spot); gl.uniform3fv(u.spotAt,o.spotAt);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
  for(const c of cells){ pglQuad(gl,PGL.cast,c,c.cx,c.cy,c.cw,PGL_CAST,true); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); } }

@@ -22,15 +22,16 @@ function skillElem(skill){ const n=skill.key||'',fx=skill.fx||{};
  if(/Scream|Night Sweat/.test(n))return 'dread';
  if(/Ice|Shard|Frost|Frozen|Winter|Rime|Whiteout|Heartfreeze|Icicle|Icebound|Avalanche|Drift|Chill/.test(n))return 'ice';
  if(/Incendiary|Pyre|Crown|Cinder|Blind Fire|Brand|Kindling|Lantern|Lamp|Firedamp/.test(n))return 'fire';
- if(fx.blight||fx.blightP||/Spore|Bile|Acid|Noxious|Mire|Rot|Stew|Tonic/.test(n))return 'poison';
+ if(fx.blight||fx.blightP||skill.look==='flask'||/Spore|Bile|Acid|Noxious|Mire|Rot|Stew|Tonic/.test(n))return 'poison';
  if(/Bell|Chastise|Radiant|Oath|Chalice|Cross-Staff|Incense|Psalm|Censer/.test(n))return 'holy';
  if(skill.stress||/Stare|Wail|Gaze|Dread|Whisper|Howl|Scream|Dream|Hour|Name|Rules/.test(n))return 'dread';
- return fx.bleed||fx.bleedP?'blood':'steel'; }
+ return fx.bleed||fx.bleedP?'blood':skill.look==='orb'?'holy':'steel'; }
 const FX_COL={ice:'170,225,255',fire:'255,150,60',poison:'140,220,90',holy:'255,226,150',dread:'176,130,240',blood:'200,28,30',
  steel:'255,214,150'};
 /** The blow lands: a short flash at the wound and what flies out of it. dir: 1 = struck from the left. */
 function fxImpact(t,skill,dir,big){ const s=scene(),el=skillElem(skill),x=t.x,y=cy(t),few=(s.frameMs||16)>30?.5:1;
  (s.impacts=s.impacts||[]).push({x,y,t:0,el,big,dir,rot:FR(-.5,.5)});
+ fxAura(el,t,dir,big?1.15:1);
  const put=(n,k,o)=>{ for(let i=0;i<n*few;i++){ const a=dir*FR(-.2,.9)-1.1*fxRandom(),v=FR(.3,1)*(o.v||220)*(big?1.3:1),L1=FR(.5,
   1)*(o.life||.6);
   s.particles.push({k,x:x+FR(-8,8),y:y+FR(-14,14),vx:dir*Math.cos(a)*v*(o.back&&fxRandom()<.3?-1:1),vy:Math.sin(a)*v,life:L1,max:o.life||.6,
@@ -48,6 +49,7 @@ function fxImpact(t,skill,dir,big){ const s=scene(),el=skillElem(skill),x=t.x,y=
  else if(el==='dread'){ put(big?12:8,'smoke',{col:'92,62,140',size:19,v:70,grav:-30,life:1.1,back:1});
   put(12,'mote',{col:'186,140,255',size:3.6,v:130,grav:-20,life:.8,back:1}); }
  else put(big?18:10,'spark',{col:'255,226,176',size:1.9,v:340,grav:300,life:.45});
+ if(flesh&&el==='steel')fxStain('blood',x+dir*UH(t)*.1,t.y+12,UH(t)*(big?.26:.18));
  if(flesh&&(el==='blood'||el==='steel'))put(el==='blood'?big?26:18:big?16:8,'blood',{col:'158,16,20',size:3,v:250,grav:640,life:.75});
  else if(!flesh&&(el==='blood'||el==='steel'))put(big?14:8,'dust',{col:'176,186,196',size:3,v:170,grav:260,life:.6}); }
 
@@ -126,10 +128,11 @@ function fxSlashes(ctx,s,dt){ const K=clamp(L.sprite/262,.55,1.15);
   const a1=-1.75+e*3,len=1.7*(1-sl.t*.45),col=sl.col||'255,214,150';
   ctx.save(); ctx.translate(sl.x-sl.dir*30*K,sl.y); ctx.scale(sl.dir*K,K); // the edge passes through the body, not behind it
   ctx.rotate(-.12); ctx.scale(1,1.12); ctx.globalCompositeOperation='lighter';
-  const moon=(r,w,c,al,tail)=>{ const N=14; ctx.globalAlpha=al*a; ctx.fillStyle=c; ctx.beginPath();
+  const moon=(r,w,c,al,tail)=>{ const N=14,l=Math.min(len*tail,a1+1.75); // it grows out of its start, never back past it
+   ctx.globalAlpha=al*a; ctx.fillStyle=c; ctx.beginPath();
    // outer edge out, inner edge back, both ends sharp
-   for(let i=0;i<=N;i++){ const q=a1-len*tail*(1-i/N); ctx.lineTo(Math.cos(q)*r,Math.sin(q)*r); }
-   for(let i=N;i>=0;i--){ const u=i/N,q=a1-len*tail*(1-u),k=r-w*Math.sin(Math.min(1,u*1.15)*Math.PI*.86);
+   for(let i=0;i<=N;i++){ const q=a1-l*(1-i/N); ctx.lineTo(Math.cos(q)*r,Math.sin(q)*r); }
+   for(let i=N;i>=0;i--){ const u=i/N,q=a1-l*(1-u),k=r-w*Math.sin(Math.min(1,u*1.15)*Math.PI*.86);
     ctx.lineTo(Math.cos(q)*k,Math.sin(q)*k); }
    ctx.closePath(); ctx.fill(); };
   moon(98,46,`rgba(${col},.22)`,1,1.15); moon(94,26,`rgba(${col},.55)`,1,1); moon(92,9,'rgba(255,252,240,.95)',1,.82);
@@ -157,7 +160,9 @@ function fxImpacts(ctx,s,dt){ const K=clamp(L.sprite/262,.55,1.15);
   ctx.save(); ctx.translate(m.x,m.y); ctx.globalCompositeOperation='lighter';
   fxStamp(ctx,m.el==='blood'?'255,120,90':col,0,0,(46+50*e)*z,a*.75); fxStamp(ctx,'255,250,236',0,0,24*z,a);
   ctx.globalAlpha=a; ctx.rotate(m.rot); ctx.fillStyle=`rgba(${m.el==='blood'?'255,190,160':col},.9)`;
-  for(let i=0;i<8;i++){ const q=i*.785,l=(i%2?34:70)*(.5+.6*e)*z,w=(i%2?2.4:3.6)*z*(1-m.t*.6); ctx.save(); ctx.rotate(q);
+  // rays belong to a blade; an element has its own way (fxAura)
+  if(m.el==='steel'||m.el==='blood'||m.big)for(let i=0;i<8;i++){ const q=i*.785,l=(i%2?34:70)*(.5+.6*e)*z,w=(i%2?2.4:3.6)*z*(1-m.t*.6);
+   ctx.save(); ctx.rotate(q);
    ctx.beginPath(); ctx.moveTo(6*z,-w); ctx.lineTo(l,0); ctx.lineTo(6*z,w); ctx.closePath(); ctx.fill(); ctx.restore(); }
   ctx.restore(); }
  s.impacts=(s.impacts||[]).filter(m=>m.t<1); }

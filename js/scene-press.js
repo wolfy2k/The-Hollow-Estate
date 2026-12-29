@@ -123,6 +123,7 @@ function pressHue(d){ if(PHUE[d])return PHUE[d]; const c=Math.cos(d*Math.PI/180)
 function pressLook(o){ const dim=!!o.dim; return {glow:dim?PCOL['']:pressCol(o.glow||''),warm:pressCol(o.rimWarm||'rgba(255,190,96,.7)'),
  cool:pressCol(o.rimCool||'rgba(140,205,255,.5)'),dir:[Math.sign(o.rimDX||0),Math.sign(o.rimDY||0)],
  hue:pressHue(o.tint?Math.round(o.tint/7)*7:0),
+ spot:o.spot?o.spot.c:PCOL[''],spotAt:o.spot?o.spot.at:[0,0,1],
  dim:dim?1:0,down:o.down?1:0,flash:o.flash>0?Math.ceil(o.flash*12)/12:0}; }
 /** Phase steps a pose is rounded to, so a figure is pressed again only when it visibly moved. */
 const PRESS_STEPS={idle:90,hit:40,run:64,go:128,win:150,spent:150,strike:180};
@@ -134,7 +135,8 @@ function pressFigure(src,o,h){ if(!pressOn())return null; const P=PAINTERS[src]|
  const pose=P.S&&o.pose||null,kind=pose?Object.keys(pose)[0]:'',at=pose?Math.round(pose[kind]*PRESS_STEPS[kind])/PRESS_STEPS[kind]:0;
  const down=o.down&&!(o.flash>0),look=[src,fh,o.rimWarm,o.rimCool,o.rimDX,o.rimDY,o.glow,o.tint?Math.round(o.tint/7):0,o.dim,down,
   o.flash>0?Math.ceil(o.flash*12):0].join('|');
- s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0),calm:kind==='idle',
+ const lit=o.spot?o.spot.c.join()+o.spot.at.join():''; // a passing light waits for the figure's turn: it changes every frame
+ s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0)+'|'+lit,calm:kind==='idle'&&lit===(s.lit||''),lit,
   pose:pose?{[kind]:at,part:pose.part,deep:pose.deep}:0,
   o:{...o,down}};
  s.at=PRESS.frame;
@@ -178,5 +180,5 @@ function pressCopy(cells){ const cv=/** @type {HTMLCanvasElement} */(PGL.cv),{c,
  const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y));
  const w=Math.max(...cells.map(c=>c.x+c.rw))-x,h=Math.max(...cells.map(c=>c.y+c.rh))-y;
  g.clearRect(x,y,w,h); g.drawImage(cv,x,y,w,h,x,y,w,h); }
-function pressDone(s){ const w=s.want,z=s.size,c=PSHEET.c; s.sig=w.sig; s.look=w.look; s.src=w.src; s.calm=w.calm;
+function pressDone(s){ const w=s.want,z=s.size,c=PSHEET.c; s.sig=w.sig; s.look=w.look; s.lit=w.lit; s.src=w.src; s.calm=w.calm;
  s.fig={c,x:s.x,y:s.y,w:z.w,H:z.h,FH:z.fh,pad:z.pad,cast:{c,x:s.x,y:s.y+s.h,w:z.cw,H:PGL_CAST,h:72,p:6}}; }

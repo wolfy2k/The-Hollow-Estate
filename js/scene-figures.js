@@ -206,6 +206,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   // the lantern hangs between the lines: its light falls on the front ranks (their rank as the fight began, so a
   // change of places never bakes a figure anew); the dim variant has no light, so it shares one cache entry
   ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
+  spot:death?null:fxSpot(u.x,y,h,!!(u.act&&u.act.flip||u.flee&&u.flee.flip)), // a spell or a flying flask lights whoever is near
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
  // a hero breathes and flinches part by part; the fallen keep the still figure
  const pose=u.dead||u.side!=='hero'?null:u.flee&&u.flee.pose||heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction,
