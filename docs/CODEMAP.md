@@ -125,7 +125,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-interior-summit-land.js (63) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
 - js/scene-interior-summit-scape.js (173) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
 - js/scene-interior-summit-ground.js (78) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
-- js/scene-interior-summit-snow.js (107) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
+- js/scene-interior-summit-snow.js (109) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
 - js/scene-props.js (207) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (49) Estate curio, rest and boss room props (grave, dining table, confessional, rubble, cot, Steward's keys): painted pictures (sheets
 - js/scene-props-mine.js (48) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
@@ -201,4 +201,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (921) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:102 · Over the map: plan tray, first steps:145 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):154 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:203 · Pages in modals:225 · Supplies page: storehouse list, curios beside the heirloom broker:321 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:351 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:836 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:846 · A recorded fight on the page of its week (js/replay-mini.js):883 · The way of an expedition on the page of its week (js/village-archive-way.js):902
 
-Total JS: 23796 lines in 167 files.
+Total JS: 23798 lines in 167 files.

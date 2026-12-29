@@ -74,21 +74,23 @@ def scree(v):
 def moon():
     """Moonlight from the upper left, the blue of the sky from the right and a little of the snow from below."""
     area((-5.5,-4.2,7.2),(0,0,1.7),1.2,1050,(.93,.96,1)); area((5.5,-2.0,4.5),(0,0,1.8),3,190,(.56,.70,1)); area((.5,-7,.4),(0,0,1.4),4,70,(.74,.82,1))
+def lower():
+    low(); bpy.data.objects['sun'].rotation_quaternion=Vector((.90,.24,-.27)).to_track_quat('-Z','Y'); bpy.data.lights['sun'].energy=5.2
 def slope(v):
     """The mountainside at the party's feet, a strip that repeats every 12 units: drifts the west wind has carved, long backs and steep lee
     sides, finer ripples over them. It falls away towards the eye: 2.4 units on the picture."""
     W,tilt=12.,.50; depth=2.4/math.sin(tilt); up=Vector((0,-math.sin(tilt),math.cos(tilt))); down_=Vector((0,-math.cos(tilt),-math.sin(tilt))); rnd=random.Random(6+v)
     P=lambda x,q,fx,fy,k=0:N(math.cos(TAU*x/W)*W/TAU*fx+k,math.sin(TAU*x/W)*W/TAU*fx,q*fy+k*3)
-    B=[(rnd.random()*W,.10+1.0*rnd.random()**.8,rnd.uniform(.7,1.25),rnd.uniform(-.10,.10)) for _ in range(58)]
+    B=[(rnd.random()*W,.06+1.04*rnd.random(),rnd.uniform(.7,1.25),rnd.uniform(-.10,.10)) for _ in range(66)]
     def h(x,s):
         z=.10*P(x,s*depth,.45,.7)+.035*P(x+s*.6,s*depth,1.1,2.8,3)+.012*(1-abs(P(x+s*1.5,s*depth,2.2,7.5,5))*2)+.006*P(x,s*depth,7,16,8); q=0
         for x0,s0,k,bend in B:
             l=(1.0+1.5*s0)*k; dx=(x-x0+W/2)%W-W/2; ds=(s-s0)*depth-bend*dx; w=.15+.20*s0
-            if -l*.75<dx<l*.55 and abs(ds)<w*2.6:
-                u=(dx+l*.75)/(l*.75) if dx<0 else 1-dx/(l*.55); a=u*u*(3-2*u) if dx<0 else u*(1.45-.45*u); crest=ds+.10*math.sin(dx*2.2/l+x0); q=max(q,(.11+.17*s0)*k*(.7+.6*abs(bend)*10)*a*math.exp(-(crest/w)**2*(1 if crest>0 else 3.2)))
+            if -l*.80<dx<l*.34 and abs(ds)<w*2.6:
+                u=(dx+l*.80)/(l*.80) if dx<0 else 1-dx/(l*.34); a=u*u*(3-2*u) if dx<0 else u**.75; crest=ds+.10*math.sin(dx*2.2/l+x0); q=max(q,(.15+.17*s0)*k*(.8+.4*abs(bend)*10)*a*math.exp(-(crest/w)**2*(1 if crest>0 else 3.2)))
         return z+q
     grid('snow',lambda u,q:(lambda x,s:Vector((x,0,0))+down_*(s*depth)+up*h(x,s))(-6.3+13.6*u,-.06+1.36*q),620,250,snow(),None,idx=90); return (-6.0,7.0,-2.4,0.0)
-slope.lamp=low; slope.far=400
+slope.lamp=lower; slope.far=400
 WRAP=12.; LIE=.31   # a strip of ground repeats after so many units; it lies tilted by this towards the level camera, like ground seen from above
 def around(x,y,fx,fy,k=0): return N(math.cos(TAU*x/WRAP)*WRAP/TAU*fx+k,math.sin(TAU*x/WRAP)*WRAP/TAU*fx,y*fy+k*3)
 def twice(rnd,x): return [q for q in (x-WRAP,x,x+WRAP) if -6.5<q<7.5]

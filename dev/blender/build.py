@@ -24,7 +24,7 @@ SHEETS=dict(
   tone={n:(.72,.80,.92) for n in W('fir fir2 fir3 fir4 fir5 birch birch2 birch3')}),
  rime=dict(model='wood',px=200,to=130,names=W('rime rime2 rime3 rime4 tall tall2 tall3 scree scree2 scree3'),kw=dict(SOFT,k_out=.008),
   tone={n:(.86,.91,.98) for n in W('rime rime2 rime3 rime4 tall tall2 tall3 scree scree2 scree3')}),
- snow=dict(model='wood',px=200,to=130,names=['slope'],wrap=['slope'],kw=dict(SOFT,lohi=(-2.7,.95),brush=.22,hatch=.10,k_in=0,cold=(.20,.28,.47))),
+ snow=dict(model='wood',px=200,to=130,names=['slope'],wrap=['slope'],kw=dict(SOFT,lohi=(-2.7,.95),brush=.12,hatch=.08,k_in=0,cold=(.19,.27,.41))),
  way=dict(model='wood',px=200,to=150,names=W('way shore floe floe2 floe3'),wrap=W('way shore'),kw=dict(SOFT,lohi=(-2.7,.95),k_out=.008,brush=.3,hatch=.14,cold=(.24,.33,.48)),fade={'shore':.16},
   tone={'way':(.60,.68,.81),'shore':(.62,.71,.84),'floe':(.46,.58,.76),'floe2':(.46,.58,.76),'floe3':(.46,.58,.76)}),
  sky=dict(model='sky',px=110,to=90,names=W('cloud cloud2 cloud3 veil veil2 storm'),mist=1,kw={}),

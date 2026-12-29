@@ -37,12 +37,14 @@ function sumTuft(q,x,y,s,sd){ if(extHash(sd)<.6){ q.strokeStyle='rgba(196,176,12
 /** The ridge trail and the slope under it falling away into the cloud (one tile, scrolled 1:1 with the party's steps), from `top` down
  *  to the foot of the screen. A fight stands a few pixels higher or lower: it gets the same picture (extLike), stretched to fit. */
 function sumGround(ctx,band,top,camX,par){ const h=VH+40-top; sumScroll(ctx,sumGroundTile(band,h),camX,par,top,SUM_GPX,h); }
-/** The slope the wind has carved (sheet snow, docs/ROOM-ART.md) from y0 down: small drifts far away, large ones near, the night on it. */
-function sumSlope(q,w,H,y0,band){ const row=(g,y,n,ky)=>{ for(let i=0;i<n;i++)roomPiece(g,'snow','slope',w*(i+.5)/n,y,w/n/12,ky); };
- q.save(); q.beginPath(); q.rect(0,y0,w,H-y0); q.clip(); row(q,y0-26,2,72); const near=y0+92,ky=Math.max(100,(H-near)/2.4);
- if(H>near){ const {c,q:g}=intCanvas(w,H-near,1.5); row(g,0,1,ky); g.globalCompositeOperation='destination-in';
-  intFade(g,0,0,w,H-near,0,0,0,56,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,1)']]); q.drawImage(c,0,near,w,H-near); }
- q.globalCompositeOperation='multiply'; intFade(q,0,y0,w,H-y0,0,y0,0,H,[[0,band===2?'#b2bac6':'#b0bddb'],[1,band===2?'#6e7783':'#5f6e94']]);
+/** The slope the wind has carved (sheet snow, docs/ROOM-ART.md) from y0 down, and the night on it; w: it repeats after so many px. */
+function sumSlope(q,w,H,y0,band){ const n=Math.max(1,Math.round(w/1250)),ky=clamp((H-y0)/1.9,80,104);
+ const row=(g,y,m)=>{ for(let i=0;i<n;i++)roomPiece(g,'snow','slope',w*(i+.5)/n,y,m*w/n/12,ky); };
+ q.save(); q.beginPath(); q.rect(0,y0,w,H-y0); q.clip(); row(q,y0-.42*ky,1); // its calm upper edge lies under the trail
+ for(let y=y0+1.5*ky,m=-1;y<H-20;y+=1.9*ky,m=-m){ const {c,q:g}=intCanvas(w,Math.min(H-y,2.4*ky),1.5); // further down: another row,
+  row(g,0,m); g.globalCompositeOperation='destination-in'; intFade(g,0,0,w,H,0,0,0,.45*ky,[[0,'rgba(0,0,0,0)'],[1,'#000']]); // mirrored
+  q.drawImage(c,0,y,w,c.height/1.5); }
+ q.globalCompositeOperation='multiply'; intFade(q,0,y0,w,H-y0,0,y0,0,H,[[0,band===2?'#c2c9d2':'#c0cbe0'],[1,band===2?'#767e8a':'#66759a']]);
  q.restore(); }
 function sumGroundTile(band,h){ const low=SUM_CREST+pathUp()+pathDn(),kind='ground'+band+'|'+VW+'x'+VH,old=extLike(SUM_TILE,kind,h);
  return sumKept(old?old.key:kind+'|'+Math.round(h),1200,h,function*(q,w,H){ const crest=[];
