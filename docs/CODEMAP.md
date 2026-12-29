@@ -160,13 +160,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/combat-actions.js (159) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (146) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-foes.js (148) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
-- js/combat-flow.js (338) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
+- js/combat-flow.js (340) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/replay.js (135) A recorded fight (js/record.js) played again on the real stage, opened from the Archive. It is drawn by the very code of a fight: the
 - js/replay-mini.js (67) The small view of a recorded fight: it plays inside the Archive's window, on the page of its week (and on a hero's page the preview of a
 - js/skill-show.js (116) The preview of a skill on the hero page: the hero uses it once on the small stage of the Archive (js/replay-mini.js), then whoever it
-- js/combat-flow.js (339) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
-- js/replay.js (131) A recorded fight (js/record.js) played again on the real stage, opened from the Archive. It is drawn by the very code of a fight: the
-- js/replay-mini.js (64) The small view of a recorded fight: it plays inside the Archive's window, on the page of its week. The figures and blows are those of the
 - js/audio-scene.js (98) What is heard where: for every place its music, its bed of sound (wind, fire, a room, the rock), what is heard now and then, its
 - js/dev-menu.js (266) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
 - js/dev-stats.js (152) Numbers on screen for the developer menu: how smoothly the game runs on this very phone, and what each stutter was made of.
@@ -184,10 +181,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-foes.js (147) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-people.js (160) ; run inside smoke(), suite "road" / "people").
-- dev/dev-perf.js (404) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
-- dev/dev-replay.js (172) A real fight is written down (js/record.js, js/record-store.js: the browser's store of tests), read back after a reload in the middle of it,
 - dev/dev-perf.js (408) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
-- dev/dev-replay.js (149) A real fight is written down (js/record.js, js/record-store.js: the browser's store of tests), read back after a reload in the middle of it,
+- dev/dev-replay.js (172) A real fight is written down (js/record.js, js/record-store.js: the browser's store of tests), read back after a reload in the middle of it,
 - dev/dev-road.js (80) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (156) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1785) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
@@ -195,8 +190,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (371) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:63 WorkSite:82 LangPack:90 Named:92 Skill:94 HeroClass:97 Curio:102 Unit:105 Provision:132 Mission:136 Place:145 RoadLeg:147 Msg:153 GainChip:155 Omen:159 Combat:161 Room:171 Wager:196 PersonChoice:200 Person:201 Expedition:203 Game:242 Book:289 BookWeek:290 BookTrip:292 FightLine:297 RouteStop:299 WayRecord:301 FightAct:306 FightRecord:309 Replay:315 BuildJob:322 VisitState:328 VisitRow:332 VisitOpt:333 Visitor:334 UIState:340
-- dev/types.d.ts (368) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:66 WorkSite:83 LangPack:91 Named:93 Skill:95 HeroClass:98 Curio:102 Unit:105 Provision:132 Mission:136 Place:145 RoadLeg:147 Msg:153 GainChip:155 Omen:159 Combat:161 Room:171 Wager:196 PersonChoice:200 Person:201 Expedition:203 Game:242 Book:289 BookWeek:290 BookTrip:292 FightLine:297 RouteStop:299 WayRecord:301 FightAct:306 FightRecord:309 Replay:315 BuildJob:321 VisitState:327 VisitRow:331 VisitOpt:332 Visitor:333 UIState:339
+- dev/types.d.ts (374) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:66 WorkSite:85 LangPack:93 Named:95 Skill:97 HeroClass:100 Curio:105 Unit:108 Provision:135 Mission:139 Place:148 RoadLeg:150 Msg:156 GainChip:158 Omen:162 Combat:164 Room:174 Wager:199 PersonChoice:203 Person:204 Expedition:206 Game:245 Book:292 BookWeek:293 BookTrip:295 FightLine:300 RouteStop:302 WayRecord:304 FightAct:309 FightRecord:312 Replay:318 BuildJob:325 VisitState:331 VisitRow:335 VisitOpt:336 Visitor:337 UIState:343
 
 ## css/
 - css/base.css (576) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:36 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -205,5 +199,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (921) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:102 · Over the map: plan tray, first steps:145 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):154 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:203 · Pages in modals:225 · Supplies page: storehouse list, curios beside the heirloom broker:321 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:351 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:836 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:846 · A recorded fight on the page of its week (js/replay-mini.js):883 · The way of an expedition on the page of its week (js/village-archive-way.js):902
 
-Total JS: 26241 lines in 164 files.
-Total JS: 26246 lines in 163 files.
+Total JS: 26416 lines in 165 files.
