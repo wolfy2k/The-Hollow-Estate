@@ -67,7 +67,8 @@ const RULES = [
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
   [/^js\/dev-(stats|sound)\.js$/, ['perf']],
-  [/^js\/(audio[\w-]*|dev-menu)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^sw\.js$|^[\w.-]+\.(md|json|webmanifest|ya?ml)$|^\./, []],
+  [/^js\/dev-(menu|levels|stage)\.js$/, ['location', 'exterior']],
+  [/^js\/(audio[\w-]*)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^sw\.js$|^[\w.-]+\.(md|json|webmanifest|ya?ml)$|^\./, []],
 ];
 
 /* Files the balance simulator (tools/sim.mjs) loads or is: a change runs its selftest (~1 s), so a game edit that breaks the vm

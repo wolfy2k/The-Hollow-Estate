@@ -185,6 +185,45 @@
       const word = id => partyFit(MISSIONS.find(x => x.id === id), ids).label, got = ['boss', 'perkmistr', 'krakonos'].map(word).join();
       return got === 'Comfortable,Fair,Hard' || 'the words for a fully equipped party: ' + got;
     });
+    await step('dev menu: my village and heroes go to every level, and Undo brings the campaign back', async () => {
+      const there = id => waitFor(() => UI.screen === 'expedition' && EXP && EXP.missionId === id && !scene().busy, 8000), camp = TUNE.exterior.summitCamp;
+      await toHub({}); G.week = 4; G.gold = 777; G.roster[0].stress = 33; const names = G.roster.map(h => h.name).join(); save();
+      for (const m of MISSIONS) {
+        const l = missionLocation(m); devLevel('at', l ? l.id : 'road'); if (!devLevelsHTML().includes(`data-a1="${m.id}"`)) return 'no button for ' + m.id;
+        devGo(m.id, l ? 0 : camp); if (!await there(m.id)) return m.id + ' never began';
+        if (partyHeroes().map(h => h.name).join() !== names) return m.id + ': not my heroes, ' + partyHeroes().map(h => h.name);
+        if (m.objective === 'captive' && !heroOf(m)) return m.id + ': nobody is held there';
+        if (!l && EXP.startCamp !== camp) return 'the road starts at ' + EXP.startCamp;
+        if (!EXP.prov.food || partyHeroes()[0].stress < 30) return m.id + ': no pack, or not my heroes as they are';
+      }
+      devUndo(); ACTIONS.confirmYes(); await sleep(100);
+      if (UI.screen !== 'hub' || EXP || G.week !== 4 || G.gold !== 777 || G.locations.summit !== 'hidden' || G.path.best) return `not undone: ${UI.screen}, week ${G.week}, ${G.gold}g`;
+      return !devKept() || 'the kept campaign was not cleared';
+    });
+    await step('dev menu: a rescue won before can be played again, "Strong enough" makes it fair, and a fight is no trap', async () => {
+      await toHub({}); const m = MISSIONS.find(x => x.id === 'coldkeep'), q = G.quests; q.freed = [...HERO_QUEST_CLASSES]; q.cleared = ['coldkeep'];
+      devLevel('team', 'fit'); try { devGo('coldkeep'); await waitFor(() => EXP && !scene().busy, 8000); } finally { devLevel('team', 'asis'); }
+      if (!heroOf(m) || questCleared('coldkeep')) return 'nobody to free'; const f = partyFit(m, EXP.party); if (FIT_LABELS.indexOf(f.label) > 1) return 'still ' + f.label;
+      devRoom('boss'); if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000)) return 'no fight in the last cell';
+      devOmen(); devGo('short'); if (!await waitFor(() => EXP && EXP.missionId === 'short' && !EXP.combat && !scene().busy, 8000)) return 'no way out of a fight';
+      devObjective(); return EXP.objectiveDone || 'the objective is not done';
+    });
+    await step('dev menu: every button has its action, and the road serves people, finds and chosen foes', async () => {
+      const dead = scr => { const d = document.createElement('div'); d.innerHTML = devTabs(scr).map(t => t[1]()).join('');
+        return Array.from(d.querySelectorAll('[data-act="devDo"]'), b => /** @type {HTMLElement} */ (b).dataset.a1).filter(k => !DEV_ACTS[k])
+          .concat(/undefined|\[object/.test(d.textContent) ? ['bad words'] : []).join(); };
+      const road = async () => { devGo('exterior', 4); await waitFor(() => EXP && isExterior() && !scene().busy, 8000); };
+      await toHub({}); let bad = dead('village') + dead('embark'); if (bad) return 'village: ' + bad;
+      for (const k of Object.keys(VISITORS)) { devDo('visit_' + k); if (!visitNow()) return k + ' does not wait'; }
+      devDo('findAll'); devDo('postAll'); if (LOCATIONS.some(l => !locationDiscovered(l.id) || !l.missions.every(questRevealed))) return 'not every quest is posted';
+      ['book', 'best', 'site_lodge', 'job'].forEach(k => devDo(k)); if (!worksData().sites.lodge) return 'no lodge';
+      for (const l of LOCATIONS) { devGo(l.missions[0]); await waitFor(() => EXP && !scene().busy, 8000); bad = dead('estate') + dead('combat'); if (bad) return l.id + ': ' + bad; }
+      await road(); bad = dead('road'); if (bad) return 'road: ' + bad;
+      for (const who of ['gambler', 'ferry']) { await devStop({ type: 'person', who }); const r = personHere(); if (!r || r.who !== who) return who + ' is not there'; speakPerson(); closeModal(); await road(); }
+      await devStop({ type: 'curio', curio: EXT_CURIOS[2].key }); if (activeCurio() !== EXT_CURIOS[2]) return 'another find: ' + activeCurio().key; await road();
+      devFoe(''); ['krakonos', 'wolf'].forEach(k => devFoe(k)); devFoesFight(); const on = await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000); devFoe('');
+      return on && EXP.combat.enemies.map(e => e.key).sort().join() === 'krakonos,wolf' || 'not the chosen foes';
+    });
     await step('locations: the seal window names the boss just beaten in any order, survives a turned phone, shows once', async () => {
       await toHub({ estate: 1 }); closeModal(); const turn = async () => { window.dispatchEvent(new Event('resize')); await sleep(120); };
       const title = () => { const e = $('#modal-root .vmodal[data-vh="seal"] h2'); return e ? e.textContent : ''; };
