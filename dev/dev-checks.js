@@ -345,7 +345,8 @@
         if (G.roster.length !== n0 + 1 || G.roster[n0].id !== h.id) return 'another hero joined the roster';
         const box = $('#summary .sum-freed'); if (!box || !box.textContent.includes(h.name) || !box.querySelector(`img[src*="h-${held}"]`)) return 'the summary does not show who was freed';
         const bad = rescueSummaryBad(); if (bad) return mission + ': ' + bad;
-        returnToVillage(); await sleep(120); if (s.freed) return 'he is still on the stage'; }
+        const with4 = partyHeroes().length; returnToVillage(); await sleep(120); if (s.freed) return 'he is still on the stage';
+        if (_vAtFire.size !== with4 + 1 || [..._vAtFire].pop() !== h.id || !$(`.vwk.vhero[data-a1="${h.id}"]`)) return 'he does not walk home with the party: ' + [..._vAtFire]; }
       await DEV.toRescue({ mission: 'coldkeep', held: 'nun' }); const s = scene(), n0 = G.roster.length; // left for the title in the middle of it
       if (!await waitFor(() => s.freed && s.freed.gate > .2, 15000, 10)) return 'the third cell never opened'; const id = s.freed.hero.id;
       exitToTitle(); await sleep(60); continueGame(); if (!await waitFor(() => !s.busy && !s.partyOff && $('#action-bar [data-act="finishExpedition"]'), 6000)) return 'stuck after Continue';

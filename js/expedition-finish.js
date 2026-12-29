@@ -232,7 +232,8 @@ function confirmNewCampaign(){ confirmModal(
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); newGame(); },Tx('Begin a new campaign')); }
 function returnToVillage(){ if(EXP&&EXP.over)G.sealsSeen=sealsHeld(); // the summary told of it: the village does not say it again
- UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();
+ UI.vReturn=EXP?[...partyHeroes(),EXP.freed].filter(Boolean).map(h=>h.id):null; // a freed hero comes home with them
+ UI.gateGo=null; EXP=null; resetSceneAfterRun();
  save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
 /** The scene as no run left it. */
 function resetSceneAfterRun(){ const s=scene();
