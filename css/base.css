@@ -557,16 +557,17 @@ body.reduce-motion .res .pop{animation:none}
 /* the drawer opens upward from the pill; it scrolls like a house page (the .modal scrollbar rules in Modals share it) */
 .dev-panel{position:fixed;right:max(10px,env(safe-area-inset-right,0px));z-index:171;
  bottom:calc(var(--dev-y,20px) + 50px);
- width:min(380px,calc(100vw - 20px));max-height:min(340px,calc(100dvh - var(--dev-y,20px) - 120px));
+ width:min(380px,calc(100vw - 20px));max-height:min(440px,calc(100dvh - var(--dev-y,20px) - 120px));
  overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:8px 10px 10px}
-.dev-panel[hidden]{display:none}
+.dev-panel[hidden],.dev-body[hidden]{display:none}
 .dev-head{position:sticky;top:-8px;z-index:1;margin:-8px 0 0;padding:8px 0 4px;background:var(--bar-bg);display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:Cinzel,serif;color:var(--gold2);
  font-size:var(--fs-meta);letter-spacing:.06em}
 .dev-info{margin:6px 0 2px;color:var(--dim);font-size:var(--fs-micro)}
 .dev-sec{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 .dev-sec h3{font-size:var(--fs-micro);color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .dev-row{display:flex;flex-wrap:wrap;gap:6px}
-.dev-classes{margin-top:8px}
+.dev-classes,.dev-levels .dev-row+.dev-row{margin-top:8px}
+.dev-go{padding:8px 0;border-block:1px solid var(--line)}
 /* the numbers of js/dev-stats.js: under the top bar, never in the way of a tap */
 #dev-stats{position:fixed;left:6px;top:calc(104px + env(safe-area-inset-top,0px));z-index:169;margin:0;padding:4px 7px;pointer-events:none;
  max-width:calc(100vw - 12px);overflow:hidden;contain:content;background:rgba(4,7,12,.78);color:#bfe3c4;border-radius:4px;

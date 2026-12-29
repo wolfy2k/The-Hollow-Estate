@@ -1,6 +1,6 @@
 /* The Hollow Estate · js/dev-menu.js
-   Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
-   (village: gold, houses, heroes, weeks · road: next camp, ambush · estate: reveal map · combat: win / lose · …).
+   Developer menu: a floating "Dev" pill on every screen opens a drawer: on top "Go to a level" (js/dev-levels.js), then cheats for
+   the screen you are on (village: gold, houses, heroes, weeks · an expedition: js/dev-stage.js · combat: win / lose · …).
    Off for players. Three quick taps on the title in the top bar (village or expedition) turn it on and off; so does ?devmenu=1 / =0.
    Ctrl+Shift+D turns it on and opens it, the drawer's "Hide Dev" turns it off. The choice is remembered in localStorage.
    Never shown inside ?fixture= / ?smoke= runs unless asked.
@@ -8,13 +8,14 @@
    and must load in the order listed in index.html. */
 'use strict';
 const DEVM_KEY='hollow-dev-menu';
-const DEVM={open:false,on:false,scr:'',tick:0,slot:0,taps:/** @type {number[]} */([])};
+/** show: the folded sections opened by hand. */
+const DEVM={open:false,on:false,scr:'',show:/** @type {string[]} */([]),tick:0,slot:0,taps:/** @type {number[]} */([])};
 (function devMenuBoot(){
  const q=new URLSearchParams(location.search),v=q.get('devmenu');
  try{ if(v==='1')localStorage.setItem(DEVM_KEY,'1'); else if(v==='0')localStorage.removeItem(DEVM_KEY);
   DEVM.on=v==='1'||(localStorage.getItem(DEVM_KEY)==='1'&&!/[?&](fixture|smoke|compare)=/.test(location.search)); }catch(e){}
 })();
-/** Which dev page fits right now: title, village, embark, road, estate, combat or summary. */
+/** Which dev page fits right now: title, village, embark, road, estate (inside any place), combat or summary. */
 function devScreen(){
  if(UI.screen==='title'||!G)return 'title';
  if(UI.screen==='hub')return $('#modal-root .vembark')?'embark':'village';
@@ -38,20 +39,34 @@ function devMaxUpgrades(){ UPGRADES.forEach(u=>G.upgrades[u.id]=3); devDone('hou
 function devFillStore(){
  G.store=normalizeStore(Object.fromEntries(Object.keys(PROVISIONS).map(k=>[k,storeCap(k)])));
  devDone('storehouse full'); }
-function devHealAll(){
- G.roster.forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.virtue=null; h.resolved=false; h.breaking=false;
-  h.resting=false; h.restAt=null; h.tavernUsed=false; });
+/** One hero whole, calm and rested. */
+function devMend(h){ h.stress=0; h.affliction=null; h.virtue=null; h.resolved=false; h.breaking=false;
+ h.resting=false; h.restAt=null; h.tavernUsed=false; h.hp=maxHp(h); }
+function devHealAll(){ G.roster.forEach(devMend);
  devDone('roster healed, calm and rested'); }
 function devLevelAll(){ G.roster.forEach(h=>{ h.level=Math.min(maxHeroLevel(),h.level+1);
   h.xp=Math.max(h.xp,xpForLevel(h.level)); h.hp=maxHp(h); });
- devDone('roster +1 level (max 4)'); }
+ devDone('roster +1 level (max '+(maxHeroLevel()+1)+')'); }
+/** The best heroes there are: top level, weapon, armour and training. */
+function devBest(){ const c=TUNE.shop.gearCap; G.roster.forEach(h=>{ h.level=maxHeroLevel(); h.xp=Math.max(h.xp,xpForLevel(h.level));
+  h.weapon=h.armor=h.skill=c; h.hp=maxHp(h); }); devDone(`roster at Level ${maxHeroLevel()+1}, gear +${c}`); }
+function devWeary(){ G.roster.forEach(h=>{ h.stress=clamp(h.stress+40,0,200); }); devDone('roster +40 stress'); }
+/** What the builders are on stands now. */
+function devJobDone(){ const j=villageJob(); if(j)villageJobWeek(true); devDone(j?'the builders are done':'the builders have no job'); }
+/** A worksite stands on the first free plot. */
+function devSite(id){ const p=worksFreePlots()[0]; if(p==null){ toast('DEV · no free plot'); return; }
+ worksRaise(id,p); devDone(WORKSITES[id].n+' stands'); }
+/** The Archive: every week is paid for, and every foe is met and known. */
+function devBook(){ const b=bookData(); b.read=bookPages(); b.known=Object.keys(ENEMIES);
+ b.known.forEach(k=>{ b.foes[k]=b.foes[k]||{w:G.week,n:1}; }); devDone('the Archive is open: every week and every foe'); }
 function devXp(n){ G.roster.forEach(h=>{ h.xp+=n; }); devDone(`roster +${n} XP`); }
 function devTrinkets(){ G.trinkets=[...new Set([...G.trinkets,...TRINKETS.map(t=>t.id)])]; devDone('every trinket is yours'); }
 function devNextWeek(){
  passWeek();
  devDone('week '+G.week+': relief, recruits, shop and worksites rolled'); }
-/** The next visitor who has a reason to come (tap again for another). */
-function devVisit(){ const k=visitTurn(); if(k)visitCome(k); devDone(k?'visitor: '+VISITORS[k].n:'nobody has a reason to come'); }
+/** This visitor waits in the village ('' = the next one who has a reason to come); what his choice needs may be missing. */
+function devVisit(who=''){ const k=who||visitTurn(); if(k)visitCome(k);
+ devDone(k?'visitor: '+VISITORS[k].n:'nobody has a reason to come'); }
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
 /** Every class counts as freed: the Stagecoach may bring all of them, and an open rescue is off the board. */
@@ -69,16 +84,12 @@ function devHire(list){ const q=G.quests;
 function devHireSec(){ const m=devMissing(),all=m.length>1?[['All '+m.length,'hireAll']]:[];
  return m.length?[['Hire a new hero (free)',[...all,...m.map(c=>[CLASSES[c].name,'hire_'+c])]]]:[]; }
 function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furthest camp: '+G.path.best); }
-function devEstate(){ G.locations.estate='discovered'; revealInitialQuests(); devDone('the estate is discovered, quests posted'); }
-/** Discover the Drowned Mine as a real discovery would: its first two notices are posted. */
-function devMine(){ G.locations.mine='discovered'; revealInitialQuests(); devDone('the drowned mine is discovered, quests posted'); }
 /** Title screen: a fresh campaign with the old rich test village (every house, 1200g, full storehouse). */
 function devQuickStart(){
  const go=()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); closeModal();
   G.gold=1200; G.trinkets=['t2','t6']; devRaiseAll(); devFillStore(); };
  if(load())confirmModal('DEV: replace the saved campaign with a fresh, fully built village?',go); else go(); }
 /* ---------- expedition (road + estate) ---------- */
-function devLight(){ EXP.torch=100; devDone('lantern full'); }
 function devPartyHeal(){
  partyHeroes().forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.resolved=false; h.breaking=false; });
  const C=EXP.combat;
@@ -87,7 +98,6 @@ function devPartyHeal(){
 function devPack(){ Object.keys(PROVISIONS).forEach(k=>EXP.prov[k]=(EXP.prov[k]||0)+2); devDone('+2 of every provision in the pack'); }
 function devPackGold(){ EXP.gold+=250; devDone('+250 gold carried'); }
 function devReveal(){ EXP.map.rooms.forEach(r=>{ r.scouted=true; }); devDone('map revealed'); }
-function devObjective(){ EXP.objectiveDone=true; checkObjective(); devDone('objective marked done'); }
 function devEnd(ok){ if(EXP.combat){ EXP.combat=null; EXP.combatState=null; }
  finishExpedition(ok); devMenuRender(); toast('DEV · expedition ended '+(ok?'(success)':'(failed: spoils lost)')); }
 /** Exterior: hop into the next crossroads without walking (marked cleared: no fight, no find). */
@@ -139,8 +149,8 @@ function devLineupHTML(){ const hs=partyHeroes(),slot=Math.min(DEVM.slot,hs.leng
  const ranks=hs.map((h,i)=>uiBtn({label:`${i+1} · ${CLASSES[h.cls].name}`,act:'devSlot',a1:i,size:'bar',pressed:i===slot}));
  const classes=Object.keys(CLASSES).map(c=>uiBtn({label:CLASSES[c].name,act:'devSetClass',a1:c,size:'bar',
   pressed:inParty.has(c)}));
- return `<section class="dev-sec"><h3>Lineup · pick a rank, then a class</h3><div class="dev-row">${ranks.join('')}</div>
-  <div class="dev-row dev-classes">${classes.join('')}</div></section>`; }
+ return devFold('Lineup · pick a rank, then a class',`<div class="dev-row">${ranks.join('')}</div>
+  <div class="dev-row dev-classes">${classes.join('')}</div>`); }
 /* ---------- combat ---------- */
 function devCombatReady(){ const C=EXP.combat;
  if(!C||C.ending){ toast('DEV · no fight to change'); return null; }
@@ -164,7 +174,7 @@ async function devStress(){ const C=devCombatReady(); if(!C)return;
 /* ---------- general ---------- */
 function devSpeed(v){ scene().speed=v; devDone('animation speed ×'+v); }
 function devWipeSave(){ confirmModal('DEV: delete the saved campaign and go back to the title screen?',()=>{
- localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
+ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); localStorage.removeItem(DEVL_KEY);
  G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); }); }
 function devShow(){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(e){} }
 function devHide(){ dstatOn(false); try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
@@ -177,9 +187,10 @@ const DEV_ACTS={
  quick:devQuickStart, g100:()=>devGold(100), g1000:()=>devGold(1000), g0:()=>devGold(null),
  cr10:()=>devRes('crests',10), bu10:()=>devRes('busts',10), raise:devRaiseAll, own:devOwnAll, upg:devMaxUpgrades,
  store:devFillStore, heal:devHealAll, lvl:devLevelAll, xp2:()=>devXp(2), xp5:()=>devXp(5),
- trink:devTrinkets, week:devNextWeek,visit:devVisit, coach:devRecruits,
- camp1:()=>devCamps(1), camp5:()=>devCamps(5), estate:devEstate, mine:devMine,
- light:devLight, phealth:devPartyHeal, pack:devPack, pgold:devPackGold, reveal:devReveal, obj:devObjective,
+ trink:devTrinkets, week:devNextWeek, visit:()=>devVisit(), coach:devRecruits, best:devBest, weary:devWeary, job:devJobDone, book:devBook,
+ ...Object.fromEntries(Object.keys(VISITORS).map(k=>['visit_'+k,()=>devVisit(k)])),
+ ...Object.fromEntries(Object.keys(WORKSITES).map(k=>['site_'+k,()=>devSite(k)])),
+ camp1:()=>devCamps(1), camp5:()=>devCamps(5), phealth:devPartyHeal, pack:devPack, pgold:devPackGold, reveal:devReveal,
  endOk:()=>devEnd(true), endBad:()=>devEnd(false), nextCamp:devNextCamp, step:devStep, ambush:devAmbush, fight:devFightHere,
  win:devWin, kill1:devKillOne, lose:devLose, foes1:devFoes1, stress:devStress,
  sp1:()=>devSpeed(1), sp2:()=>devSpeed(2), sp4:()=>devSpeed(4), wipe:devWipeSave, hide:devHide};
@@ -187,43 +198,51 @@ const DEV_ACTS={
 const DEV_CAMPAIGN=[
  ['Treasury',[['+100 gold','g100'],['+1000 gold','g1000'],['Gold 0','g0'],['+10 crests','cr10'],['+10 busts','bu10']]],
  ['Village',[['Raise all houses','raise'],['Own all charters','own'],['Max upgrades','upg'],['Fill storehouse','store'],
-  ['All trinkets','trink']]],
- ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['New recruits','coach'],
-  ['Discover all heroes','heroes']]],
- ['Time & road',[['Next week','week'],['Next visitor','visit'],
-   ['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the estate','estate'],
-  ['Discover the mine','mine']]]];
-const DEV_PARTY=['Party',[['Heal & calm party','phealth'],['Full lantern','light'],['+2 of each provision','pack'],
- ['+250 gold carried','pgold']]];
+  ['All trinkets','trink'],['Finish the builders’ job','job'],['Read the whole Archive','book']]],
+ ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['Best level & gear','best'],
+  ['+40 stress','weary'],['New recruits','coach'],['Discover all heroes','heroes']]],
+ ['Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5']]],
+ ['A visitor waits',[['Whose turn it is','visit'],...Object.keys(VISITORS).map(k=>[VISITORS[k].n,'visit_'+k])],true]];
+const DEV_PARTY=['Party',[['Heal & calm party','phealth'],['+2 of each provision','pack'],['+250 gold carried','pgold']]];
+/** The worksites not built yet. */
+function devSitesSec(){ const w=Object.keys(WORKSITES).filter(k=>!worksData().sites[k]);
+ return w.length?[['Raise a worksite',w.map(k=>[WORKSITES[k].n,'site_'+k])]]:[]; }
 const DEV_END=['End the expedition',[['Success','endOk'],['Failure (spoils lost)','endBad']]];
-/** Sections of the dev drawer for a screen: [title, [[label, key], ...]] each. */
+/** Sections of the dev drawer for a screen: [title, [[label, key], ...], folded] each. */
 function devSections(scr){
  if(scr==='title')return [['Start',[['Quick start: built village','quick']]]];
- if(scr==='village'||scr==='embark')return [...DEV_CAMPAIGN.slice(0,3),...devHireSec(),...DEV_CAMPAIGN.slice(3)];
- if(scr==='combat')return [['Fight',[['Win now','win'],['Kill one foe','kill1'],['Foes to 1 HP','foes1'],['Lose (party dies)','lose']]],
-  ['Party',[['Heal & calm party','phealth'],['+40 stress (resolve test)','stress'],['Full lantern','light']]]];
+ if(scr==='village'||scr==='embark')return [...DEV_CAMPAIGN.slice(0,3),...devHireSec(),
+  ...DEV_CAMPAIGN.slice(3),devPlacesSec(),...devSitesSec()];
+ if(scr==='combat')return [['Fight',[['Win now','win'],['Kill one foe','kill1'],['Foes to 1 HP','foes1'],['Lose (party dies)','lose'],
+   ['A foe casts its shadow','omen']]],['Party',[['Heal & calm party','phealth'],['+40 stress (resolve test)','stress']]],
+  devStageSecs('road')[0]];
  if(scr==='road')return [['Road',[['Travel to next camp','nextCamp'],['Next crossroads','step'],['Ambush now','ambush']]],
-  DEV_PARTY,DEV_END];
- if(scr==='estate')return [['Estate',[['Reveal map','reveal'],['Fight in this room','fight'],['Objective done','obj']]],DEV_PARTY,DEV_END];
+  DEV_PARTY,...devStageSecs(scr),DEV_END];
+ if(scr==='estate'){ const [rooms,...more]=devStageSecs(scr); return [rooms,DEV_PARTY,...more,DEV_END]; }
  return [];
 }
-const DEV_TITLES={title:'Title',village:'Village',embark:'Road Gate',road:'Mountain Road',
- estate:'Estate',combat:'Combat',summary:'Summary'};
-function devMenuHTML(scr){
- const sec=(t,items)=>`<section class="dev-sec"><h3>${t}</h3><div class="dev-row">${
-  items.map(([label,key])=>uiBtn({label,act:'devDo',a1:key,size:'bar',tone:key==='lose'||key==='endBad'?'danger':''})).join('')
-  }</div></section>`;
+const DEV_TITLES={title:'Title',village:'Village',embark:'Road Gate',road:'Mountain Road',combat:'Combat',summary:'Summary'};
+/** A long section: only its name until it is tapped. */
+function devFold(t,body){ const open=DEVM.show.includes(t);
+ const name=uiBtn({label:`${open?'▾':'▸'} ${t}`,act:'devShut',a1:t,size:'sm',flat:true,attrs:`aria-expanded="${open}"`});
+ return `<section class="dev-sec"><h3>${name}</h3>
+  <div class="dev-body"${open?'':' hidden'}>${body}</div></section>`; }
+function devShut(t){ const S=DEVM.show,i=S.indexOf(t); if(i<0)S.push(t); else S.splice(i,1); devMenuRender(); }
+function devSec(t,items,folded=false){ if(!items.length)return '';
+ const row=`<div class="dev-row">${items.map(([label,key])=>uiBtn({label,act:'devDo',a1:key,size:'bar',
+  tone:key==='lose'||key==='endBad'?'danger':''})).join('')}</div>`;
+ return folded?devFold(t,row):`<section class="dev-sec"><h3>${t}</h3>${row}</section>`; }
+function devMenuHTML(scr){ const sec=devSec;
  const general=[];
  if(UI.screen==='expedition')general.push(['Speed ×1','sp1'],['Speed ×2','sp2'],['Speed ×4','sp4']);
  if(G)general.push(['Delete save','wipe']); general.push(['Hide Dev','hide']);
  const page=devSections(scr),lineup=(scr==='road'||scr==='estate')&&EXP&&EXP.party.length>0;
  const x=uiX('devToggle');
- return `<div class="dev-head"><b>DEV · ${DEV_TITLES[scr]||scr}</b>${x}</div>
+ return `<div class="dev-head"><b>DEV · ${DEV_TITLES[scr]||devShort(missionLocation(mission()))}</b>${x}</div>
   ${G?`<p class="dev-info">Week ${G.week} · ${G.gold}g · ◆${G.crests} · ♟${G.busts} · best camp ${G.path.best||0}${
    EXP&&UI.screen==='expedition'?` · depth ${EXP.depth||0} · light ${Math.round(EXP.torch)}`:''}</p>`:''}
-  ${page.length?page.map(([t,it],i)=>sec(t,it)+(i===0&&lineup?devLineupHTML():'')).join('')
-   :'<p class="dev-info">Nothing to cheat on this screen.</p>'}
-  ${sec('Music',[['As the place','mus_'],...Object.keys(THEMES).map(k=>[k,'mus_'+k])])}
+  ${devLevelsHTML()}${page.map(([t,it,f])=>sec(t,it,f)).join('')}${lineup?devLineupHTML()+devFoesHTML():''}
+  ${sec('Music',[['As the place','mus_'],...Object.keys(THEMES).map(k=>[k,'mus_'+k])],true)}
   ${sec('Performance',DSTAT.on?[['Stats off','stats'],['Copy report','statsCopy'],['Start over','statsNew'],
    ['Test tone','sndTone']]:[['Stats on screen','stats']])}
   ${sec('General',general)}`; }
@@ -262,4 +281,4 @@ DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.
  // check-ok (real-time UI poll)
 devMenuMount();
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({devDo, devToggle, devSlot, devSetClass});
+registerFns({devDo, devToggle, devSlot, devSetClass, devShut});
