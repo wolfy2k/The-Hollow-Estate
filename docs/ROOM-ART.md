@@ -1,36 +1,51 @@
-# Room art: the estate's painted things
+# Room art: the painted things of every place
 
-The strongbox, the timber doors and the estate's furniture are **modelled in Blender, painted over by a script and shown as pictures**.
+The strongbox, doors, furniture and curios of the estate, the prisons and the mine, the finds and camps of the Mountain Road and what stands on the
+Summit are **modelled in Blender, painted over by a script and shown as pictures**.
 The game stays 2D: no 3D engine, nothing to install, it runs from `file://`. Blender is a workshop tool only.
 
 | What | Where |
 |---|---|
-| Models, one function per thing | `dev/blender/furniture.py`, `chest.py`, `door.py` (shared kit: `kit.py`) |
+| Models, one function per thing | `dev/blender/chest.py`, `door.py`, `furniture.py`, `prison.py`, `mine.py`, `road.py`, `summit.py` (shared kit: `kit.py`) |
 | The painted look (brush clumps, bands of light, ink, hatching, snow) | `dev/blender/paint.py` |
-| Render, paint, lay on sheets | `dev/blender/build.py` |
-| The sheets | `assets/r-chest.webp`, `r-door.webp`, `r-rooms.webp` (about 380 KB) |
+| Render, paint, lay on sheets | `dev/blender/build.py` (`SHEETS`: which picture lies on which sheet, how large) |
+| The sheets | `assets/r-<sheet>.webp`, twelve, about 1.9 MB together |
 | Where each thing lies on its sheet (written by `build.py`, never by hand) | `js/data-room-art.js` (`ROOM_ART`) |
-| Setting them into rooms, turning lid and leaves | `js/scene-room-art.js` |
+| Setting them into the scene, turning lid and leaves | `js/scene-room-art.js` |
 
-Used by the estate, the prisons and the mine (shelves, racks, grilles, fires, pegs, crates, rubble), the strongbox also by the road's stash and the
-summit's weather hut. Prison gates and mine doorways are still drawn in code, and so are windows, stairs, portraits, trophies and all curios but the strongbox.
+Each place loads **only its own sheets** (`roomSheets()`), those of the last place are let go:
+
+| Place | Sheets | Drawn by |
+|---|---|---|
+| everywhere | `chest` | `propChest` |
+| estate | `rooms` `door` `curios` `finds` | `ROOM_WALL`, `ROOM_FLOOR`; `scene-props.js`, `scene-props-rooms.js` |
+| prisons | the estate's and `prison` | `scene-interior-prison.js` |
+| mine | `rooms` `mine` `minefinds` | `scene-interior-mine-decor.js`, `scene-props-mine.js` |
+| road | `road` `camp` `sign` | `ROAD_FINDS` in `scene-exterior-finds.js`, `scene-exterior-camp.js`, `scene-exterior-props.js` (signpost) |
+| summit | `summit` `sign` | `scene-props-summit.js`, waymarks in `scene-interior-summit-ground.js` |
+
+Still drawn in code, on purpose: walls, floors, windows, stairs, sconces, the painted sitters inside the frames, trees and landscape, the ice hole, and everything
+that is alive (flames, smoke, snow over a foot, mist, frost glints).
 
 ## Commands
 ```
 python -m venv ~/bpy && ~/bpy/bin/pip install bpy==5.3.1 numpy scipy pillow opencv-python-headless OpenEXR   # Python 3.13
-~/bpy/bin/python dev/blender/build.py render <dir> [chest|door|<furniture name> ...]   # no names: everything, about a quarter of an hour
-~/bpy/bin/python dev/blender/build.py pack <dir>                                       # seconds: paints, writes the sheets and the table
+~/bpy/bin/python dev/blender/build.py render <dir> [<sheet>|<piece> ...]   # no names: everything, about two hours on four cores
+~/bpy/bin/python dev/blender/build.py pack <dir> [<sheet> ...]             # seconds: paints, writes the sheets and the table
 ```
-`<dir>` keeps the clean renders (`.exr`, big, not in git: use `.tmp/room-art`). `pack` needs **all** of them there, so render everything once, then only what
-you change. `SPP` = samples (24 is enough, the painting hides noise), `THREADS` = cores.
+`<dir>/<model>/` keeps the clean renders (`.exr`, big, not in git: use `.tmp/room-art`). `pack` needs **all** pieces of the sheets it is asked for, so render a
+sheet once whole, then only what you change. `SPP` = samples (24 is enough, the painting hides noise), `THREADS` = cores.
 Look at the result with `npm run shot -- "?fixture=explore"` (or `stash`), then `npm run verify`.
 
 ## Change or add a thing
-1. A function in `furniture.py`: 1 unit = 100 px of the stage, floor `z` 0, the wall at `y` > 0, the viewer in front at `y` < 0. Its last line returns the window
-   `(x0,x1,z0,z1)` it is rendered in. Add it to `PIECES`, and its name to `NAMES` in `build.py`. Two variants (`v` 0 and 1) keep a room from repeating itself.
+1. A function in the place's model file: 1 unit = 100 px of the stage, floor `z` 0, the wall at `y` > 0, the viewer in front at `y` < 0. Its last line returns the window
+   `(x0,x1,z0,z1)` it is rendered in. Add it to `PIECES`, and its name to its sheet in `SHEETS` (`build.py`). Two variants (`v` 0 and 1) keep a room from repeating itself.
 2. In `js/scene-room-art.js` a row in `ROOM_WALL` (stands against the wall: how much of its place and of the wall's height it takes) or `ROOM_FLOOR`
    (stands free: half width of its shadow). `turn` / not `one` = it may be shown the other way round.
 3. Its key in a room's list: `INT_ROOMS` (`js/scene-interior-rooms.js`), `PRISON_ROOMS`.
+4. A **find or curio** instead: `propPic(ctx,sheet,name,x,y)` on its ground point; on the road a row in `ROAD_FINDS` (snow over its foot, glints, what moves).
+   A part that swings (key, bell, bucket, curtain) is a layer of its own, `<piece>.<layer>`, hung on its hook with `propPart`. What changes when it was used
+   (box open, beacon lit, load dug out) is a layer too, laid over the same body. Its left edge for the errand hero comes from the sheet (`picFoot`).
 
 ## What makes it look like the rest of the game
 - **Light is the same on everything** (`light()`): a warm lantern from the left, cold window light from the right. Do not light a thing on its own.
@@ -38,6 +53,8 @@ Look at the result with `npm run shot -- "?fixture=explore"` (or `stash`), then 
   objects. Numbers from `GOLD` on are small treasure: thin ink, rich colour. Numbers in `RESERVED` (`kit.py`) mean something to `paint.py`: snow, passage, gold.
 - **Dark and dull colours.** The painting lifts and hardens them: a red that looks right in Blender is pink in the room. Start a third darker than you want it.
 - Edges are hewn, boards differ, things lean a little. A clean box looks like a computer drew it.
+- Outdoors every piece gets **snow over its foot** in the game (`extSnowBase`), or it stands on the snow like a cut-out. `tone` in `SHEETS` cools what stands
+  further back (fence, wall, milestone). Things too thin for the light, needles above all, come out black: make them paler and thicker.
 - `lohi` in `SHEETS` (`build.py`) is the span of light pressed into bands. It is **pinned**: measured anew per layer, the lid would change colour when it opens.
 
 ## What moves is never a row of frames
@@ -46,12 +63,15 @@ A strip of frames would be ten times the download and could not follow the camer
   `lidU` 0..1 is the opening, `chestLidTurn` its weight (heaved up, falls back, rebounds). `full` fades to `bare` while the light of the gold goes out.
 - **Doors** (`roomLeaf`): frame and two leaves; a turning leaf is drawn in narrow upright strips, each as high as its distance makes it. Closed and ajar are kept as
   pictures (`roomDoorRest`), only a door that is just moving is drawn anew. The line of light under a door shows only while it is shut.
-- **Fires**: the hearth is a picture, the flames are the road camp's (`campFlames`).
+- **Fires**: the hearth is a picture, the flames are the road camp's (`campFireArt`), candles `pFlame`.
 
 ## Bounds
-- Memory: all three sheets unpacked are about 10 MB; `BUDGET.memory` in `dev/dev-perf.js` has 2 MB to spare with them. Before adding much, make something smaller
-  (`to` in `SHEETS` = px per unit on the sheet).
-- A room waits for its pictures (`intAhead`, six seconds at most), and a sheet that comes later still has everything painted again (`roomPicCame`).
-- On `file://` a canvas with a picture on it cannot be read back: a test that measures pixels uses the outline from `ROOM_ART` (`dev/dev-errand.js`).
-- The strongbox's left edge is in `FOOT_EXT` / `FOOT_ROOM` (`js/scene-errand.js`), the hero stops there; the `errand` suite measures it.
+- Memory: the sheets of one place unpacked are 10 MB (summit) to 24 MB (mine). `BUDGET.memory` in `dev/dev-perf.js` is measured with a fight in every place
+  (`perf finds`); only a sheet of its own keeps a new place from weighing on the others. Before adding much, make something smaller (`to` in `SHEETS` = px per
+  unit on the sheet).
+- A place waits for its pictures (`roomPicsAhead`, six seconds at most), and a sheet that comes later still has everything painted again (`roomPicCame`).
+- On `file://` a canvas with a picture on it cannot be read back: a test that measures pixels uses their outlines (`DEV.outlines()`).
+- The left edge of every find is in `FOOT_EXT` / `FOOT_ROOM` (`js/scene-errand.js`), the hero stops there; the `errand` suite measures it. So snow over a foot
+  must not reach further out than the thing itself.
+- `check` fails when a picture on a sheet is named nowhere in the code.
 - Not for heroes, foes or village houses: their paintings are the game's look (`docs/FIGURES.md`, `docs/VILLAGE.md`).

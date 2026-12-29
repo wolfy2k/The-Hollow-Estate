@@ -70,7 +70,7 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  AHEAD.q.length=0; _departAt='';
  const leg=EXP.roadLeg,next=leg?[leg.to]:to>=0?[to]:EXP.map.adj[EXP.room]||[];
  const rooms=[EXP.room,...next].map(id=>EXP.map.rooms[id]).filter(Boolean);
- partyAhead(partyHeroes());
+ roomPicsAhead(); partyAhead(partyHeroes());
  if(road)aheadProp('road:'+road,g=>drawExteriorObject(g,0,EXP.room,0,false,1,road));
  if(ext)aheadProp('scenery',extSceneryAhead);
  const posts=ext||summitOn();
@@ -108,6 +108,7 @@ function departAhead(camp){ const kept=(G.path.depart||{})[camp],at=[camp,!!kept
  const map=kept||{rooms:[{id:0,x:d,y:0,type,depth:d,camp,visited:true,cleared:true,curio:null}],edges:[],adj:[[]],depth:[d]};
  const exp=/** @type {any} */({mode:'exterior',map,room:0,depth:d,maxDepth:d,camp,startCamp:camp,party:[],prov:{},torch:100,storm:0});
  AHEAD.q=AHEAD.q.filter(j=>!j.key.startsWith('depart:'));
- aheadBehind('depart:',[G,exp,'expedition'],()=>UI.screen==='hub'&&_departAt===at,()=>{ aheadProp('scenery',extSceneryAhead);
+ aheadBehind('depart:',[G,exp,'expedition'],()=>UI.screen==='hub'&&_departAt===at,()=>{
+  roomPicsAhead(); aheadProp('scenery',extSceneryAhead);
   aheadProp('start',g=>{ drawExteriorObject(g,0,0,0,false); extSnowBase(g,0,0,44,15); }); // and the drift by its signpost
   aheadJob('burn',()=>!!burnField()); extCountryAhead(); }); }

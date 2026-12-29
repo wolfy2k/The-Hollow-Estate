@@ -5,28 +5,16 @@
    and must load in the order listed in index.html. */
 'use strict';
 const EXT_ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-/** Carved Bohemian stone distance milepost beside the road, etched with the stretch Roman numeral. */
-function extDrawMilepost(ctx,x,y,k,num){
- ctx.save(); ctx.translate(x,y); ctx.scale(k,k); sheetLay(ctx,'milepost|'+num,-20,-50,44,60,g=>milepostArt(g,num)); ctx.restore(); }
-function milepostArt(ctx,num){
- ctx.fillStyle='rgba(3,6,12,.52)'; ctx.beginPath(); ctx.ellipse(2,2,20,5.5,0,0,6.283); ctx.fill();
- const mg=ctx.createLinearGradient(-12,-46,13,2); mg.addColorStop(0,'#637b96'); mg.addColorStop(.55,'#314359');
- mg.addColorStop(1,'#141e2c');
- ctx.fillStyle=mg; ctx.strokeStyle='#050811'; ctx.lineWidth=2.2;
- ctx.beginPath(); ctx.moveTo(-12,1); ctx.lineTo(-10,-34); ctx.quadraticCurveTo(0,-48,10,-34);
- ctx.lineTo(12,1); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.fillStyle='rgba(10,15,24,.72)'; ctx.beginPath(); ctx.roundRect(-7,-29,14,16,3); ctx.fill();
- ctx.fillStyle='rgba(220,234,248,.82)'; ctx.font='700 9.5px Cinzel,serif'; ctx.textAlign='center';
- ctx.fillText(EXT_ROMAN[(Math.max(1,num)-1)%EXT_ROMAN.length],0,-17.5);
- ctx.fillStyle='rgba(222,239,255,.88)'; ctx.beginPath(); ctx.moveTo(-11,-33);
- ctx.quadraticCurveTo(0,-49,11,-33); ctx.quadraticCurveTo(0,-38,-11,-33); ctx.closePath(); ctx.fill();
- ctx.fillStyle='rgba(208,228,248,.74)'; ctx.beginPath(); ctx.ellipse(0,1,16,4.2,0,Math.PI,0); ctx.fill();
-}
+/** A milestone, the number of the stretch on its plate. */
+function extDrawMilepost(ctx,x,y,k,num){ roomPiece(ctx,'road','mile',x,y,100*k); ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+ sheetLay(ctx,'milepost|'+num,-10,-32,20,20,g=>{ g.fillStyle='rgba(206,218,234,.85)'; g.font='700 9.5px Cinzel,serif'; g.textAlign='center';
+  g.fillText(EXT_ROMAN[(Math.max(1,num)-1)%EXT_ROMAN.length],0,-19.2); }); ctx.restore(); }
 /** Is a signpost board pointed at, so that the road lights up ahead? */
 function extRoadLit(s){ return !!EXP&&!EXP.combat&&!EXP.roadLeg&&!s.transit&&s.walking<.3&&s.hoverDoor!=null; }
+const ROAD_VERGE=['wall','fence','rocks','rails'];
 /* Layer 5: Near roadside stone walls, estate iron railings, boulders, mileposts & hover trail highlight. */
 function extDrawRoadside(ctx,s,camX){
- const walls=extRoadWallCache(),depth=(EXP&&EXP.depth)||0,pool=depth>=10?walls.length:walls.length-1;
+ const depth=(EXP&&EXP.depth)||0,pool=ROAD_VERGE.length-(depth>=10?0:1);
  const scroll=camX*.88,step=PORTRAIT?260:320;
  const i0=Math.floor((scroll-220)/step),i1=Math.ceil((scroll+VW+220)/step);
  const baseY=FLOOR-pathUp()-5,k=PORTRAIT?.72:(SHORT?.76:1);
@@ -37,8 +25,7 @@ function extDrawRoadside(ctx,s,camX){
   if(h1<.16){ extDrawMilepost(ctx,x,baseY+2,k,Math.max(1,Math.floor(depth/5)+1)); continue; }
   if(h1<.44)continue;
   const idx=depth>=14&&h2>.62?3:Math.floor(h2*pool);
-  const spr=walls[idx],w=spr.width/WALL_PX*k,h=spr.height/WALL_PX*k;
-  ctx.drawImage(spr,x-w/2,baseY-h*.86,w,h);
+  roomPiece(ctx,'road',ROAD_VERGE[idx],x,baseY+4*k,100*k);
  }
  if(extRoadLit(s)){
   const rm=EXP.map&&EXP.map.rooms&&EXP.map.rooms[EXP.room];

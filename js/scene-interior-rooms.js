@@ -20,9 +20,6 @@ function intLook(r){ if(prisonOn())return prisonLook(r); if(mineOn())return mine
 /** What is drawn in code; the furniture is painted (js/scene-room-art.js). */
 const INT_PIECES=()=>({...ROOM_WALL_PIECES,slit:intSlit,ghost:intGhost});
 function intMix(c,v){ return `rgb(${c.map(x=>clamp(Math.round(x*v),0,255)).join()})`; }
-/** Upright box lit from the left, inked: x centre, y top. */
-function intBox(q,x,y,w,h,c,lw=1.6){ intFade(q,x-w/2,y,w,h,x-w/2,0,x+w/2,0,[[0,intMix(c,1.12)],[.5,intMix(c,.86)],[1,intMix(c,.5)]]);
- q.strokeStyle=INT_INK; q.lineWidth=lw; q.strokeRect(x-w/2,y,w,h); }
 
 /* ---- stone rooms ---- */
 /** Dressed blocks in uneven courses: the vault and the cellar. */

@@ -84,37 +84,13 @@ function drawRoomPropKind(ctx,t,room,x,y,spent=false){
    echostone:propEchoStone,shrine:propShrine,shelterfire:propShelterFire,summitcross:propSummitCross,weatherhut:propWeatherHut,
    stocks:propStocks,ledger:propLedger}[kind]; if(f)f(ctx,t,x,y,spent); }
 }
-/* Ancestor's portrait: carved, tarnished gilt frame round a dark oil painting, slashed across the canvas. Baked once;
+/* Ancestor's portrait on its easel: a carved gilt frame (both painted, sheet `curios`) round a dark oil painting,
+   slashed across the canvas. Baked once;
    only the eyes are drawn live (the gaze drifts, the lids close now and then). */
-function propPortrait(ctx,t,x,y){ const sp=campBake('room-portrait',168,214,g=>{ g.translate(84,270);
-   portraitFrame(g);
-   g.save(); g.beginPath(); g.rect(-52,-240,104,154); g.clip(); portraitSitter(g); portraitDamage(g); g.restore();
-   g.strokeStyle='rgba(6,8,12,.9)'; g.lineWidth=2.5; g.strokeRect(-52,-240,104,154); },.8);
- ctx.save(); ctx.shadowColor='rgba(2,4,8,.8)'; ctx.shadowBlur=14; ctx.shadowOffsetX=8; ctx.shadowOffsetY=9; // its shadow on the wall
- ctx.drawImage(sp,x-84,y-270,168,214); ctx.restore(); portraitEyes(ctx,t,x,y); }
-/** The gilt frame: three mouldings, a running leaf between them, a shell at each corner and each middle. */
-function portraitFrame(g){ const F=g.createLinearGradient(-68,-256,68,-70);
- [[0,'#d9b56c'],[.3,'#a98140'],[.6,'#6e5226'],[1,'#3a290f']].forEach(([a,c])=>F.addColorStop(Number(a),String(c)));
- g.fillStyle=F; g.fillRect(-69,-257,138,188); g.strokeStyle=INT_INK; g.lineWidth=2.6; g.strokeRect(-69,-257,138,188);
- for(const [o,w,c] of /** @type {[number,number,string][]} */([[3,1.4,'rgba(255,236,180,.55)'],[5.2,2,'rgba(24,14,4,.6)'],[12.6,2,
-  'rgba(24,14,4,.65)'],
-  [14.4,1.3,'rgba(255,232,170,.45)']])){ g.strokeStyle=c; g.lineWidth=w; g.strokeRect(-69+o,-257+o,138-2*o,188-2*o); }
- const leaf=(a,b,r)=>{ g.save(); g.translate(a,b); g.rotate(r); g.beginPath(); g.moveTo(-5,0); g.quadraticCurveTo(0,-5.4,5.4,-.6);
-  g.quadraticCurveTo(0,3.6,-5,0);
-  g.fillStyle='rgba(30,18,6,.7)'; g.fill(); g.translate(-.7,-.9); g.beginPath(); g.moveTo(-4.4,0); g.quadraticCurveTo(0,-4.4,4.6,-.6);
-   g.quadraticCurveTo(0,2.4,-4.4,0);
-  g.fillStyle='#caa257'; g.fill(); g.strokeStyle='rgba(255,240,196,.6)'; g.lineWidth=.7; g.beginPath(); g.moveTo(-3.6,-.4);
-   g.lineTo(3.6,-1.4); g.stroke(); g.restore(); };
- for(let i=0;i<11;i++){ const a=-50+i*10; leaf(a,-248,i%2?.35:-.35); leaf(a,-78,i%2?.35:-.35); }
- for(let i=0;i<16;i++){ const b=-238+i*10; leaf(-60,b,1.571+(i%2?.35:-.35)); leaf(60,b,1.571+(i%2?.35:-.35)); }
- for(const [a,b,k] of [[-61,-249,1],[61,-249,1],[-61,-77,1],[61,-77,1],[0,-251,.9],[0,-76,.8]]){ g.save(); g.translate(a,b); g.scale(k,k);
-  for(let i=0;i<8;i++){ g.save(); g.rotate(i*.785); g.beginPath(); g.ellipse(0,-6,3.4,5.6,0,0,6.283); intInk(g,'#b98f48',1);
-   g.fillStyle='rgba(255,240,196,.5)';
-   g.beginPath(); g.ellipse(-1,-7.4,1,2.6,0,0,6.283); g.fill(); g.restore(); }
-  g.beginPath(); g.arc(0,0,4,0,6.283); intInk(g,'#e2bd72',1.2); g.fillStyle='rgba(255,250,226,.8)'; g.beginPath();
-   g.arc(-1.2,-1.3,1.2,0,6.283); g.fill(); g.restore(); }
- intFade(g,-69,-120,138,51,0,-120,0,-69,[[0,'rgba(20,30,24,0)'],[1,'rgba(20,30,24,.5)']]); campGrain(g,-69,-257,138,188,5,.3,.12);
-  } // tarnish creeping up
+function propPortrait(ctx,t,x,y){ const sp=campBake('room-portrait',104,154,g=>{ g.translate(52,240); g.beginPath();
+   g.rect(-52,-240,104,154); g.clip(); portraitSitter(g); portraitDamage(g); },.8);
+ propShade(ctx,x,y,104); propPic(ctx,'curios','easel',x,y); y-=5; // it stands on the ledge
+ ctx.drawImage(sp,x-52,y-240,104,154); portraitEyes(ctx,t,x,y); propPic(ctx,'curios','frame',x,y); }
 /** A soft brush of colour (oil paint has no outlines). */
 function oilDab(g,x,y,rx,ry,c,a=1,rot=0){ g.save(); g.translate(x,y); g.rotate(rot); g.scale(rx,ry);
  const q=g.createRadialGradient(0,0,0,0,0,1);

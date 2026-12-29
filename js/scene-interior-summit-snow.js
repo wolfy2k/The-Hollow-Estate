@@ -5,6 +5,18 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+const SUM_STONE=['#a2aab8','#5c6472','#262b36'];
+/** A closed, smooth, irregular outline round (x,y) as the current path. */
+function sumBlob(g,x,y,rx,ry,sd,n=11,j=.2){ const p=[],m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ for(let i=0;i<n;i++){ const a=i/n*6.283,k=1-j/2+j*extHash(sd+i*1.37); p.push([x+Math.cos(a)*rx*k,y+Math.sin(a)*ry*k]); }
+ const s=m(p[n-1],p[0]); g.beginPath(); g.moveTo(s[0],s[1]);
+ for(let i=0;i<n;i++){ const e=m(p[i],p[(i+1)%n]); g.quadraticCurveTo(p[i][0],p[i][1],e[0],e[1]); } g.closePath(); }
+/** Fill the current path lit from the upper left (colours light..dark), with a soft dark edge. */
+function sumLit(g,x0,y0,x1,y1,cols,edge=.5){ const gr=g.createLinearGradient(x0,y0,x1,y1);
+ cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c)); g.fillStyle=gr; g.fill();
+ if(edge){ g.strokeStyle=`rgba(6,9,16,${edge})`; g.lineWidth=1.2; g.stroke(); } }
+/** A rounded stone of quartzite. */
+function sumStone(g,x,y,rx,ry,sd){ sumBlob(g,x,y,rx,ry,sd); sumLit(g,x-rx,y-ry,x+rx*.7,y+ry,SUM_STONE); }
 /** A snow ghost (a spruce buried in rime): a leaning column of crusted lumps, lopsided, stubs of branches pushing out of
  *  it, a crooked tip; lit from the moon, blue in its hollows, rime feathers on its windward side. */
 function sumSnowGhost(q,x,y,h,sd){ const n=13,lean=h*.16*(extHash(sd)-.35);

@@ -86,16 +86,11 @@ function intPier(q,g,it){ const H=g.J-g.T,top=g.top-g.T+g.U*.07,w=clamp(g.U*.052
 function intPortrait(q,g,it){ const w=it.w*.6,h=w*1.36,sd=it.seed,m=w*.11,iw=w-m*2,ih=h-m*2;
  q.translate(it.x,g.top-g.T+g.U*.17+h/2); q.rotate((extHash(sd)-.5)*.07);
  q.fillStyle='rgba(2,3,6,.55)'; q.fillRect(-w/2+4,-h/2+8,w+5,h+5);
- intFade(q,-w/2,-h/2,w,h,-w/2,-h/2,w/2,h/2,[[0,'#7d6234'],[.45,'#46331a'],[1,'#20170b']]); intTexture(q,-w/2,-h/2,w,h,.7);
- q.strokeStyle=INT_INK; q.lineWidth=2; q.strokeRect(-w/2,-h/2,w,h);
- q.strokeStyle='rgba(220,185,115,.3)'; q.lineWidth=1.2; q.strokeRect(-w/2+m*.35,-h/2+m*.35,w-m*.7,h-m*.7);
- q.fillStyle='#6f5529'; for(const a of [-1,1])for(const b of [-1,1]){ q.beginPath(); q.arc(a*(w/2-m*.5),b*(h/2-m*.5),m*.52,0,6.283);
-  intInk(q,'#6f5529',1.2); }
  q.save(); q.beginPath(); q.rect(-iw/2,-ih/2,iw,ih); q.clip(); intSitter(q,iw,ih,sd); intTexture(q,-iw/2,-ih/2,iw,ih,.75);
  intFade(q,-iw/2,-ih/2,iw,ih,-iw/2,-ih/2,iw/2,ih/2,[[0,'rgba(190,205,225,.12)'],[.35,'rgba(190,205,225,0)'],[1,'rgba(4,4,6,.5)']]);
  if(extHash(sd*7)>.6){ q.lineWidth=2.2; q.strokeStyle='#040506'; q.beginPath();
   for(let i=0;i<3;i++){ q.moveTo(-iw*.3+i*iw*.14,-ih*.3); q.quadraticCurveTo(-iw*.1+i*iw*.14,0,-iw*.02+i*iw*.15,ih*.3); } q.stroke(); }
- q.restore(); q.strokeStyle='rgba(0,0,0,.85)'; q.lineWidth=2; q.strokeRect(-iw/2,-ih/2,iw,ih); }
+ q.restore(); roomPiece(q,'curios','frame',0,w*1.181,w/1.38,w/1.38,[150,132,108]); } // the gilt gone dull
 /** The sitter: three-quarter head lit from one side, deep eye sockets, dark dress melting into the ground. */
 function intSitter(q,iw,ih,sd){ const lady=extHash(sd*3)>.5,s=extHash(sd*5)>.5?1:-1,R0=iw*.155,hy=-ih*.12;
  const bg=q.createRadialGradient(s*iw*.12,-ih*.12,2,0,0,ih*.62); bg.addColorStop(0,'#33322a'); bg.addColorStop(.5,'#191a18');
@@ -185,18 +180,13 @@ function intStairs(q,g,it,_out,pal){ const H=g.J-g.T,x1=it.x+it.w/2,x0=it.x-it.w
   q.lineTo(-4,H-rise-rl+dy); q.stroke(); };
  rail(0,8,INT_INK); rail(0,5.4,wd[2]); rail(-1.6,1.2,'rgba(235,200,155,.4)');
  q.beginPath(); q.rect(x1-6,H-rl*1.36,14,rl*1.36); intInk(q,wd[0]); q.beginPath(); q.arc(x1+1,H-rl*1.5,9,0,6.283); intInk(q,wd[2]); }
-/** Dead end: an archway choked with fallen masonry and snow. */
-function intRuin(q,g,it){ const H=g.J-g.T,w=it.w,h=g.U*.66,x=it.x,y=H-h,sd=it.seed;
- q.save(); doorArch(q,x,w/2,y,H); q.clip(); q.fillStyle='#06080c'; q.fillRect(x-w/2,y,w,h);
+/** Dead end: an archway choked with fallen masonry, a little cold light falling in over it. */
+function intRuin(q,g,it,_out,pal){ const H=g.J-g.T,D=ROOM_DOOR,k=Math.min(it.w/D.W,g.U*.73/D.H);
+ const h=Math.min(g.U*.66,k*1.12*D.H),x=it.x,y=H-h,w=k*D.W;
+ q.save(); intDoorShape(q,x,w/2,y,H); q.clip(); q.fillStyle='#06080c'; q.fillRect(x-w/2,y,w,h);
  const c=q.createRadialGradient(x+w*.1,y+h*.2,2,x,y+h*.25,h*.4); c.addColorStop(0,'rgba(140,175,215,.35)');
-  c.addColorStop(1,'rgba(140,175,215,0)');
- q.fillStyle=c; q.fillRect(x-w/2,y,w,h); q.restore(); doorStones(q,x,y,w,h,H,sd%6,11);
- for(let i=0;i<46;i++){ const v=extHash(sd+i*2.3),f=i/46,b=(14+v*26)*(w/200+.25),s=40+v*28,px=x+(extHash(sd+i*4.9)-.5)*w*(.55+.95*f);
-  q.save(); q.translate(px,H-(1-f)*h*.58*Math.max(.1,1-Math.abs(px-x)/w)+2); q.rotate((v-.5)*1.1);
-  intPoly(q,[[-b/2,-b*.28],[b*.4,-b*.36],[b/2,b*.2],[-b*.4,b*.32]]); intInk(q,`rgb(${s|0},${s+6|0},${s+18|0})`,1.5);
-  q.fillStyle='rgba(228,240,250,.75)'; if(i%2)q.fillRect(-b*.4,-b*.36,b*.7,3); q.restore(); }
- q.strokeStyle='#2c2018'; q.lineWidth=11; q.beginPath(); q.moveTo(x-w*.5,H-h*.08); q.lineTo(x+w*.3,y+h*.28); q.stroke();
- q.strokeStyle='rgba(170,124,82,.35)'; q.lineWidth=1.6; q.stroke(); }
+ c.addColorStop(1,'rgba(140,175,215,0)'); q.fillStyle=c; q.fillRect(x-w/2,y,w,h); q.restore();
+ roomPiece(q,'door','frame',x,H,k,h/D.H,prisonOn()?pal.stone:null); roomPiece(q,'curios','choke',x,H,extHash(it.seed)>.5?k:-k,k); }
 
 /* ---- on the floor ---- */
 /** Wreckage between the wall and the party, only where no door needs to be reached. */

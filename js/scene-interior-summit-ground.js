@@ -5,14 +5,6 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** Round timber lit from the left, inked: from (x0,y0) to (x1,y1), `w` thick. */
-function sumLog(q,x0,y0,x1,y1,w,col=[92,68,48]){ const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0); q.save();
- q.translate(x0,y0); q.rotate(a);
- intFade(q,0,-w/2,l,w,0,-w/2,0,w/2,[[0,intMix(col,.55)],[.4,intMix(col,1.12)],[1,intMix(col,.32)]]); q.strokeStyle='rgba(8,5,3,.5)';
-  q.lineWidth=.9;
- for(let i=0;i<4;i++){ const y=-w*.34+w*.22*i; q.beginPath(); q.moveTo(l*.04,y); q.quadraticCurveTo(l*.5,y+extHash(i+l)*3-1.5,l*.96,y);
-  q.stroke(); }
- q.strokeStyle=INT_INK; q.lineWidth=1.8; q.strokeRect(0,-w/2,l,w); q.restore(); }
 /** A Norway spruce in winter: a narrow spire, whorls of branches drooping and turning up at the tips, twigs hanging
  *  under them like a fringe, snow lying in lumps along each branch. rime 0..1: a dusting .. a tree loaded white. */
 function sumRimeSpruce(q,x,y,h,rime,sd){ const n=Math.round(10+h/34),lean=h*.03*(extHash(sd)-.3);
@@ -65,15 +57,9 @@ function sumShoulderTile(band){ const h=PORTRAIT?150:230;
 /** Waymark poles and cairns along the trail, behind the party (world positions: they pass at walking speed). */
 function sumWaymarks(ctx,camX,y){ const step=420;
  for(let i=Math.floor((camX-80)/step);i<=Math.ceil((camX+VW+80)/step);i++){ const x=i*step+extHash(i*1.9)*90-camX;
-  if(extHash(i*4.7)<.3){ sumCairn(ctx,x,y+2,16+extHash(i)*8,i); continue; }
-  const h=64+extHash(i*2.1)*18,lean=(extHash(i*3.3)-.5)*6; sumLog(ctx,x,y+3,x+lean,y-h,5,[92,76,60]);
-  for(const [o,c] of [[.1,'#b8312f'],[.16,'#e8ecf2'],[.22,'#b8312f']]){ ctx.fillStyle=String(c);
-   ctx.fillRect(x+lean*(1-Number(o))-2.5,y-h*(1-Number(o)),5,h*.06); }
-  ctx.fillStyle='#eef4fb'; ctx.beginPath(); ctx.ellipse(x+lean,y-h-1,4.5,2.2,0,0,6.283); ctx.fill(); } }
-/** A pilgrims' cairn: a stack of flat stones, each with its cap of snow. */
-function sumCairn(q,x,y,r,sd){ let yy=y;
- for(let i=0;i<4;i++){ const w=r*(1.3-i*.25),hh=r*(.42-i*.04),dx=(extHash(sd+i)-.5)*r*.3;
-  sumStone(q,x+dx,yy-hh/2,w,hh/2+1,sd*7+i); sumSnow(q,x+dx-w*.75,x+dx+w*.4,yy-hh*.85,2+hh*.25,sd+i); yy-=hh; } }
+  if(extHash(i*4.7)<.3){ roomPiece(ctx,'summit','cairn2',x,y+2,(24+extHash(i)*9)*(extHash(i*7)<.5?-1:1)); continue; }
+  ctx.save(); ctx.translate(x,y+3); ctx.rotate((extHash(i*3.3)-.5)*.09);
+  roomPiece(ctx,'summit','waymark',0,0,(84+extHash(i*2.1)*20)*(extHash(i*9)<.5?-1:1)); ctx.restore(); } }
 /* ---- the whole picture ---- */
 /** The landscape behind a clearing (replaces the room's walls and floor). */
 function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),[band,next,k]=summitMix(),rm=reducedMotion();

@@ -1,8 +1,12 @@
-/* The Hollow Estate · js/scene-exterior-coach.js
-   Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
+/* The Hollow Estate · js/scene-exterior-marks.js
+   What the game lays about an object of the road: the snow drift over its foot, its floating name, the footprints leading on.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** A closed path through pts, smoothed (the corners become curves). */
+function sumSmooth(g,pts){ const n=pts.length,m=k=>[(pts[k%n][0]+pts[(k+1)%n][0])/2,(pts[k%n][1]+pts[(k+1)%n][1])/2];
+ g.beginPath(); const s=m(n-1); g.moveTo(s[0],s[1]);
+ for(let k=0;k<n;k++){ const e=m(k); g.quadraticCurveTo(pts[k][0],pts[k][1],e[0],e[1]); } g.closePath(); }
 /** A drift of snow blown over the foot of whatever stands at (x,y), rx to each side, about ry high: lumpy crest in the moonlight,
  *  blue hollows, thinning out into the road at its sides and front. Baked per size; the summit's own snow is paler. */
 function extSnowBase(ctx,x,y,rx,ry=15){ const pale=summitOn(),w=rx*2+44,sp=campBake(`drift|${rx}|${ry}|${pale}`,w,ry*2+18,g=>{
@@ -83,100 +87,5 @@ function extOnwardMarker(ctx,t,s){
  ctx.fillStyle=hov?'#fffdf2':'rgba(255,233,184,.8)'; ctx.fillText(txt,x,ly);
  const x0=Math.max(0,Math.min(x-half-12,x-tw/2-8)),x1=Math.min(VW,Math.max(ex+14,x+tw/2+8));
  s.onwardRect={x:x0,y:ly-18,w:x1-x0,h:gy+16-(ly-18)};
- ctx.restore();
-}
-/* Helper: draw a detailed spoked iron-rimmed gothic carriage wheel. */
-function extWheel(ctx,cx,cy,r,spokes=10,rot=0){
- ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot);
- ctx.strokeStyle='#05080f'; ctx.lineWidth=9.2; ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.stroke();
- ctx.strokeStyle='#333b46'; ctx.lineWidth=6.2; ctx.beginPath(); ctx.arc(0,0,r+.4,0,6.283); ctx.stroke();
- ctx.strokeStyle='#54381d'; ctx.lineWidth=4.2; ctx.beginPath(); ctx.arc(0,0,r-1.6,0,6.283); ctx.stroke();
- ctx.strokeStyle='rgba(214,234,252,.38)'; ctx.lineWidth=1.4;
- ctx.beginPath(); ctx.arc(0,0,r+2.8,-Math.PI*.85,-Math.PI*.15); ctx.stroke();
- ctx.strokeStyle='#080b12'; ctx.lineWidth=3.6;
- for(let i=0;i<spokes;i++){ const a=i*Math.PI*2/spokes;
-  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*(r-3),Math.sin(a)*(r-3)); ctx.stroke(); }
- ctx.strokeStyle='#3d2815'; ctx.lineWidth=2;
- for(let i=0;i<spokes;i++){ const a=i*Math.PI*2/spokes;
-  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*(r-3),Math.sin(a)*(r-3)); ctx.stroke(); }
- ctx.fillStyle='#1f150b'; ctx.strokeStyle='#05080f'; ctx.lineWidth=2.2;
- ctx.beginPath(); ctx.arc(0,0,r*.25,0,6.283); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='#b4904a'; ctx.lineWidth=1.3;
- ctx.beginPath(); ctx.arc(0,0,r*.16,0,6.283); ctx.stroke();
- ctx.restore();
-}
-/* 1. Overturned Estate Coach: gothic stagecoach pitched into a drift on a shattered front wheel, splintered shafts & spilled trunk.
-   Alive: the torn curtain and the free wheel. */
-function extPropCoach(ctx,t,x,y){
- still(ctx,'coach.body','',x-166,y-204,340,230,g=>extCoachBody(g,x,y));
- ctx.save(); ctx.translate(x+10,y-3); ctx.rotate(-.29);
- const cw=extSway(t,.9)*3+extKick(t)*5;
- ctx.fillStyle='rgba(96,24,28,.86)'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.2;
- ctx.beginPath(); ctx.moveTo(7,-100); ctx.lineTo(18,-100); ctx.lineTo(18+cw,-62);
- ctx.lineTo(14+cw*1.3,-68); ctx.lineTo(10+cw,-60); ctx.quadraticCurveTo(9+cw*.5,-80,7,-100);
- ctx.closePath(); ctx.fill(); ctx.stroke();
- const wh=campBake('wheel32',84,84,g=>extWheel(g,42,42,32,12),0); // turned as a whole, spokes and all
- ctx.translate(46,-31); ctx.rotate(extSway(t,1.4)*.6+extSpin(t)); ctx.drawImage(wh,-42,-42,84,84);
- ctx.restore();
- still(ctx,'coach.fore','',x-160,y-90,320,120,g=>{ g.save(); g.translate(x+10,y-3); g.rotate(-.29);
-  extBrokenWheel(g,-50,-24,25); g.restore(); extSnowBase(g,x,y,124,19); });
- extSpindrift(ctx,t,x,y,112,5); extPuff(ctx,t,x,y,112);
- extGlints(ctx,t,x,y,[[-98,-24,.2],[42,-142,.6],[-108,-24,.85]]);
-}
-function extCoachBody(ctx,x,y){
- extCoachTrunk(ctx,x-112,y-8);
- ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
- // snapped iron-shod shafts & jagged wood splinters in the snow
- ctx.strokeStyle='#05080f'; ctx.lineWidth=7.2;
- ctx.beginPath(); ctx.moveTo(x-154,y+3); ctx.lineTo(x-76,y-19); ctx.stroke();
- ctx.strokeStyle='#4e341e'; ctx.lineWidth=3.2;
- ctx.beginPath(); ctx.moveTo(x-153,y+2); ctx.lineTo(x-77,y-20); ctx.stroke();
- ctx.fillStyle='#8c643c'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.4;
- ctx.beginPath(); ctx.moveTo(x-80,y-19); ctx.lineTo(x-64,y-27); ctx.lineTo(x-70,y-18);
- ctx.lineTo(x-61,y-19); ctx.lineTo(x-75,y-14); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.restore();
- ctx.save(); ctx.translate(x+10,y-3); ctx.rotate(-.29);
- const sp=campCarriageSprite(); ctx.drawImage(sp,-140,-174,sp.width/CAMP_PX,sp.height/CAMP_PX);
- ctx.fillStyle='#070c14'; ctx.strokeStyle='#05080f'; ctx.lineWidth=2.2;
- ctx.beginPath(); ctx.roundRect(-19,-101,38,27,3); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='rgba(182,218,248,.52)'; ctx.lineWidth=1.2; ctx.beginPath();
- for(const [ex,ey] of [[-17,-98],[5,-99],[-12,-76],[16,-80]]){ ctx.moveTo(-5,-87); ctx.lineTo(ex,ey); }
- ctx.stroke();
- // extinguished cracked brass coach lamp
- ctx.fillStyle='#19202a'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.8;
- ctx.fillRect(-63,-104,11,15); ctx.strokeRect(-63,-104,11,15);
- ctx.fillStyle='rgba(126,152,178,.32)'; ctx.fillRect(-61,-101,7,10);
- ctx.restore();
-}
-/** A wheel with a smashed arc: iron rim and spokes missing on one side, jagged splinters at the break. */
-function extBrokenWheel(ctx,cx,cy,r){
- ctx.save(); ctx.translate(cx,cy); ctx.lineCap='round';
- const a0=Math.PI*.35,a1=Math.PI*1.75;
- ctx.strokeStyle='#05080f'; ctx.lineWidth=9; ctx.beginPath(); ctx.arc(0,0,r,a0,a1); ctx.stroke();
- ctx.strokeStyle='#4e351c'; ctx.lineWidth=4.4; ctx.beginPath(); ctx.arc(0,0,r-1.2,a0,a1); ctx.stroke();
- ctx.strokeStyle='#080b12'; ctx.lineWidth=3.4;
- for(let i=0;i<8;i++){ const a=i*Math.PI/4; if(a<a0-.1||a>a1+.1)continue;
-  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*(r-3),Math.sin(a)*(r-3)); ctx.stroke(); }
- ctx.strokeStyle='#7a5430'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(.18)*r*.62,Math.sin(.18)*r*.62);
- ctx.moveTo(0,0); ctx.lineTo(Math.cos(5.8)*r*.54,Math.sin(5.8)*r*.54); ctx.stroke();
- ctx.fillStyle='#1f150b'; ctx.strokeStyle='#05080f'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.arc(0,0,r*.24,0,6.283); ctx.fill(); ctx.stroke();
- ctx.restore();
-}
-/** The spilled luggage trunk: heavy inked iron-bound lid, brass corners, wood grain and a cap of snow. */
-function extCoachTrunk(ctx,x,y){
- ctx.save(); ctx.translate(x,y); ctx.rotate(.14);
- const tk=ctx.createLinearGradient(-24,-18,24,12); tk.addColorStop(0,'#523720'); tk.addColorStop(1,'#180f08');
- ctx.fillStyle=tk; ctx.strokeStyle='#05070c'; ctx.lineWidth=2.3;
- ctx.beginPath(); ctx.roundRect(-24,-17,48,29,3); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='rgba(10,6,3,.55)'; ctx.lineWidth=1;
- for(const gy of [-10,-2,6]){ ctx.beginPath(); ctx.moveTo(-22,gy); ctx.quadraticCurveTo(0,gy+1.5,22,gy-.5); ctx.stroke(); }
- ctx.strokeStyle='#11151c'; ctx.lineWidth=2.8; ctx.beginPath(); ctx.moveTo(-24,-7); ctx.lineTo(24,-7);
- ctx.moveTo(-13,-17); ctx.lineTo(-13,12); ctx.moveTo(13,-17); ctx.lineTo(13,12); ctx.stroke();
- ctx.fillStyle='#9e7e46'; for(const [cx0,cy0] of [[-24,-17],[20,-17],[-24,8],[20,8]])ctx.fillRect(cx0,cy0,4,4);
- ctx.fillStyle='#1a1d24'; ctx.fillRect(-3,-9,6,5);
- ctx.fillStyle='rgba(226,238,252,.88)'; ctx.beginPath(); ctx.moveTo(-25,-16);
- ctx.quadraticCurveTo(-6,-23,25,-17); ctx.quadraticCurveTo(4,-14,-25,-16); ctx.fill();
  ctx.restore();
 }

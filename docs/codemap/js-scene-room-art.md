@@ -1,4 +1,4 @@
-# js/scene-room-art.js · 144 lines
+# js/scene-room-art.js · 151 lines
 The painted things of the game: furniture, doors, the strongbox, what stands by the road. They are modelled in Blender and painted
-Consts: ROOM_TINT:8 ROOM_WALL:40 ROOM_FLOOR:63 ROOM_WALL_PIECES:71 ROOM_FLOOR_PIECES:71 ROOM_DOOR:75 ROOM_DOORS:78 CHEST:110 RAMP_CHEST:129 RAMP_CHEST_SHADE:129
-Functions: roomPicCame:11 roomPic:13 roomSheets:15 roomPicsReady:18 roomPiece:22 roomTinted:25 propPic:31 roomWallAt:47 roomWall:51 roomFloor:66 roomKinds:70 roomDoorLook:81 roomDoorArt:83 roomLeafTurn:89 roomLeaf:91 roomDoorSwing:101 roomDoorRest:104 chestAt:112 chestLidAt:115 chestLidPic:117 chestLidArt:122 chestLidTurn:128 propChest:132 chestGlint:141
+Consts: ROOM_TINT:8 ROOM_WALL:47 ROOM_FLOOR:70 ROOM_WALL_PIECES:78 ROOM_FLOOR_PIECES:78 ROOM_DOOR:82 ROOM_DOORS:85 CHEST:117 RAMP_CHEST:136 RAMP_CHEST_SHADE:136
+Functions: roomPicCame:11 roomPic:13 roomSheets:15 roomPicsReady:19 roomPicsAhead:22 roomPiece:26 roomTinted:29 propPic:35 propPart:37 roomWallAt:54 roomWall:58 roomFloor:73 roomKinds:77 roomDoorLook:88 roomDoorArt:90 roomLeafTurn:96 roomLeaf:98 roomDoorSwing:108 roomDoorRest:111 chestAt:119 chestLidAt:122 chestLidPic:124 chestLidArt:129 chestLidTurn:135 propChest:139 chestGlint:148

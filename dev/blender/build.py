@@ -13,7 +13,14 @@ SHEETS=dict(
  rooms=dict(model='furniture',px=250,to=160,names=W('shelf shelf2 rack rack2 grille dresser hearth fire clock casks banner pegs coats heap heap2 chair table books books2 lectern sacks crate stool bucket candles sheet sheet2 barrel')),
  prison=dict(model='prison',px=250,to=160,names=W('cell cell.in cell.bars cell.gate cell.bones cell.guest cell.hands gates.left gates.right keys keys2 warrants chains straw ball bench stocks ledger')),
  mine=dict(model='mine',px=230,to=160,names=W('door door.left door.right post lamp sprags crystals oreface oreface.ore rift rift2 sidedrift lagging tools tallies bullion altar votives pump cavein slot wheel cartnear timbers spoil ingots')),
- minefinds=dict(model='mine',px=230,to=180,names=W('orecart orecart.ore barbara canary canary.cage canary.bird winch winch.lock winch.up powder powder1 vein vein.ore brazier shiftbell shiftbell.bell')))
+ minefinds=dict(model='mine',px=230,to=180,names=W('orecart orecart.ore barbara canary canary.cage canary.bird winch winch.lock winch.up powder powder1 vein vein.ore brazier shiftbell shiftbell.bell')),
+ road=dict(model='road',px=230,to=170,names=W('kiln cairn shrine well well.bucket shelter coach coach.curtain cart gibbet gibbet.cage woodpile highseat bell bell.bell scarecrow scarecrow.crow icehole wall fence rocks rails mile'),
+  tone={n:(.62,.70,.84) for n in W('wall fence rocks rails mile')}),
+ camp=dict(model='road',px=230,to=170,names=W('camp camp.lit wheel horse horse.head tent tent.lit tent2 palisade tower tower.lit gear bench tripod hearth')),
+ sign=dict(model='road',px=230,to=170,names=W('post pole plank lamp bough')),
+ summit=dict(model='summit',px=230,to=170,names=W('beacon beacon.cold sledge sledge.load sledge.open cairn2 herbs herbs1 ironbox ironbox.shut ironbox.open hut hut.vane rack2 bozi windwall peak peak.ribbons struck ghost ghost2 waymark')),
+ curios=dict(model='summit',px=230,to=180,names=W('easel frame grave feast booth booth.curtain rubble choke')),
+ finds=dict(model='summit',px=230,to=180,names=W('cot keyrack keyrack.k0 keyrack.k1 keyrack.k2 keyrack.k3 keyrack.k4')))
 def models(names):
     """{model: what of it to render}: a whole sheet, or single things."""
     R={}
@@ -36,6 +43,7 @@ def pack(src,only):
         if only and sheet not in only: continue
         def one(n):
             a=down(paint(f"{src}/{s['model']}/{s.get('pre','')}{n}.exr",float(s['px']),**s.get('kw',SOFT)),s['to']/s['px']); a[a[...,3]<4]=0
+            if n in s.get('tone',{}): a[...,:3]=(a[...,:3]*s['tone'][n]).astype('u1')       # it stands farther off, in the dusk
             ys,xs=np.where(a[...,3]>3); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; vx,vz=window(src,s,n)
             return n,a[y0:y1,x0:x1],round(-vx*s['to']-x0,1),round(vz*s['to']-y0,1)
         P=list(ThreadPoolExecutor(3).map(one,s['names'])); wide,high,spot=nest({n:(a.shape[1],a.shape[0]) for n,a,_,_ in P})

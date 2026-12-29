@@ -12,11 +12,15 @@ function roomPicCame(){ INT_DOOR.clear(); INT_SIDE.clear(); ROOM_TINT.clear(); _
  for(const s of STILLS.values())s.ok=false; }
 const roomPic=sheet=>picOf(`assets/r-${sheet}.webp`,roomPicCame);
 /** The sheets of the place the party is in: each place has its own, so only what may be seen there lies unpacked in memory. */
-function roomSheets(){ if(!EXP||isExterior()||summitOn())return['chest'];
- return mineOn()?['chest','rooms','mine','minefinds']:['chest','rooms','door',...(prisonOn()?['prison']:[])]; }
+function roomSheets(){ if(!EXP)return['chest']; if(isExterior())return['chest','road','camp','sign'];
+ if(summitOn())return['chest','sign','summit'];
+ return['chest','rooms',...(mineOn()?['mine','minefinds']:['door','curios','finds',...(prisonOn()?['prison']:[])])]; }
 /** Are they there? Asking is what fetches them; those of the last place are let go. */
 function roomPicsReady(){ const on=roomSheets(); for(const s in ROOM_ART)if(!on.includes(s))PICS.delete(`assets/r-${s}.webp`);
  return on.map(roomPic).every(Boolean); }
+/** First of all that is painted ahead for a place: its sheets, for at most six seconds. */
+function roomPicsAhead(){ let t0=0; aheadJob('pics',()=>{ const now=performance.now(); t0=t0||now;
+ return !EXP||roomPicsReady()||now-t0>6000||null; }); }
 /** Paint a thing with its own origin (its middle, on the floor) at (x,y), kx by ky px per unit; a negative kx turns it round.
  *  tint: a thing of grey stone takes the colour [r,g,b] of the wall it stands in. */
 function roomPiece(q,sheet,name,x,y,kx,ky=Math.abs(kx),tint=null){ const pic=roomPic(sheet); if(!pic)return;
@@ -29,6 +33,9 @@ function roomTinted(pic,sheet,name,c){ const key=[sheet,name,c].join('|'),had=RO
  if(ROOM_TINT.size>3)ROOM_TINT.clear(); ROOM_TINT.set(key,to); return to; }
 /** A find of the party on its ground point, 100 px per unit. */
 const propPic=(ctx,sheet,name,x,y)=>roomPiece(ctx,sheet,name,x,y,100);
+/** A part of a find that hangs from or turns about (px,py), both from the ground point, by `a` radians. */
+function propPart(ctx,sheet,name,x,y,px,py,a){ ctx.save(); ctx.translate(x+px,y+py); ctx.rotate(a);
+ propPic(ctx,sheet,name,-px,-py); ctx.restore(); }
 
 /* ---- furniture on the wall ---- */
 /** n: its pictures, of: their sheet, W and H: its size in units, w: how much of its place it fills, max: at most so much of the wall's

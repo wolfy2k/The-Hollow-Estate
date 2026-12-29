@@ -252,5 +252,18 @@ def keyrack(v):
         else: ring('bo',(x,y,z-.115),.115,.024,m,q,sz=1.05); bar((x-.10,y,z-.115),(x+.10,y,z-.115),.014,m,q)
         lathe('sh',fine([(.034,0),(.044,-.02),(.030,-.045),(.040,-.07),(.024,-.10),(.022,-.42),(.030,-.45),(.030,-.52),(.002,-.53)],2)[::-1],m,q,18,loc=(x,y,z-.235)); [box('bi',(x+.085,y,z-.235+b),(.135,.032,h),m,q,(1,1,1),.001,.004) for b,h in ((-.335,.052),(-.415,.040),(-.490,.040))]; box('bs',(x+.045,y,z-.235-.41),(.05,.032,.20),m,q,(1,1,1),.001,.004)
     return (-1.24,1.24,-.12,2.10),K
-PIECES={n:(f,v) for n,f,v in ((k if isinstance(k,tuple) else (k.__name__,k,0)) for k in (beacon,sledge,cairn2,herbs,('herbs1',herbs,1),ironbox,hut,rack2,bozi,windwall,peak,struck,ghost,('ghost2',ghost,1),frame,grave,feast,booth,rubble,choke,cot,keyrack))}
+def easel(v):
+    """What the ancestor's portrait stands on: two legs leaning together, a ledge with pegs, a third leg behind."""
+    ok=lambda ax='Z':wood('oakd',ax,dark='#1a0f08',mid='#5a3820',light='#94663c')
+    for s in (-1,1): log((s*.80,-.10,-.02),(s*.13,.12,2.86),.042,None,ok('Z'),1,4,False)
+    log((0,.86,-.02),(0,.16,2.60),.036,None,ok('Z'),1,6,False); box('hd',(0,.12,2.80),(.46,.10,.13),ok('X'),None,(4,1,1),.005,.02)
+    box('lg',(0,-.08,.655),(1.62,.20,.075),ok('X'),None,(9,1,1),.005,.016); box('lp',(0,-.17,.715),(1.62,.035,.06),ok('X'),None,(9,1,1),.004,.01)
+    [lathe('pg',fine([(.022,0),(.030,.05),(.018,.09),(.0,.11)],2),ok('Z'),None,14,loc=(s*.55,-.19,.62)) for s in (-1,1)]
+    box('st',(0,.02,1.62),(1.02,.07,.09),ok('X'),None,(6,1,1),.005,.014); return (-1.0,1.0,-.12,3.0)
+def waymark(v):
+    """A winter waymark: a pole with the red-white-red mark, snow blown on its windward side."""
+    log((0,0,-.03),(0,0,.80),.030,None,old('Z'),.85,5,False); lathe('tp',[(.026,0),(.018,.012),(.002,.018)],endgrain(),None,12,loc=(0,0,.80)); drift(-.030,.022,-.022,.022,.818,.030,None,3)
+    for z,c in ((.70,('#7a1c1c','#c8443e')),(.65,('#a8aeb8','#e8ecf2')),(.60,('#7a1c1c','#c8443e'))): lathe('mk',[(.0315,-.024),(.0315,.024)],cloth('mk'+c[0][1:],*c),None,16,loc=(0,0,z))
+    rime([(0,0,.10),(0,0,.56)],.028,3); [boulder((x,y,.015),r,i,(1.1,1,.8),i+3,None,st(i)) for i,(x,y,r) in enumerate(((-.08,-.03,.06),(.07,-.05,.055),(.0,-.09,.05)))]; return (-.24,.24,-.10,.92)
+PIECES={n:(f,v) for n,f,v in ((k if isinstance(k,tuple) else (k.__name__,k,0)) for k in (easel,waymark,beacon,sledge,cairn2,herbs,('herbs1',herbs,1),ironbox,hut,rack2,bozi,windwall,peak,struck,ghost,('ghost2',ghost,1),frame,grave,feast,booth,rubble,choke,cot,keyrack))}
 if __name__=='__main__': run(PIECES)

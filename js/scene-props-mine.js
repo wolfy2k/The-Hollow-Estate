@@ -41,7 +41,7 @@ function propSilverVein(ctx,t,x,y,spent){ minePic(ctx,'vein',x,y); if(spent)retu
 
 /* ---- rest and boss ---- */
 /** Miners' brazier with benches: the fire is live. */
-function propBrazier(ctx,t,x,y){ minePic(ctx,'brazier',x,y); campFireArt(ctx,t,x,y-88,1.15,true); }
+function propBrazier(ctx,t,x,y){ minePic(ctx,'brazier',x,y); campFireArt(ctx,t,x,y-88,1.15); }
 /** The shift bell and the Perkmistr's list, in front of the great wheel. */
 function propShiftBell(ctx,t,x,y){ minePic(ctx,'shiftbell',x,y); ctx.save(); ctx.translate(x+28,y-174);
  ctx.rotate(reducedMotion()?0:Math.sin(t*1.4)*.08); minePic(ctx,'shiftbell.bell',-28,174); ctx.restore(); }

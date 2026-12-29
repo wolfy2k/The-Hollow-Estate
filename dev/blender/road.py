@@ -138,10 +138,10 @@ def tent(v):
     return (-1.02,1.06,-.30,1.06),{'lit':[L]}
 def palisade(v):
     rnd=random.Random(4)
-    for i in range(14): x=-1.62+i*.25; h=.56+rnd.random()*.16; b=log((x,rnd.uniform(-.03,.03),-.04),(x+rnd.uniform(-.015,.015),.0,h),.105,None,[old('Z'),OLD('Z')][i%2],.97,i,False); lathe('tip',[(.103,0),(.012,.19)],endgrain(),None,14,loc=(x,0,h-.005)); drift(x-.07,x+.05,-.10,-.02,h+.02,.035,None,i)
-    for z in (.18,.44): log((-1.72,-.12,z),(1.74,-.12,z+.01),.028,None,OLD('Z'),.97,z*9)
-    for x in (-1.46,1.46): bar((x,-.20,.30),(x,-.20,.78),.020,old('Z')); [tube('ck',[(x+math.cos(a)*.035,-.20+math.sin(a)*.035,.74),(x+math.cos(a)*.082,-.20+math.sin(a)*.082,.86)],.0085,bfe()) for a in [TAU*q/7 for q in range(7)]]; [ring('cr',(x,-.20,z),r,.009,bfe(),None,rot=(math.pi/2,0,0)) for z,r in ((.755,.042),(.855,.080))]
-    return (-1.86,1.86,-.06,1.02)
+    for i in range(19): x=-2.25+i*.25; h=.56+rnd.random()*.16; b=log((x,rnd.uniform(-.03,.03),-.04),(x+rnd.uniform(-.015,.015),.0,h),.105,None,[old('Z'),OLD('Z')][i%2],.97,i,False); lathe('tip',[(.103,0),(.012,.19)],endgrain(),None,14,loc=(x,0,h-.005)); drift(x-.07,x+.05,-.10,-.02,h+.02,.035,None,i)
+    for z in (.18,.44): log((-2.36,-.12,z),(2.36,-.12,z+.01),.028,None,OLD('Z'),.97,z*9)
+    for x in (-1.96,1.96): bar((x,-.20,.30),(x,-.20,1.00),.020,old('Z')); [tube('ck',[(x+math.cos(a)*.035,-.20+math.sin(a)*.035,.96),(x+math.cos(a)*.082,-.20+math.sin(a)*.082,1.08)],.0085,bfe()) for a in [TAU*q/7 for q in range(7)]]; [ring('cr',(x,-.20,z),r,.009,bfe(),None,rot=(math.pi/2,0,0)) for z,r in ((.975,.042),(1.075,.080))]
+    return (-2.48,2.48,-.06,1.20)
 def tower(v):
     """The lookout of a big camp; `lit`: its lamp."""
     for y in (-.24,.24): [log((s*.32,y,-.03),(s*.20,y*.8,1.52),.045,None,old('Z') if y<0 else OLD('Z'),.92,s*3+y) for s in (-1,1)]
@@ -310,6 +310,12 @@ def post(v):
     log((0,0,-.04),(-.015,0,2.58),.098,None,old('Z'),.80,7,False); lathe('tp',[(.076,0),(.05,.03),(.002,.045)],endgrain(),None,16,loc=(-.015,0,2.58)); drift(-.095,.06,-.06,.06,2.61,.06,None,3); [ring('ir',(0,0,z),r,.020,bfe(),None,rot=(math.pi/2,0,0),sz=1) for z,r in ((2.40,.086),(.15,.106),(.19,.105))]; [boulder((x,y,.04),r,i,(1.1,1,.8),i+3,None,st(i)) for i,(x,y,r) in enumerate(((-.17,-.05,.12),(.15,-.08,.11),(.0,-.15,.10),(.24,.05,.10),(-.26,.06,.09)))]; return (-.44,.44,-.12,2.76)
 def pole(v):
     m=metal('trail','#2e343e','#7a8594','#c6cfda',.4); lathe('p',[(.056,-.04),(.052,2.58),(.044,2.60),(.002,2.61)],m,None,24); drift(-.05,.05,-.05,.05,2.61,.055,None,3); [ring('ir',(0,0,z),r,.014,bfe(),None,rot=(math.pi/2,0,0)) for z,r in ((2.40,.057),(.16,.060))]; rnd=random.Random(3); grid('snow',lambda u,q:Vector((-.05-.022*max(-.3,.6+N(q*22,u*3,2)),(u-.5)*.08,.25+2.1*q)),8,90,snow(),None,idx=90); [boulder((x,y,.04),r,i,(1.1,1,.8),i+3,None,st(i)) for i,(x,y,r) in enumerate(((-.15,-.05,.12),(.13,-.08,.11),(.0,-.15,.10)))]; return (-.44,.44,-.12,2.76)
+def bough(v):
+    """Tied to the post of a camp: a spruce bough and a small bell; as big as the lamp."""
+    for a,b,w,n,sd in (((0,-.05,.10),(.62,-.10,.02),.15,30,1),((.02,-.09,.06),(.44,-.14,-.12),.12,24,2),((.0,-.02,.12),(.40,-.02,.20),.11,22,3)): spruce(a,b,w,n,sd)
+    drift(.10,.46,-.15,.0,.085,.045,None,3); [ring('rp',(0,-.02,z),.05,.014,cloth('rope','#5a4326','#a98856'),None,rot=(math.pi/2,0,.0)) for z in (.03,.06,.09)]
+    tube('st',[(.16,-.16,.03),(.17,-.17,-.10)],.007,cloth('rope','#5a4326','#a98856')); lathe('bl',[(.010,.13),(.045,.115),(.058,.06),(.070,.02),(.098,-.02),(.090,-.03),(.05,-.02)],brass(),None,24,loc=(.17,-.17,-.23)); dome('cl',(.17,-.19,-.27),.022,bfe()); drift(.12,.22,-.21,-.13,-.115,.022,None,5)
+    return (-.12,.78,-.34,.34)
 def plank(v):
     """Wood for the boards of the signpost: the game cuts it to shape, tints it and writes on it."""
     for i in range(2): box('p',(0,0,-.095+i*.19),(2.7,.05,.186),wood('sgn','X',dark='#6b5a48',mid='#a8937a',light='#dcc9ac',frost=None),None,(16,1,1),.006,.004)
@@ -319,5 +325,40 @@ def lamp(v):
     """The iron of the signpost's lamp, 2.0 px of the model to one on the stage; the glass and its flame are the game's."""
     b=metal('lampk','#141820','#3a4350','#8b97a8',.4); lathe('rf',[(.002,.36),(.03,.345),(.225,.165),(.225,.150),(.002,.150)],b,None,4,rot=(0,0,.785)); ring('ey',(0,0,.385),.030,.012,b); pillow([(-.15,-.15,.185),(.10,-.15,.185),(.01,-.01,.345),(-.01,-.01,.345)],.030,4,.8,None,18,12)
     [bar((a*.135,c*.135,-.22),(a*.135,c*.135,.16),.018,b) for a in (-1,1) for c in (-1,1)]; [box('b',(0,0,z),(.34,.34,h),b,None,(1,1,1),.002,.010) for z,h in ((-.245,.05),(.145,.025))]; box('bs',(0,0,-.285),(.24,.24,.04),b,None,(1,1,1),.002,.010); return (-.30,.30,-.34,.44)
-PIECES={n:(f,v) for n,f,v in ((k if isinstance(k,tuple) else (k.__name__,k,0)) for k in (coach,wheel,camp,horse,tent,('tent2',tent,1),palisade,tower,gear,bench,tripod,hearth,shrine,well,shelter,cairn,cart,gibbet,kiln,woodpile,highseat,bell,scarecrow,icehole,post,pole,plank,lamp))}
+def wall(v):
+    """A dry-stone wall by the road, half fallen: lower towards both ends."""
+    top=lambda x:.60-.42*abs(x/.94)**3.0; n=0
+    for row in range(5):
+        h=(.15,.14,.13,.12,.11)[row]; z=(.0,.145,.28,.405,.52)[row]; x=-.97+random.Random(row).random()*.08+row*.015
+        while x<.95-row*.015:
+            r=random.Random(row*31+n); w=.13+r.random()*.15; c=x+w/2; n+=1
+            if z+h*.6<top(c): box('ws',(c,r.uniform(-.03,.02),z+h/2),(w*.99,.26-row*.012,h*1.0),st(r.randrange(3)),None,(3,2,3),.030,.032,(r.uniform(-.05,.05),r.uniform(-.07,.07),r.uniform(-.06,.06)),None,n)
+            x+=w
+    for i,(a,b,z) in enumerate(((-.46,-.24,.535),(-.26,.02,.60),(.00,.24,.60),(.22,.44,.535),(-.70,-.50,.41),(.50,.72,.40),(-.94,-.72,.285),(.74,.94,.265))): drift(a,b,-.13,.09,z-.012,.060,None,i+2)
+    [boulder((x,y,z),r,i,(1.2,1,.8),i+9,None,st(i)) for i,(x,y,z,r) in enumerate(((-.84,-.22,.05,.09),(.80,-.20,.05,.10),(.62,-.26,.03,.06),(-.98,-.10,.04,.07)))]; return (-1.12,1.12,-.10,.72)
+def fence(v):
+    """A cattle fence: posts out of true, sagging rails, one of them broken off."""
+    for i,(x,h,l) in enumerate(((-.84,.60,-.03),(-.02,.62,.02),(.80,.59,-.04))): b=log((x,.02,-.04),(x+l,.02,h),.062,None,old('Z'),.92,i+3,False); lathe('tp',[(.056,0),(.03,.02),(.002,.03)],endgrain(),None,14,loc=(x+l,.02,h)); drift(x+l-.06,x+l+.05,-.04,.07,h+.02,.040,None,i)
+    for a,b,r,q in (((-.96,-.05,.45),(-.0,-.05,.42),.036,1),((-.05,-.06,.43),(.92,-.06,.46),.034,2),((-.98,-.05,.24),(.0,-.05,.22),.036,3),((-.03,-.06,.22),(.52,-.09,.13),.034,4)): log(a,b,r,None,[OLD(),old()][q%2],.94,q); drift(a[0]+.06,b[0]-.12,a[1]-.03,a[1]+.03,(a[2]+b[2])/2+.03,.026,None,q)
+    [tube('rp',[(x+math.cos(a)*.074,-.01+math.sin(a)*.085,z+.004*a) for a in [TAU*q/10 for q in range(14)]],.009,cloth('rope','#5a4326','#a98856')) for x,z in ((-.85,.44),(-.01,.42),(.79,.45),(-.02,.22))]
+    log((.44,-.24,.03),(.98,-.20,.03),.032,None,OLD(),.9,8); return (-1.10,1.10,-.10,.74)
+def rocks(v):
+    """Boulders left by the frost."""
+    for i,(x,y,z,r,q) in enumerate(((-.28,.02,.18,.40,(1.08,.8,.92)),(.42,.0,.12,.25,(1.05,.9,.95)),(-.70,-.10,.05,.15,(1.1,1,.8)),(.12,-.22,.05,.13,(1.2,1,.8)),(.70,-.12,.04,.12,(1.1,1,.8)))): boulder((x,y,z),r,i,q,i+21,None,st(i))
+    for i,(a,b,z,y) in enumerate(((-.46,-.06,.435,.0),(.30,.54,.268,.0),(-.79,-.61,.105,-.10),(.04,.22,.095,-.22))): drift(a,b,y-.14,y+.12,z,.075,None,i+3)
+    return (-.96,.96,-.12,.70)
+def rails(v):
+    """Railings of the estate between two piers of dressed stone; one spear is bent."""
+    for s in (-1,1):
+        for k in range(4): box('pr',(s*.80,0,.075+k*.145),(.20,.20,.143),st(k+(s>0)),None,(2,2,2),.008,.014,(0,0,0),None,k*3+s)
+        box('cp',(s*.80,0,.61),(.28,.28,.07),st(2),None,(3,3,1),.010,.016); drift(s*.80-.13,s*.80+.13,-.13,.13,.645,.075,None,s+4)
+    k=bfe(); [bar((-.72,0,z),(.72,0,z),.015,k) for z in (.14,.47)]
+    for i in range(9):
+        x=-.60+i*.15; l=.07 if i==5 else 0; bar((x,0,.0),(x+l,0,.58-l*.4),.012,k); e=E('tp',None,(x+l,0,.58-l*.4),(0,.5 if l else 0,0)); prism('sp',[(-.032,.0),(0,-.02),(.032,.0),(0,.115)],-.008,.008,k,e,.0,.003)
+    [drift(x-.05,x+.05,-.02,.02,.485,.022,None,i) for i,x in enumerate((-.52,-.22,.08,.38))]; return (-1.04,1.04,-.10,.82)
+def mile(v):
+    """A milestone; its number is the game's."""
+    s=st(2); prism('ms',[(-.125,-.04),(.125,-.04),(.112,.36),(.07,.44),(0,.47),(-.07,.44),(-.112,.36)],-.07,.07,s,None,.006,.022); prism('pl',[(-.076,.14),(.076,.14),(.076,.31),(-.076,.31)],-.078,-.05,plain('plate','#1a212c','#39424f',.8),None,.002,.006)
+    drift(-.10,.10,-.07,.07,.425,.07,None,3); [boulder((x,y,.02),r,i,(1.1,1,.7),i+3,None,st(i)) for i,(x,y,r) in enumerate(((-.16,-.06,.07),(.15,-.08,.08),(.03,-.12,.05)))]; return (-.34,.34,-.08,.62)
+PIECES={n:(f,v) for n,f,v in ((k if isinstance(k,tuple) else (k.__name__,k,0)) for k in (coach,wheel,camp,horse,tent,('tent2',tent,1),palisade,tower,gear,bench,tripod,hearth,shrine,well,shelter,cairn,cart,gibbet,kiln,woodpile,highseat,bell,scarecrow,icehole,wall,fence,rocks,rails,mile,post,pole,plank,lamp,bough))}
 if __name__=='__main__': run(PIECES)

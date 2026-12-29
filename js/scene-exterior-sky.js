@@ -91,7 +91,7 @@ const extRidgeH=horY=>[Math.max(88,Math.round((FLOOR-horY)*.86)),Math.max(104,Ma
  *  frame. They are made of hundreds of small shapes each, quickly said by the game and slowly drawn by the browser. */
 function extCountryAhead(){ let it=/** @type {any} */(null);
  aheadJob('mountains',()=>!EXP||(it?it.next().done||null:(it=extCountrySteps(),null))); }
-function* extCountrySteps(){ const d=EXP.depth||0; extWood(); yield; extRoadWallCache(); yield;
+function* extCountrySteps(){ const d=EXP.depth||0; extWood(); yield;
  for(const band of new Set([extBand(d),extBand(d+1)])){ extSky(band); yield; const mH=extMountainH(),[h0,h1]=extRidgeH(extHorY());
   if(!extLike(EXT_MTN,'m'+band,mH)){ yield* extMountainSteps(mH,band); yield; }
   for(const [layer,h] of [[0,h0],[1,h1],[1,EXT_WATER_RIDGE]]){ extRidgeTile(layer,h,band); yield; } } }

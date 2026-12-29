@@ -6,15 +6,19 @@
 'use strict';
 /* Left edge of each object's solid art, in px from its ground point at scale 1 (measured from the art itself).
    The hero stands just left of this edge, feet on the object's ground line. `check` fails if a drawable kind is missing. */
-const FOOT_EXT={coach:-151,shrine:-53,well:-72,shelter:-114,cairn:-99,cart:-129,gibbet:-88,kiln:-119,woodpile:-138,highseat:-95,
- chest:-95,bell:-84,scarecrow:-81,icehole:-119};
+/** @type {Record<string,number>} */
+const FOOT_EXT={chest:-95};
 /** The same of a painted find: its picture knows it. dx: how far beside the ground point it is drawn. */
 const picFoot=(sheet,name,dx=0)=>dx-Math.round(ROOM_ART[sheet].at[name][4]/ROOM_ART[sheet].px*100);
-const FOOT_ROOM={chest:-95,portrait:-69,grave:-121,table:-121,confessional:-107,rubble:-130,rest:-119,
+for(const k in ROAD_FINDS)FOOT_EXT[k]=picFoot('road',k);
+const FOOT_ROOM={chest:-95,portrait:picFoot('curios','easel'),grave:picFoot('curios','grave'),table:picFoot('curios','feast'),
+ confessional:picFoot('curios','booth'),rubble:picFoot('curios','rubble'),rest:picFoot('finds','cot'),
  orecart:picFoot('minefinds','orecart'),barbara:picFoot('minefinds','barbara'),canary:picFoot('minefinds','canary'),
  winch:picFoot('minefinds','winch'),powder:picFoot('minefinds','powder'),silvervein:picFoot('minefinds','vein'),
  brazier:picFoot('minefinds','brazier'),
- beacon:-113,sledge:-120,stonecairn:-93,herbs:-109,ironbox:-74,echostone:-138,shrine:-89,shelterfire:-132,summitcross:-113,weatherhut:-95,
+ beacon:picFoot('summit','beacon'),sledge:picFoot('summit','sledge'),stonecairn:picFoot('summit','cairn2'),herbs:picFoot('summit','herbs'),
+ ironbox:picFoot('summit','ironbox'),echostone:-138,shrine:picFoot('summit','bozi'),
+ shelterfire:picFoot('summit','windwall'),summitcross:picFoot('summit','peak'),weatherhut:-108, // its wall: he stands under the eaves
  stocks:picFoot('prison','stocks'),ledger:picFoot('prison','ledger')};
 /** Drawers call this next to `s.objectRect=...`: the object's left edge and ground line, for the errand hero. */
 function setObjFoot(x,y,k,edge){ scene().objFoot={x:x+edge*k,y:y+TUNE.errand.groundDy*k}; }

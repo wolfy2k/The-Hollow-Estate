@@ -179,14 +179,23 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
 {
   const foot = name => new Set([...(((src['scene-errand.js'] || '').match(new RegExp('const ' + name + '=\\{([^}]*)\\}')) || [])[1] || '').matchAll(/(\w+):(?:-?\d+|picFoot)/g)].map(m => m[1]));
   const fnBody = (file, name) => { const t = stripComments(src[file] || ''), i = t.indexOf('function ' + name); return i < 0 ? '' : t.slice(i, t.indexOf('\n}', i) + 2); };
-  const ext = new Set([...fnBody('scene-exterior-props.js', 'drawExteriorPropByKind').matchAll(/kind==='(\w+)'/g)].map(m => m[1]).filter(k => k !== 'milestone'));
-  ext.add('chest');
+  const finds = new Set([...((src['scene-exterior-finds.js'] || '').match(/ROAD_FINDS=\{[\s\S]*?\}\};/) || [''])[0].matchAll(/^ (\w+):\{/gm)].map(m => m[1])); // their pictures know their edge
+  const ext = new Set(['chest', ...[...fnBody('scene-exterior-props.js', 'extPropKind').matchAll(/return '(\w+)'/g)].map(m => m[1])]);
   const room = new Set([...fnBody('scene-props.js', 'roomPropKind').matchAll(/[?:]'(\w+)'/g)].map(m => m[1]).filter(k => k !== 'boss'));
-  const fe = foot('FOOT_EXT'), fr = foot('FOOT_ROOM');
+  const fe = new Set([...finds, ...foot('FOOT_EXT')]), fr = foot('FOOT_ROOM');
   if (!fe.size || !fr.size || ext.size < 5 || room.size < 5) warn('could not parse object kinds / FOOT tables (check.mjs needs updating)');
-  ext.delete('person'); // one speaks to people from where the party stands: no errand
   for (const k of ext) if (!fe.has(k)) err('FOOT_EXT (js/scene-errand.js) has no entry for outdoor object kind ' + k);
   for (const k of room) if (!fr.has(k)) err('FOOT_ROOM (js/scene-errand.js) has no entry for room object kind ' + k);
+}
+
+/* 5b2. Painted things (docs/ROOM-ART.md): what the code asks for is on its sheet, and nothing lies on a sheet that nobody shows. */
+{
+  const art = new Function((src['data-room-art.js'] || '').replace(/const ROOM_ART/, 'var ROOM_ART') + ';return ROOM_ART')();
+  const code = Object.entries(src).filter(([f]) => f !== 'data-room-art.js').map(([f, t]) => [f, stripComments(t)]), all = code.map(c => c[1]).join('\n');
+  for (const [f, t] of code) for (const m of t.matchAll(/\b(?:propPic|propPart|roomPiece|picFoot)\((?:\w+,)?'(\w+)','([\w.]+)'(\+)?/g))
+    if (!art[m[1]] || !Object.keys(art[m[1]].at).some(n => m[3] ? n.startsWith(m[2]) : n === m[2])) err(`js/${f}:${lineOf(t, m.index)}  no picture ${m[2]} on the sheet ${m[1]}`);
+  for (const s in art) for (const n of Object.keys(art[s].at))
+    if (![`'${n}'`, `'${n.replace(/\d+$/, '')}'+`].some(q => all.includes(q)) && !new RegExp(`^\\s*${n}:\\{`, 'm').test(all)) err(`assets/r-${s}.webp: nothing shows the picture ${n}`);
 }
 
 /* 5c. Referenced assets exist on disk, and no text file has CRLF line endings. */
