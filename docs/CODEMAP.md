@@ -14,7 +14,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (63) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (284) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (285) Central balance, threshold, chance and combat-timing constants.
 - js/data-prisons.js (103) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares
 - js/data-summit.js (175) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
@@ -122,7 +122,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-freed.js (79) A rescue is won: the one at the bars steps back, the gate of the last cell swings open and the hero who was held there walks
 - js/scene-interior-mine.js (253) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (227) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
-- js/scene-interior-summit-land.js (96) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
+- js/scene-interior-summit-land.js (103) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
 - js/scene-interior-summit-scape.js (179) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
 - js/scene-interior-summit-ground.js (89) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
 - js/scene-interior-summit-snow.js (129) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
@@ -192,7 +192,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-road.js (80) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (156) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1827) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
-- dev/dev-summit.js (272) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
+- dev/dev-summit.js (291) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
@@ -205,4 +205,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (922) sections: Map & world:3 · Houses, gate, camps, locations:17 · Build mode:103 · Over the map: plan tray, first steps:146 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):155 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:204 · Pages in modals:226 · Supplies page: storehouse list, curios beside the heirloom broker:322 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:352 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:837 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:847 · A recorded fight on the page of its week (js/replay-mini.js):884 · The way of an expedition on the page of its week (js/village-archive-way.js):903
 
-Total JS: 26740 lines in 171 files.
+Total JS: 26748 lines in 171 files.

@@ -174,7 +174,8 @@ const TUNE={
  // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
  // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha):
  // 0, so that one of the hunt's four foe rooms is an ordinary pack
- summit:{beaconLight:15, stormDrain:1.1, stormHard:8, stormStress:3, huntSpare:0},
+ summit:{beaconLight:15, stormDrain:1.1, stormHard:8, stormStress:3, huntSpare:0,
+  legMin:.85}, // wide screen: a walk between two clearings is at least this many screen widths (upright: summitLeg)
  // visits (js/village-visit.js): from week `from`, in a week without a visit just before it, somebody comes with `chance`. Gold here grows
  // with the road like the Tavern's prices (reliefScale). cut = share off a price; thief.min = supplies stolen that make a visit worth it
  visits:{from:3,chance:.75,who:{

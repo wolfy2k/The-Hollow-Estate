@@ -66,6 +66,9 @@ function signPlankPath(ctx,x0,y0,bw,bh,tip){ const x1=x0+bw,y1=y0+bh,by=y0+bh/2;
  ctx.moveTo(x0+3,y0); ctx.lineTo(x0+bw*.44,y0+.6); ctx.lineTo(x0+bw*.47,y0+2.6); ctx.lineTo(x0+bw*.5,y0+.3);
  ctx.lineTo(x1-tip,y0); ctx.lineTo(x1,by); ctx.lineTo(x1-tip,y1);
  ctx.lineTo(x0+2,y1); ctx.lineTo(x0,by+4.5); ctx.lineTo(x0+4.5,by+.5); ctx.lineTo(x0+1,by-3); ctx.closePath(); }
+/** How wide the boards are: with an object beside them long, but never onto the well or a label. */
+function signBoardW(hasObj){ return PORTRAIT?Math.min(VW*(!hasObj?.635:summitOn()?.42:.48),!hasObj?240:summitOn()?172:192)
+ :hasObj?Math.min(VW*.272,(summitOn()?clamp(VW*.162,140,228):clamp(VW*.18,194,228))):clamp(VW*.214,236,284); }
 /* One arrow board bolted to the signpost (`lit`: signpostLight; boards that always read and the one pointed at stay bright). */
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1,at=EXP.room){
  const info=extSignInfo(r,at),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone';
@@ -223,9 +226,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));
  const stepY=n>1?Math.min(54,Math.floor((availH-bh)/(n-1))):0,stackH=bh+(n-1)*stepY;
  const firstY=topY+22+bh/2+Math.max(0,Math.min(26,(availH-stackH)*.38));
- const bw=PORTRAIT?Math.min(VW*(!hasObj?.635:summitOn()?.42:.48),!hasObj?240:summitOn()?172:192) // with an object beside it: long, but never onto the well or a label
-  :hasObj?Math.min(VW*.272,(summitOn()?clamp(VW*.162,140,228):clamp(VW*.18,194,228))):clamp(VW*.214,236,284);
- if(interactive){ s.doorLabelBottom=topY-6; s.signBox={x:postX-(back?SUMMIT_STUB.left:12),r:postX+bw+6,y:firstY-bh/2-4}; }
+ const bw=signBoardW(hasObj); if(interactive){ s.doorLabelBottom=topY-6; s.signBox={x:postX-(back?SUMMIT_STUB.left:12),r:postX+bw+6,y:firstY-bh/2-4}; }
  kids.forEach((r,idx)=>{
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1);
   drawSignBoard(ctx,r,postX,firstY+idx*stepY,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit,roomId);

@@ -220,6 +220,15 @@
         if (p.some((x, i) => i && x < p[i - 1] - 1)) return 'the signpost of ' + id + ' slides the wrong way'; }
       return (await waitFor(() => looks().every(l => l === 1), 2000)) || 'there, they still look ' + looks();
     });
+    await step('summit, upright phone: one landmark at a time, the clearing left behind is off the screen before the next one shows', async () => {
+      await DEV.toExplore({ mission: 'steps' }); const from = EXP.room, to = EXP.map.adj[from][0], M = EXP.map.rooms;
+      for (const [a, b] of [['empty', 'empty'], ['treasure', 'empty'], ['empty', 'treasure'], ['treasure', 'curio']]) {
+        Object.assign(M[from], { type: a }); Object.assign(M[to], { type: b, curio: b === 'curio' ? 'The Hay Rack' : null });
+        const D = summitLeg(from, to, false); if (D !== summitLeg(to, from, true)) return `${a} > ${b}: another way back`;
+        if (!PORTRAIT) { if (D < VW * TUNE.summit.legMin) return `${a} > ${b}: only ${D} px on a wide screen`; continue; } // there it dissolves behind the party
+        for (let d = 0; d <= D; d += 4) if (summitReach(M[from])[1] - d > 0 && summitReach(M[to])[0] + D - d < VW - 1) return `${a} > ${b}: both in view after ${d} of ${D} px`; }
+      return true;
+    });
     await step('summit, upright phone: a trail wide enough for every foot, finds and signposts stand on its far edge, who goes up to them in its middle', async () => {
       for (const go of [() => DEV.toExplore({ mission: 'steps' }), () => DEV.toExterior({ camp: '4' })]) { await go();
         if (pathUp() < 12 || pathDn() < 8) return 'the path is a thread: ' + [pathUp(), pathDn()]; // boots reach some 9 px up from the line
