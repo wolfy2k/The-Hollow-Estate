@@ -1,3 +1,3 @@
-# js/scene-interior-mine.js · 225 lines
+# js/scene-interior-mine.js · 187 lines
 The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
-Functions: mineOn:8 mineLook:27 mineBump:31 mineRoof:65 mineSeam:78 mineCrystals:94 mineTrack:124 mineWater:155 mineDrips:170 mineGlints:180 mineWheel:190 mineWheelStill:197 mineWheelArt:198 mineLive:213 intDoorShape:217 mineFrontArt:219
+Functions: mineOn:8 mineLook:27 mineBump:31 mineRoof:65 mineRifts:78 mineTrack:99 mineWater:130 mineDrips:145 mineGlints:155 mineWheel:166 mineWheelStill:173 mineLive:175 intDoorShape:179 mineFrontArt:181

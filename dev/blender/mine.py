@@ -101,8 +101,18 @@ def oreface(v):
     rnd=random.Random(4+v); cz=1.98
     for i in range(44):
         a=rnd.random()*TAU; q=rnd.random()**.55; x,z=math.cos(a)*q*.72,cz+math.sin(a)*q*.98; boulder((x,.18-.10*(1-q),z),rnd.uniform(.17,.29),i,(1,.7,.9),i+v*50)
-    y=-.075; seam([(-.30,y+.03,2.86),(-.18,y,2.60),(-.34,y,2.38),(-.12,y-.02,2.12),(-.24,y,1.82),(-.05,y,1.55),(-.12,y+.03,1.24)],.050,None,2); seam([(-.12,y-.02,2.12),(.16,y,2.34),(.24,y,2.60),(.42,y+.04,2.74)],.040,None,3); seam([(-.24,y,1.82),(.10,y,1.70),(.30,y,1.44),(.36,y+.04,1.22)],.036,None,5)
-    cluster((.10,-.06,1.70),.50,7,3,(.12,-.5,1),1.0); cluster((-.36,-.02,2.10),.28,5,8,(-.6,-.5,.8),.8); cluster((.40,-.0,2.24),.25,4,6,(.6,-.5,.7),.8); return (-1.02,1.02,.80,3.12)
+    o=E('ore'); y=-.075; seam([(-.30,y+.03,2.86),(-.18,y,2.60),(-.34,y,2.38),(-.12,y-.02,2.12),(-.24,y,1.82),(-.05,y,1.55),(-.12,y+.03,1.24)],.050,o,2); seam([(-.12,y-.02,2.12),(.16,y,2.34),(.24,y,2.60),(.42,y+.04,2.74)],.040,o,3); seam([(-.24,y,1.82),(.10,y,1.70),(.30,y,1.44),(.36,y+.04,1.22)],.036,o,5)
+    cluster((.10,-.06,1.70),.50,7,3,(.12,-.5,1),1.0,o); cluster((-.36,-.02,2.10),.28,5,8,(-.6,-.5,.8),.8,o); cluster((.40,-.0,2.24),.25,4,6,(.6,-.5,.7),.8,o); return (-1.02,1.02,.80,3.12),{'ore':[o]}
+def rift(v):
+    """A thin vein in the wall, from the top down: a dark split, the metal in it, a few crystals. The game gives it the colour of the ore."""
+    rnd=random.Random(11+v*7); dk=plain('blk','#05070a','#0a0d11',1); W=[[(-.05,2.0),(.10,1.66),(-.12,1.38),(.06,1.02),(-.08,.66),(.10,.34),(.02,.02)],[(.12,2.0),(-.10,1.72),(.08,1.30),(-.16,1.0),(-.02,.62),(-.20,.30),(-.14,.06)]][v]
+    B=[[(-.12,1.38),(-.34,1.14),(-.30,.88)],[(-.08,.66),(-.28,.46),(-.26,.22)],[(.06,1.02),(.26,.82)]] if not v else [[(.08,1.30),(.30,1.12),(.28,.80)],[(-.02,.62),(.18,.44),(.16,.16)],[(-.10,1.72),(-.30,1.54)]]
+    for q,(pts,w) in enumerate([(W,.050)]+[(b,.030) for b in B]):
+        n=len(pts); lp=[(x-w*(.35+1.0*math.sin(math.pi*(i+.35)/(n-.3)))+rnd.uniform(-.012,.012),z) for i,(x,z) in enumerate(pts)]; rp=[(x+w*(.35+1.0*math.sin(math.pi*(i+.35)/(n-.3)))+rnd.uniform(-.012,.012),z) for i,(x,z) in enumerate(pts)]
+        for i in range(n-1): prism('sp',[lp[i],rp[i],rp[i+1],lp[i+1]],.03,.06,dk,None)
+        seam([(x,.0,z) for x,z in pts],w,None,q+v*9+2)
+    for q,(x,z,r,l) in enumerate(((W[2][0],W[2][1],.17,-.6),(W[4][0],W[4][1],.14,.7),(W[1][0],W[1][1],.10,.4))): cluster((x,-.01,z),r,3,q+v*5+1,(l,-.5,.9),.7)
+    return (-.52,.52,-.06,2.10)
 def sidedrift(v):
     hw,H=.56,2.10; gallery(hw,H,2.6,.12,None,5)
     for s in (-1,1): log((s*(hw+.10),-.02,-.03),(s*(hw+.0),-.02,H+.02),.088,None,None,.95,6+s); [boulder((s*(hw+.27),.12,.16+i*.34),.19,i,(.7,.6,.95),i*3+s) for i in range(7)]
@@ -219,11 +229,11 @@ def cavein(v):
     e=E('l',None,(-.62,-.50,.18)); mlamp(e); point((-.62,-.72,.30),5,(1,.6,.28),.06); return (-1.40,1.40,-.22,2.66)
 def slot(v):
     """The pit of the great wheel: masonry cheeks, a timber frame; the wheel itself turns in it. R is its radius."""
-    R=1.56; cz=R*.78; ms=lambda q:plain('mas%d'%(q%3),*(('#454a54','#737a87'),('#3c414b','#646b78'),('#4e535e','#7e8593'))[q%3],rough=.85,scale=7,aod=.10,shade='#0a0c10'); top=3.40
+    R=1.56; cz=R*.78; ms=lambda q:plain('mas%d'%(q%3),*(('#1f2329','#3d434c'),('#1a1e24','#353b44'),('#25292f','#454b55'))[q%3],rough=.85,scale=7,aod=.10,shade='#0a0c10'); top=3.40
     for i in range(10):
         for j in range(9): boulder((-1.72+i*.38+.12*N(i*3,j*2.3),.88+.1*N(i*2,j*3.1,4),.12+j*.38+.12*N(i*2.7,j*3,8)),.29+.06*N(i*5,j*4,2),i*3+j,(1,.5,1),i+j*11,None,plain('deep%d'%((i+j)%2),*(('#12151a','#262b33'),('#0e1115','#1f242b'))[(i+j)%2],rough=.8,scale=6,aod=.10,shade='#040507'))
     for s in (-1,1):
-        for i in range(9): w=.34+.10*(i%2); box('ms',(s*(R*1.10+.10+w/2),-.02,.14+i*.29),(w,.40,.282),ms(i),None,(2,1,1),.010,.018); [box('mi',(s*(R*1.10+.16),.34+q*.32,.14+i*.29),(.24,.31,.282),ms(i+q),None,(1,1,1),.010,.016) for q in range(2)]
+        for i in range(9): w=.19+.09*(i%2); box('ms',(s*(R*1.10+.10+w/2),-.02,.14+i*.29),(w,.40,.282),ms(i),None,(2,1,1),.010,.018); [box('mi',(s*(R*1.10+.16),.34+q*.32,.14+i*.29),(.24,.31,.282),ms(i+q),None,(1,1,1),.010,.016) for q in range(2)]
         log((s*(R*1.10+.02),-.16,-.02),(s*(R*1.10+.0),-.14,top),.115,None,None,.96,5+s)
     log((-R*1.36,-.20,top-.06),(R*1.36,-.20,top-.04),.125,None,None,.97,8); point((0,.55,.3),16,(.35,.75,.85),.3)
     w=plain('wat','#143a44','#3f8794',.10,5,.05,'#06161c'); box('wt',(0,.35,.02),(R*2.3,.9,.03),w,None,(20,6,1),.02,.0); return (-2.16,2.16,-.08,3.52)
@@ -313,10 +323,11 @@ def powder(v):
     if v:
         shard(54,-1.02,1.02,.62,-.30,.26,5,None,9); log((-.92,-.20,.06),(-.18,-.30,.34),.052,None,wood('burnt','Z',dark='#0c0a09',mid='#2a221d',light='#4a3d34'),.9,3); [box('st',(x,-.36,.05),(.09,.03,.40),wood('burnt2','Z',dark='#0c0a09',mid='#2a221d',light='#4a3d34'),None,(1,1,2),.006,.006,(1.4,r,0)) for x,r in ((.34,.8),(.62,-.5),(.10,.2))]; return (-1.26,1.26,-.18,1.70)
     keg((-.60,.0,0)); keg((.62,.02,0),1.02,(0,0,1)); keg((.02,-.08,0),1.06,(0,0,2)); keg((-.29,.02,.68),.94,(0,0,.5)); keg((.36,.0,.69),.90,(0,0,1.7))
-    tp=cloth('tarp','#33392a','#6f7757','#0e100a')
+    tp=cloth('tarp','#30362a','#4b523d','#0a0c07')
     def f(u,q):
-        x=-1.02+1.42*u; top=1.41-.05*N(u*3,q*2)-max(0,-(x+.50))*1.45-max(0,x-.10)*.10; y=.36-.74*min(1,q/.5); z=top if q<.5 else top-(q-.5)*2.0*(.50+.62*max(0,1-u*1.35)); return Vector((x,y-.03*math.sin(u*31)*q,z+.022*math.sin(u*24+q*5)*(.4+q)))
-    grid('tarp',f,80,40,tp); rp=plain('fuse','#8a7a58','#dccfa8',.9,30,.03,'#3a2f1c'); tube('fs',[(.04,-.40,.60),(-.06,-.44,.34),(-.26,-.46,.10),(-.52,-.44,.02),(-.86,-.40,.03),(-1.12,-.36,.02)],.013,rp)
+        x=-1.02+1.42*u; top=1.41-.05*N(u*3,q*2)-max(0,-(x+.50))*1.45-max(0,x-.10)*.10; y=.36-.74*min(1,q/.5); d=max(0,q-.5)*2; h=.50+.62*max(0,1-u*1.35); z=top if q<.5 else top-d*h; fo=math.sin(u*27+1.1*math.sin(u*9)+d*(.9-1.8*u)); k=.15*d**.7*(.6+.45*math.sin(u*7+1))   # it hangs in folds that open out toward the hem
+        return Vector((x+.05*d*fo-.10*d*(.5-u),y-k*(1+fo)-.05*d,max(.012+.01*fo,z+.012*math.sin(u*24)*(1-d)+.05*d*math.sin(u*13+2)*(d>.0)-(.03*abs(math.sin(u*27/2)) if q<.5 else .03*abs(math.sin(u*27/2))*(1-d)))))
+    grid('tarp',f,140,60,tp); rp=plain('fuse','#8a7a58','#dccfa8',.9,30,.03,'#3a2f1c'); tube('fs',[(.04,-.40,.60),(-.06,-.44,.34),(-.26,-.46,.10),(-.52,-.44,.02),(-.86,-.40,.03),(-1.12,-.36,.02)],.013,rp)
     e=E('lb',None,(.03,-.415,.40),(0,.06,0)); box('lb',(0,0,0),(.28,.010,.17),plain('card','#94876a','#d9cda8',.9,14,.04,'#3a2e1c'),e,(1,1,1),.001,.003); r=plain('warn','#5a0f14','#9a2a2e'); [bar((-s*.08,-.010,-.05),(s*.08,-.010,.05),.010,r,e) for s in (-1,1)]
     return (-1.26,1.26,-.18,1.70)
 def vein(v):
@@ -346,6 +357,6 @@ def shiftbell(v):
     b=E('bell',None,(.28,0,1.74)); m=metal('bronze','#4a3010','#a5762c','#f0cd7c',.30,.35); lathe('bl',fine([(.07,-.10),(.15,-.115),(.205,-.20),(.225,-.36),(.25,-.50),(.30,-.585),(.345,-.64),(.325,-.655),(.27,-.60),(.002,-.55)],3)[::-1],m,b,48); [ring('bd',(0,0,z),r,.0085,m,b,rot=(math.pi/2,0,0)) for z,r in ((-.185,.202),(-.21,.212),(-.52,.262),(-.545,.274))]
     ring('ey',(0,0,-.055),.055,.018,bfe(),b); dome('cl',(0,0,-.70),.062,bfe(),b,'Y',1); bar((0,0,-.55),(0,0,-.70),.016,bfe(),b); [bar((-s*.06,-.236,-.42),(s*.06,-.228,-.29),.010,metal('bronz2','#2c1c08','#6a4a1a','#a87c34'),b) for s in (-1,1)]; [box('hm',(s*.055,-.236,-.30),(.055,.02,.028),metal('bronz2','#2c1c08','#6a4a1a','#a87c34'),b,(1,1,1),0,.003,(0,-s*.75,0)) for s in (-1,1)]
     return (-1.20,1.20,-.12,2.06),{'bell':[b]}
-PIECES={n:(f,v) for n,f,v in ((k if isinstance(k,tuple) else (k.__name__,k,0)) for k in (door,post,lamp,sprags,crystals,oreface,sidedrift,lagging,tools,tallies,bullion,altar,votives,pump,cavein,slot,wheel,cartnear,timbers,spoil,ingots,
+PIECES={n:(f,v) for n,f,v in ((k if isinstance(k,tuple) else (k.__name__,k,0)) for k in (door,post,lamp,sprags,crystals,oreface,('rift',rift,0),('rift2',rift,1),sidedrift,lagging,tools,tallies,bullion,altar,votives,pump,cavein,slot,wheel,cartnear,timbers,spoil,ingots,
     orecart,barbara,canary,winch,('powder',powder,0),('powder1',powder,1),vein,brazier,shiftbell))}
 if __name__=='__main__': run(PIECES)

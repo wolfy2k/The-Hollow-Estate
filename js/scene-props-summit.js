@@ -91,7 +91,7 @@ function propBeacon(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'beacon1':'beacon',2
  g.closePath(); sumLit(g,-90,-134,-14,-98,SUM_IRON,.7); // the basket
  g.strokeStyle='#4a505a'; g.lineWidth=1.6; g.beginPath();
  for(let i=0;i<7;i++){ g.moveTo(-84+i*11,-134); g.lineTo(-70+i*6.6,-100); } g.stroke();
- for(let i=0;i<5;i++)mineLog(g,-80+i*12,-130,-64+i*9,-150,6,[70,52,36]);
+ for(let i=0;i<5;i++)sumLog(g,-80+i*12,-130,-64+i*9,-150,6,[70,52,36]);
  if(spent){ const e=g.createRadialGradient(-52,-136,2,-52,-136,40); e.addColorStop(0,'rgba(255,170,70,.9)');
   e.addColorStop(1,'rgba(255,120,40,0)'); g.fillStyle=e; g.fillRect(-96,-176,88,80); }
  else sumSnow(g,-92,-12,-146,14,4);
@@ -294,7 +294,7 @@ function propShelterFire(ctx,t,x,y){ sumPropBake(ctx,'shelter',300,170,x,y,g=>{ 
   m.addColorStop(0,'rgba(255,150,66,.75)'); m.addColorStop(1,'rgba(255,130,50,0)'); // firelight on the trodden snow
  g.save(); g.scale(1,.24); g.fillStyle=m; g.fillRect(-90,-90,180,180); g.restore(); for(let i=0;i<9;
   i++)sumStone(g,Math.cos(i*.7+.1)*38,Math.sin(i*.7+.1)*9-1,8,5.4,i*3);
- for(let i=0;i<6;i++)mineLog(g,-30+i*10,-4,30-i*12,-14,6,[70,52,36]); });
+ for(let i=0;i<6;i++)sumLog(g,-30+i*10,-4,30-i*12,-14,6,[70,52,36]); });
  sumFire(ctx,t,x,y-8,.9); }
 /** A point as a pair (for spreading into canvas calls). @returns {[number,number]} */
 function pt2(p){ return [p[0],p[1]]; }

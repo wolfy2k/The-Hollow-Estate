@@ -97,8 +97,11 @@
       const at = ROOM_ART.rooms.at, asked = [...Object.values(ROOM_WALL), ...Object.values(ROOM_FLOOR)].flatMap(p => p.n);
       const lost = asked.filter(n => !at[n]), idle = Object.keys(at).filter(n => !asked.includes(n));
       if (lost.length || idle.length) return `not on the sheet: ${lost}; never shown: ${idle}`;
-      for (const i of ['hall', 'gallery', 'library', 'vault', 'servants', 'steward', 'empty']) for (const k of [...INT_ROOMS[i].wall, ...INT_ROOMS[i].near])
-        if (!INT_PIECES()[k] && !ROOM_FLOOR_PIECES[k] && !['window', 'stairs', 'portrait', 'trophy', 'sconce'].includes(k)) return i + ' asks for ' + k;
+      for (const p of [...Object.values(MINE_WALL), ...Object.values(MINE_FLOOR)]) for (const n of p.n) if (!ROOM_ART.mine.at[n]) return 'mine: no ' + n;
+      const wall = { ...INT_PIECES(), ...MINE_PIECES(), ...PRISON_PIECES() }, near = { ...ROOM_FLOOR_PIECES, ...MINE_FLOOR_PIECES(), ...PRISON_FLOOR_PIECES() };
+      for (const i in INT_ROOMS) { const r = INT_ROOMS[i];
+        for (const k of [...r.wall, ...(r.small || [])]) if (!wall[k] && !['window', 'stairs', 'portrait', 'trophy', 'sconce'].includes(k)) return i + ' asks for ' + k;
+        for (const k of r.near) if (!near[k]) return i + ' asks for ' + k; }
       await DEV.toExplore(); if (!await waitFor(() => roomPicsReady() && _intArt.size)) return 'no room was painted';
       roomPicCame(); if (_intArt.size || INT_DOOR.size) return 'the room painted without it was kept';
       return !!await waitFor(() => _intArt.size) || 'the room was not painted again'; });

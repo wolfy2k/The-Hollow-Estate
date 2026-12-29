@@ -11,7 +11,9 @@ const FOOT_EXT={coach:-151,shrine:-53,well:-72,shelter:-114,cairn:-99,cart:-129,
 /** The same of a painted find: its picture knows it. dx: how far beside the ground point it is drawn. */
 const picFoot=(sheet,name,dx=0)=>dx-Math.round(ROOM_ART[sheet].at[name][4]/ROOM_ART[sheet].px*100);
 const FOOT_ROOM={chest:-95,portrait:-69,grave:-121,table:-121,confessional:-107,rubble:-130,rest:-119,
- orecart:-120,barbara:-70,canary:-70,winch:-113,powder:-112,silvervein:-113,brazier:-132,
+ orecart:picFoot('minefinds','orecart'),barbara:picFoot('minefinds','barbara'),canary:picFoot('minefinds','canary'),
+ winch:picFoot('minefinds','winch'),powder:picFoot('minefinds','powder'),silvervein:picFoot('minefinds','vein'),
+ brazier:picFoot('minefinds','brazier'),
  beacon:-113,sledge:-120,stonecairn:-93,herbs:-109,ironbox:-74,echostone:-138,shrine:-89,shelterfire:-132,summitcross:-113,weatherhut:-95,
  stocks:picFoot('prison','stocks'),ledger:picFoot('prison','ledger')};
 /** Drawers call this next to `s.objectRect=...`: the object's left edge and ground line, for the errand hero. */

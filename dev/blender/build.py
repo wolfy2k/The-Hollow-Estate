@@ -1,5 +1,5 @@
 """The game's painted things, from models to its picture sheets.
-   python build.py render <dir> [sheet|name ...]   renders what is named (all of it: about two hours on four cores)
+   python build.py render <dir> [sheet|name ...]   renders what is named into <dir>/<model>/ (all of it: about two hours on four cores)
    python build.py pack <dir> [sheet ...]          paints the renders, writes assets/r-*.webp and js/data-room-art.js"""
 import sys,os,io,json,re,subprocess
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0,HERE)
@@ -12,7 +12,7 @@ SHEETS=dict(
  door=dict(model='door',px=300,to=200,names=W('frame left right'),pre='door_',box=(-.90,3.20),kw=dict(gain=.91,lift=.02,hatch=.18,hlk=.05,hole=(-.90,3.20,.64,2.88),lohi=(-2.794,.5497))),
  rooms=dict(model='furniture',px=250,to=160,names=W('shelf shelf2 rack rack2 grille dresser hearth fire clock casks banner pegs coats heap heap2 chair table books books2 lectern sacks crate stool bucket candles sheet sheet2 barrel')),
  prison=dict(model='prison',px=250,to=160,names=W('cell cell.in cell.bars cell.gate cell.bones cell.guest cell.hands gates.left gates.right keys keys2 warrants chains straw ball bench stocks ledger')),
- mine=dict(model='mine',px=230,to=160,names=W('door door.left door.right post lamp sprags crystals oreface sidedrift lagging tools tallies bullion altar votives pump cavein slot wheel cartnear timbers spoil ingots')),
+ mine=dict(model='mine',px=230,to=160,names=W('door door.left door.right post lamp sprags crystals oreface oreface.ore rift rift2 sidedrift lagging tools tallies bullion altar votives pump cavein slot wheel cartnear timbers spoil ingots')),
  minefinds=dict(model='mine',px=230,to=180,names=W('orecart orecart.ore barbara canary canary.cage canary.bird winch winch.lock winch.up powder powder1 vein vein.ore brazier shiftbell shiftbell.bell')))
 def models(names):
     """{model: what of it to render}: a whole sheet, or single things."""
@@ -22,12 +22,12 @@ def models(names):
         if q: R.setdefault(s['model'],(s['px'],[]))[1].extend(q)
     return R
 def render(out,names):
-    env=dict(os.environ); env.setdefault('OMP_NUM_THREADS',env.get('THREADS','4')); os.makedirs(out,exist_ok=True)
-    for m,(px,q) in models(names).items(): subprocess.run([sys.executable,os.path.join(HERE,m+'.py'),out,*([] if m in ('chest','door') else q)],env={**env,'PX':str(px)},check=True)
+    env=dict(os.environ); env.setdefault('OMP_NUM_THREADS',env.get('THREADS','4'))
+    for m,(px,q) in models(names).items(): to=os.path.join(out,m); os.makedirs(to,exist_ok=True); subprocess.run([sys.executable,os.path.join(HERE,m+'.py'),to,*([] if m in ('chest','door') else q)],env={**env,'PX':str(px)},check=True)
 def window(src,s,n):
     """Left and upper edge of the window a thing was rendered through (written beside it by furniture.py: run)."""
     if 'box' in s: return s['box']
-    x0,_,_,z1=json.load(open(f"{src}/{n.split('.')[0]}.json")); return x0,z1
+    x0,_,_,z1=json.load(open(f"{src}/{s['model']}/{n.split('.')[0]}.json")); return x0,z1
 def pack(src,only):
     from paint import paint,down; from PIL import Image; import numpy as np
     from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +35,7 @@ def pack(src,only):
     for sheet,s in SHEETS.items():
         if only and sheet not in only: continue
         def one(n):
-            a=down(paint(f"{src}/{s.get('pre','')}{n}.exr",float(s['px']),**s.get('kw',SOFT)),s['to']/s['px']); a[a[...,3]<4]=0
+            a=down(paint(f"{src}/{s['model']}/{s.get('pre','')}{n}.exr",float(s['px']),**s.get('kw',SOFT)),s['to']/s['px']); a[a[...,3]<4]=0
             ys,xs=np.where(a[...,3]>3); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; vx,vz=window(src,s,n)
             return n,a[y0:y1,x0:x1],round(-vx*s['to']-x0,1),round(vz*s['to']-y0,1)
         P=list(ThreadPoolExecutor(3).map(one,s['names'])); wide,high,spot=nest({n:(a.shape[1],a.shape[0]) for n,a,_,_ in P})

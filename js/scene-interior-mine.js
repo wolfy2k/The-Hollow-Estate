@@ -58,7 +58,7 @@ function* mineWall(q,W,g,p,seed){ const H=g.J-g.T,top=g.top-g.T,U=g.U;
   m.addColorStop(0,`rgba(${c})`); m.addColorStop(1,`rgba(${c.replace(/,[^,]*$/,',0')})`); q.fillStyle=m; q.fillRect(x-r,y-r,r*2,r*2); }
  for(let i=0;i<W/60;i++){ const x=extHash(seed+i*6.1)*W,y=top+U*(.1+.3*extHash(i*3.3+seed)),l=U*(.2+.4*extHash(i+seed)); // seeping water
   intFade(q,x,y,2+extHash(i*2.2)*3,l,0,y,0,y+l,[[0,'rgba(150,205,215,0)'],[.3,'rgba(150,205,215,.2)'],[1,'rgba(150,205,215,0)']]); }
- for(let i=0;i<Math.ceil(W/420);i++)mineSeam(q,extHash(seed*1.3+i*5.9)*W,top+U*(.1+.2*extHash(i+seed)),U*.5,p.vein,seed+i*7,.55);
+ mineRifts(q,W,top,U,p,seed);
  yield; intTexture(q,0,0,W,H+2,.62); yield; mineRoof(q,W,top,p.wood,U,seed);
  intFade(q,0,H-U*.22,W,U*.22+2,0,H-U*.22,0,H,[[0,'rgba(3,5,9,0)'],[1,'rgba(3,5,9,.5)']]); }
 /** Roof: lagging boards in the dark behind heavy cap beams, rock dust sifting between them. */
@@ -74,36 +74,11 @@ function mineRoof(q,W,top,wood,U,seed){ const h=U*.085; q.fillStyle='#06080b'; q
   q.ellipse(x,top+h*.5,w*.12,h*.16,0,0,6.283); q.stroke(); }
  q.strokeStyle=INT_INK; q.lineWidth=1.8; q.strokeRect(-4,top,W+8,h);
  intFade(q,0,top+h,W,h*3,0,top+h,0,top+h*4,[[0,'rgba(2,3,7,.76)'],[1,'rgba(2,3,7,0)']]); }
-/** A seam of ore breaking down from (x,y): jagged wedges of metal in a dark split, thinning as they fork. */
-function mineSeam(q,x,y,len,col,sd,a=1){ /** @type {any[]} */ const br=[[x,y,1.35+extHash(sd)*.6,len,1]],runs=[];
- while(br.length&&runs.length<7){ let [bx,by,an,l,w]=br.shift(); const pts=[[bx,by,w]],n=6;
-  for(let i=1;i<=n;i++){ const b=an+(i%2?.5:-.5)*(.5+extHash(sd+runs.length*9.1+i*3.3)),st=l/n*(.7+.6*extHash(sd+i*5.9+runs.length));
-   bx+=Math.cos(b)*st; by+=Math.sin(b)*st; pts.push([bx,by,w*(1-i/n)]);
-   if(w>.5&&i>1&&i<n&&extHash(sd*2+runs.length*5.3+i*7.7)>.62)br.push([bx,by,an+(extHash(i+sd)>.5?.75:-.75),l*.45,w*.5]); }
-  runs.push(pts); }
- const R0=clamp(len*.034,3,8.5); q.save(); q.globalAlpha=a; q.lineJoin='miter';
- const wedge=(pts,k,o)=>{ q.beginPath(); pts.forEach((p,i)=>{ const r=R0*k*p[2]*(.55+.8*extHash(i*3.1+sd)); if(i)q.lineTo(p[0]-r+o,p[1]);
-  else q.moveTo(p[0]-r+o,p[1]); });
-  [...pts].reverse().forEach((p,i)=>q.lineTo(p[0]+R0*k*p[2]*(.55+.8*extHash(i*4.7+sd))+o,p[1])); q.closePath(); };
- for(const pts of runs){ wedge(pts,1.9,1.5); q.fillStyle='rgba(3,6,10,.72)'; q.fill(); }
- for(const pts of runs){ wedge(pts,1,0); q.fillStyle=`rgba(${col},.62)`; q.fill(); q.strokeStyle='rgba(4,10,14,.8)'; q.lineWidth=1.1;
-  q.stroke();
-  wedge(pts,.34,-R0*.2); q.fillStyle='rgba(240,252,255,.62)'; q.fill(); }
- q.restore(); return runs; }
-/** Ore crystals growing from (x,y): inked facets fanning around `ang`. */
-function mineCrystals(q,x,y,r,ang,n,col,sd){ const C0=col.split(',').map(Number); q.save(); q.lineJoin='round';
- for(let i=n-1;i>=0;i--){ const o=(i%2?1:-1)*Math.ceil(i/2),a=ang+o*.34+(extHash(sd+i)-.5)*.24,
-  l=r*(1-Math.abs(o)*.2)*(.78+.36*extHash(sd*3+i)),w=l*.36;
-  const ca=Math.cos(a),sa=Math.sin(a),X=x+o*r*.14,P=(t,s)=>[X+ca*l*t-sa*w*s,y+sa*l*t+ca*w*s];
-  intPoly(q,[P(0,-.4),P(.72,-.5),P(1,-.04),P(.64,.5),P(0,.4)]); intInk(q,intMix(C0,.62),2.2);
-  intPoly(q,[P(0,-.4),P(.72,-.5),P(.7,0),P(0,.02)]); q.fillStyle=intMix(C0,.95); q.fill();
-  intPoly(q,[P(.72,-.5),P(1,-.04),P(.7,0)]); q.fillStyle=intMix(C0,1.35); q.fill(); intPoly(q,[P(.7,0),P(1,-.04),P(.64,.5)]);
-   q.fillStyle=intMix(C0,.8); q.fill();
-  q.strokeStyle='rgba(245,253,255,.7)'; q.lineWidth=1; q.beginPath(); q.moveTo(...P(.04,-.34)); q.lineTo(...P(.7,-.45));
-   q.lineTo(...P(.97,-.04)); q.stroke(); }
+/** Seams of ore breaking down the wall, in the colour of the place's ore. */
+function mineRifts(q,W,top,U,p,seed){ q.save(); q.globalAlpha=.8;
+ for(let i=0;i<Math.ceil(W/420);i++){ const k=U*(.2+.08*extHash(i*3.7+seed)),x=extHash(seed*1.3+i*5.9)*W; // two units from top to tip
+  roomPiece(q,'mine',i%2?'rift2':'rift',x,top+U*(.1+.2*extHash(i+seed))+2*k,extHash(seed+i*4.1)>.5?k:-k,k,p.vein.split(',').map(Number)); }
  q.restore(); }
-
-/* ---- floor and water ---- */
 /** Trodden rock with a cart track along the party's line. Pools are laid on top per room (minePool). */
 function* mineFloor(g,look,S){ const p=INT_PAL[look],mx=VW*.34,x=-mx,w=VW+mx*2,y=g.J-1,h=VH+64-y,{c,q}=intCanvas(w,h,S),r=p.rock;
  q.translate(-x,-y); intFade(q,x,y,w,h,0,y,0,y+h,[[0,intMix(r,.34)],[.5,intMix(r,.52)],[1,intMix(r,.3)]]);
@@ -186,29 +161,16 @@ function mineGlints(ctx,t,g,P,art){ if(!art.glints.length)return; ctx.save(); ct
   const l=o.r*.34*p,gx=x+(extHash(i*3.3)-.5)*o.r*.7,gy=o.y+(extHash(i*7.9)-.5)*o.r*.7; ctx.fillStyle=`rgba(240,253,255,${p})`;
   for(const [a,b] of [[l,1.1],[1.1,l]]){ ctx.beginPath(); ctx.ellipse(gx,gy,a,b,0,0,6.283); ctx.fill(); } });
  ctx.restore(); }
-/** The great wheel of the boss chamber: baked once, turning slowly in its slot. It stands still once the Perkmistr is down. */
+/** The great wheel of the boss chamber, turning slowly in its slot. It stands still once the Perkmistr is down.
+ *  Its picture has the axle 1.75 units over its foot and the wheel's rim 1.3 from it. */
 function mineWheel(ctx,t,g,P,art){ const w=art.wheel; if(!w)return;
- const R0=w.r,A=intPart('wheel|'+g.key,12,()=>mineWheelArt(R0)),x=w.x-P*g.wf,y=w.y,still=reducedMotion()||mineWheelStill();
+ const R0=w.r,k=R0*1.04/1.3,x=w.x-P*g.wf,y=w.y,still=reducedMotion()||mineWheelStill();
  ctx.save(); ctx.beginPath(); ctx.rect(x-R0*1.2,g.top,R0*2.4,g.J-g.top+2); ctx.clip();
- ctx.translate(x,y); ctx.rotate(still?.3:t*.16); ctx.drawImage(A.c,-A.s/2,-A.s/2,A.s,A.s); ctx.restore();
+ ctx.translate(x,y); ctx.rotate(still?.3:t*.16); roomPiece(ctx,'mine','wheel',0,1.75*k,k); ctx.restore();
  if(still)return; ctx.save(); ctx.globalCompositeOperation='screen'; // water off the buckets
  for(let i=0;i<16;i++){ const f=(t*(.5+extHash(i)*.4)+extHash(i*3.7))%1,px=x-R0*(.55+.42*extHash(i*5.1)),py=y+R0*.1+f*f*(g.J-y);
   ctx.fillStyle=`rgba(170,225,235,${.5*(1-f)})`; ctx.fillRect(px,py,1.6,6+f*12); } ctx.restore(); }
 function mineWheelStill(){ const r=EXP.map.rooms.find(a=>a.type==='boss'); return !!(r&&r.cleared); }
-function mineWheelArt(R0){ const s=R0*2.2,{c,q}=intCanvas(s,s,intRes()),n=10,wd=['#4a3524','#2b1e14','#6b4d34']; q.translate(s/2,s/2);
- q.lineCap='butt';
- const ring=(r,lw)=>{ for(const [w,col] of [[lw+4,INT_INK],[lw,wd[0]],[lw*.2,'rgba(225,185,135,.28)']]){ q.strokeStyle=String(col);
-  q.lineWidth=Number(w);
-  q.beginPath(); q.arc(0,0,r,0,6.283); q.stroke(); } };
- for(let i=0;i<n*2;i++){ q.save(); q.rotate(i*Math.PI/n);
-  intPoly(q,[[R0*.8,-R0*.05],[R0*1.04,-R0*.12],[R0*1.04,-R0*.07],[R0*.8,R0*.02]]); // buckets
-  intInk(q,wd[2],1.8); q.restore(); }
- for(let i=0;i<n;i+=1){ q.save(); q.rotate(i*Math.PI*2/n); q.beginPath(); q.rect(0,-R0*.035,R0*.86,R0*.07); intInk(q,i%2?wd[0]:wd[1],2);
-  q.fillStyle='rgba(225,185,135,.16)'; q.fillRect(R0*.1,-R0*.03,R0*.74,1.6); q.restore(); }
- ring(R0*.9,R0*.085); ring(R0*.74,R0*.05); for(let i=0;i<n*2;i++){ const a=(i+.5)*Math.PI/n; q.fillStyle='#8d97a6'; q.beginPath();
-  q.arc(Math.cos(a)*R0*.9,Math.sin(a)*R0*.9,R0*.016,0,6.283); q.fill(); }
- q.beginPath(); q.arc(0,0,R0*.17,0,6.283); intInk(q,'#39404c',2.4); q.beginPath(); q.arc(0,0,R0*.08,0,6.283); intInk(q,'#6c7787',2);
-  return{c,s}; }
 /** Everything of the mine that moves, between the wall and the party. */
 function mineLive(ctx,t,g,P,art){ mineWater(ctx,t,g,P,art); mineGlints(ctx,t,g,P,art); }
 

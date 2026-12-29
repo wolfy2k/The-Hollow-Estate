@@ -169,15 +169,16 @@ function campFlames(ctx,t,fl,rm){
  ctx.save(); ctx.globalCompositeOperation='lighter';
  softGlow(ctx,'0:255,220,150:1 1:255,140,50:0',0,-12,26,20,.55*fl); ctx.restore();
 }
-/** Live campfire: charred bed, inked hearth stones, crossed logs with glowing ends, three flame layers and rising embers. */
-function campFireArt(ctx,t,x,y,sc){
+/** Live campfire: charred bed, inked hearth stones, crossed logs with glowing ends, three flame layers and rising embers.
+ *  bare: only the fire, for a basket or a hearth that has its own picture. */
+function campFireArt(ctx,t,x,y,sc,bare=false){
  const rm=reducedMotion(),fl=.86+.16*(rm?0:Math.sin(t*7.4)+.5*Math.sin(t*12.1));
  ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc);
  ctx.save(); ctx.globalCompositeOperation='screen';
  softGlow(ctx,'0:255,210,112:1 .45:255,128,48:.467 1:255,100,30:0',0,-24,142*fl,142*fl,.9); ctx.restore();
- still(ctx,'hearth|'+sc.toFixed(2),'',-34,-26,68,36,campHearth);
- ctx.fillStyle=`rgba(255,126,42,${.8*fl})`; ctx.beginPath(); // the glowing ends of the logs
- for(const [x0,y0] of CAMP_LOGS){ ctx.moveTo(x0+2.7,y0); ctx.arc(x0,y0,2.7,0,6.283); } ctx.fill();
+ if(!bare){ still(ctx,'hearth|'+sc.toFixed(2),'',-34,-26,68,36,campHearth);
+  ctx.fillStyle=`rgba(255,126,42,${.8*fl})`; ctx.beginPath(); // the glowing ends of the logs
+  for(const [x0,y0] of CAMP_LOGS){ ctx.moveTo(x0+2.7,y0); ctx.arc(x0,y0,2.7,0,6.283); } ctx.fill(); }
  campFlames(ctx,t,fl,rm);
  if(!rm){
   for(let i=0;i<7;i++){ const ph=(t*.55+i/7)%1;

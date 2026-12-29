@@ -31,9 +31,12 @@ function roomTinted(pic,sheet,name,c){ const key=[sheet,name,c].join('|'),had=RO
 const propPic=(ctx,sheet,name,x,y)=>roomPiece(ctx,sheet,name,x,y,100);
 
 /* ---- furniture on the wall ---- */
-/** n: its pictures, W and H: its size in units, w: how much of its place it fills, max: at most so much of the wall's height,
- *  h: how much of the wall's height it takes, turn: may stand the other way round.
- *  @type {Record<string,{n:string[],W:number,H:number,w:number,h:number,max?:number,turn?:boolean}>} */
+/** n: its pictures, of: their sheet, W and H: its size in units, w: how much of its place it fills, max: at most so much of the wall's
+ *  height, h: how much of the wall's height it takes, turn: may stand the other way round, hole: a hole in the wall, not a thing on it;
+ *  lit: its flames [x, z, size, reach], gl: its glints [x, z, reach], both in units from its foot.
+ *  @typedef {{n:string[],of?:string,W:number,H:number,w:number,h:number,max?:number,turn?:boolean,hole?:boolean,lit?:number[][],
+ *   gl?:number[][]}} WallPiece
+ *  @type {Record<string,WallPiece>} */
 const ROOM_WALL={shelf:{n:['shelf','shelf2'],W:1.54,H:2.96,w:1.1,h:.76,turn:true},
  rack:{n:['rack','rack2'],W:1.51,H:2.34,w:1.08,h:.6,turn:true},
  grille:{n:['grille'],W:1.26,H:2.34,w:.9,h:.6},dresser:{n:['dresser'],W:1.46,H:2.5,w:1.04,h:.64,turn:true},
@@ -41,26 +44,30 @@ const ROOM_WALL={shelf:{n:['shelf','shelf2'],W:1.54,H:2.96,w:1.1,h:.76,turn:true
  clock:{n:['clock'],W:.66,H:3,w:.46,max:.17,h:.76},casks:{n:['casks'],W:2.03,H:1.7,w:1.2,h:.37,turn:true},
  banner:{n:['banner'],W:.76,H:2.34,w:.6,max:.2,h:.6},pegs:{n:['pegs'],W:1.4,H:1,w:1,h:.24,turn:true}};
 /** Where a wall piece stands: its scale both ways (a narrow place squeezes it a little, never out of shape) and its foot. */
-function roomWallAt(g,it,kind){ const p=ROOM_WALL[kind],H=g.J-g.T,w=Math.min(it.w*p.w,p.max?g.U*p.max:1e9);
+function roomWallAt(g,it,kind,p){ const H=g.J-g.T,w=Math.min(it.w*p.w,p.max?g.U*p.max:1e9);
  let kx=w/p.W,ky=g.U*p.h/p.H; kx=Math.min(kx,ky*1.16); ky=Math.min(ky,kx*1.16);
  const y=kind==='banner'?g.top-g.T+g.U*.12+2.26*ky:kind==='pegs'?H-g.U*.64+2*ky:H; return{kx,ky,y}; }
-function roomWall(kind){ const p=ROOM_WALL[kind]; return(q,g,it,out)=>{ const {kx,ky,y}=roomWallAt(g,it,kind),v=extHash(it.seed*1.3+2);
-  q.save(); q.shadowColor='rgba(2,3,6,.75)'; q.shadowBlur=16; q.shadowOffsetX=7; q.shadowOffsetY=3; // it stands off the wall
-  roomPiece(q,'rooms',p.n[Math.round(it.seed)%p.n.length],it.x,y,p.turn&&v>.5?-kx:kx,ky); q.restore();
-  if(kind==='hearth')intSkull(q,it.x,y-ky*2.05,kx*.126);
-  if(kind==='fire')out.flames.push({x:g.xL+it.x,y:g.T+y-.15*ky,k:clamp(g.U/390,.6,1.15)*2.4,r:95,logs:kx*.0112}); }; }
+/** The painter of one kind of the table T. */
+function roomWall(kind,T=ROOM_WALL){ const p=T[kind]; return(q,g,it,out)=>{ const {kx,ky,y}=roomWallAt(g,it,kind,p);
+  const x=it.x,side=p.turn&&extHash(it.seed*1.3+2)>.5?-1:1,at=(a,b)=>({x:g.xL+x+a*kx*side,y:g.T+y-b*ky});
+  q.save(); if(!p.hole){ q.shadowColor='rgba(2,3,6,.75)'; q.shadowBlur=16; q.shadowOffsetX=7; q.shadowOffsetY=3; } // it stands off the wall
+  roomPiece(q,p.of||'rooms',p.n[Math.round(it.seed)%p.n.length],x,y,kx*side,ky); q.restore();
+  for(const [a,b,k,r] of p.lit||[])out.flames.push({...at(a,b),k:k*kx/150,r});
+  for(const [a,b,r] of p.gl||[])out.glints.push({...at(a,b),r:r*kx});
+  if(kind==='hearth')intSkull(q,x,y-ky*2.05,kx*.126);
+  if(kind==='fire')out.flames.push({x:g.xL+x,y:g.T+y-.15*ky,k:clamp(g.U/390,.6,1.15)*2.4,r:95,logs:kx*.0112}); }; }
 
 /* ---- furniture on the floor ---- */
-/** By kind: its pictures, the half width of its shadow; one: it never turns round.
- *  @type {Record<string,{n:string[],r:number,one?:boolean}>} */
+/** By kind: its pictures, their sheet, the half width of its shadow; one: it never turns round.
+ *  @type {Record<string,{n:string[],of?:string,r:number,one?:boolean}>} */
 const ROOM_FLOOR={coats:{n:['coats'],r:50},heap:{n:['heap','heap2'],r:92},chair:{n:['chair'],r:74},table:{n:['table'],r:112},
  books:{n:['books','books2'],r:80},lectern:{n:['lectern'],r:44},sacks:{n:['sacks'],r:78},crate:{n:['crate'],r:64},stool:{n:['stool'],r:40},
  bucket:{n:['bucket'],r:36},candles:{n:['candles'],r:42,one:true},sheet:{n:['sheet','sheet2'],r:86},barrel:{n:['barrel'],r:56}};
-function roomFloor(kind){ const p=ROOM_FLOOR[kind]; return(q,x,y,k,sd=0)=>{ intShadow(q,x,y-2*k,p.r*k*1.15); const v=extHash(sd*1.7+5);
-  roomPiece(q,'rooms',p.n[Math.round(Math.abs(sd))%p.n.length],x,y,(p.one||v>.5?100:-100)*k,100*k);
+function roomFloor(kind,T=ROOM_FLOOR){ const p=T[kind]; return(q,x,y,k,sd=0)=>{ intShadow(q,x,y-2*k,p.r*k*1.15); const v=extHash(sd*1.7+5);
+  roomPiece(q,p.of||'rooms',p.n[Math.round(Math.abs(sd))%p.n.length],x,y,(p.one||v>.5?100:-100)*k,100*k);
   // the candelabrum's flames, in the piece's own px
   return kind==='candles'?[[-25,-145],[0,-161],[25,-145]].map(([a,b])=>({x:x+a*k,y:y+b*k,k:k*.95,r:a?40:125})):null; }; }
-const roomKinds=(T,f)=>Object.fromEntries(Object.keys(T).map(k=>[k,f(k)]));
+const roomKinds=(T,f)=>Object.fromEntries(Object.keys(T).map(k=>[k,f(k,T)]));
 const ROOM_WALL_PIECES=roomKinds(ROOM_WALL,roomWall),ROOM_FLOOR_PIECES=roomKinds(ROOM_FLOOR,roomFloor);
 
 /* ---- the doors ---- */
