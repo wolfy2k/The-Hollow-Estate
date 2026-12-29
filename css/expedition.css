@@ -377,7 +377,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .sum-told .narrator{margin:12px 0}
 .sum-told>p{margin:8px 0 0}
 .sum-pay{display:flex;padding:9px 0;border:solid var(--bar-rule);border-width:1px 0}
-.sum-pay>div{flex:1}.sum-pay>div+div{border-left:1px solid var(--bar-rule)}
+.sum-pay>div{flex:1 1 30%;min-width:max-content;padding:0 7px}.sum-pay>div+div{border-left:1px solid var(--bar-rule)}
 .sum-pay b{display:block;font:700 calc(21px*var(--ts,1))/1.2 Cinzel,serif}.sum-pay .crest{color:#7fd4c9}.sum-pay .bust{color:#c9a7e8}
 .sum-pay span{font-size:var(--fs-meta);color:var(--dim)}
 .sum-mates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin-top:5px;text-align:left}

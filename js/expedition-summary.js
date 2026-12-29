@@ -61,7 +61,7 @@ function sumPayHTML(gold){ const one=(cls,n,word)=>n?`<div><b class="${cls}">${n
 /** The small print, folded: where the pay is from, the way walked, what went back on the shelves, the graves so far. */
 function sumDetailsHTML(t){ const f=t.first&&firstClearText({...t.first,hero:'',trinket:''});
  const rows=[t.lostLine?'':t.ext?(EXP.campGold?Tx('Camps paid {gold}',{gold:gFmt(EXP.campGold)}):'')
-   :t.reward?Tx('{gold} gold found, {reward} gold for the quest',{gold:EXP.gold,reward:t.reward}):'',
+   :t.reward&&EXP.gold?Tx('{gold} gold found, {reward} gold for the quest',{gold:EXP.gold,reward:t.reward}):'',
   t.bonus,f?`${t.first.repeat?Tx('Repeat bonus'):Tx('First clear')}: ${f}`:'',
   t.learned.length?Tx('XP learned from others: {x}',{x:t.learned.join(', ')}):'',
   summaryMetaLine(t.ext),t.pack.back,

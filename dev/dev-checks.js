@@ -11,7 +11,7 @@
     if (box.querySelectorAll('.sum-pay>div').length < 3 || /First clear/.test(said.replace($('#summary .sum-details').textContent, ''))) return 'the pay is not in columns, once';
     if (box.scrollWidth > box.clientWidth + 1 || w.right > b.right + 1 || w.bottom > b.bottom + 1) return 'the words run out of the picture or the window';
     const d = $('#summary .sum-details'); if (!d.hidden) return 'the small print is not folded'; $('#summary .sum-more').click();
-    return d.hidden || !/for the quest/.test(d.textContent) || !/Returned to the Supplies/.test(d.textContent) ? 'Details does not open' : '';
+    return d.hidden || !/explored/.test(d.textContent) || !/Returned to the Supplies/.test(d.textContent) ? 'Details does not open' : '';
   }
 
   async function smokeLocationsAndQuests(step, embarkOffer) {
