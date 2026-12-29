@@ -3,7 +3,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const RAMP_CLOUD='0:176,208,240:1 .6:98,132,172:.45 1:80,115,160:0',RAMP_STORM='0:98,126,160:1 .6:98,132,172:.31 1:80,115,160:0';
+const RAMP_STORM='0:98,126,160:1 .6:98,132,172:.31 1:80,115,160:0';
 const RAMP_SHAFT='0:176,214,250:1 .55:148,190,235:.375 1:140,185,235:0',RAMP_BEACON='0:255,246,216:1 1:255,212,132:0';
 const extSkyH=()=>Math.max(160,Math.round(FLOOR+24)),extSky=band=>extSkyCache(Math.max(320,Math.round(VW)),extSkyH(),band);
 /* Layer 0: Winter sky per depth band and the painterly moon (what moves in it: extSkyLive). */
@@ -44,13 +44,12 @@ function extSkyLive(ctx,t,camX,band,horY){
   }
   ctx.restore();
  }
- const cloudN=band===2?7:5;
- for(let i=0;i<cloudN;i++){
-  const cw=260+i*62,ch=(band===2?26:17)+i*5,span=VW+cw*2;
-  const spd=(band===2?16:4.5)+i*1.8;
+ if(band!==2){ landClouds(ctx,t,camX,horY); return; }
+ for(let i=0;i<7;i++){ // the storm
+  const cw=260+i*62,ch=26+i*5,span=VW+cw*2,spd=16+i*1.8;
   const cx=extWrap(i*310-camX*(.028+i*.005)-(rm?0:t*spd),span)-cw;
-  const cy=L.stageTop+(horY-L.stageTop)*(.12+i*(band===2?.11:.15));
-  softGlow(ctx,band===2?RAMP_STORM:RAMP_CLOUD,cx,cy,cw*.56,ch,band===2?.16:.11);
+  const cy=L.stageTop+(horY-L.stageTop)*(.12+i*.11);
+  softGlow(ctx,RAMP_STORM,cx,cy,cw*.56,ch,.16);
  }
 }
 /* Painterly winter moon with soft lunar maria washes. */
@@ -91,7 +90,7 @@ const extRidgeH=horY=>[Math.max(88,Math.round((FLOOR-horY)*.86)),Math.max(104,Ma
  *  frame. They are made of hundreds of small shapes each, quickly said by the game and slowly drawn by the browser. */
 function extCountryAhead(){ let it=/** @type {any} */(null);
  aheadJob('mountains',()=>!EXP||(it?it.next().done||null:(it=extCountrySteps(),null))); }
-function* extCountrySteps(){ const d=EXP.depth||0; extWood(); yield; extRoadWallCache(); yield;
+function* extCountrySteps(){ const d=EXP.depth||0; extRoadWallCache(); yield;
  for(const band of new Set([extBand(d),extBand(d+1)])){ extSky(band); yield; const mH=extMountainH(),[h0,h1]=extRidgeH(extHorY());
   if(!extLike(EXT_MTN,'m'+band,mH)){ yield* extMountainSteps(mH,band); yield; }
   for(const [layer,h] of [[0,h0],[1,h1],[1,EXT_WATER_RIDGE]]){ extRidgeTile(layer,h,band); yield; } } }
@@ -153,7 +152,6 @@ function extDrawRidgesAndShafts(ctx,camX,band,horY){
 }
 /* Layer 4: Two-tier asymmetric spruce & gnarled birch woodland thinning toward alpine timberline with depth. */
 function extDrawMidForest(ctx,camX,band){
- const {c:wood,pines,birches}=extWood(); // all on one canvas: a forest is one job for the GPU
  const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1),altSc=1-climb*.17,skipCut=.20+climb*.14;
  const baseY=FLOOR-pathUp()-5,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
  const dScroll=camX*.42,dStep=PORTRAIT?86:94;
@@ -164,11 +162,9 @@ function extDrawMidForest(ctx,camX,band){
   if(grove<.74&&h1<.56)continue;
   const x=i*dStep-dScroll+(h2-.5)*dStep*.62;
   if(x<-220||x>VW+220)continue;
-  const spr=pines[Math.floor(extHash(i*11.9)*pines.length)];
-  const treeH=(205+h1*115)*scaleRef*grove,treeW=treeH*spr.w/spr.h;
+  const treeH=(205+h1*115)*scaleRef*grove;
   ctx.save(); ctx.globalAlpha=.58;
-  ctx.drawImage(wood,spr.x,spr.y,spr.w,spr.h,x-treeW/2,baseY-treeH*.94-10,treeW,treeH);
-  ctx.restore();
+  landTree(ctx,LAND_FIRS,extHash(i*11.9),x,baseY+treeH*.046-10,treeH*.92); ctx.restore();
  }
  const midMist=ctx.createLinearGradient(0,baseY-150,0,baseY+12);
  midMist.addColorStop(0,'rgba(122,164,206,0)');
@@ -185,12 +181,9 @@ function extDrawMidForest(ctx,camX,band){
   const x=i*step-scroll+(h2-.5)*step*.64;
   if(x<-220||x>VW+220)continue;
   const isBirch=h1>birchCut;
-  const spr=isBirch?birches[Math.floor(h2*birches.length)]:pines[Math.floor(extHash(i*23.1)*pines.length)];
   const treeH=(isBirch?220+h2*75:235+h1*135)*scaleRef*grove;
-  const treeW=treeH*spr.w/spr.h;
   ctx.save(); ctx.globalAlpha=.94;
-  ctx.drawImage(wood,spr.x,spr.y,spr.w,spr.h,x-treeW/2,baseY-treeH*.95,treeW,treeH);
-  ctx.restore();
+  landTree(ctx,isBirch?LAND_BIRCHES:LAND_FIRS,isBirch?h2:extHash(i*23.1),x,baseY+treeH*.036,treeH*.92); ctx.restore();
  }
  const mist=ctx.createLinearGradient(0,baseY-94,0,baseY+18);
  mist.addColorStop(0,'rgba(128,172,214,0)');

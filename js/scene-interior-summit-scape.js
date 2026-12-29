@@ -68,7 +68,7 @@ function sumFarLive(ctx,t,camX,band,horY){ ctx.save();
   for(let i=0;i<26;i++){ const x=extWrap(extHash(i*1.7)*VW*1.4-camX*.015,VW*1.4)-VW*.2,y=-20+extHash(i*3.3)*(horY-60)*.8;
    const a=.35+.6*Math.abs(Math.sin(t*.5+i*1.3)),r=1+extHash(i*5.1); ctx.globalAlpha=a*(band?.5:1); // the bright ones twinkle
    ctx.fillRect(x-r/2,y-r/2,r,r); if(r>1.6){ ctx.globalAlpha=a*.35; ctx.fillRect(x-4,y-.4,8,.8); ctx.fillRect(x-.4,y-4,.8,8); } } }
- ctx.globalAlpha=1; if(band===1)sumLowCloud(ctx,t,camX,horY); if(band===2)sumStormSky(ctx,t,camX,horY);
+ ctx.globalAlpha=1; if(band===2)sumStormSky(ctx,t,camX,horY); else landClouds(ctx,t,camX,horY,band?1.15:.8);
  const hz=sumHazeTile(band),top=horY-4; sumScroll(ctx,hz,camX+t*50,.05,top-hz.height*.52);
  sumScroll(ctx,hz,camX-t*30+700,.085,top-hz.height*.2); ctx.restore(); }
 /** The faint stars and the Milky Way, baked: a soft band across the sky, thick with dust of tiny stars. */
@@ -98,10 +98,6 @@ function sumStormSky(ctx,t,camX,horY){ const c=sumTile('storm',1600,Math.max(80,
    for(const o of [-w,0,w]){ q.fillStyle=dark?'rgba(22,26,34,.38)':'rgba(120,130,146,.22)'; q.beginPath();
     q.ellipse(x+o,y,r*1.8,r*.5,0,0,6.283); q.fill(); } } q.filter='none'; sumFadeFoot(q,w,H,.55); });
  const o=t*14+camX*.04; sumScroll(ctx,c,o,1,L.stageTop-40); }
-/** Low cloud dragging over the ridge (band 1): long soft streaks, moving with the wind. */
-function sumLowCloud(ctx,t,camX,horY){
- for(let i=0;i<6;i++){ const y=L.stageTop+30+i*(horY-L.stageTop)*.17,x=extWrap(i*410-t*(9+i*3)-camX*.04,VW+900)-450,w=420+extHash(i)*300;
-  softGlow(ctx,'0:150,162,186:1 1:150,162,186:0',x+w/2,y,w/2,w*.06,.32); } }
 
 /* ---- the land below: rolling ranges, the valley and its lights, the forested shoulder ---- */
 /** Tree tips standing along a skyline (spruce forest seen from afar): tiny dark spikes, rimed on top. */

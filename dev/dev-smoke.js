@@ -528,6 +528,16 @@
       adjProv('flare', 5);
       return Number(UI.prov.flare) === PROVISIONS.flare.max || 'flare cap failed: ' + UI.prov.flare;
     });
+    await step('exterior: the picture of trees and clouds is there, and a late one has the woods painted again', async () => {
+      await toExterior({}); if (!await waitFor(() => landPic())) return 'no picture';
+      const pic = landPic(), out = Object.keys(LAND).filter(n => LAND[n][0] + LAND[n][2] > pic.width || LAND[n][1] + LAND[n][3] > pic.height);
+      const lost = [...LAND_FIRS, ...LAND_BIRCHES, ...LAND_SNOWY, ...LAND_CLOUDS.map(c => c[0])].filter(n => !LAND[n]);
+      if (out.length || lost.length) return `off the picture: ${out}; not on it: ${lost}`;
+      if (!await waitFor(() => [...STILLS.values()].some(s => s.ok))) return 'nothing was painted';
+      const g = document.createElement('canvas').getContext('2d'), part = (more, open) => stillMake(g, 'test', 'k', 0, 0, 9, 9, () => {}, more, open);
+      part(false, true); landCame(); const half = part(true, false), kept = [...STILLS.values()].filter(s => s.ok).length; STILLS.delete('test');
+      return half ? 'a half painted still was kept' : kept ? kept + ' stills painted without it were kept' : true;
+    });
     await step('exterior: forward-only move + 1-step map', async () => {
       await toExterior({});
       const startAdj = EXP.map.adj[0];

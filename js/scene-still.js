@@ -18,9 +18,11 @@ const RESTS=/** @type {Record<string,string>} */({});
  *  finished yet (campBake), so it is painted again in the next frame. fine, next: may this frame still sharpen a still that came to
  *  rest, paint a piece of ground ahead? One of each a frame, so they never come all at once. */
 const STILL={frame:0,inside:0,raw:false,fine:true,next:true};
-onCanvasesLost(()=>{ for(const s of STILLS.values())s.ok=false; });
+/** All stills are painted again, also one that is only half painted by now: without its key its next part starts it over. */
+function stillsAgain(){ for(const s of STILLS.values()){ s.ok=false; s.key=null; } }
+onCanvasesLost(stillsAgain);
 if(document.fonts&&document.fonts.addEventListener) // words painted before their font came are painted again
- document.fonts.addEventListener('loadingdone',()=>{ for(const s of STILLS.values())s.ok=false; });
+ document.fonts.addEventListener('loadingdone',stillsAgain);
 let _ruler=/** @type {any} */(null);
 /** A canvas of its own for measuring words, so the scene's font is left alone. */
 function textRuler(){ return _ruler||(_ruler=document.createElement('canvas').getContext('2d')); }

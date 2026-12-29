@@ -70,6 +70,7 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  AHEAD.q.length=0; _departAt='';
  const leg=EXP.roadLeg,next=leg?[leg.to]:to>=0?[to]:EXP.map.adj[EXP.room]||[];
  const rooms=[EXP.room,...next].map(id=>EXP.map.rooms[id]).filter(Boolean);
+ if(ext||summitOn())landAhead();
  partyAhead(partyHeroes());
  if(road)aheadProp('road:'+road,g=>drawExteriorObject(g,0,EXP.room,0,false,1,road));
  if(ext)aheadProp('scenery',extSceneryAhead);
