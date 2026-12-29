@@ -346,6 +346,15 @@
       await drawn(); bad = look();
       return bad ? 'after going back: ' + bad : (intBackId(home) === next && scene().facing === 1 && !scene().transit) || 'bad state after going back';
     });
+    await step('estate doors: the picture of the leaves is there, a late one has them painted again; they turn on their hinges', async () => {
+      await toExplore(); if (!await waitFor(() => intLeavesPic())) return 'no picture';
+      const p = intDoorParts(120, 300, 1), late = () => INT_DOOR.size + INT_SIDE.size + [...STILLS.values()].filter(s => s.ok).length;
+      if (intDoorRest(p, .3) !== intDoorRest(p, .3)) return 'a door that stands ajar is painted more than once';
+      intLeavesCame(); if (late()) return late() + ' things painted without the picture were kept';
+      for (const side of [-1, 1]) for (let i = 1, was = 0; i <= 20; i++) { const a = intLeafTurn(i / 20, side);
+        if (a < was || a > Math.PI / 2) return `leaf ${side} at ${i / 20} turned to ${a} after ${was}`; was = a; }
+      return (intLeafTurn(0, 1) === 0 && intLeafTurn(0, -1) === 0) || 'a shut door is not shut';
+    });
     await step('estate rooms: every room type draws in its own look, boss room by mission', async () => {
       await toExplore({ mission: 'short' });
       const r = EXP.map.rooms[EXP.room], was = r.type, id = EXP.missionId, seen = [];

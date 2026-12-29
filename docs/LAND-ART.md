@@ -1,6 +1,9 @@
-# Trees and clouds of the road and the Summit
+# Pictures made with Blender: trees, clouds, the estate's doors
 
-One picture, `assets/land.webp`, drawn by `js/scene-land.js`. Everything else outdoors (sky, moon, mountains, ridges, ground, fog, storms) is drawn in code.
+Blender is a workshop tool only: a model is rendered, brought down to the look of the game, and the game shows the picture.
+
+**Trees and clouds of the road and the Summit**: one picture, `assets/land.webp`, drawn by `js/scene-land.js`. **The two leaves of the estate's doors**:
+`assets/door.webp`, drawn by `js/scene-doors.js`. Everything else outdoors (sky, moon, mountains, ridges, ground, fog, storms) is drawn in code.
 
 **The owner's rule: gently.** A first version with painted rooms, objects and landscape was taken out again (2026-12-29): it was a different game. The backgrounds
 are quiet (flat shapes, fog, few details, much dark) and the heroes are the only thing painted in full. So:
@@ -8,12 +11,21 @@ are quiet (flat shapes, fog, few details, much dark) and the heroes are the only
 - trees stand where, as high and as deep in the fog as the drawn ones did before them; clouds are faint;
 - one thing at a time: first a picture of it in the real scene beside today's, then the owner's yes, then the game.
 
-## How it is made
+## Trees and clouds
 `dev/land/trees.webp` and `clouds.webp` are renders of Blender models (the models: `dev/blender/wood.py`, `sky.py` in commit a3fce95).
 `python dev/land_art.py` (Pillow, numpy) brings them down to two tones, writes the picture and prints the table `LAND` for `js/scene-land.js`.
 Tones and the amount of snow are the numbers in the calls of `tree`, `snowy` and `cloud`.
 
-## In the game
+In the game:
 - `landTree(q,names,u,x,y,h,flip)`: one tree on its foot. By the road `extDrawMidForest`, on the Summit `sumShoulderTile` and `sumMistTile`.
 - `landClouds(ctx,t,camX,horY,a)`: the drifting clouds of clear nights (table `LAND_CLOUDS`). Storms have their own.
 - `landAhead` fetches the picture before all else (`stageAhead`). If it comes late, `landCame` has everything painted again that was painted without it.
+
+## The estate's doors
+Only the two wooden leaves are a picture. The stone, the passage, the size, the place and the light under a shut door are drawn as before. Prisons and the mine have
+their own leaves, drawn in code.
+- `dev/door/leaves.webp` is the render (the model: `dev/blender/door.py` in commit a3fce95). `python dev/door_art.py` makes `assets/door.webp` of it: boards of one
+  dark brown each, dark iron, a breath of frost at the foot. The tones are the constants at its top. The picture fills the opening of the doorway.
+- `doorLeaves` paints the shut leaves, `intLeaf` one leaf turned on its hinge (upright strips, smaller the further they are), `intLeafTurn` says how far: the right one leads.
+- Ajar and wide open are painted once (`intDoorRest`), only a door on the move is drawn in every frame. The light under a door goes out as its leaves begin to turn.
+- `stageAhead` fetches the picture before the rooms (`picAhead`). If it comes late, `intLeavesCame` has the doors painted again; until then they are plain dark timber.

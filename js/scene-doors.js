@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/scene-doors.js
-   Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
+   Canvas door art: stone frame, the picture of the leaves, weathering and plaque (placed by scene-interior-doors.js).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -74,28 +74,9 @@ function doorKeystone(g,x,top,hw,R){ const kw=Math.max(10,hw*.3);
  g.fillStyle='rgba(232,242,252,.85)'; g.beginPath(); g.moveTo(x-kw/2-1.5,top-4.5);
  g.quadraticCurveTo(x,top-10,x+kw/2+1.5,top-4.5); g.quadraticCurveTo(x,top-2.5,x-kw/2-1.5,top-4.5); g.fill();
 }
-const DOOR_WOOD=['#3f2b1a','#352517','#47321e','#2e2014','#3c2916'];
-/* Twin leaves of weathered planks: per-board tone, wavy grain, knots, seams, rot at the foot. */
-function doorPlanks(g,x,y,w,h,DF,seed){ const hw=w/2;
- g.save(); doorArch(g,x,hw,y,DF); g.clip();
- g.fillStyle='#120c07'; g.fillRect(x-hw,y,w,h);
- const per=w>96?4:3,pw=(hw-1.5)/per;
- for(let side=0;side<2;side++) for(let i=0;i<per;i++){
-  const n=seed*11+side*5+i,px=side?x+1.5+i*pw:x-hw+i*pw;
-  g.fillStyle=DOOR_WOOD[(n*3)%DOOR_WOOD.length]; g.fillRect(px+.6,y,pw-1.2,h);
-  doorGrain(g,px+.6,y,pw-1.2,h,n);
-  g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(px+pw-1.1,y,1.4,h); // seam
-  g.fillStyle='rgba(214,170,120,.10)'; g.fillRect(px+.6,y,1,h); }   // lit board edge
- const vg=g.createLinearGradient(0,y,0,DF); // damp, darker timber at the foot; shadow at the crown
- vg.addColorStop(0,'rgba(4,3,2,.55)'); vg.addColorStop(.25,'rgba(4,3,2,.08)');
- vg.addColorStop(.78,'rgba(4,3,2,.12)'); vg.addColorStop(1,'rgba(4,3,2,.6)');
- g.fillStyle=vg; g.fillRect(x-hw,y,w,h);
- const fr=g.createLinearGradient(0,DF-h*.3,0,DF); // hoarfrost creeping up the boards
- fr.addColorStop(0,'rgba(200,225,248,0)'); fr.addColorStop(1,'rgba(200,225,248,.26)');
- g.fillStyle=fr; g.fillRect(x-hw,DF-h*.3,w,h*.3);
- g.fillStyle='#050302'; g.fillRect(x-1.6,y,3.2,h); // the gap between the leaves
- g.restore();
-}
+/** The two shut leaves of the estate: one picture that fills the opening (dev/door_art.py). While it is still coming, dark timber. */
+function doorLeaves(g,pic,x,y,w,h,DF){ g.save(); doorArch(g,x,w/2,y,DF); g.clip(); g.fillStyle='#24180f'; g.fillRect(x-w/2,y,w,h);
+ if(pic){ g.imageSmoothingQuality='high'; g.drawImage(pic,x-w/2,y,w,h); } g.restore(); }
 /* Grain lines and an occasional knot on one board. */
 function doorGrain(g,px,y,pw,h,n){
  g.lineWidth=.8;
@@ -110,25 +91,6 @@ function doorGrain(g,px,y,pw,h,n){
   g.fillStyle='rgba(14,8,3,.55)'; g.beginPath(); g.ellipse(kx,ky,2.2,3.6,0,0,6.283); g.fill();
   g.strokeStyle='rgba(18,10,4,.4)'; g.lineWidth=.8;
   g.beginPath(); g.ellipse(kx,ky,3.8,6.5,0,0,6.283); g.stroke(); }
-}
-/* Wrought iron: tapered strap hinges ending in a spear-head, nail studs, ring pulls on quatrefoil plates. */
-function doorIron(g,x,y,w,h,DF,seed){ const hw=w/2;
- g.save(); doorArch(g,x,hw,y,DF); g.clip();
- for(const side of [-1,1]) for(const fy of [.3,.74]){ const by=y+h*fy,ex=x-side*hw,len=hw*.84,tip=x-side*(hw-len);
-  g.fillStyle='#14171d'; g.beginPath(); g.moveTo(ex,by-4.5); g.lineTo(tip+side*6,by-2.2);
-  g.lineTo(tip,by); g.lineTo(tip+side*6,by+2.2); g.lineTo(ex,by+4.5); g.closePath(); g.fill();
-  g.fillStyle='rgba(170,182,204,.22)'; g.fillRect(Math.min(ex,tip+side*6),by-4.2,Math.abs(tip+side*6-ex),1);
-  for(let i=0;i<4;i++)doorStud(g,ex-side*(5+i*len*.24),by);
-  g.fillStyle='rgba(120,52,24,.22)'; g.beginPath(); g.ellipse(ex-side*len*.5,by+6,3,4.5,0,0,6.283); g.fill(); } // rust weep
- for(let i=0;i<5;i++)for(const side of [-1,1])doorStud(g,x+side*(5+((i+seed)%2)*3),y+h*(.42+i*.06));
- for(const side of [-1,1]){ const rx=x+side*10,ry=y+h*.55;
-  g.fillStyle='#1a1d24'; g.beginPath();
-  for(let q=0;q<4;q++)g.arc(rx+Math.cos(q*1.571)*3,ry+Math.sin(q*1.571)*3,3.6,0,6.283); g.fill();
-  doorStud(g,rx,ry);
-  g.strokeStyle='#0b0d11'; g.lineWidth=3.2; g.beginPath(); g.arc(rx,ry+6.5,5.6,0,6.283); g.stroke();
-  g.strokeStyle='#6d6c66'; g.lineWidth=1.6; g.beginPath(); g.arc(rx,ry+6.5,5.6,0,6.283); g.stroke();
-  g.strokeStyle='rgba(235,230,215,.45)'; g.lineWidth=1; g.beginPath(); g.arc(rx,ry+6.5,5.6,3.6,4.8); g.stroke(); }
- g.restore();
 }
 function doorStud(g,sx,sy){
  g.fillStyle='#0c0e12'; g.beginPath(); g.arc(sx,sy,1.9,0,6.283); g.fill();

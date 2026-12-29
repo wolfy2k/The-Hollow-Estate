@@ -15,8 +15,8 @@ const LAND_SNOWY=['snowy1','snowy2','snowy3','snowy4'];
 /** The picture came after something had been painted without it: that is painted again. */
 function landCame(){ SUM_TILE.clear(); stillsAgain(); }
 const landPic=()=>picOf('assets/land.webp',landCame);
-/** First of all that is made ready for the road and the Summit: the picture, for at most six seconds. */
-function landAhead(){ let t0=0; aheadJob('land',()=>{ const now=performance.now(); t0=t0||now; return !!landPic()||now-t0>6000||null; }); }
+/** First of all that is made ready for the road and the Summit: the picture. */
+const landAhead=()=>picAhead('land',landPic);
 /** One of the trees `names`, u (0..1) says which, h high, its foot at (x,y). */
 function landTree(q,names,u,x,y,h,flip=false){ const pic=landPic(); if(!pic)return;
  const [sx,sy,w,sh]=LAND[names[Math.floor(u*names.length)]],W=h*w/sh; q.save(); q.translate(x,y); if(flip)q.scale(-1,1);
