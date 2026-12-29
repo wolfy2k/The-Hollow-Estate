@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/dev-menu.js
-   Developer menu: a floating "Dev" pill on every screen opens a drawer: on top "Go to a level" (js/dev-levels.js), then cheats for
+   Developer menu: a floating "Dev" pill on every screen opens a drawer with tabs: "Levels" (js/dev-levels.js), then cheats for
    the screen you are on (village: gold, houses, heroes, weeks · an expedition: js/dev-stage.js · combat: win / lose · …).
    Off for players. Three quick taps on the title in the top bar (village or expedition) turn it on and off; so does ?devmenu=1 / =0.
    Ctrl+Shift+D turns it on and opens it, the drawer's "Hide Dev" turns it off. The choice is remembered in localStorage.
@@ -8,8 +8,8 @@
    and must load in the order listed in index.html. */
 'use strict';
 const DEVM_KEY='hollow-dev-menu';
-/** show: the folded sections opened by hand. */
-const DEVM={open:false,on:false,scr:'',show:/** @type {string[]} */([]),tick:0,slot:0,taps:/** @type {number[]} */([])};
+/** tab: the open tab (devTabs); shown: the page on screen, screen and tab. */
+const DEVM={open:false,on:false,scr:'',tab:'Levels',shown:'',tick:0,slot:0,taps:/** @type {number[]} */([])};
 (function devMenuBoot(){
  const q=new URLSearchParams(location.search),v=q.get('devmenu');
  try{ if(v==='1')localStorage.setItem(DEVM_KEY,'1'); else if(v==='0')localStorage.removeItem(DEVM_KEY);
@@ -81,8 +81,10 @@ function devHire(list){ const q=G.quests;
   assignCaptives(q); }
  if(list.length)SFX.bell();
  devDone(list.length?`${list.map(c=>CLASSES[c].name).join(', ')} hired (${G.roster.length}/${rosterCap()})`:'nobody is missing'); }
-function devHireSec(){ const m=devMissing(),all=m.length>1?[['All '+m.length,'hireAll']]:[];
- return m.length?[['Hire a new hero (free)',[...all,...m.map(c=>[CLASSES[c].name,'hire_'+c])]]]:[]; }
+function devHireHTML(){ const m=devMissing(); if(!m.length)return '';
+ const who=m.map(c=>devTile({pic:'pt-'+c,label:CLASSES[c].name,act:'devDo',a1:'hire_'+c})).join('');
+ return devPart('Hire a new hero (free)',`<div class="dev-tiles">${who}</div>${
+  m.length>1?`<div class="dev-row">${devChip('All '+m.length,'hireAll')}</div>`:''}`); }
 function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furthest camp: '+G.path.best); }
 /** Title screen: a fresh campaign with the old rich test village (every house, 1200g, full storehouse). */
 function devQuickStart(){
@@ -146,11 +148,10 @@ function devSetClass(cls){ const s=scene();
  const k=G.roster.findIndex(h=>h.id===old.id); if(k>=0)G.roster[k]=nh; else G.roster.push(nh);
  EXP.party[i]=nh.id; devDone(`rank ${i+1}: ${CLASSES[cls].name}`); }
 function devLineupHTML(){ const hs=partyHeroes(),slot=Math.min(DEVM.slot,hs.length-1),inParty=new Set(hs.map(h=>h.cls));
- const ranks=hs.map((h,i)=>uiBtn({label:`${i+1} · ${CLASSES[h.cls].name}`,act:'devSlot',a1:i,size:'bar',pressed:i===slot}));
- const classes=Object.keys(CLASSES).map(c=>uiBtn({label:CLASSES[c].name,act:'devSetClass',a1:c,size:'bar',
-  pressed:inParty.has(c)}));
- return devFold('Lineup · pick a rank, then a class',`<div class="dev-row">${ranks.join('')}</div>
-  <div class="dev-row dev-classes">${classes.join('')}</div>`); }
+ const ranks=hs.map((h,i)=>devTile({pic:'pt-'+h.cls,label:`${i+1} · Lv ${shownLevel(h)}`,act:'devSlot',a1:i,on:i===slot}));
+ const classes=Object.keys(CLASSES).map(c=>devTile({pic:'pt-'+c,label:CLASSES[c].name,act:'devSetClass',a1:c,on:inParty.has(c)}));
+ return devPart('Lineup · pick a rank, then who stands there',`<div class="dev-tiles">${ranks.join('')}</div>
+  <div class="dev-tiles dev-from">${classes.join('')}</div>`); }
 /* ---------- combat ---------- */
 function devCombatReady(){ const C=EXP.combat;
  if(!C||C.ending){ toast('DEV · no fight to change'); return null; }
@@ -194,66 +195,75 @@ const DEV_ACTS={
  endOk:()=>devEnd(true), endBad:()=>devEnd(false), nextCamp:devNextCamp, step:devStep, ambush:devAmbush, fight:devFightHere,
  win:devWin, kill1:devKillOne, lose:devLose, foes1:devFoes1, stress:devStress,
  sp1:()=>devSpeed(1), sp2:()=>devSpeed(2), sp4:()=>devSpeed(4), wipe:devWipeSave, hide:devHide};
-/* ---------- the drawer ---------- */
-const DEV_CAMPAIGN=[
- ['Treasury',[['+100 gold','g100'],['+1000 gold','g1000'],['Gold 0','g0'],['+10 crests','cr10'],['+10 busts','bu10']]],
- ['Village',[['Raise all houses','raise'],['Own all charters','own'],['Max upgrades','upg'],['Fill storehouse','store'],
-  ['All trinkets','trink'],['Finish the builders’ job','job'],['Read the whole Archive','book']]],
- ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['Best level & gear','best'],
-  ['+40 stress','weary'],['New recruits','coach'],['Discover all heroes','heroes']]],
- ['Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5']]],
- ['A visitor waits',[['Whose turn it is','visit'],...Object.keys(VISITORS).map(k=>[VISITORS[k].n,'visit_'+k])],true]];
-const DEV_PARTY=['Party',[['Heal & calm party','phealth'],['+2 of each provision','pack'],['+250 gold carried','pgold']]];
-/** The worksites not built yet. */
-function devSitesSec(){ const w=Object.keys(WORKSITES).filter(k=>!worksData().sites[k]);
- return w.length?[['Raise a worksite',w.map(k=>[WORKSITES[k].n,'site_'+k])]]:[]; }
-const DEV_END=['End the expedition',[['Success','endOk'],['Failure (spoils lost)','endBad']]];
-/** Sections of the dev drawer for a screen: [title, [[label, key], ...], folded] each. */
-function devSections(scr){
- if(scr==='title')return [['Start',[['Quick start: built village','quick']]]];
- if(scr==='village'||scr==='embark')return [...DEV_CAMPAIGN.slice(0,3),...devHireSec(),
-  ...DEV_CAMPAIGN.slice(3),devPlacesSec(),...devSitesSec()];
- if(scr==='combat')return [['Fight',[['Win now','win'],['Kill one foe','kill1'],['Foes to 1 HP','foes1'],['Lose (party dies)','lose'],
-   ['A foe casts its shadow','omen']]],['Party',[['Heal & calm party','phealth'],['+40 stress (resolve test)','stress']]],
-  devStageSecs('road')[0]];
- if(scr==='road')return [['Road',[['Travel to next camp','nextCamp'],['Next crossroads','step'],['Ambush now','ambush']]],
-  DEV_PARTY,...devStageSecs(scr),DEV_END];
- if(scr==='estate'){ const [rooms,...more]=devStageSecs(scr); return [rooms,DEV_PARTY,...more,DEV_END]; }
- return [];
-}
+/* ---------- the drawer: its parts ---------- */
+/** What is on now: the band of light, the speed, the forced music. */
+function devIsOn(k){ if(/^lt\d$/.test(k))return UI.screen==='expedition'&&!!EXP&&torchBand()===+k[2];
+ if(/^sp\d$/.test(k))return scene().speed===+k[2]; return k.startsWith('mus_')?(MUS.force||'')===k.slice(4):null; }
+const devChip=(label,key)=>uiBtn({label,act:'devDo',a1:key,size:'chip',pressed:devIsOn(key),
+ tone:['lose','endBad','wipe'].includes(key)?'danger':''});
+/** A picture with a word under it: a place, a hero, a foe, somebody on the road. */
+function devTile({pic,label,act,a1,a2=null,on=false,fit=false}){
+ const cls=`dev-tile${on?' picked':''}${fit?' whole':''}${pic.startsWith('pt-')?' face':''}`;
+ return `<div class="${cls}" tabindex="0" role="button" aria-pressed="${on}" data-act="${act}"
+  data-a1="${a1}"${a2==null?'':` data-a2="${a2}"`}><img src="assets/${pic}.webp" alt="" loading="lazy"><span>${label}</span></div>`; }
+const devPart=(t,body)=>`<section class="dev-sec"><h3>${t}</h3>${body}</section>`;
+/** A section of plain buttons: [[label, key], ...]. */
+const devSec=(t,items)=>items.length?devPart(t,`<div class="dev-row">${items.map(([label,key])=>devChip(label,key)).join('')}</div>`):'';
+/* ---------- the drawer: its tabs ---------- */
+function devVillageTab(){ const w=Object.keys(WORKSITES).filter(k=>!worksData().sites[k]);
+ return devSec('Treasury',[['+100 gold','g100'],['+1000 gold','g1000'],['Gold 0','g0'],['+10 crests','cr10'],['+10 busts','bu10']])
+ +devSec('Houses',[['Raise all houses','raise'],['Own all charters','own'],['Max upgrades','upg'],['Finish the builders’ job','job']])
+ +devSec('Goods',[['Fill storehouse','store'],['All trinkets','trink'],['Read the whole Archive','book']])
+ +devSec('Raise a worksite',w.map(k=>[WORKSITES[k].n,'site_'+k])); }
+function devHeroesTab(){ return devSec('Everybody',[['Heal & calm all','heal'],['+40 stress','weary'],['+2 XP','xp2'],['+5 XP','xp5'],
+  ['+1 level','lvl'],['Best level & gear','best']])
+ +devSec('Newcomers',[['New recruits','coach'],['Discover all heroes','heroes']])+devHireHTML(); }
+function devWorldTab(){ return devSec('Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5']])
+ +devPlacesHTML()
+ +devSec('A visitor waits',[['Whose turn it is','visit'],...Object.keys(VISITORS).map(k=>[VISITORS[k].n,'visit_'+k])]); }
+function devFightTab(){ return devSec('This fight',[['Win now','win'],['Kill one foe','kill1'],['Foes to 1 HP','foes1'],
+  ['Lose (party dies)','lose']])
+ +devSec('Test',[['A foe casts its shadow','omen'],['Heal & calm party','phealth'],['+40 stress (resolve test)','stress']])
+ +devLightHTML(); }
+function devPartyTab(){ return devSec('Party',[['Heal & calm party','phealth'],['+2 of each provision','pack'],
+  ['+250 gold carried','pgold']])
+ +devLineupHTML(); }
+function devToolsTab(){ return (UI.screen==='expedition'?devSec('Animation speed',[['×1','sp1'],['×2','sp2'],['×4','sp4']]):'')
+ +devSec('Performance',DSTAT.on?[['Stats off','stats'],['Copy report','statsCopy'],['Start over','statsNew'],['Test tone','sndTone']]
+  :[['Stats on screen','stats']])
+ +devSec('Music',[['As the place','mus_'],...Object.keys(THEMES).map(k=>[k,'mus_'+k])])
+ +devSec('Dev menu',[...(G?[['Delete save','wipe']]:[]),['Hide Dev','hide']]); }
+/** The tabs of a screen: [name, its page]. "Levels" and "Tools" are everywhere. @returns {[string,()=>string][]} */
+function devTabs(scr){ const inside=EXP&&EXP.party.length>0;
+ const own=/** @type {[string,()=>string][]} */(scr==='title'?[['Start',()=>devSec('Start',[['Quick start: built village','quick']])]]
+  :scr==='village'||scr==='embark'?[['Village',devVillageTab],['Heroes',devHeroesTab],['World',devWorldTab]]
+  :scr==='combat'?[['Fight',devFightTab]]
+  :scr==='road'||scr==='estate'?[['Here',()=>devHereHTML(scr)],...(inside?[['Party',devPartyTab],['Foes',devFoesHTML]]:[])]:[]);
+ return [['Levels',devLevelsHTML],...own,['Tools',devToolsTab]]; }
+/** The open tab here; one this screen lacks gives way to the screen's own first one. */
+function devTabNow(scr){ const t=devTabs(scr); return t.find(x=>x[0]===DEVM.tab)||t[1]; }
+function devTab(name){ DEVM.tab=name; devMenuRender(); }
 const DEV_TITLES={title:'Title',village:'Village',embark:'Road Gate',road:'Mountain Road',combat:'Combat',summary:'Summary'};
-/** A long section: only its name until it is tapped. */
-function devFold(t,body){ const open=DEVM.show.includes(t);
- const name=uiBtn({label:`${open?'▾':'▸'} ${t}`,act:'devShut',a1:t,size:'sm',flat:true,attrs:`aria-expanded="${open}"`});
- return `<section class="dev-sec"><h3>${name}</h3>
-  <div class="dev-body"${open?'':' hidden'}>${body}</div></section>`; }
-function devShut(t){ const S=DEVM.show,i=S.indexOf(t); if(i<0)S.push(t); else S.splice(i,1); devMenuRender(); }
-function devSec(t,items,folded=false){ if(!items.length)return '';
- const row=`<div class="dev-row">${items.map(([label,key])=>uiBtn({label,act:'devDo',a1:key,size:'bar',
-  tone:key==='lose'||key==='endBad'?'danger':''})).join('')}</div>`;
- return folded?devFold(t,row):`<section class="dev-sec"><h3>${t}</h3>${row}</section>`; }
-function devMenuHTML(scr){ const sec=devSec;
- const general=[];
- if(UI.screen==='expedition')general.push(['Speed ×1','sp1'],['Speed ×2','sp2'],['Speed ×4','sp4']);
- if(G)general.push(['Delete save','wipe']); general.push(['Hide Dev','hide']);
- const page=devSections(scr),lineup=(scr==='road'||scr==='estate')&&EXP&&EXP.party.length>0;
- const x=uiX('devToggle');
- return `<div class="dev-head"><b>DEV · ${DEV_TITLES[scr]||devShort(missionLocation(mission()))}</b>${x}</div>
-  ${G?`<p class="dev-info">Week ${G.week} · ${G.gold}g · ◆${G.crests} · ♟${G.busts} · best camp ${G.path.best||0}${
-   EXP&&UI.screen==='expedition'?` · depth ${EXP.depth||0} · light ${Math.round(EXP.torch)}`:''}</p>`:''}
-  ${devLevelsHTML()}${page.map(([t,it,f])=>sec(t,it,f)).join('')}${lineup?devLineupHTML()+devFoesHTML():''}
-  ${sec('Music',[['As the place','mus_'],...Object.keys(THEMES).map(k=>[k,'mus_'+k])],true)}
-  ${sec('Performance',DSTAT.on?[['Stats off','stats'],['Copy report','statsCopy'],['Start over','statsNew'],
-   ['Test tone','sndTone']]:[['Stats on screen','stats']])}
-  ${sec('General',general)}`; }
-function devMenuRender(){ const p=$('#dev-panel'); if(!p||!DEVM.open)return;
- DEVM.scr=devScreen(); p.innerHTML=devMenuHTML(DEVM.scr); }
+function devMenuHTML(scr){ const now=devTabNow(scr),on=EXP&&UI.screen==='expedition';
+ const tabs=devTabs(scr).map(([n])=>({label:n,act:'devTab',a1:n,size:'sm',pressed:n===now[0]}));
+ return `<header class="dev-head"><div class="dev-top"><b>${DEV_TITLES[scr]||devShort(missionLocation(mission()))}</b>${
+  G?`<span class="dev-info">Week ${G.week} · ${G.gold}g · ◆${G.crests} · ♟${G.busts} · ${
+   on?`light ${Math.round(EXP.torch)}`:`camp ${G.path.best||0}`}</span>`:''}${uiX('devToggle')}</div>
+  ${devKeptHTML()}${uiPick(tabs,'Dev menu','dev-tabs')}</header>
+  <div class="dev-scroll">${now[1]()}</div>`; }
+/** Draw the open page anew; the same page keeps its place and the button that was in focus. */
+function devMenuRender(){ const p=$('#dev-panel'); if(!p||!DEVM.open)return; DEVM.scr=devScreen();
+ const old=p.querySelector('.dev-scroll'),key=DEVM.scr+devTabNow(DEVM.scr)[0],top=old&&DEVM.shown===key?old.scrollTop:0;
+ const f=/** @type {HTMLElement} */(document.activeElement),was=p.contains(f)?JSON.stringify(f.dataset):'';
+ p.innerHTML=devMenuHTML(DEVM.scr); DEVM.shown=key; p.querySelector('.dev-scroll').scrollTop=top;
+ const again=was&&/** @type {HTMLElement[]} */([...p.querySelectorAll('[data-act]')]).find(e=>JSON.stringify(e.dataset)===was);
+ if(again)again.focus({preventScroll:true}); }
 /** Build (or remove) the floating pill + drawer; they live on <body>, outside #app, so screen renders never wipe them. */
 function devMenuMount(){
  let root=$('#dev-root');
  if(!DEVM.on){ if(root)root.remove(); return; }
  if(!root){ root=document.createElement('div'); root.id='dev-root'; document.body.appendChild(root); }
- root.innerHTML=uiBtn({label:'Dev',act:'devToggle',size:'bar',round:true,id:'dev-fab',pressed:DEVM.open,
+ root.innerHTML=uiBtn({label:'Dev',act:'devToggle',size:'bar',round:true,id:'dev-fab',pressed:DEVM.open,cls:devKept()?'dev-testing':'',
   aria:'Developer menu',title:'Developer menu (Ctrl+Shift+D)'})
   +`<aside id="dev-panel" class="dev-panel" aria-label="Developer menu"${DEVM.open?'':' hidden'}></aside>`;
  devPlace(); devMenuRender(); }
@@ -279,6 +289,5 @@ function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)retur
  r.style.setProperty('--dev-x',Math.round(x)+'px'); r.style.setProperty('--dev-y',Math.round(y)+'px'); }
 DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400);
  // check-ok (real-time UI poll)
-devMenuMount();
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({devDo, devToggle, devSlot, devSetClass, devShut});
+registerFns({devDo, devToggle, devSlot, devSetClass, devTab});

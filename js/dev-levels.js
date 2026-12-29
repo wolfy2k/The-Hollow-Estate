@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/dev-levels.js
-   Dev menu, "Go to a level": your own village and heroes walk straight into any quest of any place, or onto the road from any camp,
+   Dev menu, the tab "Levels": your own village and heroes walk straight into any quest of any place, or onto the road from any camp,
    from whatever screen you are on. The campaign as it was before the first jump is kept aside (DEVL_KEY): "Undo tests" brings it back,
    "Keep results" lets the tests count. Places, missions and camps are read from the game's tables, so a new one shows up by itself.
    Classic script (not a module): all js/ files share one global scope
@@ -21,8 +21,8 @@ function devKeep(){ if(UI.screen!=='title')save(); const k=devKept(); if(k&&k.sa
 function devUndo(){ const k=devKept(); if(!k||!devIdle())return;
  confirmModal(`DEV: put the campaign back to Week ${k.week}, as it was before the first test? What happened since is forgotten.`,()=>{
   localStorage.setItem(SAVE_KEY,k.raw); localStorage.removeItem(DEVL_KEY); closeModal(); devLeave(); UI.vReturn=null; continueGame();
-  devMenuRender(); toast('DEV · back to Week '+k.week+', before the tests'); }); }
-function devKeepResults(){ localStorage.removeItem(DEVL_KEY); devDone('the tests count: this is your campaign now'); }
+  devMenuMount(); toast('DEV · back to Week '+k.week+', before the tests'); }); }
+function devKeepResults(){ localStorage.removeItem(DEVL_KEY); devMenuMount(); toast('DEV · the tests count: this is your campaign now'); }
 /* ---------- the jump ---------- */
 /** Nothing is moving that could finish on the next stage. */
 function devIdle(){ const on=UI.screen==='expedition'&&EXP&&!EXP.over,C=on&&EXP.combat;
@@ -38,14 +38,16 @@ function devPost(m){ const l=missionLocation(m),q=G.quests; if(!l)return; devFin
  if(m.objective!=='captive'||q.captives[m.id])return;
  q.cleared=q.cleared.filter(id=>id!==m.id); assignCaptives(q);
  if(!q.captives[m.id]){ const c=pick(q.freed.length?q.freed:HERO_QUEST_CLASSES); q.freed=q.freed.filter(x=>x!==c); q.captives[m.id]=c; } }
-/** Four heroes: the party on stage or the one of the Road Gate, gaps filled from the roster (resting and working ones last), then by
-    newcomers. */
-function devTeam(){ const from=EXP&&!EXP.over?EXP.party:openingParty();
+/** The four who would go: the party on stage or the one of the Road Gate, gaps filled from the roster (resting and working ones last);
+    null = nobody left. */
+function devGoers(){ const from=EXP&&!EXP.over?EXP.party:openingParty();
  const ok=id=>{ const h=id&&heroById(id); return h&&heroReady(h)?id:null; };
  const slots=[0,1,2,3].map(i=>ok(from[i])),best=(a,b)=>+heroReady(b)-+heroReady(a)||b.level-a.level;
  const left=[...G.roster].sort(best).map(h=>h.id).filter(id=>!slots.includes(id));
- return slots.map((id,i)=>{ if(id)return id; const next=left.shift(); if(next)return next;
-  const h=newHero(['knight','warden','hunter','cantor'][i]); h.stress=0; G.roster.push(h); return h.id; }); }
+ return slots.map(id=>id||left.shift()||null); }
+/** The same four, newcomers where the roster has too few. */
+function devTeam(){ return devGoers().map((id,i)=>{ if(id)return id;
+ const h=newHero(['knight','warden','hunter','cantor'][i]); h.stress=0; G.roster.push(h); return h.id; }); }
 /** Heroes who march: up from their beds and works; `rested` and `fit` whole and calm; `fit` raised until the game calls the quest Fair
     (or there is nothing left to raise). */
 function devReady(ids,m,camp){ const hs=ids.map(heroById);
@@ -70,29 +72,43 @@ function devGo(id,camp){ const m=MISSIONS.find(x=>x.id===id),c=Math.max(0,+camp|
  if(DEVL.gate){ G.party=ids; G.last=null; if(m.mode==='exterior'){ gotoEmbark(); UI.mission=m.id; pickStart(c); }else embarkQuest(m.id); }
  else { UI.party=[...ids]; UI.mission=m.id; UI.startCamp=c; UI.prov=fullPack(); startExpedition(); }
  save(); devMenuMount(); }
-/* ---------- the section of the drawer ---------- */
+/* ---------- the tab ---------- */
 const devShort=l=>l.n.replace(/^The /,'');
 /** The places in the order of the road. */
 const devPlaces=()=>[...LOCATIONS].sort((a,b)=>locationCamp(a)-locationCamp(b));
 /** Camps worth starting from: the edge, the first camp of every region and of every place, and your best. */
 function devStarts(){ const X=TUNE.exterior,best=G?pathBest():0;
  return [...new Set([0,1,best,...X.regions.map(r=>r.from),...LOCATIONS.map(locationCamp)])].sort((a,b)=>a-b); }
-function devQuestBtns(){ const b=(label,a1,a2)=>uiBtn({label,act:'devGo',a1,a2,size:'bar',tone:'primary'});
- if(DEVL.at==='road')return devStarts().map(c=>{ const l=locationAtCamp(c);
-  return b(c?`Camp ${c}${l?' · '+devShort(l):''}`:'Village edge','exterior',c); });
- const kind=m=>m.objective==='boss'?' · boss':m.objective==='captive'?' · rescue':'';
- return locationById(DEVL.at).missions.map(id=>MISSIONS.find(m=>m.id===id)).map(m=>b(m.n+kind(m),m.id)); }
-function devLevelsHTML(){ const kept=devKept(); if(!G&&!localStorage.getItem(SAVE_KEY))return '';
- const place=(id,label)=>uiBtn({label,act:'devLevel',a1:'at',a2:id,size:'bar',pressed:DEVL.at===id});
- const team=Object.entries(DEVL_TEAMS).map(([k,label])=>({label,act:'devLevel',a1:'team',a2:k,size:'sm',pressed:DEVL.team===k}));
- return `<section class="dev-sec dev-levels"><h3>Go to a level · my village, my heroes</h3>
-  <div class="dev-row">${place('road','Mountain Road')}${devPlaces().map(l=>place(l.id,devShort(l))).join('')}</div>
-  <div class="dev-row dev-go">${devQuestBtns().join('')}</div>
-  <div class="dev-row">${uiPick(team,'How the heroes go')}${
-   uiBtn({label:'Choose party first',act:'devLevel',a1:'gate',size:'sm',pressed:DEVL.gate})}</div>
-  ${kept?`<div class="dev-row">${uiBtn({label:`Undo tests: back to Week ${kept.week}`,act:'devDo',a1:'undo',size:'bar'})}${
-   G?uiBtn({label:'Keep results',act:'devDo',a1:'keep',size:'bar'}):''}</div>`:''}</section>`; }
-/** A choice in the section: k = at | team | gate. */
+/** How hard it is for these heroes as they are now, and that they will be raised ('' = not four, or no campaign yet). */
+function devFitTag(ids,m,camp){ if(ids.length!==4)return ''; const f=m.mode==='exterior'?roadFitAt(ids,camp):partyFit(m,ids);
+ const i=f?FIT_LABELS.indexOf(f.label):0;
+ return f?`<em class="fit-${i}">${f.label}${DEVL.team==='fit'&&i>1?' · will be raised':''}</em>`:''; }
+/** One way to go, the whole line is the button. */
+const devRow=(name,note,tag,a1,a2='')=>`<div class="dev-line" tabindex="0" role="button" data-act="devGo" data-a1="${a1}" data-a2="${a2}">
+  <b>${name}</b><small>${note}</small>${tag}</div>`;
+function devQuestRows(ids){ const road=MISSIONS.find(m=>m.mode==='exterior');
+ if(DEVL.at==='road')return devStarts().map(c=>{ const l=locationAtCamp(c),note=l?devShort(l):c&&G&&c===pathBest()?'your best':'';
+  return devRow(c?'Camp '+c:'Village edge',note,devFitTag(ids,road,c),'exterior',c); }).join('');
+ const kind=m=>m.objective==='boss'?'boss · ':m.objective==='captive'?'rescue · ':'';
+ const note=m=>`${kind(m)}${m.rooms} rooms${missionRec(m)?` · Level ${recSpan(missionRec(m))}`:''}${questCleared(m.id)?' · ✓':''}`;
+ return locationById(DEVL.at).missions.map(id=>MISSIONS.find(m=>m.id===id))
+  .map(m=>devRow(m.n,note(m),devFitTag(ids,m,0),m.id)).join(''); }
+/** While a campaign is kept aside: on every tab, so that nobody plays on in earnest without knowing. */
+function devKeptHTML(){ const k=devKept(); return k?`<div class="dev-kept"><span>Testing · Week ${k.week} is kept</span>${
+  devChip('Undo tests','undo')}${G?devChip('Keep results','keep'):''}</div>`:''; }
+function devLevelsHTML(){ if(!G&&!localStorage.getItem(SAVE_KEY))return '<p class="dev-info">No campaign yet: start one first.</p>';
+ const place=(id,label,pic)=>devTile({pic,label,act:'devLevel',a1:'at',a2:id,on:DEVL.at===id});
+ const ids=G?devGoers().filter(Boolean):[];
+ const team=Object.entries(DEVL_TEAMS).map(([k,label])=>({label,act:'devLevel',a1:'team',a2:k,size:'chip',pressed:DEVL.team===k}));
+ return `<section class="dev-sec dev-levels"><div class="dev-tiles dev-places">${place('road','Road','v-camp')}${
+   devPlaces().map(l=>place(l.id,devShort(l),l.art)).join('')}</div></section>
+  ${devPart('My heroes go…',uiPick(team,'How the heroes go'))}
+  ${devPart('Tap to go',`<div class="dev-lines${DEVL.at==='road'?' two':''}">${devQuestRows(ids)}</div>`)}
+  ${devPart('Who goes',`${ids.length?`<div class="dev-who">${ids.map(id=>{ const h=heroById(id);
+    return `<span>${portraitHTML(h.cls)}<small>${esc(h.name.split(' ')[0])} · ${shownLevel(h)}</small></span>`; }).join('')}</div>`:''}
+   <div class="dev-row">${
+    uiBtn({label:'Let me choose at the Road Gate first',act:'devLevel',a1:'gate',size:'chip',pressed:DEVL.gate})}</div>`)}`; }
+/** A choice in the tab: k = at | team | gate. */
 function devLevel(k,v){ if(k==='gate')DEVL.gate=!DEVL.gate; else DEVL[k]=v; devMenuRender(); }
 /* ---------- places and quests of the campaign (village page) ---------- */
 function devFindPlace(id){ const l=locationById(id); devFind(l); devDone(l.n+' is discovered, its first quests posted'); }
@@ -105,9 +121,9 @@ function devPostAll(){ const ls=questLocations(),q=G.quests;
 /** A boss counts as beaten: his seal is held, and the village tells of it. */
 function devSeal(id){ const m=MISSIONS.find(x=>x.id===id); devPost(m); if(!questCleared(id))G.quests.cleared.push(id); devMenuClose();
  devDone(`sealed: ${m.n} (${sealsHeld()}/${sealBosses().length})`); }
-function devPlacesSec(){ const hid=devPlaces().filter(l=>!locationDiscovered(l.id)),open=sealBosses().filter(m=>!questCleared(m.id));
- return ['Places & quests',[...hid.map(l=>['Discover '+devShort(l),'find_'+l.id]),...(hid.length>1?[['Discover all','findAll']]:[]),
-  ['Post every quest','postAll'],...open.map(m=>['Seal won: '+devShort(missionLocation(m)),'seal_'+m.id])],true]; }
+function devPlacesHTML(){ const hid=devPlaces().filter(l=>!locationDiscovered(l.id)),open=sealBosses().filter(m=>!questCleared(m.id));
+ return devSec('Discover',[...hid.map(l=>[devShort(l),'find_'+l.id]),...(hid.length>1?[['All places','findAll']]:[])])
+  +devSec('Quests',[['Post every quest','postAll'],...open.map(m=>['Seal won: '+devShort(missionLocation(m)),'seal_'+m.id])]); }
 Object.assign(DEV_ACTS,{undo:devUndo, keep:devKeepResults, findAll:devFindAll, postAll:devPostAll,
  ...Object.fromEntries(LOCATIONS.map(l=>['find_'+l.id,()=>devFindPlace(l.id)])),
  ...Object.fromEntries(sealBosses().map(m=>['seal_'+m.id,()=>devSeal(m.id)]))});

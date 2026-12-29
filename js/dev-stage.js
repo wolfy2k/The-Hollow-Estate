@@ -56,27 +56,31 @@ function devFoesFight(){ const keys=[...DEVF.foes].sort((a,b)=>backOf(a)-backOf(
  if(isExterior()){ devStop({type:'battle',threat:2,fled}); return; }
  if(!devStill())return; Object.assign(EXP.map.rooms[EXP.room],{type:'battle',cleared:false,fled});
  devMenuClose(); enterRoomCombat(); }
-function devFoesHTML(){ const F=DEVF.foes,b=(label,act,a1,o={})=>uiBtn({label,act,a1,size:'bar',...o});
- const go=F.length?b(`Fight: ${F.map(k=>ENEMIES[k].name).join(', ')}`,'devDo','foesGo',{tone:'primary'})+b('Clear','devFoe','')
-  :'<span class="dev-info">Pick up to four, bosses too.</span>';
- return devFold('Fight any foes',`<div class="dev-row">${go}</div>
-  <div class="dev-row dev-classes">${Object.keys(ENEMIES).map(k=>b(ENEMIES[k].name,'devFoe',k,{pressed:F.includes(k)})).join('')}</div>`); }
+function devFoesHTML(){ const F=DEVF.foes;
+ const label='Fight: '+F.map(k=>ENEMIES[k].name).join(', ');
+ const go=F.length?`<div class="dev-row">${uiBtn({label,act:'devDo',a1:'foesGo',size:'chip',tone:'primary'})}${
+  uiBtn({label:'Clear',act:'devFoe',a1:'',size:'chip'})}</div>`:'<p class="dev-info">Pick up to four, bosses too.</p>';
+ return devPart('Fight any foes',`${go}<div class="dev-tiles">${Object.keys(ENEMIES).map(k=>devTile({
+  pic:ENEMIES[k].img.replace(/^assets\/|\.webp$/g,''),label:ENEMIES[k].name,act:'devFoe',a1:k,on:F.includes(k),
+  fit:true})).join('')}</div>`); }
 /** A foe casts its shadow now: the first one here that has a big attack, meant for whom the game would choose, else for the front. */
 function devOmen(){ const C=devCombatReady(); if(!C)return; const u=C.enemies.find(e=>!e.dead&&FOE_KIND[e.key]),h=liveHeroes();
  if(!u||C.omen){ toast(u?'DEV · a shadow lies there already':'DEV · nobody here has a big attack'); return; }
  const kind=FOE_KIND[u.key],wind=kind==='wind',p=omenPlan(u)||{kind,to:wind?null:h[0].uid,dest:kind==='drag'?h.length:0};
  C.omen={by:u.uid,...p,acts:0,age:0,fast:false}; C.omenGone=null; u.nextSkill=null; const say=omenSay(C.omen); if(say)msgLine(say);
  devDone(u.name+' casts its shadow'); }
-/* ---------- the sections ---------- */
-const devCurioList=()=>isExterior()?EXT_CURIOS:curioTable(mission());
-/** What can be met here: [title, [[label, key]…], folded]. */
-function devStageSecs(scr){ const light=['Light',DEV_LIGHTS.map(([n,k])=>[n,k])];
- const finds=[scr==='road'?'Find at the next stop':'Curio in this room',
-  devCurioList().map(c=>[c.n,'curio_'+c.key]),true];
- if(scr==='road')return [light,['Meet at the next stop',Object.keys(PEOPLE).map(k=>[PEOPLE[k].n,'meet_'+k]),true],finds];
+/* ---------- the tab "Here" ---------- */
+const devLightHTML=()=>devSec('Light',DEV_LIGHTS.map(([n,k])=>[n,k]));
+const devEndHTML=()=>devSec('End the expedition',[['Success','endOk'],['Failure (spoils lost)','endBad']]);
+/** What can be met here: on the road or inside a place. */
+function devHereHTML(scr){ const finds=list=>list.map(c=>[c.n,'curio_'+c.key]);
+ if(scr==='road')return devSec('Road',[['Travel to next camp','nextCamp'],['Next crossroads','step'],['Ambush now','ambush']])
+  +devLightHTML()+devEndHTML()+devPart('Meet at the next stop',`<div class="dev-tiles">${Object.keys(PEOPLE).map(k=>devTile({pic:'p-'+k,
+   label:PEOPLE[k].n,act:'devDo',a1:'meet_'+k,fit:true})).join('')}</div>`)+devSec('Find at the next stop',finds(EXT_CURIOS));
  const m=mission(),rooms=Object.keys(DEV_ROOMS).filter(devRoomLeft).map(k=>[DEV_ROOMS[k][0],'room_'+k]);
- return [['Go to the next…',rooms],['Quest',[...(bossObjective(m)?[]:[['Objective done','obj']]),['Reveal map','reveal'],
-  ['Fight in this room','fight'],...(m.objective==='race'?[['Blizzard now','storm']]:[])]],light,finds]; }
+ return devSec('Go to the next…',rooms)+devSec('Quest',[...(bossObjective(m)?[]:[['Objective done','obj']]),['Reveal map','reveal'],
+  ['Fight in this room','fight'],...(m.objective==='race'?[['Blizzard now','storm']]:[])])
+  +devLightHTML()+devEndHTML()+devSec('Curio in this room',finds(curioTable(m))); }
 Object.assign(DEV_ACTS,{obj:devObjective, storm:devBlizzard, foesGo:devFoesFight, omen:devOmen,
  ...Object.fromEntries(DEV_LIGHTS.map(([,k,n])=>[k,()=>devSetLight(n)])),
  ...Object.fromEntries(Object.keys(DEV_ROOMS).map(k=>['room_'+k,()=>devRoom(k)])),
@@ -84,3 +88,4 @@ Object.assign(DEV_ACTS,{obj:devObjective, storm:devBlizzard, foesGo:devFoesFight
  ...Object.fromEntries([...EXT_CURIOS,...CURIOS,...PRISON_CURIOS,...LOCATIONS.flatMap(l=>l.curios||[])]
   .map(c=>['curio_'+c.key,()=>devFindCurio(c.key)]))});
 registerFns({devFoe});
+devMenuMount(); // the pill, if it was left on: here and not in dev-menu.js, for it asks what the files after that one define

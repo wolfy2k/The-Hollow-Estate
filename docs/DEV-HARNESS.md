@@ -58,30 +58,32 @@ throttles the CPU to approximate a phone. The pace keeper is off in dev sessions
 - `exterior`: `&start=N&depth=N&camp=N` (`camp=5` discovers the Hollow Estate and shows its sign; `estate=1&camp=10` the Drowned Mine's), `&road=curio|ambush&curio=<name>`, `&person=gambler|charcoal|wounded|messenger|smuggler|scribe|hurdy|ferry|surgeon|soldier` (stand before them).
 
 ## In-game Dev menu (`js/dev-menu.js`, `js/dev-levels.js`, `js/dev-stage.js`)
-A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a small scrolling drawer of cheats for the screen you are on. Off for players:
+A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a drawer with tabs: *Levels* and *Tools* everywhere, between them the cheats of the screen you are on. Off for players:
 **three quick taps on the title in the top bar** (village or expedition) turn it on and off, on the web copy too. Also: on with `?devmenu=1` or **Ctrl+Shift+D**, off with `?devmenu=0` or the drawer's *Hide Dev*. Remembered in localStorage.
-It never shows in `?fixture=/?smoke=/?compare=` runs unless the URL also says `devmenu=1`. A name with ▸ is a long section: tap it to open.
+It never shows in `?fixture=/?smoke=/?compare=` runs unless the URL also says `devmenu=1`. The open tab is remembered while the page is open.
 
-**Go to a level** (`js/dev-levels.js`, on top on every screen, the title and the summary too): your own village and heroes walk straight into any
-quest of any place (road, prisons, estate, mine, summit), or onto the road from any camp. Pick the place, tap the quest.
+**Levels** (`js/dev-levels.js`, on every screen, the title and the summary too): your own village and heroes walk straight into any
+quest of any place (road, prisons, estate, mine, summit), or onto the road from any camp. Pick the place, tap the quest; the word on
+its line says how hard it is for these heroes (Comfortable, Fair, Hard, Brutal).
 - The place is found and the quest posted if they were not; a rescue already won holds somebody again; the usual pack is in the storehouse.
 - Who goes: the party of the Road Gate (or the one on stage), gaps filled from the roster. *As they are*, *Healed & calm*, or *Strong enough*
-  (levels and gear raised until the game calls the quest Fair). *Choose party first* opens the Road Gate with the quest picked instead.
+  (levels and gear raised until the game calls the quest Fair). *Let me choose at the Road Gate first* opens the Road Gate with the quest picked instead.
 - The campaign is kept aside before the first jump (localStorage `hollow-dev-before`): **Undo tests** brings it back exactly, an open expedition
-  too; **Keep results** drops the copy. All jumps until then share that one copy: undo before you play on in earnest.
+  too; **Keep results** drops the copy. All jumps until then share that one copy: undo before you play on in earnest
+  (a bar over the tabs and a dot on the pill say that a copy is kept).
 
-The rest, by screen:
-- Title: quick start into a fully built village.
-- Village / Road Gate: gold, crests, busts; raise all houses, own all charters, max upgrades, fill storehouse, all trinkets, finish the builders' job,
-  read the whole Archive; heal & calm, XP, levels, best level & gear, +40 stress, new recruits, discover all heroes, hire a class the roster lacks;
-  next week, unlock camps, any visitor; discover any place, post every quest, count a boss as beaten (its seal); raise a worksite.
-- Mountain Road: travel to the next camp, next crossroads, ambush now; anybody or any find at the next stop.
-- Any place: go to the next room of a kind (last room, foes, curio, stash, rest, summit cross, White Alpha, weather cross); objective done, reveal map,
-  fight in this room, blizzard now (Before the Storm); any curio of the place in this room.
-- Both: heal party, provisions, carried gold, the light of each band, the lineup, any four foes (bosses too), end the expedition (success / failure).
-- Combat (on your turn): win now, kill one foe, foes to 1 HP, lose (the party dies), a foe casts its shadow, +40 stress (resolve test), light.
-- Every screen: music, performance (stats on screen, copy report, start over, a test tone: `js/dev-stats.js`, `js/dev-sound.js`: `docs/SOUND.md`; how to read them: `docs/PERFORMANCE.md`).
-- General: animation speed ×1/×2/×4 on expeditions, delete save, hide.
+The other tabs, by screen:
+- Title, *Start*: quick start into a fully built village.
+- Village / Road Gate. *Village*: gold, crests, busts; raise all houses, own all charters, max upgrades, finish the builders' job, fill storehouse, all
+  trinkets, read the whole Archive, raise a worksite. *Heroes*: heal & calm, stress, XP, levels, best level & gear, new recruits, discover all heroes,
+  hire a class the roster lacks. *World*: next week, unlock camps, discover any place, post every quest, count a boss as beaten (its seal), any visitor.
+- Expedition. *Here*, on the road: next camp, next crossroads, ambush now, anybody or any find at the next stop; in a place: the next room of a kind
+  (last room, foes, curio, stash, rest, summit cross, White Alpha, weather cross), objective done, reveal map, fight in this room, blizzard now
+  (Before the Storm), any curio of the place in this room; both: the light of each band, end the expedition. *Party*: heal, provisions, carried gold,
+  the lineup. *Foes*: any four of them, bosses too.
+- *Fight* (on your turn): win now, kill one foe, foes to 1 HP, lose (the party dies), a foe casts its shadow, heal, +40 stress (resolve test), light.
+- *Tools*: animation speed on expeditions, performance (stats on screen, copy report, start over, a test tone: `js/dev-stats.js`, `js/dev-sound.js`:
+  `docs/SOUND.md`; how to read them: `docs/PERFORMANCE.md`), music, delete save, hide.
 
 Places, quests, camps, visitors, worksites, people, finds and foes are read from the game's tables: a new one shows up by itself.
-Add an action: a function in one of the three files, a key in `DEV_ACTS`, a `[label, key]` entry in `devSections` / `devStageSecs`. Checks: `npm run smoke -- "dev menu"`.
+Add an action: a function in one of the three files, a key in `DEV_ACTS`, a `[label, key]` in a `devSec` of its tab (`devTabs`); pictures: `devTile`. Checks: `npm run smoke -- "dev menu"`.

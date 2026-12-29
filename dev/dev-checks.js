@@ -209,7 +209,7 @@
       devObjective(); return EXP.objectiveDone || 'the objective is not done';
     });
     await step('dev menu: every button has its action, and the road serves people, finds and chosen foes', async () => {
-      const dead = scr => { const d = document.createElement('div'); d.innerHTML = devMenuHTML(scr);
+      const dead = scr => { const d = document.createElement('div'); d.innerHTML = devTabs(scr).map(t => t[1]()).join('');
         return Array.from(d.querySelectorAll('[data-act="devDo"]'), b => /** @type {HTMLElement} */ (b).dataset.a1).filter(k => !DEV_ACTS[k])
           .concat(/undefined|\[object/.test(d.textContent) ? ['bad words'] : []).join(); };
       const road = async () => { devGo('exterior', 4); await waitFor(() => EXP && isExterior() && !scene().busy, 8000); };
