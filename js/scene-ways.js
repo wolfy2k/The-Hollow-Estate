@@ -47,10 +47,10 @@ function wayWords(r){ const out=isExterior()||summitOn();
  const sight=doorSight(r),w=doorWords(r,sight);
  return {icon:wayIcon(w.icon),name:w.short,
   col:sight===2?(EXT_SIGN_META[r.type]||{col:'#ff8a78'}).col:sight?darkKind(r).col:'#b6d2ec'}; }
-/** The pouches of the ways on ('' = nowhere to go now). A cleared room wears the tick its door wears. */
+/** The pouches of the ways on ('' = nowhere to go now). A cleared room wears the tick its door or board wears. */
 function wayPouches(room){ const back=isExterior()?null:intBackId(room.id);
  return waysOn(room).map(r=>{ const home=r.id===back,w=home?{icon:'back',name:Tx('Back'),col:''}:wayWords(r);
-  const done=!home&&!isExterior()&&!summitOn()&&r.cleared&&r.visited;
+  const done=!home&&roomDone(r);
   return pouchBtn({act:'goWay',a1:r.id,aria:esc(doorName(r.id)),art:barIcon(w.icon),n:done?'✓':null,name:esc(w.name),
    cls:`way${home?' home':w.icon==='ask'?' ask':''}`,attrs:w.col?`style="--way:${w.col}"`:''}); }).join(''); }
 let _wayAt='';

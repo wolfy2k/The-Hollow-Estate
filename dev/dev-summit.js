@@ -185,6 +185,16 @@
         scene().mapOpen = false; renderMinimap(); }
       return true;
     });
+    await step('summit: a clearing the party is done with wears a tick on its board and its pouch, like a door; a quiet one unseen does not', async () => {
+      await DEV.toExplore({ mission: 'steps' }); const s = scene(), id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], w = /** @type {any} */(window), f = w.doneBadge;
+      Object.assign(r, { type: 'empty', cleared: true, scouted: true }); EXP.torch = 95; let ticks = 0; w.doneBadge = (...a) => { ticks++; f(...a); };
+      try { for (const visited of [false, true]) { r.visited = visited; ticks = 0; s.doors = []; updateHUD();
+        if (!await waitFor(() => s.doors.length > 0 && (ticks > 0 || !visited), 4000)) return 'no tick on the board';
+        await sleep(60); const pouch = $(`.way[data-a1="${id}"]`).textContent.includes('✓');
+        if (!!ticks !== visited || pouch !== visited) return `visited ${visited}: board ${ticks}, pouch ${pouch}`; }
+      } finally { w.doneBadge = f; }
+      return true;
+    });
     await step('summit: walk to the next clearing and back', async () => {
       await DEV.toExplore({ mission: 'storm' }); scene().speed = 6; const from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to];
       r.type = 'empty'; r.cleared = true; moveToRoom(to); if (!await waitFor(() => EXP.room === to && !scene().busy, 12000)) return 'never arrived';
