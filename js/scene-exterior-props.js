@@ -207,7 +207,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
  if(!adj.length&&!(rm&&rm.type==='milestone'))return;
  const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0);
- const baseY=PORTRAIT?L.doorFloor+10:vergeY();
+ const baseY=vergeY();
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
@@ -283,7 +283,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  const x=(PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+(off||0);
  const y=vergeY();
  if(x<-240||x>VW+240)return;
- const k=clamp(L.sprite/272,.52,1.08);
+ const fit=kind==='person'?(y-L.stageTop-46)/personTop(room.who):9,k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.4,fit)); // his name fits over him
  const rise=kind==='person'?personTop(room.who)+22:250; // a name hangs over a hat, not on it
  const lyTop=Math.max(L.stageTop+28,y-rise*k);
  sceneLight(x,y-125*k,150*k,175*k,ctx.globalAlpha*alpha);
@@ -291,7 +291,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
   const hw=(roadObj?114:98)*k,rx=Math.max(0,x-hw),ry=Math.min(y-235*k,lyTop-24);
   const rw=Math.min(VW-rx,hw*2);
   s.objectRect={x:rx,y:ry,w:rw,h:(y+18)-ry};
-  if(FOOT_EXT[kind]!=null)setObjFoot(x,y,k,FOOT_EXT[kind]);
+  if(FOOT_EXT[kind]!=null)setObjFoot(x,objFeetY(y),k,FOOT_EXT[kind]);
  }
  const hover=interactive&&!spent&&!!s.hoverObj;
  ctx.save(); ctx.globalAlpha*=alpha;

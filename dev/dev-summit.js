@@ -209,10 +209,11 @@
         if (p.some((x, i) => i && x < p[i - 1] - 1)) return 'the signpost of ' + id + ' slides the wrong way'; }
       return (await waitFor(() => looks().every(l => l === 1), 2000)) || 'there, they still look ' + looks();
     });
-    await step('summit, upright phone: a trail wide enough for every foot, finds and signposts stand beside it', async () => {
+    await step('summit, upright phone: a trail wide enough for every foot, finds and signposts stand on its far edge, who goes up to them in its middle', async () => {
       for (const go of [() => DEV.toExplore({ mission: 'steps' }), () => DEV.toExterior({ camp: '4' })]) { await go();
         if (pathUp() < 12 || pathDn() < 8) return 'the path is a thread: ' + [pathUp(), pathDn()]; // boots reach some 9 px up from the line
-        const off = PORTRAIT ? vergeY() - EFLOOR - pathDn() : FLOOR - 9 - vergeY(); if (off < 0) return 'finds stand on the path: ' + off; }
+        const up = EFLOOR - vergeY(); if (up < 9 || up > pathUp()) return 'finds stand off the far edge of the path: ' + up;
+        const feet = objFeetY(objY()) - EFLOOR; if (objY() !== vergeY() || PORTRAIT && feet) return 'the hero at a find stands off the path: ' + feet; }
       return true;
     });
     await step('summit: the weather of the next clearing comes on the way there, not at a stroke on arrival', async () => {

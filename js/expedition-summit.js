@@ -74,7 +74,7 @@ function beaconDead(curio){ return !!curio&&!!curio.beacon&&beaconPrice()<=0; }
 /** A beacon lit: from the lantern (beaconPrice) or from oil (costs nothing more). Returns the text to add. */
 function lightBeacon(fromLantern){ const m=mission(),L0=beaconPrice(); EXP.goal=(EXP.goal||0)+1;
  if(fromLantern)EXP.torch=Math.max(0,EXP.torch-L0); SFX.sparkle();
- burst(objectX(),L.objFloor-L.sprite*.9,40,'255,196,96',220,1,3.4);
+ burst(objectX(),objY()-L.sprite*.9,40,'255,196,96',220,1,3.4);
  const n=m.objective==='kindle'?` ${Math.min(EXP.goal,m.need)}/${m.need}`:'';
  floater(objectX(),objTopY(16),Tx('Beacon{n}',{n}),'#ffd278',28);
  return fromLantern?Tx('The lantern gives up {L0} light.',{L0}):Tx('The lantern keeps its light.'); }

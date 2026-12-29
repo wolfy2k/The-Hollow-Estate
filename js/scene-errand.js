@@ -19,7 +19,7 @@ function errandFoot(){ const s=scene(),f=s.objFoot,r=s.objectRect,e=s.errand;
  const o=f||(r?{x:r.x+r.w*.08,y:r.y+r.h-14}:null);
  if(o){ if(e)e.foot=o; return o; }
  // the object is gone (a curio opened and removed): he stays where he stood, then walks home from there
- return(e&&e.foot)||{x:objectX()-100,y:L.objFloor}; }
+ return(e&&e.foot)||{x:objectX()-100,y:objFeetY(objY())}; }
 /** Home slot, and the spot beside the object where hero `i` stands (feet on the object's ground line). Half widths come from
  *  the hero's real sprite (a knight with cape and shield is twice as wide as a hunter): hf in his slot, ht on the upper row. */
 function errandGeom(i){ const T=TUNE.errand,pp=partyPos(i),f=errandFoot(),hero=partyHeroes()[i];

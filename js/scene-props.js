@@ -9,7 +9,7 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
  const isObj=room.type==='curio'||room.type==='treasure'||room.type==='rest',active=isObj&&!room.cleared,spent=isObj&&!!room.cleared;
  if(!active&&!spent&&room.type!=='boss'&&!room.peak)return; // a finished object stays, spent: no halo, label or tap
  if(off==null)off=s.doorOff;
- const x=roomObjX(room.type)+off,y=summitOn()&&!PORTRAIT?vergeY():L.objFloor;
+ const x=roomObjX(room.type)+off,y=objY();
  if(x<-240||x>VW+240)return;
  ctx.save(); if(PORTRAIT&&freedNow()&&!bossDeadEnd())ctx.globalAlpha*=1-freedRoom(); // it would hide the open cell
  const k=clamp(L.sprite/272,.52,1.18);
@@ -20,7 +20,7 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
   if(s.doorLabelBottom!=null)lyTop=Math.max(lyTop,s.doorLabelBottom+26);
   const ry=Math.min(y-250*k,lyTop-22);
   s.objectRect={x:x-100*k,y:ry,w:200*k,h:(y+14)-ry};
-  if(FOOT_ROOM[roomPropKind(room)]!=null)setObjFoot(x,y,k,FOOT_ROOM[roomPropKind(room)]);
+  if(FOOT_ROOM[roomPropKind(room)]!=null)setObjFoot(x,objFeetY(y),k,FOOT_ROOM[roomPropKind(room)]);
  }
  const hover=clickOk&&!!s.hoverObj;
  const pulse=.8+.2*Math.sin(t*2.2);

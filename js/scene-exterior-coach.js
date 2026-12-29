@@ -69,7 +69,7 @@ function extPrint(ctx,x,y,sc,fill,shadow){
     "Continue road" tag above it. Stores its tap area in `s.onwardRect`; tapping runs `leaveCurio` (as the bottom-bar button). */
 function extOnwardMarker(ctx,t,s){
  const k=clamp(L.sprite/272,.52,1.08),half=clamp(VW*.09,60,96),x=Math.min(VW*(PORTRAIT?.86:.935),VW-half-14);
- const gy=(PORTRAIT?EFLOOR+42:FLOOR)+8,hov=!!s.hoverOnward,ex=x+half;
+ const gy=EFLOOR+(PORTRAIT?0:8),hov=!!s.hoverOnward,ex=x+half;
  ctx.save(); ctx.textAlign='center';
  sceneLight(x+half*.3,gy,half*2+30,70*k+30,ctx.globalAlpha*(hov?1:.85)); // a pool of light out of the darkness
  const gl=ctx.createRadialGradient(ex,gy,3,ex,gy,half*1.5);

@@ -44,7 +44,7 @@ function extDrawRoadside(ctx,s,camX){
   const rm=EXP.map&&EXP.map.rooms&&EXP.map.rooms[EXP.room];
   const hasObj=extRoomHasObj(rm);
   const postX=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+(s.doorOff||0);
-  const by=PORTRAIT?L.doorFloor+8:FLOOR+4;
+  const by=EFLOOR+4;
   ctx.save(); ctx.globalCompositeOperation='screen';
   const hg=ctx.createLinearGradient(postX,by,VW+40,by);
   hg.addColorStop(0,'rgba(255,214,122,.28)'); hg.addColorStop(.55,'rgba(255,196,96,.12)'); hg.addColorStop(1,'rgba(255,180,76,0)');
@@ -89,7 +89,7 @@ function extPaintPath(g,cam,W,y,bot){
  g.strokeStyle='rgba(206,228,250,.3)'; g.lineWidth=1.2; groundLine(g,W,edge(1.8)); g.stroke();
  extDrawRoadTracks(g,cam,W,y);
 }
-/* Portrait upper ridge terrace: the road goes on up there under the foes' feet (EFLOOR); signposts stand in the snow before it. */
+/* Portrait upper ridge terrace: the road goes on up there under the foes' feet (EFLOOR); signposts and finds stand on its far edge. */
 function extPaintTerrace(g,cam,W){
  const ty=EFLOOR+38,y0=EFLOOR-pathUp()-9,tg=g.createLinearGradient(0,y0-6,0,ty+44);
  const top=x=>y0+Math.sin((x+cam)*.020)*4+Math.sin((x+cam)*.052)*2;

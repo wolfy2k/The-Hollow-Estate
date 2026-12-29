@@ -46,7 +46,7 @@ function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isE
  const share=isExterior()&&src!=='fight'?TUNE.exterior.findGoldMult:1; // road gold: fights pay, finds hold heirlooms
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*share); EXP.gold+=g; SFX.coin();
-  gainAdd('gold',g); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
+  gainAdd('gold',g); burst(x,objY()-L.sprite*.5,30,'255,215,106',200,.8,3.4);
   return Tx('+{g} gold.',{g}); }
  if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*lm*share); EXP.gold+=g; SFX.coin();
   gainAdd('gold',g); return Tx('+{g} gold.',{g}); }
@@ -58,7 +58,7 @@ function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isE
  if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.key));
   if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.key);
    SFX.sparkle(); gainAdd('trinket',1,`${tr.n}: ${tr.d}`);
-   burst(x,L.objFloor-L.sprite*.5,36,'127,212,201',190,.9,3.2);
+   burst(x,objY()-L.sprite*.5,36,'127,212,201',190,.9,3.2);
    return Tx('Trinket found: {item} ({d}).',{item:tr.n,d:tr.d}); }
   return gainLoot('loot',x); } // nothing new to find (every trinket owned or carried): the roll pays as an ordinary gold stash
  return ''; }
@@ -152,7 +152,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  if(!errandHero())await errandOut(); // normally he is already at the object since the approach
  const heroes=partyHeroes(),eh=errandHero()||{h:heroes[0],i:0},h=eh.h,hi=eh.i;
  // interaction animation: sparkle / creak
- errandWorkStart(); SFX.creak(); burst(objectX(),L.objFloor-L.sprite*.5,22,'255,220,160',130,.7,3);
+ errandWorkStart(); SFX.creak(); burst(objectX(),objY()-L.sprite*.5,22,'255,220,160',130,.7,3);
  await gsleep(650);
  if(!isRoad)room.cleared=true;
  const table=useItem&&curio.withItem?curio.withItem:curio.bare;
@@ -205,8 +205,8 @@ function sureHeirlooms(n){ let msg=''; for(let i=0;i<n;i++)msg+=' '+gainLoot('he
 async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD();
  errandWorkStart(); SFX.creak(); // the hero is already at the chest since the approach
- burst(objectX(),L.objFloor-L.sprite*.5,34,'255,215,106',210,.9,3.6); SFX.sparkle();
- await tween(420,(_e,p)=>{ s.lidU=p; }); motes(objectX(),L.objFloor-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
+ burst(objectX(),objY()-L.sprite*.5,34,'255,215,106',210,.9,3.6); SFX.sparkle();
+ await tween(420,(_e,p)=>{ s.lidU=p; }); motes(objectX(),objY()-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
  await gsleep(300);
  let msg=gainLoot('loot');
  if(isExterior())msg+=sureHeirlooms(TUNE.exterior.paths.stashHeirlooms);

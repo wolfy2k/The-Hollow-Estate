@@ -109,7 +109,7 @@ function campArrivalFx(room,isBest){
  const c=room.camp||0,last=atLastCamp();
  const worn=last?0:partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
  const first=worn?Txn(worn,'{n} hero is badly worn.','{n} heroes are badly worn.')+' ':'';
- SFX.coin(); burst(objectX(),L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4); gainAdd('gold',campPay(c));
+ SFX.coin(); burst(objectX(),objY()-L.sprite*.5,30,'255,215,106',200,.8,3.4); gainAdd('gold',campPay(c));
  if(isBest)gainAdd('crest',TUNE.exterior.newBestCrests);
  const e=room.escorted; delete room.escorted; if(e){ gainAdd('gold',e.gold); gainAdd('crest',1); }
  showEvent(isBest?Tx('Camp {camp} · new best',{camp:c}):Tx('Camp {camp}',{camp:c}),

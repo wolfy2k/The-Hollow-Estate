@@ -142,8 +142,12 @@ function layoutCamera(w,wasPortrait,oldW){
  *  the figures stand on, and before it. A figure's near sole is on that line, the far one about .04 of its height behind: so every
  *  foot lands on the middle of the path, never on its edge. */
 const pathUp=()=>PORTRAIT?16:SHORT?14:21,pathDn=()=>PORTRAIT?11:SHORT?9:13;
-/** Ground line of what stands beside the path (signposts, finds, camps): on its far edge; upright on the snow before the upper row. */
-const vergeY=()=>PORTRAIT?EFLOOR+42:FLOOR-pathUp()+4;
+/** Ground line of what stands by the path (signposts, finds, camps): on its far edge, upright on that of the upper row's path. */
+const vergeY=()=>EFLOOR-pathUp()+4;
+/** Ground line of a room's or clearing's object: out of doors by the path, inside on the floor before the back wall. */
+const objY=()=>isExterior()||summitOn()?vergeY():L.objFloor;
+/** ...and of the hero who goes up to it: upright he has the upper path to himself and stands in the middle of it. */
+const objFeetY=y=>PORTRAIT&&(isExterior()||summitOn())?EFLOOR:y;
 function heroPos(i){ if(PORTRAIT)return{x:L.centerX+(1.5-i)*L.spacing, // rank 1 stands rightmost, as in landscape (reads 4·3·2·1)
    y:FLOOR,scale:RANK_SCALE[i]};
  return{x:L.centerX-L.gap/2-i*L.spacing,y:FLOOR,scale:RANK_SCALE[i]}; }
@@ -211,4 +215,4 @@ function fy(u,off=30){
  if(SHORT){ const h=UH(u); return u.y-h+clamp(h*.62,44,70)-clamp((off-40)*.1,0,6); }
  return Math.max(L.stageTop+38,u.y-UH(u)-off-30); }
 function cy(u){ return u.y-UH(u)*.6; }
-function objTopY(off=26){ return L.objFloor-L.sprite*1.02-off; }
+function objTopY(off=26){ return objY()-L.sprite*1.02-off; }
