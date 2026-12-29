@@ -609,6 +609,25 @@
         .filter(t => Object.keys(t.mod).some(k => !keys.includes(k)));
       return !bad.length || 'dead keys: ' + bad.map(t => t.n + ' ' + JSON.stringify(t.mod)).join('; ');
     });
+    await step('economy: quirks, trinkets, afflictions and virtues say exactly the numbers they change', async () => {
+      const W = { dmg: /% damage/, acc: / accuracy/, dodge: / dodge/, spd: / speed/, crit: /% crit/, prot: /% protection/, hpPct: /% max HP/,
+        stressRes: /% stress taken/, healPct: /healing done/, bleedRes: /bleed/, blightRes: /blight/ }, bad = [];
+      for (const t of [...QUIRKS_POS, ...QUIRKS_NEG, ...AFFLICTIONS, ...VIRTUES, ...TRINKETS]) for (const k in W) {
+        const v = (t.mod || {})[k] * (k === 'stressRes' ? -1 : 1), part = t.d.split(/, |; /).find(x => W[k].test(x));
+        if (v ? !part || !part.includes((v > 0 ? '+' : '−') + Math.abs(v)) : part && /[+−]\d/.test(part)) bad.push(`${t.n}: "${t.d}" but ${k} ${v || 0}`);
+      }
+      return !bad.length || bad.join('; ');
+    });
+    await step('economy: a house upgrade saves exactly the gold its page promises, also far up the road', async () => {
+      await toHub({}); G.path.best = 12; const h = G.roster[0], bad = []; h.level = 4;
+      for (const [id, price, off] of /** @type {[string, () => number, number][]} */ ([
+        ['tavern', () => reliefCost('tavern', h), TUNE.relief.tavern.discount], ['abbey', () => reliefCost('abbey', h), TUNE.relief.abbey.discount],
+        ['sanitarium', () => sanCost('aff', h), TUNE.relief.sanitarium.affDiscount], ['sanitarium', () => sanCost('quirk', h), TUNE.relief.sanitarium.quirkDiscount]])) {
+        G.upgrades[id] = 0; const was = price(), says = UPGRADES.find(u => u.id === id).next(0); G.upgrades[id] = 1; const save = was - price();
+        if (Math.abs(save - reliefCut(off)) > 1 || !says.includes(reliefCut(off) + 'g')) bad.push(`${id}: "${says}" but saves ${save}g`);
+      }
+      return !bad.length || bad.join('; ');
+    });
     await step('economy: veteran arrivals cost gold per level; hero upgrades are cheaper for low-level heroes', async () => {
       await toHub({}); G.gold = 1000; G.coach = [newHero('knight', 0), newHero('cantor', 1)]; G.roster = G.roster.slice(0, 4);
       const n = () => G.roster.length; recruit(0); if (G.gold !== 1000 || n() !== 5) return 'a Level 1 recruit should be free';

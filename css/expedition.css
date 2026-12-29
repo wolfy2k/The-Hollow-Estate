@@ -266,7 +266,7 @@ body.reduce-motion #action-bar.on>*{animation:none}
 /* the class's special: a medallion of solid gold, always there (the glow of .hot comes and goes) */
 .sk-med .sp-med{width:100%;height:100%}.sk-med .sp-med .bi{width:68%;height:68%;stroke:#2a1a08;stroke-width:1.9}
 .skill-card .sk-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:calc(13px*var(--ts,1));display:block;line-height:1.12;padding-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.skill-card .sk-tags{font-family:'Crimson Pro',Georgia,serif;font-size:calc(12px*var(--ts,1));color:#d6cbb2;display:block;line-height:1.14;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill-card .sk-tags{font-family:'Crimson Pro',Georgia,serif;font-size:calc(12px*var(--ts,1));letter-spacing:0;color:#d6cbb2;display:block;line-height:1.14;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .skill-card.role-sup .sk-tags{color:#a8e8c0}
 .skill-card.role-ctl .sk-tags{color:#b4d4f4}
 /* the ranks of the skill, the hero's own ringed (red when it does not work from there), then the uses left */

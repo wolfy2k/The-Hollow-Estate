@@ -38,7 +38,7 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
  if(extAtCamp()){ const gl=restLightGain();
   out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,
    label:room.rested?Tx('Rested'):Tx('Rest by the Fire'),
-   sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')} · ${(gl>0?Tx('+{gl} light',{gl}):Tx('lantern full'))}`,
+   sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')}${gl>0?` · ${Tx('+{gl} light',{gl})}`:''}`,
    title:Tx('Once per camp: heal and calm the party, and bring the light up a little (to at least {restTorchFloor}, still Dim)',
     {restTorchFloor:TUNE.exterior.restTorchFloor})})); }
  if(open&&room.type==='person')out.push(actCard({art:'traveller',main:true,act:'speakPerson',label:Tx('Speak'),sub:PEOPLE[room.who].n}));
@@ -144,7 +144,7 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
   const lo=Math.max(1,Math.round(ast.dmg[0]*m)),hi=Math.max(lo,Math.round(ast.dmg[1]*m));
   const acc=clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
   return {dmg:[lo,hi],acc,crit:t.open&&actor.side==='hero'?100:skill.crit+ast.crit,
-   text:`${Tx('{lo}–{hi} dmg (avg {x})',{lo,hi,x:Math.round((lo+hi)/2)})} · ${Tx('{hitMax}% hit',{hitMax:acc})}`}; }
+   text:`${Tx('{lo}–{hi} damage (avg {x})',{lo,hi,x:Math.round((lo+hi)/2)})} · ${Tx('{hitMax}% hit',{hitMax:acc})}`}; }
  if(fx.heal||fx.healP)return {text:boonFacts(skill,ast,t)[0]};
  return {text:''}; }
 /** Mouse hover, keyboard selection and confirmation share the same visible target. */
@@ -170,7 +170,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
   if(!hsk){pv.classList.remove('hover-pv');setPreview('');return;}
   pv.classList.add('hover-pv');
   const st=unitStats(u),d=skillDmg(hsk,st);
-  const stat=d?`<b>${Tx('{x} damage',{x:d[0]+'–'+d[1]})}</b> · ${Tx('{x} ACC',{x:hsk.acc+st.acc})} · ${
+  const stat=d?`<b>${Tx('{x} damage',{x:d[0]+'–'+d[1]})}</b> · ${Tx('{x} accuracy',{x:hsk.acc+st.acc})} · ${
     Tx('{x}% crit',{x:hsk.crit+st.crit})}`:'';
   const desc=fxText(u,hsk)||esc(hsk.desc||'');
   setPreview(`<span class="pv-name">${hsk.n}</span><span class="pv-line">${stat}${stat&&desc?' · ':''}<span class="pv-desc">${desc}</span></span>`);

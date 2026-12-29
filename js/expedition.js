@@ -144,14 +144,14 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
- if(isExterior())return `${Tx('Crossroads {x}',{x:EXP.depth||0})} · ${
+ if(isExterior())return `${crossroadsText()} · ${
    Tx('{n} camps ahead, up to {sum}. Ride home from any of them.',
     {n:runLastCamp()-(EXP.camp||0),sum:gFmt(runPay(EXP.camp||0,runLastCamp()))})}`;
  if(EXP.objectiveDone)return Tx('Objective complete — return in triumph, or push deeper for loot.');
  const sp=summitProgress(m); if(sp)return sp.long;
  if(m.objective==='explore')return Tx('Explore rooms: {explored}/{need}',{explored:EXP.explored,need:m.need});
  if(m.objective==='gather')return Tx('Relics recovered: {relics}/{need}',{relics:EXP.relics,need:m.need});
- return m.objective==='captive'?place().captiveTask:place().bossTask; }
+ return m.objective==='captive'?Tx('Find {foeShort} and free the prisoner.',{foeShort:m.foeShort}):place().bossTask; }
 /** Is the objective done now? fought: a fight was just won for it, and the party has already taken that in. */
 function checkObjective(fought=false){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;

@@ -163,10 +163,11 @@ function visitNote(at){ const v=visitData(),T=TUNE.visits.who;
 function visitStress(n,hs=G.roster){ const top=TUNE.stress.resolve-1;
  hs.forEach(h=>{ h.stress=n<0?Math.max(0,h.stress+n):Math.max(h.stress,Math.min(top,h.stress+n)); }); }
 /** Lines of a choice (fx): calmer heroes, a price with what you have, no price at all. */
-/* the hero it matters most to stands for all: before and after */
-const visitStressNow=n=>{ const h=G.roster.slice().sort((a,b)=>b.stress-a.stress)[0]; if(!h)return '';
- const was=Math.round(h.stress),top=TUNE.stress.resolve-1,to=n<0?Math.max(0,was+n):Math.max(was,Math.min(top,was+n));
- return Tx('{h}: {x}',{...heroT(h),x:fromTo(was,to,n>0)}); };
+/* the most stressed hero it really changes stands for all: before and after ('' = it changes nobody) */
+const visitStressNow=n=>{ const top=TUNE.stress.resolve-1,now=h=>Math.round(h.stress);
+ const to=h=>n<0?Math.max(0,now(h)+n):Math.max(now(h),Math.min(top,now(h)+n));
+ const h=G.roster.filter(x=>to(x)!==now(x)).sort((a,b)=>b.stress-a.stress)[0];
+ return h?Tx('{h}: {x}',{...heroT(h),x:fromTo(now(h),to(h),n>0)}):''; };
 const visitCalm=n=>['+',Tx('All heroes: −{n} stress',{n}),visitStressNow(-n)];
 const visitPays=c=>['-',costStr(c),Tx('you have {x}',{x:costStr(Object.fromEntries(Object.keys(c).map(k=>[k,G[k]])))})];
 const visitFree=()=>['',Tx('It costs you nothing')];
@@ -190,8 +191,8 @@ const visitHeirLevel=()=>Math.max(0,G.roster.reduce((a,h)=>Math.max(a,h.level),0
 
 /** The merchant's rates: 6, 4 or 2 of what you have, both ways. */
 function visitSwaps(max){ return ['crests','busts'].flatMap(k=>[max,max-2,max-4].filter(n=>n>0&&n<=G[k]).map(n=>k==='crests'
- ?{arg:'c'+n,t:Tx('{n} ◆ for {n} ♟',{n}),d:visitPurse(-n),btn:Tx('Swap')}
- :{arg:'b'+n,t:Tx('{n} ♟ for {n} ◆',{n}),d:visitPurse(n),btn:Tx('Swap')})); }
+ ?{arg:'c'+n,t:Tx('Give {n} ◆, get {n} ♟',{n}),d:visitPurse(-n),btn:Tx('Swap')}
+ :{arg:'b'+n,t:Tx('Give {n} ♟, get {n} ◆',{n}),d:visitPurse(n),btn:Tx('Swap')})); }
 /** The heirlooms before and after a swap (n crests more, n busts fewer). */
 const visitPurse=n=>`◆ ${fromTo(G.crests,G.crests+n,n<0)} · ♟ ${fromTo(G.busts,G.busts-n,n>0)}`;
 /** Heroes the old soldier can train: home, below the last level, and calm enough for the drill. */

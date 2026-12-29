@@ -155,7 +155,8 @@ function archiveDialog(){ const b=bookData(),sel=archSel(),ids=archIds();
  const same=!!old&&old.dataset.page===key,tab=!!old&&old.dataset.page.split(':')[0]===archWhat();
  const ls=tab?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
  const anim=!same||old.classList.contains('open')!==!!UI.archOpen,read=ids.filter(id=>bookHas(archWhat(),id)).length;
- modal(`<div class="vmodal ros arch${UI.archOpen?' open':''}${anim?' ros-anim':''}" data-vh="archive" data-page="${key}">
+ const cls=(UI.archOpen?' open':'')+(sel===undefined?' none':'')+(anim?' ros-anim':'');
+ modal(`<div class="vmodal ros arch${cls}" data-vh="archive" data-page="${key}">
   ${uiHead(vBuildOf('archive').n,{art:vHouseImg('archive'),more:pgChips([ids.length?Tx('{n} of {all} read',{n:read,all:ids.length}):''])})}
   <div class="ros-split">${archList(sel)}<section class="ros-detail">${sel===undefined?`<p class="narrator pg-empty">${archFoes()
     ?Tx('“No party has met a foe yet. I have sharpened the quill.”'):Tx('“The first page is still wet. Come back next week.”')}</p>`

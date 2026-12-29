@@ -89,6 +89,11 @@ for (const l of packs) {
   }
 }
 
+// one name per number, in whole words (docs/TEXTS.md): "+5 accuracy", never "+5 ACC"; a minus is "−", never "-"
+for (const [k, f] of texts) { const t = k.replace(/\{\w+\}/g, 'X');
+  if (/\b(PROT|ACC|SPD|DMG)\b|\bdmg\b/.test(t)) errors.push(`js/${f.replace(/^js\//, '')}: '${k}' shortens a stat: write damage, protection, accuracy, speed`);
+  if (/(^|[\s(])-\d/.test(t)) errors.push(`js/${f.replace(/^js\//, '')}: '${k}' has a hyphen for a minus, use −`); }
+
 const arg = process.argv.slice(2), todo = arg.find(a => a.startsWith('--todo='))?.slice(7);
 if (arg.includes('--list')) for (const [k, f] of texts) console.log(f + '\t' + k);
 else if (todo) {

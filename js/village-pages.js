@@ -121,7 +121,7 @@ function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.s
    :!s.left?`<span class="small">${Tx('No beds left this week.')}</span>`:'';
   return `<div class="pg-row pg-row-wide${ok(h)?'':' pg-off'}">${pgWho(h)}<div class="pg-mid">${pgStress(h)}${probs}${note}</div></div>`; };
  const well=others.filter(h=>!sick(h)),rest=others.filter(sick);
- return pgChips([Tx('{left}/{s} beds left this week',{left:s.left,s:s.n}),{t:Tx('Every treatment: rests until next week'),warn:1}])
+ return pgChips([Tx('{left}/{s} beds left this week',{left:s.left,s:s.n}),{t:Tx('Every patient rests until next week'),warn:1}])
   +up+pgWhy(why)+(here.length||rest.length||!well.length?pgList([...here.map(pgRestRow),...pgOrder(rest,ok).map(row)],
     Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle('sanitarium',Txn(well.length,'{n} hero has nothing to treat','{n} heroes have nothing to treat'),well.map(row)); }

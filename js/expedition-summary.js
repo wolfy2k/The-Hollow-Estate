@@ -26,7 +26,7 @@ function summaryHTML(t){ const dropped=t.ext&&t.retreated&&t.gold?Tx('{pct}% gol
   <div class="sum-told">${t.joined?'':`<p class="sum-cap">${sumHeadline(t)}</p>`}<p class="narrator">“${t.line}”</p>${
    t.wonAll?campaignRecapHTML():''}${t.lostLine?`<p class="sum-lost">${t.lostLine}</p>`:sumPayHTML(t.gold)}
    ${dropped?`<p class="small">${dropped}</p>`:''}<div class="sum-mates">${t.heroRows.join('')}</div>
-   ${t.finds.length?`<p>✦ ${Tx('Trinket: {x}',{x:t.finds.join(', ')})}</p>`:''}
+   ${t.finds.length?`<p>✦ ${Txn(t.finds.length,'Trinket: {x}','Trinkets: {x}',{x:t.finds.join(' · ')})}</p>`:''}
    ${t.posted.length?`<p class="gold quest-posted">${Tx('New quest posted: {x}',{x:t.posted.join(', ')})}</p>`:''}
    ${t.notes.length?`<p class="small">${t.notes.join('<br>')}</p>`:''}${t.pack.lost?`<p class="small gold">${t.pack.lost}</p>`:''}
    ${t.wonAll?`<p class="small">${

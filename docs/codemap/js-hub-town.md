@@ -1,4 +1,4 @@
-# js/hub-town.js · 164 lines
+# js/hub-town.js · 174 lines
 Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
-Consts: UPGRADES:13 SHORT_WHY:58 WORK_AWAY:58 REST_AT:60 FORGE_KEYS:78
-Functions: openCost:7 upMax:10 shownHouseLevel:33 costStr:35 canAfford:38 upCost:40 buyUpgrade:43 upgradesReady:52 restLeavesShort:55 restWord:62 restTag:64 restStart:66 restingAt:68 reliefCan:71 quirkCan:74 forgeCan:80 cureCan:82 storeRestockable:85 storeLow:88 reliefCost:90 reliefMult:93 sanCost:95 reliefSlots:99 reliefWhy:102 relief:106 sanPay:114 treatAffliction:116 treatQuirk:120 shopOffer:126 provMult:129 provCount:131 provPrice:134 provBuyable:136 restockPlan:139 buyProv:146 restockProv:149 buyShopTrinket:155 buyHeirloom:159
+Consts: UPGRADES:13 SHORT_WHY:62 WORK_AWAY:62 REST_AT:64 FORGE_KEYS:82
+Functions: openCost:7 upMax:10 shownHouseLevel:37 costStr:39 canAfford:42 upCost:44 buyUpgrade:47 upgradesReady:56 restLeavesShort:59 restWord:66 restTag:68 restStart:70 restingAt:72 reliefCan:75 quirkCan:78 forgeCan:84 cureCan:86 storeRestockable:89 storeLow:92 reliefCost:94 reliefMult:97 reliefCut:99 sanCost:101 reliefSlots:105 reliefWhy:108 relief:112 sanPay:120 treatAffliction:122 treatQuirk:126 shopOffer:132 provMult:135 provWord:137 provCount:141 provPrice:144 provBuyable:146 restockPlan:149 buyProv:156 restockProv:159 buyShopTrinket:165 buyHeirloom:169

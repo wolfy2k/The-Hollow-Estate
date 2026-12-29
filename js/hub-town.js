@@ -18,16 +18,20 @@ const UPGRADES=[
    Tx('Raises the skill training limit by 1.'),next:l=>Tx('skill training up to +{n}.',{n:l+3}),open:1,
   cost:l=>({busts:openCost(l,[4,9,13,26,41])})},
  {id:'tavern',img:'place-tavern',n:Tx('Tavern'),d:
-   Tx('+1 drinking slot per week, drinks −{discount}g.',{discount:TUNE.relief.tavern.discount}),cost:l=>({crests:[3,6,21][l]})},
+   Tx('+1 drinking slot per week, cheaper drinks.'),
+  next:()=>Tx('+1 drinking slot per week, each drink {n}g cheaper.',{n:reliefCut(TUNE.relief.tavern.discount)}),cost:l=>({crests:[3,6,21][l]})},
  {id:'abbey',img:'place-abbey',n:Tx('Abbey'),d:
-   Tx('+1 meditation slot per week, meditation −{discount}g.',{discount:TUNE.relief.abbey.discount}),cost:l=>({busts:[3,6,22][l]})},
- {id:'coach',img:'place-coach',n:Tx('Stagecoach Network'),d:
+   Tx('+1 meditation slot per week, cheaper meditation.'),
+  next:()=>Tx('+1 meditation slot per week, each meditation {n}g cheaper.',{n:reliefCut(TUNE.relief.abbey.discount)}),cost:l=>({busts:[3,6,22][l]})},
+ {id:'coach',img:'place-coach',n:Tx('Stagecoach'),d:
    Tx('+2 roster capacity, +1 recruit per week, more seasoned recruits.'),
   next:l=>Tx('+2 roster capacity, +1 recruit per week, recruits up to Level {n} '
     +'(once your best hero is above it).',
    {n:TUNE.shop.recruitMaxLevel[l+1]+1}),cost:l=>({crests:[3,6,21][l],busts:[1,3,9][l]})},
  {id:'sanitarium',img:'place-sanitarium',n:Tx('Sanitarium'),
-  d:Tx('+1 bed per week, cures −{affDiscount}g, quirks −{quirkDiscount}g.',{affDiscount:TUNE.relief.sanitarium.affDiscount,quirkDiscount:TUNE.relief.sanitarium.quirkDiscount}),
+  d:Tx('+1 bed per week, cheaper treatments.'),
+  next:()=>{ const S=TUNE.relief.sanitarium; return Tx('+1 bed per week, each cure {n}g cheaper, each quirk removed {m}g cheaper.',
+   {n:reliefCut(S.affDiscount),m:reliefCut(S.quirkDiscount)}); },
   cost:l=>({crests:[1,3,22][l],busts:[1,3,22][l]})}];
 /** House levels as players see them: a new house is level 1 (G.upgrades counts from 0). */
 const shownHouseLevel=id=>(G.upgrades[id]||0)+1;
@@ -91,6 +95,8 @@ function reliefCost(kind,h){ const r=TUNE.relief[kind];
  return Math.round(Math.max(r.min,r.base+r.perLevel*h.level-r.discount*G.upgrades[kind])*reliefMult()); }
 /** Relief price multiplier: like provMult, the further the road is known the dearer the village's care (TUNE.reliefScale). */
 function reliefMult(){ const S=TUNE.reliefScale; return Math.min(S.cap,1+S.perCamp*((G.path&&G.path.best)||0)); }
+/** What `discount` off a care price saves the player now, at today's prices. */
+const reliefCut=discount=>Math.round(discount*reliefMult());
 /** Sanitarium price for a hero: 'aff' (cure an affliction) or 'quirk' (remove one negative quirk). */
 function sanCost(kind,h){ const S=TUNE.relief.sanitarium,u=G.upgrades.sanitarium||0;
  return Math.round((kind==='aff'?Math.max(S.affMin,S.affBase+S.affPerLevel*h.level-S.affDiscount*u)
@@ -127,6 +133,10 @@ function shopOffer(){ return (G.shopStock||[]).filter(id=>!G.trinkets.includes(i
 /* ---- Storehouse: provisions are bought here and packed from G.store on the embark screen ---- */
 /** Supply price multiplier: the further the road is known, the dearer the village (TUNE.supplyScale), never above its cap. */
 function provMult(){ const S=TUNE.supplyScale; return Math.min(S.cap,1+S.perCamp*((G.path&&G.path.best)||0)); }
+/** The name of a provision beside a number that stands apart from it ("2 | Skeleton Keys"). */
+const provWord=(k,n)=>k==='food'?Txn(n,'Ration','Rations'):k==='bandage'?Txn(n,'Bandage','Bandages')
+ :k==='key'?Txn(n,'Skeleton Key','Skeleton Keys'):k==='shovel'?Txn(n,'Shovel','Shovels')
+ :k==='flare'?Txn(n,'Signal Flare','Signal Flares'):PROVISIONS[k].n;
 /** So many of one kind of supplies, in words: "1 Bandage", "2 Shovels". */
 function provCount(k,n){ return k==='food'?Txn(n,'{n} Ration','{n} Rations'):k==='bandage'?Txn(n,'{n} Bandage','{n} Bandages')
  :k==='key'?Txn(n,'{n} Skeleton Key','{n} Skeleton Keys'):k==='shovel'?Txn(n,'{n} Shovel','{n} Shovels')

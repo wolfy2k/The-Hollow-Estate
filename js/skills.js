@@ -35,11 +35,11 @@ function limitText(sk){ return sk.uses?Txn(sk.uses,'once per fight','{n} times p
  :sk.cd?Txn(sk.cd,'rests {n} round','rests {n} rounds'):''; }
 /** The state a combo asks for, as [short for a card, whole phrase]. */
 function comboWords(k,pct){ const p={pct:Math.round(pct*100)};
- return {mark:[Tx('+{pct}% marked',p),Tx('+{pct}% damage to a marked foe',p)],
-  stun:[Tx('+{pct}% stunned',p),Tx('+{pct}% damage to a stunned or dazed foe',p)],
-  low:[Tx('+{pct}% hurt',p),Tx('+{pct}% damage to a foe under half HP',p)],
-  bleed:[Tx('+{pct}% bleeding',p),Tx('+{pct}% damage to a bleeding foe',p)],
-  blight:[Tx('+{pct}% blighted',p),Tx('+{pct}% damage to a blighted foe',p)]}[k]; }
+ return {mark:[Tx('+{pct}% vs marked',p),Tx('+{pct}% damage to a marked foe',p)],
+  stun:[Tx('+{pct}% vs stunned',p),Tx('+{pct}% damage to a stunned or dazed foe',p)],
+  low:[Tx('+{pct}% vs hurt',p),Tx('+{pct}% damage to a foe under half HP',p)],
+  bleed:[Tx('+{pct}% vs bleeding',p),Tx('+{pct}% damage to a bleeding foe',p)],
+  blight:[Tx('+{pct}% vs blighted',p),Tx('+{pct}% damage to a blighted foe',p)]}[k]; }
 /** Heal of one use on one target, [low, high]: a roll (fx.heal) or a share of the target's own max HP (fx.healP). */
 function healRange(fx,st,max){ if(fx.healP){ const v=Math.round(max*fx.healP*(1+st.healPct/200)); return [v,v]; }
  return [0,1].map(i=>Math.round(fx.heal[i]*(1+st.healPct/100))); }
@@ -49,7 +49,7 @@ function dotOf(fx,k,st){ const p=fx[k+'P'],d=p||fx[k]; if(!d)return null;
  return {dmg:Math.max(1,Math.round(base*(1+st.dmgPct/100))),rounds:d[1],chance:d[2]}; }
 /** What the skill does for allies or its user. t = the unit aimed at, if any. */
 function boonFacts(sk,st,t){ const fx=sk.fx||{},out=[],mods=(m,r)=>Txn(r,'{x} for {n} round','{x} for {n} rounds',
-  {x:Object.entries(m).map(([k,v])=>`${v>0?'+':'−'}${Math.abs(v)} ${statName(k)}`).join(', ')});
+  {x:modsText(m)});
  if(fx.healP&&!t)out.push(Tx('heals {pct}% of max HP',{pct:Math.round(fx.healP*(100+st.healPct/2))}));
  else if(fx.heal||fx.healP){ const [x,x2]=healRange(fx,st,t?t.maxHp:0);
   out.push(x===x2?Tx('heals {x} HP',{x}):Tx('heals {x}–{x2}',{x,x2})); }
@@ -65,8 +65,8 @@ function boonFacts(sk,st,t){ const fx=sk.fx||{},out=[],mods=(m,r)=>Txn(r,'{x} fo
  if(fx.extra)out.push(Tx('the ally acts again at once'));
  if(fx.refresh)out.push(Tx('all their resting skills are ready'));
  if(fx.buff)out.push(mods(fx.buff,fx.rounds||2));
- if(fx.selfBuff)out.push(sk.to==='ally'?Tx('self: {x}',{x:mods(fx.selfBuff,fx.selfRounds||2)}):mods(fx.selfBuff,fx.selfRounds||2));
- if(fx.selfBlock)out.push(sk.to==='ally'?Txn(fx.selfBlock,'self: next blow halved','self: next {n} blows halved')
+ if(fx.selfBuff)out.push(sk.to!=='self'?Tx('self: {x}',{x:mods(fx.selfBuff,fx.selfRounds||2)}):mods(fx.selfBuff,fx.selfRounds||2));
+ if(fx.selfBlock)out.push(sk.to!=='self'?Txn(fx.selfBlock,'self: next blow halved','self: next {n} blows halved')
   :Txn(fx.selfBlock,'halves the next blow taken','halves the next {n} blows taken'));
  if(fx.selfRiposte)out.push(Txn(fx.selfRiposte[1],'self: strikes back, {n} round','self: strikes back, {n} rounds'));
  return out; }
@@ -77,15 +77,17 @@ function harmFacts(sk,st,t,tst){ const fx=sk.fx||{},out=[];
   out.push(b?`<b class="pv-combo">${Tx('blight bursts for {n}',{n:Math.round(b.dmg*b.rounds*fx.detonate)})}</b>`
    :Tx('all its blight bursts at once, ×{x}',{x:fx.detonate})); }
  for(const k of ['bleed','blight']){ const d=dotOf(fx,k,st); if(!d)continue;
-  const pct=clamp(d.chance-(tst?tst[k+'Res']:30)+TUNE.combat.dotBaseChance,0,100),p={pct,x:d.dmg,x2:d.rounds};
-  out.push(k==='bleed'?Tx('{pct}% bleed {x}×{x2}',p):Tx('{pct}% blight {x}×{x2}',p)); }
+  const pct=clamp(d.chance-(tst?tst[k+'Res']:30)+TUNE.combat.dotBaseChance,0,100),p={pct,x:d.dmg};
+  out.push(k==='bleed'?Txn(d.rounds,'{pct}% bleed: {x} HP a round, {n} round','{pct}% bleed: {x} HP a round, {n} rounds',p)
+   :Txn(d.rounds,'{pct}% blight: {x} HP a round, {n} round','{pct}% blight: {x} HP a round, {n} rounds',p)); }
  if(fx.stun)out.push(t&&t.dazed>0?Tx('cannot be stunned yet (dazed)'):Tx('{stun}% stun',{stun:t?stunChance(fx,t):fx.stun}));
- if(fx.mark)out.push(Tx('marks target (+{pct}% dmg taken)',{pct:Math.round((TUNE.combat.markMult-1)*100)}));
- if(fx.pull)out.push(Tx('pulls {pull} ranks forward',{pull:fx.pull}));
+ if(fx.mark)out.push(Txn(TUNE.combat.markRounds,'marks the target: it takes +{pct}% damage for {n} round',
+  'marks the target: it takes +{pct}% damage for {n} rounds',{pct:Math.round((TUNE.combat.markMult-1)*100)}));
+ if(fx.pull)out.push(Txn(fx.pull,'pulls {n} rank forward','pulls {n} ranks forward'));
  if(fx.push)out.push(Txn(fx.push,'pushes {n} rank back','pushes {n} ranks back'));
  if(fx.open)out.push(Tx('a moved foe stands open'));
  if(fx.debuff)out.push(Txn(fx.rounds||2,'{x} for {n} round','{x} for {n} rounds',
-  {x:Object.entries(fx.debuff).map(([k,v])=>`−${Math.abs(v)} ${statName(k)}`).join(', ')}));
+  {x:modsText(fx.debuff)}));
  if(fx.healSelf)out.push(Tx('heals {x} HP',{x:fx.healSelf}));
  if(fx.healSelfP)out.push(Tx('heals self {pct}% if the foe bleeds',{pct:Math.round(fx.healSelfP*100)}));
  if(fx.leechAlly)out.push(Tx('{pct}% of damage heals the most hurt ally',{pct:Math.round(fx.leechAlly*100)}));
@@ -112,9 +114,9 @@ function skillTags(sk,st){ const fx=sk.fx||{},tags=[],p=v=>Math.round(v*100);
  if(fx.stun)tags.push(Tx('Stun {stun}%',{stun:fx.stun}));
  if(fx.pull)tags.push(Tx('Pull {pull}',{pull:fx.pull})); if(fx.push)tags.push(Tx('Push {push}',{push:fx.push}));
  if(fx.bleed||fx.bleedP)tags.push(Tx('Bleed')); if(fx.blight||fx.blightP)tags.push(Tx('Blight'));
- if(fx.leechAlly)tags.push(Tx('Heals ally')); if(fx.healSelfP)tags.push(Tx('Feeds {pct}%',{pct:p(fx.healSelfP)}));
+ if(fx.leechAlly)tags.push(Tx('Heals ally')); if(fx.healSelfP)tags.push(Tx('Heals self {pct}%',{pct:p(fx.healSelfP)}));
  for(const m of [fx.buff,fx.debuff])if(m)Object.entries(m).slice(0,1)
-  .forEach(([k,v])=>tags.push(`${v>0?'+':'−'}${Math.abs(v)} ${statName(k)}`));
+  .forEach(([k,v])=>tags.push(modWords(k,v)));
  if(fx.hpCost)tags.push(Tx('Costs HP'));
  return tags; }
 /** Damage range of a hit of strength `mult` with the damage bonus counted in: the one "Damage" a player reads (st.dmg is the raw base). */

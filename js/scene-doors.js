@@ -117,15 +117,17 @@ function doorSillArt(g,x,w,DF,seed,R){ const sx=x-w/2-R-2,sw=w+R*2+4;
  g.fillStyle='rgba(222,236,250,.55)';
  g.beginPath(); g.ellipse(sx+8,DF+.8,8,2,0,0,6.283); g.ellipse(sx+sw-8,DF+.8,8,2,0,0,6.283); g.fill();
 }
+/** Who waits in the last room, in a word or two: the guards of a rescue have their own name, the same as in the goal above. */
+function guardWord(){ const f=mission().foeShort; return f?f.charAt(0).toUpperCase()+f.slice(1):place().bossShort; }
 /** What a door says: icon, full name and short form. `sight` = doorSight: the light decides. The dock's ways say the same. */
 function doorWords(r,sight){ const known=sight===2,kind=sight===1?darkKind(r):null;
  const icon=kind?kind.ic:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆'
   :r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
  const label=kind?kind.lbl:!known?Tx('Unexplored')
-  :{entrance:Tx('Entrance'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().strong,rest:Tx('Rest'),boss:place().bossName,empty:
-    Tx('Empty')}[r.type]||Tx('Room');
+  :{entrance:Tx('Entrance'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().strong,rest:Tx('Rest'),
+    boss:mission().foeName||place().bossName,empty:Tx('Empty')}[r.type]||Tx('Room');
  const short=kind?kind.short:!known?Tx('Unknown')
-  :{entrance:Tx('Exit'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().chest,rest:Tx('Rest'),boss:place().bossShort,empty:
+  :{entrance:Tx('Exit'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().chest,rest:Tx('Rest'),boss:guardWord(),empty:
     Tx('Empty')}[r.type]||Tx('Room');
  return {icon,label,short}; }
 /* Plaque above the arch (measured text, never wider than the door) and the cleared badge. */

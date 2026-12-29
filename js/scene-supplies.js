@@ -55,7 +55,7 @@ function supplyBelt(room){ const P=provState(room);
 function packListHTML(){ return `<div class="lt-head">${
   Tx('Supplies left')}</div><div class="lt-pack">${Object.entries(PROVISIONS).map(([k,p])=>{
   const n=EXP.prov[k]||0;
-  return `<span class="lt-sup${n?'':' none'}" title="${p.d}">${provIcon(k)}<b>${n}</b>${p.n}</span>`; }).join('')}</div>`; }
+  return `<span class="lt-sup${n?'':' none'}" title="${p.d}">${provIcon(k)}<b>${n}</b>${provWord(k,n)}</span>`; }).join('')}</div>`; }
 /** At a camp the carriage is the way home (a flare would be pointless there). Shows the total its panel shows (campStakes). */
 function rideHomeCard(room){ const P=provState(room);
  if(!P.flare||!P.flare.atMs)return '';

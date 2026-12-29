@@ -866,7 +866,9 @@ body.reduce-motion .hp-skill{transition:none}
 .arch-name{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}.arch-top.pic .arch-name{align-self:center}
 .arch-name h3{margin:0;color:var(--gold2);font-size:var(--fs-h2)}.arch-name .small{color:#cdbd93}
 .arch-nav{display:flex;flex:none}.arch-nav .ros-nav{width:44px;padding:0}
-@media (max-width:620px) and (orientation:portrait){.arch-turn{display:none}} /* the foot has them */
+@media (max-width:620px) and (orientation:portrait){.arch-turn{display:none} /* the foot has them */
+ /* nothing to list yet: the keeper's word stands under the tabs, not an empty page */
+ .arch.none .ros-detail{display:block}.arch.none .ros-split{grid-template-rows:auto 1fr}}
 .arch-fig{flex:none;width:130px;height:150px;object-fit:contain}
 .arch-tiles{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}.arch-tiles .hp-tile{cursor:default}
 .arch-party{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}

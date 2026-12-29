@@ -24,8 +24,8 @@ function wagerGoal(w){ return {quick:Tx('Win your next fight within {n} rounds.'
   whole:Tx('Win a fight, then reach the next camp with every hero alive and above {n}% HP.',w)}[w.kind]; }
 /** The fine print: what counts and what does not. */
 function wagerRule(w){ return {
-  quick:Tx('The short way always has one. An ambush counts too. Fleeing loses the wager.'),
-  hard:Tx('One stands on the short way. Fleeing any fight loses the wager.'),
+  quick:Tx('The short way always has a fight. An ambush counts too. Fleeing loses the wager.'),
+  hard:Tx('Such a fight stands on the short way. Fleeing any fight loses the wager.'),
   whole:Tx('HP is counted as you arrive, before the rest. Fleeing loses the wager.')}[w.kind]; }
 /** The running wager in the Pack: what it asks, its fine print and the stake. */
 function wagerPackHTML(){ const w=EXP.wager; return !w?'':`<div class="lt-head">${Tx('The wager')}</div><p class="small">${wagerGoal(w)} ${

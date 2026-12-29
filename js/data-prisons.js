@@ -78,7 +78,6 @@ PLACES.prison={
  hubOpen:'Someone is still held up the road. The gaolers are in no hurry.',
  hubRead:'Someone is still held up the road. The gaolers are in no hurry.',
  hubWon:'The cells stand open. The wind goes in and out as it likes.',wonNote:'The cells stand open.',
- captiveTask:'Find the gaolers and free the prisoner.',captiveGoal:'Defeat the gaolers, free the prisoner',
  freed:'The gaolers fall, and the keys with them. The last door opens, and someone walks out blinking beside you.',
  freedTitle:'THE PRISONER IS FREE',relic:'A set of keys recovered.',loot:'the confiscated goods',
  restTip:'Resting in the guardroom trims the lantern',

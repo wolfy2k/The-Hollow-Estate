@@ -24,12 +24,12 @@ function unitInfo(u){ const st=unitStats(u);
  const sts=[],omen=omenNote(u);
  if(u.dd)sts.push(`☠ ${Tx('DEATH’S DOOR — next damage may kill; heal to save')}`);
  if(u.dots.bleed)sts.push(`● ${Tx('Bleed {dmg}/round',{dmg:u.dots.bleed.dmg})} · ${
-   Tx('{rounds} rounds left',{rounds:u.dots.bleed.rounds})}`);
+   Txn(u.dots.bleed.rounds,'{n} round left','{n} rounds left')}`);
  if(u.dots.blight)sts.push(`☣ ${Tx('Blight {dmg}/round',{dmg:u.dots.blight.dmg})} · ${
-   Tx('{rounds} rounds left',{rounds:u.dots.blight.rounds})}`);
+   Txn(u.dots.blight.rounds,'{n} round left','{n} rounds left')}`);
  if(u.stun)sts.push(`★ ${Tx('Stunned — loses the next turn')}`);
  else if(u.dazed>0)sts.push(`☆ ${Txn(u.dazed,'Dazed: cannot be stunned for {n} round','Dazed: cannot be stunned for {n} rounds')}`);
- if(u.mark>0)sts.push(`◎ ${Tx('Marked {mark} rounds',{mark:u.mark})} · ${
+ if(u.mark>0)sts.push(`◎ ${Txn(u.mark,'Marked for {n} round','Marked for {n} rounds')} · ${
    Tx('+{pct}% damage taken',{pct:Math.round((TUNE.combat.markMult-1)*100)})}`);
  const g=guardOf(u);
  if(g)sts.push(Txn(u.guard.r,'Guarded by {g} for {n} round','Guarded by {g} for {n} rounds',{g:esc(g.name.split(' ')[0])}));
@@ -37,8 +37,8 @@ function unitInfo(u){ const st=unitStats(u);
  if(u.block>0)sts.push(`½ ${Txn(u.block,'The next blow is halved','The next {n} blows are halved')}`);
  if(u.ward>0)sts.push(`∞ ${Txn(u.ward,'Cannot be killed for {n} round','Cannot be killed for {n} rounds')}`);
  if(u.riposte)sts.push(`⚔ ${Txn(u.riposte.r,'Strikes back for {n} round','Strikes back for {n} rounds')}`);
- u.buffs.forEach(b=>sts.push(`${Object.entries(b.mod).map(([k,v])=>`${v>0?'▲':'▼'} ${v>0?'+':''}${v} ${statName(k).toUpperCase()}`).join(' ')} · ${
-   Tx('{rounds} rounds',{rounds:b.rounds})}`));
+ u.buffs.forEach(b=>sts.push(Txn(b.rounds,'{x} for {n} round','{x} for {n} rounds',
+  {x:Object.entries(b.mod).map(([k,v])=>`${v>0?'▲':'▼'} ${modWords(k,v)}`).join(' ')})));
  if(u.side==='hero'&&u.hero.affliction){const a=byKey(AFFLICTIONS,u.hero.affliction);
   sts.push('✶ '+moodName(u.hero.affliction)+(a?' — '+a.d:''));}
  if(u.side==='hero'&&u.hero.virtue){const a=byKey(VIRTUES,u.hero.virtue);
@@ -51,8 +51,8 @@ function unitInfo(u){ const st=unitStats(u);
    p('who-a red',omen)}${p('who-a gold',u.open?Tx('Open: the next hit is a sure critical.'):'')}${p('',sts.join(' · '))}${p('',ways)}${
    p('who-s',`${Tx('HP <b>{x}/{maxHp}</b>{x2}',{x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp,x2:foe?'':` · ${
     Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`})} · ${
-    Tx('DMG {x}–{x2}',{x:hit[0],x2:hit[1]})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
-    Tx('PROT {prot}%',{prot:st.prot})}`)}</div>
+    Tx('Damage {x}–{x2}',{x:hit[0],x2:hit[1]})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
+    Tx('Protection {prot}%',{prot:st.prot})}`)}</div>
   ${uiBtn({label:Tx('Close'),act:'setPreview',a1:'',flat:true})}`); }
 /** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
  *  Antivenom also heals a little, so it stands in for a bandage when none is left.

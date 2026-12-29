@@ -165,17 +165,17 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const med=(ic,n,l)=>`<div class="lt-med${n?'':' none'}"><i class="lt-ring" aria-hidden="true">${ic}</i><b>${n}</b><span>${l}</span></div>`;
  const home=ext?Tx('Retreat drops <b>{retreatGoldKeep}g</b>',{retreatGoldKeep:EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)})
   :Tx('Retreat keeps what you carry');
- const risk=`${home} · ${Tx('Flee <b>{fleeGoldLoss}g</b>',{fleeGoldLoss:fleeGoldLoss(EXP.gold)})} · ${Tx('a wipe loses all')}`;
+ const risk=`${home} · ${Tx('Fleeing a fight drops <b>{fleeGoldLoss}g</b>',{fleeGoldLoss:fleeGoldLoss(EXP.gold)})} · ${Tx('If all fall, all is lost')}`;
  const g=EXP.lastGain,last=g?`<div class="lt-head">${Tx('Last gain')}</div><div class="lt-last"><b>${g.title}</b>${
    g.chips.map(gainChipHTML).join('')}</div>`:'';
  const finds=EXP.loot.length?`<div class="lt-head">${
-   Tx('Named finds')}</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(lootName(l))}</div>`).join('')
-  :`<p class="small lt-empty">${Tx('No named finds yet. Curios, stashes and the road pay them out.')}</p>`;
+   Tx('Trinkets')}</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(lootName(l))}</div>`).join('')
+  :`<p class="small lt-empty">${Tx('No trinkets yet. Curios, stashes and won fights may hold one.')}</p>`;
  mm.innerHTML=`${uiHead(Tx('What you carry'),{x:'toggleLoot',tip:Tx('Close (I)')})}
   <p class="small map-intro">${Tx('Your spoils and what is left of your supplies.')}</p>
   <div class="lt-gold"><span aria-hidden="true">●</span>${EXP.gold.toLocaleString('en-US')}<small>${Tx('gold')}</small></div>
-  <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${med('✦',EXP.relics||0,
-    Tx('Relics'))}</div>
+  <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${
+   mission().objective==='gather'?med('✦',EXP.relics||0,Tx('Relics')):''}</div>
   ${last}
   ${wagerPackHTML()}${peoplePackHTML()}${packListHTML()}
   ${finds}

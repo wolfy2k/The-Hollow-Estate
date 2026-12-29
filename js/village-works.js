@@ -107,7 +107,8 @@ function worksPlanRows(id,s,w){ const T=TUNE.works,W=WORKSITES[id],best=w?null:w
  const long=T.weeks.map(n=>({label:n?Txn(n,'{n} week','{n} weeks'):Tx('Ongoing'),act:'workSetWeeks',a1:id,a2:n,pressed:s.weeks===n}));
  const stop=Object.keys(T.stops).map(k=>({label:`${WORKSTOPS[k]}<span class="ws-sub">${Tx('up to {x}',{x:T.stops[k]})}</span>`,
   act:'workSetStop',a1:id,a2:k,pressed:s.stop===k}));
- const note=best?Tx('For your best free hero (Level {level})',{level:shownLevel(best)}):'';
+ const note=!best?'':workWhy(best,id)?Tx('Shown for your best hero (Level {level})',{level:shownLevel(best)})
+  :Tx('Shown for your best free hero (Level {level})',{level:shownLevel(best)});
  return `<div class="ws-plan">${worksChoice(Tx('Work'),work,note)+worksChoice(Tx('For'),long)
   +worksChoice(Tx('Stress limit'),stop,worksPlanText(s))}</div>`; }
 /** At the camp: how far hero `h` is towards the next level ("" elsewhere, and at the top level). */

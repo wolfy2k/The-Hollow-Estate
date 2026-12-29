@@ -132,7 +132,7 @@ async function skillSupport(actor,skill,t,fx,s){
    motes(t.x,cy(t),22,'160,220,255'); updateHUD(); await gsleep(360); }
   skillBoons(actor,t,fx);
   if(fx.buff){ SFX.brace(panAt(t.x)); addMod(t,fx.buff,fxRounds(t,fx.rounds),skill.key);
-   floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${statName(k)}`).join(' '),'#ffe9b8',22);
+   floater(t.x,fy(t,50),modsText(fx.buff),'#ffe9b8',22);
    groundRing(t,'255,215,140'); }
 }
 /* Hit feedback, damage application, crit stress and hit-stop. */
@@ -179,7 +179,7 @@ function skillStatus(skill,t,tst,fx,ast){
     else floater(t.x,fy(t,75),`★ ${Tx('resisted')}`,'#c9d4e4',19); }
    if(fx.mark){ t.mark=TUNE.combat.markRounds; SFX.mark(panAt(t.x)); floater(t.x,fy(t,75),`◎ ${Tx('MARKED')}`,'#ff9ecf',23); }
    if(fx.debuff){ SFX.hex(panAt(t.x)); addMod(t,fx.debuff,fxRounds(t,fx.rounds),skill.key);
-    floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${statName(k)}`).join(' '),'#c9a7e8',21); }
+    floater(t.x,fy(t,75),modsText(fx.debuff),'#c9a7e8',21); }
    if(fx.pull||fx.push)shoveUnit(t,(fx.push||0)-(fx.pull||0),fx.open);
   }
 }

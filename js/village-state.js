@@ -22,7 +22,7 @@ const VBUILD=[
  {id:'smith',img:'v-smith',n:Tx('Blacksmith'),tab:'smith',up:'smith',cost:500,d:Tx('Better weapons and armour'),
   about:Tx('Pay gold to improve a hero’s weapon and armour so they hit harder and survive longer.')},
  {id:'guild',img:'v-guild',n:Tx('Guild Hall'),tab:'guild',up:'guild',cost:600,d:Tx('Stronger skills'),
-  about:Tx('Train heroes so their attack skills hit harder: damage, healing, bleed and blight (buffs are unchanged).')},
+  about:Tx('Training raises a hero’s damage, healing, bleed and blight.')},
  {id:'abbey',img:'v-abbey',n:Tx('Abbey'),tab:'abbey',up:'abbey',cost:750,d:Tx('−100 stress, but the hero rests a week'),
   about:Tx('Deep, costly relief for a hero close to breaking.')},
  {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions and bad quirks'),
@@ -136,7 +136,7 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
   case 'coach': return !G.coach.length?S(''):G.roster.length>=rosterCap()?S(Tx('roster full'),true)
    :S(Txn(G.coach.length,'{n} arrival','{n} arrivals'),ready.length<4); // no party without them: said over the builders' label too
   case 'shop': return storeLow()?S(Tx('low stock'),true):S('');
-  case 'smith': return f(forgeCan('smith').length,Tx('can forge'));
+  case 'smith': return f(forgeCan('smith').length,Tx('can upgrade'));
   case 'guild': return f(forgeCan('guild').length,Tx('can train'));
   case 'tavern': return f(reliefCan('tavern').length,Tx('can drink'));
   case 'abbey': return f(reliefCan('abbey').length,Tx('strained'));

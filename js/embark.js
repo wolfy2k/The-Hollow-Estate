@@ -72,7 +72,8 @@ function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFi
   <div class="mc-top"><h3>${mm.n}</h3><b class="gold" title="${Tx('Reward')}">${missionReward(mm)}g</b></div>
   <p class="small mc-desc">${mm.d}</p>
   <p class="small mc-meta"><span>${
-    place(mm).narr==='summit'?Txn(mm.rooms,'{n} clearing','{n} clearings'):Txn(mm.rooms,'{n} room','{n} rooms')} · ${
+    place(mm).narr==='summit'?Txn(mm.rooms,'{n} clearing in all','{n} clearings in all')
+     :Txn(mm.rooms,'{n} room in all','{n} rooms in all')} · ${
     mm.rooms<=8?Tx('length::short'):mm.rooms<=10?Tx('length::medium'):Tx('length::long')}</span>${f?`<span class="mc-fit fit-${fi}" title="${Tx('How the foes match this party')}">${
     f.label}</span>`:''}${missionRecText(mm)}</p>
   ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
@@ -185,7 +186,7 @@ function embarkModal(){ villageShutBoard(); // it shows the same quests and need
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
  const extMode=m.mode==='exterior';
- const camp=startCampChoice(),goLbl=!extMode?Tx('Embark')
+ const camp=startCampChoice(),goLbl=!extMode?`${Tx('Embark')}<small>${m.n}</small>`
   :Tx('Take the Road')+(camp>0?`<small>${Tx('from Camp {k}',{k:camp})}</small>`:'');
  modal(`<div class="vmodal vembark" data-vh="embark">
   ${uiHead(Tx('Road Gate'),{art:'v-gate'})}

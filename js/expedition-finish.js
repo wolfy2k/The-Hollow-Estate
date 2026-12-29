@@ -64,7 +64,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlareHome')
   :ext&&EXP.extractedBy==='milestone'?pickNarr('extCampHome')
   :ext&&retreated?pickNarr('extRetreat')
-  :success?pickNarr('victory'):retreated?pickNarr('retreat')
+  :success?pickNarr('done'):retreated?pickNarr('retreat')
   :Tx('No lantern returns {x} tonight. The village lights another, and the stagecoach — punctual as grief — brings fresh hopefuls. '
     +'The campaign endures.',{x:(ext?Tx('down from the road'):place().from)}));
  if(success)SFX.fanfare(); else if(retreated)SFX.bell(); else SFX.toll();
@@ -76,7 +76,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
 function forfeitSpoils(){
  const p=[]; if(EXP.gold)p.push(EXP.gold+'g'); if(EXP.crests)p.push(Txn(EXP.crests,'{n} crest','{n} crests')); if(EXP.busts)p.push(
    Txn(EXP.busts,'{n} bust','{n} busts'));
- if(EXP.loot.length)p.push(Txn(EXP.loot.length,'{n} find','{n} finds'));
+ if(EXP.loot.length)p.push(Txn(EXP.loot.length,'{n} trinket','{n} trinkets'));
  if(Object.values(EXP.prov).some(v=>v>0))p.push(Tx('the pack'));
  EXP.gold=0; EXP.crests=0; EXP.busts=0; EXP.loot=[]; for(const k in EXP.prov)EXP.prov[k]=0;
  return p.length?Tx('lost with the party: {x}',{x:p.join(', ')}):Tx('nothing was carried');

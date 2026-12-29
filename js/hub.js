@@ -123,7 +123,7 @@ function needsSpend(hs,ready){ const r=[];
  const spare=G.trinkets.filter(tid=>!G.roster.some(x=>x.trinkets.includes(tid)));
  const wearer=ready.find(h=>h.trinkets.length<2)||G.roster.find(h=>h.trinkets.length<2);
  if(spare.length&&wearer)r.push(need('trinkets',
-   Tx('Trinket chest'),Txn(spare.length,'<b>{n}</b> trinket nobody wears','<b>{n}</b> trinkets nobody wears'),
+   Tx('Spare trinkets'),Txn(spare.length,'<b>{n}</b> trinket nobody wears','<b>{n}</b> trinkets nobody wears'),
   'heroDetail',wearer.id,{hero:wearer}));
  const price=TUNE.shop.trinketPrice,sale=hs.shop&&G.gold>=price?shopOffer().length:0;
  if(sale)r.push(houseNeed('shop',`${Txn(sale,'<b>{n}</b> trinket for sale this week','<b>{n}</b> trinkets for sale this week')} · ${
@@ -178,7 +178,8 @@ function villageBoardHTML(notices){ const {tiles,ups}=villageNeeds(),now=tiles.f
    ||`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`):''}`; }
 /** A quest's goal in a few words (the line under its card). */
 function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?
-  Tx('Recover {need} relics',{need:m.need}):m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
+  Tx('Recover {need} relics',{need:m.need})
+ :m.objective==='captive'?Tx('Defeat {foeShort}, free the prisoner',{foeShort:m.foeShort}):m.objective==='boss'?place(m).bossGoal
  :Tx('Explore {need} of {rooms} rooms',{need:m.need,rooms:m.rooms}); }
 /** When the next notice is pinned, spoiler-free ('' when every notice is up). */
 function questNextLine(){ const q=G.quests,next=nextTimedQuest();

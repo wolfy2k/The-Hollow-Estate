@@ -208,7 +208,7 @@
       if (ids() !== 't1,t3') return 'a pick already swapped';
       if (Math.abs(top('t2') - was) > 1.5) return `the picked tile slid by ${top('t2') - was}`;
       const said = tile('swapTrinket', 't1'), says = said ? said.textContent : '';
-      if (['−25% stress taken', '−18% dmg', '+4 dodge'].some(x => !says.includes(x))) return 'the slot says: ' + says;
+      if (['−25% stress taken', '−18% damage', '+4 dodge'].some(x => !says.includes(x))) return 'the slot says: ' + says;
       tile('pickTrinket', 't2').click(); if (tile('swapTrinket', 't1')) return 'the second tap did not put it back';
       tile('pickTrinket', 't2').click(); tile('swapTrinket', 't1').click(); if (ids() !== 't2,t3' || UI.trkPick) return 'swap: ' + ids();
       tile('unequipTrinket', 't2').click(); if (ids() !== 't3') return 'take off: ' + ids();
@@ -706,7 +706,7 @@
         await go(); EXP.gold = 300; EXP.crests = 2; EXP.loot = ['Bone Charm'];
         const g0 = G.gold, c0 = G.crests; finishExpedition(false); await sleep(60);
         if (G.gold !== g0 || G.crests !== c0) return `${EXP.mode}: kept ${G.gold - g0}g ${G.crests - c0} crests`;
-        if (!/lost with the party: 300g, 2 crests, 1 find/.test($('#summary').innerHTML)) return EXP.mode + ': summary lacks the loss';
+        if (!/lost with the party: 300g, 2 crests, 1 trinket/.test($('#summary').innerHTML)) return EXP.mode + ': summary lacks the loss';
       }
       return true;
     });

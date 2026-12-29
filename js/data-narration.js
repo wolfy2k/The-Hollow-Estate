@@ -51,6 +51,11 @@ const NARR={
   'A room reclaimed. The estate will remember the insult.',
   'Quiet, of the kind that does not last.'
  ],
+ done:[ // a quest finished (the summary); a boss, a rescue and the road have their own lines
+  'Spoils in hand, souls intact enough to walk home.',
+  'The task is done, and the lantern still burns. That is rarer than it sounds.',
+  'They did what they were sent to do. The village will ask for more.'
+ ],
  retreat:[
   'Discretion, too, is a kind of courage. The house disagrees.',
   'You leave by the door you entered. It watches you go.',
