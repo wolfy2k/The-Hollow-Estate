@@ -23,7 +23,7 @@ In the game:
 
 ## The estate's doors
 Only the two wooden leaves are a picture. The stone, the passage, the size, the place and the light under a shut door are drawn as before. Prisons and the mine have
-their own leaves, drawn in code.
+their own leaves, drawn in code (`prisonGate`, `mineDoorArt`); those of all three places turn on their hinges in the same way.
 - `dev/door/leaves.webp` is the render (the model: `dev/blender/door.py` in commit a3fce95). `python dev/door_art.py` makes `assets/door.webp` of it: boards of one
   dark brown each, dark iron, a breath of frost at the foot. The tones are the constants at its top. The picture fills the opening of the doorway.
 - `doorLeaves` paints the shut leaves, `intLeaf` one leaf turned on its hinge (upright strips, smaller the further they are), `intLeafTurn` says how far: the right one leads.
