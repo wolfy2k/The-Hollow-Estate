@@ -1,19 +1,34 @@
 /* The Hollow Estate · js/scene-room-art.js
-   The painted things of the estate: furniture, the timber doors and the strongbox. They are modelled in Blender and painted over by
-   dev/blender (docs/ROOM-ART.md); here their pictures are set into the rooms, and what moves (the lid, the leaves) moves in true
-   perspective from still pictures.
+   The painted things of the game: furniture, doors, the strongbox, what stands by the road. They are modelled in Blender and painted
+   over by dev/blender (docs/ROOM-ART.md); here their pictures are set into the scene, and what moves (the lid, the leaves) moves in
+   true perspective from still pictures.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+const ROOM_TINT=/** @type {Map<string,HTMLCanvasElement>} */(new Map());
+onCanvasesLost(()=>ROOM_TINT.clear());
 /** A sheet came late: whatever was painted without it is painted again. */
-function roomPicCame(){ INT_DOOR.clear(); INT_SIDE.clear(); _intArt.clear(); _intJobs.clear(); for(const s of STILLS.values())s.ok=false; }
+function roomPicCame(){ INT_DOOR.clear(); INT_SIDE.clear(); ROOM_TINT.clear(); _intArt.clear(); _intJobs.clear();
+ for(const s of STILLS.values())s.ok=false; }
 const roomPic=sheet=>picOf(`assets/r-${sheet}.webp`,roomPicCame);
-/** Are all sheets there? Asking is what fetches them. */
-const roomPicsReady=()=>Object.keys(ROOM_ART).map(roomPic).every(Boolean);
-/** Paint a thing with its own origin (its middle, on the floor) at (x,y), kx by ky px per unit; a negative kx turns it round. */
-function roomPiece(q,sheet,name,x,y,kx,ky=Math.abs(kx)){ const pic=roomPic(sheet); if(!pic)return;
+/** The sheets of the place the party is in: each place has its own, so only what may be seen there lies unpacked in memory. */
+function roomSheets(){ if(!EXP||isExterior()||summitOn())return['chest'];
+ return mineOn()?['chest','rooms','mine','minefinds']:['chest','rooms','door',...(prisonOn()?['prison']:[])]; }
+/** Are they there? Asking is what fetches them; those of the last place are let go. */
+function roomPicsReady(){ const on=roomSheets(); for(const s in ROOM_ART)if(!on.includes(s))PICS.delete(`assets/r-${s}.webp`);
+ return on.map(roomPic).every(Boolean); }
+/** Paint a thing with its own origin (its middle, on the floor) at (x,y), kx by ky px per unit; a negative kx turns it round.
+ *  tint: a thing of grey stone takes the colour [r,g,b] of the wall it stands in. */
+function roomPiece(q,sheet,name,x,y,kx,ky=Math.abs(kx),tint=null){ const pic=roomPic(sheet); if(!pic)return;
  const {px,at}=ROOM_ART[sheet],[sx,sy,w,h,ox,oy]=at[name]; q.save(); q.translate(x,y); q.scale(kx/px,ky/px); q.imageSmoothingQuality='high';
- q.drawImage(pic,sx,sy,w,h,-ox,-oy,w,h); q.restore(); }
+ if(tint)q.drawImage(roomTinted(pic,sheet,name,tint),-ox,-oy); else q.drawImage(pic,sx,sy,w,h,-ox,-oy,w,h); q.restore(); }
+function roomTinted(pic,sheet,name,c){ const key=[sheet,name,c].join('|'),had=ROOM_TINT.get(key); if(had)return had;
+ const [sx,sy,w,h]=ROOM_ART[sheet].at[name],m=204/Math.max(...c),{c:to,q}=intCanvas(w,h,1); q.drawImage(pic,sx,sy,w,h,0,0,w,h);
+ q.globalCompositeOperation='multiply'; q.fillStyle=intMix(c,m); q.fillRect(0,0,w,h);
+ q.globalCompositeOperation='destination-in'; q.drawImage(pic,sx,sy,w,h,0,0,w,h);
+ if(ROOM_TINT.size>3)ROOM_TINT.clear(); ROOM_TINT.set(key,to); return to; }
+/** A find of the party on its ground point, 100 px per unit. */
+const propPic=(ctx,sheet,name,x,y)=>roomPiece(ctx,sheet,name,x,y,100);
 
 /* ---- furniture on the wall ---- */
 /** n: its pictures, W and H: its size in units, w: how much of its place it fills, max: at most so much of the wall's height,
@@ -48,22 +63,31 @@ function roomFloor(kind){ const p=ROOM_FLOOR[kind]; return(q,x,y,k,sd=0)=>{ intS
 const roomKinds=(T,f)=>Object.fromEntries(Object.keys(T).map(k=>[k,f(k)]));
 const ROOM_WALL_PIECES=roomKinds(ROOM_WALL,roomWall),ROOM_FLOOR_PIECES=roomKinds(ROOM_FLOOR,roomFloor);
 
-/* ---- the timber doors ---- */
-/** The opening of the painted doorway in units, and the eye it was painted for: its height over the floor, its distance. */
-const ROOM_DOOR={W:1.28,H:2.88,side:.26,crown:.34,foot:.16,eye:1.9,far:8.5};
-/** The doorway for an opening w by h standing on (x,DF): stone and passage onto f, the two shut leaves onto l. */
-function roomDoorArt(f,l,x,w,h,DF){ const D=ROOM_DOOR,kx=w/D.W,ky=h/D.H;
- for(const [e,a] of [[16,.34],[12,.42]]){ doorArch(f,x,w/2+e,DF-h-e,DF+2); f.fillStyle=`rgba(2,4,8,${a})`; f.fill(); } // sunk into the wall
- roomPiece(f,'door','frame',x,DF,kx,ky); roomPiece(l,'door','left',x,DF,kx,ky); roomPiece(l,'door','right',x,DF,kx,ky); }
+/* ---- the doors ---- */
+/** The opening of every painted doorway in units, how far its sill comes out, and the eye it was painted for: height, distance. */
+const ROOM_DOOR={W:1.28,H:2.88,foot:.16,eye:1.9,far:8.5};
+/** By place: the sheet and names of the frame and of the two leaves, how far the frame reaches beside and over the opening, how dark
+ *  a leaf gets as it turns away from the light (one of bars hardly). */
+const ROOM_DOORS={estate:{of:'door',frame:'frame',leaf:'door',l:'left',r:'right',side:.26,crown:.34,dark:1},
+ prison:{of:'door',frame:'frame',leaf:'prison',l:'gates.left',r:'gates.right',side:.26,crown:.34,dark:.3},
+ mine:{of:'mine',frame:'door',leaf:'mine',l:'door.left',r:'door.right',side:.48,crown:.42,dark:1}};
+const roomDoorLook=()=>mineOn()?'mine':prisonOn()?'prison':'estate';
+/** The doorway for an opening w by h standing on (x,DF): the frame and its passage onto f, the two shut leaves onto l. */
+function roomDoorArt(f,l,look,x,w,h,DF){ const D=ROOM_DOOR,A=ROOM_DOORS[look],kx=w/D.W,ky=h/D.H;
+ const c=look==='prison'?INT_PAL[intLook(EXP.map.rooms[EXP.room])].stone:null;
+ for(const [e,a] of [[16,.34],[12,.42]]){ intDoorShape(f,x,w/2+e,DF-h-e,DF+2); f.fillStyle=`rgba(2,4,8,${a})`; f.fill(); } // sunk in
+ intDoorShape(f,x,w/2,DF-h,DF); f.fillStyle='#07090d'; f.fill(); // until its picture is there
+ roomPiece(f,A.of,A.frame,x,DF,kx,ky,c); for(const n of [A.l,A.r])roomPiece(l,A.leaf,n,x,DF,kx,ky); }
 /** How far the right and the left leaf have turned (radians) when the door is `open` (0..1): the right one leads. */
 const roomLeafTurn=(open,side)=>side>0?1.47*Math.min(1,(open/.92)**.8):1.4*Math.max(0,(open-.22)/.78)**.9;
 /** One leaf turned into the passage, seen from the middle of the room: upright strips of the shut leaf, each as small as it is far. */
-function roomLeaf(g,p,x,DF,side,turn){ const D=ROOM_DOOR,n=22,hw=p.w/2,S=p.S,k=p.w/D.W,c=Math.cos(turn),s=Math.sin(turn);
+function roomLeaf(g,p,x,DF,side,turn){ const D=ROOM_DOOR,dark=ROOM_DOORS[p.look].dark,n=22,hw=p.w/2,S=p.S;
+ const k=p.w/D.W,c=Math.cos(turn),s=Math.sin(turn);
  const ey=DF-D.eye*p.h/D.H,oy=DF-p.h-p.T,mid=(p.P+hw)*S,sw=hw/n*S;
  const far=r=>D.far/(D.far+r/k*s),X=r=>x+side*(hw-r*c)*far(r);
  for(let i=0;i<n;i++){ const r=hw*i/n,a=X(r),b=X(r+hw/n),f=far(r+hw/n/2),l=Math.min(a,b)-.3,w=Math.abs(a-b)+.6,y=ey+(oy-ey)*f;
   g.drawImage(p.leaves,side>0?mid+(hw-r)*S-sw:mid-(hw-r)*S,0,sw,p.leaves.height,l,y,w,p.ch*f);
-  g.fillStyle=`rgba(3,4,9,${s*((side>0?.2:.46)+.3*i/n)})`; g.fillRect(l,y,w,p.ch*f); } // it turns out of the light and into the dark
+  g.fillStyle=`rgba(3,4,9,${s*dark*((side>0?.2:.46)+.3*i/n)})`; g.fillRect(l,y,w,p.ch*f); } // it turns out of the light and into the dark
  const e=X(hw),f=far(hw),y=ey+(DF-p.h-ey)*f; g.fillStyle=INT_INK; g.fillRect(e-(side>0?1.2:.4),y,1.6,p.h*f);
  g.fillStyle=`rgba(255,206,140,${side>0?.3*s:.1*s})`; g.fillRect(e+(side>0?.4:-1.2),y,1,p.h*f); }
 /** The doorway with its leaves on the move. */

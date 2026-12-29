@@ -1,4 +1,4 @@
-# js/scene-interior-prison.js · 213 lines
+# js/scene-interior-prison.js · 101 lines
 The prisons, drawn with the estate's perspective model (scene-interior.js): vaulted stone, barred cells, iron gates for doors, straw on
-Consts: PRISON_STONE:10 PRISON_ROOMS:13 PRISON_CANDLE:90
-Functions: prisonOn:8 prisonLook:27 PRISON_PIECES:30 PRISON_FLOOR_PIECES:31 prisonNiche:35 prisonBarsN:51 prisonBars:53 prisonNumber:61 prisonInmate:66 prisonGuestSlot:80 prisonCell:82 prisonOpenCell:85 prisonGuestCell:93 prisonGuest:97 prisonGuestHands:114 prisonKeys:121 prisonWarrants:134 prisonStraw:145 prisonBall:150 prisonBench:157 prisonGate:166 propStocks:180 propLedger:196
+Consts: PRISON_STONE:10 PRISON_ROOMS:13 PRISON_CELL:36 PRISON_SHUT:36 PRISON_CANDLE:71
+Functions: prisonOn:8 prisonLook:27 PRISON_PIECES:30 PRISON_FLOOR_PIECES:32 prisonHole:38 cellPic:40 prisonInside:42 prisonGateTurned:48 prisonNumber:51 prisonInmate:56 prisonGuestSlot:64 prisonCell:66 prisonOpenCell:69 prisonGuestCell:74 prisonHung:80 prisonHeight:82 prisonKeys:84 prisonWarrants:87 prisonChains:89 prisonFloor:93 propStocks:98 propLedger:100

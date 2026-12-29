@@ -213,36 +213,8 @@ function mineWheelArt(R0){ const s=R0*2.2,{c,q}=intCanvas(s,s,intRes()),n=10,wd=
 function mineLive(ctx,t,g,P,art){ mineWater(ctx,t,g,P,art); mineGlints(ctx,t,g,P,art); }
 
 /* ---- doorways ---- */
-/** Opening of a doorway: the estate's lancet, or the mine's splayed timber set. Appends to the path unless `fresh`. */
-function intDoorShape(g,x,hw,y,DF,fresh=true){ if(!mineOn())return doorArch(g,x,hw,y,DF,fresh);
- if(fresh)g.beginPath(); const b=hw*.86;
- g.moveTo(x-hw,DF); g.lineTo(x-b,y); g.lineTo(x+b,y); g.lineTo(x+hw,DF); g.closePath(); }
-/** A timber set (two raking legs, a heavy cap, wedges, a lamp hook) round a plank gate with iron straps. */
-function mineDoorArt(f,l,x,T,w,h,DF,seed){ const hw=w/2,b=hw*.86,R0=INT_RIM*1.5;
- f.save(); intDoorShape(f,x,hw,T,DF); f.clip(); f.fillStyle='#04060a'; f.fillRect(x-hw,T,w,h);
-  // the next gallery: sets running into the dark
- for(let i=0;i<4;i++){ const k=1-.2*i,yy=T+h*.07*i,bb=DF-h*.05*i; f.strokeStyle=`rgb(${62-i*13},${48-i*10},${36-i*7})`;
-  f.lineWidth=Math.max(2,hw*.13*k);
-  f.beginPath(); f.moveTo(x-hw*k,bb); f.lineTo(x-b*k,yy+4); f.lineTo(x+b*k,yy+4); f.lineTo(x+hw*k,bb); f.stroke(); }
- const cg=f.createRadialGradient(x,DF-h*.42,1,x,DF-h*.42,h*.3); cg.addColorStop(0,'rgba(255,186,96,.5)');
-  cg.addColorStop(1,'rgba(255,150,60,0)');
- f.fillStyle=cg; f.fillRect(x-hw,T,w,h); f.fillStyle='#ffe2a6'; f.beginPath(); f.arc(x,DF-h*.42,1.8,0,6.283); f.fill(); f.restore();
- const leg=s=>{ intPoly(f,[[x+s*hw,DF+6],[x+s*b,T-2],[x+s*(b+R0),T-2],[x+s*(hw+R0+3),DF+6]]); intInk(f,s<0?'#4b3625':'#34251a',2.2);
-  f.strokeStyle='rgba(8,5,3,.55)'; f.lineWidth=1; for(let i=1;i<4;i++){ const o=R0*i/4; f.beginPath(); f.moveTo(x+s*(b+o),T);
-   f.quadraticCurveTo(x+s*(b+o+3),T+h*.5,x+s*(hw+o),DF+4); f.stroke(); }
-  f.strokeStyle='rgba(232,192,142,.24)'; f.beginPath(); f.moveTo(x+s*(b+1.5),T); f.lineTo(x+s*(hw+1.5),DF+4); f.stroke(); };
- leg(-1); leg(1); const cy0=T-R0*1.25; intPoly(f,[[x-b-R0*1.7,cy0+1],[x+b+R0*1.7,cy0-1],[x+b+R0*1.5,T+3],[x-b-R0*1.5,T+3]]);
-  intInk(f,'#57402c',2.4);
- intFade(f,x-b-R0,cy0+1,w+R0,R0*.4,0,cy0,0,cy0+R0*.4,[[0,'rgba(240,205,160,.3)'],[1,'rgba(240,205,160,0)']]);
- for(const s of [-1,1]){ f.fillStyle='#8d97a6'; f.beginPath(); f.arc(x+s*(b+R0*.5),T-R0*.5,2.4,0,6.283); f.fill(); }
- l.save(); intDoorShape(l,x,hw,T,DF); l.clip(); l.fillStyle='#0c0805'; l.fillRect(x-hw,T,w,h); const n=w>70?8:6,pw=w/n;
- for(let i=0;i<n;i++){ const v=extHash(seed*7+i*3.1); l.fillStyle=intMix([84,62,44],.5+.42*v); l.fillRect(x-hw+i*pw+.8,T,pw-1.6,h);
-  doorGrain(l,x-hw+i*pw+.8,T,pw-1.6,h,seed*13+i); l.fillStyle='rgba(235,195,145,.12)'; l.fillRect(x-hw+i*pw+.8,T,1,h); }
- l.lineCap='butt'; for(const s of [-1,1]){ const xa=x+s*hw*.06,xb=x+s*hw*.96; // a Z of braces on each leaf
-  intBars(l,[[[xa,T+h*.2],[xb,T+h*.2]],[[xa,T+h*.82],[xb,T+h*.82]],[[xb,T+h*.24],[xa,T+h*.78]]],h*.034,'#3d2c1e');
-  for(const k of [.2,.82])for(let i=0;i<3;i++)doorStud(l,x+s*hw*(.2+.3*i),T+h*k); }
- l.fillStyle='#050302'; l.fillRect(x-1.4,T,2.8,h);
-  intFade(l,x-hw,T,w,h,0,T,0,DF,[[0,'rgba(2,3,6,.7)'],[.3,'rgba(2,3,6,.1)'],[1,'rgba(2,6,9,.5)']]); l.restore(); }
+/** Opening of a doorway: the estate's lancet, or the mine's timber set. */
+function intDoorShape(g,x,hw,y,DF){ if(!mineOn())return doorArch(g,x,hw,y,DF); g.beginPath(); g.rect(x-hw,y,hw*2,DF-y); }
 /** Nearest layer: a raking prop and a shoulder of rock, almost black. */
 function mineFrontArt(w,h){ const {c,q}=intCanvas(w,h,1); q.beginPath(); q.moveTo(0,0); q.lineTo(w,0);
  for(let i=0;i<=22;i++){ const f=i/22,e=f<.2?1-.5*f/.2:f>.84?.5+.5*(f-.84)/.16:.5; q.lineTo(w*(e-.1+.13*extHash(i*3.7)),h*f);

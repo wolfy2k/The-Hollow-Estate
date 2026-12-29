@@ -18,7 +18,7 @@ const INT_ROOMS={
 function intLook(r){ if(prisonOn())return prisonLook(r); if(mineOn())return mineLook(r);
  return{boss:'steward',entrance:'hall',curio:'library',treasure:'vault',rest:'servants',empty:'empty'}[r.type]||'gallery'; }
 /** What is drawn in code; the furniture is painted (js/scene-room-art.js). */
-const INT_PIECES=()=>({...ROOM_WALL_PIECES,slit:intSlit,ghost:intGhost,chains:intChains});
+const INT_PIECES=()=>({...ROOM_WALL_PIECES,slit:intSlit,ghost:intGhost});
 function intMix(c,v){ return `rgb(${c.map(x=>clamp(Math.round(x*v),0,255)).join()})`; }
 /** Upright box lit from the left, inked: x centre, y top. */
 function intBox(q,x,y,w,h,c,lw=1.6){ intFade(q,x-w/2,y,w,h,x-w/2,0,x+w/2,0,[[0,intMix(c,1.12)],[.5,intMix(c,.86)],[1,intMix(c,.5)]]);
@@ -62,16 +62,3 @@ function intGhost(q,g,it){ const w=it.w*.6,h=w*1.35,x=it.x,y=g.top-g.T+g.U*.17; 
   q.strokeRect(-w*.45,-h*.72,w*.9,h*.7);
  q.strokeStyle='#5e4a28'; q.lineWidth=7; q.strokeRect(-w*.45,-h*.72,w*.9,h*.7); q.fillStyle='rgba(8,8,10,.72)';
   q.fillRect(-w*.41,-h*.69,w*.82,h*.64); }
-/** Iron rings and manacles: someone was kept here. */
-function intChains(q,g,it){ const H=g.J-g.T,x=it.x,y=H-g.U*.62,d=Math.min(it.w*.3,g.U*.1),r=Math.max(3,g.U*.011);
- for(const s of [-1,1]){ const X=x+s*d,n=Math.round(g.U*(s<0?.26:.2)/(r*2.2)); q.beginPath(); q.arc(X,y-r*2,r*1.9,0,6.283);
-  q.strokeStyle=INT_INK; q.lineWidth=r*1.5; q.stroke();
-  q.strokeStyle='#5d6675'; q.lineWidth=r*.8; q.stroke();
-  for(let i=0;i<n;i++){ q.beginPath(); q.ellipse(X+Math.sin(i*.4+s)*1.6,y+i*r*2.2,i%2?r*.35:r*.8,r*1.5,0,0,6.283);
-  q.strokeStyle=INT_INK; q.lineWidth=r*.95; q.stroke();
-   q.strokeStyle='#707a8a'; q.lineWidth=r*.45; q.stroke(); }
-  q.beginPath(); q.arc(X,y+n*r*2.2+r*2,r*2.7,0,6.283); q.strokeStyle=INT_INK; q.lineWidth=r*1.7; q.stroke(); q.strokeStyle='#626b7a';
-  q.lineWidth=r; q.stroke(); }
- q.strokeStyle='rgba(185,195,208,.3)'; q.lineWidth=1.5; q.beginPath(); for(let i=0;i<11;i++){ if(i%5===4)continue;
-  q.moveTo(x-d*.6+i*5,y+g.U*.34); q.lineTo(x-d*.6+i*5-2,y+g.U*.38); }
- q.stroke(); } // days scratched into the stone

@@ -62,8 +62,8 @@ function intAhead(roomId,back){ let it=/** @type {any} */(null),gk=''; const t0=
   do{ if(it.next().done)return true; }while(performance.now()<end); return false; }); }
 function* intAheadSteps(roomId,back,g){ const k=intRoomKey(roomId,back); if(!_intArt.has(k.key))yield* intRoomJob(k);
  const a=_intArt.get(k.key); if(a&&a.wins.length){ intOutsideArt(g); yield; } intFrontArt(g); yield;
- for(const d of intDoors(roomId,back)){ if(d.kind==='wall')intDoorParts(d.w,d.h,intDoorSeed(d));
-  else intSideDoor(g,d,intDoorOpen(d,d.id==null?null:EXP.map.rooms[d.id],scene()),intDoorSeed(d)); yield; } }
+ for(const d of intDoors(roomId,back)){ if(d.kind==='wall')intDoorParts(d.w,d.h);
+  else intSideDoor(g,d,intDoorOpen(d,d.id==null?null:EXP.map.rooms[d.id],scene())); yield; } }
 
 /* ---- texture ---- */
 /** @type {HTMLCanvasElement|null} */

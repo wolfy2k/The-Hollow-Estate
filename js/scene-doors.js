@@ -74,46 +74,9 @@ function doorKeystone(g,x,top,hw,R){ const kw=Math.max(10,hw*.3);
  g.fillStyle='rgba(232,242,252,.85)'; g.beginPath(); g.moveTo(x-kw/2-1.5,top-4.5);
  g.quadraticCurveTo(x,top-10,x+kw/2+1.5,top-4.5); g.quadraticCurveTo(x,top-2.5,x-kw/2-1.5,top-4.5); g.fill();
 }
-/* Grain lines and an occasional knot on one board. */
-function doorGrain(g,px,y,pw,h,n){
- g.lineWidth=.8;
- for(let j=0;j<4;j++){ const gx=px+pw*(.15+.23*j)+(doorHash(n*7+j)-.5)*2,wob=1+doorHash(n*3+j)*1.6;
-  g.strokeStyle=j%2?'rgba(18,10,4,.42)':'rgba(205,160,110,.10)';
-  g.beginPath(); g.moveTo(gx,y);
-  for(let k=1;k<=6;k++)g.lineTo(gx+Math.sin(k*1.9+n+j)*wob,y+h*k/6);
-  g.stroke(); }
- for(let j=0;j<14;j++){ const sx=px+pw*doorHash(n*41+j),sy=y+h*doorHash(n*43+j),sl=8+30*doorHash(n*47+j);
-  g.fillStyle=`rgba(10,6,2,${.12+.22*doorHash(n*53+j)})`; g.fillRect(sx,sy,.9+doorHash(n*59+j)*1.2,sl); }
- if(doorHash(n*19)>.45){ const ky=y+h*(.3+doorHash(n*23)*.5),kx=px+pw*(.3+doorHash(n*29)*.4);
-  g.fillStyle='rgba(14,8,3,.55)'; g.beginPath(); g.ellipse(kx,ky,2.2,3.6,0,0,6.283); g.fill();
-  g.strokeStyle='rgba(18,10,4,.4)'; g.lineWidth=.8;
-  g.beginPath(); g.ellipse(kx,ky,3.8,6.5,0,0,6.283); g.stroke(); }
-}
 function doorStud(g,sx,sy){
  g.fillStyle='#0c0e12'; g.beginPath(); g.arc(sx,sy,1.9,0,6.283); g.fill();
  g.fillStyle='rgba(200,205,215,.4)'; g.beginPath(); g.arc(sx-.6,sy-.6,.8,0,6.283); g.fill(); }
-/* Lintel and jamb shadow cast by the stone onto the timber, plus a vertical grade into the wall. */
-function doorShade(g,x,y,w,h,DF){ const hw=w/2;
- g.save(); doorArch(g,x,hw,y,DF); g.clip();
- const top=g.createLinearGradient(0,y,0,y+hw*1.3);
- top.addColorStop(0,'rgba(2,3,6,.75)'); top.addColorStop(1,'rgba(2,3,6,0)');
- g.fillStyle=top; g.fillRect(x-hw,y,w,hw*1.3);
- for(const side of [-1,1]){ const sx=x+side*hw,sg=g.createLinearGradient(sx,0,sx-side*12,0);
-  sg.addColorStop(0,'rgba(2,3,6,.6)'); sg.addColorStop(1,'rgba(2,3,6,0)');
-  g.fillStyle=sg; g.fillRect(Math.min(sx,sx-side*12),y,12,h); }
- g.restore();
-}
-/* Worn threshold step with a contact shadow and rime at the corners. */
-function doorSillArt(g,x,w,DF,seed,R){ const sx=x-w/2-R-2,sw=w+R*2+4;
- g.fillStyle='rgba(2,4,8,.6)'; g.beginPath(); g.ellipse(x,DF+10,sw*.56,5.5,0,0,6.283); g.fill();
- const sg=g.createLinearGradient(0,DF,0,DF+9);
- sg.addColorStop(0,'#4a5568'); sg.addColorStop(.35,'#2c3544'); sg.addColorStop(1,'#12171f');
- g.fillStyle=sg; g.beginPath(); g.moveTo(sx,DF); g.lineTo(sx+sw,DF); g.lineTo(sx+sw-2,DF+9); g.lineTo(sx+2,DF+9); g.closePath(); g.fill();
- g.strokeStyle='rgba(6,8,12,.9)'; g.lineWidth=1.3; g.stroke();
- g.fillStyle='rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x+(doorHash(seed)-.5)*w*.3,DF+1.2,w*.22,1.5,0,0,6.283); g.fill(); // worn dip
- g.fillStyle='rgba(222,236,250,.55)';
- g.beginPath(); g.ellipse(sx+8,DF+.8,8,2,0,0,6.283); g.ellipse(sx+sw-8,DF+.8,8,2,0,0,6.283); g.fill();
-}
 /** What a door says: icon, full name and short form. `sight` = doorSight: the light decides. The dock's ways say the same. */
 function doorWords(r,sight){ const known=sight===2,kind=sight===1?darkKind(r):null;
  const icon=kind?kind.ic:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆'

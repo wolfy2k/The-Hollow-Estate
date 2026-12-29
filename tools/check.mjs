@@ -177,7 +177,7 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
 /* 5b. Errand footprints: every outdoor / room object kind that can be drawn must have a left-edge entry in FOOT_EXT /
    FOOT_ROOM (scene-errand.js), or the errand hero would not know where to stand beside it. */
 {
-  const foot = name => new Set([...(((src['scene-errand.js'] || '').match(new RegExp('const ' + name + '=\\{([^}]*)\\}')) || [])[1] || '').matchAll(/(\w+):-?\d+/g)].map(m => m[1]));
+  const foot = name => new Set([...(((src['scene-errand.js'] || '').match(new RegExp('const ' + name + '=\\{([^}]*)\\}')) || [])[1] || '').matchAll(/(\w+):(?:-?\d+|picFoot)/g)].map(m => m[1]));
   const fnBody = (file, name) => { const t = stripComments(src[file] || ''), i = t.indexOf('function ' + name); return i < 0 ? '' : t.slice(i, t.indexOf('\n}', i) + 2); };
   const ext = new Set([...fnBody('scene-exterior-props.js', 'drawExteriorPropByKind').matchAll(/kind==='(\w+)'/g)].map(m => m[1]).filter(k => k !== 'milestone'));
   ext.add('chest');

@@ -373,7 +373,21 @@ PIECES=dict(shelf=(shelf,0),shelf2=(shelf,1),rack=(rack,0),rack2=(rack,1),grille
 def light():
     """The same light on everything: a lantern from the left, the cold of a window from the right, a little of the room."""
     area((-3.0,-3.6,2.7),(0,0,.9),1.0,330,(1,.78,.52)); area((2.8,-1.6,3.8),(0,0,.9),1.6,120,(.55,.70,1)); area((.4,-5,2.2),(0,0,.8),3,46,(.80,.86,1))
-if __name__=='__main__':
-    out=sys.argv[1]; names=sys.argv[2:] or list(PIECES)
+def run(P,lamp=light,far=8.5,eye=1.75):
+    """Renders the named pieces of P. A piece returns the window (x0,x1,z0,z1) it is seen through, or (window, {layer: its objects}): a layer
+    is a picture of its own (<name>.<layer>), left out of the main one, for what moves or is seen only at times."""
+    import json; out=sys.argv[1]; names=sys.argv[2:] or list(P)
     for n in names:
-        f,v=PIECES[n]; sc=reset(); sc.cycles.samples=int(os.environ.get('SPP','24')); random.seed(7); x0,x1,z0,z1=f(v); light(); camera(8.5,1.75,x0,x1,z0,z1,PX); render(f'{out}/{n}.exr'); print('FRAME',n,x0,x1,z0,z1,flush=True)
+        f,v=P[n]; sc=reset(); sc.cycles.samples=int(os.environ.get('SPP','24')); random.seed(7); w=f(v); w,L=w if isinstance(w[0],tuple) else (w,{})
+        getattr(f,'lamp',lamp)(); camera(far,eye,*w,PX); json.dump(w,open(f'{out}/{n}.json','w')); part={k:[o for o in bpy.data.objects if any(under(o,r) for r in R)] for k,R in L.items()}
+        apart=[o for q in part.values() for o in q]
+        if apart: unseen(apart)
+        render(f'{out}/{n}.exr')
+        for k,q in part.items(): # a light: what stands before it cuts into it; anything else is whole
+            rest=[o for o in bpy.data.objects if o not in q and o.type!='LIGHT']
+            if k=='lit': [setattr(o,'is_holdout',True) for o in rest if o not in apart]; unseen([o for o in apart if o not in q])
+            else: unseen(rest)
+            other=[o for o in apart if o not in q]; [setattr(o,'hide_render',True) for o in other] # the layers never shade one another
+            render(f'{out}/{n}.{k}.exr'); [setattr(o,'is_holdout',False) for o in rest]; [setattr(o,'hide_render',False) for o in other]
+        print('DONE',n,*L,flush=True)
+if __name__=='__main__': run(PIECES)

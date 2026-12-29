@@ -77,9 +77,10 @@
 
   async function smokeErrand(step) {
     await step('errand: the footprint table matches the drawn art', async () => {
-      const bad = [], P = (await waitFor(roomPicsReady), PICS.get('assets/r-chest.webp')), chest = P.c; // a picture's pixels cannot be read
-      const solid = P.c = document.createElement('canvas'); solid.width = chest.width; solid.height = chest.height; // on file://: its outline
-      const sg = solid.getContext('2d'); for (const [x, y, w, h] of Object.values(ROOM_ART.chest.at)) sg.fillRect(x, y, w, h);
+      const bad = []; for (const [n, { at }] of Object.entries(ROOM_ART)) { // a picture's pixels cannot be read on file://: their outlines
+        const R = Object.values(at), solid = document.createElement('canvas'), sg = solid.getContext('2d');
+        solid.width = Math.max(...R.map(r => r[0] + r[2])); solid.height = Math.max(...R.map(r => r[1] + r[3]));
+        for (const [x, y, w, h] of R) sg.fillRect(x, y, w, h); PICS.set(`assets/r-${n}.webp`, { c: solid, on: [] }); }
       for (const k of Object.keys(FOOT_EXT)) {
         const e = leftEdge((g, x, y) => drawExteriorPropByKind(g, 0, k, x, y, 1, { camp: 1 }));
         if (!(Math.abs(e - FOOT_EXT[k]) <= 8)) bad.push('ext ' + k + ' art ' + e + ' table ' + FOOT_EXT[k]);
@@ -90,7 +91,7 @@
           : drawRoomPropKind(g, 0, room, x, y)); // the mine's and the summit's rests
         if (!(Math.abs(e - FOOT_ROOM[k]) <= 8)) bad.push('room ' + k + ' art ' + e + ' table ' + FOOT_ROOM[k]);
       }
-      P.c = chest; return bad.length ? bad.slice(0, 12).join('; ') : true;
+      for (const n in ROOM_ART) PICS.delete(`assets/r-${n}.webp`); return bad.length ? bad.slice(0, 12).join('; ') : true;
     });
     await step('room art: every picture a room asks for is on its sheet, and a sheet that comes late is painted in', async () => {
       const at = ROOM_ART.rooms.at, asked = [...Object.values(ROOM_WALL), ...Object.values(ROOM_FLOOR)].flatMap(p => p.n);
