@@ -24,10 +24,6 @@ function sumMistTile(band){ const h=PORTRAIT?140:220;
   for(let i=0;i<14;i++){ if(i%2)yield; const x=(i+.5)*w/14+(extHash(i*2.7)-.5)*60,hh=H*(.35+.5*extHash(i*5.1));
    q.save(); q.globalAlpha=.55; sumTree(q,x,H-6,hh,band,i*5); q.restore(); }
   q.globalCompositeOperation='source-atop'; q.fillStyle=band===2?'rgba(140,150,166,.55)':'rgba(70,84,110,.35)'; q.fillRect(0,0,w,H); }); }
-/** A soft round glow of colour rgb ('r,g,b') at alpha a, r wide, squashed to sy. */
-function sumGlow(q,x,y,r,sy,rgb,a){ q.save(); q.translate(x,y); q.scale(1,sy); const g=q.createRadialGradient(0,0,2,0,0,r);
- g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(1,`rgba(${rgb},0)`); q.fillStyle=g; q.beginPath(); q.arc(0,0,r,0,6.283);
- q.fill(); q.restore(); }
 /** A tuft of dry grass (bent by the west wind) or a bilberry twig poking out of the snow. */
 function sumTuft(q,x,y,s,sd){ if(extHash(sd)<.6){ q.strokeStyle='rgba(196,176,128,.75)'; q.lineWidth=1.1; q.beginPath();
   for(let k=0;k<6;k++){ const l=s*(.5+.6*extHash(sd+k)),a=(extHash(sd+k*2.3)-.3)*.9; q.moveTo(x+k*1.6-4,y);

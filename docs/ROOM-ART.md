@@ -1,30 +1,31 @@
 # Room art: the painted things of every place
 
 The strongbox, doors, furniture and curios of the estate, the prisons and the mine, the finds and camps of the Mountain Road, what stands on the
-Summit, and the landscape of both (trees, ground, ice, clouds) are **modelled in Blender, painted over by a script and shown as pictures**.
+Summit, and the landscape of both (trees, ground, ice, clouds), and what
+the rooms themselves are built of (stone, plaster, brick, oak, floors, windows, stairs, rock) are **modelled in Blender, painted over by a script and shown as pictures**.
 The game stays 2D: no 3D engine, nothing to install, it runs from `file://`. Blender is a workshop tool only.
 
 | What | Where |
 |---|---|
-| Models, one function per thing | `dev/blender/chest.py`, `door.py`, `furniture.py`, `prison.py`, `mine.py`, `road.py`, `summit.py`, `wood.py` (trees, rocks, strips of ground), `sky.py` (clouds) (shared kit: `kit.py`) |
+| Models, one function per thing | `dev/blender/chest.py`, `door.py`, `furniture.py`, `prison.py`, `mine.py`, `road.py`, `summit.py`, `wood.py` (trees, rocks, strips of ground), `sky.py` (clouds), `walls.py` (walls, floors, openings) (shared kit: `kit.py`) |
 | The painted look (brush clumps, bands of light, ink, hatching, snow; `mist` for clouds) | `dev/blender/paint.py` |
 | Render, paint, lay on sheets | `dev/blender/build.py` (`SHEETS`: which picture lies on which sheet, how large) |
 | The sheets | `assets/r-<sheet>.webp` |
 | Where each thing lies on its sheet (written by `build.py`, never by hand) | `js/data-room-art.js` (`ROOM_ART`) |
-| Setting them into the scene, turning lid and leaves | `js/scene-room-art.js` |
+| Setting them into the scene, turning lid and leaves | `js/scene-room-art.js`; walls and floors: `js/scene-room-walls.js` |
 
 Each place loads **only its own sheets** (`roomSheets()`), those of the last place are let go:
 
 | Place | Sheets | Drawn by |
 |---|---|---|
 | everywhere | `chest` | `propChest` |
-| estate | `rooms` `door` `curios` `finds` | `ROOM_WALL`, `ROOM_FLOOR`; `scene-props.js`, `scene-props-rooms.js` |
-| prisons | the estate's and `prison` | `scene-interior-prison.js` |
-| mine | `rooms` `mine` `minefinds` | `scene-interior-mine-decor.js`, `scene-props-mine.js` |
+| estate | `rooms` `door` `curios` `finds`, the room itself: `stone` `oak` | `ROOM_WALL`, `ROOM_FLOOR`; `scene-props.js`, `scene-props-rooms.js` |
+| prisons | the estate's without `oak`, and `prison` | `scene-interior-prison.js` |
+| mine | `rooms` `mine` `minefinds`, the room itself: `rock` | `scene-interior-mine-decor.js`, `scene-props-mine.js` |
 | road | `road` `camp` `sign`, the land: `wood` `way` `sky` (and `snow` on an upright phone) | `ROAD_FINDS` in `scene-exterior-finds.js`, `scene-exterior-camp.js`, `scene-exterior-props.js` (signpost), `scene-exterior-trees.js`, `-road.js`, `-sky.js` |
 | summit | `summit` `sign`, the land: `rime` `snow` `sky` | `scene-props-summit.js`, waymarks and trees in `scene-interior-summit-ground.js`, the slope in `-snow.js` |
 
-Still drawn in code, on purpose: walls, floors, windows, stairs, sconces, the painted sitters inside the frames, the far mountains and hills, stars,
+Still drawn in code, on purpose: the painted sitters inside the frames, the far mountains and hills, stars,
 moon and northern lights, water, the Summit's trail, and everything that is alive (flames, smoke, mist, frost glints).
 
 ## Commands
@@ -67,6 +68,16 @@ Look at the result with `npm run shot -- "?fixture=explore"` (or `stash`), then 
 - Thin snow on ground or ice gets no ink round it: such ground takes a number from `GROUND` on (`kit.py`). `fade` lets the upper edge of a strip thin out.
 - **Clouds** (`sky.py`) are real vapour, painted by `mist`. The game lets them drift (`skyClouds`, `skyStorm`); a moonless storm is the same sheet, only denser.
 - The pictures are neutral moonlight. Dusk, storm and depth come from the game: multiplied over the ground, laid over the trees, the region's wash over all.
+
+## Walls and floors
+- **Grey stuff, coloured by the room**: stone, plaster, panelling, boards, curtains and the runner are grey pictures; `wallWash` (or `tint` of `roomPiece`) lays the room's
+  colour from `INT_PAL` over them. A new room or prison needs a row of colours, no picture. The number behind each `wallWash` is how much brighter the colour must be
+  to come out as it stands in the palette.
+- **Walls** are strips (`WALL_STRIPS`: after how many units they repeat); `at` lets each room begin elsewhere in the strip.
+- **Floors** (`FLOORS`) are pictures from straight above, modelled upright like a wall. `floorLay` lays them down row by row in the room's perspective. Their size is a
+  whole number of cells, so they need no `wrap`; `tiles` must keep one cell per flag, the two tones are laid over it by `intTiles`.
+- **Openings** (`window`, `slit`) are only the stone, lead and bars; the hole is cut by the code, so the night behind keeps moving.
+- Light on strips is `flat()` (suns): a lamp would show where the strip begins again.
 
 ## What moves is never a row of frames
 A strip of frames would be ten times the download and could not follow the camera. Instead a few still layers are moved in true perspective:

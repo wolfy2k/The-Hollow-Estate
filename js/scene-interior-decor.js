@@ -37,51 +37,22 @@ function intPoly(q,pts){ q.beginPath(); pts.forEach(([a,b],i)=>i?q.lineTo(a,b):q
 
 /* ---- windows ---- */
 /** Tall lancet window: cut through the wall, leaded, snow on the sill, curtains in rags. */
-function intWindow(q,g,it,out,pal){ const top=g.top-g.T+g.U*.13,bot=g.J-g.T-g.U*.3,w=it.w*.66,h=bot-top,x=it.x,hw=w/2,R=Math.max(5,w*.09);
- doorArch(q,x,hw+R+3,top-R-3,bot+2); q.fillStyle='rgba(2,4,8,.5)'; q.fill();
- const sg=q.createLinearGradient(x-hw-R,0,x+hw+R,0); sg.addColorStop(0,'#59667a'); sg.addColorStop(.5,'#465164');
-  sg.addColorStop(1,'#272f3c');
- doorArch(q,x,hw+R,top-R,bot); q.fillStyle=sg; q.fill(); q.strokeStyle=INT_INK; q.lineWidth=1.8; q.stroke();
- q.strokeStyle='rgba(6,8,12,.6)'; q.lineWidth=1;
- for(let y=top+h*.4;y<bot;y+=15){ q.beginPath(); q.moveTo(x-hw-R,y); q.lineTo(x-hw,y); q.moveTo(x+hw,y+6); q.lineTo(x+hw+R,y+6);
-  q.stroke(); }
+function intWindow(q,g,it,out,pal){ const top=g.top-g.T+g.U*.13,bot=g.J-g.T-g.U*.3,w=it.w*.66,h=bot-top,x=it.x,hw=w/2;
+ for(const e of [18,12]){ doorArch(q,x,hw+e,top-e-3,bot+4); q.fillStyle='rgba(2,4,8,.3)'; q.fill(); }
  q.globalCompositeOperation='destination-out'; doorArch(q,x,hw,top,bot); q.fillStyle='#000'; q.fill();
   q.globalCompositeOperation='source-over';
- out.wins.push({x:g.xL+x-hw,y:g.T+top,w,h}); intGlass(q,x,top,bot,w,h);
- doorArch(q,x,hw,top,bot); q.strokeStyle=INT_INK; q.lineWidth=2; q.stroke();
- q.beginPath(); q.rect(x-hw-R*1.7,bot,w+R*3.4,R); intInk(q,'#4d596b',2);
- q.fillStyle='#dfeaf5'; q.beginPath(); q.moveTo(x-hw-R,bot+1); q.quadraticCurveTo(x-hw*.4,bot-R*1.5,x+hw*.2,bot-R*.6);
- q.quadraticCurveTo(x+hw*.8,bot-R*1.3,x+hw+R,bot+1); q.fill();
- if(pal.cloth)intCurtains(q,x,top-R*2.2,hw+R*1.2,h,it.seed,pal.cloth); }
-/** Frosted leaded panes and mullions (transparent: the night shows through). */
-function intGlass(q,x,top,bot,w,h){ const hw=w/2,st=Math.max(9,w*.16); q.save(); doorArch(q,x,hw,top,bot); q.clip();
+ out.wins.push({x:g.xL+x-hw,y:g.T+top,w,h}); intGlass(q,x,top,bot,w,h); windowStone(q,x,bot,w,h,[96,108,128]);
+ if(pal.cloth)windowCloth(q,x,top-h*.09,hw,h,it.seed,pal.cloth); }
+/** Frosted panes (transparent: the night shows through). */
+function intGlass(q,x,top,bot,w,h){ const hw=w/2; q.save(); doorArch(q,x,hw,top,bot); q.clip();
  intFade(q,x-hw,top,w,h,x-hw,top,x+hw,bot,[[0,'rgba(180,210,240,.13)'],[1,'rgba(20,34,54,.3)']]);
- q.strokeStyle='rgba(8,11,17,.75)'; q.lineWidth=1; q.beginPath();
- for(let d=-h;d<w+h;d+=st){ const a=x-hw+d,b=a-h*.6; q.moveTo(a,top); q.lineTo(b,bot); q.moveTo(b,top); q.lineTo(a,bot); } q.stroke();
- q.strokeStyle='#1c232e'; q.lineWidth=Math.max(3.4,w*.06); q.beginPath(); q.moveTo(x,top); q.lineTo(x,bot);
- for(const f of [.4,.72]){ q.moveTo(x-hw,top+h*f); q.lineTo(x+hw,top+h*f); } q.stroke();
  for(const s of [-1,1]){ const f=q.createRadialGradient(x+s*hw,bot,2,x+s*hw,bot,w*.7);
   f.addColorStop(0,'rgba(220,236,250,.6)'); f.addColorStop(1,'rgba(220,236,250,0)'); q.fillStyle=f; q.fillRect(x-hw,top,w,h); }
  q.restore(); }
-function intCurtains(q,x,y,hw,h,sd,cloth){ q.strokeStyle='#7d6538'; q.lineWidth=3;
- q.beginPath(); q.moveTo(x-hw*1.35,y); q.lineTo(x+hw*1.35,y); q.stroke();
- for(const s of [-1,1]){ const w=hw*(.46+.2*extHash(sd+s)),len=h*(.74+.36*extHash(sd*3+s)),x0=x+s*hw*1.3,xi=x0-s*w;
-  const cg=q.createLinearGradient(x0,0,xi,0); for(let i=0;i<=6;i++)cg.addColorStop(i/6,cloth[i%2?0:1]);
-  q.beginPath(); q.moveTo(x0,y); q.lineTo(xi,y); q.quadraticCurveTo(xi+s*w*.5,y+len*.5,xi+s*w*.16,y+len*.9);
-  for(let i=1;i<=6;i++)q.lineTo(xi+s*w*i/6,y+len*(.84+.16*extHash(sd+i*3.1+s))); // ragged hem
-  q.closePath(); q.fillStyle=cg; q.fill(); q.strokeStyle=INT_INK; q.lineWidth=1.5; q.stroke(); } }
-
 /* ---- on the wall ---- */
-/** Engaged stone pier beside a doorway: plinth, worn shaft, carved capital. */
-function intPier(q,g,it){ const H=g.J-g.T,top=g.top-g.T+g.U*.07,w=clamp(g.U*.052,9,22),x=it.x;
- q.fillStyle='rgba(2,3,6,.4)'; q.fillRect(x-w/2-4,top,w+9,H-top);
- intFade(q,x-w/2,top,w,H-top+2,x-w/2,0,x+w/2,0,[[0,'#2a313d'],[.3,'#5b6678'],[.62,'#414b5b'],[1,'#1b212b']]);
- intTexture(q,x-w/2,top,w,H-top,.7); q.strokeStyle='rgba(5,7,11,.6)'; q.lineWidth=1; q.beginPath();
- for(let y=top+g.U*.16;y<H-8;y+=g.U*.12){ q.moveTo(x-w/2,y); q.lineTo(x+w/2,y); } q.stroke();
- q.strokeStyle=INT_INK; q.lineWidth=1.6; q.strokeRect(x-w/2,top,w,H-top+2);
- for(const [y,h,e] of [[top,g.U*.035,.5],[top+g.U*.035,g.U*.02,.28],[H-g.U*.07,g.U*.07+2,.36]]){
-  q.beginPath(); q.rect(x-w*(.5+e),y,w*(1+e*2),h); intInk(q,'#4c5768',1.5); q.fillStyle='rgba(215,228,242,.2)';
-  q.fillRect(x-w*(.5+e),y,w*(1+e*2),1.4); } }
+/** Engaged stone column beside a doorway: plinth, drums, carved capital. */
+function intPier(q,g,it,_out,pal){ const H=g.J-g.T,top=g.top-g.T+g.U*.05,w=clamp(g.U*.052,9,22); q.fillStyle='rgba(2,3,6,.4)';
+ q.fillRect(it.x-w/2-4,top+10,w+11,H-top-10); roomPiece(q,'stone','pier',it.x,H+3,w/.226,(H-top)/3.89,pal.stone||[92,104,124]); }
 /** A dark ancestor in a gilt frame, half lost in old varnish; some hang crooked, some are slashed. */
 function intPortrait(q,g,it){ const w=it.w*.6,h=w*1.36,sd=it.seed,m=w*.11,iw=w-m*2,ih=h-m*2;
  q.translate(it.x,g.top-g.T+g.U*.17+h/2); q.rotate((extHash(sd)-.5)*.07);
@@ -117,69 +88,14 @@ function intSitter(q,iw,ih,sd){ const lady=extHash(sd*3)>.5,s=extHash(sd*5)>.5?1
  q.fillStyle='rgba(190,182,164,.8)'; if(lady){ for(let i=-3;i<=3;i++){ q.beginPath();
   q.arc(i*R0*.24,hy+R0*(1.85-Math.abs(i)*.09),R0*.09,0,6.283); q.fill(); } }
  else{ intPoly(q,[[-R0*.42,hy+R0*1.35],[R0*.42,hy+R0*1.35],[R0*.2,hy+R0*2.3],[-R0*.1,hy+R0*2.5]]); q.fill(); } }
-/** Wrought iron sconce: a leaf-shaped plate bolted to the wall, a scrolled arm, a drip pan with its stump of candle. The flame is
- *  drawn per frame (intFlames); its light on the wall and the shadow under the pan are part of the picture. */
+/** Wrought iron sconce. The flame is drawn per frame (intFlames); its light on the wall and the shadow under the pan are baked. */
 function intSconce(q,g,it,out){ const k=clamp(g.U/390,.6,1.15)*1.12,x=it.x,y=g.J-g.T-g.U*.47;
- out.flames.push({x:g.xL+x,y:g.T+y-14*k,k}); q.translate(x,y); q.scale(k,k); q.lineCap='round';
+ out.flames.push({x:g.xL+x,y:g.T+y-14*k,k}); q.translate(x,y); q.scale(k,k);
  q.save(); q.globalCompositeOperation='overlay'; oilDab(q,0,-22,62,78,'255,190,110',.8); q.restore();
   oilDab(q,0,-18,34,44,'255,176,96',.16);
- oilDab(q,2,34,22,26,'2,3,6',.6); q.beginPath(); q.moveTo(0,-26); q.bezierCurveTo(15,-10,13,16,7,30); q.quadraticCurveTo(4,40,0,50);
-  // the plate
- q.quadraticCurveTo(-4,40,-7,30); q.bezierCurveTo(-13,16,-15,-10,0,-26); q.closePath(); const f=q.createLinearGradient(-12,0,12,0);
- f.addColorStop(0,'#6b7280'); f.addColorStop(.45,'#343b46'); f.addColorStop(1,'#12151b'); intInk(q,f,1.8);
- q.strokeStyle='rgba(255,200,130,.5)'; q.lineWidth=1.1; q.beginPath(); q.moveTo(-1,-21); q.bezierCurveTo(-11,-8,-10,14,-5,28); q.stroke();
- for(const b of [-10,36]){ q.beginPath(); q.arc(0,b,2.5,0,6.283); intInk(q,'#8c95a3',1); }
- for(const [w,c] of /** @type {[number,string][]} */([[6,INT_INK],[3.4,'#3c434f'],[1,'rgba(255,206,140,.7)']])){ q.strokeStyle=c;
-  q.lineWidth=w; q.beginPath(); // arm and scrolls
-  q.moveTo(0,24); q.bezierCurveTo(-17,26,-16,8,0,9); q.moveTo(0,24); q.bezierCurveTo(13,30,16,16,7,15); q.stroke(); }
- q.beginPath(); q.moveTo(-14,2); q.quadraticCurveTo(-9,10,0,10); q.quadraticCurveTo(9,10,14,2); q.closePath(); intInk(q,'#2a3039',1.6);
- q.beginPath(); q.ellipse(0,2,14,3.6,0,0,6.283); intInk(q,'#5c6572',1.5); q.fillStyle='rgba(255,214,150,.6)'; q.beginPath();
-  q.ellipse(-3,1.4,8,1.5,0,0,6.283); q.fill();
- pCandle(q,0,2,7.4,13,it.seed); }
-/** A stag's skull with a full head of antlers on an oak shield; r is the half width of its brow. */
-function intSkull(q,x,y,r){ q.translate(x,y); q.scale(r,r); q.lineCap='round'; q.lineJoin='round'; oilDab(q,.5,.2,3.2,3,'2,3,6',.6);
- q.beginPath(); q.moveTo(-1.7,-1.5); q.quadraticCurveTo(0,-2.3,1.7,-1.5); q.quadraticCurveTo(1.9,1,0,2.7);
-  q.quadraticCurveTo(-1.9,1,-1.7,-1.5); q.closePath(); // the shield
- const w=q.createLinearGradient(-1.7,0,1.7,0); w.addColorStop(0,'#7a5232'); w.addColorStop(1,'#2c1b10'); intInk(q,w,.13);
-  q.strokeStyle='rgba(236,190,130,.35)'; q.lineWidth=.07;
- q.beginPath(); q.moveTo(-1.45,-1.3); q.quadraticCurveTo(-1.6,.8,0,2.35); q.stroke();
- const B=(s,p,w0)=>{ const run=(k,c,o)=>{ q.strokeStyle=c; for(let i=0;i<8;
-  i++){ const f=i/8,n=(i+1)/8,P=u=>[0,1].map(a=>(1-u)**3*p[a]+3*(1-u)**2*u*p[a+2]+3*(1-u)*u*u*p[a+4]+u**3*p[a+6]),a=P(f),b=P(n);
-   q.lineWidth=Math.max(.05,w0*(1-f*.8)*k+(k>1?.12:0)); q.beginPath(); q.moveTo(s*a[0]+o,a[1]+o); q.lineTo(s*b[0]+o,b[1]+o); q.stroke();
-    } }; run(1.02,INT_INK,0); run(.9,'#9c8058',0); run(.3,'rgba(246,226,184,.75)',-w0*.16); };
- for(const s of [-1,1]){ B(s,[.55,-1,2.2,-1.1,3.5,-2.6,2.6,-5],.42); B(s,[.8,-1.1,1.5,-1.3,1.7,-2,1.3,-2.7],.26);
-  // beam, brow tine and points
-  B(s,[2.1,-1.9,2.9,-1.9,3.5,-2.3,3.7,-3],.28); B(s,[2.8,-3,3.5,-3.3,3.9,-3.9,3.8,-4.6],.26);
-   B(s,[2.85,-3.7,2.3,-4.1,1.9,-4.7,1.9,-5.3],.24); }
- const f=q.createLinearGradient(-.9,0,.9,0); f.addColorStop(0,'#efe4c6'); f.addColorStop(.5,'#bdaa84'); f.addColorStop(1,'#665539');
-  q.beginPath(); // the skull
- q.moveTo(-.55,-1.35); q.quadraticCurveTo(0,-1.65,.55,-1.35); q.quadraticCurveTo(1.02,-1.1,.98,-.5); q.quadraticCurveTo(.9,-.05,.5,.35);
-  q.lineTo(.36,1.45); q.quadraticCurveTo(0,1.85,-.36,1.45);
- q.lineTo(-.5,.35); q.quadraticCurveTo(-.9,-.05,-.98,-.5); q.quadraticCurveTo(-1.02,-1.1,-.55,-1.35); q.closePath(); intInk(q,f,.12);
-  q.fillStyle='#0b0807';
- for(const s of [-1,1]){ q.beginPath(); q.ellipse(s*.56,-.42,.25,.31,s*.35,0,6.283); q.fill(); q.beginPath();
-  q.ellipse(s*.13,1.05,.09,.33,s*.1,0,6.283); q.fill(); }
- q.strokeStyle='rgba(50,34,20,.65)'; q.lineWidth=.06; q.beginPath(); q.moveTo(0,-1.45); q.lineTo(.06,-.8); q.lineTo(-.04,-.2);
-  q.lineTo(0,.5); q.moveTo(-.4,.2); q.lineTo(-.3,.9); q.moveTo(.4,.2); q.lineTo(.3,.9); q.stroke(); }
-/** The grand stair, climbing away to the left behind the party. */
-function intStairs(q,g,it,_out,pal){ const H=g.J-g.T,x1=it.x+it.w/2,x0=it.x-it.w/2,rise=g.U*.52,n=13,sw=it.w/n,sh=rise/n,wd=pal.wood;
- q.beginPath(); q.moveTo(x1,H+2);
- for(let i=0;i<n;i++){ q.lineTo(x1-i*sw,H-(i+1)*sh); q.lineTo(x1-(i+1)*sw,H-(i+1)*sh); }
- q.lineTo(0,H-rise); q.lineTo(0,H+2); q.closePath();
- const b=q.createLinearGradient(0,H-rise,0,H); b.addColorStop(0,wd[0]); b.addColorStop(1,wd[1]); q.fillStyle=b; q.fill();
- q.save(); q.clip(); intTexture(q,0,H-rise,x1,rise+2,.55);
- for(let i=0;i<n;i+=2){ const px=x1-(i+1.8)*sw,ph=(i+.4)*sh; if(ph<12)continue; q.lineWidth=1.4;
-  q.strokeStyle='rgba(5,5,7,.7)'; q.strokeRect(px,H-ph,sw*1.5,ph-8); q.strokeStyle='rgba(180,130,86,.14)';
-  q.strokeRect(px+2,H-ph+2,sw*1.5-3,ph-11); }
- q.restore(); q.strokeStyle=INT_INK; q.lineWidth=1.8; q.stroke(); const rl=g.U*.2;
- for(let i=0;i<n;i++){ const xa=x1-(i+1)*sw,ya=H-(i+1)*sh,bx=xa+sw/2; q.fillStyle='#8a6a4b'; q.fillRect(xa-2,ya-1,sw+3,3.4);
-  q.fillStyle='rgba(228,240,250,.7)'; if(i%3)q.fillRect(xa+sw*.1,ya-2.6,sw*(.3+.5*extHash(i)),2.2);
-  if(i===4||i===9)continue; // two balusters are missing
-  q.fillStyle='#241710'; q.beginPath(); q.ellipse(bx,ya-rl*.36,3.6,rl*.2,0,0,6.283); q.fill(); q.fillRect(bx-1.5,ya-rl*.92,3,rl*.92); }
- const rail=(dy,lw,c)=>{ q.strokeStyle=c; q.lineWidth=lw; q.beginPath(); q.moveTo(x1+2,H-sh-rl+dy); q.lineTo(x0,H-rise-rl+dy);
-  q.lineTo(-4,H-rise-rl+dy); q.stroke(); };
- rail(0,8,INT_INK); rail(0,5.4,wd[2]); rail(-1.6,1.2,'rgba(235,200,155,.4)');
- q.beginPath(); q.rect(x1-6,H-rl*1.36,14,rl*1.36); intInk(q,wd[0]); q.beginPath(); q.arc(x1+1,H-rl*1.5,9,0,6.283); intInk(q,wd[2]); }
+ oilDab(q,2,34,22,26,'2,3,6',.6); roomPiece(q,'stone','sconce',0,0,100); }
+/** The grand stair, climbing away to the left behind the party; its landing runs on into the corner. */
+function intStairs(q,g,it){ const H=g.J-g.T; roomPiece(q,'oak','stairs',it.x+it.w/2,H+2,it.w/4.24,g.U*.52/2.17); }
 /** Dead end: an archway choked with fallen masonry, a little cold light falling in over it. */
 function intRuin(q,g,it,_out,pal){ const H=g.J-g.T,D=ROOM_DOOR,k=Math.min(it.w/D.W,g.U*.73/D.H);
  const h=Math.min(g.U*.66,k*1.12*D.H),x=it.x,y=H-h,w=k*D.W;
@@ -200,11 +116,6 @@ function intNearArt(g,look,seed,plan,S){ const s=1+(g.sF-1)*(PORTRAIT?.12:.4),y=
 function intShadow(q,x,y,r){ q.save(); q.translate(x,y); q.scale(1,.16); const g=q.createRadialGradient(0,0,2,0,0,r);
  g.addColorStop(0,'rgba(0,0,0,.7)'); g.addColorStop(1,'rgba(0,0,0,0)'); q.fillStyle=g; q.beginPath(); q.arc(0,0,r,0,6.283); q.fill();
   q.restore(); }
-/** Bars of timber or iron: every polyline inked, coloured, then given a lit and a shaded side. */
-function intBars(q,lines,lw,col){ const run=(w,c,o)=>{ q.strokeStyle=c; q.lineWidth=w; q.lineJoin='round'; q.beginPath();
-  lines.forEach(p=>p.forEach(([a,b],i)=>i?q.lineTo(a+o,b+o):q.moveTo(a+o,b+o))); q.stroke(); }; run(lw+2.6,INT_INK,0); run(lw,col,0);
- if(lw>2.4){ run(lw*.34,'rgba(0,0,0,.38)',lw*.24); run(lw*.22,'rgba(255,226,180,.3)',-lw*.24); } }
-
 /* ---- shared layers ---- */
 /** The night outside: sky, moon, the mountain and its ridge, baked once per screen size (1 canvas px = 1 stage px). */
 function intOutsideArt(g){ return intPart('out|'+g.key,12,()=>{ const w=Math.round(VW*1.1),h=Math.max(140,Math.round(g.J-g.T));

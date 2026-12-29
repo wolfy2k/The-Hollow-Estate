@@ -101,11 +101,15 @@
         for (const k of [...r.wall, ...(r.small || [])]) if (!wall[k] && !['window', 'stairs', 'portrait', 'trophy', 'sconce'].includes(k)) return i + ' asks for ' + k;
         for (const k of r.near) if (!near[k]) return i + ' asks for ' + k; }
       await DEV.toExplore(); if (!await waitFor(() => roomPicsReady() && _intArt.size)) return 'no room was painted';
-      roomPicCame(); if (_intArt.size || INT_DOOR.size) return 'the room painted without it was kept';
+      roomPicCame(); if (_intArt.size || _intParts.size || INT_DOOR.size) return 'the room painted without it was kept';
       if (!await waitFor(() => _intArt.size)) return 'the room was not painted again';
       const g = document.createElement('canvas').getContext('2d'), part = (more, open) => stillMake(g, 'test', 'k', 0, 0, 9, 9, () => {}, more, open);
       part(false, true); roomPicCame(); const half = part(true, false), job = intRoomJob(intRoomKey(EXP.room, EXP.room)); STILLS.delete('test');
       job.next(); roomPicCame(); for (const _ of job); // sheets that come between two steps
+      const g2 = intGeo(), look = intLook(EXP.map.rooms[EXP.room]), floor = intShared('floor', g2, look); _intParts.clear();
+      floor.next(); ROOM_ERA.n++; for (const _ of floor); if (_intParts.size) return 'a half painted floor was kept';
+      for (const n in WALL_STRIPS) if (!ROOM_ART[WALL_STRIPS[n][0]].at[n]) return 'no strip ' + n;
+      for (const n in FLOORS) if (!ROOM_ART[FLOORS[n][0]].at[n]) return 'no floor ' + n;
       return half ? 'a half painted still was kept' : _intArt.size ? 'a half painted room was kept' : true; });
     await step('errand: pose is valid in every layout, object and rank (on screen, on the object line, beside it)', async () => {
       await DEV.toExplore(); const bad = [];

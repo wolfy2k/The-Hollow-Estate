@@ -27,53 +27,16 @@ Object.assign(INT_ROOMS,{
 function mineLook(r){ return{boss:'wheel',entrance:'adit',curio:'stope',treasure:'orevault',rest:'chapel',empty:'sump'}[r.type]||'drift'; }
 
 /* ---- rock ---- */
-/** Height of the rock face at a lattice point: two sizes of bump, so facets catch the light in clumps. */
-function mineBump(i,j,sd){ const n=(a,b,k)=>extHash(a*3.17+b*7.93+sd*k);
- const u=i/3.2,v=j/3.2,a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b;
- const big=(n(a,b,1.3)*(1-fu)+n(a+1,b,1.3)*fu)*(1-fv)+(n(a,b+1,1.3)*(1-fu)+n(a+1,b+1,1.3)*fu)*fv;
- return big*2.1+n(i,j,2.7)*.8; }
-/** Hewn rock filling x0..x0+w, y0..y1: lit facets, ink in the deep folds, pick marks, damp. */
-function* mineRock(q,x0,w,y0,y1,col,cell,sd){ const nx=Math.ceil(w/cell)+2,ny=Math.ceil((y1-y0)/cell)+2;
- const P=(i,j)=>[x0+(i-.5+(extHash(i*5.1+j*9.7+sd)-.5)*.8)*cell,y0+(j-.5+(extHash(i*8.3+j*3.9+sd*2)-.5)*.8)*cell];
- q.save(); q.beginPath(); q.rect(x0,y0,w,y1-y0); q.clip(); q.lineWidth=1;
- for(let j=0;j<ny;j++,yield)for(let i=0;i<nx;i++){ const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1);
-  const h=[mineBump(i,j,sd),mineBump(i+1,j,sd),mineBump(i+1,j+1,sd),mineBump(i,j+1,sd)],cool=extHash(i*2.1+j*6.7+sd)*.08;
-  /** @type {any[][]} */ const tris=[[[a,b,c],(h[1]-h[0])*.34+(h[2]-h[1])*-.42],[[a,c,d],(h[2]-h[3])*.34+(h[3]-h[0])*-.42]];
-  for(const [t,s] of tris){
-   const v=clamp(.74-Number(s)*.62,.2,1.5); intPoly(q,t); const f=intMix([col[0]*(1-cool),col[1],col[2]*(1+cool)],v);
-   q.fillStyle=f; q.fill(); q.strokeStyle=v<.42?'rgba(5,7,11,.8)':f; q.lineWidth=v<.42?1.7:1; q.stroke(); }
-  if(h[0]>h[3]+.9){ q.strokeStyle='rgba(225,236,248,.2)'; q.lineWidth=1.2; q.beginPath(); q.moveTo(a[0],a[1]); q.lineTo(b[0],b[1]);
-   q.stroke(); } }
- for(let k=0;k<w*(y1-y0)/5200;k++){ const x=x0+extHash(sd+k*3.7)*w,y=y0+extHash(sd+k*8.1)*(y1-y0),n=3+(extHash(k+sd)*4|0);
-  q.strokeStyle='rgba(8,10,14,.5)'; q.lineWidth=1.5; q.beginPath(); // a row of pick marks
-  for(let m=0;m<n;m++){ q.moveTo(x+m*6,y+m*1.5); q.lineTo(x+m*6-5,y+m*1.5+11); } q.stroke();
-  q.strokeStyle='rgba(220,232,244,.13)'; q.lineWidth=1; q.beginPath();
-  for(let m=0;m<n;m++){ q.moveTo(x+m*6+1.4,y+m*1.5); q.lineTo(x+m*6-3.6,y+m*1.5+11); } q.stroke(); }
- q.restore(); }
 /** The wall of a chamber: rock, seams of ore, seeping water, and the timbered roof. */
-function* mineWall(q,W,g,p,seed){ const H=g.J-g.T,top=g.top-g.T,U=g.U;
- yield* mineRock(q,0,W,0,H+2,p.rock,clamp(U*.075,17,34),seed+3);
+function* mineWall(q,W,g,p,seed){ const H=g.J-g.T,top=g.top-g.T,U=g.U; wallRock(q,W,H,p.rock,seed); yield;
  for(let i=0;i<W/46;i++){ const x=extHash(seed+i*2.1)*W,y=top+extHash(seed+i*4.7)*U,r=24+extHash(i*9.1+seed)*80;
   const m=q.createRadialGradient(x,y,1,x,y,r),c=extHash(i*6.3)>.3?'4,7,12,.34':'150,190,200,.1';
   m.addColorStop(0,`rgba(${c})`); m.addColorStop(1,`rgba(${c.replace(/,[^,]*$/,',0')})`); q.fillStyle=m; q.fillRect(x-r,y-r,r*2,r*2); }
  for(let i=0;i<W/60;i++){ const x=extHash(seed+i*6.1)*W,y=top+U*(.1+.3*extHash(i*3.3+seed)),l=U*(.2+.4*extHash(i+seed)); // seeping water
   intFade(q,x,y,2+extHash(i*2.2)*3,l,0,y,0,y+l,[[0,'rgba(150,205,215,0)'],[.3,'rgba(150,205,215,.2)'],[1,'rgba(150,205,215,0)']]); }
  mineRifts(q,W,top,U,p,seed);
- yield; intTexture(q,0,0,W,H+2,.62); yield; mineRoof(q,W,top,p.wood,U,seed);
+ yield; wallRoof(q,W,top,U); yield;
  intFade(q,0,H-U*.22,W,U*.22+2,0,H-U*.22,0,H,[[0,'rgba(3,5,9,0)'],[1,'rgba(3,5,9,.5)']]); }
-/** Roof: lagging boards in the dark behind heavy cap beams, rock dust sifting between them. */
-function mineRoof(q,W,top,wood,U,seed){ const h=U*.085; q.fillStyle='#06080b'; q.fillRect(0,0,W,top+h*.4);
- for(let x=-10,i=0;x<W;x+=34,i++){ const v=extHash(seed+i*3.1); q.fillStyle=v>.5?'#18120d':'#100c09'; q.fillRect(x,0,31,top+h*(.2+v*.5));
-  q.fillStyle='rgba(170,130,90,.1)'; q.fillRect(x,0,1.6,top); }
- intFade(q,0,top,W,h,0,top,0,top+h,[[0,wood[2]],[.35,wood[0]],[1,wood[1]]]); q.save(); q.beginPath(); q.rect(0,top,W,h); q.clip();
- q.strokeStyle='rgba(8,5,3,.5)'; q.lineWidth=1; for(let i=0;i<W/24;i++){ const x=extHash(seed+i*7.3)*W,y=top+extHash(i*2.9+seed)*h;
-  q.beginPath(); q.moveTo(x,y); q.quadraticCurveTo(x+30,y+extHash(i)*5-2,x+70,y); q.stroke(); } q.restore();
- for(let x=W*.04,i=0;x<W;x+=U*.62,i++){ const w=h*.95;
-  intPoly(q,[[x-w/2,top-h*.5],[x+w/2,top-h*.5],[x+w*.42,top+h*1.35],[x-w*.42,top+h*1.35]]); // beam ends
-  intInk(q,wood[0],1.8); q.strokeStyle='rgba(8,5,3,.6)'; q.lineWidth=1; q.beginPath(); q.ellipse(x,top+h*.5,w*.26,h*.34,0,0,6.283);
-  q.ellipse(x,top+h*.5,w*.12,h*.16,0,0,6.283); q.stroke(); }
- q.strokeStyle=INT_INK; q.lineWidth=1.8; q.strokeRect(-4,top,W+8,h);
- intFade(q,0,top+h,W,h*3,0,top+h,0,top+h*4,[[0,'rgba(2,3,7,.76)'],[1,'rgba(2,3,7,0)']]); }
 /** Seams of ore breaking down the wall, in the colour of the place's ore. */
 function mineRifts(q,W,top,U,p,seed){ q.save(); q.globalAlpha=.8;
  for(let i=0;i<Math.ceil(W/420);i++){ const k=U*(.2+.08*extHash(i*3.7+seed)),x=extHash(seed*1.3+i*5.9)*W; // two units from top to tip
@@ -81,31 +44,12 @@ function mineRifts(q,W,top,U,p,seed){ q.save(); q.globalAlpha=.8;
  q.restore(); }
 /** Trodden rock with a cart track along the party's line. Pools are laid on top per room (minePool). */
 function* mineFloor(g,look,S){ const p=INT_PAL[look],mx=VW*.34,x=-mx,w=VW+mx*2,y=g.J-1,h=VH+64-y,{c,q}=intCanvas(w,h,S),r=p.rock;
- q.translate(-x,-y); intFade(q,x,y,w,h,0,y,0,y+h,[[0,intMix(r,.34)],[.5,intMix(r,.52)],[1,intMix(r,.3)]]);
- const sM=g.sAt(VH+66); // flat slabs, each a lit plate in perspective
- for(let i=0;i<150;i++){ if(i%40===39)yield;
-  const s=1+(sM-1)*Math.pow(extHash(i*3.7),1.5),yy=g.yAt(s),k=(yy-g.Hz)/(g.J-g.Hz),b=(16+extHash(i*7.1)*44)*k,
-  X=x+extHash(i*5.3)*w;
-  const v=.42+.36*extHash(i*9.9),e=b*(.16+.1*extHash(i));
-   intPoly(q,[[X-b,yy],[X-b*.5,yy-e],[X+b*.6,yy-e*.9],[X+b,yy],[X+b*.4,yy+e*.8],[X-b*.6,yy+e]]);
-  q.fillStyle=intMix(r,v); q.fill(); q.strokeStyle='rgba(5,7,11,.6)'; q.lineWidth=1.3; q.stroke();
-  q.strokeStyle='rgba(215,228,240,.12)'; q.lineWidth=1; q.beginPath(); q.moveTo(X-b*.5,yy-e+1); q.lineTo(X+b*.6,yy-e*.9+1); q.stroke(); }
- yield; mineTrack(q,g,p); yield;
- intTexture(q,x,y,w,h,.62); yield;
+ q.translate(-x,-y); yield* floorLay(q,g,'slabs',PORTRAIT?24:78,PORTRAIT?.07:.062,S,x,y,w,h);
+ wallWash(q,x,y,w,h,y,y+h,[[0,r],[1,r]],1.45); yield;
+ floorTrack(q,PORTRAIT?FLOOR-24:g.yAt(1+(g.sF-1)*.66),PORTRAIT?FLOOR+24:g.yAt(1+(g.sF-1)*1.26)); yield;
  intFade(q,x,y,w,h,0,y,0,y+(FLOOR-g.J)*.5+10,[[0,'rgba(2,3,7,.74)'],[1,'rgba(2,3,7,0)']]);
  intFade(q,x,FLOOR+10,w,VH+64-FLOOR,0,FLOOR+10,0,VH+60,[[0,'rgba(3,4,8,0)'],[1,'rgba(3,4,8,.72)']]);
  return{c,x,y,w,h}; }
-/** Cart track: sleepers across, two worn rails along the wall, where the estate lays its carpet. */
-function mineTrack(q,g,p){ const a=PORTRAIT?g.sAt(FLOOR-24):1+(g.sF-1)*.66,b=PORTRAIT?g.sAt(FLOOR+24):1+(g.sF-1)*1.26;
- const X=(u,s)=>g.C+u*g.spr(s),st=PORTRAIT?24:62,n=Math.ceil(VW*.9/st)+2,ya=g.yAt(a),yb=g.yAt(b),d=yb-ya;
- for(let i=-n;i<n;i++){ if(extHash(i*3.3)>.93)continue; const u=i*st,o=(extHash(i*7.1)-.5)*6,w=st*.36;
-  intPoly(q,[[X(u,a)+o,ya-d*.16],[X(u+w,a)+o,ya-d*.16],[X(u+w,b)-o,yb+d*.2],[X(u,b)-o,yb+d*.2]]);
-   intInk(q,extHash(i)>.5?p.wood[0]:p.wood[1],1.5);
-  q.strokeStyle='rgba(215,180,140,.16)'; q.lineWidth=1.2; q.beginPath(); q.moveTo(X(u,a)+o+1,ya-d*.16); q.lineTo(X(u,b)-o+1,yb+d*.2);
-   q.stroke(); }
- for(const [y,t] of [[ya+d*.06,3.6],[yb-d*.06,5.4]]){ q.fillStyle='rgba(2,3,6,.6)'; q.fillRect(-VW*.34,y+t*.7,VW*1.68,t*.9);
-  q.fillStyle=INT_INK; q.fillRect(-VW*.34,y-t/2-1.2,VW*1.68,t+2.4); q.fillStyle='#6a5146'; q.fillRect(-VW*.34,y-t/2,VW*1.68,t);
-  q.fillStyle='rgba(225,235,245,.5)'; q.fillRect(-VW*.34,y-t/2,VW*1.68,t*.34); } }
 /** The room mirrored in its standing water: the baked wall upside down, cut to pools, laid on the floor row by row in its perspective
  *  (so mineWater only sways it: no steps down the sides). */
 function* minePool(g,look,seed,wall,S){ const wet=INT_PAL[look].wet,W=g.xR-g.xL,h=Math.min(VH+40-g.J,g.U*.8),s=Math.min(1,S),

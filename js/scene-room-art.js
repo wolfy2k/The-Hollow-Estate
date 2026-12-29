@@ -8,7 +8,7 @@
 const ROOM_TINT=/** @type {Map<string,HTMLCanvasElement>} */(new Map());
 onCanvasesLost(()=>ROOM_TINT.clear());
 /** A sheet came late: whatever was painted without it is painted again. */
-function roomPicCame(){ for(const m of [INT_DOOR,INT_SIDE,ROOM_TINT,_intArt,_intJobs,EXT_RIDGE,SUM_TILE])m.clear();
+function roomPicCame(){ for(const m of [INT_DOOR,INT_SIDE,ROOM_TINT,_intArt,_intParts,_intJobs,EXT_RIDGE,SUM_TILE])m.clear();
  for(const k of CAMP_BAKE.keys())if(k.startsWith('drift|'))CAMP_BAKE.delete(k);
  ROOM_ERA.n++; stillsAgain(); }
 const roomPic=sheet=>picOf(`assets/r-${sheet}.webp`,roomPicCame);
@@ -16,7 +16,7 @@ const roomPic=sheet=>picOf(`assets/r-${sheet}.webp`,roomPicCame);
 function roomSheets(){ if(!EXP)return['chest'];
  if(isExterior())return['chest','road','camp','sign','wood','way','sky',...(PORTRAIT?['snow']:[])];
  if(summitOn())return['chest','sign','summit','rime','snow','sky'];
- return['chest','rooms',...(mineOn()?['mine','minefinds']:['door','curios','finds',...(prisonOn()?['prison']:[])])]; }
+ return['chest','rooms',...(mineOn()?['mine','minefinds','rock']:['door','curios','finds','stone',...(prisonOn()?['prison']:['oak'])])]; }
 /** Are they there? Asking is what fetches them; those of the last place are let go. */
 function roomPicsReady(){ const on=roomSheets(); for(const s in ROOM_ART)if(!on.includes(s))PICS.delete(`assets/r-${s}.webp`);
  return on.map(roomPic).every(Boolean); }
@@ -32,7 +32,7 @@ function roomTinted(pic,sheet,name,c){ const key=[sheet,name,c].join('|'),had=RO
  const [sx,sy,w,h]=ROOM_ART[sheet].at[name],m=204/Math.max(...c),{c:to,q}=intCanvas(w,h,1); q.drawImage(pic,sx,sy,w,h,0,0,w,h);
  q.globalCompositeOperation='multiply'; q.fillStyle=intMix(c,m); q.fillRect(0,0,w,h);
  q.globalCompositeOperation='destination-in'; q.drawImage(pic,sx,sy,w,h,0,0,w,h);
- if(ROOM_TINT.size>3)ROOM_TINT.clear(); ROOM_TINT.set(key,to); return to; }
+ if(ROOM_TINT.size>16)ROOM_TINT.clear(); ROOM_TINT.set(key,to); return to; }
 /** A find of the party on its ground point, 100 px per unit. */
 const propPic=(ctx,sheet,name,x,y)=>roomPiece(ctx,sheet,name,x,y,100);
 /** A part of a find that hangs from or turns about (px,py), both from the ground point, by `a` radians. */
@@ -63,7 +63,7 @@ function roomWall(kind,T=ROOM_WALL){ const p=T[kind]; return(q,g,it,out)=>{ cons
   roomPiece(q,p.of||'rooms',p.n[Math.round(it.seed)%p.n.length],x,y,kx*side,ky); q.restore();
   for(const [a,b,k,r] of p.lit||[])out.flames.push({...at(a,b),k:k*kx/150,r});
   for(const [a,b,r] of p.gl||[])out.glints.push({...at(a,b),r:r*kx});
-  if(kind==='hearth')intSkull(q,x,y-ky*2.05,kx*.126);
+  if(kind==='hearth')roomPiece(q,'oak','stag',x,y-ky*2.05,kx*.63);
   if(kind==='fire')out.flames.push({x:g.xL+x,y:g.T+y-.15*ky,k:clamp(g.U/390,.6,1.15)*2.4,r:95,logs:kx*.0112}); }; }
 
 /* ---- furniture on the floor ---- */

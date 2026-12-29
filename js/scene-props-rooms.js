@@ -4,14 +4,6 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** A candle stump with runs of wax, foot at (x,y). */
-function pCandle(g,x,y,w,h,seed=1){ const f=g.createLinearGradient(x-w/2,0,x+w/2,0); f.addColorStop(0,'#fff0cc');
- f.addColorStop(.5,'#d9c79a'); f.addColorStop(1,'#8a7750');
- g.beginPath(); g.moveTo(x-w/2,y); g.lineTo(x-w/2,y-h+2); g.quadraticCurveTo(x,y-h-2,x+w/2,y-h+1); g.lineTo(x+w/2,y); g.closePath();
-  intInk(g,f,1);
- g.fillStyle='#f3e4bb'; for(let i=0;i<3;i++){ const px=x-w/2+w*(.15+.35*i),l=h*(.2+.45*extHash(seed+i*3.1)); g.beginPath();
-  g.roundRect(px-1.2,y-h,2.4,l,1.2); g.fill(); }
- g.strokeStyle='#1a120a'; g.lineWidth=1; g.beginPath(); g.moveTo(x,y-h); g.lineTo(x+.6,y-h-3.4); g.stroke(); }
 /** A live candle flame, its wick at (x,y): blue foot, orange body, white heart, a soft halo r wide. */
 function pFlame(ctx,t,x,y,k=1,ph=0,r=44){ const f=flameFlicker(t,ph),sw=reducedMotion()?0:Math.sin(t*4.3+ph)*1.1*k; ctx.save();
  ctx.globalCompositeOperation='lighter';

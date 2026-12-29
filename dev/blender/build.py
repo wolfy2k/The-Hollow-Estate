@@ -28,6 +28,9 @@ SHEETS=dict(
  way=dict(model='wood',px=200,to=150,names=W('way shore floe floe2 floe3'),wrap=W('way shore'),kw=dict(SOFT,lohi=(-2.7,.95),k_out=.008,brush=.3,hatch=.14,cold=(.24,.33,.48)),fade={'shore':.16},
   tone={'way':(.60,.68,.81),'shore':(.62,.71,.84),'floe':(.46,.58,.76),'floe2':(.46,.58,.76),'floe3':(.46,.58,.76)}),
  sky=dict(model='sky',px=110,to=90,names=W('cloud cloud2 cloud3 veil veil2 storm'),mist=1,kw={}),
+ stone=dict(model='walls',px=200,to=120,names=W('ashlar vault pier slit sconce tiles'),wrap=['ashlar'],kw=dict(SOFT,lohi=(-2.9,.75),brush=.3,hatch=.12,k_in=.0034,k_out=.006)),
+ oak=dict(model='walls',px=200,to=120,names=W('plaster panel beam window brick brick2 brick3 curtain curtain2 rod boards stairs stag rug rug.gold'),wrap=W('plaster panel beam rug rug.gold'),kw=dict(SOFT,lohi=(-2.9,.75),brush=.3,hatch=.12,k_in=.0034,k_out=.006)),
+ rock=dict(model='walls',px=200,to=120,names=W('rockface roof slabs track'),wrap=W('rockface roof track'),kw=dict(SOFT,lohi=(-2.9,.75),brush=.3,hatch=.12,k_in=.0034,k_out=.006)),
  curios=dict(model='summit',px=230,to=180,names=W('easel frame grave feast booth booth.curtain rubble choke')),
  finds=dict(model='summit',px=230,to=180,names=W('cot keyrack keyrack.k0 keyrack.k1 keyrack.k2 keyrack.k3 keyrack.k4')))
 def models(names):

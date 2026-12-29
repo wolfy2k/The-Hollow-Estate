@@ -58,7 +58,7 @@ const RULES = [
   [/^js\/(expedition-(exterior|camp|paths|people|map-land|dark|gate|curio|walk|finish|map|map-plan|wager)|locations|scene-exterior[\w-]*|scene-camp-gather)\.js$/, ['road', 'location', 'mine', 'summit', 'perf']],
   [/^js\/expedition-summit\.js$/, ['summit', 'campaign', 'location']],
   [/^js\/(combat[\w-]*|scene-omens|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],
-  [/^js\/(scene-interior[\w-]*|scene-room-art|data-room-art)\.js$|^assets\/r-/, ['campaign', 'control', 'errand', 'road', 'location', 'mine', 'summit', 'perf']],
+  [/^js\/(scene-interior[\w-]*|scene-room-(art|walls)|data-room-art)\.js$|^assets\/r-/, ['campaign', 'control', 'errand', 'road', 'location', 'mine', 'summit', 'perf']],
   [/^js\/scene-fx-(draw|aura)\.js$/, ['perf', 'campaign', 'mine', 'summit']],
   [/^js\/scene-(press|paint|poses|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand']],
   [/^js\/(pictures|scene-(still|sheet|ahead|bg|bg-fx|quality|render|plates|passes|fx|lantern-art))\.js$/,

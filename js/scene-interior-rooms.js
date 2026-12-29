@@ -22,33 +22,12 @@ const INT_PIECES=()=>({...ROOM_WALL_PIECES,slit:intSlit,ghost:intGhost});
 function intMix(c,v){ return `rgb(${c.map(x=>clamp(Math.round(x*v),0,255)).join()})`; }
 
 /* ---- stone rooms ---- */
-/** Dressed blocks in uneven courses: the vault and the cellar. */
-function intStoneWall(q,W,y0,y1,col,U,seed){ const bh=clamp(U*.092,20,40); q.fillStyle='#0b0d11'; q.fillRect(0,y0,W,y1-y0);
- for(let y=y0,j=0;y<y1;j++){ const h=Math.min(y1-y,bh*(.82+.36*extHash(seed+j*3.3)));
-  for(let x=-extHash(seed+j*7.1)*bh*2,i=0;x<W;i++){ const v=extHash(seed+i*5.3+j*11.9),w=bh*(1.2+1.5*extHash(i*2.7+j*4.1+seed));
-   q.fillStyle=intMix(col,.66+.6*v); q.beginPath(); q.roundRect(x+1,y+1,w-2,h-2,3); q.fill();
-   q.fillStyle='rgba(220,230,242,.13)'; q.fillRect(x+3,y+1.5,w-6,1.5); q.fillStyle='rgba(0,0,0,.36)'; q.fillRect(x+2,y+h-4,w-4,2.6);
-   if(v>.86){ q.fillStyle='rgba(0,0,0,.45)'; intPoly(q,[[x+w,y],[x+w-9,y],[x+w-4,y+8],[x+w,y+11]]); q.fill(); } // chipped corner
-   x+=w; }
-  y+=h; } }
-/** Low barrel vault over the stone rooms: ribs springing from corbels, dark between them. */
-function intVaultTop(q,W,top,col,U){ const n=Math.max(2,Math.round(W/(U*.95))),st=W/n,h=U*.16;
- for(let i=0;i<n;i++){ const x=i*st; q.beginPath(); q.moveTo(x,-2); q.lineTo(x,top+h); q.quadraticCurveTo(x+st/2,top-h*.75,x+st,top+h);
-  q.lineTo(x+st,-2); q.closePath(); q.fillStyle='#07090c'; q.fill();
-  for(const [lw,c] of [[13,INT_INK],[10,intMix(col,.74)],[2,intMix(col,1.2)]]){ q.strokeStyle=String(c); q.lineWidth=Number(lw);
-   q.beginPath(); q.moveTo(x,top+h); q.quadraticCurveTo(x+st/2,top-h*.75,x+st,top+h); q.stroke(); } }
- for(let i=0;i<=n;i++){ intPoly(q,[[i*st-15,top+h-5],[i*st+15,top+h-5],[i*st+8,top+h+13],[i*st-8,top+h+13]]);
-  intInk(q,intMix(col,.9),1.5); }
- intFade(q,0,top+h*.2,W,h*2.2,0,top+h*.2,0,top+h*2.4,[[0,'rgba(2,3,7,.5)'],[1,'rgba(2,3,7,0)']]); }
 /** A small barred opening high under the vault; the moon still finds it. */
-function intSlit(q,g,it,out){ const w=it.w*.42,h=g.U*.2,x=it.x,y=g.top-g.T+g.U*.2,hw=w/2; doorArch(q,x,hw+9,y-9,y+h+7);
- intInk(q,'#4a525e',2);
+function intSlit(q,g,it,out,pal){ const w=it.w*.42,h=g.U*.2,x=it.x,y=g.top-g.T+g.U*.2,hw=w/2; doorArch(q,x,hw+16,y-14,y+h+12);
+ q.fillStyle='rgba(2,4,8,.34)'; q.fill();
  q.globalCompositeOperation='destination-out'; doorArch(q,x,hw,y,y+h); q.fillStyle='#000'; q.fill();
   q.globalCompositeOperation='source-over';
- out.wins.push({x:g.xL+x-hw,y:g.T+y,w,h}); doorArch(q,x,hw,y,y+h); q.strokeStyle=INT_INK; q.lineWidth=2.4; q.stroke();
- intBars(q,[.2,.5,.8].map(f=>[[x-hw+w*f,y+(f===.5?1:h*.14)],[x-hw+w*f,y+h]]),3,'#2b313b');
- q.fillStyle='#dfeaf5'; q.beginPath(); q.ellipse(x,y+h+1,hw,4,0,Math.PI,0); q.fill(); }
-
+ out.wins.push({x:g.xL+x-hw,y:g.T+y,w,h}); roomPiece(q,'stone','slit',x,y+h,w/.63,h/.84,pal.stone||null); }
 /* ---- the empty room ---- */
 /** Where a picture hung for a hundred years: clean paper, a nail, sometimes its frame on the floor. */
 function intGhost(q,g,it){ const w=it.w*.6,h=w*1.35,x=it.x,y=g.top-g.T+g.U*.17; q.fillStyle='rgba(190,205,222,.13)';
