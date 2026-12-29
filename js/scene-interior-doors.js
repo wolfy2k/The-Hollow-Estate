@@ -10,10 +10,8 @@ function intDoorSeed(d){ return(d.id==null?5:d.id)%6; }
 /** The picture of the leaves came after doors had been painted without it: they are painted again. */
 function intLeavesCame(){ INT_DOOR.clear(); INT_SIDE.clear(); stillsAgain(); }
 const intLeavesPic=()=>picOf('assets/door.webp',intLeavesCame);
-/** Do the leaves turn on their hinges? Those of the estate do. */
-const intHinged=()=>!mineOn()&&!prisonOn();
-/** Baked doorway of size w×h: `frame` (passage + stone + sill) and `leaves` (closed timber), same canvas box; `rest`: the estate's
- *  whole doorway with its leaves ajar or open. LRU. */
+/** Baked doorway of size w×h: `frame` (passage + stone + sill) and `leaves` (closed timber), same canvas box; `rest`: the whole
+ *  doorway with its leaves ajar or open; `dark`: how dark a leaf gets as it turns away (one of bars hardly). LRU. */
 function intDoorParts(w,h,seed){ const rock=mineOn(),bars=prisonOn(),key=(rock?'m':bars?'p':'')+w+'x'+h+':'+seed; let a=INT_DOOR.get(key);
  if(a){ INT_DOOR.delete(key); INT_DOOR.set(key,a); return a; }
  const S=1.5,P=INT_RIM+12,T=Math.ceil(INT_RIM*1.15+18),cw=w+P*2,ch=h+T+14,x=P+w/2,DF=T+h;
@@ -24,7 +22,7 @@ function intDoorParts(w,h,seed){ const rock=mineOn(),bars=prisonOn(),key=(rock?'
  else{ intPassage(f.g,x,T,w,h,DF); doorStones(f.g,x,T,w,h,DF,seed,INT_RIM); doorSillArt(f.g,x,w,DF,seed,INT_RIM);
   if(bars)prisonGate(l.g,x,T,w,h,DF); else doorLeaves(l.g,intLeavesPic(),x,T,w,h,DF);
   doorShade(l.g,x,T,w,h,DF); }
- a={frame:f.c,leaves:l.c,S,P,T,cw,ch,w,h,rest:{}}; INT_DOOR.set(key,a);
+ a={frame:f.c,leaves:l.c,S,P,T,cw,ch,w,h,rest:{},dark:bars?.35:1}; INT_DOOR.set(key,a);
  if(INT_DOOR.size>18)INT_DOOR.delete(INT_DOOR.keys().next().value);
  return a; }
 /** What stands behind an open door: the thickness of the wall, a worn floor and a far arch with a breath of cold light. */
@@ -44,19 +42,9 @@ function intPassage(g,x,y,w,h,DF){ const hw=w/2;
  g.restore(); }
 /** Draw a doorway standing on (x,DF); open 0 closed … 1 wide open. */
 function intDoorFlat(g,p,x,DF,open){ const ox=x-p.w/2-p.P,oy=DF-p.h-p.T;
- if(open>.01&&intHinged()){ const rests=open===.3||open===1;
-  if(rests)g.drawImage(intDoorRest(p,open),ox,oy,p.cw,p.ch); else intDoorSwing(g,p,x,DF,open); return; }
- g.drawImage(p.frame,ox,oy,p.cw,p.ch);
- if(open<=.01){ g.drawImage(p.leaves,ox,oy,p.cw,p.ch); return; }
- const k=Math.cos(open*1.36),hw=p.w/2,S=p.S,half=(p.P+hw)*S,H=p.leaves.height;
- g.save(); intDoorShape(g,x,hw,DF-p.h,DF); g.clip();
- const ajar=open<.5; // ajar: only the right leaf has moved
- g.drawImage(p.leaves,p.P*S,0,hw*S,H,x-hw,oy,hw*(ajar?1:k),p.ch);
- const rw=hw*(ajar?Math.cos(open*2.2):k); g.drawImage(p.leaves,half,0,hw*S,H,x+hw-rw,oy,rw,p.ch);
- g.fillStyle=`rgba(3,4,8,${.5*open})`; if(!ajar)g.fillRect(x-hw,oy,hw*k,p.ch); g.fillRect(x+hw-rw,oy,rw,p.ch);
- g.fillStyle='rgba(255,206,140,.16)'; g.fillRect(x+hw-rw,oy,1.4,p.ch);
- g.restore(); }
-/** The estate's leaves were painted for an eye this high and this far away, before an opening of W by H. */
+ if(open===.3||open===1)g.drawImage(intDoorRest(p,open),ox,oy,p.cw,p.ch); else if(open>.01)intDoorSwing(g,p,x,DF,open);
+ else for(const c of [p.frame,p.leaves])g.drawImage(c,ox,oy,p.cw,p.ch); }
+/** The leaves turn before an eye this high and this far away, in an opening of W by H (as the estate's were painted). */
 const INT_LEAF={W:1.28,H:2.88,eye:1.9,far:8.5};
 /** How far a leaf has turned (radians) when the door is `open` (0..1). The right one (side 1) leads. */
 const intLeafTurn=(open,side)=>side>0?1.47*Math.min(1,(open/.92)**.8):1.4*Math.max(0,(open-.22)/.78)**.9;
@@ -66,10 +54,10 @@ function intLeaf(g,p,x,DF,side,turn){ const E=INT_LEAF,n=22,hw=p.w/2,k=p.w/E.W,c
  const far=r=>E.far/(E.far+r/k*s),X=r=>x+side*(hw-r*c)*far(r); // r: how far from the hinge
  for(let i=0;i<n;i++){ const r=hw*i/n,a=X(r),b=X(r+hw/n),f=far(r+hw/n/2),l=Math.min(a,b)-.3,w=Math.abs(a-b)+.6,y=ey+(oy-ey)*f;
   g.drawImage(p.leaves,side>0?mid+(hw-r)*p.S-sw:mid-(hw-r)*p.S,0,sw,p.leaves.height,l,y,w,p.ch*f);
-  g.fillStyle=`rgba(3,4,9,${s*((side>0?.2:.46)+.3*i/n)})`; g.fillRect(l,y,w,p.ch*f); }
+  g.fillStyle=`rgba(3,4,9,${s*p.dark*((side>0?.2:.46)+.3*i/n)})`; g.fillRect(l,y,w,p.ch*f); }
  const e=X(hw),f=far(hw),y=ey+(DF-p.h-ey)*f; g.fillStyle='rgba(4,6,10,.9)'; g.fillRect(e-(side>0?1.2:.4),y,1.6,p.h*f); // its edge
  g.fillStyle=`rgba(255,206,140,${side>0?.24*s:.08*s})`; g.fillRect(e+(side>0?.4:-1.2),y,1,p.h*f); }
-/** The estate's doorway with its leaves on the move. */
+/** The doorway with its leaves on the move. */
 function intDoorSwing(g,p,x,DF,open){ g.drawImage(p.frame,x-p.w/2-p.P,DF-p.h-p.T,p.cw,p.ch); g.save();
  intDoorShape(g,x,p.w/2,DF-p.h,DF); g.clip(); for(const side of [-1,1])intLeaf(g,p,x,DF,side,intLeafTurn(open,side)); g.restore(); }
 /** ...and at rest, ajar or wide open: painted once. */
@@ -133,11 +121,11 @@ function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.c
    s.doors.push({id:d.id,x:x0,y:B.y-44,w:tw,h:B.h+54}); }
   if(d.kind==='wall')s.doorLabelBottom=Math.max(s.doorLabelBottom||0,B.y-16); }
  return out; }
-/** The live light of the doorways: under the leaves of the unexplored, all around the one pointed at. In the estate it goes out as
- *  the leaves begin to turn.
+/** The live light of the doorways: under the leaves of the unexplored, all around the one pointed at. It goes out as the leaves
+ *  begin to turn.
  *  lit(x,y): how much of a light there shows (where the floor's shading is under it already). */
 function intDoorsGlow(ctx,t,doors,lit=null){ const gp=reducedMotion()?.5:.5+.5*Math.sin(t*2.1); ctx.save();
- const base=ctx.globalAlpha,shut=o=>o.hover||!intHinged()?1:clamp(1-o.open*8,0,1);
+ const base=ctx.globalAlpha,shut=o=>o.hover?1:clamp(1-o.open*8,0,1);
  for(const o of doors)if((o.r&&!o.r.visited||o.hover)&&shut(o)>0){ ctx.globalAlpha=(lit?lit(o.B.x,o.B.y+o.B.h):base)*shut(o);
   intDoorGlow(ctx,o.B,o.hover,gp*(EXP.combat?.4:1)); }
  ctx.restore(); }
