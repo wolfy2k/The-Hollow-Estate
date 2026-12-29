@@ -2,7 +2,8 @@
    The page of the Stagecoach. Like every house page: its facts, its upgrade, then what it is for: this week's arrivals on the left and
    the whole page of the chosen one beside them (figure, numbers, skills with their Preview), before anybody is hired. The hero's page
    is made of the pieces of the Roster (village-roster.js, village-skills.js); the rules (recruit, shuffleCoach) stay in hub-roster.js.
-   The window scrolls as a whole and Recruit stands at its foot. Phones: the list and the hero one at a time, as in the Roster.
+   The window scrolls as a whole and Recruit stands at its foot. Phones: the list and the hero one at a time, as in the Roster;
+   upright ones have the arrows and the way back at the foot too.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -43,12 +44,17 @@ function coachShuffleHTML(){ const sh=shuffleCost();
 function coachHeroHTML(h){ return `<section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${
  heroHeadHTML(h,G.coach.length,{step:'coachStep',back:'coachBack',all:Tx('All arrivals'),
   more:`<p class="role-line">${roleLine(h.cls)}</p>${coachHaveHTML(h)}`})}${heroStatsHTML(h)}${heroKitHTML(h)}</section>`; }
-/** The foot: who it is about, or why it cannot be, and the one button that hires. */
-function coachFoot(h){ const cost=recruitCost(h),full=G.roster.length>=rosterCap(),poor=G.gold<cost;
- return uiFoot([{label:Tx('Recruit {h}{cost}',{...heroT(h),cost:cost?` · ${cost}g`:''}),act:'recruit',a1:G.coach.indexOf(h),tone:'primary',
-   disabled:full||poor,aria:Tx('Recruit {h}, {name}, {cost} gold',{...heroTF(h),name:CLASSES[h.cls].name,cost})}],
-  {info:`<span>${esc(h.name)}</span><span${full||poor?' class="warn"':''}>${full?Tx('The roster is full'):poor?Tx('Need {cost}g',{cost})
-   :heroClassLine(h)}</span>`}); }
+/** The foot: who it is about, or why it cannot be, and the button that hires. Upright phones (.ph; the rest is .pc): the arrows and the
+    way back to the list stand there as in the Roster (rosFoot), and Recruit says the price or the reason itself. */
+function coachFoot(h){ const cost=recruitCost(h),full=G.roster.length>=rosterCap(),poor=G.gold<cost,many=G.coach.length>1;
+ const why=full?Tx('The roster is full'):poor?Tx('Need {cost}g',{cost}):'';
+ const say=Tx('Recruit {h}{cost}',{...heroT(h),cost:cost?` · ${cost}g`:''});
+ return uiFoot([{label:Tx('All arrivals'),act:'coachBack',cls:'ph'},
+  {label:`<span class="pc">${say}</span><span class="ph">${Tx('Recruit')}<small>${why||(cost?`${cost}g`:Tx('Free'))}</small></span>`,
+   act:'recruit',a1:G.coach.indexOf(h),tone:'primary',disabled:!!why,
+   aria:Tx('Recruit {h}, {name}, {cost} gold',{...heroTF(h),name:CLASSES[h.cls].name,cost})}],
+  {cls:many?'':'solo',info:`<span class="pc">${esc(h.name)}</span><span class="pc${why?' warn':''}">${why||heroClassLine(h)}</span>${
+   many?`<span class="ph">${rosArrows('coachStep',heroSays())}</span>`:''}`}); }
 function pageCoach(up){ const h=coachSel(),full=G.roster.length>=rosterCap();
  return pgChips([Tx('Roster {length}/{rosterCap}',{length:G.roster.length,rosterCap:rosterCap()}),
    {t:Tx('{x} arrivals a week, one always Level 1',{x:3+G.upgrades.coach}),

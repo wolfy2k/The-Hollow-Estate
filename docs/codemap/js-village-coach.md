@@ -1,3 +1,3 @@
-# js/village-coach.js · 77 lines
+# js/village-coach.js · 83 lines
 The page of the Stagecoach. Like every house page: its facts, its upgrade, then what it is for: this week's arrivals on the left and
-Functions: coachSel:10 coachTurns:12 coachClass:15 coachHaveHTML:18 coachRow:21 coachMissingHTML:28 coachShuffleHTML:36 coachHeroHTML:43 coachFoot:47 pageCoach:52 coachShown:64 coachPick:68 coachBack:71 coachStep:73 heroAgain:75
+Functions: coachSel:11 coachTurns:13 coachClass:16 coachHaveHTML:19 coachRow:22 coachMissingHTML:29 coachShuffleHTML:37 coachHeroHTML:44 coachFoot:49 pageCoach:58 coachShown:70 coachPick:74 coachBack:77 coachStep:79 heroAgain:81

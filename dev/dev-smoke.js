@@ -167,6 +167,16 @@
       G.gold = 0; villageModal('coach'); if (!foot().disabled || !/Need/.test(box('.foot-info .warn').textContent)) return 'a veteran without the gold';
       G.roster = Array.from({ length: rosterCap() }, () => newHero('knight')); villageModal('coach'); if (!foot().disabled || !/full/.test(box('.foot-info .warn').textContent)) return 'a full roster can hire';
       G.coach = []; villageModal('coach'); const none = !!box('.foot') || !box('[data-act="shuffleCoach"]'); closeModal(); return !none || 'an empty coach'; });
+    await step('stagecoach, upright phone: the arrows, the way back and Recruit stand in one row at the foot, as in the Roster', async () => {
+      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      await toHub({}); G.gold = 0; G.coach = [newHero('cantor', 0), newHero('witch', 2)]; villageHouse('coach'); const box = q => $('#modal-root .coach ' + q), seen = e => !!e && e.getClientRects().length > 0;
+      if (seen(box('.foot')) || seen(box('.ros-detail'))) return 'it does not start with the list'; const l = G.coach; box(`.ros-row[data-a1="${l[0].id}"]`).click();
+      if ($$('#modal-root .hp-head :is(.ros-nav,.ros-back)').some(seen)) return 'arrows above the hero too';
+      const b = $$('#modal-root .coach .foot .btn').filter(seen), r = b.map(e => e.getBoundingClientRect()), f = box('.foot').getBoundingClientRect();
+      if (b.map(e => e.dataset.act).join() !== 'coachStep,coachStep,coachBack,recruit') return 'the foot has ' + b.map(e => e.dataset.act);
+      if (r.some((x, i) => x.left < f.left || x.right > f.right + 1 || i && x.left < r[i - 1].right - 1) || b.some(e => e.scrollWidth > e.clientWidth + 1)) return 'the buttons do not fit';
+      b[1].click(); if (box('.ros-detail').dataset.is !== l[1].id || !/Need 200g/.test(box('.foot [data-act="recruit"]').innerText)) return 'the arrow does not step, or the reason is missing';
+      box('.foot [data-act="coachBack"]').click(); const back = seen(box('.ros-list')) && !seen(box('.foot')); closeModal(); return back || 'no way back to the list'; });
     await step('stagecoach: the preview of a skill plays on the page of an arrival and leads back to it', async () => {
       await toHub({}); villageHouse('coach'); const h = G.coach[0], g = JSON.stringify(G), b = $('#modal-root .coach [data-act="skillShow"]'), i = +b.dataset.a2; b.click();
       if (!await waitFor(() => RP && RP.show && RP.show.i === i && EXP && EXP.combat && $('.coach .rp-show #game'), 8000)) return 'it does not play';

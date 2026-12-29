@@ -801,9 +801,10 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
  .coach-split{grid-template-columns:minmax(0,1fr)}.coach.open .coach-split{border-top:0}
  .coach-split .ros-list{position:static;padding:0}.coach-split .ros-detail{padding:0 0 0 var(--mp);animation-name:rosSlide}
 }
-@media (max-width:620px) and (orientation:portrait){ /* the foot is Recruit's: the way back and the arrows stay above the hero */
- .coach .hp-head{grid-template-areas:"back back prev next" "pt name name name" "pt sum sum sum"}
- .coach .hp-head :is(.ros-back,.ros-nav){display:inline-flex}
+.coach .foot .ph{display:none}
+@media (max-width:620px) and (orientation:portrait){ /* arrows, the way back and Recruit in one row at the foot */
+ .coach .foot .pc,.coach .foot.solo .foot-info{display:none}.coach .foot .ph{display:block}
+ .coach .foot-info{flex:none}.coach .foot .foot-cells{flex:1;max-width:none}.coach .foot .foot-cells>.btn{flex:1 1 0;padding:4px 6px}
 }
 body.reduce-motion .coach .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.coach .ros-detail{animation:none}}
