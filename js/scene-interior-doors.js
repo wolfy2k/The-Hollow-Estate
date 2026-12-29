@@ -115,8 +115,8 @@ function intFrontDoorSnow(q,p,x,DF){ const hw=p.w/2,top=DF-p.h,h=p.h,gy=DF-h*.24
  q.restore(); q.fillStyle='rgba(206,221,238,.94)'; q.beginPath(); q.moveTo(x-hw-6,DF+8);
  q.quadraticCurveTo(x-hw*.2,DF-h*.09,x+hw*.5,DF-h*.045); q.quadraticCurveTo(x+hw,DF-2,x+hw+8,DF+8); q.fill(); }
 /* ---- drawing and tapping ---- */
-function intDoorOpen(d,r,s){ const tr=s.transit;
- if(tr&&!tr.arrived&&tr.door.id===d.id&&tr.door.kind===d.kind)return Math.max(r&&r.visited?.3:0,clamp(tr.swing||0,0,1));
+function intDoorOpen(d,r,s){ const tr=s.transit,by=tr&&(tr.arrived?tr.came:tr.door); // by: the one they walk through
+ if(by&&by.id===d.id&&by.kind===d.kind)return Math.max(r&&r.visited?.3:0,clamp(tr.swing||0,0,1));
  if(d.kind==='back'||d.front)return 1; // you just came through it
  return r&&r.visited?.3:0; }
 /** The doorways of the room on stage as they stand now: d the slot, r its room, open, hover, B its box on the screen. Lights

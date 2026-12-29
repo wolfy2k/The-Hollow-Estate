@@ -112,7 +112,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-plates.js (227) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-omens.js (160) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
 - js/scene-doors.js (165) Canvas door art: stone frame, the picture of the leaves, weathering and plaque (placed by scene-interior-doors.js).
-- js/scene-interior.js (180) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
+- js/scene-interior.js (184) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
 - js/scene-interior-art.js (214) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
 - js/scene-interior-decor.js (332) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
 - js/scene-interior-rooms.js (283) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
@@ -152,7 +152,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-map-land.js (110) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern. What the
 - js/expedition-map.js (61) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
 - js/expedition-map-plan.js (184) The map of a house, a prison, a mine and the summit. Inside it is a floor plan, on the summit the ridge itself: forest at its foot, bare
-- js/expedition-walk.js (201) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-walk.js (205) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (250) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (110) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
@@ -188,7 +188,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-replay.js (172) A real fight is written down (js/record.js, js/record-store.js: the browser's store of tests), read back after a reload in the middle of it,
 - dev/dev-road.js (80) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (156) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1808) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1816) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (270) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
@@ -202,4 +202,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (921) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:102 · Over the map: plan tray, first steps:145 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):154 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:203 · Pages in modals:225 · Supplies page: storehouse list, curios beside the heirloom broker:321 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:351 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:836 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:846 · A recorded fight on the page of its week (js/replay-mini.js):883 · The way of an expedition on the page of its week (js/village-archive-way.js):902
 
-Total JS: 26402 lines in 168 files.
+Total JS: 26410 lines in 168 files.

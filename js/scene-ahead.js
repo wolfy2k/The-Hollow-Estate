@@ -80,7 +80,7 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  for(const r of rooms)aheadProp(r.id+r.type+(r.curio||'')+!!r.cleared,g=>{ if(posts)drawSignpost(g,0,r.id,0,false);
   if(ext)drawExteriorObject(g,0,r.id,0,false); else drawRoomObject(g,0,r.id,0,false); });
  if(!ext&&posts)summitAhead(rooms.map(r=>r.id));
- if(!posts)for(const r of rooms){ const back=r.id===EXP.room?intBackId(r.id):EXP.room; intAhead(r.id,back);
+ if(!posts)for(const r of rooms){ const back=r.id===EXP.room?intBackId(r.id):intBackAfter(r.id); intAhead(r.id,back);
   if(r.type==='boss'&&prisonOn())freedAhead(r.id,back); }
  aheadJob('burn',()=>!!burnField()); aheadJob('spells',fxAheadStep);
  aheadJob('summary',()=>{ summaryArtAhead(); return true; }); if(ext)extCountryAhead();

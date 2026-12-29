@@ -41,7 +41,7 @@ function summitPlace(ctx,t,id,off,D){ if(Math.abs(off)>VW+260)return;
  ctx.save(); ctx.globalAlpha*=a; drawRoomObject(ctx,t,id,off,false); drawSignpost(ctx,t,id,off,false); ctx.restore(); }
 /** Board text of a way out of a clearing (the road's own boards price fights in gold; a trail names what is known). */
 function summitSignInfo(r,at=EXP.room){ let i; // at: the clearing it stands in, another than the party's on the walk to it
- const back=r.id===(at===EXP.room?intBackId(at):EXP.room);
+ const back=r.id===(at===EXP.room?intBackId(at):intBackAfter(at));
  const sight=doorSight(r); // the light decides, as for the doors and the map
  if(sight===1)i=darkKind(r);
  else if(!sight)i={ic:'?',col:'#b6d2ec',

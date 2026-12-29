@@ -339,12 +339,20 @@
         }
         return ''; };
       const drawn = () => { scene().doors = []; return waitFor(() => scene().doors.length > 0, 4000); }; // a frame of this room has been drawn
-      const next = EXP.map.adj[home][0]; await drawn(); let bad = look(); if (bad) return 'start: ' + bad;
+      const adj = EXP.map.adj, next = adj[home].find(id => adj[id].some(x => x !== home && !adj[home].includes(x))), end = adj[next].find(x => x !== home && !adj[home].includes(x));
+      const goBack = async to => { // out on the left, in on the right by the door they once left by, never from the left
+        const from = EXP.room, at = /** @type {any[]} */([]); walkDirection(-1); if (!await waitFor(() => scene().transit, 4000)) return 'left does not go back';
+        const come = await waitFor(() => { const tr = scene().transit; if (tr && tr.arrived) at.push([tr.partyX, scene().facing, tr.came]); return EXP.room === to && !scene().busy; }, 12000);
+        if (!come) return 'never came back'; if (!at.length) return 'the way in was not seen'; const [x, look, came] = at[0];
+        if (!(x > 0) || look !== -1) return `came in from ${Math.round(x)} px, looking ${look}`;
+        return came.id === from && came.kind !== 'back' ? '' : `came in by the door ${came.id} ${came.kind} (wanted ${from})`; };
+      await drawn(); let bad = look(); if (bad) return 'start: ' + bad;
       await moveToRoom(next); await drawn(); bad = look();
       if (bad || EXP.room !== next || intBackId(next) !== home) return `after walking on: ${bad} room ${EXP.room} (wanted ${next}), back ${intBackId(next)} (wanted ${home}), prev ${EXP.prevRoom}`;
-      walkDirection(-1); if (!await waitFor(() => EXP.room === home && !scene().busy, 12000)) return 'left does not go back';
-      await drawn(); bad = look();
-      return bad ? 'after going back: ' + bad : (intBackId(home) === next && scene().facing === 1 && !scene().transit) || 'bad state after going back';
+      await moveToRoom(end);
+      for (const [to, behind] of [[next, home], [home, null]]) { bad = await goBack(to) || (await drawn(), look());
+        if (bad || intBackId(to) !== behind || scene().facing !== 1 || scene().transit) return `back in ${to}: ${bad} its way back ${intBackId(to)} (wanted ${behind})`; }
+      return true;
     });
     await step('estate doors: the picture of the leaves is there, a late one has them painted again; they turn on their hinges', async () => {
       await toExplore(); if (!await waitFor(() => intLeavesPic())) return 'no picture';

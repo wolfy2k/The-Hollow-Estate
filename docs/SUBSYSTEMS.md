@@ -36,9 +36,10 @@
   Art is baked per room (`intRoomArt`, LRU; the neighbours are painted ahead: `intAhead`, `scene-ahead.js`). What hangs between the doors: `intPlan`; looks: `intLook`, colours and wall/floor
   kind `INT_PAL`, furniture `INT_ROOMS` (scene-interior-rooms.js). Entrance = hall, battle = gallery, curio = library, treasure = vault, rest = servants,
   empty = empty, boss = steward. **Prisons** (every `captive` mission, `prisonOn`): `scene-interior-prison.js`, looks `<place>-<room>` made from `PRISON_ROOMS` x `PRISON_STONE`. New furniture: a draw function + its key in `INT_PIECES` / `INT_FLOOR_PIECES`. `EXP.lookSeed` varies the decoration per run.
-  Doors (`intDoors(room, back)`): **the room you came from (`EXP.prevRoom`) is always the left wall's door, behind the party; on phones top row, far left, never
+  Doors (`intDoors(room, back)`): **the way back (`EXP.prevRoom`: the room this one was entered from on the way in, `intBackAfter`) is always the left wall's door, behind the party; on phones top row, far left, never
   in the heroes' row** (owner's rule). The others are ahead: back wall, the last one in the right wall on landscape. Closed = unexplored, ajar = visited.
-  Walk = `walkRooms` (`s.transit`: pan, partyX, dark, arrived): out through the door, the room changes in the dark, in from the left.
+  Walk = `walkRooms` (`s.transit`: pan, partyX, dark, arrived): out through the door, the room changes in the dark, in from the left. Going back is the mirror of it (owner, 2026-12-29):
+  out by the left door, in **from the right** by the door they once left by (`tr.came`), a step too far, turn and step up; the room keeps its own way back, so Back leads on to the entrance.
 - **Light is knowledge** (`js/expedition-dark.js`): the light band decides what signposts, Summit clearings and location doors
   read (`signVeil`, `doorSight`, kinds in `darkKind`; boards, planks, plaques, both maps and spoken names all use these), hides foes' intents (`intentVeil`), shrinks scouting (`darkScout`) and, in Pitch Black on
   the road and the Summit, lets a will-o'-wisp lead astray (`strayTarget`). Light changes no damage, accuracy or loot. Rules: `docs/DESIGN-ROAD.md`.

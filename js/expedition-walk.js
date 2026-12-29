@@ -121,20 +121,23 @@ async function corridorEvent(id,wasVisited){ const s=scene();
  updateHUD(); }
 /* The estate's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
    over the same ground as the old corridor; the room changes while it is dark. The camera follows a little (pan), so every
-   layer slides by its own depth. Going back they turn and leave by the door behind them, then enter the other room from its
-   own left-hand door: the way they came is always behind them. */
+   layer slides by its own depth. Going back is the same walk the other way: they turn, leave by the door behind them, come in
+   by the very door of the other room they once left it by, a step past their place, then turn and step up. */
 async function walkRooms(id,back,onMid){ if(summitOn())return summitWalk(id,back,onMid);
- const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),outD=D*.56,inD=D-outD,dir=back?-1:1;
- const door=intDoors(EXP.room,intBackId(EXP.room)).find(d=>d.id===id)||{id,kind:'right'},panMax=Math.min(150,VW*(PORTRAIT?.16:.11));
+ const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),outD=D*(back?.44:.56),inD=D-outD,dir=back?-1:1,past=back?gaitStepPx()*.9:0;
+ const doorOf=(room,behind,to)=>intDoors(room,behind).find(d=>d.id===to)||{id:to,kind:'right'},panMax=Math.min(150,VW*(PORTRAIT?.16:.11));
+ const door=doorOf(EXP.room,intBackId(EXP.room),id),came=doorOf(id,intBackAfter(id),EXP.room); // out by the one, in by the other
  const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)},ss=x=>{ x=clamp(x,0,1); return x*x*(3-2*x); };
  s.facing=dir; s.walking=dir;
- const tr=s.transit={from:EXP.room,to:id,back,dir,door,arrived:false,p:0,travelled:0,dist:D,pan:0,partyX:0,dark:0,swing:0};
- await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d;
-  if(d>=outD&&!tr.arrived){ tr.arrived=true; s.facing=1; s.walking=1; if(onMid)onMid(); }
+ const tr=s.transit={from:EXP.room,to:id,back,dir,door,came,arrived:false,p:0,travelled:0,dist:D,pan:0,partyX:0,dark:0,swing:0};
+ await gaitTween(D+past,(e,p)=>{ const d=(D+past)*e; tr.p=p; tr.travelled=d;
+  if(d>=outD&&!tr.arrived){ tr.arrived=true; tr.swing=1; if(onMid)onMid(); }
   if(!tr.arrived){ const u=d/outD; tr.pan=dir*panMax*ss(u); tr.partyX=dir*d-tr.pan; tr.swing=ss(u*2.4); tr.dark=ss((u-.6)/.38); }
-  else{ const u=(d-outD)/inD; tr.pan=-panMax*(1-ss(u)); tr.partyX=-(inD*(1-u))-tr.pan; tr.dark=1-ss((u-.04)/.5); }
-  s.camX=cam0+dir*Math.min(d,outD)+Math.max(0,d-outD); s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
- s.walking=0; }
+  else{ const u=(d-outD)/inD; tr.pan=-dir*panMax*(1-ss(u)); tr.partyX=dir*(d-D)-tr.pan; tr.dark=1-ss((u-.04)/.5); }
+  s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
+ if(past){ s.facing=s.walking=1; const ph1=s.walkPhase; await gaitTween(past,e=>{ tr.partyX=-past*(1-e); tr.swing=1-ss(e);
+  s.camX=cam0-D-past*(1-e); s.walkPhase=ph1+gaitPhase(past*e); stepTick(s,last); }); }
+ s.walking=0; s.facing=1; }
 /** Up the summit the party walks like on the road: it stays where it stands while the land scrolls by; the old signpost
  *  slides out behind, the new one in ahead (scene-interior-summit-land.js). Going back they face back the whole way. */
 async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),dir=back?-1:1;
@@ -173,8 +176,9 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  SFX.leave(); updateHUD();
  // walkSteps steps at a human cadence (~4.9 s at any screen size); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
+ const behind=intBackAfter(id)??-1; // going back, the room they return to keeps the way back it had
  await walkRooms(id,id===intBackId(EXP.room),()=>{ corridorEvent(id,wasVisited); });
- to.parent=EXP.prevRoom=EXP.room; EXP.room=id; EXP.turns++;
+ to.parent=EXP.prevRoom=behind; EXP.room=id; EXP.turns++;
  s.transit=null; stageAhead();
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;
