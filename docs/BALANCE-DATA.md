@@ -26,6 +26,7 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2026-12-29 · **Nález „trinket“ v kuriozitě opravdu dá trinket** (`resolveCurio`; dřív se jen vyprávěl a hráč nedostal nic: strašák, studna, vězení, vrchol, 10–40 % podle kuriozity). Boti kuriozity míjejí, tabulky to nemění.
 - 2026-12-29 · **Z místnosti vedou nejvýš troje dveře dál** a jedny zpět, u věci (nález, poklad, lůžko, boss) nejvýš dvoje (`expedition.maxDoors`, `genMap`; dřív bez omezení, až šestery). Troje mají jen vstup a nejvýš dvě místnosti s nepřáteli. 21 misí × 400 map: 4 a víc dveří
   mělo 11,6 % map, teď žádná; k nejvzdálenější místnosti 4,46 místo 4,39, k prozkoumání 80 % domu 8,09 místo 8,04 kroku, okruhů 2,32 místo 2,56. Kampaně 8 × 60 týdnů: milníky stejné do tří týdnů (důl 16 místo 19, vrchol 27 místo 30), úroveň party na konci 5,0 místo 5,8, padlých 3 místo 2: při 8 bězích v mezích náhody. Mez 2 všude: 4,72 / 8,22 / 1,59. Tabulky níže se nepřeměřovaly.
 - 2026-12-28 · **Místnosti s nepřáteli 36 → 45 %** (`expedition.foeRooms`, v misích od 8 místností většinou o jednu víc; The Pilgrim Steps a The Weather Crosses zůstávají na třech, jinak by přišly o poklad nebo kříž). Proti hře z prvního testu (`0b2cd2a`), stejný bot, 80 kampaní × 60 týdnů na políčko,

@@ -128,6 +128,19 @@
       if (!(await waitFor(() => settled(s) && r.cleared, 12000))) return 'did not settle: ' + JSON.stringify([s.busy, s.errand, s.partyOff, r.cleared]);
       return true;
     });
+    await step('errand: every kind of curio outcome really gives or takes something (a trinket once was only told about)', async () => {
+      const all = [CURIOS, EXT_CURIOS, PRISON_CURIOS, ...LOCATIONS.map(l => l.curios || [])].flat();
+      const kinds = [...new Set(all.flatMap(c => [...(c.bare || []), ...(c.withItem || [])]).map(o => o[0]))].filter(k => k !== 'beacon'), bad = [];
+      const look = () => JSON.stringify([EXP.gold, EXP.crests, EXP.busts, EXP.loot, partyHeroes().map(h => [h.hp, h.stress, h.quirks])]);
+      for (const k of kinds) {
+        await curioRoom('curio'); await approachObject(); const c = activeCurio(), old = c.bare; G.trinkets = [];
+        partyHeroes().forEach(h => { h.stress = 40; h.hp = Math.max(1, h.hp - 8); h.quirks = []; });
+        c.bare = [[k, 1, 'It happened.', 'It happened.']]; const was = look();
+        try { await resolveCurio(false); } finally { c.bare = old; }
+        if (look() === was || (k === 'trinket' && !EXP.loot.length)) bad.push(k);
+      }
+      return !bad.length || 'nothing happened: ' + bad.join(', ');
+    });
     await step('errand: a stash loots in one click and the hero returns', async () => {
       const { s, r } = await curioRoom('treasure'); const g0 = EXP.gold; const go = approachObject();
       await sleep(40); if (!s.errand) return 'no hero started with the party step';

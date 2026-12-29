@@ -141,6 +141,13 @@ async function leaveCurio(){ const s=scene(); if(s.busy)return;
  }
  await Promise.all([errandReturn(),returnWalk()]); // he walks home as the party steps back
  s.busy=false; updateHUD(); hint(walkOnHint()); }
+/** A curio's fever: stress and, for a hero with room for it, the flaw Frail. Returns the sentence that says both. */
+function curioFever(h,x,y){ const s=Math.round(addStress(h,10,'the cold')),q=quirkObj('Frail'),got=addQuirk(h,q); SFX.stress();
+ if(got)floater(x,y,q.n,'#ffab9e',30);
+ return got?Tx('{h} gains the flaw {q} ({d}) and {s} stress.',{h:h.name,g:heroG(h),q:q.n,d:q.d,s})
+  :Tx('{h} shivers (+{s} stress), but no new flaw takes hold.',{h:h.name,g:heroG(h),s}); }
+/** Curio outcomes that pay something: gainLoot hands them over. */
+const LOOT_KINDS=['loot','lootSmall','heirloom','trinket'];
 async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.room];
  const isRoad=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio');
  const curio=activeCurio();
@@ -163,34 +170,34 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  routeNote('find',{c:curio.key,o:kind,...(useItem&&curio.item?{i:curio.item}:{})});
  let text=outcome[2],extra='';
  const sp=errandSpot(hi),hx=sp.x,hy=sp.y-L.sprite*sp.sc-42;
- if(kind==='loot'||kind==='lootSmall'||kind==='heirloom'){ extra=gainLoot(kind);
+ if(LOOT_KINDS.includes(kind)){ const had=EXP.loot.length; extra=gainLoot(kind);
+  if(kind==='trinket'&&EXP.loot.length===had)text=Tx('Another keepsake you have no use for. It will sell.');
   if(kind==='heirloom'&&EXP.crests===crests)text=outcome[3]; } // [2] tells of a crest, [3] of a bust
- else if(kind==='trap'||kind==='hurt'){ const d=RI(4,9); h.hp=Math.max(1,h.hp-d); addStress(h,8,'a trap');
+ else if(kind==='trap'||kind==='hurt'){ const d=RI(4,9); h.hp=Math.max(1,h.hp-d); const s8=Math.round(addStress(h,8,'a trap'));
   s.trapOnErrand=true;s.trapT=.9; // the spikes rise under the hero who triggered them
   s.recoilHero=h.id;s.recoilT=.7;
   SFX.trap();flash('255,60,40',.3);shake(3.6);
   floater(hx,hy,Tx('−{d} HP',{d}),'#ff8a7a',32);
-  extra=Tx('{h} takes {d} damage.',{h:h.name,g:heroG(h),d}); }
- else if(kind==='stress'){ const real=addStress(h,RI(12,20),'a curio');
+  extra=Tx('{h} takes {d} damage and {s} stress.',{h:h.name,g:heroG(h),d,s:s8}); }
+ else if(kind==='stress'){ const real=Math.round(addStress(h,RI(12,20),'a curio'));
   SFX.stress(); floater(hx,hy,Tx('+{real} stress',{real}),'#d8b8ff',28);
   burst(hx,hy+96,20,'160,120,220',120,.8,3);
-  extra=Tx('{h} is shaken.',{h:h.name,g:heroG(h)}); }
+  extra=Tx('{h} is shaken: +{real} stress.',{h:h.name,g:heroG(h),real}); }
  else if(kind==='beacon')extra=lightBeacon(!useItem);
- else if(kind==='stressHeal'){ h.stress=Math.max(0,h.stress-18);
-  SFX.heal(); floater(hx,hy,Tx('−18 stress'),'#bfe3ff',28);
-  motes(hx,hy+96,22,'160,220,255'); extra=Tx('{h} breathes easier.',{h:h.name,g:heroG(h)}); }
+ else if(kind==='stressHeal'){ const n=Math.round(Math.min(h.stress,18)); h.stress=Math.max(0,h.stress-18);
+  SFX.heal(); if(n)floater(hx,hy,Tx('−{sh} stress',{sh:n}),'#bfe3ff',28);
+  motes(hx,hy+96,22,'160,220,255'); extra=n?Tx('{h} breathes easier: −{n} stress.',{h:h.name,g:heroG(h),n})
+   :Tx('{h} breathes easier.',{h:h.name,g:heroG(h)}); }
  else if(kind==='heal'){ heroes.forEach((x,i)=>{x.hp=Math.min(maxHp(x),x.hp+RI(2,5));
    const pp=partyPos(i); motes(pp.x,pp.y-L.sprite*.55,12,'140,255,170');});
   SFX.heal(); const fp0=partyPos(0); floater(fp0.x-40,fp0.y-L.sprite-48,Tx('Party recovers'),'#8affb0',28);
   extra=Tx('The party recovers a little HP.'); }
- else if(kind==='disease'){ addStress(h,10,'the cold');
-  const frail=addQuirk(h,quirkObj('Frail')); SFX.stress(); if(frail)floater(hx,hy,quirkName('Frail'),'#ffab9e',30);
-  extra=frail?Tx('{h} gains the flaw: {q}.',{h:h.name,g:heroG(h),q:quirkName('Frail')}):Tx('{h} shivers, but no new flaw takes hold.',{h:h.name,g:heroG(h)}); }
+ else if(kind==='disease')extra=curioFever(h,hx,hy);
  else if(kind==='quirk'){ const q=Math.random()<.5?pick(QUIRKS_POS):pick(QUIRKS_NEG);
   const got=addQuirk(h,q);
   if(got){ SFX.sparkle(); floater(hx,hy,q.n,QUIRKS_POS.includes(q)?'#7fd4c9':'#ffab9e',28); }
   extra=got?Tx('{h} gains: {q} ({d}).',{h:h.name,g:heroG(h),q:q.n,d:q.d}):Tx('{h} is set in their ways; nothing changes.',{h:h.name,g:heroG(h)}); }
- const won=kind==='loot'||kind==='lootSmall'||kind==='heirloom',said=won?'':extra; // what the chips count is not said twice
+ const won=LOOT_KINDS.includes(kind),said=won?'':extra; // what the chips count is not said twice
  if(mission().objective==='gather'){ gainRelic(); extra+=' '+place().relic; }
  narrRelease();
  showGain(curio.n,gainTake(),{story:text,note:said,icon:won?'chest':'hand',bad:['trap','hurt','stress','disease'].includes(kind)});
