@@ -63,6 +63,11 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-hero.js (54) The hero of the hero page (js/village-roster.js, js/village-coach.js), whole and breathing: one small canvas beside the words.
 - js/village-roster.js (171) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, dismissing;
 - js/village-skills.js (50) Skills on the hero page: the four places of the hero, as in a fight, and under them what the open place can hold: the same four
+- js/village.js (306) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
+- js/village-pages.js (239) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
+- js/village-hero.js (53) The hero of the hero page (js/village-roster.js), whole and breathing: one small canvas beside the words. The figure press
+- js/village-roster.js (166) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, dismissing;
+- js/village-skills.js (46) Skills on the hero page: the four places of the hero, as in a fight, and under them what the open place can hold. A tap on a place
 - js/village-trinkets.js (96) Trinkets on the hero page of the Roster: the two worn slots, the tiles of the spare ones, and the swap between them.
 - js/village-coach.js (77) The page of the Stagecoach. Like every house page: its facts, its upgrade, then what it is for: this week's arrivals on the left and
 - js/village-archive.js (89) The Archive's words: the weeks of the campaign as the archivist tells them. The records and the prices: js/archive.js, the window:
@@ -194,6 +199,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-road.js (80) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (156) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1878) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1857) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (291) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
@@ -208,3 +214,6 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/village.css (935) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:108 · Over the map: plan tray, first steps:151 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):160 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:209 · Pages in modals:231 · Supplies page: storehouse list, curios beside the heirloom broker:327 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:357 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:849 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:859 · A recorded fight on the page of its week (js/replay-mini.js):897 · The way of an expedition on the page of its week (js/village-archive-way.js):916
 
 Total JS: 26917 lines in 173 files.
+- css/village.css (931) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:111 · Over the map: plan tray, first steps:154 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):163 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:212 · Pages in modals:234 · Supplies page: storehouse list, curios beside the heirloom broker:330 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:360 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:845 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:855 · A recorded fight on the page of its week (js/replay-mini.js):893 · The way of an expedition on the page of its week (js/village-archive-way.js):912
+
+Total JS: 26849 lines in 172 files.

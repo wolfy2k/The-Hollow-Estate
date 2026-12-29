@@ -40,10 +40,11 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vgate .vgate-front{filter:none}
 .village:not(.vport) .vgate-front{clip-path:polygon(33.2% 52.3%,34.1% 47.1%,35.9% 48.1%,37.6% 44.6%,38.2% 40.4%,39.4% 35.6%,40.6% 30.8%,42.6% 28.5%,48.5% 25%,52.9% 26.3%,52.9% 30.8%,51.8% 34.6%,49.4% 36.5%,47.9% 40.4%,46.8% 45.2%,46.2% 49.2%,47.4% 50.4%,47.1% 54.4%,47.9% 62.5%,54.4% 66.3%,55.9% 71.2%,55.9% 100%,17.6% 100%,17.6% 70.2%,25% 66.3%,34.7% 62.5%,34.7% 54.4%)}
 .village.vport .vgate-front{clip-path:polygon(0 0,100% 0,100% 100%,67.7% 100%,67.7% 44.1%,66.3% 37.4%,63.5% 31.6%,58.7% 28.1%,54.8% 26.5%,51.5% 25.9%,50.4% 27.5%,49.2% 27.5%,48.1% 25.9%,45.2% 26.5%,41% 28.1%,36.5% 31.6%,33.7% 37.4%,32.3% 44.1%,32.3% 100%,0 100%)}
-/* the gate has no layer of its own: its ground lies under the people (.vwk: z from 10 on), its arch and towers over them, its plate over all */
+/* the gate has no layer of its own: its ground lies under the people (.vwk: z from 10 on), its arch and towers over them; upright its
+   plate hangs clear below it and people walk in front of that too */
 .vgate-art{z-index:9}
 .vgate :is(.vgate-front,.vgate-dress){z-index:15}.vport .vgate :is(.vgate-front,.vgate-dress){z-index:20}
-.vgate .vl{z-index:20}.vport .vgate .vl{z-index:40}
+.vgate .vl{z-index:20}.vport .vgate .vl{z-index:10}
 .vcamp-art{left:50%;bottom:0;transform:translateX(-50%);width:100%;height:100%;object-fit:contain}
 .vloc img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;
  filter:drop-shadow(0 calc(var(--cs)*.08) calc(var(--cs)*.14) rgba(2,5,12,.78));transition:filter .18s}
@@ -79,7 +80,7 @@ body.reduce-motion .vplot{animation:none}
 .vcamp.dim .vcamp-art{filter:brightness(.74) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
 .vl{position:absolute;left:50%;bottom:calc(var(--cs)*-.02);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;
  white-space:nowrap;pointer-events:none;font-family:Cinzel,serif;font-weight:700;font-size:max(var(--vl-min,8.6px),calc(clamp(8px,var(--cs)*.17,13px)*var(--ts,1)));letter-spacing:.05em;line-height:1.15;
- color:#f4e6c8;background:rgba(14,13,12,.86);border:1px solid transparent;border-radius:3px;
+ color:#f4e6c8;background:rgba(14,13,12,.6);border:1px solid transparent;border-radius:3px;
  padding:2px clamp(4px,calc(var(--cs)*.16),10px);text-shadow:0 1px 3px #000;
  transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
 .vl small{font-family:'Crimson Pro',Georgia,serif;font-size:max(var(--vl-sub,8px),calc(clamp(7.5px,var(--cs)*.14,11px)*var(--ts,1)));letter-spacing:.09em;text-transform:uppercase;color:var(--amber)}
@@ -93,11 +94,13 @@ body.reduce-motion .vplot{animation:none}
 .vcamp .vl{bottom:auto;top:calc(100% - var(--cs)*.06)}
 .village:not(.vport) .vgate .vl{bottom:auto;top:calc(100% + var(--cs)*.2)}
 .village.vport .vgate .vl{bottom:auto;top:calc(100% + 4px)}
-/* portrait: houses are small, so the plate hangs below the picture instead of covering it. Only the picture (.vha) is layered by row;
-   the plate stays above every house (one may stand right below) and takes taps itself, being outside the house's own box */
+/* portrait: houses are small, so the plate hangs on the foot of the picture, half off the lane below it. Picture and plate are layered by
+   row, so people in the lane walk in front of the plate; it stays over everything where a house stands right below (.vlow: its roof
+   would cover the letters) and where it is pointed out. It takes taps itself, being outside the house's own box */
 .vport .vh{z-index:auto}
 .vport .vha{z-index:var(--z)}
-.vport .vh .vl{bottom:auto;top:calc(100% - var(--cs)*.12);z-index:40}
+.vport .vh .vl{bottom:auto;top:calc(100% - var(--cs)*.38);z-index:var(--z)}
+.vport .vh:is(.vlow,.sel,.vg-hi) .vl{z-index:40}
 .vport:not(.vbuild) .vh .vl{pointer-events:auto}
 .vport .vh.sel::before{z-index:39}
 .vport .vh.vg-hi::after,.village .vgate.vg-hi::after{z-index:41}

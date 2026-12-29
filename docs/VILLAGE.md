@@ -23,8 +23,8 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **Phones** (shorter side < `VSTYLE.compactBelow`, 560 px): the snow margin round the grid is cropped from `VMARGIN` to `VSTYLE.compactMargin` cells,
   so the cells (and the grid) are bigger. Only the view changes: the world and its coordinates stay the same, `#vworld` is shifted by
   `--vcrop` (`geo.crop`) and the outer edge is clipped. Portrait cells are fractional so the world fills the width exactly.
-- **Name plates:** on desktop a plate sits on the foot of its house; in portrait it hangs below the picture (houses are small there),
-  above every house (`--z` layers only the picture, `.vha`), and is tappable itself.
+- **Name plates:** on desktop a plate sits on the foot of its house; in portrait it hangs on the foot of the picture, half off the lane below it (houses are small there), and is tappable itself.
+  Plates let 40 % of the map through (owner 2026-12-29), and **people walk in front of them**: in portrait the plate lies on its house's own layer (`--z`), over everything only where a house stands right below (`.vlow`, `villageLow`).
 - **Road Gate** is not a building. It has its own strip beside the grid (1x2 on desktop, east; 2x1 in portrait, below), with its own
   painted high-angle gatehouse art (`v-gate`, `v-gate-port`). No house can cover it; it cannot be moved or demolished. Click = embark.
 - **Road:** leaves the gate in one direction. Camps 1..N are laid out without compression (`VSTYLE.campGap` cells apart). Camps beyond the furthest
@@ -41,7 +41,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   of its own: it is in the bar right below.
 - **House pages** (owner 2026-12-26): the house's upgrade stands under the facts, above the heroes (the ◆ on the map leads to it). On a phone a hero's name and the button
   share a line. Blacksmith and Guild Hall list heroes in the Roster's order and, from five heroes on, offer the same sorting. Fill says what it costs.
-- The plates on the map (names, counts, their sizes) stay as they are (owner 2026-12-26).
+- The plates on the map: names, counts and their sizes stay as they are (owner 2026-12-26); lighter, higher and with people in front of them since 2026-12-29 ("Name plates" above).
 - **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; large text and small sideways phones show the arrows alone. While a window is open their place belongs to Close.
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:

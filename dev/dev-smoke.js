@@ -1179,7 +1179,7 @@
               for (const p of [[a, b], [b, a]]) { if (over(geo, p)) raw++; villageWalkOne(W, geo, p, { kind: 'wife', sz: 1, sp: 1 }, 0, gen); } }
             const bad = ways.find(p => over(geo, p)); if (bad) return tag + 'through the wall: ' + JSON.stringify(bad.map(p => p.map(n => +n.toFixed(1))));
             const z = sel => +getComputedStyle($(sel)).zIndex, at = vPt(geo, VE + .9, VMID), rows = villageWalkFrames(geo, [at, [at[0] + .1, at[1]]], 1, [0, 0]).rows[0][1];
-            if (!(z('.vgate-art:not(.vgate-front)') < rows && rows < z('.vgate-front') && z('.vgate-front') < z('.vgate .vl'))) return tag + 'the layers of the gate: ' + rows;
+            if (!(z('.vgate-art:not(.vgate-front)') < rows && rows < z('.vgate-front') && (geo.portrait ? z('.vgate .vl') <= rows : z('.vgate-front') < z('.vgate .vl')))) return tag + 'the layers of the gate: ' + rows;
             for (let x = 1; x < VGRID; x++) for (let y = 1; y < VGRID; y++) if (over(geo, vWeekTracks([x, y], geo.portrait).map(p => [p[0] + VMARGIN, p[1] + VMARGIN]))) return tag + 'tracks through the wall'; } }
       } finally { w.villageWalkFrames = real; UI.vBox = null; UI.visitGo = null; _vPage = null; }
       return raw > 50 || 'the guard was not put to the test: ' + raw;
@@ -1817,9 +1817,12 @@
           if (hit(labels[i].getBoundingClientRect(), labels[j].getBoundingClientRect(), 1))
             return `${tag}: overlapping labels "${labels[i].textContent}" & "${labels[j].textContent}"`;
         }
-        if (tag === 'portrait') for (const el of $$('#vworld .vh')) { // the plate hangs below the picture, not over it
-          const a = el.querySelector('img').getBoundingClientRect(), l = el.querySelector('.vl').getBoundingClientRect();
-          if (a.bottom - l.top > a.height * .15) return `${tag}: plate covers the picture of ${el.dataset.house}`;
+        if (tag === 'portrait') for (const el of $$('#vworld .vh')) { // the plate hangs on the foot of the picture; people in the lane pass in front of it
+          const a = el.querySelector('img').getBoundingClientRect(), lb = el.querySelector('.vl'), l = lb.getBoundingClientRect(), id = el.dataset.house;
+          if (a.bottom - l.top > a.height * .3) return `${tag}: plate covers the picture of ${id}`;
+          const at = [villageHouses()[id][0] + 1 + VMARGIN, villageHouses()[id][1] + vSize(id)[1] + .5 + VMARGIN], z = +getComputedStyle(lb).zIndex;
+          const low = el.matches('.vlow'), walk = villageWalkFrames(villageGeo(), [at, [at[0] + .1, at[1]]], 1, [0, 0]).rows[0][1];
+          if (low ? z !== 40 : z > walk) return `${tag}: the plate of ${id} on layer ${z}, people on ${walk}${low ? ', a house right below' : ''}`;
         }
         const st = $('#vstage').getBoundingClientRect();
         const dock = $('#vdock').getBoundingClientRect(), cells = $$('#vdock .pouch').filter(el => el.offsetWidth > 0 && getComputedStyle(el).visibility !== 'hidden').map(el => el.getBoundingClientRect());
