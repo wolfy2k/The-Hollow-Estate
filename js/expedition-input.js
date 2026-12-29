@@ -17,7 +17,7 @@ function pickUnit(p,cands){ let best=null,bd=1e9;
 const RETREAT_TIP=Tx('Retreat (top right) works between fights. On the road, it drops {pct}% of carried gold — camps and Signal '
   +'Flares are safer. In a fight, use Flee (but not from a boss or a prisoner’s keepers).',
   {pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)});
-function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
+function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||lookDrag(e))return;
  const p=toVirtual(cv,e.clientX,e.clientY),armed=s.hoverObj;
  s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false; s.hoverOnward=hitOnward(p);
  if(!EXP.combat){ const onObj=s.objectRect&&p.x>=s.objectRect.x&&p.x<=s.objectRect.x+s.objectRect.w&&p.y>=s.objectRect.y&&p.y<=s.objectRect.y+s.objectRect.h;
@@ -43,7 +43,7 @@ document.addEventListener('click',e=>{ const own=_stagePress&&e.detail>0&&e.targ
  if(own){ e.preventDefault(); e.stopPropagation(); } },true);
 /** Press: skipping animations acts at once; every other tap only records what was pressed (and previews it).
     Release commits it, so sliding a finger off a target cancels. */
-function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)return;
+function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended||zoomHeld())return; lookPress(e);
  if(replaying())return replayTap(e);
  audio(); s.press=null;
  const p=toVirtual(cv,e.clientX,e.clientY);
@@ -66,7 +66,7 @@ function hitDoor(p){ const d=scene().doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=
 /** The browser took the touch over (a long slide): as if the finger had slid off, so the target it had marked is let go too. */
 function onCanvasCancel(e){ const s=scene(),pr=s.press; s.press=null; canvasLetGo(e); if(!EXP||!EXP.combat)return;
  if(pr&&pr.uid&&s.selTargetUid===pr.uid)s.selTargetUid=null; renderPreview(); }
-function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=null; canvasLetGo(e);
+function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=null; LOOK.press=null; canvasLetGo(e);
  if(!pr||!cv||!EXP||s.ended||s.busy)return;
  const p=toVirtual(cv,e.clientX,e.clientY);
  if(EXP.combat){ const C=EXP.combat; if(C.phase==='anim')return;

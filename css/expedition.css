@@ -7,7 +7,8 @@
    threshold or the floor band. JS measures both rows and stages the
    fight in the space that remains, in real screen pixels. */
 .game-shell{position:fixed;inset:0;z-index:70;background:#05080d;overflow:hidden;font-family:'Crimson Pro',Georgia,serif;--dock-ref:154px}
-#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;transform-origin:0 0}
+#game.look-soft{transition:transform .35s ease-out} /* back to the whole stage (js/zoom.js) */
 #topbar,#dock{text-shadow:0 1px 2px rgba(0,0,0,.75)} /* words on glass, over bright snow too */
 #topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;
  padding:6px 10px;padding-top:max(calc(6px + var(--edge-t)),env(safe-area-inset-top,0px));

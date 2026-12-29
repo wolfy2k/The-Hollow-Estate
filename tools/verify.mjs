@@ -53,6 +53,7 @@ const RULES = [
   [/^js\/(record|record-store|replay|replay-mini)\.js$/, ['campaign', 'control', 'economy', 'save']],
   [/^js\/skill-show\.js$/, ['replay']],
   [/^js\/(archive|village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit', 'perf']],
+  [/^js\/zoom\.js$/, ['village', 'exterior', 'combat', 'keyboard', 'economy']],
   [/^js\/embark(-drag|-party)?\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
   [/^js\/(expedition-(exterior|camp|paths|people|map-land|dark|gate|curio|walk|finish|map|map-plan|wager)|locations|scene-exterior[\w-]*|scene-land|scene-camp-gather)\.js$/, ['road', 'location', 'mine', 'summit', 'perf']],

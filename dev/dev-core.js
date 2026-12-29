@@ -43,7 +43,16 @@
   const nums = s => (s || '').split(',').filter(x => x !== '').map(Number);
 
   /** @type {any} */
-  const DEV = (window.DEV = { q, reseed, pageErrors, sleep, waitFor, nums });
+  /** Two fingers on el round x,y (px of the page), from `from` px apart to `to` (js/zoom.js), with the pointer events a browser sends along. */
+  const pinch = (el, x, y, from, to) => {
+    const pts = d => [-1, 1].map((k, i) => ({ identifier: i, target: el, clientX: x + k * d / 2, clientY: y }));
+    const touch = (type, list) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: list.map(p => new Touch(p)) }));
+    const point = (type, p) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', pointerId: 11 + p.identifier, isPrimary: !p.identifier, clientX: p.clientX, clientY: p.clientY }));
+    const [a, b] = pts(from); point('pointerdown', a); touch('touchstart', [a]); point('pointerdown', b); touch('touchstart', [a, b]);
+    for (let i = 1; i <= 8; i++) { const now = pts(from + (to - from) * i / 8); now.forEach(p => point('pointermove', p)); touch('touchmove', now); }
+    const end = pts(to); point('pointerup', end[0]); touch('touchend', [end[1]]); point('pointerup', end[1]); touch('touchend', []);
+  };
+  const DEV = /** @type {any} */ (window.DEV = { q, reseed, pageErrors, sleep, waitFor, nums, pinch });
 
   window.addEventListener('load', () => {
     if (!q.has('pace')) QUAL.off = true; // tests and pictures always in full sharpness (?pace=1: as players get it)

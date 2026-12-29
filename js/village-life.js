@@ -183,8 +183,8 @@ function villageFireEl(w,geo,h,i){ const S=villageFireSeat(geo,i),gl=villageHero
 /** Where a returning hero starts on the road: a figure's width past the visible end of the map (right edge on desktop,
  *  bottom in portrait), so it walks into view. Kept between a few steps past the fire and 10 cells out (a wide screen
  *  or a map scrolled far along the road is no endless walk); `hid` = the start is out of sight. */
-function villageRoadEdge(geo){ const m=$('#vmap'); if(!m)return {u:V_U0+3,hid:false};
- const px=geo.portrait?m.scrollTop+m.clientHeight:m.scrollLeft+m.clientWidth,e=(px+geo.crop)/geo.cs+.9;
+function villageRoadEdge(geo){ const V=vMapView(); if(!V)return {u:V_U0+3,hid:false};
+ const px=geo.portrait?V.t+V.h:V.l+V.w,e=(px+geo.crop)/geo.cs+.9;
  const u=clamp(e,V_FIRE[0]+1.6,Math.min(V_U0+10,vCampU(geo.K)+.8)); return {u,hid:u>=e-.01}; } // never past the road's misty end
 /** Route from the road (E: villageRoadEdge) to hero i's place at the fire. `fin`: walking in from out of sight needs no fade;
  *  a start in view fades in slowly, as if out of the night haze (no popping into being). */

@@ -33,9 +33,9 @@ function* vGroundPlan(key,geo,houses){ const cv=document.createElement('div'); c
  return {key,cv,geo,houses,size:geo.W+'x'+geo.H,sheets,items,lands,all:all.sort((a,b)=>a.sortY-b.sortY),paths:deco.paths,lamps,well,
   it:null,goal:null,lost:false}; }
 /** The sheet to paint next: the one nearest to what the player looks at; null when all are done, or (seen) all that are in view. */
-function vGroundNext(T,seen=false){ const m=$('#vmap'),p=T.geo.portrait,s=UI.vScroll||[0,0];
- const now=m?p?m.scrollTop:m.scrollLeft:s[p?1:0],from=(T.goal??now)+T.geo.crop;
- const to=from+(m?p?m.clientHeight:m.clientWidth:p?innerHeight:innerWidth);
+function vGroundNext(T,seen=false){ const V=vMapView(),p=T.geo.portrait,s=UI.vScroll||[0,0];
+ const now=V?p?V.t:V.l:s[p?1:0],from=(T.goal??now)+T.geo.crop;
+ const to=from+(V?p?V.h:V.w:p?innerHeight:innerWidth);
  let best=null,bd=seen?1:1/0; // px between a sheet and the view
  for(const S of T.sheets){ const d=Math.max(0,S.a-to,from-S.b); if(!S.done&&d<bd){ best=S; bd=d; } }
  if(T.goal!=null&&(!best||bd>0)){ T.goal=null; return vGroundNext(T,seen); } return best; } // where it lands is ready

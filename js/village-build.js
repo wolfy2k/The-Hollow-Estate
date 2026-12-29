@@ -119,7 +119,7 @@ function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.u
      :Tx('You pulled down the {house}. You keep the charter.',{house:b.n})); } },Tx('Demolish')); }
 function villageGateLock(){ SFX.deny(); toast(Tx('The Road Gate is part of the road. It cannot be moved or demolished.')); }
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */
-function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs;
+function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs*(UI.vZoom||1);
  return [(e.clientX-r.left)/cs-VMARGIN,(e.clientY-r.top)/cs-VMARGIN]; }
 /** The see-through plan on the grid; `sz` is the footprint (`vSize`), required so a 1×1 plan is never drawn at 2×2. */
 function vGhost(gx,gy,ok,img,sz){ const g=$('#vghost'),w=$('#vworld'); if(!g||!w)return; const cs=+w.dataset.cs;
@@ -139,13 +139,14 @@ const inWorld=e=>!!(UI.vBuild&&UI.screen==='hub'&&e.target.closest&&e.target.clo
 /** The element under the pointer's position. On touch e.target stays the element the finger went down on (implicit capture). */
 const vUnder=e=>document.elementFromPoint(e.clientX,e.clientY)||e.target;
 const inWorldAt=e=>!!(UI.vBuild&&UI.screen==='hub'&&vUnder(e).closest('#vworld'));
-document.addEventListener('pointerdown',e=>{ if(!inWorld(e))return; const h=e.target.closest('.vh'),c=vCell(e);
+document.addEventListener('pointerdown',e=>{ if(!inWorld(e)||(_vd||_vTap)&&e.pointerType==='touch'&&!e.isPrimary)return;
+ const h=e.target.closest('.vh'),c=vCell(e);
  if(h&&!UI.vPlace){ const id=h.dataset.house,p=villageSites()[id];
   _vd={id,ox:c[0]-p[0],oy:c[1]-p[1],sx:e.clientX,sy:e.clientY,on:false,was:UI.vSel===id,gx:p[0],gy:p[1]};
   UI.vSel=id; villageBarRefresh(); }
  else{ const hit=e.pointerType!=='mouse'&&vOnPlan(c); _vTap={x:e.clientX,y:e.clientY,hit,far:false,at:_vAt};
   if(UI.vPlace&&vBuildOf(UI.vPlace)&&!hit&&vOnGrid(c))vPlaceGhost(c); } });
-document.addEventListener('pointermove',e=>{ if(!UI.vBuild||UI.screen!=='hub')return; const c=vCell(e); if(!c)return;
+document.addEventListener('pointermove',e=>{ if(!UI.vBuild||UI.screen!=='hub'||zoomHeld())return; const c=vCell(e); if(!c)return;
  if(_vTap&&Math.hypot(e.clientX-_vTap.x,e.clientY-_vTap.y)>8)_vTap.far=true; // a drag stays one, wherever it ends
  if(_vTap&&_vTap.hit&&!_vTap.far)return; // a finger that trembles on the plan
  if(_vd){ if(!_vd.on&&Math.hypot(e.clientX-_vd.sx,e.clientY-_vd.sy)>7){ _vd.on=true; const el=$(`.vh[data-house="${_vd.id}"]`);
@@ -193,7 +194,10 @@ document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')retu
   if(!UI.vPlace&&!UI.vSel){ villageBuild(); return; }
   SFX.deny(); toast(Tx('Houses stand on the grid: tap a free spot inside it.')); return; }
  vTapGround(e,c,t.hit); });
-document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });
+/** Nothing is pressed any more: the browser took the touch over, or a second finger came down to zoom (the plan in hand goes back). */
+function vPressOff(){ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); }
+ if(_vTap&&UI.vPlace&&zoomHeld()){ _vAt=_vTap.at; vGhostBack(); } _vTap=null; }
+document.addEventListener('pointercancel',vPressOff);
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!UI.vBuild||UI.screen!=='hub'||$('#modal-root').innerHTML)return;
  villageBuildBack(); if(document.activeElement===document.body)
   vKeyFocus(`#vdock [data-act="${UI.vBuild?'villagePlanList':'villageBuild'}"]`); });

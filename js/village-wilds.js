@@ -14,8 +14,8 @@ const VEYE_COL=['226,196,120','214,206,132','198,210,150'];
 /** How likely eyes open at road coordinate u: nothing up to Camp 1, then more with every camp. */
 function vEyesRate(u){ const k=(u-vCampU(1))/V_CAMPGAP; return k<.25?0:Math.min(.4,.12+k*.056); }
 /** The part of the road in view, [from, to] in road coordinates. */
-function vRoadView(geo){ const m=$('#vmap'); if(!m)return [0,0];
- const a=(geo.portrait?m.scrollTop:m.scrollLeft)+geo.crop,n=geo.portrait?m.clientHeight:m.clientWidth;
+function vRoadView(geo){ const V=vMapView(); if(!V)return [0,0];
+ const a=(geo.portrait?V.t:V.l)+geo.crop,n=geo.portrait?V.h:V.w;
  return [a/geo.cs,Math.min((a+n)/geo.cs,geo.uEnd-1)]; }
 let _vCrown=/** @type {{T:any,m:Map<any,{w:number,h:number,d:Uint8ClampedArray}>}|null} */(null);
 /** Is (x, y), 0..1 of a tree's picture, on the painted tree? Read off a small copy of the picture, once per baking. */

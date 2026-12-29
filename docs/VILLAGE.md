@@ -12,6 +12,9 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 
 - **One world, no seam.** Desktop scrolls to the right, portrait (`innerWidth < innerHeight*.95`) scrolls down. The page itself never
   scrolls. Mouse: wheel scrolls along the road, drag pans the empty map. Touch scrolls natively.
+  **Pinch** (two fingers, trackpad, Ctrl + wheel) enlarges the map alone, up to `ZOOM.most` (`js/zoom.js`, owner 2026-12-29: never the whole page).
+  It is a CSS transform on `#vworld` (`UI.vZoom`); enlarged (`.vzoom`) the map moves both ways. Px of the scroller are zoomed px: ask `vMapView()`
+  for what is in view in the map's own px, never `scrollLeft` directly.
   The world is never shorter than the stage (`need` in `villageGeo`): early on the road runs on into the mist. A landscape stage too low for
   the whole village (`geo.low`, class `vlow`: a phone on its side under a browser bar) also drags up and down.
 - **Build grid** (`VGRID` in `village-state.js`; keep it even), houses are 2x2 cells. Everything else (Road Gate strip,

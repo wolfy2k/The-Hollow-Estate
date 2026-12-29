@@ -1,2 +1,2 @@
-# dev/dev-core.js · 55 lines
+# dev/dev-core.js · 64 lines
 NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
