@@ -941,7 +941,11 @@
       const t = $('#summary').textContent, bad = partyHeroes().find(h => h.hp !== maxHp(h));
       if (bad) return `HP ${bad.hp}/${maxHp(bad)}`;
       for (const w of ['New flaw: ' + quirkName('Frail'), quirkObj('Frail').d, x.name, 'Found on the long walk', 'No XP: heroes learn']) if (!t.includes(w)) return 'missing: ' + w;
-      return true;
+      const box = $('#summary .sum-full'), n = q => box.querySelectorAll(q).length; // the picture shows who came home
+      if (n('.sp-fig') !== 3 || n('.sum-mate') !== 3 || n('.sum-fell') !== 1) return 'who came home: ' + [n('.sp-fig'), n('.sum-mate'), n('.sum-fell')];
+      if (!/camp/i.test(box.querySelector('.sum-cap').textContent) || box.scrollWidth > box.clientWidth + 1) return 'no headline, or it runs out of the window';
+      const d = /** @type {HTMLElement} */ (box.querySelector('.sum-details')); if (!d.hidden || !d.textContent.includes('Found on the long walk')) return 'the small print is not folded';
+      $('#summary .sum-more').click(); return !d.hidden || 'Details does not open';
     });
     await step('message panel, upright phone: standing on the dock, pushed up when buttons come', async () => {
       await toExterior({ depth: '2' });

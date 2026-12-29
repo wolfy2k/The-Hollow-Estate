@@ -79,7 +79,8 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  if(!ext&&posts)summitAhead(rooms.map(r=>r.id));
  if(!posts)for(const r of rooms){ const back=r.id===EXP.room?intBackId(r.id):EXP.room; intAhead(r.id,back);
   if(r.type==='boss'&&prisonOn())freedAhead(r.id,back); }
- aheadJob('burn',()=>!!burnField()); aheadJob('spells',fxAheadStep); if(ext)extCountryAhead();
+ aheadJob('burn',()=>!!burnField()); aheadJob('spells',fxAheadStep);
+ aheadJob('summary',()=>{ summaryArtAhead(); return true; }); if(ext)extCountryAhead();
  const foes=new Set(rooms.filter(r=>r.id!==EXP.room||!r.cleared).flatMap(foePool));
  if(EXP.combatState)for(const e of EXP.combatState.enemies)foes.add(e.key); // a fight broken off by closing the game
  for(const k of [...foes].slice(0,PRESS_KEEP-4)){ const {big,small}=ENEMIES[k];
