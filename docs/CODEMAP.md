@@ -118,7 +118,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-interior-rooms.js (41) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
 - js/scene-interior-doors.js (127) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
 - js/scene-room-art.js (153) The painted things of the game: furniture, doors, the strongbox, what stands by the road. They are modelled in Blender and painted
-- js/scene-room-walls.js (84) What the rooms are built of: stone, plaster, brick, oak, floors, windows and the grand stair, the mine's hewn rock and its roof.
+- js/scene-room-walls.js (85) What the rooms are built of: stone, plaster, brick, oak, floors, windows and the grand stair, the mine's hewn rock and its roof.
 - js/scene-interior-prison.js (103) The prisons, drawn with the estate's perspective model (scene-interior.js): vaulted stone, barred cells, iron gates for doors, straw on
 - js/scene-freed.js (78) A rescue is won: the one at the bars steps back, the gate of the last cell swings open and the hero who was held there walks
 - js/scene-interior-mine.js (131) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
@@ -202,4 +202,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (921) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:102 · Over the map: plan tray, first steps:145 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):154 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:203 · Pages in modals:225 · Supplies page: storehouse list, curios beside the heirloom broker:321 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:351 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:836 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:846 · A recorded fight on the page of its week (js/replay-mini.js):883 · The way of an expedition on the page of its week (js/village-archive-way.js):902
 
-Total JS: 23660 lines in 168 files.
+Total JS: 23661 lines in 168 files.

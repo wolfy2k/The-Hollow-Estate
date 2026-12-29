@@ -20,9 +20,10 @@ function wallWash(q,x,y,w,h,y0,y1,stops,m=1){ q.save(); q.globalCompositeOperati
 const hexRGB=c=>c[0]==='#'?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):(c.match(/\d+/g)||[]).map(Number);
 
 /* ---- walls (wall px: y 0 = g.T, H = the floor) ---- */
-/** Dressed stone from the floor to the vault. */
+/** Dressed stone from the floor to the vault, a little dust in the air before it: its joints must not stand out more than the heroes. */
 function wallStone(q,W,H,col,seed){ const k=(H+4)/5;
- wallStrip(q,'ashlar',0,W,H+2,k,k,extHash(seed*3.1)); wallWash(q,0,0,W,H+2,0,H,[[0,col],[1,col]],1.5); }
+ wallStrip(q,'ashlar',0,W,H+2,k,k,extHash(seed*3.1)); wallWash(q,0,0,W,H+2,0,H,[[0,col],[1,col]],1.5);
+ q.save(); q.globalAlpha=.24; q.fillStyle=intMix(col,.62); q.fillRect(0,0,W,H+2); q.restore(); }
 /** Old plaster in the room's colour, bricks showing where it fell. */
 function wallPlaster(q,W,H,top,rail,p,U,seed){ const k=(H+4)/4.4; wallStrip(q,'plaster',0,W,H+2,k,k,extHash(seed*3.1));
  wallWash(q,0,0,W,H+2,top,H,[[0,p.w[0]],[.42,p.w[1]],[1,p.w[2]]],1.5);
