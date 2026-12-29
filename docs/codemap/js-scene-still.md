@@ -1,4 +1,4 @@
-# js/scene-still.js · 94 lines
+# js/scene-still.js · 92 lines
 Draw once, show until it changes: the parts of the scene that look the same from frame to frame are painted from their
 Consts: STILLS:15 RESTS:16 STILL:20
-Functions: stillsAgain:22 textRuler:28 stillFrame:30 atRest:33 still:37 stillMake:49 stillPaint:56 stillMask:64 strip:70 glowPic:81 softGlow:89 softLine:92
+Functions: textRuler:26 stillFrame:28 atRest:31 still:35 stillMake:47 stillPaint:54 stillMask:62 strip:68 glowPic:79 softGlow:87 softLine:90

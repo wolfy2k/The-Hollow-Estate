@@ -6,19 +6,48 @@
 'use strict';
 const INT_DOOR=new Map();
 const INT_RIM=9;
-/** Baked doorway of size w×h: `frame` (passage, stone, sill) and `leaves` (shut), same canvas box. LRU. */
-function intDoorParts(w,h){ const look=roomDoorLook(),key=look+w+'x'+h; let a=INT_DOOR.get(key);
+function intDoorSeed(d){ return(d.id==null?5:d.id)%6; }
+/** Baked doorway of size w×h: `frame` (passage + stone + sill) and `leaves` (closed timber), same canvas box. LRU. */
+function intDoorParts(w,h,seed){ const rock=mineOn(),bars=prisonOn(),key=(rock?'m':bars?'p':'')+w+'x'+h+':'+seed; let a=INT_DOOR.get(key);
  if(a){ INT_DOOR.delete(key); INT_DOOR.set(key,a); return a; }
- const D=ROOM_DOOR,{side,crown}=ROOM_DOORS[look],S=1.5,P=Math.ceil(w*side/D.W),T=Math.ceil(h*crown/D.H);
- const cw=w+P*2,ch=h+T+Math.ceil(h*D.foot/D.H);
- const f=intCanvas(cw,ch,S),l=intCanvas(cw,ch,S); roomDoorArt(f.q,l.q,look,P+w/2,w,h,T+h);
- a={frame:f.c,leaves:l.c,S,P,T,cw,ch,w,h,look}; INT_DOOR.set(key,a);
+ const S=1.5,P=INT_RIM+12,T=Math.ceil(INT_RIM*1.15+18),cw=w+P*2,ch=h+T+14,x=P+w/2,DF=T+h;
+ const mk=()=>{ const c=document.createElement('canvas'); c.width=Math.ceil(cw*S); c.height=Math.ceil(ch*S);
+  const g=c.getContext('2d'); g.scale(S,S); return{c,g}; };
+ const f=mk(),l=mk();
+ if(rock)mineDoorArt(f.g,l.g,x,T,w,h,DF,seed);
+ else{ intPassage(f.g,x,T,w,h,DF); doorStones(f.g,x,T,w,h,DF,seed,INT_RIM); doorSillArt(f.g,x,w,DF,seed,INT_RIM);
+  if(bars)prisonGate(l.g,x,T,w,h,DF); else{ doorPlanks(l.g,x,T,w,h,DF,seed); doorIron(l.g,x,T,w,h,DF,seed); }
+  doorShade(l.g,x,T,w,h,DF); }
+ a={frame:f.c,leaves:l.c,S,P,T,cw,ch,w,h}; INT_DOOR.set(key,a);
  if(INT_DOOR.size>18)INT_DOOR.delete(INT_DOOR.keys().next().value);
  return a; }
+/** What stands behind an open door: the thickness of the wall, a worn floor and a far arch with a breath of cold light. */
+function intPassage(g,x,y,w,h,DF){ const hw=w/2;
+ g.save(); doorArch(g,x,hw,y,DF); g.clip();
+ const bg=g.createLinearGradient(0,y,0,DF); bg.addColorStop(0,'#05070b'); bg.addColorStop(1,'#0c1017');
+ g.fillStyle=bg; g.fillRect(x-hw,y,w,h);
+ g.fillStyle='#1d2530'; g.beginPath(); g.moveTo(x-hw,DF); g.lineTo(x+hw,DF); g.lineTo(x+hw*.5,DF-h*.1); g.lineTo(x-hw*.5,DF-h*.1); g.fill();
+ for(const sd of [-1,1]){ const jg=g.createLinearGradient(x+sd*hw,0,x+sd*hw*.5,0);
+  jg.addColorStop(0,sd<0?'#3a4453':'#28303d'); jg.addColorStop(1,'#0e131b'); g.fillStyle=jg; // the reveal
+  g.beginPath(); g.moveTo(x+sd*hw,y); g.lineTo(x+sd*hw*.5,y+h*.16); g.lineTo(x+sd*hw*.5,DF-h*.1); g.lineTo(x+sd*hw,DF); g.fill();
+  g.strokeStyle='rgba(4,6,10,.7)'; g.lineWidth=1.1;
+  for(let i=1;i<9;i++){ const a=i/9; g.beginPath(); g.moveTo(x+sd*hw,y+h*a); g.lineTo(x+sd*hw*.5,y+h*(.16+.74*a)); g.stroke(); } }
+ doorArch(g,x,hw*.5,y+h*.14,DF-h*.1); g.fillStyle='#04060a'; g.fill();
+ const cg=g.createRadialGradient(x,DF-h*.3,2,x,DF-h*.3,h*.34);
+ cg.addColorStop(0,'rgba(120,160,205,.22)'); cg.addColorStop(1,'rgba(120,160,205,0)'); g.fillStyle=cg; g.fillRect(x-hw,y,w,h);
+ g.restore(); }
 /** Draw a doorway standing on (x,DF); open 0 closed … 1 wide open. */
 function intDoorFlat(g,p,x,DF,open){ const ox=x-p.w/2-p.P,oy=DF-p.h-p.T;
- if(open===.3||open===1)g.drawImage(roomDoorRest(p,open),ox,oy,p.cw,p.ch); else if(open>.01)roomDoorSwing(g,p,x,DF,open);
- else for(const c of [p.frame,p.leaves])g.drawImage(c,ox,oy,p.cw,p.ch); }
+ g.drawImage(p.frame,ox,oy,p.cw,p.ch);
+ if(open<=.01){ g.drawImage(p.leaves,ox,oy,p.cw,p.ch); return; }
+ const k=Math.cos(open*1.36),hw=p.w/2,S=p.S,half=(p.P+hw)*S,H=p.leaves.height;
+ g.save(); intDoorShape(g,x,hw,DF-p.h,DF); g.clip();
+ const ajar=open<.5; // ajar: only the right leaf has moved
+ g.drawImage(p.leaves,p.P*S,0,hw*S,H,x-hw,oy,hw*(ajar?1:k),p.ch);
+ const rw=hw*(ajar?Math.cos(open*2.2):k); g.drawImage(p.leaves,half,0,hw*S,H,x+hw-rw,oy,rw,p.ch);
+ g.fillStyle=`rgba(3,4,8,${.5*open})`; if(!ajar)g.fillRect(x-hw,oy,hw*k,p.ch); g.fillRect(x+hw-rw,oy,rw,p.ch);
+ g.fillStyle='rgba(255,206,140,.16)'; g.fillRect(x+hw-rw,oy,1.4,p.ch);
+ g.restore(); }
 /* ---- angled doorways in the side walls ---- */
 const INT_SIDE=new Map();
 onCanvasesLost(()=>{ INT_DOOR.clear(); INT_SIDE.clear(); });
@@ -34,10 +63,10 @@ function* intOntoSide(flat,g,side,s0,s1,y0,y1,S){ const X=s=>g.C+((side<0?g.xL:g
   const a=g.Hz+(y0-g.Hz)*s,b=g.Hz+(y1-g.Hz)*s;
   q.drawImage(flat,clamp(u,0,.9999)*(flat.width-1),0,1,flat.height,i,(a-yT)*S,1.35,(b-a)*S); }
  return{c,x,y:yT,w,h:yB-yT}; }
-function intSideDoor(g,d,open){ const side=d.kind==='back'?-1:1,o=Math.round(open*8)/8;
- const key=`${g.key}|${side}|${o}|${d.w}x${d.h}|${d.front?1:0}${mineOn()?'m':prisonOn()?'p':''}`; let a=INT_SIDE.get(key);
+function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.round(open*8)/8;
+ const key=`${g.key}|${side}|${o}|${seed}|${d.w}x${d.h}|${d.front?1:0}${mineOn()?'m':prisonOn()?'p':''}`; let a=INT_SIDE.get(key);
  if(a)return a;
- const p=intDoorParts(d.w,d.h),S=1.5,f=document.createElement('canvas');
+ const p=intDoorParts(d.w,d.h,seed),S=1.5,f=document.createElement('canvas');
  f.width=Math.ceil(p.cw*S); f.height=Math.ceil(p.ch*S); const q=f.getContext('2d'); q.scale(S,S);
  intDoorFlat(q,p,p.P+p.w/2,p.T+p.h,o);
  if(d.front)intFrontDoorSnow(q,p,p.P+p.w/2,p.T+p.h);
@@ -70,7 +99,7 @@ function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.c
  const recT=live?approachRecede(s):0;
  s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,.13);
  for(const d of intDoors(st.room,st.back)){ const r=d.id==null?null:EXP.map.rooms[d.id];
-  const open=fight&&d.kind!=='back'?0:intDoorOpen(d,r,s),hover=live&&r&&s.hoverDoor===d.id,o={d,r,open,hover,B:null};
+  const open=fight&&d.kind!=='back'?0:intDoorOpen(d,r,s),hover=live&&r&&s.hoverDoor===d.id,o={d,r,open,hover,B:null,seed:intDoorSeed(d)};
   out.push(o); const B=o.B=intDoorBox(g,o,P); if(!live||!r)continue;
   sceneLight(B.x,B.y+B.h*.5,Math.max(44,B.w*.9),B.h*.75,1);
   if(doorsLive(s)){ const tw=Math.max(d.kind==='back'?64:46,B.w+(d.kind==='wall'?14:6)),x0=clamp(B.x-tw/2,0,VW-tw);
@@ -81,7 +110,7 @@ function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.c
  *  lit(x,y): how much of a light there shows (where the floor's shading is under it already). */
 function intDoorsGlow(ctx,t,doors,lit=null){ const gp=reducedMotion()?.5:.5+.5*Math.sin(t*2.1); ctx.save();
  for(const o of doors)if(o.r&&!o.r.visited||o.hover){ if(lit)ctx.globalAlpha=lit(o.B.x,o.B.y+o.B.h);
-  intDoorGlow(ctx,o.B,o.hover,gp*(EXP.combat?.4:1),o.open<=.01); }
+  intDoorGlow(ctx,o.B,o.hover,gp*(EXP.combat?.4:1)); }
  ctx.restore(); }
 /** Signs above the doors: over the furniture and the dimming, below the heroes. */
 function intDoorSigns(ctx){ const s=scene(); if(s.transit||EXP.combat)return;
@@ -95,19 +124,19 @@ function intDoorSigns(ctx){ const s=scene(); if(s.transit||EXP.combat)return;
    doorPlaque(ctx,r,doorSight(r),Math.min(at.x*sc,VW-w/2-3),top-9,w,hover,rec); }
   ctx.restore(); } }
 /** Draw a doorway (o from intDoorsNow) at pan P. */
-function intDoorDraw(ctx,g,o,P){ const {d,open}=o;
+function intDoorDraw(ctx,g,o,P){ const {d,open,seed}=o;
  if(d.kind!=='wall'){ const [a,x,w]=intAngled(g,o,P); ctx.drawImage(a.c,x,a.y,w,a.h); return; }
- const p=intDoorParts(d.w,d.h),x=d.x-P*g.wf; intDoorFlat(ctx,p,x,g.J,open); if(d.front&&open>.5)intFrontDoorSnow(ctx,p,x,g.J); }
+ const p=intDoorParts(d.w,d.h,seed),x=d.x-P*g.wf; intDoorFlat(ctx,p,x,g.J,open); if(d.front&&open>.5)intFrontDoorSnow(ctx,p,x,g.J); }
 /** A door of a side wall: its picture, and its left edge and width at pan P. */
-function intAngled(g,{d,open},P){ const side=d.kind==='back'?-1:1,a=intSideDoor(g,d,open),m=intSideMap(g,P,side);
+function intAngled(g,{d,open,seed},P){ const side=d.kind==='back'?-1:1,a=intSideDoor(g,d,open,seed),m=intSideMap(g,P,side);
  return [a,a.x*m.a+m.b,a.w*m.a]; }
 /** Where a doorway lies on the screen: x its middle, y its top. */
 function intDoorBox(g,o,P){ const d=o.d; if(d.kind==='wall')return{x:d.x-P*g.wf,y:g.J-d.h,w:d.w,h:d.h,kind:d.kind};
  const [a,x,w]=intAngled(g,o,P); return{x:x+w/2,y:a.y+a.h*.1,w,h:a.h*.86,kind:d.kind}; }
 const RAMP_SILL='0:255,184,96:1 1:255,150,60:0',RAMP_DOORWAY='0:255,196,110:1 1:255,170,80:0';
-/** Unexplored: light under and between the leaves while they are shut. Pointed at: the whole doorway warms. */
-function intDoorGlow(ctx,B,hover,gp,shut){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx.save(); ctx.globalCompositeOperation='screen';
- if(flat&&shut){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`;
+/** Unexplored: light under and between the leaves. Pointed at: the whole doorway warms. */
+function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx.save(); ctx.globalCompositeOperation='screen';
+ if(flat){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`;
   ctx.fillRect(B.x-.9,B.y+B.h*.3,1.8,B.h*.68); ctx.fillRect(B.x-B.w*.46,DF-2.6,B.w*.92,2.6); }
  softGlow(ctx,RAMP_SILL,B.x,DF+4,B.w*.8,B.w*.24,(hover?.5:.3)+.1*gp);
  if(hover){ ctx.beginPath(); ctx.rect(B.x-B.h*.62,B.y-B.h*.2,B.h*1.24,B.h*1.4); ctx.clip();

@@ -55,6 +55,11 @@ function propGroundMist(ctx,t,x,y,w,seed){ if(reducedMotion())return;
  for(let i=0;i<3;i++){ const f=(t*.025+i/3+extHash(seed))%1;
   softGlow(ctx,'0:190,214,236:1 1:190,214,236:0',x-w+f*w*2,y-10,w*.5,w*.14,Math.sin(f*Math.PI)*.16); }
  ctx.restore(); }
+/** A slow specular sweep along the chest lid's crown every few seconds (`chestVault` gives the curve; `k` the sprite scale). */
+function chestGlint(ctx,t,x,y,k){ if(reducedMotion())return;
+ const u=(t*.13)%1.5; if(u>1)return;
+ const [cx,cy]=chestVault(u),f=Math.sin(u*Math.PI),px=x+cx*k,py=y+cy*k;
+ ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha*=f*.95; extStar(ctx,'255,240,206',px,py,3+f*6); ctx.restore(); }
 /* ---- Interaction: what the object and the errand hero do while a hero works at it (resolveCurio / openTreasure) ---- */
 function extNow(){ return performance.now()/1000; }
 function sstep(x){ const c=clamp(x,0,1); return c*c*(3-2*c); }

@@ -5,29 +5,67 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** A tree of the ridge: low down a spruce under rime, in the storm at the top a snow ghost, in the cloud between the two either. */
-function sumTree(q,x,y,h,band,i){ const ghost=band&&(band===2||i%2),n=ghost?SNOW_GHOSTS:RIMED;
- paintTree(q,'rime',treeOf(n,extHash(i*5.7+2)),x,y,ghost?h*.86:h,i); }
-/** The shoulder behind the trail: its spruces in clumps, higher up among scree. */
+/** A Norway spruce in winter: a narrow spire, whorls of branches drooping and turning up at the tips, twigs hanging
+ *  under them like a fringe, snow lying in lumps along each branch. rime 0..1: a dusting .. a tree loaded white. */
+function sumRimeSpruce(q,x,y,h,rime,sd){ const n=Math.round(10+h/34),lean=h*.03*(extHash(sd)-.3);
+ const body=intMix([12+rime*26,22+rime*30,26+rime*36],1),snow=.5+rime*.5,top=[x+lean,y-h];
+ q.fillStyle=body; q.beginPath(); q.moveTo(top[0],top[1]); q.lineTo(x+h*.07,y-h*.12); q.lineTo(x-h*.05,y-h*.12); q.fill(); // dense core
+ q.fillStyle='#1c140e'; q.fillRect(x-h*.012,y-h*.14,h*.024,h*.14);
+ for(let i=1;i<=n;i++){ const f=i/n,yy=y-h+f*h*.86+(extHash(sd+i*.7)-.5)*h*.025,cx=x+lean*(1-f);
+ // top down: each tier hides the fringe above
+  for(const d of [1,-1]){ if(f>.3&&extHash(sd*1.7+i*3+d)<.07)continue; // a branch the wind took
+   const w=h*.24*Math.pow(f,.85)*(.75+.45*extHash(sd+i*2.3+d))*(d<0?.78:1); sumBough(q,cx,yy,d,w,body,snow,sd+i*5+d); } }
+ q.fillStyle='rgba(232,240,250,.92)'; q.beginPath(); q.moveTo(top[0],top[1]); q.lineTo(top[0]+h*.02,top[1]+h*.05); // snow on the spire
+ q.quadraticCurveTo(top[0],top[1]+h*.035,top[0]-h*.016,top[1]+h*.05); q.closePath(); q.fill(); }
+/** One bough of a spruce: from the trunk at (cx,yy) out to one side (dir 1 right, -1 left), drooping, its tip turned up,
+ *  a fringe of hanging twigs under it, a ridge of snow along the top. */
+function sumBough(q,cx,yy,dir,w,body,snow,sd){ const c1=[cx+dir*w*.55,yy-w*.02],p1=[cx+dir*w,yy+w*.34];
+ const B=u=>[(1-u)*(1-u)*cx+2*u*(1-u)*c1[0]+u*u*p1[0],(1-u)*(1-u)*yy+2*u*(1-u)*c1[1]+u*u*p1[1]],th=Math.max(2,w*.12);
+ q.beginPath(); q.moveTo(cx,yy-th); for(let k=1;k<=8;k++){ const b=B(k/8); q.lineTo(b[0],b[1]-th*(1-k/10)); }
+ q.lineTo(p1[0]+dir*w*.06,p1[1]-w*.09); // the tip turns up
+ for(let k=8;k>=0;k--){ const b=B(k/8),l=w*(.16+.2*extHash(sd+k*1.3))*(1-k/14);
+  q.lineTo(b[0]+dir*w*.04,b[1]+th+l); q.lineTo(b[0]-dir*w*.03,b[1]+th*.5); } // twigs hanging in a fringe
+ q.closePath(); q.fillStyle=body; q.fill();
+ const u0=.06+.1*extHash(sd*3.3),u1=.55+.3*extHash(sd*1.9),T=u=>th*(.4+snow*1.4)*Math.sin(Math.PI*(u-u0)/(u1-u0))*
+  (.85+.25*Math.sin(u*17+sd)); q.beginPath(); // a ridge of snow along the top, lumpy, thickest in the middle
+ for(let k=0;k<=10;k++){ const u=u0+(u1-u0)*k/10,b=B(u); q.lineTo(b[0],b[1]-th*.6-T(u)); }
+ for(let k=10;k>=0;k--){ const u=u0+(u1-u0)*k/10,b=B(u); q.lineTo(b[0],b[1]-th*.1+T(u)*.25); }
+ q.closePath(); q.fillStyle='rgba(226,234,246,.95)'; q.fill(); q.fillStyle='rgba(110,128,160,.55)'; q.beginPath();
+ for(let k=0;k<=10;k++){ const u=u0+(u1-u0)*k/10,b=B(u); q.lineTo(b[0],b[1]-th*.1+T(u)*.25); } // its shaded underside
+ for(let k=10;k>=0;k--){ const u=u0+(u1-u0)*k/10,b=B(u); q.lineTo(b[0],b[1]-th*.3); } q.closePath(); q.fill(); }
+/** A stone of quartzite scree, rounded by frost and half buried: pale grey lit from the left, a cap of snow, a drift
+ *  banked against its foot. */
+function sumBoulder(q,x,y,r,sd){ const pts=[];
+ for(let i=0;i<10;i++){ const a=Math.PI*(1+i/9),k=.78+.34*extHash(sd+i*1.7); pts.push([x+Math.cos(a)*r*1.25*k,y+Math.sin(a)*r*.8*k]); }
+ q.beginPath(); q.moveTo(pts[0][0],y+r*.1); pts.forEach(p=>q.lineTo(p[0],p[1])); q.lineTo(pts[9][0],y+r*.1); q.closePath();
+ const sg=q.createLinearGradient(x-r,y-r,x+r*.8,y); sg.addColorStop(0,'#8a92a0'); sg.addColorStop(.5,'#4c5462');
+ sg.addColorStop(1,'#22262e'); q.fillStyle=sg; q.fill();
+ q.strokeStyle='rgba(8,10,16,.8)'; q.lineWidth=1.2; q.stroke();
+ q.fillStyle='rgba(222,232,246,.85)'; q.beginPath(); q.moveTo(x-r*.9,y-r*.45); // snow lying on its top
+ q.quadraticCurveTo(x-r*.4,y-r*.98,x+r*.2,y-r*.74); q.quadraticCurveTo(x-r*.2,y-r*.66,x-r*.9,y-r*.45); q.fill();
+ q.save(); q.translate(x,y+r*.05); q.scale(1,.2); const g=q.createRadialGradient(0,0,r*.6,0,0,r*1.6); // snow banked round its foot
+ g.addColorStop(0,'rgba(140,156,184,.85)'); g.addColorStop(1,'rgba(140,156,184,0)'); q.fillStyle=g;
+ q.beginPath(); q.arc(0,0,r*1.6,Math.PI,6.283); q.fill(); q.restore(); }
 function sumShoulderTile(band){ const h=PORTRAIT?150:230;
- return sumTile('shoulder'+band,1300,h,function*(q,w,H){ const n=[13,9,6][band];
+ return sumTile('shoulder'+band,1300,h,function*(q,w,H){ const n=[11,7,5][band],rime=[.35,.7,1][band];
   q.beginPath(); q.moveTo(0,H); for(let x=0;x<=w;x+=20)q.lineTo(x,H-14-8*Math.sin(x/w*6.283*2)-6*extHash(Math.round(x/20)%65));
   q.lineTo(w,H); q.closePath(); q.fillStyle='#7b8aa2'; q.fill();
-  const xs=[]; for(let i=0;i<n;i++){ const c=(i+.5)*w/n+(extHash(i*2.9)-.5)*w/n*.9; xs.push([c,0]); // in clumps, not a row
-   if(extHash(i*6.1)<.6)xs.push([c+(extHash(i*7.7)<.5?-1:1)*(26+extHash(i*8.3)*34),0]);
-   if(band&&extHash(i*9.7)<.5)xs.push([c+60,1]); }
-  xs.sort((a,b)=>a[0]-b[0]); for(const [i,[x,stone]] of xs.entries()){ if(i%2)yield;
-   for(const o of [-w,0,w]){ if(x+o<-90||x+o>w+90)continue; // one that stands on the seam shows on both sides of it
-    if(stone)roomPiece(q,'rime',['scree','scree2','scree3'][i%3],x+o,H-6,(26+extHash(i*2.3)*22)*(i%2?-1:1));
-    else sumTree(q,x+o,H-9,H*(.34+.48*extHash(i*4.4))*(1-band*.12),band,i); } }
-  const c=['30,40,66','58,70,96','112,124,144'][band]; q.globalCompositeOperation='source-atop'; // the night between them and the party
-  intFade(q,0,0,w,H,0,0,0,H,[[0,`rgba(${c},.34)`],[.6,`rgba(${c},.46)`],[1,`rgba(${c},.24)`]]); },1.5); }
+  const xs=[]; for(let i=0;i<n;i++){ const c=(i+.5)*w/n+(extHash(i*2.9)-.5)*w/n*.9; xs.push(c); // in clumps, not a row
+   if(extHash(i*6.1)<.4)xs.push(c+(extHash(i*7.7)<.5?-1:1)*(24+extHash(i*8.3)*30)); }
+  xs.sort((a,b)=>a-b); for(const [i,x] of xs.entries()){ if(i%2)yield; const hh=H*(.35+.6*extHash(i*4.4))*(1-band*.18);
+   if(band&&(band===2||i%2))sumSnowGhost(q,x,H-10,hh*.8,i*7); else sumRimeSpruce(q,x,H-10,hh,rime,i*7); } }); }
 /** Waymark poles and cairns along the trail, behind the party (world positions: they pass at walking speed). */
 function sumWaymarks(ctx,camX,y){ const step=420;
  for(let i=Math.floor((camX-80)/step);i<=Math.ceil((camX+VW+80)/step);i++){ const x=i*step+extHash(i*1.9)*90-camX;
-  if(extHash(i*4.7)<.3){ roomPiece(ctx,'summit','cairn2',x,y+2,(24+extHash(i)*9)*(extHash(i*7)<.5?-1:1)); continue; }
-  ctx.save(); ctx.translate(x,y+3); ctx.rotate((extHash(i*3.3)-.5)*.09);
-  roomPiece(ctx,'summit','waymark',0,0,(84+extHash(i*2.1)*20)*(extHash(i*9)<.5?-1:1)); ctx.restore(); } }
+  if(extHash(i*4.7)<.3){ sumCairn(ctx,x,y+2,16+extHash(i)*8,i); continue; }
+  const h=64+extHash(i*2.1)*18,lean=(extHash(i*3.3)-.5)*6; mineLog(ctx,x,y+3,x+lean,y-h,5,[92,76,60]);
+  for(const [o,c] of [[.1,'#b8312f'],[.16,'#e8ecf2'],[.22,'#b8312f']]){ ctx.fillStyle=String(c);
+   ctx.fillRect(x+lean*(1-Number(o))-2.5,y-h*(1-Number(o)),5,h*.06); }
+  ctx.fillStyle='#eef4fb'; ctx.beginPath(); ctx.ellipse(x+lean,y-h-1,4.5,2.2,0,0,6.283); ctx.fill(); } }
+/** A pilgrims' cairn: a stack of flat stones, each with its cap of snow. */
+function sumCairn(q,x,y,r,sd){ let yy=y;
+ for(let i=0;i<4;i++){ const w=r*(1.3-i*.25),hh=r*(.42-i*.04),dx=(extHash(sd+i)-.5)*r*.3;
+  sumStone(q,x+dx,yy-hh/2,w,hh/2+1,sd*7+i); sumSnow(q,x+dx-w*.75,x+dx+w*.4,yy-hh*.85,2+hh*.25,sd+i); yy-=hh; } }
 /* ---- the whole picture ---- */
 /** The landscape behind a clearing (replaces the room's walls and floor). */
 function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),[band,next,k]=summitMix(),rm=reducedMotion();

@@ -799,7 +799,6 @@
     });
     await step('dark: boards, planks, the road map and spoken names tell the same in every light', async () => {
       await toExterior({ depth: '2' }); const id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], was = { ...r }, key = '⚔✦◆✧·?';
-      const back = DEV.outlines(); // the painted plank would lock the canvas
       const plank = o => { Object.assign(r, was, { type: 'empty', curio: null, threat: 0, visited: false, turning: false, known: 0 }, o);
         const c = document.createElement('canvas'); c.width = 320; c.height = 80;
         STILL.inside++; drawSignBoard(c.getContext('2d'), r, 40, 40, 0, 44, 220, false, 0, false, scene()); STILL.inside--; // painted, not kept
@@ -819,7 +818,7 @@
       const lamp = t => { EXP.torch = t; return signpostLight(EXP.map.rooms[EXP.room]); }, lit = [0, 1, 12, 25, 40, 50, 75, 100].map(lamp);
       if (lit[0] !== 0 || lit[7] !== 1 || lit.some((v, i) => i > 0 && i < 7 && v <= lit[i - 1])) bad = 'the signpost lantern ignores the light: ' + lit;
       EXP.torch = 0; if (signpostLight({ type: 'milestone' }) !== 1) bad = 'a camp signpost went dark';
-      back(); Object.assign(r, was); EXP.torch = 60; scene().mapOpen = false; renderMinimap(); return !bad || bad;
+      Object.assign(r, was); EXP.torch = 60; scene().mapOpen = false; renderMinimap(); return !bad || bad;
     });
     await step('camps: oil on the road (oilOnRoad), food/rest only at camps; new best gives a crest', async () => {
       await toExterior({ depth: '2' });

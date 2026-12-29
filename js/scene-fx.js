@@ -30,7 +30,7 @@ function applySettings(){ const st=settings(); document.documentElement.style.se
  document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};
-['assets/hall.webp','assets/title.webp',...Object.keys(ROOM_ART).map(n=>`assets/r-${n}.webp`),
+['assets/hall.webp','assets/title.webp',
  // the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
  ...[...VBUILD.map(b=>b.img),...Object.entries(VLEVEL_ART).flatMap(([id,ls])=>ls.map(n=>`v-${id}-${n}`)),
   ...Object.values(VLOC_ART),...Object.values(WORKSITES).map(w=>w.img),

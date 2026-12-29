@@ -77,40 +77,19 @@
 
   async function smokeErrand(step) {
     await step('errand: the footprint table matches the drawn art', async () => {
-      const bad = [], back = DEV.outlines();
+      const bad = [];
       for (const k of Object.keys(FOOT_EXT)) {
         const e = leftEdge((g, x, y) => drawExteriorPropByKind(g, 0, k, x, y, 1, { camp: 1 }));
         if (!(Math.abs(e - FOOT_EXT[k]) <= 8)) bad.push('ext ' + k + ' art ' + e + ' table ' + FOOT_EXT[k]);
       }
       for (const k of Object.keys(FOOT_ROOM)) {
-        const room = k === 'chest' ? { type: 'treasure' } : k === 'summitcross' ? { type: 'empty', peak: true } : ROOMS[k];
-        const e = leftEdge((g, x, y) => k === 'brazier' ? propBrazier(g, 0, x, y) : k === 'shelterfire' ? propShelterFire(g, 0, x, y) : k === 'weatherhut' ? propWeatherHut(g, 0, x, y)
+        const room = k === 'chest' ? { type: 'treasure' } : k === 'weatherhut' ? { type: 'treasure' } : k === 'summitcross' ? { type: 'empty', peak: true } : ROOMS[k];
+        const e = leftEdge((g, x, y) => k === 'brazier' ? propBrazier(g, 0, x, y) : k === 'shelterfire' ? propShelterFire(g, 0, x, y)
           : drawRoomPropKind(g, 0, room, x, y)); // the mine's and the summit's rests
-        if (k === 'weatherhut' && e < FOOT_ROOM[k] - 20) continue; // its picture is as wide as the roof
         if (!(Math.abs(e - FOOT_ROOM[k]) <= 8)) bad.push('room ' + k + ' art ' + e + ' table ' + FOOT_ROOM[k]);
       }
-      back(); return bad.length ? bad.slice(0, 12).join('; ') : true;
+      return bad.length ? bad.slice(0, 12).join('; ') : true;
     });
-    await step('room art: every picture a room asks for is on its sheet, and a sheet that comes late is painted in', async () => {
-      const at = ROOM_ART.rooms.at, asked = [...Object.values(ROOM_WALL), ...Object.values(ROOM_FLOOR)].flatMap(p => p.n);
-      const lost = asked.filter(n => !at[n]), idle = Object.keys(at).filter(n => !asked.includes(n));
-      if (lost.length || idle.length) return `not on the sheet: ${lost}; never shown: ${idle}`;
-      for (const p of [...Object.values(MINE_WALL), ...Object.values(MINE_FLOOR)]) for (const n of p.n) if (!ROOM_ART.mine.at[n]) return 'mine: no ' + n;
-      const wall = { ...INT_PIECES(), ...MINE_PIECES(), ...PRISON_PIECES() }, near = { ...ROOM_FLOOR_PIECES, ...MINE_FLOOR_PIECES(), ...PRISON_FLOOR_PIECES() };
-      for (const i in INT_ROOMS) { const r = INT_ROOMS[i];
-        for (const k of [...r.wall, ...(r.small || [])]) if (!wall[k] && !['window', 'stairs', 'portrait', 'trophy', 'sconce'].includes(k)) return i + ' asks for ' + k;
-        for (const k of r.near) if (!near[k]) return i + ' asks for ' + k; }
-      await DEV.toExplore(); if (!await waitFor(() => roomPicsReady() && _intArt.size)) return 'no room was painted';
-      roomPicCame(); if (_intArt.size || _intParts.size || INT_DOOR.size) return 'the room painted without it was kept';
-      if (!await waitFor(() => _intArt.size)) return 'the room was not painted again';
-      const g = document.createElement('canvas').getContext('2d'), part = (more, open) => stillMake(g, 'test', 'k', 0, 0, 9, 9, () => {}, more, open);
-      part(false, true); roomPicCame(); const half = part(true, false), job = intRoomJob(intRoomKey(EXP.room, EXP.room)); STILLS.delete('test');
-      job.next(); roomPicCame(); for (const _ of job); // sheets that come between two steps
-      const g2 = intGeo(), look = intLook(EXP.map.rooms[EXP.room]), floor = intShared('floor', g2, look); _intParts.clear();
-      floor.next(); ROOM_ERA.n++; for (const _ of floor); if (_intParts.size) return 'a half painted floor was kept';
-      for (const n in WALL_STRIPS) if (!ROOM_ART[WALL_STRIPS[n][0]].at[n]) return 'no strip ' + n;
-      for (const n in FLOORS) if (!ROOM_ART[FLOORS[n][0]].at[n]) return 'no floor ' + n;
-      return half ? 'a half painted still was kept' : _intArt.size ? 'a half painted room was kept' : true; });
     await step('errand: pose is valid in every layout, object and rank (on screen, on the object line, beside it)', async () => {
       await DEV.toExplore(); const bad = [];
       for (const [w, h] of LAYOUTS) underLayout(w, h, () => {

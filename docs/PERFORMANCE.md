@@ -42,8 +42,7 @@ pictures, a flame is one picture stretched and leant over, a spark a dot pulled 
 | ground that scrolls with the walk | `strip(ctx,name,key,cam,y,h,paint)` | `scene-still.js` |
 | many small dots, sparks, drops (snow, embers) | copies of one small picture (`fxDot`, `fxDash`, `fxStamp`): the GPU takes hundreds in one go. Not a shape each, and **not one shape of them all** | `scene-fx-draw.js` |
 | a round glow, a pool of light, a soft shadow | `softGlow(ctx,ramp,x,y,rx,ry,alpha)`, never a new `createRadialGradient` a frame | `scene-still.js` |
-| an object, a piece of furniture, a find | a picture on its place's sheet: `propPic`, `docs/ROOM-ART.md` | `scene-room-art.js` |
-| a drawing in code with brushwork and light | `campBake(key,w,h,draw)`; it is found and painted ahead by itself, as long as the room's drawing code calls it | `scene-camp-art.js` |
+| an object with brushwork and light | `campBake(key,w,h,draw)`; it is found and painted ahead by itself, as long as the room's drawing code calls it | `scene-camp-art.js` |
 | a big picture of a room or a region | a generator that `yield`s between its parts, lined up in `stageAhead` with `aheadJob` | `scene-ahead.js` |
 | the darkness and the colour grade | already one veil a third of the size, painted anew only when a light moved by more than a pixel or after 90 ms (`veilMoved`): add a light with `sceneLight`, not another full-screen pass | `scene-render.js` |
 | the road map | `roadLandCanvas`: one picture per state (`roadLandKey`), painted ahead by `roadMapAhead` while the party stands | `expedition-map-land.js` |

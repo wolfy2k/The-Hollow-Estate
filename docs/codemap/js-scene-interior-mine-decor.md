@@ -1,4 +1,3 @@
-# js/scene-interior-mine-decor.js · 43 lines
+# js/scene-interior-mine-decor.js · 227 lines
 What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
-Consts: MINE_WALL:9 MINE_FLOOR:23
-Functions: MINE_PIECES:21 MINE_FLOOR_PIECES:25 minePost:27 mineOreFace:29 mineLamp:34 mineCluster:37 mineWheelSlot:40
+Functions: MINE_PIECES:7 MINE_FLOOR_PIECES:10 mineLog:12 minePost:20 mineLamp:25 mineSprags:33 mineCluster:37 mineOreFace:42 intRockDeep:52 mineSideDrift:54 mineLagging:69 mineTools:81 mineTallies:91 mineBullion:98 mineAltar:112 mineSaint:124-166 mineVotives:167 minePump:175 mineWheelSlot:184 mineCaveIn:193 mineCartNear:204 mineCartBody:207 mineTimbers:218 mineSpoil:221 mineIngots:223

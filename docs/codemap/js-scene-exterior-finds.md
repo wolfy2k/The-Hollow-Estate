@@ -1,4 +1,3 @@
-# js/scene-exterior-finds.js · 67 lines
-What stands by the mountain road: the overturned coach, the shrine, the well, the lean-to, the cairn, the cart, the gibbet, the kiln, the
-Consts: ROAD_FINDS:16
-Functions: roadPic:9 roadPart:10 extPropFind:33 findCoachLive:42 findShrineLight:46 findShelterFire:51 findKilnSmoke:56 findScarecrow:63 roadFire:66
+# js/scene-exterior-finds.js · 234 lines
+Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
+Functions: findBeam:9 findSnow:17 extPropCart:22 extCartArt:25 extCartBed:42 extCartBarrel:68 extPropGibbet:82 extGibbetPost:89 extGibbetCrow:111 extGibbetCage:120 extPropWoodpile:138 extWoodpileArt:141 extPropHighSeat:172 extHighSeatArt:175 extHighSeatAntlers:199 findStone:209 findIncise:230

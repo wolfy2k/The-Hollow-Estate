@@ -7,7 +7,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const PIC_KEEP=20; // pictures kept at once; the one not asked for longest is let go
+const PIC_KEEP=16; // pictures kept at once; the one not asked for longest is let go
 /** By file: c: the canvas (null: still coming), on: whom to tell when it is there. */
 const PICS=/** @type {Map<string,{c:HTMLCanvasElement|null,on:(()=>void)[]}>} */(new Map());
 /** The picture of file `src`, ready to draw, or null while it is still coming. Asking for it is what fetches it, so ask early.

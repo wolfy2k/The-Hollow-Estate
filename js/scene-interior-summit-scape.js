@@ -68,7 +68,7 @@ function sumFarLive(ctx,t,camX,band,horY){ ctx.save();
   for(let i=0;i<26;i++){ const x=extWrap(extHash(i*1.7)*VW*1.4-camX*.015,VW*1.4)-VW*.2,y=-20+extHash(i*3.3)*(horY-60)*.8;
    const a=.35+.6*Math.abs(Math.sin(t*.5+i*1.3)),r=1+extHash(i*5.1); ctx.globalAlpha=a*(band?.5:1); // the bright ones twinkle
    ctx.fillRect(x-r/2,y-r/2,r,r); if(r>1.6){ ctx.globalAlpha=a*.35; ctx.fillRect(x-4,y-.4,8,.8); ctx.fillRect(x-.4,y-4,.8,8); } } }
- ctx.globalAlpha=1; if(band===2)skyStorm(ctx,t,camX,horY,.8); else skyClouds(ctx,t,camX,horY,band?.7:.5,band?0:2); // low, a clear night
+ ctx.globalAlpha=1; if(band===1)sumLowCloud(ctx,t,camX,horY); if(band===2)sumStormSky(ctx,t,camX,horY);
  const hz=sumHazeTile(band),top=horY-4; sumScroll(ctx,hz,camX+t*50,.05,top-hz.height*.52);
  sumScroll(ctx,hz,camX-t*30+700,.085,top-hz.height*.2); ctx.restore(); }
 /** The faint stars and the Milky Way, baked: a soft band across the sky, thick with dust of tiny stars. */
@@ -92,6 +92,17 @@ function sumMoon(ctx,band,horY){ const mx=VW*(PORTRAIT?.78:.2),my=L.stageTop+(ho
  ctx.beginPath(); ctx.arc(mx,my,mr,0,6.283); ctx.fill(); ctx.fillStyle='rgba(130,142,170,.13)';
  for(const [a,b,c,e] of [[-.3,-.25,.32,.22],[.2,.1,.24,.3],[-.1,.35,.2,.14],[.35,-.3,.14,.12]]){ ctx.beginPath();
   ctx.ellipse(mx+a*mr,my+b*mr,c*mr,e*mr,.4,0,6.283); ctx.fill(); } ctx.restore(); }
+/** The storm over the top (band 2): heavy banks of cloud rolling in from the west, a paler gap where the moon is. */
+function sumStormSky(ctx,t,camX,horY){ const c=sumTile('storm',1600,Math.max(80,horY-L.stageTop+60),(q,w,H)=>{
+  q.filter='blur(14px)'; for(let i=0;i<46;i++){ const x=extHash(i*3.7)*w,y=extHash(i*1.9)*H*.85,r=60+extHash(i*5.3)*120,dark=i%3!==0;
+   for(const o of [-w,0,w]){ q.fillStyle=dark?'rgba(22,26,34,.38)':'rgba(120,130,146,.22)'; q.beginPath();
+    q.ellipse(x+o,y,r*1.8,r*.5,0,0,6.283); q.fill(); } } q.filter='none'; sumFadeFoot(q,w,H,.55); });
+ const o=t*14+camX*.04; sumScroll(ctx,c,o,1,L.stageTop-40); }
+/** Low cloud dragging over the ridge (band 1): long soft streaks, moving with the wind. */
+function sumLowCloud(ctx,t,camX,horY){
+ for(let i=0;i<6;i++){ const y=L.stageTop+30+i*(horY-L.stageTop)*.17,x=extWrap(i*410-t*(9+i*3)-camX*.04,VW+900)-450,w=420+extHash(i)*300;
+  softGlow(ctx,'0:150,162,186:1 1:150,162,186:0',x+w/2,y,w/2,w*.06,.32); } }
+
 /* ---- the land below: rolling ranges, the valley and its lights, the forested shoulder ---- */
 /** Tree tips standing along a skyline (spruce forest seen from afar): tiny dark spikes, rimed on top. */
 function sumTreeline(q,pts,size,col,rime,seed){ q.fillStyle=col;
@@ -161,12 +172,11 @@ function sumFoothillTile(band,horY){ const h=Math.max(50,(FLOOR-horY)*.42);
 function sumForestTile(band,horY){ const h=Math.max(120,FLOOR-horY);
  return sumTile('forest'+band,1600,h,function*(q,w,H){ const pk=sumPeaks(3,w,H,.5,.86-band*.14,520,820,23);
   const pts=sumRidge(q,w,H,pk,4,9,band===2?'#2a323c':'#202c3e'),gap=[8,13,24][band];
-  const print=(sz,rgba)=>RIMED.map(n=>treeStamp('rime',n,sz*1.5,rgba)),far=print(26,band===2?'rgba(52,62,74,.62)':'rgba(32,44,62,.70)');
-  for(let x=0;x<w;x+=gap*(.6+.8*extHash(x*.13))){ const y=sumRidgeY(x,pk,w,H,4,9)+3,th=(12+15*extHash(x*.71))*(1-band*.2);
-   if(extHash(x*.37)<band*.3)continue; stampTree(q,far[Math.floor(extHash(x*.9)*4)],x,y,th); }
+  for(let x=0;x<w;x+=gap*(.6+.8*extHash(x*.13))){ const y=sumRidgeY(x,pk,w,H,4,9)+3,th=(10+14*extHash(x*.71))*(1-band*.2);
+   if(extHash(x*.37)<band*.3)continue; sumConifer(q,x,y,th,band===2?'#2a323c':'#202c3e','rgba(178,196,224,.24)'); }
   yield; q.save(); intPoly(q,[[0,H+2],...pts,[w,H+2]]); q.clip();
-  for(let r=1;r<11;r++){ const dy=r*H/12,sz=10+r*3,k=r/10; // crowns down the slope: nearer = bigger, darker
-   const st=print(sz*1.4,intMix([34-16*k,46-20*k,66-28*k],1).replace('rgb(','rgba(').replace(')',`,${(.66-.10*k).toFixed(2)})`));
+  for(let r=1;r<11;r++){ const dy=r*H/12,sz=9+r*2.6,k=r/10; // crowns down the slope: nearer = bigger, darker
+   const col=intMix([34-20*k,46-26*k,66-36*k],1),fr=`rgba(178,196,224,${(.2-.1*k+band*.06).toFixed(2)})`;
    for(let x=-10;x<w+10;x+=sz*(.38+.4*extHash(r*91+x*.3))){ const y=sumRidgeY(x,pk,w,H,4,9)+dy+(extHash(x*1.9)-.5)*sz*.5;
-    if(extHash(x*.53+r*7)<.08+band*.25)continue; stampTree(q,st[Math.floor(extHash(x*.77+r)*4)],x,y,sz*(.8+.6*extHash(x*.9+r))); } yield; }
+    if(extHash(x*.53+r*7)<.08+band*.25)continue; sumConifer(q,x,y,sz*(.8+.6*extHash(x*.9+r)),col,fr); } yield; }
   intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(60,76,104,.18)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(10,14,22,.4)']]); q.restore(); }); }

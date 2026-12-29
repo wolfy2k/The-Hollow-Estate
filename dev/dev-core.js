@@ -45,13 +45,6 @@
   /** @type {any} */
   const DEV = (window.DEV = { q, reseed, pageErrors, sleep, waitFor, nums });
 
-  /** A picture's pixels cannot be read on file://: put the outlines of all painted things in their place. Returns the way back. */
-  DEV.outlines = () => { for (const [n, { at }] of Object.entries(ROOM_ART)) {
-    const R = Object.values(at), solid = document.createElement('canvas'), g = solid.getContext('2d');
-    solid.width = Math.max(...R.map(r => r[0] + r[2])); solid.height = Math.max(...R.map(r => r[1] + r[3]));
-    for (const [x, y, w, h] of R) g.fillRect(x, y, w, h); PICS.set(`assets/r-${n}.webp`, { c: solid, on: [] }); }
-    return () => { for (const n in ROOM_ART) PICS.delete(`assets/r-${n}.webp`); }; };
-
   window.addEventListener('load', () => {
     if (!q.has('pace')) QUAL.off = true; // tests and pictures always in full sharpness (?pace=1: as players get it)
     if (q.has('compare')) DEV.compare(q.get('compare') || 'all').catch(e => { document.title = 'COMPARE ERROR'; console.error(e); });

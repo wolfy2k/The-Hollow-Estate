@@ -161,13 +161,6 @@
 
   /** The longest one by itself: it counts what is painted, so it needs no GPU and runs beside the others (tools/verify.mjs). */
   async function perfFinds(step) {
-    await step('memory: the painted sheets of every place, with a fight in it, keep to the budget', async () => {
-      const got = []; let bad = '';
-      for (const mission of ['adit', 'coldkeep', 'steps', '']) { // the mine, a prison, the summit, the road
-        await (mission ? toCombat({ mission }) : DEV.toExterior({ depth: '2' })); await waitFor(roomPicsReady); await drain(); await swept();
-        const mb = canvasMB(), left = Object.keys(ROOM_ART).filter(n => PICS.has(`assets/r-${n}.webp`) && !roomSheets().includes(n));
-        got.push(`${mission || 'road'} ${mb.toFixed(0)}`); if (mb >= BUDGET.memory) bad = 'over ' + BUDGET.memory + ' MB'; if (left.length) bad = 'kept from the last place: ' + left; }
-      if (DEV.q.has('show')) console.log(got.join(', ')); return !bad || `${bad} (${got.join(', ')})`; });
     await step('frame budget: every camp and every find by the road', async () => {
       await DEV.toExterior({}); await sleep(600); const room = EXP.map.rooms[EXP.room], keep = { ...room }, bad = [];
       for (const [name, set] of roadThings()) { Object.assign(room, keep, { cleared: false, curio: undefined, camp: undefined }, set);

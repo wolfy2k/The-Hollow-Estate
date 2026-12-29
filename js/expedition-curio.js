@@ -206,7 +206,7 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD();
  errandWorkStart(); SFX.creak(); // the hero is already at the chest since the approach
  burst(objectX(),L.objFloor-L.sprite*.5,34,'255,215,106',210,.9,3.6); SFX.sparkle();
- await tween(640,(_e,p)=>{ s.lidU=p; }); motes(objectX(),L.objFloor-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
+ await tween(420,(_e,p)=>{ s.lidU=p; }); motes(objectX(),L.objFloor-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
  await gsleep(300);
  let msg=gainLoot('loot');
  if(isExterior())msg+=sureHeirlooms(TUNE.exterior.paths.stashHeirlooms);
