@@ -17,36 +17,13 @@ function sumLit(g,x0,y0,x1,y1,cols,edge=.5){ const gr=g.createLinearGradient(x0,
  if(edge){ g.strokeStyle=`rgba(6,9,16,${edge})`; g.lineWidth=1.2; g.stroke(); } }
 /** A rounded stone of quartzite. */
 function sumStone(g,x,y,rx,ry,sd){ sumBlob(g,x,y,rx,ry,sd); sumLit(g,x-rx,y-ry,x+rx*.7,y+ry,SUM_STONE); }
-/** A snow ghost (a spruce buried in rime): a leaning column of crusted lumps, lopsided, stubs of branches pushing out of
- *  it, a crooked tip; lit from the moon, blue in its hollows, rime feathers on its windward side. */
-function sumSnowGhost(q,x,y,h,sd){ const n=13,lean=h*.16*(extHash(sd)-.35);
- for(let i=0;i<n;i++){ const f=i/n,side=extHash(sd+i*4.3)<.5?-1:1,cx=x+lean*f+side*h*.05*extHash(sd+i*2.1),cy=y-h*(.05+f*.86),
-  w=h*.2*Math.pow(1-f,.7)*(.65+.6*extHash(sd+i*3.7)),hh=h*.075*(1.2-f*.4); // bottom up: each lump leans on the one below
-  const g=q.createRadialGradient(cx-w*.4,cy-hh*.5,1,cx,cy,w*1.15); g.addColorStop(0,'#f4f8fd'); g.addColorStop(.5,'#c8d3e4');
-  g.addColorStop(1,'#71809c'); q.fillStyle=g; q.beginPath();
-  q.moveTo(cx-w,cy+hh*.3); q.bezierCurveTo(cx-w*1.05,cy-hh*.9,cx-w*.2,cy-hh*1.3,cx+w*.15,cy-hh); // a lump, its top heaped
-  q.bezierCurveTo(cx+w*.7,cy-hh*1.1,cx+w*1.1,cy-hh*.2,cx+w*(1+.25*side),cy+hh*.5);
-  q.quadraticCurveTo(cx,cy+hh*.9,cx-w,cy+hh*.3); q.fill();
-  if(extHash(sd+i*9.1)<.35&&f<.75){ const bx=cx+side*w*.9,by=cy; q.fillStyle='#dfe7f2'; q.beginPath(); // a stub of a branch
-   q.ellipse(bx+side*w*.25,by,w*.35,hh*.35,side*.3,0,6.283); q.fill(); } }
- q.fillStyle='#e6edf6'; q.beginPath(); q.moveTo(x+lean-h*.025,y-h*.9); q.quadraticCurveTo(x+lean+h*.02,y-h*1.08,x+lean+h*.06,y-h*1.02);
- q.quadraticCurveTo(x+lean+h*.02,y-h*.98,x+lean+h*.03,y-h*.9); q.fill(); // the crooked tip
- q.strokeStyle='rgba(60,74,104,.35)'; q.lineWidth=1.2; q.beginPath(); // hollows between the lumps
- for(let i=1;i<n-2;i+=2){ const f=i/n,cy=y-h*(.05+f*.86),w=h*.12*(1-f); q.moveTo(x+lean*f-w*.2,cy+h*.02); q.lineTo(x+lean*f+w,cy+h*.03); }
- q.stroke(); q.strokeStyle='rgba(236,244,252,.75)'; q.lineWidth=1.2; q.beginPath(); // rime feathers into the wind
- for(let i=0;i<12;i++){ const f=extHash(sd+i*5.3),yy=y-h*(.08+f*.8),xx=x+lean*f-h*.2*Math.pow(1-f,.7)*.8,l=4+8*extHash(sd+i*7.7);
-  q.moveTo(xx,yy); q.lineTo(xx-l,yy-l*.25); } q.stroke(); }
 /** Shapes dim in the cloud on the ridge behind (cloud and storm): spruces, snow ghosts and rocks, paler the further. */
 function sumMistTile(band){ const h=PORTRAIT?140:220;
  return sumTile('mist'+band,1500,h,function*(q,w,H){ const col=band===2?'rgba(150,160,176,.55)':'rgba(40,52,72,.6)';
   q.fillStyle=col; q.beginPath(); q.moveTo(0,H); for(let x=0;x<=w;x+=30)q.lineTo(x,H-10-6*Math.sin(x*.011)); q.lineTo(w,H); q.fill();
   for(let i=0;i<14;i++){ if(i%2)yield; const x=(i+.5)*w/14+(extHash(i*2.7)-.5)*60,hh=H*(.35+.5*extHash(i*5.1));
-   q.save(); q.globalAlpha=.55; if(band===2)sumSnowGhost(q,x,H-6,hh,i*5);
-   else sumRimeSpruce(q,x,H-6,hh,.6,i*5); q.restore(); }
+   q.save(); q.globalAlpha=.55; sumTree(q,x,H-6,hh,band,i*5); q.restore(); }
   q.globalCompositeOperation='source-atop'; q.fillStyle=band===2?'rgba(140,150,166,.55)':'rgba(70,84,110,.35)'; q.fillRect(0,0,w,H); }); }
-/** One soft hummock of snow: shadowed under, lit on its moonward (left) top. */
-function sumHummock(q,x,y,rw,rh){ sumGlow(q,x+.15*rw,y+.35*rh,rw,rh/rw,'22,30,52',.14);
- sumGlow(q,x-.18*rw,y-.25*rh,rw*.8,rh/rw,'222,232,246',.16); }
 /** A soft round glow of colour rgb ('r,g,b') at alpha a, r wide, squashed to sy. */
 function sumGlow(q,x,y,r,sy,rgb,a){ q.save(); q.translate(x,y); q.scale(1,sy); const g=q.createRadialGradient(0,0,2,0,0,r);
  g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(1,`rgba(${rgb},0)`); q.fillStyle=g; q.beginPath(); q.arc(0,0,r,0,6.283);
@@ -60,22 +37,23 @@ function sumTuft(q,x,y,s,sd){ if(extHash(sd)<.6){ q.strokeStyle='rgba(196,176,12
 /** The ridge trail and the slope under it falling away into the cloud (one tile, scrolled 1:1 with the party's steps), from `top` down
  *  to the foot of the screen. A fight stands a few pixels higher or lower: it gets the same picture (extLike), stretched to fit. */
 function sumGround(ctx,band,top,camX,par){ const h=VH+40-top; sumScroll(ctx,sumGroundTile(band,h),camX,par,top,SUM_GPX,h); }
+/** The slope the wind has carved (sheet snow, docs/ROOM-ART.md) from y0 down: small drifts far away, large ones near, the night on it. */
+function sumSlope(q,w,H,y0,band){ const row=(g,y,n,ky)=>{ for(let i=0;i<n;i++)roomPiece(g,'snow','slope',w*(i+.5)/n,y,w/n/12,ky); };
+ q.save(); q.beginPath(); q.rect(0,y0,w,H-y0); q.clip(); row(q,y0-26,2,72); const near=y0+92,ky=Math.max(100,(H-near)/2.4);
+ if(H>near){ const {c,q:g}=intCanvas(w,H-near,1.5); row(g,0,1,ky); g.globalCompositeOperation='destination-in';
+  intFade(g,0,0,w,H-near,0,0,0,56,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,1)']]); q.drawImage(c,0,near,w,H-near); }
+ q.globalCompositeOperation='multiply'; intFade(q,0,y0,w,H-y0,0,y0,0,H,[[0,band===2?'#b2bac6':'#b0bddb'],[1,band===2?'#6e7783':'#5f6e94']]);
+ q.restore(); }
 function sumGroundTile(band,h){ const low=SUM_CREST+pathUp()+pathDn(),kind='ground'+band+'|'+VW+'x'+VH,old=extLike(SUM_TILE,kind,h);
  return sumKept(old?old.key:kind+'|'+Math.round(h),1200,h,function*(q,w,H){ const crest=[];
   for(let x=0,u=0;x<=w;x+=10,u=x/w*6.283)crest.push([x,5.6+3.4*Math.sin(u*3)+1.4*Math.sin(u*11+1)+1.2*(extHash(x/10%120)-.5)]);
   q.save(); q.beginPath(); q.moveTo(0,H); crest.forEach(p=>q.lineTo(p[0],p[1])); q.lineTo(w,H); q.closePath();
   q.clip(); // the wind's own line against the sky
   intFade(q,0,0,w,H,0,0,0,H,[[0,'#b6c4d8'],[.1,'#7c8ca8'],[.5,'#3e4a64'],[1,band===2?'#363e4c':'#262f44']]);
-  for(let r=0;r<3;r++){ const y0=low+10+r*(H-low-10)/3,rw=110+r*90; // hummocks: bigger the nearer
-   for(let x=-rw;x<w+rw;x+=rw*(1.1+.9*extHash(r*13+x*.01))){ const y=y0+(extHash(x*.07+r)-.5)*30;
-    for(const o of [-w,0,w])sumHummock(q,x+o,y,rw,rw*.14); } yield; }
-  const D=[]; for(let i=0;i<34;i++)D.push([extHash(i*3.3+band)*w,low+14+Math.pow(extHash(i*5.7),.8)*(H-low-20),i]);
-  D.sort((a,b)=>a[1]-b[1]); 
-  for(const [n,[x,y,i]] of D.entries()){ if(n%9===8)yield; const l=(60+190*y/H)*(.6+.7*extHash(i*7.1)); // wind-carved drifts, far to near
-   for(const o of [-w,0,w])sumSastruga(q,x+o,y,l,l*(.055+.05*extHash(i*2.9))); }
-  yield; sumHareTracks(q,w,H,low+7); yield;
+  sumSlope(q,w,H,low-8,band); yield;
+  sumHareTracks(q,w,H,low+7); yield;
   for(let i=0;i<band*2;i++){ const x=extHash(i*9.3+band)*w,y=low+14+extHash(i*4.9)*(H-low-34),r=5+9*(y/H)*(.6+.6*extHash(i));
-   sumBoulder(q,x,y,r,i*5+band); } // a few small stones, only higher up
+   roomPiece(q,'rime',['scree','scree2','scree3'][i%3],x,y,r*2.2); } // a few small stones, only higher up
   for(let c=0;c<(band===2?3:8);c++){ const x=extHash(c*6.7+1)*w,y=low+12+extHash(c*8.3)*(H-low-32),n=2+Math.floor(extHash(c*2.2)*4);
    oilDab(q,x,y+2,18+22*y/H,4+4*y/H,'24,34,58',.3); // grass in clumps, standing in its own hollow
    for(let k=0;k<n;k++)sumTuft(q,x+(k-n/2)*(6+9*y/H),y+(extHash(c+k*3)-.5)*8*y/H,(8+17*(y/H))*(.7+.5*extHash(c*5+k)),c*11+k); }
@@ -83,18 +61,6 @@ function sumGroundTile(band,h){ const low=SUM_CREST+pathUp()+pathDn(),kind='grou
   intFade(q,0,0,w,H,0,H*.55,0,H,[[0,'rgba(10,14,26,0)'],[1,'rgba(10,14,26,.35)']]); q.restore(); },SUM_GPX); }
 const SUM_CREST=13; // the ridge's own line lies this far above the trail
 const SUM_GPX=1.5; // the ground is the nearest thing on screen: baked sharper than the hills
-/** One sastruga: a drift the west wind carved, l long and h high. A long lit back rising to a crest, its steep lee side in shade. */
-function sumSastruga(q,x,y,l,h){ const pk=[x+l*.68,y-h],end=[x+l,y+h*.25];
- const back=()=>{ q.beginPath(); q.moveTo(x,y); q.bezierCurveTo(x+l*.25,y-h*.15,x+l*.45,y-h*1.05,pk[0],pk[1]); };
- back(); q.quadraticCurveTo(x+l*.6,y+h*.5,x+l*.3,y+h*1.1); q.quadraticCurveTo(x+l*.12,y+h*.6,x,y); q.closePath();
- const a=q.createLinearGradient(0,y-h,0,y+h*1.1); a.addColorStop(0,'rgba(222,232,248,.42)'); a.addColorStop(1,'rgba(222,232,248,0)');
- q.fillStyle=a; q.fill();
- q.beginPath(); q.moveTo(pk[0],pk[1]); q.quadraticCurveTo(x+l*.9,y-h*.75,end[0],end[1]);
- q.quadraticCurveTo(x+l*.8,y+h*1.5,x+l*.38,y+h*1.5); q.quadraticCurveTo(x+l*.64,y+h*.45,pk[0],pk[1]); q.closePath();
- const b=q.createLinearGradient(0,y-h,0,y+h*1.5); b.addColorStop(0,'rgba(20,30,56,.5)'); b.addColorStop(1,'rgba(20,30,56,0)');
- q.fillStyle=b; q.fill();
- back(); const e=q.createLinearGradient(x,0,pk[0],0); e.addColorStop(0,'rgba(240,246,255,0)'); e.addColorStop(.8,'rgba(240,246,255,.6)');
- e.addColorStop(1,'rgba(240,246,255,.25)'); q.strokeStyle=e; q.lineWidth=1+h*.05; q.stroke(); }
 /** A hare crossed here: two long hind prints side by side, two small ones in line behind them, bounding off downhill. */
 function sumHareTracks(q,w,H,y){ let x=w*.42; const p=(px,py,a,b)=>{ q.fillStyle='rgba(30,42,72,.55)'; q.beginPath();
   q.ellipse(px,py,a,b,.25,0,6.283); q.fill(); q.fillStyle='rgba(232,240,252,.4)'; q.beginPath();

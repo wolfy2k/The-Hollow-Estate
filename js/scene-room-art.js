@@ -8,12 +8,14 @@
 const ROOM_TINT=/** @type {Map<string,HTMLCanvasElement>} */(new Map());
 onCanvasesLost(()=>ROOM_TINT.clear());
 /** A sheet came late: whatever was painted without it is painted again. */
-function roomPicCame(){ INT_DOOR.clear(); INT_SIDE.clear(); ROOM_TINT.clear(); _intArt.clear(); _intJobs.clear();
- for(const s of STILLS.values())s.ok=false; }
+function roomPicCame(){ for(const m of [INT_DOOR,INT_SIDE,ROOM_TINT,_intArt,_intJobs,EXT_RIDGE,SUM_TILE])m.clear();
+ for(const k of CAMP_BAKE.keys())if(k.startsWith('drift|'))CAMP_BAKE.delete(k);
+ ROOM_ERA.n++; stillsAgain(); }
 const roomPic=sheet=>picOf(`assets/r-${sheet}.webp`,roomPicCame);
 /** The sheets of the place the party is in: each place has its own, so only what may be seen there lies unpacked in memory. */
-function roomSheets(){ if(!EXP)return['chest']; if(isExterior())return['chest','road','camp','sign'];
- if(summitOn())return['chest','sign','summit'];
+function roomSheets(){ if(!EXP)return['chest'];
+ if(isExterior())return['chest','road','camp','sign','wood','way','sky',...(PORTRAIT?['snow']:[])];
+ if(summitOn())return['chest','sign','summit','rime','snow','sky'];
  return['chest','rooms',...(mineOn()?['mine','minefinds']:['door','curios','finds',...(prisonOn()?['prison']:[])])]; }
 /** Are they there? Asking is what fetches them; those of the last place are let go. */
 function roomPicsReady(){ const on=roomSheets(); for(const s in ROOM_ART)if(!on.includes(s))PICS.delete(`assets/r-${s}.webp`);

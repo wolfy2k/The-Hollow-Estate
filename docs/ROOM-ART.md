@@ -1,15 +1,15 @@
 # Room art: the painted things of every place
 
-The strongbox, doors, furniture and curios of the estate, the prisons and the mine, the finds and camps of the Mountain Road and what stands on the
-Summit are **modelled in Blender, painted over by a script and shown as pictures**.
+The strongbox, doors, furniture and curios of the estate, the prisons and the mine, the finds and camps of the Mountain Road, what stands on the
+Summit, and the landscape of both (trees, ground, ice, clouds) are **modelled in Blender, painted over by a script and shown as pictures**.
 The game stays 2D: no 3D engine, nothing to install, it runs from `file://`. Blender is a workshop tool only.
 
 | What | Where |
 |---|---|
-| Models, one function per thing | `dev/blender/chest.py`, `door.py`, `furniture.py`, `prison.py`, `mine.py`, `road.py`, `summit.py` (shared kit: `kit.py`) |
-| The painted look (brush clumps, bands of light, ink, hatching, snow) | `dev/blender/paint.py` |
+| Models, one function per thing | `dev/blender/chest.py`, `door.py`, `furniture.py`, `prison.py`, `mine.py`, `road.py`, `summit.py`, `wood.py` (trees, rocks, strips of ground), `sky.py` (clouds) (shared kit: `kit.py`) |
+| The painted look (brush clumps, bands of light, ink, hatching, snow; `mist` for clouds) | `dev/blender/paint.py` |
 | Render, paint, lay on sheets | `dev/blender/build.py` (`SHEETS`: which picture lies on which sheet, how large) |
-| The sheets | `assets/r-<sheet>.webp`, twelve, about 1.9 MB together |
+| The sheets | `assets/r-<sheet>.webp` |
 | Where each thing lies on its sheet (written by `build.py`, never by hand) | `js/data-room-art.js` (`ROOM_ART`) |
 | Setting them into the scene, turning lid and leaves | `js/scene-room-art.js` |
 
@@ -21,11 +21,11 @@ Each place loads **only its own sheets** (`roomSheets()`), those of the last pla
 | estate | `rooms` `door` `curios` `finds` | `ROOM_WALL`, `ROOM_FLOOR`; `scene-props.js`, `scene-props-rooms.js` |
 | prisons | the estate's and `prison` | `scene-interior-prison.js` |
 | mine | `rooms` `mine` `minefinds` | `scene-interior-mine-decor.js`, `scene-props-mine.js` |
-| road | `road` `camp` `sign` | `ROAD_FINDS` in `scene-exterior-finds.js`, `scene-exterior-camp.js`, `scene-exterior-props.js` (signpost) |
-| summit | `summit` `sign` | `scene-props-summit.js`, waymarks in `scene-interior-summit-ground.js` |
+| road | `road` `camp` `sign`, the land: `wood` `way` `sky` (and `snow` on an upright phone) | `ROAD_FINDS` in `scene-exterior-finds.js`, `scene-exterior-camp.js`, `scene-exterior-props.js` (signpost), `scene-exterior-trees.js`, `-road.js`, `-sky.js` |
+| summit | `summit` `sign`, the land: `rime` `snow` `sky` | `scene-props-summit.js`, waymarks and trees in `scene-interior-summit-ground.js`, the slope in `-snow.js` |
 
-Still drawn in code, on purpose: walls, floors, windows, stairs, sconces, the painted sitters inside the frames, trees and landscape, the ice hole, and everything
-that is alive (flames, smoke, snow over a foot, mist, frost glints).
+Still drawn in code, on purpose: walls, floors, windows, stairs, sconces, the painted sitters inside the frames, the far mountains and hills, stars,
+moon and northern lights, water, the Summit's trail, and everything that is alive (flames, smoke, mist, frost glints).
 
 ## Commands
 ```
@@ -58,6 +58,16 @@ Look at the result with `npm run shot -- "?fixture=explore"` (or `stash`), then 
 - Straw, hay and needles take a number from `HAIR` on (`kit.py`): a bundle gets ink only round it. Inked blade by blade it is a black heap.
 - `lohi` in `SHEETS` (`build.py`) is the span of light pressed into bands. It is **pinned**: measured anew per layer, the lid would change colour when it opens.
 
+## The land
+- **Trees** (`fir`, `birch`, `tall`…) are a handful of different ones; the game picks by place (`extHash`), turns every other round and stamps a whole far wood
+  out of small tinted copies (`treeStamp`). A new tree = one line in `PIECES`, its name in `FIRS`, `BIRCHES`, `RIMED` or `SNOW_GHOSTS`.
+- **Ground** (`way`, `shore`, `slope`) is a strip that repeats every 12 units. Everything in it must repeat too: noise through `around()`, single stones through
+  `twice()`. It is rendered one unit longer (`wrap` in `SHEETS`), the two ends run into one another. The camera is far away and level, the ground itself lies tilted
+  (`LIE`), so nothing changes its angle along the strip. Its light is a sun (`low()`): a lamp would be brighter in the middle and the seam would show.
+- Thin snow on ground or ice gets no ink round it: such ground takes a number from `GROUND` on (`kit.py`). `fade` lets the upper edge of a strip thin out.
+- **Clouds** (`sky.py`) are real vapour, painted by `mist`. The game lets them drift (`skyClouds`, `skyStorm`); a moonless storm is the same sheet, only denser.
+- The pictures are neutral moonlight. Dusk, storm and depth come from the game: multiplied over the ground, laid over the trees, the region's wash over all.
+
 ## What moves is never a row of frames
 A strip of frames would be ten times the download and could not follow the camera. Instead a few still layers are moved in true perspective:
 - **Strongbox** (`chestLidArt`): body, lid from outside, lid from inside. The lid turns on its hinge in 3D, its three corners are projected and the picture is laid on them.
@@ -70,7 +80,8 @@ A strip of frames would be ten times the download and could not follow the camer
 - Memory: the sheets of one place unpacked are 10 MB (summit) to 24 MB (mine). `BUDGET.memory` in `dev/dev-perf.js` is measured with a fight in every place
   (`perf finds`); only a sheet of its own keeps a new place from weighing on the others. Before adding much, make something smaller (`to` in `SHEETS` = px per
   unit on the sheet).
-- A place waits for its pictures (`roomPicsAhead`, six seconds at most), and a sheet that comes later still has everything painted again (`roomPicCame`).
+- A place waits for its pictures (`roomPicsAhead`, six seconds at most), and a sheet that comes later still has everything painted again (`roomPicCame`),
+  also what is only half painted at that moment (`stillsAgain`, `ROOM_ERA`).
 - On `file://` a canvas with a picture on it cannot be read back: a test that measures pixels uses their outlines (`DEV.outlines()`).
 - The left edge of every find is in `FOOT_EXT` / `FOOT_ROOM` (`js/scene-errand.js`), the hero stops there; the `errand` suite measures it. So snow over a foot
   must not reach further out than the thing itself.

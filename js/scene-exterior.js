@@ -64,7 +64,7 @@ function drawExteriorBG(ctx,t,dt){
  B.layer('land',top,VH+my-top,[g=>{ extDrawRidgesAndShafts(g,camX,band,horY); extDrawMidForest(g,camX,band); },
   g=>extDrawRoadside(g,s,camX),g=>{ extDrawRoad(g,s,camX); extDrawWater(g,camX,band); }]);
  extStreamLive(ctx,t,s,camX,extMoonAt(camX,horY),extSceneLights(s),B.dim);
- B.layer('shore',FLOOR+2,152,g=>extDrawShore(g,camX,band));
+ B.layer('shore',FLOOR+2,152,g=>extDrawShore(g,camX));
  B.wash(); extCampAtmosphere(ctx,t,s,dt,camp,B.dim); B.veil();
  // stronger diagonal blizzard flakes in deeper bands
  bgSnow(s,dt);
@@ -82,16 +82,7 @@ const RAMP_DRIFT='0:214,234,254:1 1:210,232,252:0';
 function drawExteriorForeground(ctx,t,dt){
  const s=scene(),rm=reducedMotion(),camX=s.camX||0,walkA=clamp(s.walking||0,0,1);
  const band=extBand(EXP&&EXP.depth);
- const sway=rm?0:Math.sin(t*.85)*3,bough=extBoughSprite(),bs=PORTRAIT?.58:1;
- const topY=Math.min(L.stageTop-84,-4); // they hang from the screen's edge: under a tall top bar their flat upper end would show
  ctx.save();
- // subtle upper corner overhanging spruce boughs
- ctx.fillStyle='#040810';
- ctx.fillRect(-20,topY-120,bough.width*bs+20,126);
- ctx.fillRect(VW-bough.width*bs,topY-120,bough.width*bs+20,126);
- ctx.drawImage(bough,-6+sway,topY+4,bough.width*bs,bough.height*bs);
- ctx.save(); ctx.translate(VW+6-sway,topY+4); ctx.scale(-1,1);
- ctx.drawImage(bough,0,0,bough.width*bs,bough.height*bs); ctx.restore();
  // fast horizontal organic foreground pine trunk silhouettes (1.38x camX) while marching
  // only on a real road leg: walking up to a roadside find or a crossroads object is a short step, not a march past the trees
  // Only trunks that stand BETWEEN the two places: off-screen right when the leg starts, off-screen left when it ends,

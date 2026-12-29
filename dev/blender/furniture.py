@@ -379,7 +379,7 @@ def run(P,lamp=light,far=8.5,eye=1.75):
     import json; out=sys.argv[1]; names=sys.argv[2:] or list(P)
     for n in names:
         f,v=P[n]; sc=reset(); sc.cycles.samples=int(os.environ.get('SPP','24')); random.seed(7); w=f(v); w,L=w if isinstance(w[0],tuple) else (w,{})
-        getattr(f,'lamp',lamp)(); camera(far,eye,*w,PX); json.dump(w,open(f'{out}/{n}.json','w')); part={k:[o for o in bpy.data.objects if any(under(o,r) for r in R)] for k,R in L.items()}
+        getattr(f,'lamp',lamp)(); camera(getattr(f,'far',far),eye,*w,PX); json.dump(w,open(f'{out}/{n}.json','w')); part={k:[o for o in bpy.data.objects if any(under(o,r) for r in R)] for k,R in L.items()}
         apart=[o for q in part.values() for o in q]
         if apart: unseen(apart)
         render(f'{out}/{n}.exr')

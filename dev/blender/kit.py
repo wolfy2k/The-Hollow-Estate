@@ -14,6 +14,7 @@ def reset():
     bg=[n for n in w.node_tree.nodes if n.type=='BACKGROUND'][0]; bg.inputs[0].default_value=(.20,.27,.42,1); bg.inputs[1].default_value=.30
     vl=bpy.context.view_layer; vl.use_pass_normal=True; vl.use_pass_z=True; vl.use_pass_object_index=True; vl.use_pass_diffuse_color=True
     return sc
+GROUND=5300 # to 5349: ground, ice, stones sunk in it; thin snow lying on it gets no line of ink round it
 HAIR=5201   # from here to 5299: straw, needles
 def link(me,name,mat,parent=None,idx=None):
     o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o)
@@ -166,7 +167,7 @@ def camera(dist,eye,x0,x1,z0,z1,px):
     """Level camera (uprights stay upright): sees x0..x1, z0..z1 on the plane y=0, px pixels per unit."""
     sc=bpy.context.scene; c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o); sc.camera=o
     W,H=x1-x0,z1-z0; o.location=((x0+x1)/2,-dist,eye); o.rotation_euler=(math.pi/2,0,0); c.sensor_fit='HORIZONTAL'; c.sensor_width=36; c.lens=36*dist/W
-    c.shift_x=0; c.shift_y=((z0+z1)/2-eye)/W; c.clip_end=100
+    c.shift_x=0; c.shift_y=((z0+z1)/2-eye)/W; c.clip_end=max(100,dist*2)
     sc.render.resolution_x=round(W*px); sc.render.resolution_y=round(H*px); sc.render.resolution_percentage=100
 def render(path):
     sc=bpy.context.scene; s=sc.render.image_settings

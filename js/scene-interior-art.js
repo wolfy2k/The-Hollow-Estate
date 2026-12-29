@@ -37,12 +37,13 @@ function intRoomArt(roomId,back){ const k=intRoomKey(roomId,back),a=_intArt.get(
  aheadLate('room '+roomId,_intJobs.has(k.key),/^room:/); for(const _ of intRoomJob(k)); return _intArt.get(k.key); }
 /** The one painting of a room that is under way: begun ahead (intAhead), finished by whoever needs it. */
 const _intJobs=/** @type {Map<string,any>} */(new Map());
+const ROOM_ERA={n:0}; // up by one when a picture sheet came late: a job begun before that is not kept
 function intRoomJob(k){ let j=_intJobs.get(k.key); if(j)return j;
  if(_intJobs.size>8)_intJobs.clear(); _intJobs.set(k.key,j=intRoomSteps(k)); return j; }
 function intRoomKey(roomId,back){ const g=intGeo(),r=EXP.map.rooms[roomId],look=intLook(r),seed=intSeed(roomId);
  const doors=intDoors(roomId,back),onWall=doors.filter(d=>d.kind==='wall'),ahead=doors.some(d=>d.kind!=='back');
  return{key:[g.key,look,seed,onWall.map(d=>d.x+':'+d.w).join(),ahead].join('|'),g,look,seed,onWall,ahead}; }
-function* intRoomSteps({key,g,look,seed,onWall,ahead}){
+function* intRoomSteps({key,g,look,seed,onWall,ahead}){ const era=ROOM_ERA.n;
  const floor=yield* intShared('floor',g,look),left=yield* intShared('left',g,look),right=yield* intShared('right',g,look);
  const S=intRes(),W=g.xR-g.xL,wall=intCanvas(W,g.J-g.T+2,S),/** @type {any} */ out={wins:[],flames:[],glints:[],wheel:null};
  const plan=intPlan(g,look,seed,onWall,!ahead);
@@ -52,7 +53,7 @@ function* intRoomSteps({key,g,look,seed,onWall,ahead}){
  const a={look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,guest:out.guest||null,near,
   pool:INT_PAL[look].rock?yield* minePool(g,look,seed,wall.c,S):null,
   floor,left,right};
- _intArt.set(key,a); if(_intArt.size>10)_intArt.delete(_intArt.keys().next().value); _intJobs.delete(key); }
+ if(era!==ROOM_ERA.n)return; _intArt.set(key,a); if(_intArt.size>10)_intArt.delete(_intArt.keys().next().value); _intJobs.delete(key); }
 /** Paint a room before it is entered from `back`, as a job of scene-ahead.js: it stands the same in a fight and out of it.
  *  A layout that changed meanwhile (a turned phone) starts it anew. */
 function intAhead(roomId,back){ let it=/** @type {any} */(null),gk='';

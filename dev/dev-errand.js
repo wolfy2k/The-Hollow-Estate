@@ -102,7 +102,11 @@
         for (const k of r.near) if (!near[k]) return i + ' asks for ' + k; }
       await DEV.toExplore(); if (!await waitFor(() => roomPicsReady() && _intArt.size)) return 'no room was painted';
       roomPicCame(); if (_intArt.size || INT_DOOR.size) return 'the room painted without it was kept';
-      return !!await waitFor(() => _intArt.size) || 'the room was not painted again'; });
+      if (!await waitFor(() => _intArt.size)) return 'the room was not painted again';
+      const g = document.createElement('canvas').getContext('2d'), part = (more, open) => stillMake(g, 'test', 'k', 0, 0, 9, 9, () => {}, more, open);
+      part(false, true); roomPicCame(); const half = part(true, false), job = intRoomJob(intRoomKey(EXP.room, EXP.room)); STILLS.delete('test');
+      job.next(); roomPicCame(); for (const _ of job); // sheets that come between two steps
+      return half ? 'a half painted still was kept' : _intArt.size ? 'a half painted room was kept' : true; });
     await step('errand: pose is valid in every layout, object and rank (on screen, on the object line, beside it)', async () => {
       await DEV.toExplore(); const bad = [];
       for (const [w, h] of LAYOUTS) underLayout(w, h, () => {

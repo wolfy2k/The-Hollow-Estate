@@ -6,7 +6,8 @@ HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(os.path.di
 # lohi: the span of light pressed into bands, the same for every layer of a thing (measured on the whole thing, lid shut, doors closed)
 SOFT=dict(thin=(5000,5199),rich=[5000,5200],gain=1.0,lift=.03,hatch=.18,hlk=.05,lohi=(-2.8,.9))
 W=lambda s:s.split()
-# A sheet: model (its script), px (rendered), to (px of the picture per unit), names (a.b = layer b of a)
+# A sheet: model (its script), px (rendered), to (px of the picture per unit), names (a.b = layer b of a), wrap: strips that repeat every 12
+# units, rendered one unit longer, own: kw of a single thing, mist: clouds
 SHEETS=dict(
  chest=dict(model='chest',px=300,to=200,names=W('shut full bare lidout lidin'),pre='chest_',box=(-1.10,1.86),kw=dict(rich=[99,173],gain=1.16,lift=.12,hatch=.20,hlk=.06,lohi=(-2.642,1.033))),
  door=dict(model='door',px=300,to=200,names=W('frame left right'),pre='door_',box=(-.90,3.20),kw=dict(gain=.91,lift=.02,hatch=.18,hlk=.05,hole=(-.90,3.20,.64,2.88),lohi=(-2.794,.5497))),
@@ -17,8 +18,16 @@ SHEETS=dict(
  road=dict(model='road',px=230,to=170,names=W('kiln cairn shrine well well.bucket shelter coach coach.curtain cart gibbet gibbet.cage woodpile highseat bell bell.bell scarecrow scarecrow.crow icehole wall fence rocks rails mile'),
   tone={n:(.62,.70,.84) for n in W('wall fence rocks rails mile')}),
  camp=dict(model='road',px=230,to=170,names=W('camp camp.lit wheel horse horse.head tent tent.lit tent2 palisade tower tower.lit gear bench tripod hearth')),
- sign=dict(model='road',px=230,to=170,names=W('post pole plank lamp bough')),
+ sign=dict(model='road',px=230,to=170,names=W('post pole plank lamp bough mound mound2'),own={n:dict(lohi=(-2.9,.95),brush=.2,hatch=.08,k_in=0,k_out=.007,cold=(.38,.46,.60)) for n in W('mound mound2')}),
  summit=dict(model='summit',px=230,to=170,names=W('beacon beacon.cold sledge sledge.load sledge.open cairn2 herbs herbs1 ironbox ironbox.shut ironbox.open hut hut.vane rack2 bozi windwall peak peak.ribbons struck ghost ghost2 waymark')),
+ wood=dict(model='wood',px=200,to=130,names=W('fir fir2 fir3 fir4 fir5 birch birch2 birch3'),kw=dict(SOFT,k_out=.008),
+  tone={n:(.72,.80,.92) for n in W('fir fir2 fir3 fir4 fir5 birch birch2 birch3')}),
+ rime=dict(model='wood',px=200,to=130,names=W('rime rime2 rime3 rime4 tall tall2 tall3 scree scree2 scree3'),kw=dict(SOFT,k_out=.008),
+  tone={n:(.86,.91,.98) for n in W('rime rime2 rime3 rime4 tall tall2 tall3 scree scree2 scree3')}),
+ snow=dict(model='wood',px=200,to=130,names=['slope'],wrap=['slope'],kw=dict(SOFT,lohi=(-2.7,.95),brush=.22,hatch=.10,k_in=0,cold=(.20,.28,.47))),
+ way=dict(model='wood',px=200,to=150,names=W('way shore floe floe2 floe3'),wrap=W('way shore'),kw=dict(SOFT,lohi=(-2.7,.95),k_out=.008,brush=.3,hatch=.14,cold=(.24,.33,.48)),fade={'shore':.16},
+  tone={'way':(.60,.68,.81),'shore':(.62,.71,.84),'floe':(.46,.58,.76),'floe2':(.46,.58,.76),'floe3':(.46,.58,.76)}),
+ sky=dict(model='sky',px=110,to=90,names=W('cloud cloud2 cloud3 veil veil2 storm'),mist=1,kw={}),
  curios=dict(model='summit',px=230,to=180,names=W('easel frame grave feast booth booth.curtain rubble choke')),
  finds=dict(model='summit',px=230,to=180,names=W('cot keyrack keyrack.k0 keyrack.k1 keyrack.k2 keyrack.k3 keyrack.k4')))
 def models(names):
@@ -36,13 +45,16 @@ def window(src,s,n):
     if 'box' in s: return s['box']
     x0,_,_,z1=json.load(open(f"{src}/{s['model']}/{n.split('.')[0]}.json")); return x0,z1
 def pack(src,only):
-    from paint import paint,down; from PIL import Image; import numpy as np
+    from paint import paint,mist,down; from PIL import Image; import numpy as np
     from concurrent.futures import ThreadPoolExecutor
     js=f'{ROOT}/js/data-room-art.js'; had=dict(re.findall(r"^ (\w+):(\{px:.*?\}\})(?=,?\n (?:\w+:\{)|\};)",open(js).read(),re.S|re.M)) if os.path.exists(js) else {}
     for sheet,s in SHEETS.items():
         if only and sheet not in only: continue
         def one(n):
-            a=down(paint(f"{src}/{s['model']}/{s.get('pre','')}{n}.exr",float(s['px']),**s.get('kw',SOFT)),s['to']/s['px']); a[a[...,3]<4]=0
+            a=down((mist if 'mist' in s else paint)(f"{src}/{s['model']}/{s.get('pre','')}{n}.exr",float(s['px']),**{**s.get('kw',SOFT),**s.get('own',{}).get(n,{})}),s['to']/s['px']); a[a[...,3]<4]=0
+            if n in s.get('wrap',()): k=s['to']; t=np.linspace(0,1,k)[None,:,None]; q=a[:,:-k].astype('f4'); q[:,:k]=a[:,:k]*t+a[:,-k:]*(1-t); a=(q+.5).astype('u1') # a strip: its ends run into one another
+            if n in s.get('fade',{}): # it runs into what lies behind it: its upper edge thins out
+                x=np.arange(a.shape[1])/s['to']; f=s['fade'][n]*s['to']*(1+.25*np.sin(x*np.pi)+.15*np.sin(x*np.pi*8/3+1)); a[...,3]=(a[...,3]*np.clip(np.arange(a.shape[0])[:,None]/f[None],0,1)**1.5).astype('u1')
             if n in s.get('tone',{}): a[...,:3]=(a[...,:3]*s['tone'][n]).astype('u1')       # it stands farther off, in the dusk
             ys,xs=np.where(a[...,3]>3); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; vx,vz=window(src,s,n)
             return n,a[y0:y1,x0:x1],round(-vx*s['to']-x0,1),round(vz*s['to']-y0,1)

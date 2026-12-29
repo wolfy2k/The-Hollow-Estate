@@ -360,5 +360,16 @@ def mile(v):
     """A milestone; its number is the game's."""
     s=st(2); prism('ms',[(-.125,-.04),(.125,-.04),(.112,.36),(.07,.44),(0,.47),(-.07,.44),(-.112,.36)],-.07,.07,s,None,.006,.022); prism('pl',[(-.076,.14),(.076,.14),(.076,.31),(-.076,.31)],-.078,-.05,plain('plate','#1a212c','#39424f',.8),None,.002,.006)
     drift(-.10,.10,-.07,.07,.425,.07,None,3); [boulder((x,y,.02),r,i,(1.1,1,.7),i+3,None,st(i)) for i,(x,y,r) in enumerate(((-.16,-.06,.07),(.15,-.08,.08),(.03,-.12,.05)))]; return (-.34,.34,-.08,.62)
-PIECES={n:(f,v) for n,f,v in ((k if isinstance(k,tuple) else (k.__name__,k,0)) for k in (coach,wheel,camp,horse,tent,('tent2',tent,1),palisade,tower,gear,bench,tripod,hearth,shrine,well,shelter,cairn,cart,gibbet,kiln,woodpile,highseat,bell,scarecrow,icehole,wall,fence,rocks,rails,mile,post,pole,plank,lamp,bough))}
+def low():
+    """The moon low over the ground, the same along a whole strip of it."""
+    for d,e,c in (((.86,.30,-.42),4.2,(.95,.97,1)),((-.5,.5,-.7),.50,(.50,.64,1)),((0,1,-.25),.35,(.7,.8,1))): l=bpy.data.lights.new('sun','SUN'); l.energy=e; l.color=c; l.angle=.05; o=bpy.data.objects.new('sun',l); bpy.context.collection.objects.link(o); o.rotation_mode='QUATERNION'; o.rotation_quaternion=Vector(d).to_track_quat('-Z','Y')
+def mound(v):
+    """Snow blown over the foot of what stands by the road: a long back, thin at its rim."""
+    w,H=((.62,.20),(1.25,.19))[v]; e=E('lie',None,(0,0,0),(.31,0,0)); s=v*9+3
+    def f(u,q):
+        x,y=(2*u-1)*w,(1-2*q)*w*(.62,.40)[v]; a=x/w; b=y/(w*(.62,.40)[v]); r=math.hypot(a,b)+.16*N(a*2.3,b*2,s)+.07*N(a*6,b*5,s+2); lump=1+.42*N(a*1.5*(1+v*.8),b*.9,s+4)+.07*N(a*5*(1+v*.6),b*2.4,s+6)
+        return Vector((x,y,H*lump*(max(0,1-r*r)**.85 if r<1 else -.4*(r-1))-.012))
+    grid('snow',f,170,80,snow(),e,idx=90,keep=lambda u,q:f(u,q).z>-.010); return (-w*1.02,w*1.02,-.24,.40)
+mound.lamp=low; mound.far=400
+PIECES={n:(f,v) for n,f,v in ((k if isinstance(k,tuple) else (k.__name__,k,0)) for k in (mound,('mound2',mound,1),coach,wheel,camp,horse,tent,('tent2',tent,1),palisade,tower,gear,bench,tripod,hearth,shrine,well,shelter,cairn,cart,gibbet,kiln,woodpile,highseat,bell,scarecrow,icehole,wall,fence,rocks,rails,mile,post,pole,plank,lamp,bough))}
 if __name__=='__main__': run(PIECES)

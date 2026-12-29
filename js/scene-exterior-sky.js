@@ -3,7 +3,6 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const RAMP_CLOUD='0:176,208,240:1 .6:98,132,172:.45 1:80,115,160:0',RAMP_STORM='0:98,126,160:1 .6:98,132,172:.31 1:80,115,160:0';
 const RAMP_SHAFT='0:176,214,250:1 .55:148,190,235:.375 1:140,185,235:0',RAMP_BEACON='0:255,246,216:1 1:255,212,132:0';
 const extSkyH=()=>Math.max(160,Math.round(FLOOR+24)),extSky=band=>extSkyCache(Math.max(320,Math.round(VW)),extSkyH(),band);
 /* Layer 0: Winter sky per depth band and the painterly moon (what moves in it: extSkyLive). */
@@ -44,15 +43,24 @@ function extSkyLive(ctx,t,camX,band,horY){
   }
   ctx.restore();
  }
- const cloudN=band===2?7:5;
- for(let i=0;i<cloudN;i++){
-  const cw=260+i*62,ch=(band===2?26:17)+i*5,span=VW+cw*2;
-  const spd=(band===2?16:4.5)+i*1.8;
-  const cx=extWrap(i*310-camX*(.028+i*.005)-(rm?0:t*spd),span)-cw;
-  const cy=L.stageTop+(horY-L.stageTop)*(.12+i*(band===2?.11:.15));
-  softGlow(ctx,band===2?RAMP_STORM:RAMP_CLOUD,cx,cy,cw*.56,ch,band===2?.16:.11);
- }
+ if(band===2)skyStorm(ctx,t,camX,horY,.62); else skyClouds(ctx,t,camX,horY,band?.62:.74);
 }
+/** The clouds of a clear night, by height (0 the top of the sky, 1 the horizon): the lower, the smaller, paler and slower. */
+const SKY_CLOUDS=/** @type {[string,number,number][]} */([
+ ['veil',.05,.95],['cloud',.24,1.06],['veil2',.40,.80],['cloud2',.52,.74],['cloud3',.68,.62],['veil',.80,.52]]);
+/** Clouds drifting with the wind (sheet sky, docs/ROOM-ART.md), a: how thick, from: the first of the list. */
+function skyClouds(ctx,t,camX,horY,a,from=0){ const top=L.stageTop,k=(PORTRAIT?.56:SHORT?.7:1)*100,time=reducedMotion()?0:t;
+ for(let i=from;i<SKY_CLOUDS.length;i++){ const [n,u,z]=SKY_CLOUDS[i];
+  skyCloud(ctx,n,i*467+120-camX*.034*z-time*6.5*z,top+(horY-top)*u,k*z,a*(1.1-.55*u)); } }
+/** The ceiling of a storm: two rows of heavy rolls driven over the sky, the upper one nearer and faster. */
+function skyStorm(ctx,t,camX,horY,a){ const top=L.stageTop,k=(PORTRAIT?.62:SHORT?.7:1)*100,time=reducedMotion()?0:t;
+ for(const [u,z,v,n] of [[.42,.76,11,3],[-.03,1.24,17,2]])for(let i=0;i<n;i++)
+  skyCloud(ctx,'storm',i*k*z*10.4-camX*.05*z-time*v,top+(horY-top)*u,k*z,a*(1.05-.7*u),n*k*z*10.4); }
+/** One cloud with its middle at x (it wraps round behind the screen's edges, or every `span` px), k px per unit, a strong. */
+function skyCloud(ctx,name,x,y,k,a,span=0){ const pic=roomPic('sky'); if(!pic||a<=.01)return;
+ const {px,at}=ROOM_ART.sky,[sx,sy,w,h,ox,oy]=at[name],s=k/px,W=w*s,all=Math.max(span,VW+W+60),x0=extWrap(x-ox*s+W+30,all)-W-30;
+ if(x0>=VW||x0+W<=0)return; const o=ctx.globalAlpha; ctx.globalAlpha=o*Math.min(1,a); ctx.drawImage(pic,sx,sy,w,h,x0,y-oy*s,W,h*s);
+ ctx.globalAlpha=o; }
 /* Painterly winter moon with soft lunar maria washes. */
 function extDrawMoon(ctx,mx,my,mr,band){
  // luminous painterly winter moon (soft maria washes, never cartoonish circles)
@@ -91,7 +99,7 @@ const extRidgeH=horY=>[Math.max(88,Math.round((FLOOR-horY)*.86)),Math.max(104,Ma
  *  frame. They are made of hundreds of small shapes each, quickly said by the game and slowly drawn by the browser. */
 function extCountryAhead(){ let it=/** @type {any} */(null);
  aheadJob('mountains',()=>!EXP||(it?it.next().done||null:(it=extCountrySteps(),null))); }
-function* extCountrySteps(){ const d=EXP.depth||0; extWood(); yield;
+function* extCountrySteps(){ const d=EXP.depth||0;
  for(const band of new Set([extBand(d),extBand(d+1)])){ extSky(band); yield; const mH=extMountainH(),[h0,h1]=extRidgeH(extHorY());
   if(!extLike(EXT_MTN,'m'+band,mH)){ yield* extMountainSteps(mH,band); yield; }
   for(const [layer,h] of [[0,h0],[1,h1],[1,EXT_WATER_RIDGE]]){ extRidgeTile(layer,h,band); yield; } } }
@@ -153,7 +161,6 @@ function extDrawRidgesAndShafts(ctx,camX,band,horY){
 }
 /* Layer 4: Two-tier asymmetric spruce & gnarled birch woodland thinning toward alpine timberline with depth. */
 function extDrawMidForest(ctx,camX,band){
- const {c:wood,pines,birches}=extWood(); // all on one canvas: a forest is one job for the GPU
  const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1),altSc=1-climb*.17,skipCut=.20+climb*.14;
  const baseY=FLOOR-pathUp()-5,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
  const dScroll=camX*.42,dStep=PORTRAIT?86:94;
@@ -164,11 +171,8 @@ function extDrawMidForest(ctx,camX,band){
   if(grove<.74&&h1<.56)continue;
   const x=i*dStep-dScroll+(h2-.5)*dStep*.62;
   if(x<-220||x>VW+220)continue;
-  const spr=pines[Math.floor(extHash(i*11.9)*pines.length)];
-  const treeH=(205+h1*115)*scaleRef*grove,treeW=treeH*spr.w/spr.h;
   ctx.save(); ctx.globalAlpha=.58;
-  ctx.drawImage(wood,spr.x,spr.y,spr.w,spr.h,x-treeW/2,baseY-treeH*.94-10,treeW,treeH);
-  ctx.restore();
+  paintTree(ctx,'wood',treeOf(FIRS,extHash(i*11.9)),x,baseY-8,(205+h1*115)*scaleRef*grove*.92,i); ctx.restore();
  }
  const midMist=ctx.createLinearGradient(0,baseY-150,0,baseY+12);
  midMist.addColorStop(0,'rgba(122,164,206,0)');
@@ -185,12 +189,9 @@ function extDrawMidForest(ctx,camX,band){
   const x=i*step-scroll+(h2-.5)*step*.64;
   if(x<-220||x>VW+220)continue;
   const isBirch=h1>birchCut;
-  const spr=isBirch?birches[Math.floor(h2*birches.length)]:pines[Math.floor(extHash(i*23.1)*pines.length)];
-  const treeH=(isBirch?220+h2*75:235+h1*135)*scaleRef*grove;
-  const treeW=treeH*spr.w/spr.h;
+  const treeH=(isBirch?220+h2*75:235+h1*135)*scaleRef*grove*.94;
   ctx.save(); ctx.globalAlpha=.94;
-  ctx.drawImage(wood,spr.x,spr.y,spr.w,spr.h,x-treeW/2,baseY-treeH*.95,treeW,treeH);
-  ctx.restore();
+  paintTree(ctx,'wood',isBirch?treeOf(BIRCHES,h2):treeOf(FIRS,extHash(i*23.1)),x,baseY+3,treeH,i+.5); ctx.restore();
  }
  const mist=ctx.createLinearGradient(0,baseY-94,0,baseY+18);
  mist.addColorStop(0,'rgba(128,172,214,0)');

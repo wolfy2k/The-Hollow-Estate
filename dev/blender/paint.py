@@ -31,7 +31,7 @@ def bands(s,edges,soft):
     out=np.zeros_like(s); lv=np.linspace(0,1,len(edges)+1)
     for e,(a,b) in zip(edges,zip(lv,lv[1:])): out+=(b-a)*ss(e-soft,e+soft,s)
     return out
-def paint(path,px,thin=(99,170),ink=(.035,.03,.045),k_out=.0125,k_in=.0050,seed=3,band=.62,sat=.80,gain=1.0,noout=False,expo=1.0,lohi=None,hatch=.26,rich=(),ret=False,hlk=.07,hole=None,lift=0.):
+def paint(path,px,thin=(99,170),ink=(.035,.03,.045),k_out=.0125,k_in=.0050,seed=3,band=.62,sat=.80,gain=1.0,noout=False,expo=1.0,lohi=None,hatch=.26,rich=(),ret=False,hlk=.07,hole=None,lift=0.,brush=1.,cold=(.44,.54,.70)):
     C,Z,N,I,A=load(path); h,w=I.shape
     if hole:
         x0,z1,hw,H=hole; q=np.zeros((h*4,w*4),'u1'); sp=H-hw*1.08; B=lambda t,a,b,c,d:(1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d
@@ -60,7 +60,7 @@ def paint(path,px,thin=(99,170),ink=(.035,.03,.045),k_out=.0125,k_in=.0050,seed=
     # snow keeps its form: blue in the hollows, never plain white
     sn=(I==90)&(lum(A)>.27)
     if sn.any():
-        q=ss(.40,.94,s+wob*1.6); q=.55*q+.45*bands(np.clip(q,0,1),(.3,.6,.85),.05); col=np.array([.44,.54,.70])*(1-q)[...,None]+np.array([.93,.92,.90])*q[...,None]
+        q=ss(.40,.94,s+wob*1.6*brush); q=.55*q+.45*bands(np.clip(q,0,1),(.3,.6,.85),.05); col=np.array(cold)*(1-q)[...,None]+np.array([.93,.92,.90])*q[...,None]
         k=cv2.GaussianBlur(sn.astype('f4'),(0,0),.7)[...,None]; p=p*(1-k)+col*k
     # ink
     zz=np.where(m,Z,1e3); near=np.minimum.reduce([np.roll(zz,1,0),np.roll(zz,-1,0),np.roll(zz,1,1),np.roll(zz,-1,1),zz])
@@ -71,6 +71,8 @@ def paint(path,px,thin=(99,170),ink=(.035,.03,.045),k_out=.0125,k_in=.0050,seed=
         o=np.roll(I,1,ax); both=m&np.roll(m,1,ax); ed|=both&(o!=I)&~(((o>=thin[0])&(o<=thin[1]))&((I>=thin[0])&(I<=thin[1])))&~(hair(o)&hair(I))
         cr|=both&(o!=I)&(((o>=thin[0])&(o<=thin[1]))&((I>=thin[0])&(I<=thin[1]))); cr|=both&((N*np.roll(N,1,ax)).sum(-1)<.70)&~(hair(o)&hair(I))
     ed|=m&(dz>.05)&~((I>=thin[0])&(I<=thin[1]))&~hair(I); ed[[0,-1]]=ed[:,[0,-1]]=False; cr[[0,-1]]=cr[:,[0,-1]]=False
+    lies=lambda q:(q>=5300)&(q<5350); blade=lambda q:(q>=5231)&(q<5240) # ground thin snow lies on, and blades of grass: no line of ink there
+    for ax in (0,1): o=np.roll(I,1,ax); no=(lies(o)&(I==90))|(lies(I)&(o==90))|((blade(o)|blade(I))&(o>0)&(I>0)); ed&=~no; cr&=~no
     dist=lambda e:cv2.distanceTransform((~e).astype('u1'),cv2.DIST_L2,5) if e.any() else np.full((h,w),99,'f4')
     wn=fnoise(h,w,30*u,30*u,seed+2)
     line=lambda d,wd:1-ss(wd-.8,wd+.8,d)
@@ -92,3 +94,11 @@ if __name__=='__main__':
     ims=[Image.fromarray(paint(a,float(sys.argv[2]))) for a in sys.argv[3:]]; W=sum(i.width for i in ims); o=Image.new('RGB',(W,ims[0].height),(52,50,54)); x=0
     for i in ims: o.paste(i,(x,0),i); x+=i.width
     o.save(sys.argv[1])
+def mist(path,px,seed=3,deep=(.17,.21,.31),pale=(.80,.84,.90),lohi=None,**_):
+    """Clouds: the same clumps of the brush and a few tones, but no ink; they thin out in strokes. deep, pale: their shade, their lit side."""
+    C=load(path)[0]; h,w=C.shape[:2]; u=px/100.; al=np.clip(C[...,3],0,1); L=lum(C[...,:3])/np.maximum(al,.02); L=np.where(al<.02,0,L)
+    k=cv2.GaussianBlur(al,(0,0),3*u)+1e-3; L=np.where(al<.12,cv2.GaussianBlur(L*al,(0,0),3*u)/k,L); q=np.dstack([L,L,al]).astype('f4'); q=kuwahara(q,max(2,int(round(5*u))))
+    L,al=q[...,0],q[...,2]; m=al>.25; lo,hi=lohi or (float(np.percentile(L[m],5)),float(np.percentile(L[m],97))); s=np.clip((L-lo)/(hi-lo),0,1)
+    s=np.clip(s+(fnoise(h,w,34*u,12*u,seed,-14)-.5)*.16,0,1); b=.45*s+.55*bands(s,(.18,.36,.55,.76),.045); d,p=np.array(deep),np.array(pale); col=d+(p-d)*b[...,None]
+    st=fnoise(h,w,60*u,5*u,seed+4,-5); al=ss(.05,.95,al*1.12+(st-.5)*.35*(1-al)); e=np.ones((h,w),'f4'); n=int(14*u); r=np.linspace(0,1,n); e[:,:n]*=r; e[:,-n:]*=r[::-1]; e[:n]*=r[:,None]; e[-n:]*=r[::-1,None]
+    return (np.dstack([np.clip(col,0,1),al*e])*255+.5).astype('u1')
