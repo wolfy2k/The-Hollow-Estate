@@ -332,11 +332,6 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 #summary{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(3,5,8,.86);padding:14px}
 #summary[hidden]{display:none}
 #summary .sum-box{max-width:620px;width:100%;max-height:94dvh;text-align:center}
-.sum-gains{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-bottom:4px;font-family:Cinzel,serif}.sum-gains b{white-space:nowrap}
-.sum-gains .crest{color:#7fd4c9}.sum-gains .bust{color:#c9a7e8}
-.sum-heroes{display:grid;margin:12px auto 0;max-width:520px;text-align:left}
-.sum-hero{display:flex;gap:12px;align-items:center;padding:9px 0}
-.sum-hero .portrait{width:48px;height:62px}
 .sh-main{flex:1;min-width:0}
 .sh-quirk{display:flex;flex-wrap:wrap;align-items:baseline}
 .sum-fell .sh-top{flex:1}.sum-fell b{color:#ffab9e}
@@ -353,8 +348,9 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .sh-delta{font-size:var(--fs-meta);color:var(--dim);white-space:nowrap;min-width:74px;text-align:right}
 .sh-delta.down{color:#9fe8b0}.sh-delta.up{color:#ffd76a}.sh-delta.up.hi{color:#ff8a7a}
 .ending-art{width:100%;height:min(30dvh,230px);object-fit:cover;object-position:center 62%;border-radius:3px;margin-bottom:14px}
-/* a rescue (js/expedition-rescue.js): the freed hero before the open cell, the pay in columns, the party in two, the small print folded */
-#summary .sum-rescue{max-width:660px}
+/* the summary (js/expedition-summary.js): a picture, the pay in columns, the party in two, the small print folded.
+   After a rescue the picture is the freed hero before the open cell (.sum-freed) */
+#summary .sum-full{max-width:660px}
 .sum-freed{position:relative;display:grid;grid-template-columns:48% 1fr;align-items:center;min-height:min(35.5dvh,300px);overflow:hidden;border-radius:3px;background:#0a0d13;text-align:left}
 /* the painting is moved so that its open door is behind the hero (45 % of the picture at 26 % of the box) */
 .sum-freed .ending-art{position:absolute;top:-6px;left:-37%;width:140%;height:calc(100% + 12px);max-width:none;margin:0;object-position:45% 62%;
@@ -366,6 +362,18 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .fr-who .gold{font:700 calc(15px*var(--ts,1))/1.2 Cinzel,serif;letter-spacing:.03em}
 .fr-who .hname{font-size:calc(25px*var(--ts,1));line-height:1.12;color:#f3e5c0;overflow-wrap:anywhere}
 .fr-who p{margin:3px 0 0;padding-top:8px;border-top:1px solid var(--bar-rule);line-height:1.3;color:#e2d9c3}
+/* who came home, before the place they left; a beaten boss's place alone */
+.sum-party{position:relative;height:min(23dvh,200px);overflow:hidden;border-radius:3px;background:#0a0d13}
+.sum-party .ending-art{position:absolute;top:-5px;left:-5px;width:calc(100% + 10px);height:calc(100% + 10px);max-width:none;margin:0;object-position:50% 45%}
+.sum-party:not(.boss) .ending-art{filter:blur(2px) brightness(.66) saturate(.85)}
+.sum-party.none .ending-art{filter:brightness(.5) saturate(.6)}
+.sum-party:not(.boss)::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 50% 70%,rgba(255,180,90,.2),transparent 75%),
+ linear-gradient(0deg,rgba(6,8,12,.7),transparent 32%)}
+.sum-party.none::after{background:linear-gradient(0deg,rgba(6,8,12,.7),transparent 60%)}
+.sum-party.boss{height:min(26dvh,210px)}
+.sp-fig{position:absolute;z-index:1;bottom:3%;height:90%;max-width:none;translate:-50% 0;filter:drop-shadow(0 4px 6px #000)}
+.sum-told>.sum-cap{margin:9px 0 0;font:700 calc(15px*var(--ts,1))/1.25 Cinzel,serif;color:var(--gold2)}
+.sum-lost::first-letter{text-transform:uppercase}.sum-lost{padding:9px 0;border:solid var(--bar-rule);border-width:1px 0;color:#ffab9e}
 .sum-told .narrator{margin:12px 0}
 .sum-told>p{margin:8px 0 0}
 .sum-pay{display:flex;padding:9px 0;border:solid var(--bar-rule);border-width:1px 0}
@@ -373,7 +381,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .sum-pay b{display:block;font:700 calc(21px*var(--ts,1))/1.2 Cinzel,serif}.sum-pay .crest{color:#7fd4c9}.sum-pay .bust{color:#c9a7e8}
 .sum-pay span{font-size:var(--fs-meta);color:var(--dim)}
 .sum-mates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin-top:5px;text-align:left}
-.sum-mates .sum-fell{grid-column:1/-1}
+.sum-mates .sum-fell{grid-column:1/-1;display:flex;padding:9px 0}
 .sum-mate{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
 .sum-mate .portrait{width:40px;height:52px}
 .sum-mate .hname{display:block;font-size:var(--fs-body);line-height:1.15}
@@ -385,8 +393,8 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 /* he comes first, then who he is, then what it paid: all there within a second */
 @keyframes fr-come{from{opacity:0;transform:translateX(-14px)}}
 @keyframes fr-tell{from{opacity:0}}
-.fr-fig{animation:fr-come .4s ease-out backwards}.fr-who{animation:fr-tell .3s .3s backwards}.sum-told{animation:fr-tell .3s .55s backwards}
-body.reduce-motion :is(.fr-fig,.fr-who,.sum-told){animation:none}
+:is(.fr-fig,.sp-fig){animation:fr-come .4s ease-out backwards}.fr-who{animation:fr-tell .3s .3s backwards}.sum-told{animation:fr-tell .3s .55s backwards}
+body.reduce-motion :is(.fr-fig,.sp-fig,.fr-who,.sum-told){animation:none}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:14px auto 4px;max-width:540px}
 .stat-grid .stat{padding:9px 6px}
 .stat-grid .stat b{display:block;font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
@@ -615,8 +623,10 @@ body.reduce-motion :is(.fr-fig,.fr-who,.sum-told){animation:none}
  #summary{padding:8px}
  #summary .sum-box{max-height:96dvh}
  /* a rescue: he stays on the left while what it paid scrolls on the right */
- #summary .sum-rescue{max-width:860px}
+ #summary .sum-full{max-width:860px}
  .sum-two{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:0 16px;align-items:start}
+ .sum-party,.sum-party.boss{position:sticky;top:46px;height:calc(96dvh - 128px)}.sp-fig{height:64%}
+ .sum-told>.sum-cap{margin:0 0 5px}
  .sum-freed{grid-template-columns:51% 1fr;position:sticky;top:46px;min-height:calc(96dvh - 128px)}
  .fr-fig{left:-2%;width:51%}.fr-who .hname{font-size:calc(19px*var(--ts,1))}.fr-who{font-size:var(--fs-meta);padding:8px 8px 8px 4px}
  .sum-told .narrator{margin:0 0 6px;line-height:1.2}.sum-pay{padding:4px 0}.sum-mate{padding:4px 0}.sum-mate .portrait{width:34px;height:44px}

@@ -124,14 +124,14 @@ function campArrivalFx(room,isBest){
  tut('camp',Tx('A camp. Rest by the Fire, once per camp: it closes most wounds, calms, and gives back a little light. '
   +'Food works here too.'),true);
 }
-/** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
+/** Headline of the summary: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){
  const c=EXP.camp||0,best=(G.path&&G.path.best)||0,from=EXP.startCamp||0;
  if(c>0&&c===from&&!EXP.newBest)return `${Tx('<b>Started at Camp {from}</b>',{from})} · ${Tx('no further camp reached')} · ${
-   Tx('best camp {best}',{best})}<br>`;
- if(c<=0)return `${Tx('<b>No camp reached</b>')} · ${Tx('best camp {best}',{best})}<br>`;
+   Tx('best camp {best}',{best})}`;
+ if(c<=0)return `${Tx('<b>No camp reached</b>')} · ${Tx('best camp {best}',{best})}`;
  return `<b>${Tx('Camp {c} reached',{c})}</b>${EXP.newBest?` · <b class="gold">${Tx('new best!')}</b>`:` · ${
-   Tx('best camp {best}',{best})}`}<br>`;
+   Tx('best camp {best}',{best})}`}`;
 }
 /** "in 3–6 crossroads": by the shortest and by the longest way. */
 function campLeftText(){ return Tx('in {x} crossroads',{x:campGapText()}); }

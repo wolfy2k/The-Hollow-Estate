@@ -62,7 +62,7 @@ function drawFreed(ctx,t,s){ const F=freedNow(); if(!F||!F.out)return;
 /* ---- the scene ---- */
 /** The rescue from the last blow to the summary: the party comes to the cell, the gate opens, he walks out, they salute him.
  *  s.busy stays on; whoever calls it asks afterwards whether the expedition is still the same. */
-async function freePrisoner(hero){ const s=scene(),exp=EXP; rescueArtAhead(hero.cls); await walkIn(freedWay().off); if(EXP!==exp)return;
+async function freePrisoner(hero){ const s=scene(),exp=EXP; summaryArtAhead(hero.cls); await walkIn(freedWay().off); if(EXP!==exp)return;
  try{ await freedScene(s,exp,hero); }finally{ s.skip=false; } }
 async function freedScene(s,exp,hero){ const T=TUNE.ms.freed,gone=()=>EXP!==exp,still=reducedMotion();
  const F=s.freed={hero,exp,room:EXP.room,hide:0,gate:0,out:0,u:0,plate:0,gait:null};
