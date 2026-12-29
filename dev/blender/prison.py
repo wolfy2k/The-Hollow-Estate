@@ -18,7 +18,7 @@ def straws(n,f,q=0,r=.0065,parent=None):
     for i in range(n):
         P=f(i); sp=cu.splines.new('POLY'); sp.points.add(len(P)-1)
         for p,v in zip(sp.points,P): p.co=(*v,1)
-    return link(cu,'straw',straw_(q),parent)
+    return link(cu,'straw',straw_(q),parent,HAIR+q)
 def litter(c,rx,ry,h,n,sd=1):
     """A heap of straw."""
     for q in range(3):

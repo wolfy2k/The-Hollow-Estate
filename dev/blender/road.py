@@ -48,7 +48,7 @@ def spruce(a,b,w,n=26,sd=1,parent=None,q=0,droop=.25,pal=None):
         for s in (-1,1):
             for k in range(2):
                 l=w*(1.05-.75*t)*rnd.uniform(.7,1.1); p=c+(S*s*.85+X*.62+Z*rnd.uniform(-.35,.45)).normalized()*l; sp=cu.splines.new('POLY'); sp.points.add(1); sp.points[0].co=(*c,1); sp.points[1].co=(*(p-Vector((0,0,droop*l*.5))),1); sp.points[0].radius=1.3; sp.points[1].radius=.35
-    return link(cu,'needles',m,parent)
+    return link(cu,'needles',m,parent,HAIR+10)
 def cwheel(R,n,parent=None,k=1,gone=None):
     """A coach wheel seen square on, its middle at the origin: iron tyre, felloes, turned spokes, hub. gone: (from,to) the arc that is broken out."""
     wd=wood('whl','Z',dark='#21160d',mid='#6a4828',light='#a27547'); keep=lambda a:gone is None or not(gone[0]<a%TAU<gone[1]); th=R*.13

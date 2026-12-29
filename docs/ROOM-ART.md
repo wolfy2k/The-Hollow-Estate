@@ -55,6 +55,7 @@ Look at the result with `npm run shot -- "?fixture=explore"` (or `stash`), then 
 - Edges are hewn, boards differ, things lean a little. A clean box looks like a computer drew it.
 - Outdoors every piece gets **snow over its foot** in the game (`extSnowBase`), or it stands on the snow like a cut-out. `tone` in `SHEETS` cools what stands
   further back (fence, wall, milestone). Things too thin for the light, needles above all, come out black: make them paler and thicker.
+- Straw, hay and needles take a number from `HAIR` on (`kit.py`): a bundle gets ink only round it. Inked blade by blade it is a black heap.
 - `lohi` in `SHEETS` (`build.py`) is the span of light pressed into bands. It is **pinned**: measured anew per layer, the lid would change colour when it opens.
 
 ## What moves is never a row of frames

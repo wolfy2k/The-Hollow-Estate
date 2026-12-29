@@ -8,13 +8,13 @@
 'use strict';
 const roadPic=(ctx,name,x,y)=>propPic(ctx,'road',name,x,y);
 const roadPart=(ctx,name,x,y,px,py,a)=>propPart(ctx,'road',name,x,y,px,py,a);
-/** base: the snow drift about its foot [beside it, half its width, height] (first: it stands on the drift, not in it), blow: how far the
- *  wind's snow and the puff of a touch reach and their seed, gl: where frost glints [x, y, phase], live: what moves on it,
- *  whole: draws picture and all by itself.
+/** base: the snow drift about its foot [beside it, half its width, height, how much nearer to us] (first: it stands on the
+ *  drift, not in it), blow: how far the wind's snow and the puff of a touch reach and their seed, gl: where frost glints
+ *  [x, y, phase], live: what moves on it, whole: draws picture and all by itself.
  *  @typedef {(ctx:CanvasRenderingContext2D,t:number,x:number,y:number)=>void} FindDraw
  *  @type {Record<string,{base?:number[],first?:boolean,blow?:number[],gl?:number[][],live?:FindDraw,whole?:FindDraw}>} */
 const ROAD_FINDS={
- coach:{base:[0,124,19],blow:[112,5],gl:[[-116,-32,.2],[-22,-150,.6],[-52,-172,.85],[-92,-62,.4]],live:findCoachLive},
+ coach:{base:[0,124,26,8],blow:[112,5],gl:[[-116,-32,.2],[-22,-150,.6],[-52,-172,.85],[-92,-62,.4]],live:findCoachLive},
  shrine:{base:[0,58,13],gl:[[-22,-176,.2],[28,-162,.7]],live:findShrineLight},
  well:{base:[0,78,14],gl:[[-52,-196,.1],[44,-200,.5],[-46,-84,.8],[40,-86,.3],[-24,-172,.65],[58,-168,.95]],
   live:(ctx,t,x,y)=>roadPart(ctx,'well.bucket',x,y,0,-122,extSway(t,.4)*.05+extKick(t)*.16)}, // the iced bucket creaks on its rope
@@ -31,7 +31,7 @@ const ROAD_FINDS={
  scarecrow:{base:[0,76,11],blow:[60,23],gl:[[-26,-160,.3],[-50,-128,.65],[-2,-188,.9]],whole:findScarecrow},
  icehole:{live:(ctx,t,x,y)=>extIceLife(ctx,t,x,y)}};
 function extPropFind(ctx,t,kind,x,y){ const f=ROAD_FINDS[kind],b=f.base;
- const drift=()=>{ if(b)extSnowBase(ctx,x+b[0],y+6,b[1],b[2]+2); };
+ const drift=()=>{ if(b)extSnowBase(ctx,x+b[0],y+6+(b[3]||0),b[1],b[2]+2); };
  if(f.first)drift();
  if(f.whole)f.whole(ctx,t,x,y); else roadPic(ctx,kind,x,y);
  if(f.live)f.live(ctx,t,x,y);

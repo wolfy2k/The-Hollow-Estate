@@ -95,6 +95,8 @@ const prisonFloor=(name,r)=>(q,x,y,k,sd=0)=>{ intShadow(q,x,y-2*k,r*k*1.1);
 
 /* ---- what stands in its rooms ---- */
 /** The stocks: a beam with three holes between two posts, a frozen turnip that missed. */
-function propStocks(ctx,t,x,y){ propPic(ctx,'prison','stocks',x,y); propDust(ctx,t,x,y-60,90,90,2); }
+function propStocks(ctx,t,x,y){ ctx.fillStyle='rgba(6,5,6,.78)'; // dark behind the three holes
+ for(const [a,r] of [[-52,12],[0,20],[52,12]]){ ctx.beginPath(); ctx.arc(x+a,y-91,r,0,6.283); ctx.fill(); }
+ propPic(ctx,'prison','stocks',x,y); propDust(ctx,t,x,y-60,90,90,2); }
 /** The gaoler's desk: a tall sloping one, his ledger open on it, a candle. */
 function propLedger(ctx,t,x,y){ propPic(ctx,'prison','ledger',x,y); pFlame(ctx,t,x+70,y-171,1,2.1,86); }

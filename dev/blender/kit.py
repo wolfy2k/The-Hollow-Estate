@@ -14,6 +14,7 @@ def reset():
     bg=[n for n in w.node_tree.nodes if n.type=='BACKGROUND'][0]; bg.inputs[0].default_value=(.20,.27,.42,1); bg.inputs[1].default_value=.30
     vl=bpy.context.view_layer; vl.use_pass_normal=True; vl.use_pass_z=True; vl.use_pass_object_index=True; vl.use_pass_diffuse_color=True
     return sc
+HAIR=5201   # from here to 5299: straw, needles
 def link(me,name,mat,parent=None,idx=None):
     o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o)
     if mat: me.materials.append(mat)

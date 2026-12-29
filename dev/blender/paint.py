@@ -65,11 +65,12 @@ def paint(path,px,thin=(99,170),ink=(.035,.03,.045),k_out=.0125,k_in=.0050,seed=
     # ink
     zz=np.where(m,Z,1e3); near=np.minimum.reduce([np.roll(zz,1,0),np.roll(zz,-1,0),np.roll(zz,1,1),np.roll(zz,-1,1),zz])
     dz=(np.minimum(zz,60)-np.minimum(near,60)); eo=(~m)&(cv2.dilate(m.astype('u1'),np.ones((3,3)))>0)
+    hair=lambda q:(q>5200)&(q<5300) # straw and needles: finer than a line of ink, a bundle gets one only round it (kit.py: HAIR)
     ed=np.zeros((h,w),bool); cr=np.zeros((h,w),bool); q=np.isin
     for ax in (0,1):
-        o=np.roll(I,1,ax); both=m&np.roll(m,1,ax); ed|=both&(o!=I)&~(((o>=thin[0])&(o<=thin[1]))&((I>=thin[0])&(I<=thin[1])))
-        cr|=both&(o!=I)&(((o>=thin[0])&(o<=thin[1]))&((I>=thin[0])&(I<=thin[1]))); cr|=both&((N*np.roll(N,1,ax)).sum(-1)<.70)
-    ed|=m&(dz>.05)&~((I>=thin[0])&(I<=thin[1])); ed[[0,-1]]=ed[:,[0,-1]]=False; cr[[0,-1]]=cr[:,[0,-1]]=False
+        o=np.roll(I,1,ax); both=m&np.roll(m,1,ax); ed|=both&(o!=I)&~(((o>=thin[0])&(o<=thin[1]))&((I>=thin[0])&(I<=thin[1])))&~(hair(o)&hair(I))
+        cr|=both&(o!=I)&(((o>=thin[0])&(o<=thin[1]))&((I>=thin[0])&(I<=thin[1]))); cr|=both&((N*np.roll(N,1,ax)).sum(-1)<.70)&~(hair(o)&hair(I))
+    ed|=m&(dz>.05)&~((I>=thin[0])&(I<=thin[1]))&~hair(I); ed[[0,-1]]=ed[:,[0,-1]]=False; cr[[0,-1]]=cr[:,[0,-1]]=False
     dist=lambda e:cv2.distanceTransform((~e).astype('u1'),cv2.DIST_L2,5) if e.any() else np.full((h,w),99,'f4')
     wn=fnoise(h,w,30*u,30*u,seed+2)
     line=lambda d,wd:1-ss(wd-.8,wd+.8,d)
