@@ -95,8 +95,8 @@ function pageRelief(kind,up){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=
 /* ---- Sanitarium: afflictions and flaws ---- */
 /** "Need Ng more" under a button that is off only for lack of gold (not for a full house or a resting hero). */
 const pgPoor=(off,price)=>!off&&G.gold<price?needText(Tx('Need {x}g more',{x:price-G.gold})):'';
-/** One treatable problem: its tag, what it does, and the button. `say`: what the tag tells on a tap, if `what` does not. */
-function pgProblem(tag,cls,what,btn,say=''){ return `<div class="pg-prob">${tellTagHTML(cls,tag,say)}
+/** One treatable problem: its tag, what it does to the hero, and the button. */
+function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="tag ${cls}">${tag}</span>
  <span class="small">${what}</span>${btn}</div>`; }
 /** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy heroes and those resting
     elsewhere are dimmed; its own patients come first. */
@@ -109,9 +109,9 @@ function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.s
   :G.gold<cheap?Tx('The cheapest treatment costs {cheap}g; you have {gold}g.',{cheap,gold:G.gold}):'';
  const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
   off=!s.left||!heroReady(h)||short;
-  const probs=(h.affliction?pgProblem(moodName(h.affliction),'aff',`${Tx('affliction')} · ${Tx('stress capped at {cap}',{cap})}`,
-   uiBtn({size:'sm',label:`${Tx('Cure')} · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a),
-   (byKey(AFFLICTIONS,h.affliction)||{d:''}).d):'')
+  const probs=(h.affliction?pgProblem(moodName(h.affliction),'aff',(byKey(AFFLICTIONS,h.affliction)||{d:''}).d,
+   uiBtn({size:'sm',label:`${Tx('Cure')} · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a))
+   +(h.stress>cap?`<i class="small">${Tx('Cure also lowers stress to {cap}',{cap})}</i>`:''):'')
    +neg(h).map(n=>pgProblem(quirkName(n),'neg',(quirkObj(n)||{d:''}).d,
     uiBtn({size:'sm',label:`${Tx('Remove')} · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
   const note=h.work?`<span class="small">${WORK_AWAY}.</span>`

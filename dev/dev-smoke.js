@@ -186,12 +186,15 @@
       dismissHero(b.id); $('#modal-root [data-act="dismissYes"]').click(); await sleep(40);
       return (!heroById(b.id) && !!one() && one().dataset.hero !== b.id) || 'dismiss did not return to the roster';
     });
-    await step('tell: Stress, an affliction, missing crests or busts and pack items explain themselves on a tap', async () => {
-      await toHub({ up: 1 }); const h = G.roster[0], a = AFFLICTIONS[0]; h.affliction = a.key; G.crests = G.busts = 0;
+    await step('tell: Stress, missing crests or busts and pack items explain themselves on a tap; the Sanitarium says what an affliction does', async () => {
+      await toHub({ up: 1 }); const h = G.roster[0], a = AFFLICTIONS[0]; h.affliction = a.key; h.stress = 109; G.crests = G.busts = 0;
       const tap = (sel, want) => { const e = $('#modal-root ' + sel); if (!e) return 'nothing to tap: ' + sel; toast('-'); e.click();
         return $('#toast').textContent.includes(want) ? '' : `${sel} says: ${$('#toast').textContent}`; };
       heroDetail(h.id); let bad = tap('.pg-stat .tell', String(TUNE.stress.resolve)); if (bad) return bad;
-      villageModal('sanitarium'); bad = tap('.pg-prob .tell.aff', a.d) || tap('.pg-up .need .tell', 'Supplies'); if (bad) return bad;
+      villageModal('sanitarium'); bad = tap('.pg-up .need .tell', 'Supplies'); if (bad) return bad;
+      const page = () => $('#modal-root .pg-list').textContent, cure = /Cure also lowers stress to 60/;
+      if (!page().includes(a.d) || !cure.test(page())) return 'the affliction or its cure is not told';
+      h.stress = 60; villageRefreshModal(); if (cure.test(page())) return 'the cure promises less stress to a hero at 60';
       h.affliction = null; await toEmbark({}); return tap('.pack-row .tell', PROVISIONS.food.d) || true;
     });
     await step('trinkets: a tile fills a free slot; with both full it is picked, the slots say what changes, one more tap swaps', async () => {
