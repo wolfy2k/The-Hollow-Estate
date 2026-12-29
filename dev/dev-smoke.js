@@ -356,6 +356,13 @@
         if (bad || intBackId(to) !== behind || scene().facing !== 1 || scene().transit) return `back in ${to}: ${bad} its way back ${intBackId(to)} (wanted ${behind})`; }
       return true;
     });
+    await step('location maps: no room has more ways on than fit a phone, every room can be reached', async () => {
+      const most = TUNE.expedition.maxDoors;
+      for (const m of MISSIONS.filter(q => q.rooms > 0)) for (let i = 0; i < 25; i++) { const M = genMap(m);
+        const wide = M.adj.findIndex((a, id) => a.length > most + (id ? 1 : 0)); if (wide >= 0) return `${m.id}: room ${wide} has ${M.adj[wide].length} doors`;
+        if (M.depth.some(d => d < 0)) return m.id + ': a room is cut off'; }
+      return true;
+    });
     await step('estate doors: the picture of the leaves is there, a late one has them painted again; they turn on their hinges', async () => {
       await toExplore(); if (!await waitFor(() => intLeavesPic())) return 'no picture';
       const p = intDoorParts(120, 300, 1), late = () => INT_DOOR.size + INT_SIDE.size + [...STILLS.values()].filter(s => s.ok).length;

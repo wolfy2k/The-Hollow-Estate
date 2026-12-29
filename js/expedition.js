@@ -11,13 +11,16 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  for(let i=0;i<n;i++)rooms.push({id:i,x:(i%cols)+R(-.22,.22),y:Math.floor(i/cols)+R(-.22,.22),
   type:'empty',visited:false,scouted:false,cleared:false,curio:null});
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ // every room has at most maxDoors ways on besides the one back; the entrance has none back
+ const ways=Array(n).fill(0),full=i=>ways[i]>TUNE.expedition.maxDoors-(i?0:1),join=(a,b)=>{ const e=Math.min(a,b)+'-'+Math.max(a,b);
+  if(!edges.has(e)){ edges.add(e); ways[a]++; ways[b]++; } };
  const inTree=new Set([0]);
  while(inTree.size<n){ let best=null,bd=1e9;
-  for(const a of inTree)for(let b=0;b<n;b++){ if(inTree.has(b))continue;
+  for(const a of inTree)if(!full(a))for(let b=0;b<n;b++){ if(inTree.has(b))continue;
    const d=dist(rooms[a],rooms[b]); if(d<bd){bd=d;best=[a,b];} }
-  edges.add(Math.min(...best)+'-'+Math.max(...best)); inTree.add(best[1]); }
+  join(best[0],best[1]); inTree.add(best[1]); }
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)
-  if(dist(rooms[i],rooms[j])<1.45&&Math.random()<.35)edges.add(i+'-'+j);
+  if(dist(rooms[i],rooms[j])<1.45&&Math.random()<.35&&!full(i)&&!full(j))join(i,j);
  const edgeList=[...edges].map(s=>s.split('-').map(Number));
  const adj=rooms.map(()=>[]); edgeList.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a);});
  const depth=Array(n).fill(-1); depth[0]=0; const q=[0];

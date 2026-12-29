@@ -38,6 +38,7 @@
   empty = empty, boss = steward. **Prisons** (every `captive` mission, `prisonOn`): `scene-interior-prison.js`, looks `<place>-<room>` made from `PRISON_ROOMS` x `PRISON_STONE`. New furniture: a draw function + its key in `INT_PIECES` / `INT_FLOOR_PIECES`. `EXP.lookSeed` varies the decoration per run.
   Doors (`intDoors(room, back)`): **the way back (`EXP.prevRoom`: the room this one was entered from on the way in, `intBackAfter`) is always the left wall's door, behind the party; on phones top row, far left, never
   in the heroes' row** (owner's rule). The others are ahead: back wall, the last one in the right wall on landscape. Closed = unexplored, ajar = visited.
+  A room has at most `TUNE.expedition.maxDoors` (2) ways on besides the one back (`genMap`; owner, 2026-12-29: more do not fit a phone).
   Walk = `walkRooms` (`s.transit`: pan, partyX, dark, arrived): out through the door, the room changes in the dark, in from the left. Going back is the mirror of it (owner, 2026-12-29):
   out by the left door, in **from the right** by the door they once left by (`tr.came`), a step too far, turn and step up; the room keeps its own way back, so Back leads on to the entrance.
 - **Light is knowledge** (`js/expedition-dark.js`): the light band decides what signposts, Summit clearings and location doors

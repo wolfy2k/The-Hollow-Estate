@@ -131,7 +131,8 @@ function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.c
   sceneLight(B.x,B.y+B.h*.5,Math.max(44,B.w*.9),B.h*.75,1);
   if(doorsLive(s)){ const tw=Math.max(d.kind==='back'?64:46,B.w+(d.kind==='wall'?14:6)),x0=clamp(B.x-tw/2,0,VW-tw);
    s.doors.push({id:d.id,x:x0,y:B.y-44,w:tw,h:B.h+54}); }
-  if(d.kind==='wall')s.doorLabelBottom=Math.max(s.doorLabelBottom||0,B.y-16); }
+  if(d.kind==='wall')s.doorLabelBottom=Math.max(s.doorLabelBottom||0,B.y-16);
+  if(d.kind==='back'&&PORTRAIT)s.doorLabelBottom=Math.max(s.doorLabelBottom||0,intBackSignY(g,d)+32); } // the object's name: under both
  return out; }
 /** The live light of the doorways: under the leaves of the unexplored, all around the one pointed at. In the estate it goes out as
  *  the leaves begin to turn.
@@ -172,11 +173,13 @@ function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx
   softGlow(ctx,RAMP_DOORWAY,B.x,B.y+B.h*.5,B.h*.62,B.h*.62,.3); }
  ctx.restore(); if(!hover)return;
  if(flat){ intDoorShape(ctx,B.x,B.w/2+INT_RIM,B.y-INT_RIM,DF); ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.4; ctx.stroke(); } }
+/** Top of the sign over the way back. */
+function intBackSignY(g,d){ return Math.max(g.top+3,g.Hz+(g.J-d.h-g.Hz)*g.sb-(PORTRAIT?44:50)); }
 /** "◀ Back" over the name of the room it leads to. */
 function intBackSign(ctx,g,d,r,hover,a){ if(a<=.02)return;
  const names={entrance:Tx('Entrance'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().strong,rest:
    Tx('Rest'),boss:place().bossRoom,empty:Tx('Empty')};
- const n=names[r.type]||Tx('Room'),y=Math.max(g.top+3,g.Hz+(g.J-d.h-g.Hz)*g.sb-(PORTRAIT?44:50));
+ const n=names[r.type]||Tx('Room'),y=intBackSignY(g,d);
  ctx.globalAlpha*=clamp(a,0,1); ctx.font='700 13px Cinzel,serif'; const w1=ctx.measureText(`◀ ${Tx('Back')}`).width;
  ctx.font='700 11px Cinzel,serif'; const w=Math.max(w1,ctx.measureText(n).width)+16,x=Math.max(w/2+5,(14+g.xL)/2);
  tagPlate(ctx,x-w/2,y,w,36,hover);
