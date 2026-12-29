@@ -283,7 +283,8 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  const x=(PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+(off||0);
  const y=vergeY();
  if(x<-240||x>VW+240)return;
- const fit=kind==='person'?(y-L.stageTop-46)/personTop(room.who):9,k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.4,fit)); // his name fits over him
+ const fit=kind==='person'?(y-L.stageTop-46)/personTop(room.who):9; // room for his name over him
+ const k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.4,fit));
  const rise=kind==='person'?personTop(room.who)+22:250; // a name hangs over a hat, not on it
  const lyTop=Math.max(L.stageTop+28,y-rise*k);
  sceneLight(x,y-125*k,150*k,175*k,ctx.globalAlpha*alpha);
