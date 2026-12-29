@@ -87,7 +87,7 @@ const TUNE={
   // cadence: steps per second at cruise (a wary, loaded walk; brisk street pace is ~2); walkRamp: ms to reach cruise
   // at the start of a walk and to settle at its end. walkSteps: length of a corridor leg in steps (~4.9 s).
   stepLen:.34, cadence:2.8, walkRamp:300, walkSteps:8,
-  maxDoors:2, // ways on from a room of a location, besides the one back (genMap): more do not fit a phone (owner, 2026-12-29)
+  maxDoors:3, // ways on from a room of a location, besides the one back; one less beside a curio, stash, bed or boss (genMap)
   campSettle:950, // ms the land takes to come to rest at a camp, while the party gathers round the fire, and to begin to pass as it leaves
   // (scene-camp-gather.js)
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)

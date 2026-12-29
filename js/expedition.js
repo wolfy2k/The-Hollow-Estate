@@ -11,25 +11,27 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  for(let i=0;i<n;i++)rooms.push({id:i,x:(i%cols)+R(-.22,.22),y:Math.floor(i/cols)+R(-.22,.22),
   type:'empty',visited:false,scouted:false,cleared:false,curio:null});
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
- // every room has at most maxDoors ways on besides the one back; the entrance has none back
- const ways=Array(n).fill(0),full=i=>ways[i]>TUNE.expedition.maxDoors-(i?0:1),join=(a,b)=>{ const e=Math.min(a,b)+'-'+Math.max(a,b);
-  if(!edges.has(e)){ edges.add(e); ways[a]++; ways[b]++; } };
+ // A room has at most maxDoors ways on besides the one back (the entrance has none back). Where a thing stands there is a door less:
+ // so only two rooms get them all (wide), and those are given to foes below.
+ const most=TUNE.expedition.maxDoors,ways=Array(n).fill(0),wide=i=>i>0&&ways[i]>most;
+ const fits=(...ids)=>ids.every(i=>ways[i]<(i?most+1:most))&&ids.filter(i=>i&&ways[i]===most).length+ways.filter((_w,i)=>wide(i)).length<=2;
+ const join=(a,b)=>{ edges.add(Math.min(a,b)+'-'+Math.max(a,b)); ways[a]++; ways[b]++; };
  const inTree=new Set([0]);
  while(inTree.size<n){ let best=null,bd=1e9;
-  for(const a of inTree)if(!full(a))for(let b=0;b<n;b++){ if(inTree.has(b))continue;
+  for(const a of inTree)if(fits(a))for(let b=0;b<n;b++){ if(inTree.has(b))continue;
    const d=dist(rooms[a],rooms[b]); if(d<bd){bd=d;best=[a,b];} }
   join(best[0],best[1]); inTree.add(best[1]); }
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)
-  if(dist(rooms[i],rooms[j])<1.45&&Math.random()<.35&&!full(i)&&!full(j))join(i,j);
+  if(dist(rooms[i],rooms[j])<1.45&&Math.random()<.35&&!edges.has(i+'-'+j)&&fits(i,j))join(i,j);
  const edgeList=[...edges].map(s=>s.split('-').map(Number));
  const adj=rooms.map(()=>[]); edgeList.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a);});
  const depth=Array(n).fill(-1); depth[0]=0; const q=[0];
  while(q.length){const a=q.shift(); for(const b of adj[a])if(depth[b]<0){depth[b]=depth[a]+1;q.push(b);}}
- const far=depth.indexOf(Math.max(...depth));
+ const deep=depth.map((d,i)=>wide(i)?-1:d),far=deep.indexOf(Math.max(...deep)); // the boss, too, needs the place of a door
  rooms[0].type='entrance'; rooms[0].visited=true; rooms[0].cleared=true;
  if(bossObjective(mission))rooms[far].type='boss';
  if(mission.objective==='ascent')rooms[far].peak=true; // the summit cross stays an empty clearing
- const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5);
+ const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5).sort((a,b)=>+wide(b.id)-+wide(a.id));
  // foes never push out what the quest promises: two curios and a stash, or all the weather crosses, a stash and a rest
  const kept=mission.objective==='kindle'?mission.need+3:3;
  const battleCount=Math.max(2,Math.min(rest.length-kept,Math.round(n*TUNE.expedition.foeRooms)));

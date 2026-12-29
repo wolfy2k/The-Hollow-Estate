@@ -360,6 +360,8 @@
       const most = TUNE.expedition.maxDoors;
       for (const m of MISSIONS.filter(q => q.rooms > 0)) for (let i = 0; i < 25; i++) { const M = genMap(m);
         const wide = M.adj.findIndex((a, id) => a.length > most + (id ? 1 : 0)); if (wide >= 0) return `${m.id}: room ${wide} has ${M.adj[wide].length} doors`;
+        const tight = M.rooms.findIndex((r, id) => (intHasObj(r) || r.type === 'boss') && !r.peak && M.adj[id].length > most); // a thing takes a door's place
+        if (tight >= 0) return `${m.id}: ${M.rooms[tight].type} ${tight} has ${M.adj[tight].length} doors`;
         if (M.depth.some(d => d < 0)) return m.id + ': a room is cut off'; }
       return true;
     });
