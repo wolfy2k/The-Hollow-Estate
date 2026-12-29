@@ -341,10 +341,12 @@
       const drawn = () => { scene().doors = []; return waitFor(() => scene().doors.length > 0, 4000); }; // a frame of this room has been drawn
       const adj = EXP.map.adj, next = adj[home].find(id => adj[id].some(x => x !== home && !adj[home].includes(x))), end = adj[next].find(x => x !== home && !adj[home].includes(x));
       const goBack = async to => { // out on the left, in on the right by the door they once left by, never from the left
-        const from = EXP.room, at = /** @type {any[]} */([]); walkDirection(-1); if (!await waitFor(() => scene().transit, 4000)) return 'left does not go back';
-        const come = await waitFor(() => { const tr = scene().transit; if (tr && tr.arrived) at.push([tr.partyX, scene().facing, tr.came]); return EXP.room === to && !scene().busy; }, 12000);
-        if (!come) return 'never came back'; if (!at.length) return 'the way in was not seen'; const [x, look, came] = at[0];
-        if (!(x > 0) || look !== -1) return `came in from ${Math.round(x)} px, looking ${look}`;
+        const from = EXP.room, s = scene(), at = /** @type {any[]} */([]); walkDirection(-1); const tr = s.transit; if (!tr) return 'left does not go back';
+        let px = 0; Object.defineProperty(tr, 'partyX', { get: () => px, set: v => { px = v; // every step of the walk, however few frames a busy machine draws
+          if (tr.arrived && s.facing < 0) at.push(v + tr.pan - (tr.dist - tr.travelled)); } }); // right of their place by the ground still to go
+        if (!await waitFor(() => EXP.room === to && !s.busy, 12000)) return 'never came back';
+        if (!at.length || at.some(d => Math.abs(d) > 1)) return 'did not come in from the right: ' + (at.length ? at.map(Math.round) : 'looking ahead');
+        const came = tr.came;
         return came.id === from && came.kind !== 'back' ? '' : `came in by the door ${came.id} ${came.kind} (wanted ${from})`; };
       await drawn(); let bad = look(); if (bad) return 'start: ' + bad;
       await moveToRoom(next); await drawn(); bad = look();
