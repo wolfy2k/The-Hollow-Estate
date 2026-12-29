@@ -50,7 +50,7 @@ const PRE = `
  var __pos=()=>({x:0,y:0,scale:1});
  var heroPos=__pos, enemyPos=__pos, partyPos=__pos, campHeroPos=__pos, enemyXs=a=>a.map(()=>0), fy=()=>0, cy=()=>0, UH=()=>100;
  var objectX=()=>0, objTopY=()=>0, portraitHTML=()=>'', uiBtn=()=>'', wasNow=()=>'', fromTo=()=>'';
- var intDoors=()=>[], intBackId=()=>-1, summitOn=()=>false;
+ var intDoors=()=>[], intBackId=()=>-1, intBackAfter=()=>EXP.room, summitOn=()=>false;
  var errandIndex=()=>{ const e=__scene.errand; return e?EXP.party.indexOf(e.id):-1; }, errandLength=()=>100;
  var errandPose=()=>({}), errandMainPart=()=>({x:0,y:0,sc:1}), PARALLAX={}, panAt=()=>0;
  var villageNeeds=()=>({tiles:[],ups:[],hot:false}), skillDisabledReason=()=>'';

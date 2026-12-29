@@ -38,12 +38,16 @@ function bossDeadEnd(){ const M=EXP.map,r=M.rooms.find(q=>q.type==='boss'); retu
 function intObjOff(P){ const g=intGeo(); return -P*g.spr(g.sAt(L.objFloor))*g.wf; }
 
 /* ---- which room is on stage, and its way back ---- */
-/** The room behind the party in `roomId`: the last room walked through, or null (the front door / unknown). */
+/** The room behind the party in `roomId`: the one it was entered from on the way in, or null (the front door / unknown). */
 function intBackId(roomId,from){ const p=from==null?EXP.prevRoom:from;
  return EXP.map.adj[roomId].includes(p)?p:null; }
+/** The room behind the party once it has walked from its room to `to`: this one; if that is the way back, the one `to` was itself
+ *  entered from, so the way back always leads on to the entrance. */
+function intBackAfter(to){ const M=EXP.map,from=EXP.room; if(to!==intBackId(from))return from;
+ const p=M.rooms[to].parent; return p!=null&&p!==from&&M.adj[to].includes(p)?p:null; }
 function intStage(s){ const tr=s.transit;
  if(!tr)return{room:EXP.room,back:intBackId(EXP.room)};
- return tr.arrived?{room:tr.to,back:tr.from}:{room:tr.from,back:intBackId(tr.from)}; }
+ return tr.arrived?{room:tr.to,back:intBackAfter(tr.to)}:{room:tr.from,back:intBackId(tr.from)}; }
 function intHasObj(r){ return r.type==='curio'||r.type==='treasure'||r.type==='rest'; }
 /** Door slots of a room: `back` in the left wall behind the party, the others ahead (back wall, the last one in the right wall
  *  where there is room for it). x/w/h describe doors of the back wall, at rest. */
@@ -165,7 +169,7 @@ function drawInteriorFront(ctx){ const s=scene(),g=intGeo(),P=intPan(s),tr=s.tra
  ctx.drawImage(F.c,-w*1.1-P*f,F.y,w,F.h);
  ctx.save(); ctx.translate(VW+w*1.1-P*f,0); ctx.scale(-1,1); ctx.drawImage(F.c,0,F.y,w,F.h); ctx.restore();
  if(tr&&tr.dark>0){ // the light narrows onto the doorway, then lies black until the next room opens
-  const d=intDoorAt(tr.arrived?{kind:'back'}:tr.door,P),cx=PORTRAIT?VW*(tr.arrived?.1:tr.back?.1:.9):d.x,cy2=FLOOR-L.sprite*.5;
+  const d=intDoorAt(tr.arrived?tr.came:tr.door,P),cx=PORTRAIT?VW*(tr.arrived!==tr.back?.1:.9):d.x,cy2=FLOOR-L.sprite*.5;
   const R1=Math.max(VW,VH)*(1.25-1.2*tr.dark)+30,dg=ctx.createRadialGradient(cx,cy2,R1*.25,cx,cy2,R1);
   dg.addColorStop(0,`rgba(3,4,8,${clamp(tr.dark*2.6-1.6,0,1)})`); dg.addColorStop(1,`rgba(3,4,8,${Math.min(1,tr.dark*1.6)})`);
   ctx.fillStyle=dg; ctx.fillRect(-VW,-240,VW*3,VH+480); }
@@ -173,7 +177,7 @@ function drawInteriorFront(ctx){ const s=scene(),g=intGeo(),P=intPan(s),tr=s.tra
 /** A hero walking through a doorway: near it he steps up to its sill, grows a little smaller and is lost in its dark.
  *  Changes pos (x, y, scale) and returns his alpha. Phones have no doorway on the party's row: they walk off the side. */
 function intWalkPose(pos){ const s=scene(),tr=s.transit; if(!tr||!intOn()||PORTRAIT||summitOn())return 1;
- const d=intDoorAt(tr.arrived?{kind:'back'}:tr.door,tr.pan||0),dir=tr.arrived||tr.back?-1:1;
+ const o=tr.arrived?tr.came:tr.door,d=intDoorAt(o,tr.pan||0),dir=o.kind==='back'?-1:1;
  const left=(d.x-pos.x)*dir,f=clamp(1-left/(L.spacing*1.1),0,1),e=f*f*(3-2*f);
  pos.y+=(d.y-pos.y)*e; pos.scale*=1+(d.sc-1)*e;
  return clamp((left+L.spacing*.12)/(L.spacing*.34),0,1); }

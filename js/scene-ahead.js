@@ -22,6 +22,8 @@ function aheadLate(what,due,jobs){ AHEAD.late++; if(due||AHEAD.q.some(j=>jobs.te
  AHEAD.missed.push(what); }
 /** Add a job to the line, unless it stands there already. */
 function aheadJob(key,step){ if(!AHEAD.q.some(j=>j.key===key))AHEAD.q.push({key,step}); aheadGo(); }
+/** A picture (pic: a function that asks picOf for it) before anything that is painted with it: waited for at most six seconds. */
+function picAhead(key,pic){ let t0=0; aheadJob(key,()=>{ const now=performance.now(); t0=t0||now; return !!pic()||now-t0>6000||null; }); }
 /** Told of every frame. Do frames after work take longer than frames left alone? Then the next pauses are used less (what is painted
  *  costs time again when the browser puts it on the canvas, and a slow phone is slow at that); if not, more. Averages, for on a
  *  phone that is slow by itself single frames come late all the time, whoever works. */
@@ -70,6 +72,7 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  AHEAD.q.length=0; _departAt='';
  const leg=EXP.roadLeg,next=leg?[leg.to]:to>=0?[to]:EXP.map.adj[EXP.room]||[];
  const rooms=[EXP.room,...next].map(id=>EXP.map.rooms[id]).filter(Boolean);
+ if(ext||summitOn())landAhead(); else if(intHinged())picAhead('leaves',intLeavesPic);
  partyAhead(partyHeroes());
  if(road)aheadProp('road:'+road,g=>drawExteriorObject(g,0,EXP.room,0,false,1,road));
  if(ext)aheadProp('scenery',extSceneryAhead);
@@ -77,7 +80,7 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  for(const r of rooms)aheadProp(r.id+r.type+(r.curio||'')+!!r.cleared,g=>{ if(posts)drawSignpost(g,0,r.id,0,false);
   if(ext)drawExteriorObject(g,0,r.id,0,false); else drawRoomObject(g,0,r.id,0,false); });
  if(!ext&&posts)summitAhead(rooms.map(r=>r.id));
- if(!posts)for(const r of rooms){ const back=r.id===EXP.room?intBackId(r.id):EXP.room; intAhead(r.id,back);
+ if(!posts)for(const r of rooms){ const back=r.id===EXP.room?intBackId(r.id):intBackAfter(r.id); intAhead(r.id,back);
   if(r.type==='boss'&&prisonOn())freedAhead(r.id,back); }
  aheadJob('burn',()=>!!burnField()); aheadJob('spells',fxAheadStep);
  aheadJob('summary',()=>{ summaryArtAhead(); return true; }); if(ext)extCountryAhead();

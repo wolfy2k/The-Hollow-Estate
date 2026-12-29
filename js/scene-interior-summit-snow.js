@@ -30,7 +30,7 @@ function sumMistTile(band){ const h=PORTRAIT?140:220;
   q.fillStyle=col; q.beginPath(); q.moveTo(0,H); for(let x=0;x<=w;x+=30)q.lineTo(x,H-10-6*Math.sin(x*.011)); q.lineTo(w,H); q.fill();
   for(let i=0;i<14;i++){ if(i%2)yield; const x=(i+.5)*w/14+(extHash(i*2.7)-.5)*60,hh=H*(.35+.5*extHash(i*5.1));
    q.save(); q.globalAlpha=.55; if(band===2)sumSnowGhost(q,x,H-6,hh,i*5);
-   else sumRimeSpruce(q,x,H-6,hh,.6,i*5); q.restore(); }
+   else landTree(q,LAND_SNOWY,extHash(i*6.5),x,H-4,hh,extHash(i*10.5)<.5); q.restore(); }
   q.globalCompositeOperation='source-atop'; q.fillStyle=band===2?'rgba(140,150,166,.55)':'rgba(70,84,110,.35)'; q.fillRect(0,0,w,H); }); }
 /** One soft hummock of snow: shadowed under, lit on its moonward (left) top. */
 function sumHummock(q,x,y,rw,rh){ sumGlow(q,x+.15*rw,y+.35*rh,rw,rh/rw,'22,30,52',.14);

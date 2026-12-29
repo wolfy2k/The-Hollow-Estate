@@ -339,12 +339,29 @@
         }
         return ''; };
       const drawn = () => { scene().doors = []; return waitFor(() => scene().doors.length > 0, 4000); }; // a frame of this room has been drawn
-      const next = EXP.map.adj[home][0]; await drawn(); let bad = look(); if (bad) return 'start: ' + bad;
+      const adj = EXP.map.adj, next = adj[home].find(id => adj[id].some(x => x !== home && !adj[home].includes(x))), end = adj[next].find(x => x !== home && !adj[home].includes(x));
+      const goBack = async to => { // out on the left, in on the right by the door they once left by, never from the left
+        const from = EXP.room, at = /** @type {any[]} */([]); walkDirection(-1); if (!await waitFor(() => scene().transit, 4000)) return 'left does not go back';
+        const come = await waitFor(() => { const tr = scene().transit; if (tr && tr.arrived) at.push([tr.partyX, scene().facing, tr.came]); return EXP.room === to && !scene().busy; }, 12000);
+        if (!come) return 'never came back'; if (!at.length) return 'the way in was not seen'; const [x, look, came] = at[0];
+        if (!(x > 0) || look !== -1) return `came in from ${Math.round(x)} px, looking ${look}`;
+        return came.id === from && came.kind !== 'back' ? '' : `came in by the door ${came.id} ${came.kind} (wanted ${from})`; };
+      await drawn(); let bad = look(); if (bad) return 'start: ' + bad;
       await moveToRoom(next); await drawn(); bad = look();
       if (bad || EXP.room !== next || intBackId(next) !== home) return `after walking on: ${bad} room ${EXP.room} (wanted ${next}), back ${intBackId(next)} (wanted ${home}), prev ${EXP.prevRoom}`;
-      walkDirection(-1); if (!await waitFor(() => EXP.room === home && !scene().busy, 12000)) return 'left does not go back';
-      await drawn(); bad = look();
-      return bad ? 'after going back: ' + bad : (intBackId(home) === next && scene().facing === 1 && !scene().transit) || 'bad state after going back';
+      await moveToRoom(end);
+      for (const [to, behind] of [[next, home], [home, null]]) { bad = await goBack(to) || (await drawn(), look());
+        if (bad || intBackId(to) !== behind || scene().facing !== 1 || scene().transit) return `back in ${to}: ${bad} its way back ${intBackId(to)} (wanted ${behind})`; }
+      return true;
+    });
+    await step('estate doors: the picture of the leaves is there, a late one has them painted again; they turn on their hinges', async () => {
+      await toExplore(); if (!await waitFor(() => intLeavesPic())) return 'no picture';
+      const p = intDoorParts(120, 300, 1), late = () => INT_DOOR.size + INT_SIDE.size + [...STILLS.values()].filter(s => s.ok).length;
+      if (intDoorRest(p, .3) !== intDoorRest(p, .3)) return 'a door that stands ajar is painted more than once';
+      intLeavesCame(); if (late()) return late() + ' things painted without the picture were kept';
+      for (const side of [-1, 1]) for (let i = 1, was = 0; i <= 20; i++) { const a = intLeafTurn(i / 20, side);
+        if (a < was || a > Math.PI / 2) return `leaf ${side} at ${i / 20} turned to ${a} after ${was}`; was = a; }
+      return (intLeafTurn(0, 1) === 0 && intLeafTurn(0, -1) === 0) || 'a shut door is not shut';
     });
     await step('estate rooms: every room type draws in its own look, boss room by mission', async () => {
       await toExplore({ mission: 'short' });
@@ -527,6 +544,16 @@
       if (UI.prov.flare !== 1) return 'exterior suggested flare=' + UI.prov.flare;
       adjProv('flare', 5);
       return Number(UI.prov.flare) === PROVISIONS.flare.max || 'flare cap failed: ' + UI.prov.flare;
+    });
+    await step('exterior: the picture of trees and clouds is there, and a late one has the woods painted again', async () => {
+      await toExterior({}); if (!await waitFor(() => landPic())) return 'no picture';
+      const pic = landPic(), out = Object.keys(LAND).filter(n => LAND[n][0] + LAND[n][2] > pic.width || LAND[n][1] + LAND[n][3] > pic.height);
+      const lost = [...LAND_FIRS, ...LAND_BIRCHES, ...LAND_SNOWY, ...LAND_CLOUDS.map(c => c[0])].filter(n => !LAND[n]);
+      if (out.length || lost.length) return `off the picture: ${out}; not on it: ${lost}`;
+      if (!await waitFor(() => [...STILLS.values()].some(s => s.ok))) return 'nothing was painted';
+      const g = document.createElement('canvas').getContext('2d'), part = (more, open) => stillMake(g, 'test', 'k', 0, 0, 9, 9, () => {}, more, open);
+      part(false, true); landCame(); const half = part(true, false), kept = [...STILLS.values()].filter(s => s.ok).length; STILLS.delete('test');
+      return half ? 'a half painted still was kept' : kept ? kept + ' stills painted without it were kept' : true;
     });
     await step('exterior: forward-only move + 1-step map', async () => {
       await toExterior({});
