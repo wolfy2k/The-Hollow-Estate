@@ -335,6 +335,10 @@
         if (G.roster.length !== n0 + 1 || G.roster[n0].id !== h.id) return 'another hero joined the roster';
         const box = $('#summary .sum-freed'); if (!box || !box.textContent.includes(h.name) || !box.querySelector(`img[src*="pt-${held}"]`)) return 'the summary does not show who was freed';
         returnToVillage(); await sleep(120); if (s.freed) return 'he is still on the stage'; }
+      await DEV.toRescue({ mission: 'coldkeep', held: 'nun' }); const s = scene(), n0 = G.roster.length; // left for the title in the middle of it
+      if (!await waitFor(() => s.freed && s.freed.gate > .2, 15000, 10)) return 'the third cell never opened'; const id = s.freed.hero.id;
+      exitToTitle(); await sleep(60); continueGame(); if (!await waitFor(() => !s.busy && !s.partyOff && $('#action-bar [data-act="finishExpedition"]'), 6000)) return 'stuck after Continue';
+      finishExpedition(true); await sleep(60); if (G.roster.length !== n0 + 1 || G.roster[n0].id !== id) return 'Continue lost the freed hero';
       return !pageErrors.length || pageErrors[0];
     });
     await step('prisons: every room of all six is drawn as a prison, and its curios answer', async () => {

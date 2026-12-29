@@ -14,7 +14,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (63) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (282) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (283) Central balance, threshold, chance and combat-timing constants.
 - js/data-prisons.js (103) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares
 - js/data-summit.js (175) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
@@ -31,7 +31,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/ui.js (191) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen, the update button.
 - js/ui-widgets.js (292) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (270) Modals, settings, tutorial guide card, help.
-- js/hub.js (211) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
+- js/hub.js (213) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (106) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 - js/hub-town.js (164) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
 - js/hub-works.js (162) Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
@@ -116,7 +116,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-interior-rooms.js (283) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
 - js/scene-interior-doors.js (156) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
 - js/scene-interior-prison.js (212) The prisons, drawn with the estate's perspective model (scene-interior.js): vaulted stone, barred cells, iron gates for doors, straw on
-- js/scene-freed.js (75) A rescue is won: the one at the bars steps back, the gate of the last cell swings open and the hero who was held there walks
+- js/scene-freed.js (79) A rescue is won: the one at the bars steps back, the gate of the last cell swings open and the hero who was held there walks
 - js/scene-interior-mine.js (253) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (227) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
 - js/scene-interior-summit-land.js (63) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
@@ -171,7 +171,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
 - dev/dev-archive.js (49) What the archivist writes down on its own (js/archive.js), what a page and a foe cost, that an old save opens, and the window.
-- dev/dev-checks.js (785) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (789) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-clock.js (46) Runs BEFORE js/core.js, so the game never sees another clock.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (55) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
@@ -198,4 +198,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (896) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:102 · Over the map: plan tray, first steps:145 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):154 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:203 · Pages in modals:225 · Supplies page: storehouse list, curios beside the heirloom broker:321 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:351 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:815 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:825 · A recorded fight on the page of its week (js/replay-mini.js):862 · The way of an expedition on the page of its week (js/village-archive-way.js):877
 
-Total JS: 26344 lines in 164 files.
+Total JS: 26351 lines in 164 files.

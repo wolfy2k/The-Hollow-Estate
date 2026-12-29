@@ -114,8 +114,8 @@ function intDoorsGlow(ctx,t,doors,lit=null){ const gp=reducedMotion()?.5:.5+.5*M
  ctx.restore(); }
 /** Signs above the doors: over the furniture and the dimming, below the heroes. */
 function intDoorSigns(ctx){ const s=scene(); if(s.transit||EXP.combat)return;
- const g=intGeo(),P=intPan(s),st=intStage(s),rec=clamp(s.doorRec||0,0,1); if(rec>.6)return;
- for(const d of intDoors(st.room,st.back)){ if(d.id==null)continue;
+ const g=intGeo(),P=intPan(s),st=intStage(s),rec=clamp(Math.max(s.doorRec||0,freedRoom()),0,1);
+ if(rec>.6)return; for(const d of intDoors(st.room,st.back)){ if(d.id==null)continue;
   const r=EXP.map.rooms[d.id],hover=s.hoverDoor===d.id; ctx.save(); ctx.textAlign='center';
   if(d.kind==='back')intBackSign(ctx,g,d,r,hover,1-rec*1.6);
   else{ const at=intDoorAt(d,P),sc=d.kind==='wall'?1:g.spr(1);

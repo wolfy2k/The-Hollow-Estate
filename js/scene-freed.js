@@ -11,6 +11,9 @@ const FREED_SWING=1.94; // rad the gate turns: past the wall's line, as the open
 /** The rescue on stage now, or null. */
 function freedNow(){ const F=scene().freed; return F&&EXP&&F.exp===EXP&&F.room===EXP.room&&!EXP.combat?F:null; }
 
+/** How far what stands in his way (the key rack of an upright phone, the signs over the doors) has made room, 0..1. */
+function freedRoom(){ const F=freedNow(); return F?F.hide:0; }
+
 /* ---- the cell ---- */
 /** The parts of the last cell, each a picture of the size of its hole: back (nobody in it), bars (those that stay), gate, who
  *  (the one held there), hands (his, on the bars). B: its box in the wall (prisonNiche). */
@@ -43,7 +46,7 @@ function freedWay(){ const g=intGeo(),art=intRoomArt(EXP.room,intBackId(EXP.room
  if(PORTRAIT)return {from:{x,y,sc},to:{x:x+L.spacing*.32,y:L.efloor||EFLOOR,sc:1},off:0};
  const s=scene(),lead=partyPos(0).x-s.partyOff,rear=lead-3*L.spacing*.94,room=L.sprite*.24; // the last of them stays on the screen
  const off=Math.min(0,Math.max(x-L.spacing*1.9-lead,room-rear));
- return {from:{x:x+L.spacing*.2,y,sc},to:{x:x-L.spacing*.12,y:y+(FLOOR-y)*.78,sc:.97},off}; }
+ return {from:{x:x+L.spacing*.2,y,sc},to:{x:Math.max(x-L.spacing*.12,partyPos(0).x+L.spacing*1.42),y:y+(FLOOR-y)*.78,sc:.97},off}; }
 /** He and his plate. */
 function drawFreed(ctx,t,s){ const F=freedNow(); if(!F||!F.out)return;
  const h=F.hero,W=freedWay(),u=F.u,l=(a,b)=>a+(b-a)*u,x=l(W.from.x,W.to.x),y=l(W.from.y,W.to.y),sprH=L.sprite*l(W.from.sc,W.to.sc);
@@ -65,9 +68,10 @@ async function freedScene(s,exp,hero){ const T=TUNE.ms.freed,gone=()=>EXP!==exp,
  const F=s.freed={hero,exp,room:EXP.room,hide:0,gate:0,out:0,u:0,plate:0,gait:null};
  SFX.creak(); await tween(T.back,e=>{ F.hide=e; }); if(gone())return;
  SFX.door(); await tween(T.gate,e=>{ F.gate=e; }); if(gone())return;
- const {from,to}=freedWay(),D=Math.hypot(to.x-from.x,to.y-from.y),ms=gaitDur(D);
+ const {from,to}=freedWay(),D=Math.hypot(to.x-from.x,to.y-from.y),ms=gaitDur(D)*T.slow;
  if(still){ F.u=1; await tween(T.back,e=>{ F.out=e; }); }
- else await tween(ms,(_e,p)=>{ const e=gaitEase(p,ms); F.out=Math.min(1,p*6); F.u=e; F.gait={d:D*e,D}; });
+ else{ let heard=false; await tween(ms,(_e,p)=>{ const e=gaitEase(p,ms); F.out=Math.min(1,p*6); F.u=e; F.gait={d:D*e,D};
+  if(p>.45&&!heard){ heard=true; SFX.step(false); } }); } // so short a way is one step
  F.gait=null; F.out=1; if(gone())return;
  SFX.sparkle(); showEvent(Tx('{h} is free',heroTF(hero)),CLASSES[hero.cls].name,{icon:'sign',ms:T.read,now:true});
  tween(T.back,e=>{ F.plate=e; });

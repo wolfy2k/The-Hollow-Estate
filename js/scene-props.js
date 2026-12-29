@@ -11,7 +11,7 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
  if(off==null)off=s.doorOff;
  const x=roomObjX(room.type)+off,y=summitOn()&&!PORTRAIT?vergeY():L.objFloor;
  if(x<-240||x>VW+240)return;
- ctx.save();
+ ctx.save(); if(PORTRAIT&&freedNow()&&!bossDeadEnd())ctx.globalAlpha*=1-freedRoom(); // it would hide the open cell
  const k=clamp(L.sprite/272,.52,1.18);
  sceneLight(x,y-140*k,150*k,190*k,ctx.globalAlpha);
  const clickOk=interactive&&(active||(room.type==='boss'&&!room.cleared));

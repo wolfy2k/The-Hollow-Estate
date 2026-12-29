@@ -313,7 +313,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP;
  const held=wasBoss&&heroOf(mission()),freed=held?freedHero(held):null;
  leaveFight(); EXP.combat=null; EXP.combatState=null; s.doorOff=0; s.facing=1; s.transit=null;
  save(); s.busy=true; stageAhead(); updateHUD(); await (freed?freePrisoner(freed):walkIn());
- if(EXP!==exp)return; s.busy=false; if(wasBoss)return finishExpedition(true); updateHUD();
+ s.busy=false; if(EXP!==exp)return; if(wasBoss)return finishExpedition(true); updateHUD();
  if(wasRoadAmbush&&EXP.roadLeg){ await resumeExteriorLeg(); return; }
  checkObjective(true);
  if(!EXP.objectiveDone)hint(walkOnHint()); }
