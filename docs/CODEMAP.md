@@ -17,6 +17,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-tuning.js (281) Central balance, threshold, chance and combat-timing constants.
 - js/data-prisons.js (103) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares
 - js/data-summit.js (175) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
+- js/data-room-art.js (25) Where each painted thing of the estate lies on its sheet (assets/r-<sheet>.webp). Written by dev/blender/build.py: never by hand.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
 - js/audio-sfx.js (335) Every effect of the game: a recipe per sound (SND, rendered once by the bakery of audio.js, a few variants each) and SFX, what the
 - js/audio-players.js (168) Builds the notes of real players from numbers (assets/snd/players.js, measured by dev/measure_sound.py): several players at once, each
@@ -110,20 +111,21 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-figures.js (264) Canvas figures: idle sway, drawUnit (a combatant with his ring, glow and plate).
 - js/scene-plates.js (227) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-omens.js (160) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
-- js/scene-doors.js (203) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
-- js/scene-interior.js (176) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
-- js/scene-interior-art.js (212) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
-- js/scene-interior-decor.js (332) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
-- js/scene-interior-rooms.js (283) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
-- js/scene-interior-doors.js (156) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
-- js/scene-interior-prison.js (206) The prisons, drawn with the estate's perspective model (scene-interior.js): vaulted stone, barred cells, iron gates for doors, straw on
+- js/scene-doors.js (162) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
+- js/scene-interior.js (178) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
+- js/scene-interior-art.js (213) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
+- js/scene-interior-decor.js (241) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
+- js/scene-interior-rooms.js (78) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
+- js/scene-interior-doors.js (161) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
+- js/scene-room-art.js (113) The painted things of the estate: furniture, the timber doors and the strongbox. They are modelled in Blender and painted over by
+- js/scene-interior-prison.js (207) The prisons, drawn with the estate's perspective model (scene-interior.js): vaulted stone, barred cells, iron gates for doors, straw on
 - js/scene-interior-mine.js (253) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (227) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
 - js/scene-interior-summit-land.js (63) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
 - js/scene-interior-summit-scape.js (183) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
 - js/scene-interior-summit-ground.js (116) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
 - js/scene-interior-summit-snow.js (129) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
-- js/scene-props.js (344) Canvas doors and room objects (curios) for the exploration scene.
+- js/scene-props.js (231) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (257) Estate curio, rest and boss room props (grave, dining table, confessional, rubble, cot, Steward's keys). The art is baked once
 - js/scene-props-mine.js (162) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
 - js/scene-props-summit.js (348) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
@@ -134,7 +136,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
 - js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
 - js/scene-exterior-shrines.js (221) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
-- js/scene-exterior-life.js (81) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
+- js/scene-exterior-life.js (76) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
 - js/scene-exterior-camp.js (301) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
 - js/scene-camp-gather.js (109) The party comes to a camp fire and leaves it again. The march breaks up a few steps before the camp: the land eases to rest while
 - js/scene-errand.js (75) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
@@ -176,7 +178,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-clock.js (46) Runs BEFORE js/core.js, so the game never sees another clock.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (55) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
-- dev/dev-errand.js (160) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
+- dev/dev-errand.js (171) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (288) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-foes.js (147) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
@@ -199,4 +201,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (921) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:102 · Over the map: plan tray, first steps:145 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):154 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:203 · Pages in modals:225 · Supplies page: storehouse list, curios beside the heirloom broker:321 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:351 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:836 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:846 · A recorded fight on the page of its week (js/replay-mini.js):883 · The way of an expedition on the page of its week (js/village-archive-way.js):902
 
-Total JS: 26416 lines in 165 files.
+Total JS: 26108 lines in 167 files.

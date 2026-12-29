@@ -201,5 +201,6 @@ function propLedger(ctx,t,x,y){ roomPropBake(ctx,'ledger',240,200,x,y,g=>{ const
   g.beginPath(); g.moveTo(3,-118); g.lineTo(7,-104); g.lineTo(11,-108); g.lineTo(9,-120); intInk(g,'#8a2a2e',1); g.beginPath();
    g.rect(-72,-134,9,14); intInk(g,'#6b4630',1.4);
   g.beginPath(); g.ellipse(66,-130,9,3,0,0,6.283); intInk(g,'#8f9aa8',1.4); pCandle(g,66,-131,7,24,4);
-  for(let i=0;i<4;i++){ const c=INT_BOOKS[i]; g.beginPath(); g.rect(-50+i*3,-41-i*7,54-i*4,7); intInk(g,intMix(c,.95),1.3); } });
+  for(let i=0;i<4;i++){ const c=[[84,42,44],[46,60,72],[86,72,42],[50,70,52]][i];
+   g.beginPath(); g.rect(-50+i*3,-41-i*7,54-i*4,7); intInk(g,intMix(c,.95),1.3); } });
  pFlame(ctx,t,x+66,y-158,1,2.1,86); }

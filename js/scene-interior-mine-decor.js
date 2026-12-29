@@ -218,7 +218,7 @@ function mineCartBody(q,sd){ for(const s of [-1,1]){ q.beginPath(); q.arc(s*34,-
 function mineTimbers(q,x,y,k,sd){ intShadow(q,x,y,84*k); for(const [a,b,r] of [[-64,-7,0],[-58,-7,0],[-52,-21,.02],[-40,-34,-.03]]){
  const l=(a===-58?0:118)*k; if(l)mineLog(q,x+a*k,y+b*k,x+a*k+l,y+(b+r*100)*k,14*k,[96+extHash(sd+b)*18,72,50]); }
  for(const [dx,dy] of [[66,-7],[68,-21]]){ q.beginPath(); q.ellipse(x+(dx-12)*k,y+dy*k,5*k,7*k,0,0,6.283); intInk(q,'#a8845c',1.4); } }
-function mineSpoil(q,x,y,k,sd){ intHeap(q,x,y,k*1.15,sd); mineCrystals(q,x-14*k,y-16*k,30*k,-1.75,4,'170,222,230',sd);
+function mineSpoil(q,x,y,k,sd){ ROOM_FLOOR_PIECES.heap(q,x,y,k*1.15,sd); mineCrystals(q,x-14*k,y-16*k,30*k,-1.75,4,'170,222,230',sd);
  mineCrystals(q,x+30*k,y-8*k,19*k,-1.1,3,'170,222,230',sd+4); }
 function mineIngots(q,x,y,k){ intShadow(q,x,y,62*k); for(let r=0;r<3;r++)for(let i=0;i<4-r;
  i++){ const bx=x+(-62+i*31+r*15.5)*k,by=y-r*13*k; intPoly(q,[[bx,by],[bx+5*k,by-13*k],[bx+25*k,by-13*k],[bx+30*k,by]]);

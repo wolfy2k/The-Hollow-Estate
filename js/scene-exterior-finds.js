@@ -180,7 +180,7 @@ function extHighSeatArt(g){
  const cab=()=>{ g.beginPath(); g.rect(-40,-164,88,46); };
  cab(); g.fillStyle='#3e2a17'; g.fill();
  g.save(); cab(); g.clip();
- for(let i=0;i<8;i++){ g.fillStyle=CHEST_WOOD[(i*2)%5]; g.fillRect(-40+i*11,-164,10.4,46); }
+ for(let i=0;i<8;i++){ g.fillStyle=['#4a321d','#52391f','#45301b','#3f2a18','#38261a'][i%5]; g.fillRect(-40+i*11,-164,10.4,46); }
  campGrain(g,-40,-164,88,46,61,.3,.08);
  g.fillStyle='#07090d'; g.fillRect(-30,-152,68,9);                                       // the shooting slit
  g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(-40,-164,88,10); g.restore();

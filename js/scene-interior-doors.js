@@ -6,19 +6,23 @@
 'use strict';
 const INT_DOOR=new Map();
 const INT_RIM=9;
-function intDoorSeed(d){ return(d.id==null?5:d.id)%6; }
+/** Which of its variants a doorway is; the estate's painted one has none. */
+function intDoorSeed(d){ return mineOn()||prisonOn()?(d.id==null?5:d.id)%6:0; }
 /** Baked doorway of size w×h: `frame` (passage + stone + sill) and `leaves` (closed timber), same canvas box. LRU. */
 function intDoorParts(w,h,seed){ const rock=mineOn(),bars=prisonOn(),key=(rock?'m':bars?'p':'')+w+'x'+h+':'+seed; let a=INT_DOOR.get(key);
  if(a){ INT_DOOR.delete(key); INT_DOOR.set(key,a); return a; }
- const S=1.5,P=INT_RIM+12,T=Math.ceil(INT_RIM*1.15+18),cw=w+P*2,ch=h+T+14,x=P+w/2,DF=T+h;
+ const D=ROOM_DOOR,own=!rock&&!bars&&!!roomPic('door'); // the estate's painted doorway needs a little more room round it
+ const S=1.5,P=Math.max(INT_RIM+12,own?Math.ceil(w*D.side/D.W):0),T=Math.max(Math.ceil(INT_RIM*1.15+18),own?Math.ceil(h*D.crown/D.H):0);
+ const cw=w+P*2,ch=h+T+Math.max(14,own?Math.ceil(h*D.foot/D.H):0),x=P+w/2,DF=T+h;
  const mk=()=>{ const c=document.createElement('canvas'); c.width=Math.ceil(cw*S); c.height=Math.ceil(ch*S);
   const g=c.getContext('2d'); g.scale(S,S); return{c,g}; };
  const f=mk(),l=mk();
- if(rock)mineDoorArt(f.g,l.g,x,T,w,h,DF,seed);
+ if(rock)mineDoorArt(f.g,l.g,x,T,w,h,DF,seed); else if(own)roomDoorArt(f.g,l.g,x,w,h,DF);
  else{ intPassage(f.g,x,T,w,h,DF); doorStones(f.g,x,T,w,h,DF,seed,INT_RIM); doorSillArt(f.g,x,w,DF,seed,INT_RIM);
-  if(bars)prisonGate(l.g,x,T,w,h,DF); else{ doorPlanks(l.g,x,T,w,h,DF,seed); doorIron(l.g,x,T,w,h,DF,seed); }
+  if(bars)prisonGate(l.g,x,T,w,h,DF); // else the painted ones are still coming: plain dark timber until then
+  else{ doorArch(l.g,x,w/2,T,DF); l.g.fillStyle='#241810'; l.g.fill(); }
   doorShade(l.g,x,T,w,h,DF); }
- a={frame:f.c,leaves:l.c,S,P,T,cw,ch,w,h}; INT_DOOR.set(key,a);
+ a={frame:f.c,leaves:l.c,S,P,T,cw,ch,w,h,own}; INT_DOOR.set(key,a);
  if(INT_DOOR.size>18)INT_DOOR.delete(INT_DOOR.keys().next().value);
  return a; }
 /** What stands behind an open door: the thickness of the wall, a worn floor and a far arch with a breath of cold light. */
@@ -38,6 +42,7 @@ function intPassage(g,x,y,w,h,DF){ const hw=w/2;
  g.restore(); }
 /** Draw a doorway standing on (x,DF); open 0 closed … 1 wide open. */
 function intDoorFlat(g,p,x,DF,open){ const ox=x-p.w/2-p.P,oy=DF-p.h-p.T;
+ if(p.own&&open>.01){ if(open===.3||open===1)g.drawImage(roomDoorRest(p,open),ox,oy,p.cw,p.ch); else roomDoorSwing(g,p,x,DF,open); return; }
  g.drawImage(p.frame,ox,oy,p.cw,p.ch);
  if(open<=.01){ g.drawImage(p.leaves,ox,oy,p.cw,p.ch); return; }
  const k=Math.cos(open*1.36),hw=p.w/2,S=p.S,half=(p.P+hw)*S,H=p.leaves.height;
@@ -110,7 +115,7 @@ function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.c
  *  lit(x,y): how much of a light there shows (where the floor's shading is under it already). */
 function intDoorsGlow(ctx,t,doors,lit=null){ const gp=reducedMotion()?.5:.5+.5*Math.sin(t*2.1); ctx.save();
  for(const o of doors)if(o.r&&!o.r.visited||o.hover){ if(lit)ctx.globalAlpha=lit(o.B.x,o.B.y+o.B.h);
-  intDoorGlow(ctx,o.B,o.hover,gp*(EXP.combat?.4:1)); }
+  intDoorGlow(ctx,o.B,o.hover,gp*(EXP.combat?.4:1),o.open<=.01); }
  ctx.restore(); }
 /** Signs above the doors: over the furniture and the dimming, below the heroes. */
 function intDoorSigns(ctx){ const s=scene(); if(s.transit||EXP.combat)return;
@@ -134,9 +139,9 @@ function intAngled(g,{d,open,seed},P){ const side=d.kind==='back'?-1:1,a=intSide
 function intDoorBox(g,o,P){ const d=o.d; if(d.kind==='wall')return{x:d.x-P*g.wf,y:g.J-d.h,w:d.w,h:d.h,kind:d.kind};
  const [a,x,w]=intAngled(g,o,P); return{x:x+w/2,y:a.y+a.h*.1,w,h:a.h*.86,kind:d.kind}; }
 const RAMP_SILL='0:255,184,96:1 1:255,150,60:0',RAMP_DOORWAY='0:255,196,110:1 1:255,170,80:0';
-/** Unexplored: light under and between the leaves. Pointed at: the whole doorway warms. */
-function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx.save(); ctx.globalCompositeOperation='screen';
- if(flat){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`;
+/** Unexplored: light under and between the leaves while they are shut. Pointed at: the whole doorway warms. */
+function intDoorGlow(ctx,B,hover,gp,shut){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx.save(); ctx.globalCompositeOperation='screen';
+ if(flat&&shut){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`;
   ctx.fillRect(B.x-.9,B.y+B.h*.3,1.8,B.h*.68); ctx.fillRect(B.x-B.w*.46,DF-2.6,B.w*.92,2.6); }
  softGlow(ctx,RAMP_SILL,B.x,DF+4,B.w*.8,B.w*.24,(hover?.5:.3)+.1*gp);
  if(hover){ ctx.beginPath(); ctx.rect(B.x-B.h*.62,B.y-B.h*.2,B.h*1.24,B.h*1.4); ctx.clip();

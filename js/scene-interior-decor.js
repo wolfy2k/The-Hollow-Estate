@@ -28,7 +28,7 @@ function intPlan(g,look,seed,doors,deadEnd){ const W=g.xR-g.xL,Q=INT_ROOMS[look]
  out.sort((a,b)=>(a.last||0)-(b.last||0)); // the stair stands in front of what hangs on the wall
  return out.map(it=>({...it,seed:seed+(it.n||0)*13})); }
 function intItem(q,g,look,it,out){
- const f={window:intWindow,portrait:intPortrait,sconce:intSconce,hearth:intHearth,stairs:intStairs,ruin:intRuin,pier:intPier,
+ const f={window:intWindow,portrait:intPortrait,sconce:intSconce,stairs:intStairs,ruin:intRuin,pier:intPier,
   ...INT_PIECES(),...MINE_PIECES(),...PRISON_PIECES()}[it.kind];
  q.save(); f(q,g,it,out,INT_PAL[look]); q.restore(); }
 /** Fill and ink the current path. */
@@ -141,39 +141,6 @@ function intSconce(q,g,it,out){ const k=clamp(g.U/390,.6,1.15)*1.12,x=it.x,y=g.J
  q.beginPath(); q.ellipse(0,2,14,3.6,0,0,6.283); intInk(q,'#5c6572',1.5); q.fillStyle='rgba(255,214,150,.6)'; q.beginPath();
   q.ellipse(-3,1.4,8,1.5,0,0,6.283); q.fill();
  pCandle(q,0,2,7.4,13,it.seed); }
-/** Cold stone hearth: carved mantel, soot, dead logs, a stag's skull above. */
-function intHearth(q,g,it){ const H=g.J-g.T,w=it.w,h=g.U*.37,x=it.x,y=H-h;
- q.fillStyle='rgba(2,3,6,.5)'; q.fillRect(x-w/2-5,y-4,w+10,h+6);
- intFade(q,x-w/2,y,w,h+2,x-w/2,0,x+w/2,0,[[0,'#5a5f69'],[.6,'#3d424d'],[1,'#23272f']]);
- for(const d of [-1,1])for(let r=0;r<5;r++){ const bh=h/5,o=r%2?w*.05:0,bw=w*.2+o,xx=d<0?x-w/2:x+w/2-bw; q.beginPath();
-  // dressed jamb stones
-  q.rect(xx+.5,y+r*bh+.5,bw-1,bh-1); const v=.72+.4*extHash(r*3.1+d); intInk(q,intMix(d<0?[104,110,122]:[74,80,92],v),1.2);
-  q.fillStyle='rgba(226,234,246,.2)'; q.fillRect(xx+1.5,y+r*bh+1.5,bw-3,1.3); q.fillStyle='rgba(0,0,0,.35)';
-   q.fillRect(xx+1.5,y+r*bh+bh-3,bw-3,2); }
- intTexture(q,x-w/2,y,w,h,.7); q.strokeStyle=INT_INK; q.lineWidth=1.8; q.strokeRect(x-w/2,y,w,h+2);
- const sh=q.createLinearGradient(0,y+h*.1,0,y+h*.32); sh.addColorStop(0,'#6c7380'); sh.addColorStop(1,'#3b414c');
-  // a carved shield on the frieze
- q.beginPath(); q.moveTo(x-w*.07,y+h*.07); q.lineTo(x+w*.07,y+h*.07); q.lineTo(x+w*.065,y+h*.17);
-  q.quadraticCurveTo(x+w*.05,y+h*.25,x,y+h*.28);
- q.quadraticCurveTo(x-w*.05,y+h*.25,x-w*.065,y+h*.17); q.closePath(); intInk(q,sh,1.5); q.strokeStyle='rgba(10,12,18,.7)';
-  q.lineWidth=1.6; q.beginPath();
- q.moveTo(x,y+h*.09); q.lineTo(x,y+h*.25); q.moveTo(x-w*.055,y+h*.14); q.lineTo(x+w*.055,y+h*.14); q.stroke();
- q.beginPath(); q.moveTo(x-w*.3,H+2); q.lineTo(x-w*.3,y+h*.45); q.quadraticCurveTo(x,y+h*.16,x+w*.3,y+h*.45); q.lineTo(x+w*.3,H+2);
- q.fillStyle='#040507'; if(it.lit){ const e=q.createRadialGradient(x,H-h*.1,2,x,H-h*.1,h*.62); e.addColorStop(0,'#ffb457');
-  e.addColorStop(.35,'#a8481a'); e.addColorStop(1,'#1c0c08'); q.fillStyle=e; }
- q.fill(); q.strokeStyle='rgba(180,190,205,.2)'; q.lineWidth=1.6; q.stroke();
- q.strokeStyle='#2b1d14'; q.lineCap='round'; q.lineWidth=h*.07; q.beginPath(); q.moveTo(x-w*.18,H-4); q.lineTo(x+w*.14,H-h*.12);
- q.moveTo(x+w*.18,H-4); q.lineTo(x-w*.1,H-h*.13); q.stroke();
- for(const d of [-1,1]){ intPoly(q,[[x+d*w*.5,y+h*.02],[x+d*w*.36,y+h*.02],[x+d*w*.38,y+h*.1],[x+d*w*.46,y+h*.18]]);
-  intInk(q,d<0?'#6a7280':'#434a56',1.6); } // corbels
- intFade(q,x-w*.58,y-h*.1,w*1.16,h*.12,0,y-h*.1,0,y+h*.02,[[0,'#8b93a1'],[.2,'#666d7a'],[.6,'#4a505c'],[1,'#23272f']]);
-  intTexture(q,x-w*.58,y-h*.1,w*1.16,h*.12,.6);
- q.strokeStyle=INT_INK; q.lineWidth=1.8; q.strokeRect(x-w*.58,y-h*.1,w*1.16,h*.12); q.fillStyle='rgba(0,0,0,.4)';
-  q.fillRect(x-w*.57,y-h*.03,w*1.14,1.6);
- if(it.lit){ for(const [dx,s] of [[-.4,1],[-.22,.7],[.3,1.15]]){ q.beginPath();
-   q.rect(x+w*dx,y-h*(.1+.15*s),w*.1,h*.15*s); intInk(q,s>1?'#6b5a48':'#7d7567',1.4); } return; } // jars on the mantel, no snow
- q.fillStyle='#dfeaf5'; q.beginPath(); q.moveTo(x-w*.56,y-h*.1); q.quadraticCurveTo(x-w*.2,y-h*.17,x+w*.1,y-h*.1); q.fill();
- intSkull(q,x,y-h*.42,w*.09); }
 /** A stag's skull with a full head of antlers on an oak shield; r is the half width of its brow. */
 function intSkull(q,x,y,r){ q.translate(x,y); q.scale(r,r); q.lineCap='round'; q.lineJoin='round'; oilDab(q,.5,.2,3.2,3,'2,3,6',.6);
  q.beginPath(); q.moveTo(-1.7,-1.5); q.quadraticCurveTo(0,-2.3,1.7,-1.5); q.quadraticCurveTo(1.9,1,0,2.7);
@@ -235,7 +202,7 @@ function intRuin(q,g,it){ const H=g.J-g.T,w=it.w,h=g.U*.66,x=it.x,y=H-h,sd=it.se
 /** Wreckage between the wall and the party, only where no door needs to be reached. */
 function intNearArt(g,look,seed,plan,S){ const s=1+(g.sF-1)*(PORTRAIT?.12:.4),y=g.yAt(s),h=g.U*.5,f=g.spr(s)*g.wf;
  const {c,q}=intCanvas(VW,h+16,S),Y=h+2,k=clamp(g.U/390,.55,1.2); let n=0;
- const kit=INT_ROOMS[look].near,make={...INT_FLOOR_PIECES(),...MINE_FLOOR_PIECES(),...PRISON_FLOOR_PIECES()},flames=[];
+ const kit=INT_ROOMS[look].near,make={...ROOM_FLOOR_PIECES,...MINE_FLOOR_PIECES(),...PRISON_FLOOR_PIECES()},flames=[];
  for(const it of plan){ if(!it.big)continue; const x=g.C+(g.xL+it.x-g.C)*g.spr(s); n++;
   if(look==='hall'&&!PORTRAIT&&x<=VW*.5)continue; // the stairs stand there
   const fl=make[kit[(n+seed)%kit.length]](q,x,Y,k,it.seed); if(fl)fl.forEach(a=>flames.push({...a,y:a.y+y-Y,pf:f})); }
@@ -247,64 +214,6 @@ function intShadow(q,x,y,r){ q.save(); q.translate(x,y); q.scale(1,.16); const g
 function intBars(q,lines,lw,col){ const run=(w,c,o)=>{ q.strokeStyle=c; q.lineWidth=w; q.lineJoin='round'; q.beginPath();
   lines.forEach(p=>p.forEach(([a,b],i)=>i?q.lineTo(a+o,b+o):q.moveTo(a+o,b+o))); q.stroke(); }; run(lw+2.6,INT_INK,0); run(lw,col,0);
  if(lw>2.4){ run(lw*.34,'rgba(0,0,0,.38)',lw*.24); run(lw*.22,'rgba(255,226,180,.3)',-lw*.24); } }
-/** A carved chair thrown on its back, its red velvet split. */
-function intChair(q,x,y,k){ const oak=[98,68,46]; intShadow(q,x,y,58*k); q.save(); q.translate(x,y-12*k); q.rotate(1.45); q.scale(k,k);
- // toppled
- intBars(q,[[[-13,-6],[-14,-36]],[[21,-4],[21,-36]]],4.4,'#33231a'); pBoard(q,-19,-92,5,94,oak,3,true,1.5);
-  pBoard(q,14,-92,5,94,oak,5,true,1.5);
- pBoard(q,-15,-90,30,9,oak,7,false,1.5); pBoard(q,-15,-58,30,6,oak,8,false,1.4); q.beginPath(); q.ellipse(0,-94,17,7,0,Math.PI,0);
-  intInk(q,'#6b4a31',1.5); // crest
- q.beginPath(); q.rect(-12,-80,24,21); const f=q.createLinearGradient(-12,-80,12,-58); f.addColorStop(0,'#a03a42');
-  f.addColorStop(1,'#3a1016'); intInk(q,f,1.4);
- q.fillStyle='#c9a45c'; for(let i=0;i<5;i++)for(const b of [-79,-60])q.fillRect(-11+i*5,b,1.6,1.6);
-  intPoly(q,[[-8,-74],[-3,-71],[3,-73],[8,-69],[2,-67],[-4,-69]]); intInk(q,'#b9a678',.8); // horsehair in the split
-
- pBoard(q,-22,-40,45,6,oak,9,false,1.5); q.beginPath(); q.moveTo(-20,-41); q.quadraticCurveTo(0,-52,21,-41); q.closePath();
-  intInk(q,'#7c2a33',1.5); pBoard(q,-17,-18,34,4,oak,11,false,1.2); q.restore(); }
-/** A dining table with one end broken down: thick planks, turned legs, a pewter plate sliding off. */
-function intTable(q,x,y,k){ const oak=[112,78,50]; intShadow(q,x,y,104*k); q.save(); q.translate(x,y); q.scale(k,k);
- intBars(q,[[[-40,-4],[-38,-48]],[[30,-3],[42,-26]]],8,'#2c1e15');
- for(const [a,b,h] of [[-60,-2,50],[56,-1,22]]){ pBoard(q,a-5,b-h,10,h,oak,a,true,1.7); q.beginPath();
-  q.ellipse(a,b-h*.45,7.6,h*.14,0,0,6.283); intInk(q,intMix(oak,.95),1.5); q.beginPath(); q.ellipse(a,b-2,7,3.6,0,0,6.283);
-  intInk(q,intMix(oak,.7),1.4); }
- q.save(); q.transform(1,.205,0,1,0,-43); pBoard(q,-82,2,157,9,intShade(oak,.7),4,false,1.8); // the edge, then the top in three planks
- q.beginPath(); q.moveTo(-82,2); q.lineTo(-68,-14); q.lineTo(68,-14); q.lineTo(75,2); q.closePath(); q.save(); q.clip(); for(let i=0;i<3;
-  i++)pWood(q,-84,-14+i*5.4,162,5.5,intShade(oak,1.15+i*.05),i+6);
- intFade(q,-84,-15,162,18,-84,0,78,0,[[0,'rgba(255,214,150,.22)'],[1,'rgba(0,0,0,.4)']]); q.restore(); q.strokeStyle=INT_INK;
-  q.lineWidth=1.8; q.stroke();
- intPoly(q,[[69,-15],[80,-11],[73,-8],[82,-4],[74,3],[66,-3]]); intInk(q,'#8c6440',1.4); // where it split
- q.beginPath(); q.moveTo(-70,-12); q.quadraticCurveTo(-54,-21,-34,-13); q.quadraticCurveTo(-18,-14,-8,-7);
-  q.quadraticCurveTo(-40,-3,-74,-6); q.closePath(); const s=q.createLinearGradient(0,-20,0,-4); s.addColorStop(0,'#f0f5fb');
-  s.addColorStop(1,'#93a4bc'); q.fillStyle=s; q.fill();
- q.beginPath(); q.ellipse(22,-7,15,4,0,0,6.283); const p=q.createLinearGradient(8,0,37,0); p.addColorStop(0,'#dbe2ea');
-  p.addColorStop(1,'#5d6672'); intInk(q,p,1.4); q.beginPath(); q.ellipse(22,-7.4,9,2.2,0,0,6.283); q.fillStyle='rgba(50,58,70,.6)';
-  q.fill();
- q.restore(); q.beginPath(); q.ellipse(90,-4,7,4.4,.2,0,6.283); intInk(q,'#8c96a4',1.3); q.beginPath();
-  q.ellipse(95,-4.4,2.2,3.8,.2,0,6.283); intInk(q,'#22262d',1); q.restore(); } // a goblet on the floor
-/** Fallen masonry: dressed blocks and chips, snow blown over them. */
-function intHeap(q,x,y,k,sd){ intShadow(q,x,y,66*k); q.save(); q.translate(x,y); q.scale(k,k); const v=i=>extHash(sd+i*3.1);
- for(const [a,b,w,h,r] of [[-6,-24,32,18,-.2],[22,-20,26,16,.25],[-30,-12,34,20,.12],[4,-6,38,22,-.05],[36,-3,30,18,.16],[-48,0,24,14,
-  -.22]])
-  pBlock(q,a+v(a)*6,b,w,h,.5+.3*v(b),sd+a,r+(v(w)-.5)*.2);
- for(let i=0;i<14;i++)sumStone(q,-62+v(i+20)*126,2+v(i+40)*4,1.6+v(i)*4,1.2+v(i+9)*2.6,i); sumSnow(q,-20,10,-41,4,sd);
-  sumSnow(q,-44,-20,-30,3,3); q.restore(); }
-/** A coat stand: a greatcoat and a red cloak still hanging from it, a hat above them. */
-function intCoats(q,x,y,k){ intShadow(q,x,y,46*k); q.save(); q.translate(x,y); q.scale(k,k);
- intBars(q,[[[0,0],[0,-160]],[[0,-10],[-22,0]],[[0,-10],[22,0]],[[-26,-144],[-20,-138],[0,-150],[20,-138],[26,-144]]],5,'#5e432e');
-  q.beginPath(); q.arc(0,-163,4.6,0,6.283); intInk(q,'#7a583a',1.5);
- const coat=(a,c,n)=>{ const p=()=>{ q.beginPath(); q.moveTo(a-6,-142); q.quadraticCurveTo(a,-146,a+6,-142);
-  q.quadraticCurveTo(a+17,-128,a+15,-142+n*.6); q.lineTo(a+18,-143+n); q.quadraticCurveTo(a+6,-137+n,a,-141+n);
-   q.quadraticCurveTo(a-8,-136+n,a-17,-141+n); q.lineTo(a-14,-142+n*.6); q.quadraticCurveTo(a-17,-128,a-6,-142); q.closePath(); };
-    const f=q.createLinearGradient(a-17,0,a+17,0); f.addColorStop(0,c[0]); f.addColorStop(.5,c[1]); f.addColorStop(1,c[2]);
-  p(); intInk(q,f,1.8); q.save(); p(); q.clip(); campGrain(q,a-18,-146,36,n+6,a+40,.3,.12); for(let i=0;i<5;i++){ const b=a-13+i*6.4;
-   q.strokeStyle='rgba(0,0,0,.45)'; q.lineWidth=2; q.beginPath(); q.moveTo(a+(b-a)*.4,-134); q.quadraticCurveTo(b,-142+n*.5,b,-140+n);
-   q.stroke();
-   q.strokeStyle='rgba(255,236,210,.16)'; q.lineWidth=1.2; q.beginPath(); q.moveTo(a+(b-a)*.4+2,-134);
-    q.quadraticCurveTo(b+2.4,-142+n*.5,b+2.4,-140+n); q.stroke(); } q.restore(); };
- coat(-19,['#4a5870','#26303f','#10151d'],100); coat(17,['#8a3440','#561d28','#210a10'],88); q.fillStyle='#c39d55'; for(let i=0;i<5;
-  i++)q.fillRect(-20,-126+i*13,2,2);
- q.beginPath(); q.ellipse(24,-146,17,4,.22,0,6.283); intInk(q,'#332a24',1.5); q.beginPath(); q.moveTo(15,-148);
-  q.quadraticCurveTo(17,-161,26,-160); q.quadraticCurveTo(34,-158,34,-144); q.closePath(); intInk(q,'#40352d',1.5); q.restore(); }
 
 /* ---- shared layers ---- */
 /** The night outside: sky, moon, the mountain and its ridge, baked once per screen size (1 canvas px = 1 stage px). */

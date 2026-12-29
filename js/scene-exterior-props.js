@@ -330,7 +330,7 @@ function drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent=false){
  else if(kind==='bell')extPropBell(ctx,t,x,y);
  else if(kind==='scarecrow')extPropScarecrow(ctx,t,x,y);
  else if(kind==='icehole')extPropIceHole(ctx,t,x,y);
- else { propChest(ctx,x,y,t,spent); extSnowBase(ctx,x,y,88); }
+ else { propChest(ctx,x,y,t,spent); extSnowBase(ctx,x+4,y+2,112); }
 }
 function extPropKind(name){
  if(/Coach/.test(name))return 'coach';

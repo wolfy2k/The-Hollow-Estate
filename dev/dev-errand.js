@@ -77,7 +77,9 @@
 
   async function smokeErrand(step) {
     await step('errand: the footprint table matches the drawn art', async () => {
-      const bad = [];
+      const bad = [], P = (await waitFor(roomPicsReady), PICS.get('assets/r-chest.webp')), chest = P.c; // a picture's pixels cannot be read
+      const solid = P.c = document.createElement('canvas'); solid.width = chest.width; solid.height = chest.height; // on file://: its outline
+      const sg = solid.getContext('2d'); for (const [x, y, w, h] of Object.values(ROOM_ART.chest.at)) sg.fillRect(x, y, w, h);
       for (const k of Object.keys(FOOT_EXT)) {
         const e = leftEdge((g, x, y) => drawExteriorPropByKind(g, 0, k, x, y, 1, { camp: 1 }));
         if (!(Math.abs(e - FOOT_EXT[k]) <= 8)) bad.push('ext ' + k + ' art ' + e + ' table ' + FOOT_EXT[k]);
@@ -88,8 +90,17 @@
           : drawRoomPropKind(g, 0, room, x, y)); // the mine's and the summit's rests
         if (!(Math.abs(e - FOOT_ROOM[k]) <= 8)) bad.push('room ' + k + ' art ' + e + ' table ' + FOOT_ROOM[k]);
       }
-      return bad.length ? bad.slice(0, 12).join('; ') : true;
+      P.c = chest; return bad.length ? bad.slice(0, 12).join('; ') : true;
     });
+    await step('room art: every picture a room asks for is on its sheet, and a sheet that comes late is painted in', async () => {
+      const at = ROOM_ART.rooms.at, asked = [...Object.values(ROOM_WALL), ...Object.values(ROOM_FLOOR)].flatMap(p => p.n);
+      const lost = asked.filter(n => !at[n]), idle = Object.keys(at).filter(n => !asked.includes(n));
+      if (lost.length || idle.length) return `not on the sheet: ${lost}; never shown: ${idle}`;
+      for (const i of ['hall', 'gallery', 'library', 'vault', 'servants', 'steward', 'empty']) for (const k of [...INT_ROOMS[i].wall, ...INT_ROOMS[i].near])
+        if (!INT_PIECES()[k] && !ROOM_FLOOR_PIECES[k] && !['window', 'stairs', 'portrait', 'trophy', 'sconce'].includes(k)) return i + ' asks for ' + k;
+      await DEV.toExplore(); if (!await waitFor(() => roomPicsReady() && _intArt.size)) return 'no room was painted';
+      roomPicCame(); if (_intArt.size || INT_DOOR.size) return 'the room painted without it was kept';
+      return !!await waitFor(() => _intArt.size) || 'the room was not painted again'; });
     await step('errand: pose is valid in every layout, object and rank (on screen, on the object line, beside it)', async () => {
       await DEV.toExplore(); const bad = [];
       for (const [w, h] of LAYOUTS) underLayout(w, h, () => {

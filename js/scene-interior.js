@@ -141,6 +141,8 @@ const RAMP_SCONCE='0:255,184,96:1 .35:255,144,60:.323 1:255,120,40:0';
 function intFlames(ctx,t,g,P,art,dim){ const rm=reducedMotion(); ctx.save(); ctx.globalCompositeOperation='screen';
  art.flames.forEach((f,i)=>{ const x=f.x-P*(f.pf||g.wf),y=f.y,k=f.k,fl=rm?1:.9+.1*Math.sin(t*7+i*2.4)*Math.sin(t*3.1+i);
   const R0=(f.r||150)*k*fl; ctx.globalAlpha=dim(x,y); softGlow(ctx,RAMP_SCONCE,x,y,R0,R0,.62);
+  if(f.logs){ ctx.save(); ctx.translate(x,y); ctx.scale(f.logs,f.logs); // burning logs
+   campFlames(ctx,t,fl,rm); ctx.restore(); sceneLight(x,y,60*k,60*k,.7); return; }
   ctx.fillStyle='rgba(255,214,130,.95)'; ctx.beginPath(); ctx.moveTo(x-2.6*k,y+4*k);
   ctx.quadraticCurveTo(x-3*k,y-2*k,x+(rm?0:Math.sin(t*5+i)*1.2),y-9*k*fl); ctx.quadraticCurveTo(x+3*k,y-2*k,x+2.6*k,y+4*k); ctx.fill();
   sceneLight(x,y,60*k,60*k,.7); });
