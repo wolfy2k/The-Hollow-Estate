@@ -40,12 +40,12 @@ function archList(sel){ const tab=(id,label)=>({label,act:'archiveTab',a1:id,pre
   ${gs.map(g=>(g.t?`<h4 class="arch-h">${g.t}</h4>`:'')+g.ids.map(id=>archRow(id,sel)).join('')).join('')}</aside>`; }
 
 /* ---- the open page ---- */
-/** Title of the page with the arrows to the ones beside it; `pic` stands at its left. */
+const archSays=()=>[Tx('Previous page'),Tx('Next page')];
+/** Title of the page with the arrows to the ones beside it (upright phones have them in the foot); `pic` stands at its left. */
 function archHead(title,sub,pic='',more=''){ const many=archIds().length>1;
- const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:true,act:'archiveStep',a1:d,aria,cls:'ros-nav'});
  return `<div class="arch-top${pic?' pic':''}">${pic}<div class="arch-name"><h3>${title}</h3>${
    sub?`<span class="small">${sub}</span>`:''}${more}</div>
-  ${many?`<span class="arch-nav">${st(-1,'back',Tx('Previous page'))}${st(1,'fwd',Tx('Next page'))}</span>`:''}</div>`; }
+  ${many?`<span class="arch-nav arch-turn">${rosArrows('archiveStep',archSays())}</span>`:''}</div>`; }
 /** A row of numbers, each over its word. */
 const archTiles=(list,cls='')=>`<div class="hp-tiles arch-tiles ${cls}">${list.filter(Boolean).map(([k,v])=>
  `<div class="hp-tile"><b>${v}</b><span>${k}</span></div>`).join('')}</div>`;
@@ -146,8 +146,9 @@ function archFoeHTML(k){ const e=ENEMIES[k],f=bookData().foes[k],st={dmg:e.dmg,d
   <div class="hs-grid">${e.skills.map(sk=>foeSkillHTML(sk,st)).join('')}</div>`; }
 
 /* ---- the window ---- */
-/** Phones: on an open page the foot leads back to the list. */
-function archFoot(){ return UI.archOpen?uiFoot([{label:archFoes()?Tx('All foes'):Tx('All weeks'),act:'archiveBack'}],{cls:'foot-up'}):''; }
+/** Upright phones: on an open page the foot has the arrows and the way back to the list, as in the Roster. */
+function archFoot(){ return !UI.archOpen?''
+ :rosFoot({label:archFoes()?Tx('All foes'):Tx('All weeks'),act:'archiveBack'},archIds().length,'archiveStep',archSays()); }
 function archiveDialog(){ const b=bookData(),sel=archSel(),ids=archIds();
  const key=`${archWhat()}:${sel===undefined?'':sel}`,old=$('#modal-root .arch');
  if(sel===undefined)UI.archOpen=false;

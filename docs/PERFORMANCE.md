@@ -45,6 +45,7 @@ pictures, a flame is one picture stretched and leant over, a spark a dot pulled 
 | an object with brushwork and light | `campBake(key,w,h,draw)`; it is found and painted ahead by itself, as long as the room's drawing code calls it | `scene-camp-art.js` |
 | a big picture of a room or a region | a generator that `yield`s between its parts, lined up in `stageAhead` with `aheadJob` | `scene-ahead.js` |
 | the darkness and the colour grade | already one veil a third of the size, painted anew only when a light moved by more than a pixel or after 90 ms (`veilMoved`): add a light with `sceneLight`, not another full-screen pass | `scene-render.js` |
+| the stage or the village map looked at from nearer (pinch) | a CSS transform on the canvas / the world (`js/zoom.js`): no still is painted anew for it, so never put this zoom into `ctx` | `zoom.js` |
 | the road map | `roadLandCanvas`: one picture per state (`roadLandKey`), painted ahead by `roadMapAhead` while the party stands | `expedition-map-land.js` |
 | the maps of a house, prison, mine, the summit | the place once an expedition, ahead (`planMapAhead`); a new room or light only lays the light on it again (`planPicture`) | `expedition-map-plan.js` |
 | a villager who walks | `villageWalkOne`: a strip of 16 poses, painted once into a picture (`villageStride`), stepped through | `village-stride.js` |

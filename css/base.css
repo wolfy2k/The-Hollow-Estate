@@ -19,6 +19,7 @@
 @media (pointer:coarse) and (max-width:399px){:root:is(:fullscreen,:-webkit-full-screen,.app-full){--edge:6px}} /* no room to spare */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+html{touch-action:pan-x pan-y} /* a pinch never zooms the page, only the map and the stage (js/zoom.js); Text size makes words larger */
 html{scroll-padding-top:84px}
 .sr-only{
  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
@@ -550,7 +551,6 @@ body.reduce-motion .res .pop{animation:none}
  width:min(520px,calc(100% - 24px));padding:var(--mp)}
 .motion-ask p{margin-bottom:8px;font-size:var(--fs-meta)}
 /* ===== Dev Menu (js/dev-menu.js; off for players, ?devmenu=1) ===== */
-.topbar .brand,#hud-title{touch-action:manipulation} /* three quick taps: no zoom */
 #dev-fab{position:fixed;right:var(--dev-x,10px);z-index:170;
  bottom:var(--dev-y,20px);opacity:.72;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 #dev-fab[aria-pressed="true"]{opacity:1}

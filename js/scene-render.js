@@ -28,7 +28,7 @@ function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(
 function toVirtual(cv,clientX,clientY){ const r=cv.getBoundingClientRect(),s=scene();
  const cz=s._camZoom||s.zoom,cx=s._camX!=null?s._camX:s.focusX;
  const fy2=s._camY!=null?s._camY:(s.focusY!=null?s.focusY:(L.stageTop+L.stageBot)/2);
- const k=stageK(cv); return {x:((clientX-r.left)/k-VW/2)/cz+cx,
+ const k=stageK(cv)*(r.width/cv.clientWidth||1); return {x:((clientX-r.left)/k-VW/2)/cz+cx,
          y:((clientY-r.top)/k-(L.stageTop+L.stageBot)/2)/cz+fy2}; }
 function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  const s=scene(),k=stageK(cv),cw=cv.clientWidth/k,ch=cv.clientHeight/k; // k: the small view of a replay

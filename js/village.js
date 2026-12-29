@@ -37,9 +37,10 @@ function villageGeo(){
 // sanitarium-3 has painted smoke
 const VSMOKE={smith:30,tavern:46,sanitarium:66,archive:42,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
 /** Sideways the plates are wider than the houses: slide a house's plate the shortest way that clears the gate, camps and neighbours. */
-function villageLabelsApart(){ const w=$('#vworld'); if(!w||w.closest('.vport'))return; const cs=+w.dataset.cs,wr=w.getBoundingClientRect();
+function villageLabelsApart(){ const w=$('#vworld'); if(!w||w.closest('.vport'))return;
+ const cs=+w.dataset.cs,wr=w.getBoundingClientRect(),z=UI.vZoom||1;
  const min=villageGeo().crop+3,els=$$('#vworld :is(.vh,.vws) .vl');
- const box=e=>{ const b=e.getBoundingClientRect(); return [b.left-wr.left,b.top-wr.top,b.right-wr.left,b.bottom-wr.top]; };
+ const box=e=>{ const b=e.getBoundingClientRect(); return [b.left-wr.left,b.top-wr.top,b.right-wr.left,b.bottom-wr.top].map(v=>v/z); };
  els.forEach(e=>{ e.style.translate=''; }); const put=$$('#vworld :is(.vgate,.vcamp,.vloc) .vl').map(box),tries=[];
  for(let x=-1.1;x<=1.101;x+=.1)for(const y of [0,.12,.24,-.12,-.24])tries.push([x*cs,y*cs]);
  tries.sort((a,b)=>Math.hypot(a[0],a[1]*1.6)-Math.hypot(b[0],b[1]*1.6));
@@ -117,18 +118,20 @@ function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y,t],i)=>`<
 /** An empty map of this size on the stage, with the snow and the panels over it. */
 function villageStage0(geo,st,vil){ const cs=geo.cs;
  vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px'); vil.classList.toggle('vlow',geo.low);
- st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}" style="width:${geo.W}px;height:${geo.H}px">
+ st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}"
+  style="width:${geo.W-(geo.portrait?geo.crop:0)}px;height:${geo.H}px">
   <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}<div class="vhud"></div>
   <div class="vboard-panel" id="vboard-panel" hidden></div>`; }
 /** Where the player had scrolled the map to, and the listeners that remember it. */
 function villageScrolls(geo,vil){
- const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait||geo.low?UI.vScroll[1]:0; }
+ const m=$('#vmap'),z=UI.vZoom||1; vZoomLay(m); vZoomListen(m);
+ if(UI.vScroll){ m.scrollLeft=geo.portrait&&z===1?0:UI.vScroll[0]*z; m.scrollTop=geo.portrait||geo.low||z>1?UI.vScroll[1]*z:0; }
  else if(geo.low)m.scrollTop=(m.scrollHeight-m.clientHeight)/2;
- const edge=()=>{ UI.vScroll=[geo.portrait?0:m.scrollLeft,geo.portrait||geo.low?m.scrollTop:0];
+ const edge=()=>{ const V=vMapView(),near=(UI.vZoom||1)>1; UI.vScroll=[geo.portrait&&!near?0:V.l,geo.portrait||geo.low||near?V.t:0];
   const end=geo.portrait?m.scrollTop+m.clientHeight>=m.scrollHeight-8:m.scrollLeft+m.clientWidth>=m.scrollWidth-8;
   vil.classList.toggle('vend',end); };
  m.addEventListener('scroll',edge,{passive:true}); edge();
- m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey)return;
+ m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey||UI.vZoom>1)return; // enlarged, it scrolls both ways by itself
   e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false}); }
 /** All that lies on the ground of the map, from back to front: [name, html] (kept by js/village-keep.js). */
 function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*cs;
@@ -272,26 +275,27 @@ function villageLoc(id){ if(!_vSwallow)vLocOpen(id); }
 function villageRumour(id){ if(_vSwallow)return; const l=locationById(id); if(l)toast(l.rumour); }
 /** Quick jump: the village or the furthest camp, centred (on a low stage the road stays in its middle). */
 function villageJump(to){ const m=$('#vmap'); if(!m)return; SFX.click(); const geo=villageGeo(),cs=geo.cs;
- const c=to==='far'&&geo.best>0?geo.camps[geo.best-1]:null,x=c?c.x*cs:0,y=c?c.y*cs:0;
- const left=geo.portrait?0:Math.max(0,x-geo.crop-m.clientWidth/2),mid=(m.scrollHeight-m.clientHeight)/2;
- const top=geo.portrait?Math.max(0,y-geo.crop-m.clientHeight/2+44):geo.low?mid:0;
- vGroundTo(geo.portrait?top:left); m.scrollTo({left,top,behavior:reducedMotion()?'auto':'smooth'}); }
+ const c=to==='far'&&geo.best>0?geo.camps[geo.best-1]:null,V=vMapView(),z=UI.vZoom||1,near=z>1,hub=near?(VMARGIN+VGRID/2)*cs:0;
+ const x=c?c.x*cs:hub,y=c?c.y*cs:hub,mid=(m.scrollHeight/z-V.h)/2;
+ const left=geo.portrait&&!near?0:Math.max(0,x-geo.crop-V.w/2);
+ const top=near?Math.max(0,y-geo.crop-V.h/2):geo.portrait?Math.max(0,y-geo.crop-V.h/2+44):geo.low?mid:0;
+ vGroundTo(geo.portrait?top:left); m.scrollTo({left:left*z,top:top*z,behavior:reducedMotion()?'auto':'smooth'}); }
 /** Bring a piece of the map into view. A piece wholly in sight moves nothing, and an upright phone never moves sideways: not
  *  scrollIntoView, which centres it anyway and drags everything around the map along. */
 function villageShow(el){ const m=$('#vmap'); if(!el||!m)return; const a=m.getBoundingClientRect(),q=el.getBoundingClientRect();
  const off=(lo,hi,from,to)=>lo>=from&&hi<=to?0:(lo+hi-from-to)/2;
- const left=villageGeo().portrait?0:off(q.left,q.right,a.left,a.right),top=off(q.top,q.bottom,a.top,a.bottom);
+ const left=villageGeo().portrait&&!(UI.vZoom>1)?0:off(q.left,q.right,a.left,a.right),top=off(q.top,q.bottom,a.top,a.bottom);
  if(left||top)m.scrollBy({left,top,behavior:reducedMotion()?'auto':'smooth'}); }
 /* Mouse: drag the empty map to pan it (touch scrolls natively). A pan or a drop swallows the click that follows. */
 let _vSwallow=false,_vPan=null,_vRz=0;
 document.addEventListener('pointerdown',e=>{ _vSwallow=false; const m=e.target.closest&&e.target.closest('#vmap');
  if(!m||e.pointerType!=='mouse'||e.button!==0||(UI.vBuild&&(UI.vPlace||e.target.closest('.vh'))))return;
- const v=m.closest('.village').classList,port=v.contains('vport');
- _vPan={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop,m,port,low:v.contains('vlow'),on:false}; });
+ const v=m.closest('.village').classList,free=v.contains('vlow')||v.contains('vzoom');
+ _vPan={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop,m,port:v.contains('vport')&&!free,free,on:false}; });
 document.addEventListener('pointermove',e=>{ if(!_vPan)return; const dx=e.clientX-_vPan.x,dy=e.clientY-_vPan.y;
- if(!_vPan.on&&(_vPan.low?Math.hypot(dx,dy):Math.abs(_vPan.port?dy:dx))>5){
+ if(!_vPan.on&&(_vPan.free?Math.hypot(dx,dy):Math.abs(_vPan.port?dy:dx))>5){
   _vPan.on=true; _vSwallow=true; _vPan.m.classList.add('panning'); }
- if(_vPan.on){ if(_vPan.port||_vPan.low)_vPan.m.scrollTop=_vPan.t-dy; if(!_vPan.port)_vPan.m.scrollLeft=_vPan.l-dx; } });
+ if(_vPan.on){ if(_vPan.port||_vPan.free)_vPan.m.scrollTop=_vPan.t-dy; if(!_vPan.port)_vPan.m.scrollLeft=_vPan.l-dx; } });
 document.addEventListener('pointerup',()=>{ if(_vPan){ _vPan.m.classList.remove('panning'); _vPan=null; } });
 document.addEventListener('click',e=>{ if(_vSwallow){ _vSwallow=false; e.stopPropagation(); e.preventDefault(); } },true);
 window.addEventListener('resize',()=>{ if(UI.screen!=='hub'||!$('#vmap'))return; cancelAnimationFrame(_vRz);

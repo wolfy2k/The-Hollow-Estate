@@ -147,7 +147,7 @@ async function moveExteriorTo(nextId){
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return; nextId=strayTarget(nextId); // Pitch Black: a wisp
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
- leaveDeparture();
+ leaveDeparture(); lookWhole();
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;
  hint(howTo(Tx('Marching up the mountain road… tap to hurry')));
  narrRelease(); // the previous place's line is done

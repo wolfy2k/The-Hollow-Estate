@@ -934,6 +934,16 @@
       ev('pointermove', q[0], q[1], 'touch'); if (!c.hoverUid) return 'the foe does not light under a finger';
       ev('pointercancel', q[0], q[1], 'touch'); return !c.hoverUid || 'the foe stays lit after the finger is gone';
     });
+    await step('pinch: two fingers enlarge the stage and press nothing, a drag moves it, a tap still hits; walking on shows it whole', async () => {
+      await toExterior({}); await waitFor(() => scene().doors.length && !scene().busy, 4000); const cv = $('#game'), r = cv.getBoundingClientRect(), s = scene(), d = s.doors[0];
+      const p = toVirtual(cv, r.left + 100, r.top + 100), q = toVirtual(cv, r.left + 200, r.top + 200), k = 100 / (q.x - p.x), x = r.left + 100 + (d.x + d.w / 2 - p.x) * k, y = r.top + 100 + (d.y + d.h / 2 - p.y) * k;
+      const ev = (t, X, Y) => cv.dispatchEvent(new PointerEvent(t, { clientX: X, clientY: Y, bubbles: true, pointerType: 'touch' }));
+      DEV.pinch(cv, x, y, 60, 120); const on = toVirtual(cv, x, y); if (LOOK.z !== 2 || s.busy) return `zoom ${LOOK.z}, walking: ${s.busy}`;
+      if (hitDoor(on) !== d.id) return 'the sign slid away from between the fingers';
+      const was = LOOK.x; ev('pointerdown', x, y); ev('pointermove', x + 20, y); ev('pointerup', x + 20, y); if (s.busy || Math.abs(LOOK.x - was - 20) > .5) return `a drag moved the stage by ${LOOK.x - was}, walking: ${s.busy}`;
+      ev('pointerdown', x + 20, y); ev('pointerup', x + 20, y); if (!s.busy) return 'a tap on the enlarged sign does not march';
+      return !cv.style.transform || 'the party walks out of an enlarged stage';
+    });
     await step('quiet bar: a tap beside a button does nothing, a tap above the bar reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
       const open = () => !scene().busy && !$('#dock.hold') && pouch() && pouch().getBoundingClientRect().bottom <= innerHeight; // the strip grows in
@@ -1368,6 +1378,23 @@
         if (q.right > a.right + 1 || q.bottom > a.bottom + 1) return 'the furthest camp was not brought into view';
         return !(villageGeo().portrait && m.scrollLeft) || 'an upright phone moved sideways';
       } finally { settings().motion = motion; m.style.overflow = ''; }
+    });
+    await step('pinch: two fingers enlarge the map alone, round the point between them; a plan in hand stays, the bars keep their size', async () => {
+      try {
+        for (const box of [[1280, 800], [390, 844]]) { UI.vBox = box; UI.vZoom = 1; await DEV.toVillage({ up: '1', best: '5', freeze: '1' }); const m = $('#vmap'), tag = box.join('x') + ': ';
+          const r = m.getBoundingClientRect(), x = r.left + r.width * .6, y = r.top + r.height * .5, cell = () => vCell({ clientX: x, clientY: y }), bar = $('#vdock').offsetHeight, was = cell();
+          DEV.pinch(m, x, y, 60, 120); const now = cell(), off = Math.hypot(now[0] - was[0], now[1] - was[1]);
+          if (Math.abs(UI.vZoom - 2) > .01 || off > .1) return `${tag}zoom ${UI.vZoom}, the point moved by ${off.toFixed(2)} cells`;
+          if (zoomHeld() || m.matches('.zooming,.pinched') || $('#vdock').offsetHeight !== bar) return tag + 'the pinch did not end, or the bar grew';
+          const at = [m.scrollLeft, m.scrollTop].join(); _vPage = null; renderVillage(); const n = $('#vmap');
+          if ([n.scrollLeft, n.scrollTop].join() !== at || Math.abs(cell()[0] - now[0]) > .05) return tag + 'a page built anew lost the place';
+          DEV.pinch(n, x, y, 200, 40); if (UI.vZoom !== 1 || n.closest('.vzoom') || (box[0] > box[1] ? n.scrollTop : n.scrollLeft)) return tag + 'the whole map did not come back';
+          const ev = new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -10, clientX: x, clientY: y }); $('#vdock').dispatchEvent(ev);
+          if (!ev.defaultPrevented || UI.vZoom !== 1) return tag + 'a trackpad pinch on the bar zooms the page or the map'; }
+        const houses = G.village.houses; delete houses.shop; UI.vBuild = true; UI.vPlace = 'shop'; renderVillage(); const m = $('#vmap'), r = m.getBoundingClientRect(); vPlaceGhost([3, 3]);
+        const plan = String(_vAt), n = Object.keys(houses).length; DEV.pinch(m, r.left + 150, r.top + 150, 60, 90);
+        return String(_vAt) === plan && Object.keys(houses).length === n || `the pinch moved or built the plan: ${plan} > ${_vAt}`;
+      } finally { UI.vBox = null; UI.vZoom = 1; UI.vBuild = false; UI.vPlace = null; _vPage = null; }
     });
     await step('one frame: right after loading (Continue) nothing is open and Close is not offered, with and without a Notice Board', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const wide = boardBeside, houses = JSON.stringify(G.village.houses);

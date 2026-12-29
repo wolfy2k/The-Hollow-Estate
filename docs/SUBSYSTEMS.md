@@ -7,6 +7,8 @@
 - `expedition*.js` map, rooms, curios, finish, and endless *The Mountain Road* exterior (`expedition-exterior.js`: forward-only travel, two-phase `roadLeg`, camp/flare extraction; `expedition-paths.js`: the stretch between two camps, its ways and turnings, what the lantern shows of it; `expedition-people.js`: who stands by it and what they offer (drawn by `scene-exterior-people.js`); `expedition-map.js` draws it over the country of `expedition-map-land.js`; `expedition-wager.js` the gambler's wager; `expedition-camp.js`: camp numbering, scale, pay, `G.path.best`). `combat*.js` combat rules, turn flow, skills, effects.
 
 ## Rules
+- **Pinch** (owner, 2026-12-29): it enlarges the stage or the village map, never the page (`js/zoom.js`; `touch-action` on `html`). On the stage it is a CSS transform on `#game` (`LOOK`), so layout and drawing
+  know nothing of it; page px become scene px only through `toVirtual`. A drag moves the enlarged stage and presses nothing; walking on and a new fight show it whole (`lookWhole`).
 - **Layout**: `PORTRAIT` (phone) stacks the rows vertically; `SHORT` is short landscape. Always check both.
   Staging anchors to a FIXED reference dock (`--dock-ref`), never the live dock
   height: a shorter dock shows painted ground, a taller one overlays the foreground, heroes never jump. An upright phone walks on the lines it fights on (`fightBars`, `layoutPortraitRows`; the room's walls and doors too: `L.walk`, the figure's height while
