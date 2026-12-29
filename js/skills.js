@@ -16,11 +16,14 @@ function heroPlaces(h){ const c=CLASSES[h.cls],sp=c.special.i,fixed=[0,1,2].find
  if(!placesFree(h))return [sp,fixed,c.swap];
  const l=[c.swap,3,4,5].filter(i=>skillOpen(h,i)),third=l.includes(h.third)?h.third:c.swap;
  return [sp,fixed,third,l.includes(h.pick)&&h.pick!==third?h.pick:l.find(i=>i!==third)]; }
-/** What place p (0-3) can hold: one skill, or all but the one in the other free place (some may still be locked). */
+/** What place p (0-3) can hold: one skill, or the four to choose from, the same list in the same order for both free places
+    (some may still be locked). Below Level 3 the fourth place shows only what is still to come. */
 function placeChoice(h,p){ const has=heroPlaces(h); if(p<2||p===2&&!placesFree(h))return [has[p]];
- return [CLASSES[h.cls].swap,3,4,5].filter(i=>i!==has[5-p]); }
+ return [CLASSES[h.cls].swap,3,4,5].filter(i=>placesFree(h)||i!==has[2]); }
+/** The places once skill i is carried in place p: a skill from the other free place changes places with the one here. */
+function placesWith(h,p,i){ const has=heroPlaces(h); if(p>1&&has[5-p]===i)has[5-p]=has[p]; has[p]=i; return has; }
 /** Would skill i in place p leave the hero without a single attack? */
-const placeHarmless=(h,p,i)=>!heroPlaces(h).some((x,k)=>CLASSES[h.cls].skills[k===p?i:x].mult>0);
+const placeHarmless=(h,p,i)=>!placesWith(h,p,i).some(x=>CLASSES[h.cls].skills[x].mult>0);
 /** The skills a hero takes into combat. */
 function heroSkills(h){ return heroPlaces(h).map(i=>CLASSES[h.cls].skills[i]); }
 /** Is this the skill the class is known for? (CLASSES[cls].special) */

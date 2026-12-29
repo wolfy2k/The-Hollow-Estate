@@ -165,12 +165,15 @@
       const can = i => $(`#modal-root [data-act="pickSkill"][data-a2="${i}"]`); place(3); can(4).click();
       if (b.pick !== 4 || heroSkills(b).length !== 4) return 'the fourth skill was not chosen';
       if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
-      if ($$('#modal-root .sk-row').length !== 3) return 'the open place does not offer three skills';
-      place(2); if (can(4)) return 'a skill of the other place is offered';
+      const list = () => $$('#modal-root .sk-row [data-act="skillShow"]').map(x => x.dataset.a2).join(), four = list(), sw = CLASSES[b.cls].swap;
+      if (four !== [sw, 3, 4, 5].join()) return 'the open place does not offer the four skills: ' + four;
+      place(2); if (list() !== four || !/in the other place/.test($('#modal-root .sk-row.other').textContent)) return 'the two places show different lists';
+      can(4).click(); if (heroPlaces(b).slice(2).join() !== '4,' + sw) return 'the two carried skills did not change places: ' + heroPlaces(b);
+      can(sw).click();
       can(5).click(); if (heroPlaces(b).slice(2).join() !== '5,4') return 'the third place did not change: ' + heroPlaces(b);
       place(0); if ($('#modal-root [data-act="pickSkill"]')) return 'the special can be changed';
       const cls = b.cls; Object.assign(b, { cls: 'pilgrim', pick: 3, third: 4 }); place(2); pickSkill(b.id, 5);
-      if (b.third !== 4 || can(5) || !/no attack/.test($$('#modal-root .sk-row')[2].textContent)) return 'the Pilgrim can leave without an attack';
+      if (b.third !== 4 || can(5) || !/no attack/.test($$('#modal-root .sk-row')[3].textContent)) return 'the Pilgrim can leave without an attack';
       Object.assign(b, { cls, third: undefined });
       b.level = 1; b.pick = 3; b.xp = xpForLevel(2); heroDetail(b.id, 'again'); if (!/Gear and training cost 20% more/.test($('#modal-root .hp-lvl').textContent)) return 'dearer gear is not told';
       const det = $('#modal-root .ros-detail'); levelUpHero(b.id); const row = $('#modal-root .sk-open').getBoundingClientRect(), box = $('#modal-root .ros-detail').getBoundingClientRect();

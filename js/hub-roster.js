@@ -63,9 +63,9 @@ function levelUpHero(id){ const h=heroById(id); if(!h||levelUpWhy(h))return;
 /** Why skill i cannot go to place p now ('' = it can): the choice is free, any time the hero is in the village and has the level. */
 function pickWhy(h,p,i){ return p<2||!placesFree(h)||!placeChoice(h,p).includes(i)||!skillOpen(h,i)?Tx('Not yet')
  :G.expedition&&G.expedition.party.includes(h.id)?Tx('Away on the road'):placeHarmless(h,p,i)?Tx('Would leave no attack'):''; }
-/** Carry skill i in the place that is open on the hero page. */
+/** Carry skill i in the place that is open on the hero page (one from the other free place: the two change places). */
 function pickSkill(id,i){ const h=heroById(id),p=h?skillPlaceAt(h):0; if(!h||pickWhy(h,p,+i))return;
- const has=heroPlaces(h); has[p]=+i; h.third=has[2]; h.pick=has[3]; SFX.click(); save(); heroDetail(id,'again'); }
+ const has=placesWith(h,p,+i); h.third=has[2]; h.pick=has[3]; SFX.click(); save(); heroDetail(id,'again'); }
 /* The topbar sits behind the modal: re-render it too so the gold is current. */
 function spentGold(){ popRes('gold'); render(); }
 function upWeapon(id){ heroUp(id,'weapon',p=>Tx('{h}’s weapon is now +{lvl}',p)); }
