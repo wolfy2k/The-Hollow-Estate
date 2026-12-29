@@ -165,8 +165,8 @@ async function enterRoomCombat(opts){ const s=scene();
  SFX.fight(!roadAmbush&&room.type==='boss'); shake(1.8);
  if(roadAmbush){
   showEvent(Tx('Roadside ambush'),pickNarr('extAmbush'),{icon:'swords',bad:true,ms:FIGHT_INTRO});
- }else{ const boss=room.type==='boss';
-  showEvent(boss?(mission().foeName||place().bossBanner):isExterior()?Tx('Foes ahead'):Tx('Ambush'),
+ }else{ const boss=room.type==='boss'; // no ambush: these foes hold their ground after a flight
+  showEvent(boss?(mission().foeName||place().bossBanner):byPlace(Tx('Foes ahead'),Tx('Foes in the clearing'),Tx('Foes in the room')),
    boss?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
      Tx('Something waits beside the crossroads.'),Tx('A hard fight waits at the crossroads.')][(room.threat||2)-1]
      +(ahead?' '+Tx('The soldier was here before you: the foes are hurt and weary.'):''):
