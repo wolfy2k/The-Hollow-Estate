@@ -12,7 +12,8 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vmap.panning{cursor:grabbing}
 .vmap:focus{outline:none} /* it holds the keys while a plan is placed (village-keys.js); the plan itself shows where */
 .vworld{position:relative;overflow:hidden;margin:calc(var(--vcrop,0px)*-1) 0 0 calc(var(--vcrop,0px)*-1)} /* phones: crop the outer snow margin */
-.vterrain{position:absolute;left:0;top:0;display:block;pointer-events:none}
+.vterrain{position:absolute;left:0;top:0;pointer-events:none;background:#0f1721} /* a sheet not painted yet: dark wood */
+.vterrain canvas{position:absolute;display:block}
 /* ===== Houses, gate, camps, locations ===== */
 .vh,.vgate,.vcamp,.vloc{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .vh{width:calc(var(--cs)*2);height:calc(var(--cs)*2);z-index:var(--z)}

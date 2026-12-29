@@ -267,6 +267,15 @@
       if (!await waitFor(() => $('.vterrain') !== old, 8000)) return 'the new ground never came';
       const fits = _vTer.key === villageTerrainKey(villageGeo()) && $('.vterrain') === _vTer.cv;
       return fits && $$('.vterrain').length === 1 || 'not the ground of this village'; });
+    await step('a long road: only the ground in view is painted at once, in sheets of one size however many camps there are', async () => {
+      const seen = async best => { await DEV.toVillage({ best }); await waitFor(() => vSnowReady() && vLandsReady(), 8000); await drain();
+        const m = $('#vmap'); m.scrollTop = m.scrollLeft = 0; UI.vScroll = [0, 0]; villageTerrainLost(); renderVillage(); const T = _vTer, at = T.sheets.filter(s => s.done).length;
+        const big = Math.max(...$$('.vterrain canvas').map(c => T.geo.portrait ? c.height : c.width)); await drain();
+        if (AHEAD.q.length || T.sheets.some(s => !s.done) || $$('.vterrain canvas').length !== T.sheets.length) return best + ': the rest never came';
+        return { at, big, all: T.sheets.length }; };
+      const a = await seen('6'), b = await seen('36'); if (typeof a === 'string') return a; if (typeof b === 'string') return b;
+      if (b.all <= a.all || b.at === b.all) return 'nothing tested: ' + JSON.stringify([a, b]);
+      return b.at <= a.at && b.big <= VGROUND.sheet * 1.5 + 9 || 'a longer road paints more at once: ' + JSON.stringify([a, b]); });
     await step('people who walk: their strip of poses is a painted picture, never a drawing the graphics chip has to follow', async () => {
       await DEV.toVillage({ best: '3' }); G.stats.expeditions = 1; UI.vReturn = G.roster.slice(0, 2).map(h => h.id); _vPage = null; render();
       const all = () => $$('#vworld [data-walk]'), got = e => /^url\("blob:/.test(e.style.backgroundImage); if (all().length < 2) return 'nobody walks';

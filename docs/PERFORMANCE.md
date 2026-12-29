@@ -52,6 +52,7 @@ pictures, a flame is one picture stretched and leant over, a spark a dot pulled 
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
 | small pictures in a list drawn anew at every tap (the plans of Build) | a canvas of each, painted once while the village shows (`villageThumbs`) and put into its place after `innerHTML`. A new `<img>` is unpacked by a phone after the list shows: empty cells, then pictures | `village-build.js` |
 | something new on the village map | a piece `[name, html]` in `villagePieces`: after a tap only the pieces whose text is another are replaced | `village-keep.js` |
+| something painted on the ground of the village map | in `villageDrawTerrain`, which paints one sheet of the road at a time: skip what lies outside it, and never paint the whole road at once | `village-ground.js` |
 | a page of the village (`modal` with `data-vh`) | nothing to do: drawn again while open it is patched (`domPatch`), so keep no state in its elements that the HTML does not say | `ui-modal.js` |
 
 **The key of a still** must hold everything its picture depends on (numbers rounded to what the eye can tell). Too little: it shows something stale.

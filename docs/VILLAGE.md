@@ -125,7 +125,11 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 
 ## Terrain and decoration
 
-The terrain is painted once on a canvas (`villageDrawTerrain`, in steps: `villageAhead` does them while the summary is read or the title shows; in the village itself `villageGroundLater` does, and the old ground stays until the new one is ready) and cached; it is repainted when the layout, size, camp count or
+The terrain (`js/village-ground.js`) is a row of sheets along the road, `VGROUND.sheet` px each, never one big picture: it grows with every camp, and one
+picture of 31 camps held a phone up for over four seconds at every change. `villageTerrain` paints the sheets in view before the map shows, `vGroundRest` the others in
+the pauses of the page, nearest to the view first; a sheet is put on the map when it is finished. `villageDrawTerrain` paints one sheet, so everything
+in it must come out the same whichever sheet it is asked for (hashed, never drawn from a running random row that spans the road). `villageAhead` begins while the summary is read or the title shows;
+in Build mode `villageGroundLater` keeps the old ground until the new one is ready. It is repainted when the layout, size, camp count or
 watercolor snow tile (`assets/v-snow.webp`) changes, and when the browser dropped its pixels while the tab was in the
 background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a minute away).
 
@@ -201,6 +205,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
 | `js/village-art.js` | gate/camp/rumour piece markup, pre-baked offscreen spruces & winter birches, inked lamps, 3/4 fences/walls and map props |
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
+| `js/village-ground.js` | the ground as a row of sheets: when each is painted, kept, painted anew |
 | `js/village-lands.js` | the land of each region by the road, the camps |
 | `js/village-weekly.js` | what differs from one week to the next, the cloth or wreath on the Road Gate |
 | `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
