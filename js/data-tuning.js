@@ -116,6 +116,8 @@ const TUNE={
   roundBanner:450, win:2300, winSpoils:800, // the party takes in a won fight; its spoils are told as the weapons go up
   turnEnd:240,
   fleeRun:1350, fleeDark:420, fleeBreath:1300, fleeFail:950, // a flight: the run, the dark after it, a breath; one that fails is only told
+  freed:{back:480,gate:750,slow:1.9,read:5200,rest:900}, // a rescue: he steps back, the gate swings, he comes slower than a march (times),
+  // his name is read, a breath before the summary
   // the message panel: a fight waits eventHold for an event (a tap ends it); lineRead: an attack line stays
   // eventQueue: an event with another one waiting behind it
   omenFirst:1500, omen:800, omenBlow:700, // the shadow falls (the first of a fight is given its time), and the pause before its blow

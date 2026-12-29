@@ -55,6 +55,13 @@ stagecoach (`classAvailable`) until they are freed; there are six rescues, each 
   Level 2 (`claimFirstClear`). Then the rescue is off every list; a prison says "cells empty" on the map and loses its camp sign (`prisonEmpty`).
 - The last room is a set-piece fight: the mission's `foes` / `foeMix`, `foeName`, `foeLine`, `foeShort`; `freed` = the summary's line. A short prison lives by that one
   fight, so the two later ones take their own share of the scale (`TUNE.locations.captorsOwn`): 35-45 % of a fitting party's HP.
+- **The freed hero is seen** (owner, 2026-12-28): after the last fight the one at the bars steps back, the gate swings open and the hero, in their own
+  figure, walks out to the party (`js/scene-freed.js`, times `TUNE.ms.freed`; one tap runs it to its end). It is one and the same hero: `freedHero(cls)` keeps them in `EXP.freed`, and the goal is saved as
+  done before the scene. Who it is stays a surprise until then: the notice only promises "a new hero". See it: `?fixture=rescue&mission=coldkeep&held=nun`.
+- **The summary of a rescue is its own window** (owner, 2026-12-29; `js/expedition-rescue.js`): the hero stands full height before the open cell with name,
+  class and what they do best; the pay in columns; the party in two columns (XP, stress, mood, new quirks); deaths, trinkets, notes and what the storehouse
+  had no room for stay in sight; where the gold is from, the way walked and the returned pack are folded under Details. On a plain run it fits one screen.
+  No second window follows in the village: the freed hero walks up the road to the gate fire behind the party (`UI.vReturn`, fifth of `VSEATS`).
 - **Every rescue is walked through a prison**, also in the estate, the mine and the summit: `place()` returns `PLACES.prison`, curios are `PRISON_CURIOS`, rooms
   `js/scene-interior-prison.js` (cells, gates of bars, the prisoner at the bars of the last cell), stone coloured by place (`PRISON_STONE`).
 - Why: The Chained Guest used to come back for each hero at the same strength and filled a third of weeks 21-30 with easy fights. Tried and refused: Mine and

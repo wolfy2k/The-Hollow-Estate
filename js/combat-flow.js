@@ -310,11 +310,12 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP;
  EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*lesson; // XP on return: an easy fight for this party teaches little
  victorySpoils(room,wasRoadAmbush,lesson); updateHUD();
  await won;
- const wasBoss=!wasRoadAmbush&&room.type==='boss';
+ const wasBoss=!wasRoadAmbush&&room.type==='boss'; if(wasBoss)EXP.objectiveDone=true; // saved: closing the game now loses nothing
+ const held=wasBoss&&heroOf(mission()),freed=held?freedHero(held):null;
  leaveFight(); EXP.combat=null; EXP.combatState=null; s.doorOff=0; s.facing=1; s.transit=null;
- save(); s.busy=true; stageAhead(); updateHUD(); await walkIn(); s.busy=false; if(EXP!==exp)return; updateHUD();
+ save(); s.busy=true; stageAhead(); updateHUD(); await (freed?freePrisoner(freed):walkIn());
+ s.busy=false; if(EXP!==exp)return; if(wasBoss)return finishExpedition(true); updateHUD();
  if(wasRoadAmbush&&EXP.roadLeg){ await resumeExteriorLeg(); return; }
- if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
  checkObjective(true);
  if(!EXP.objectiveDone)hint(walkOnHint()); }
 /** Everything a won fight gives, rolled together and shown as one total. */

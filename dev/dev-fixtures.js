@@ -272,7 +272,15 @@
     scene().busy = false; updateHUD(); await sleep(150);
   }
 
-  const FIXTURES = { curio: toCurio, stash: toStash, hub: toHub, village: toVillage, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
+  /** ?fixture=rescue[&mission=coldkeep&held=nun]: the last fight of a rescue, just won; the prisoner walks out (js/scene-freed.js). */
+  async function toRescue(p) {
+    const mission = p.mission || 'coldkeep'; await toExplore({ ...p, mission }); if (p.held) G.quests.captives[mission] = p.held;
+    const M = EXP.map, r = M.rooms.find(q => q.type === 'boss'); EXP.prevRoom = M.adj[r.id][0]; EXP.room = r.id; r.visited = true; r.cleared = false;
+    stageAhead(); await sleep(300); enterRoomCombat(); await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000);
+    await Promise.all(EXP.combat.enemies.map(killEnemy)); checkCombatEnd();
+  }
+
+  const FIXTURES = { rescue: toRescue, curio: toCurio, stash: toStash, hub: toHub, village: toVillage, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
   async function runFixture(name, p) {
     window.__fixtureReady = false;
     const f = FIXTURES[name];
@@ -282,6 +290,6 @@
     return r;
   }
 
-  Object.assign(DEV, { buildAll, mineState, prisonState, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, meetPerson, runFixture });
+  Object.assign(DEV, { buildAll, mineState, prisonState, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toRescue, toExterior, meetPerson, runFixture });
   window.__dev = { runFixture };
 })(window.DEV);

@@ -164,12 +164,13 @@ function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]
    .map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="${2.3-(i%3)*.3}" ry="1.6" fill="${i%2?'#6f7886':'#8a93a1'}"`
     +' stroke="#0b1019" stroke-width=".7"/>').join('')
   +'</svg><i class="vsmoke vgf-smoke"></i></i>'; }
-/** Places at the fire (cells from it): two at the sides, two nearer the viewer. Upright the plate of the Road Gate hangs over the right
- *  side, so whoever sits there comes down below it. */
-const VSEATS=[[-.62,.04],[.64,.08],[-.36,.44],[.4,.47]],VSEATS_UP=[[-.62,.04],[.58,.86],[-.42,.5],[.1,.8]];
+/** Places at the fire (cells from it): two at the sides, two nearer the viewer, the fifth (a freed hero who came along) behind it,
+ *  upright beside it. Upright the plate of the Road Gate hangs over the right side, so whoever sits there comes down below it. */
+const VSEATS=[[-.62,.04],[.64,.08],[-.36,.44],[.4,.47],[.04,-.4]],
+ VSEATS_UP=[[-.62,.04],[.58,.86],[-.42,.5],[.1,.8],[-1.02,.62]];
 /** Where hero i stands at the fire (world cells), which way it faces,
  *  and the forest spots it steps out of on the first visit. */
-function villageFireSeat(geo,i){ const [fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]),o=(geo.portrait?VSEATS_UP:VSEATS)[i%4];
+function villageFireSeat(geo,i){ const [fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]),o=(geo.portrait?VSEATS_UP:VSEATS)[i%VSEATS.length];
  const s=vPt(geo,V_FIRE[0]+(i-1.5)*.45,V_FIRE[1]-2.7-(i%2)*.35),m=vPt(geo,V_FIRE[0]+(i-1.5)*.3,V_FIRE[1]-1.15);
  return {to:[fx+o[0],fy+o[1]],face:o[0]<0?1:-1,from:s,mid:[(m[0]+fx+o[0])/2,(m[1]+fy+o[1])/2]}; }
 function villageFireEl(w,geo,h,i){ const S=villageFireSeat(geo,i),gl=villageHeroLight(h.cls),cs=geo.cs;
@@ -190,10 +191,10 @@ function villageRoadEdge(geo){ const m=$('#vmap'); if(!m)return {u:V_U0+3,hid:fa
 function villageRoadIn(geo,i,E){ const off=((i%4)-1.5)*.2+FR(-.06,.06),u0=E.u+FR(0,.35),S=villageFireSeat(geo,i);
  const u1=V_FIRE[0]+.75+(i%2)*.2;
  return {fin:E.hid?.05:1.6,pts:[vPt(geo,u0,VMID+vRoadWave(u0)+off),vPt(geo,u1,VMID+vRoadWave(u1)+off*.5),S.to]}; }
-/** Who is at the fire: the party just back, else whoever already sits there, else the first four heroes. */
+/** Who is at the fire: the party just back (and whom it freed), else whoever already sits there, else the first four heroes. */
 function villageFireGroup(back){ const by=id=>G.roster.find(h=>h.id===id);
  const g=(back.length?back:[..._vAtFire]).map(by).filter(h=>!!h&&!h.work); // a worker is not at the fire
- return /** @type {Hero[]} */(g.length?g:G.roster.filter(h=>!h.work)).slice(0,4); }
+ return /** @type {Hero[]} */(g.length?g.slice(0,VSEATS.length):G.roster.filter(h=>!h.work).slice(0,4)); }
 /** Gather the heroes at the fire: those already there stand at once; the others walk in as a group, out of the forest on the
  *  first visit of a campaign or up the road when back from an expedition (a re-render mid-walk puts them at the fire).
  *  Returns ms until the last one has arrived. */

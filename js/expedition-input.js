@@ -48,6 +48,7 @@ function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)re
  audio(); s.press=null;
  const p=toVirtual(cv,e.clientX,e.clientY);
  if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){
+  if(freedNow()){ s.skip=true; return; } // a rescue runs to its end (freePrisoner lets go of it)
   if(msgSkip())return; // the tap ended an event
   s.skip=true; startRun(s);
   setTimeout(()=>s.skip=false,420); return; } // check-ok: real-time input debounce

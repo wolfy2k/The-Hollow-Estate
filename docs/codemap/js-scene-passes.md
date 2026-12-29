@@ -1,3 +1,3 @@
-# js/scene-passes.js · 262 lines
+# js/scene-passes.js · 263 lines
 Canvas exploration, combat and particle/floater render passes.
-Functions: drawExplore:6 drawTrapSpikes:36 exploreExteriorProps:59 footPuff:98 heroBack:103 exploreParty:106-160 rankGait:161 exploreLantern:164 rankBadge:190 drawCombat:206 drawEffects:229 fxFloaters:235
+Functions: drawExplore:6 drawTrapSpikes:37 exploreExteriorProps:60 footPuff:99 heroBack:104 exploreParty:107-161 rankGait:162 exploreLantern:165 rankBadge:191 drawCombat:207 drawEffects:230 fxFloaters:236

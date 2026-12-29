@@ -15,7 +15,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const FILES = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'data-missions', 'data-narration', 'data-places', 'data-tuning',
   'data-prisons', 'data-summit', 'state', 'skills', 'locations', 'archive', 'record', 'hub-roster', 'hub-town', 'hub-works', 'village-state', 'village-job', 'village-visit', 'village-growth', 'embark', 'embark-party',
   'expedition', 'expedition-camp', 'expedition-paths', 'expedition-people', 'expedition-wager', 'expedition-dark', 'expedition-gate', 'expedition-exterior', 'expedition-walk', 'expedition-errand', 'expedition-curio',
-  'expedition-summit', 'expedition-finish', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-foes', 'combat-flow'];
+  'expedition-summit', 'expedition-finish', 'expedition-rescue', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-foes', 'combat-flow'];
 /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
 const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'PEOPLE', 'UPGRADES', 'upMax', 'VBUILD', 'QUEST_SCHEDULE',
   'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS', 'recruitCost', 'heroUpCost', 'openCost', 'dismissCost', 'skillReady', 'plainIntent'];
@@ -35,7 +35,7 @@ export function rng(seed) {
    A real definition in a loaded file replaces the stub (function declarations win). */
 const NOOP_NAMES = ('updateHUD render renderVillage hint roadPanelsOff narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact fxMoment fxAura fxStain groundRing skillElem shake flash vignette srSay '
   + 'audio tut guideReset hideGuide tipDone toast popRes modal closeModal confirmModal setPreview '
-  + 'strikeBegin strikeTo strikeTip partyWins partyFlees flightEnds leaveFight stageAhead villageAhead partyAhead departAhead omenWarm renderPreview heroDetail villageGrowMark villageJobShow villageHouseView visitNews discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
+  + 'strikeBegin strikeTo strikeTip partyWins freePrisoner partyFlees flightEnds leaveFight stageAhead villageAhead partyAhead departAhead omenWarm renderPreview heroDetail villageGrowMark villageJobShow villageHouseView visitNews discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
   + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
 const PRE = `
     function floater(){ __scene.floaters=[{}]; } // useOil tags the text it has just made

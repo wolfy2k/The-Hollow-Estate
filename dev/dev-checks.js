@@ -4,6 +4,16 @@
 (function (DEV) {
   const { sleep, waitFor, pageErrors, toHub, prisonState, toExplore, toCombat, toExterior } = DEV;
 
+  /** What is wrong with the summary of a rescue on the screen, or ''. */
+  function rescueSummaryBad() {
+    const box = $('#summary .sum-rescue'), said = box.textContent, r = q => box.querySelector(q).getBoundingClientRect(), b = r('.sum-freed'), w = r('.fr-who');
+    if (box.querySelectorAll('.sum-mate').length !== partyHeroes().length) return 'the summary lacks one of the party';
+    if (box.querySelectorAll('.sum-pay>div').length < 3 || /First clear/.test(said)) return 'the pay is not in columns, once';
+    if (box.scrollWidth > box.clientWidth + 1 || w.right > b.right + 1 || w.bottom > b.bottom + 1) return 'the words run out of the picture or the window';
+    const d = $('#summary .sum-details'); if (!d.hidden) return 'the small print is not folded'; $('#summary .sum-more').click();
+    return d.hidden || !/for the quest/.test(d.textContent) || !/Returned to the Supplies/.test(d.textContent) ? 'Details does not open' : '';
+  }
+
   async function smokeLocationsAndQuests(step, embarkOffer) {
     await step('locations: new game: of all places only a rumour of the toll gaol shows, on the map and in embark', async () => {
       await toHub({}); if (G.locations.estate !== 'hidden') return 'estate not hidden: ' + JSON.stringify(G.locations);
@@ -274,7 +284,7 @@
       if (!EXP.map.rooms.some(r => r.type === 'boss')) return 'no set-piece room';
       const n0 = G.roster.length; finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== cls || !classAvailable(cls)) return 'the hero did not join';
-      if (!/THE PRISONER IS FREE/.test($('#summary').innerHTML) || !/joins the roster/.test($('#summary').innerHTML)) return 'summary lacks the rescue';
+      if (!/THE PRISONER IS FREE/.test($('#summary').innerHTML) || !/Joins your heroes/.test($('#summary .sum-freed')?.innerHTML || '')) return 'summary lacks the rescue';
       if (questRevealed('captive') || !questCleared('captive')) return 'the rescue stayed open';
       for (let i = 0; i < 9; i++) questExpeditionDone('estate'); if (questRevealed('captive')) return 'The Chained Guest came back';
       await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
@@ -298,7 +308,7 @@
       EXP = null; await toExplore({ mission: 'tollgaol' }); if (EXP.map.rooms.length !== 5 || !prisonOn()) return 'not a small prison';
       const n0 = G.roster.length, who = G.quests.captives.tollgaol; finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== who || !/THE PRISONER IS FREE/.test($('#summary').innerHTML)) return 'the hero did not join';
-      if (!$('#summary .ending-art')) return 'the rescue shows no picture';
+      if (!$('#summary .ending-art') || !$('#summary .fr-fig')) return 'the rescue shows no picture';
       returnToVillage(); await sleep(150); const l = locationById('toll');
       if (!prisonEmpty(l) || locationBoardOf(camp) || destinations().includes('toll')) return 'an empty prison is still offered';
       if (!/v-toll-empty[^]*cells empty/.test(villageLocHTML({ l, disc: true, x: 1, y: 1, bw: 2, bh: 2, art: 'v-toll' }, { cs: 40 }))) return 'the map does not say so';
@@ -320,6 +330,28 @@
         if (new Set(vLocWays(up).map(w => w.pts.length)).size < 3) return tag + 'the ways are all alike';
       }
       UI.vBox = null; return true;
+    });
+    await step('prisons: the freed hero walks out of the cell, is the one on the summary and in the roster; a tap ends it, closing the game loses nothing', async () => {
+      for (const [mission, held, tap] of [['tollgaol', 'nun', false], ['captive', 'reaver', true]]) {
+        await DEV.toRescue({ mission, held }); const s = scene(), n0 = G.roster.length;
+        if (!await waitFor(() => s.freed && s.freed.gate > .2, 15000, 10)) return mission + ': the cell never opened';
+        const F = s.freed, h = F.hero, saved = JSON.parse(localStorage.getItem(SAVE_KEY)).expedition; if (h.cls !== held) return 'freed a ' + h.cls;
+        if (!saved.objectiveDone || !saved.freed || saved.freed.id !== h.id) return 'closing the game now would lose the rescue';
+        if (!intRoomArt(EXP.room, intBackId(EXP.room)).guest) return 'the last room has no cell to open';
+        if (tap) { const r = $('#game').getBoundingClientRect(); onCanvasTap(/** @type {any} */ ({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1 })); if (!s.skip) return 'a tap does not hurry it'; }
+        const W = freedWay(); if (W.to.x < 40 || W.to.x > VW - 40 || (!PORTRAIT && W.to.x - partyPos(0).x < L.spacing * .7)) return 'he stops off the screen or in the party: ' + Math.round(W.to.x);
+        if (!await waitFor(() => EXP.over, 15000)) return mission + ': no summary';
+        if (F.gate < 1 || F.u < 1 || F.plate < 1 || s.skip) return 'cut short: ' + [F.gate, F.u, F.plate, s.skip];
+        if (G.roster.length !== n0 + 1 || G.roster[n0].id !== h.id) return 'another hero joined the roster';
+        const box = $('#summary .sum-freed'); if (!box || !box.textContent.includes(h.name) || !box.querySelector(`img[src*="h-${held}"]`)) return 'the summary does not show who was freed';
+        const bad = rescueSummaryBad(); if (bad) return mission + ': ' + bad;
+        const with4 = partyHeroes().length; returnToVillage(); await sleep(120); if (s.freed) return 'he is still on the stage';
+        if (_vAtFire.size !== with4 + 1 || [..._vAtFire].pop() !== h.id || !$(`.vwk.vhero[data-a1="${h.id}"]`)) return 'he does not walk home with the party: ' + [..._vAtFire]; }
+      await DEV.toRescue({ mission: 'coldkeep', held: 'nun' }); const s = scene(), n0 = G.roster.length; // left for the title in the middle of it
+      if (!await waitFor(() => s.freed && s.freed.gate > .2, 15000, 10)) return 'the third cell never opened'; const id = s.freed.hero.id;
+      exitToTitle(); await sleep(60); continueGame(); if (!await waitFor(() => !s.busy && !s.partyOff && $('#action-bar [data-act="finishExpedition"]'), 6000)) return 'stuck after Continue';
+      finishExpedition(true); await sleep(60); if (G.roster.length !== n0 + 1 || G.roster[n0].id !== id) return 'Continue lost the freed hero';
+      return !pageErrors.length || pageErrors[0];
     });
     await step('prisons: every room of all six is drawn as a prison, and its curios answer', async () => {
       for (const id of captiveIds()) { await toExplore({ mission: id }); const r = EXP.map.rooms[EXP.room], at = missionLocation(mission()).id;
@@ -451,7 +483,7 @@
       EXP.prov.oil = 2; finishExpedition(false, true); await sleep(120);
       if (G.store.oil !== R.oil - packed + 2) return 'leftovers not returned: ' + G.store.oil;
       if (!/Returned to the Supplies house/.test($('#summary').innerHTML)) return 'no summary line';
-      const kept = G.store.oil; G.store.oil = storeCap('oil') - 2; EXP.prov.oil = 5; const told = returnPack();
+      const kept = G.store.oil; G.store.oil = storeCap('oil') - 2; EXP.prov.oil = 5; const told = packText(returnPack());
       if (Number(G.store.oil) !== storeCap('oil') || !/Supplies house: 2 Lantern Oil<br>No room left for: 3 Lantern Oil/.test(told)) return 'a full storehouse: ' + told;
       G.store.oil = kept;
       const before = G.store.oil; gotoEmbark(); UI.mission = 'exterior'; UI.prov = fullPack(); startExpedition();
