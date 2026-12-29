@@ -185,6 +185,16 @@
         scene().mapOpen = false; renderMinimap(); }
       return true;
     });
+    await step('summit: a clearing the party is done with wears a tick on its board and its pouch, like a door; a quiet one unseen does not', async () => {
+      await DEV.toExplore({ mission: 'steps' }); const s = scene(), id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], w = /** @type {any} */(window), f = w.doneBadge;
+      Object.assign(r, { type: 'empty', cleared: true, scouted: true }); EXP.torch = 95; let ticks = 0; w.doneBadge = (...a) => { ticks++; f(...a); };
+      try { for (const visited of [false, true]) { r.visited = visited; ticks = 0; s.doors = []; updateHUD();
+        if (!await waitFor(() => s.doors.length > 0 && (ticks > 0 || !visited), 4000)) return 'no tick on the board';
+        await sleep(60); const pouch = $(`.way[data-a1="${id}"]`).textContent.includes('✓');
+        if (!!ticks !== visited || pouch !== visited) return `visited ${visited}: board ${ticks}, pouch ${pouch}`; }
+      } finally { w.doneBadge = f; }
+      return true;
+    });
     await step('summit: walk to the next clearing and back', async () => {
       await DEV.toExplore({ mission: 'storm' }); scene().speed = 6; const from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to];
       r.type = 'empty'; r.cleared = true; moveToRoom(to); if (!await waitFor(() => EXP.room === to && !scene().busy, 12000)) return 'never arrived';
@@ -198,6 +208,7 @@
       const q = { back: true }, st = /** @type {any} */({ walking: 1, facing: 1 });
       if (!heroBack(q, st, false) || heroBack(q, st, true)) return 'a hero turns on the spot, not with his step';
       if (!summitSignInfo(EXP.map.rooms[from]).back) return 'the board of the way back points ahead';
+      const b = s.doors[s.doors.length - 1]; if (b.id !== from || b.x + b.w / 2 > extPostX(r)) return 'the way back is not the stub under the ways on, behind the post';
       if (looks().some(l => l !== 1)) return 'standing, they look ' + looks();
       w.summitPlace = (c, t, id, off, D) => { if (s.facing < 0) (posts[id] = posts[id] || []).push(off); place(c, t, id, off, D); };
       try { moveToRoom(from);
@@ -208,6 +219,15 @@
       for (const id of [from, to]) { const p = posts[id] || []; if (p.length < 2) return 'no signpost of ' + id + ' on the way';
         if (p.some((x, i) => i && x < p[i - 1] - 1)) return 'the signpost of ' + id + ' slides the wrong way'; }
       return (await waitFor(() => looks().every(l => l === 1), 2000)) || 'there, they still look ' + looks();
+    });
+    await step('summit, upright phone: one landmark at a time, the clearing left behind is off the screen before the next one shows', async () => {
+      await DEV.toExplore({ mission: 'steps' }); const from = EXP.room, to = EXP.map.adj[from][0], M = EXP.map.rooms;
+      for (const [a, b] of [['empty', 'empty'], ['treasure', 'empty'], ['empty', 'treasure'], ['treasure', 'curio']]) {
+        Object.assign(M[from], { type: a }); Object.assign(M[to], { type: b, curio: b === 'curio' ? 'The Hay Rack' : null });
+        const D = summitLeg(from, to, false); if (D !== summitLeg(to, from, true)) return `${a} > ${b}: another way back`;
+        if (!PORTRAIT) { if (D < VW * TUNE.summit.legMin) return `${a} > ${b}: only ${D} px on a wide screen`; continue; } // there it dissolves behind the party
+        for (let d = 0; d <= D; d += 4) if (summitReach(M[from])[1] - d > 0 && summitReach(M[to])[0] + D - d < VW - 1) return `${a} > ${b}: both in view after ${d} of ${D} px`; }
+      return true;
     });
     await step('summit, upright phone: a trail wide enough for every foot, finds and signposts stand on its far edge, who goes up to them in its middle', async () => {
       for (const go of [() => DEV.toExplore({ mission: 'steps' }), () => DEV.toExterior({ camp: '4' })]) { await go();

@@ -129,7 +129,8 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   front). Curios and the lightning-struck spruce of the boss clearing (`scene-props-summit.js`) are drawn in the same soft, unlined style. Each layer is a baked tile
   scrolled by `camX`. Its ways out are plates on a steel trail sign (the road's `drawSignpost`, restyled when `summitOn()`;
   text from `summitSignInfo`, names `summitTrail`). The party walks like on the road: it stays put while the land scrolls
-  (`summitWalk`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band
+  (`summitWalk`), and as on the road one landmark at a time: upright, the clearing left behind is off the screen before the next one
+  shows (`summitLeg`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band
   (`summitBand`): clear night and forest low down, low cloud and stunted trees higher, blizzard and bare scree at the top
   and the boss; the storm quest by `EXP.storm`; the Pilgrim Steps stay under a clear sky (at the cross the whole valley is seen). On a walk the next
   clearing's weather comes over the old one (`summitMix`, `sumOver`), never at a stroke; how hard it snows is `summitWind` (`sumFlurry`).

@@ -153,12 +153,12 @@ function doorPlaque(ctx,r,sight,x,y,w,hover,rec){
   const col=hover?'#fff':'#e8dcc0',is=plaque.ic?plaque.fs*1.3:0,gap=is&&plaque.txt?4:0; ctx.fillStyle=col;
   if(is)drawWayMark(ctx,plaque.ic,x-(is+gap+ctx.measureText(plaque.txt).width)/2,py+11.5,is,col);
   ctx.fillText(plaque.txt,x+(is+gap)/2,py+16);
-  if(r.cleared&&r.visited){ // cleared badge: a pale disc with a dark tick,
-   // readable by shape and brightness alone, never by hue
-   const by=y+w*.54+14; // below the springing line: inside the pointed arch, not out on the wall
-   ctx.fillStyle='#eef4e8';ctx.beginPath();ctx.arc(x+w/2-11,by,9,0,6.283);ctx.fill();
-   ctx.strokeStyle='rgba(10,14,20,.85)';ctx.lineWidth=1.5;ctx.stroke();
-   ctx.fillStyle='#14240f';ctx.font='900 12px Cinzel,serif';
-   ctx.fillText('✓',x+w/2-11,by+4.5);} }
+  if(roomDone(r))doneBadge(ctx,x+w/2-11,y+w*.54+14,9); } // below the springing line: inside the pointed arch, not out on the wall
   ctx.restore();
 }
+/** The party has been in this room and nothing is left to do there: its door, its board on the Summit and its pouch wear a tick. */
+function roomDone(r){ return !!(r.cleared&&r.visited)&&!isExterior(); }
+/** The cleared badge: a pale disc with a dark tick, readable by shape and brightness alone, never by hue. */
+function doneBadge(ctx,x,y,r){ ctx.fillStyle='#eef4e8'; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
+ ctx.strokeStyle='rgba(10,14,20,.85)'; ctx.lineWidth=1.5; ctx.stroke();
+ ctx.fillStyle='#14240f'; ctx.font=`900 ${r*4/3}px Cinzel,serif`; ctx.textAlign='center'; ctx.fillText('✓',x,y+r/2); }

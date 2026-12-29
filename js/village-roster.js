@@ -35,11 +35,16 @@ function rosListRow(h){ const sel=h.id===UI.selHero;
    ${levelReady(h)?`<span class="tag lvl">↑ ${Tx('Level {x}',{x:h.level+2})}</span>`:''}
    ${heroStateTag(h)}
   </div></div>`; }
+/** The two arrows to the page before and after (Roster, Archive); `says`: what each is called. */
+function rosArrows(act,says){ const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:true,act,a1:d,aria,cls:'ros-nav'});
+ return st(-1,'back',says[0])+st(1,'fwd',says[1]); }
+/** Upright phones, the foot of an open page (Roster, Archive): the arrows step through `n` pages, the button `back` leads to the list
+    (the window itself closes from the bar). */
+function rosFoot(back,n,act,says){ return uiFoot([back],{cls:'foot-up',info:n>1?`<span>${rosArrows(act,says)}</span>`:''}); }
+const heroSays=()=>[Tx('Previous hero'),Tx('Next hero')];
+function rosterFoot(n){ return !UI.rosOpen?''
+ :rosFoot({label:Tx('All heroes'),act:'rosterBack'},n,'heroStep',heroSays()); }
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
-/** Upright phones: on a hero's page the arrows step and the button leads back to the list (the window itself closes from the bar). */
-function rosterFoot(n){ const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:true,act:'heroStep',a1:d,aria,cls:'ros-nav'});
- return !UI.rosOpen?'':uiFoot([{label:Tx('All heroes'),act:'rosterBack'}],{cls:'foot-up',
-  info:n>1?`<span>${st(-1,'back',Tx('Previous hero'))}${st(1,'fwd',Tx('Next hero'))}</span>`:''}); }
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
  const ls=old?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
@@ -94,8 +99,7 @@ function heroLevelHTML(h){ const p=xpProgress(h);
 /** The head of a hero's page: the figure, the name and the state. n: how many there are to step through (`step`); `back`, `all`: the way
  *  back to their list on a phone; `more`: lines under the class. */
 function heroHeadHTML(h,n,{step='heroStep',back='rosterBack',all=Tx('All heroes'),more=''}={}){ const c=CLASSES[h.cls];
- const nav=n>1?uiBtn({label:barIcon('back'),flat:true,act:step,a1:-1,aria:Tx('Previous hero'),cls:'ros-nav'})
-  +uiBtn({label:barIcon('fwd'),flat:true,act:step,a1:1,aria:Tx('Next hero'),cls:'ros-nav'}):'';
+ const nav=n>1?rosArrows(step,heroSays()):'';
  return `<div class="hp-head">${uiBtn({label:`‹ ${all}`,act:back,flat:true,cls:'ros-back',
    aria:Tx('Back to the list')})}${nav}
    ${heroFigHTML(h)}<div class="hp-name"><h3>${esc(h.name)}</h3>

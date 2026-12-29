@@ -66,15 +66,17 @@ function signPlankPath(ctx,x0,y0,bw,bh,tip){ const x1=x0+bw,y1=y0+bh,by=y0+bh/2;
  ctx.moveTo(x0+3,y0); ctx.lineTo(x0+bw*.44,y0+.6); ctx.lineTo(x0+bw*.47,y0+2.6); ctx.lineTo(x0+bw*.5,y0+.3);
  ctx.lineTo(x1-tip,y0); ctx.lineTo(x1,by); ctx.lineTo(x1-tip,y1);
  ctx.lineTo(x0+2,y1); ctx.lineTo(x0,by+4.5); ctx.lineTo(x0+4.5,by+.5); ctx.lineTo(x0+1,by-3); ctx.closePath(); }
-/* Draw one hand-hewn forward-pointing wooden arrow board bolted to the crossroads signpost (`lit`: signpostLight; boards that
-   always read and the one pointed at stay bright). */
+/** How wide the boards are: with an object beside them long, but never onto the well or a label. */
+function signBoardW(hasObj){ return PORTRAIT?Math.min(VW*(!hasObj?.635:summitOn()?.42:.48),!hasObj?240:summitOn()?172:192)
+ :hasObj?Math.min(VW*.272,(summitOn()?clamp(VW*.162,140,228):clamp(VW*.18,194,228))):clamp(VW*.214,236,284); }
+/* One arrow board bolted to the signpost (`lit`: signpostLight; boards that always read and the one pointed at stay bright). */
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1,at=EXP.room){
  const info=extSignInfo(r,at),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone';
  const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
  const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
- const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title:rec<.85?signTitle(r):''};
- const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.was||'',info.wasPay||'',info.col,O.title,info.back?1:0,
+ const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title:rec<.85?signTitle(r):'',done:summitOn()&&roomDone(r)};
+ const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.was||'',info.wasPay||'',info.col,O.title,O.done?1:0,
    summitOn()?1:0,PORTRAIT?1:0].join('|');
  still(ctx,`board|${r.id}|${r.type}`,key,x0-14,y0-16,bw+28,bh+36,g=>paintSignBoard(g,O));
 }
@@ -82,10 +84,9 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1,a
 function signTitle(r){ if(isExterior()&&EXP.map.rooms[EXP.room].path===r.id)return Tx('Smuggler’s Path');
  return r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track')); }
 /** The board itself: plank, straps, snow and lettering. O: see drawSignBoard. */
-function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title}){
+function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title,done}){
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);
- ctx.save(); if(info.back){ ctx.translate(x0+x1,0); ctx.scale(-1,1); } // the plank points behind the party
  ctx.fillStyle='rgba(2,4,9,.7)';
  ctx.beginPath(); ctx.moveTo(x0-2,y0+4.5); ctx.lineTo(x1-tip,y0+4.5); ctx.lineTo(x1+1,by+4.5);
  ctx.lineTo(x1-tip,y1+4.5); ctx.lineTo(x0-2,y1+4.5); ctx.closePath(); ctx.fill();
@@ -117,7 +118,7 @@ function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,i
   ctx.beginPath(); ctx.arc(x1-tip-4,by,2.1,0,6.283); ctx.fill();
  }
  // forged wrought-iron mounting strap & rivets clamping plank to post
- const at=clamp(postX,x0+11,x1-24),nx=info.back?x0+x1-Math.max(at,x0+tip+8):at;
+ const nx=clamp(postX,x0+11,x1-24);
  ctx.fillStyle='#181e28'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.4;
  ctx.beginPath(); ctx.roundRect(nx-4.5,y0+2.5,9,bh-5,1.5); ctx.fill(); ctx.stroke();
  ctx.fillStyle='#5c6878';
@@ -132,7 +133,8 @@ function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,i
  for(const [ix,ih] of [[x0+bw*.26,7],[x0+bw*.64,5.5],[x0+bw*.71,8]]){
   ctx.beginPath(); ctx.moveTo(ix-2,y1); ctx.lineTo(ix,y1+ih); ctx.lineTo(ix+2,y1); ctx.closePath(); ctx.fill(); }
  if(k<1){ ctx.fillStyle=`rgba(3,6,13,${.5*(1-k)})`; signPlankPath(ctx,x0,y0-4,bw,bh+8,tip); ctx.fill(); } // dark wood, clear lettering
- ctx.restore(); if(title)drawSignBoardText(ctx,title,info,x0+(info.back?tip-12:0),by,bh,bw,tip,hover);
+ if(title)drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover);
+ if(done&&title)doneBadge(ctx,x1-tip+1,by,7.5); // in the arrow's tip, clear of the words
  ctx.restore();
 }
 /* Board typography: the road's name, under it what waits there (signRows: one line, or two when the gold needs its own). */
@@ -206,8 +208,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(alpha<=.01)return;
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
  if(!adj.length&&!(rm&&rm.type==='milestone'))return;
- const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0);
- const baseY=vergeY();
+ const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0),baseY=vergeY();
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
@@ -220,18 +221,17 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
   .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
  const locB=locationBoardOf(rm); if(locB)kids.unshift(locB);
  if(!adj.length)kids.push(ROAD_END_BOARD);
- const availH=Math.max(106,(baseY-16)-(topY+24)),n=kids.length;
+ const back=summitBackOut(kids,roomId),availH=Math.max(106,(baseY-16)-(topY+24))-(back?SUMMIT_STUB.h+8:0),n=kids.length;
  let bh=PORTRAIT?Math.min(40,Math.floor((availH-6*(n-1))/n)):clamp(Math.floor((availH-8*(n-1))/Math.max(n,2.6)),33,39);
  if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));
  const stepY=n>1?Math.min(54,Math.floor((availH-bh)/(n-1))):0,stackH=bh+(n-1)*stepY;
  const firstY=topY+22+bh/2+Math.max(0,Math.min(26,(availH-stackH)*.38));
- const bw=PORTRAIT?Math.min(VW*(!hasObj?.635:summitOn()?.42:.48),!hasObj?240:summitOn()?172:192) // with an object beside it: long, but never onto the well or a label
-  :hasObj?Math.min(VW*.272,(summitOn()?clamp(VW*.162,140,228):clamp(VW*.18,194,228))):clamp(VW*.214,236,284);
- if(interactive){ s.doorLabelBottom=topY-6; s.signBox={x:postX-12,r:postX+bw+6,y:firstY-bh/2-4}; }
+ const bw=signBoardW(hasObj); if(interactive){ s.doorLabelBottom=topY-6; s.signBox={x:postX-(back?SUMMIT_STUB.left:12),r:postX+bw+6,y:firstY-bh/2-4}; }
  kids.forEach((r,idx)=>{
-  const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1),by=firstY+idx*stepY;
-  drawSignBoard(ctx,r,postX,by,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit,roomId);
+  const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1);
+  drawSignBoard(ctx,r,postX,firstY+idx*stepY,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit,roomId);
  });
+ if(back)summitBackBoard(ctx,back,postX,n?firstY+(n-1)*stepY+bh/2+10+SUMMIT_STUB.h/2:firstY,rec,interactive,s,lit);
  ctx.restore();
 }
 /* Scrolled wrought-iron bracket and peaked gothic crossroads lantern in black iron, with the party's own glass and flame in it
