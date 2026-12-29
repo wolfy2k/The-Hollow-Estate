@@ -18,7 +18,7 @@ function tripWasIdle(){ return !EXP.fought&&!EXP.combat&&!EXP.gold&&!EXP.crests&
 function finishIdleTrip(quiet=false){ EXP.over=true;
  if(EXP.departed&&EXP.keptMap){ G.path.depart=G.path.depart||{}; G.path.depart[EXP.startCamp||0]=EXP.keptMap; }
  const s=scene(); s.ended=true; s.busy=false; hint(''); EXP.combatState=null; EXP.roadLeg=null;
- const backHome=returnPack(),from=isExterior()?(EXP.startCamp>0?Tx('Camp {startCamp}',{startCamp:EXP.startCamp}):
+ const backHome=packText(returnPack()),from=isExterior()?(EXP.startCamp>0?Tx('Camp {startCamp}',{startCamp:EXP.startCamp}):
    Tx('the village edge')):place().gate;
  save(); if(quiet)return; SFX.click();
  const sum=$('#summary'); if(!sum)return;
@@ -32,23 +32,25 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
  updateHUD(); villageAhead(); }
 /** A Signal Flare fired at the first crossroads with nothing gained: turned back too. */
 function flareIsIdle(){ return tripWasIdle()&&extStepsWalked()<=1; }
+/** The campaign's own count of its expeditions. */
+function countTrip(success,retreated,gold){ const st=G.stats=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
+ st.expeditions++; st.goldEarned+=gold; if(retreated)st.retreats++; if(!success&&!retreated)st.wipes++; }
 function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if((retreated||EXP.extractedBy==='milestone')&&tripWasIdle()||EXP.extractedBy==='flare'&&flareIsIdle())return finishIdleTrip();
  EXP.over=true;
  const s=scene(),m=mission(),survivors=partyHeroes(),ext=isExterior(); s.ended=true; s.busy=false; hint('');
  const bet=wagerLeave(),lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or estate) leaves every carried spoil behind
- const backHome=lostLine?'':returnPack(); // otherwise the unused pack goes back on the storehouse shelves
+ const pack=lostLine?{back:'',lost:''}:returnPack(),backHome=packText(pack); // otherwise the unused pack goes back on the storehouse shelves
  const {reward,posted,first,bonus}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
  G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
- G.stats=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
- G.stats.expeditions++; G.stats.goldEarned+=totalGold;
- if(retreated)G.stats.retreats++; if(!success&&!retreated)G.stats.wipes++;
+ countTrip(success,retreated,totalGold);
  EXP.combatState=null; EXP.roadLeg=null; const newTrinkets=[],newFinds=[];
  EXP.loot.forEach(k=>{ const t=byKey(TRINKETS,k);
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);newFinds.push(k);} });
  const finds=newTrinkets.filter(n=>!first||n!==first.trinket); // the boss's own is named in the First clear line
- const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
+ const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat,
+  first&&first.joined?rescueMateHTML:sumHeroRow);
  bookTrip(m,success,retreated,first,newFinds,totalGold);
  passWeek(); const built=villageDoneText(); if(built)notes.unshift(built); if(bet&&!lostLine)notes.push(bet);
  const wasBoss=m.objective==='boss'&&success,freed=m.objective==='captive'&&success,wonAll=false, // wonAll: the final boss will set it
@@ -70,17 +72,18 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if(success)SFX.fanfare(); else if(retreated)SFX.bell(); else SFX.toll();
  if(sum){ sum.hidden=false;
   const goldSub=summaryGoldSub(ext,reward,retreated,lostLine);
-  sum.innerHTML=`<div class="sum-box">${uiHead(title,{x:''})}${wasBoss||freed?`<img class="ending-art" src="assets/${place().endArt}.webp"
+  if(first&&first.joined)sum.innerHTML=rescueSummaryHTML({title,line,joined:first.joined,gold:totalGold,reward,heroRows,
+   posted,finds,notes,pack,dead});
+  else sum.innerHTML=`<div class="sum-box">${uiHead(title,{x:''})}${wasBoss||freed?`<img class="ending-art" src="assets/${place().endArt}.webp"
    alt="${place().endAlt}">`:''}
    <p class="narrator" style="margin:14px 0">“${line}”</p>
-   ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}${first&&first.joined?freedHTML(first.joined):''}
+   ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}
    <div class="sum-gains"><b class="gold">${Tx('+{totalGold} gold',{totalGold})}</b><b class="crest">◆ ${
      Txn(EXP.crests,'+{n} crest','+{n} crests')}</b><b class="bust">♟ ${Txn(EXP.busts,'+{n} bust','+{n} busts')}</b>${
      EXP.relics?`<b>✦ ${Txn(EXP.relics,'{n} relic','{n} relics')}</b>`:''}</div>
    <p class="small">${goldSub}</p>${bonus}
    <p class="small" style="margin-top:4px">${summaryMetaLine(ext)}</p>
-   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
-   <div class="sum-heroes">${heroRows.join('')}</div>
+   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}<div class="sum-heroes">${heroRows.join('')}</div>
    ${questNotesHTML(posted,first)}
    ${finds.length?`<p style="margin-top:6px">✦ ${Tx('Trinket: {x}',{x:finds.join(', ')})}</p>`:''}
    ${dead?`<p class="small" style="margin-top:8px">${Tx('Heroes lost since the campaign began: {dead}',{dead})}</p>`:''}
@@ -99,14 +102,10 @@ function summaryMetaLine(ext){
    :`${place().narr==='summit'?Txn(EXP.explored,'{n} clearing explored','{n} clearings explored')
     :`${Txn(EXP.explored,'{n} room explored','{n} rooms explored')} · ${Txn(EXP.turns,'{n} corridor walked','{n} corridors walked')}`} · ${
      Tx('light {x}/100 on return',{x:Math.round(EXP.torch)})}`; }
-/** The hero a rescue has freed, right under its picture: who it is and what they do best. */
-function freedHTML(h){ const c=CLASSES[h.cls]; return `<div class="sum-freed">${portraitHTML(h.cls,'big')}<div class="sh-main">
-  <b class="hname">${esc(h.name)}</b><span class="small">${c.name} · ${Tx('Level {level}',{level:shownLevel(h)})}</span>
-  <b class="gold">${Tx('Joins your heroes')}</b><p class="small">${c.special.say}</p></div></div>`; }
 /** Summary lines for the quests: the first-clear heirlooms paid, and the notices newly pinned. */
 function questNotesHTML(posted,first){
  return (first?`<p class="gold" style="margin-top:6px">${first.repeat?Tx('Repeat bonus'):
-   Tx('First clear')}: ${firstClearText({...first,hero:''})}</p>`:'')
+   Tx('First clear')}: ${firstClearText(first)}</p>`:'')
   +(posted.length?`<p class="gold quest-posted" style="margin-top:8px">${Tx('New quest posted: {x}',{x:posted.join(', ')})}</p>`:''); }
 /** Summary note under the gold total: what the camps paid, the retreat's drop, or what a wipe lost. */
 function summaryGoldSub(ext,reward,retreated,lostLine){
@@ -124,13 +123,15 @@ function forfeitSpoils(){
  EXP.gold=0; EXP.crests=0; EXP.busts=0; EXP.loot=[]; for(const k in EXP.prov)EXP.prov[k]=0;
  return p.length?Tx('lost with the party: {x}',{x:p.join(', ')}):Tx('nothing was carried');
 }
-/** The unused pack goes back to the storehouse. Returns the summary note: what came back, and what a full storehouse had no room for. */
+/** The unused pack goes back to the storehouse. Returns the notes for the summary: what came back, and what a full storehouse had no
+    room for. */
 function returnPack(){ const back=[],lost=[];
  for(const k in PROVISIONS){ const n=Math.max(0,Math.floor(+EXP.prov[k]||0)); if(!n)continue;
   const had=G.store[k]||0,now=Math.max(had,Math.min(storeCap(k),had+n)),put=now-had; G.store[k]=now; EXP.prov[k]=0;
   if(put)back.push(provCount(k,put)); if(n>put)lost.push(provCount(k,n-put)); }
- return [back.length?Tx('Returned to the Supplies house: {x}',{x:back.join(', ')}):'',
-  lost.length?Tx('No room left for: {x}',{x:lost.join(', ')}):''].filter(Boolean).join('<br>'); }
+ return {back:back.length?Tx('Returned to the Supplies house: {x}',{x:back.join(', ')}):'',
+  lost:lost.length?Tx('No room left for: {x}',{x:lost.join(', ')}):''}; }
+const packText=p=>[p.back,p.lost].filter(Boolean).join('<br>');
 /* Apply victory rewards, exterior depth bonuses (`bonus` = their line on the summary) and quest progression. */
 function finishRewards(m,ext,success){
  let reward=0,bonus='',posted=[],first=null;
@@ -159,19 +160,36 @@ function newQuirkHTML(k){ const q=quirkObj(k),pos=!!byKey(QUIRKS_POS,k);
     xpBoss for a location boss beaten for the first time (`seal`; a rematch pays like any quest). */
 function expeditionXp(success,seal=false){ const T=TUNE.expedition,won=Math.round(EXP.winXp||0);
  return (success&&EXP.extractedBy!=='flare'&&(!isExterior()||extStepsWalked()>=1)?T.xpWin:0)+won+(success&&seal?T.xpBoss:0); }
-/** The summary row's level strip: the bar fills from the XP the hero left with (`xp0`) to now; full = a level is ready. */
-function sumXpHTML(h,xp0){ const p=xpProgress(h),ready=levelReady(h),pct=p?Math.round(p.have/p.need*100):100;
+/** The level bar of a summary row: it fills from the XP the hero left with (`xp0`) to now; full = a level is ready. */
+function sumXpBar(h,xp0){ const p=xpProgress(h),ready=levelReady(h),pct=p?Math.round(p.have/p.need*100):100;
  const from=p?Math.round(clamp(xp0-xpForLevel(h.level),0,p.need)/p.need*100):100;
  const next=Tx('Level {x}',{x:h.level+2});
  const aria=Tx('Level {level}, {x}',{level:shownLevel(h),x:!p?Tx('max level'):ready?Tx('ready for {next}',{next}):
    Tx('{have} of {need} XP to {next}',{have:p.have,need:p.need,next})});
+ return `<div class="bar xpbar" role="img" aria-label="${aria}"><i style="--from:${from}%;width:${pct}%"></i></div>`; }
+/** The summary row's level strip: the level, its bar, how much is still missing. */
+function sumXpHTML(h,xp0){ const p=xpProgress(h),ready=levelReady(h);
  return `<div class="sh-xp${ready?' ready':''}"><span class="sh-lbl">★ ${
-   Tx('Level {level}',{level:shownLevel(h)})}</span><div class="bar xpbar" role="img"
-  aria-label="${aria}"><i style="--from:${from}%;width:${pct}%"></i></div>
+   Tx('Level {level}',{level:shownLevel(h)})}</span>${sumXpBar(h,xp0)}
   <span class="sh-delta${ready?' gold':''}">${!p?Tx('MAX'):ready?`${Tx('Level up')} ↑`:
     Tx('{have}/{need} XP',{have:p.have,need:p.need})}</span></div>`; }
-/* Update surviving heroes and build summary rows. */
-function finishHeroRows(survivors,success,seal=false){
+/** The colour of a change of stress d that ended at s1. */
+const stressTone=(d,s1)=>d<0?'down':d>=50?'up hi':d>0?'up':'';
+/** A survivor's summary row: bust, level XP track, labeled stress bar with coloured delta, new quirks as chips.
+ *  r: what they left with (st0), the XP earned (xp, of it cu learned from others), new quirks. */
+function sumHeroRow({h,st0,xp,cu,wasMax,gained}){ const s1=Math.round(h.stress),d=s1-st0.stress;
+ const xpLine=wasMax?'':xp?` · ${Tx('+{x} XP{x2}',{x:xp,x2:cu?` ${Tx('({cu} learned from others)',{cu})}`:''})}`:` · ${Tx('No XP')}`;
+ return `<div class="sum-hero">${portraitHTML(h.cls)}
+   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}</span></div>
+    <div class="sh-stress"><span class="sh-lbl">↯ ${
+      Tx('Stress')}</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="${
+      Tx('Stress {s1} of 200',{s1})}"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
+     <span class="sh-delta ${stressTone(d,s1)}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
+    ${sumXpHTML(h,st0.xp)}
+    <div>${h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:''}${
+    gained.map(newQuirkHTML).join('')}</div></div></div>`; }
+/* Update surviving heroes and build summary rows (row: how one is drawn). */
+function finishHeroRows(survivors,success,seal=false,row=sumHeroRow){
  const notes=[],ups=[]; const heroRows=[],xpGain=expeditionXp(success,seal);
  survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
   const wasMax=h.level>=TUNE.expedition.xpLevels.length-1;
@@ -184,19 +202,7 @@ function finishHeroRows(survivors,success,seal=false){
   if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(
     Tx('{h} shakes off {moodName}.',{...heroTF(h),moodName:moodName(h.affliction)}));h.affliction=null;}
   h.virtue=null; h.hp=maxHp(h); // after the new quirk: it may change the most HP they can have
-  // summary row: bust, level XP track, labeled stress bar with coloured delta, new quirks as chips
-  const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
-  const xpLine=wasMax?'':xpGain?` · ${Tx('+{x} XP{x2}',{x:xpGain+cu,x2:cu?` ${Tx('({cu} learned from others)',{cu})}`:''})}`:` · ${
-    Tx('No XP')}`;
-  heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
-   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}</span></div>
-    <div class="sh-stress"><span class="sh-lbl">↯ ${
-      Tx('Stress')}</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="${
-      Tx('Stress {s1} of 200',{s1})}"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
-     <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
-    ${sumXpHTML(h,st0.xp)}
-    <div>${h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:''}${
-    gained.map(newQuirkHTML).join('')}</div></div></div>`); });
+  heroRows.push(row({h,st0,xp:xpGain?xpGain+cu:0,cu,wasMax,gained})); });
  if(survivors.length&&!xpGain)notes.unshift(isExterior()?Tx('No XP: heroes learn from battles won, and from riding home from a camp.')
   :Tx('No XP: heroes learn from battles won, and from a quest completed.'));
  if(ups.length)notes.push(Tx('Ready for a new level: {x}. Raise it on the hero’s page in the Roster.',{x:ups.join(', ')}));

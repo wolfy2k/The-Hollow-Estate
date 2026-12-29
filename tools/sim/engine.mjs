@@ -15,7 +15,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const FILES = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'data-missions', 'data-narration', 'data-places', 'data-tuning',
   'data-prisons', 'data-summit', 'state', 'skills', 'locations', 'archive', 'record', 'hub-roster', 'hub-town', 'hub-works', 'village-state', 'village-job', 'village-visit', 'village-growth', 'embark', 'embark-party',
   'expedition', 'expedition-camp', 'expedition-paths', 'expedition-people', 'expedition-wager', 'expedition-dark', 'expedition-gate', 'expedition-exterior', 'expedition-walk', 'expedition-errand', 'expedition-curio',
-  'expedition-summit', 'expedition-finish', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-foes', 'combat-flow'];
+  'expedition-summit', 'expedition-finish', 'expedition-rescue', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-foes', 'combat-flow'];
 /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
 const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'PEOPLE', 'UPGRADES', 'upMax', 'VBUILD', 'QUEST_SCHEDULE',
   'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS', 'recruitCost', 'heroUpCost', 'openCost', 'dismissCost', 'skillReady', 'plainIntent'];

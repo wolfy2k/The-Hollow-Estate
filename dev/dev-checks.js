@@ -4,6 +4,16 @@
 (function (DEV) {
   const { sleep, waitFor, pageErrors, toHub, prisonState, toExplore, toCombat, toExterior } = DEV;
 
+  /** What is wrong with the summary of a rescue on the screen, or ''. */
+  function rescueSummaryBad() {
+    const box = $('#summary .sum-rescue'), said = box.textContent, r = q => box.querySelector(q).getBoundingClientRect(), b = r('.sum-freed'), w = r('.fr-who');
+    if (box.querySelectorAll('.sum-mate').length !== partyHeroes().length) return 'the summary lacks one of the party';
+    if (box.querySelectorAll('.sum-pay>div').length < 3 || /First clear/.test(said)) return 'the pay is not in columns, once';
+    if (box.scrollWidth > box.clientWidth + 1 || w.right > b.right + 1 || w.bottom > b.bottom + 1) return 'the words run out of the picture or the window';
+    const d = $('#summary .sum-details'); if (!d.hidden) return 'the small print is not folded'; $('#summary .sum-more').click();
+    return d.hidden || !/for the quest/.test(d.textContent) || !/Returned to the Supplies/.test(d.textContent) ? 'Details does not open' : '';
+  }
+
   async function smokeLocationsAndQuests(step, embarkOffer) {
     await step('locations: new game: of all places only a rumour of the toll gaol shows, on the map and in embark', async () => {
       await toHub({}); if (G.locations.estate !== 'hidden') return 'estate not hidden: ' + JSON.stringify(G.locations);
@@ -298,7 +308,7 @@
       EXP = null; await toExplore({ mission: 'tollgaol' }); if (EXP.map.rooms.length !== 5 || !prisonOn()) return 'not a small prison';
       const n0 = G.roster.length, who = G.quests.captives.tollgaol; finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== who || !/THE PRISONER IS FREE/.test($('#summary').innerHTML)) return 'the hero did not join';
-      if (!$('#summary .ending-art')) return 'the rescue shows no picture';
+      if (!$('#summary .ending-art') || !$('#summary .fr-fig')) return 'the rescue shows no picture';
       returnToVillage(); await sleep(150); const l = locationById('toll');
       if (!prisonEmpty(l) || locationBoardOf(camp) || destinations().includes('toll')) return 'an empty prison is still offered';
       if (!/v-toll-empty[^]*cells empty/.test(villageLocHTML({ l, disc: true, x: 1, y: 1, bw: 2, bh: 2, art: 'v-toll' }, { cs: 40 }))) return 'the map does not say so';
@@ -333,7 +343,8 @@
         if (!await waitFor(() => EXP.over, 15000)) return mission + ': no summary';
         if (F.gate < 1 || F.u < 1 || F.plate < 1 || s.skip) return 'cut short: ' + [F.gate, F.u, F.plate, s.skip];
         if (G.roster.length !== n0 + 1 || G.roster[n0].id !== h.id) return 'another hero joined the roster';
-        const box = $('#summary .sum-freed'); if (!box || !box.textContent.includes(h.name) || !box.querySelector(`img[src*="pt-${held}"]`)) return 'the summary does not show who was freed';
+        const box = $('#summary .sum-freed'); if (!box || !box.textContent.includes(h.name) || !box.querySelector(`img[src*="h-${held}"]`)) return 'the summary does not show who was freed';
+        const bad = rescueSummaryBad(); if (bad) return mission + ': ' + bad;
         returnToVillage(); await sleep(120); if (s.freed) return 'he is still on the stage'; }
       await DEV.toRescue({ mission: 'coldkeep', held: 'nun' }); const s = scene(), n0 = G.roster.length; // left for the title in the middle of it
       if (!await waitFor(() => s.freed && s.freed.gate > .2, 15000, 10)) return 'the third cell never opened'; const id = s.freed.hero.id;
@@ -471,7 +482,7 @@
       EXP.prov.oil = 2; finishExpedition(false, true); await sleep(120);
       if (G.store.oil !== R.oil - packed + 2) return 'leftovers not returned: ' + G.store.oil;
       if (!/Returned to the Supplies house/.test($('#summary').innerHTML)) return 'no summary line';
-      const kept = G.store.oil; G.store.oil = storeCap('oil') - 2; EXP.prov.oil = 5; const told = returnPack();
+      const kept = G.store.oil; G.store.oil = storeCap('oil') - 2; EXP.prov.oil = 5; const told = packText(returnPack());
       if (Number(G.store.oil) !== storeCap('oil') || !/Supplies house: 2 Lantern Oil<br>No room left for: 3 Lantern Oil/.test(told)) return 'a full storehouse: ' + told;
       G.store.oil = kept;
       const before = G.store.oil; gotoEmbark(); UI.mission = 'exterior'; UI.prov = fullPack(); startExpedition();

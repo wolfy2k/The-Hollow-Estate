@@ -338,12 +338,6 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .sum-hero{display:flex;gap:12px;align-items:center;padding:9px 0}
 .sum-hero .portrait{width:48px;height:62px}
 .sh-main{flex:1;min-width:0}
-/* the hero a rescue has freed */
-.sum-freed{display:flex;gap:16px;align-items:center;max-width:520px;margin:4px auto 14px;padding:12px 0;text-align:left;border:solid var(--bar-rule);border-width:1px 0}
-.sum-freed .portrait{width:104px;height:138px}
-.sum-freed .sh-main{display:grid;gap:4px}
-.sum-freed .hname{font-size:calc(20px*var(--ts,1));line-height:1.15}
-.sum-freed p{margin:2px 0 0}
 .sh-quirk{display:flex;flex-wrap:wrap;align-items:baseline}
 .sum-fell .sh-top{flex:1}.sum-fell b{color:#ffab9e}
 .sh-top{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;align-items:baseline}
@@ -359,6 +353,40 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .sh-delta{font-size:var(--fs-meta);color:var(--dim);white-space:nowrap;min-width:74px;text-align:right}
 .sh-delta.down{color:#9fe8b0}.sh-delta.up{color:#ffd76a}.sh-delta.up.hi{color:#ff8a7a}
 .ending-art{width:100%;height:min(30dvh,230px);object-fit:cover;object-position:center 62%;border-radius:3px;margin-bottom:14px}
+/* a rescue (js/expedition-rescue.js): the freed hero before the open cell, the pay in columns, the party in two, the small print folded */
+#summary .sum-rescue{max-width:660px}
+.sum-freed{position:relative;display:grid;grid-template-columns:48% 1fr;align-items:center;min-height:min(35.5dvh,300px);overflow:hidden;border-radius:3px;background:#0a0d13;text-align:left}
+/* the painting is moved so that its open door is behind the hero (45 % of the picture at 26 % of the box) */
+.sum-freed .ending-art{position:absolute;top:-6px;left:-37%;width:140%;height:calc(100% + 12px);max-width:none;margin:0;object-position:45% 62%;
+ filter:blur(2.5px) brightness(.62) saturate(.85)}
+.sum-freed::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 27% 55%,rgba(255,180,90,.26),transparent 70%),
+ linear-gradient(90deg,transparent 34%,rgba(6,8,12,.84) 60%),linear-gradient(0deg,rgba(6,8,12,.75),transparent 35%)}
+.fr-fig{position:absolute;z-index:1;left:0;bottom:3%;width:52%;height:93%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 7px #000)}
+.fr-who{position:relative;z-index:2;grid-column:2;display:grid;gap:5px;padding:14px 14px 14px 10px;font-size:calc(15px*var(--ts,1));color:#c9bfa6;text-shadow:0 1px 4px #000}
+.fr-who .gold{font:700 calc(15px*var(--ts,1))/1.2 Cinzel,serif;letter-spacing:.03em}
+.fr-who .hname{font-size:calc(25px*var(--ts,1));line-height:1.12;color:#f3e5c0;overflow-wrap:anywhere}
+.fr-who p{margin:3px 0 0;padding-top:8px;border-top:1px solid var(--bar-rule);line-height:1.3;color:#e2d9c3}
+.sum-told .narrator{margin:12px 0}
+.sum-told>p{margin:8px 0 0}
+.sum-pay{display:flex;padding:9px 0;border:solid var(--bar-rule);border-width:1px 0}
+.sum-pay>div{flex:1}.sum-pay>div+div{border-left:1px solid var(--bar-rule)}
+.sum-pay b{display:block;font:700 calc(21px*var(--ts,1))/1.2 Cinzel,serif}.sum-pay .crest{color:#7fd4c9}.sum-pay .bust{color:#c9a7e8}
+.sum-pay span{font-size:var(--fs-meta);color:var(--dim)}
+.sum-mates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin-top:5px;text-align:left}
+.sum-mates .sum-fell{grid-column:1/-1}
+.sum-mate{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+.sum-mate .portrait{width:40px;height:52px}
+.sum-mate .hname{display:block;font-size:var(--fs-body);line-height:1.15}
+.sm-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:var(--fs-meta);line-height:1.25;color:#b3a78b}
+.sm-line .sh-delta{min-width:0}
+.btn.sum-more{display:inline-flex;align-items:center;gap:6px;margin-top:8px}
+.sum-more .bi{width:16px;height:16px}.sum-more[aria-expanded="true"] .bi{transform:scaleY(-1)}
+.sum-details{scroll-margin-bottom:84px}.sum-details p{margin:5px 0 0}
+/* he comes first, then who he is, then what it paid: all there within a second */
+@keyframes fr-come{from{opacity:0;transform:translateX(-14px)}}
+@keyframes fr-tell{from{opacity:0}}
+.fr-fig{animation:fr-come .4s ease-out backwards}.fr-who{animation:fr-tell .3s .3s backwards}.sum-told{animation:fr-tell .3s .55s backwards}
+body.reduce-motion :is(.fr-fig,.fr-who,.sum-told){animation:none}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:14px auto 4px;max-width:540px}
 .stat-grid .stat{padding:9px 6px}
 .stat-grid .stat b{display:block;font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
@@ -586,9 +614,19 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 @media (max-height:540px) and (orientation:landscape){
  #summary{padding:8px}
  #summary .sum-box{max-height:96dvh}
- #summary .sum-box:has(.sum-freed) .ending-art{display:none} /* no room for both: the freed hero stands for the picture */
- .sum-freed{padding:6px 0}.sum-freed .portrait{width:78px;height:102px}
+ /* a rescue: he stays on the left while what it paid scrolls on the right */
+ #summary .sum-rescue{max-width:860px}
+ .sum-two{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:0 16px;align-items:start}
+ .sum-freed{grid-template-columns:51% 1fr;position:sticky;top:46px;min-height:calc(96dvh - 128px)}
+ .fr-fig{left:-2%;width:51%}.fr-who .hname{font-size:calc(19px*var(--ts,1))}.fr-who{font-size:var(--fs-meta);padding:8px 8px 8px 4px}
+ .sum-told .narrator{margin:0 0 6px;line-height:1.2}.sum-pay{padding:4px 0}.sum-mate{padding:4px 0}.sum-mate .portrait{width:34px;height:44px}
+ .btn.sum-more{margin-top:2px}.sum-details{scroll-margin-bottom:62px}
  #summary .narrator{font-size:calc(15px*var(--ts,1))}
+}
+@media (orientation:portrait) and (max-width:620px){
+ .sum-freed{grid-template-columns:50% 1fr}.fr-fig{left:-2%;width:51%}
+ .fr-who{font-size:var(--fs-meta);padding:12px 8px 12px 2px}.fr-who .hname{font-size:calc(20px*var(--ts,1))}
+ .sum-mates{gap:0 14px}.sum-mate{gap:8px}.sum-mate .portrait{width:34px;height:44px}
 }
 /* phones: the summary can be taller than the screen; its Return / Again row stays pinned to the box bottom */
 @media (orientation:portrait){
