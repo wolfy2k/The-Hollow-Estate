@@ -1,4 +1,4 @@
-# js/ui-widgets.js · 292 lines
+# js/ui-widgets.js · 289 lines
 Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-Consts: BAR_ICONS:7 EMBLEM:112 RES_ICON:178 CLASS_ICON:272
-Functions: popRes:70 toast:72 toastHide:90 needText:92 portraitHTML:95 roleLine:98 barIcon:110 emblem:130 specialLine:132 provIcon:136 uiBtn:140 wasNow:155 fromTo:158 uiOffer:162 uiPerson:172 resIcon:180 resHTML:182 pouchBtn:189 uiFoot:195 uiPageFoot:201 uiPick:204 uiX:207 uiHead:212 topbar:215 applyMute:227 bars:234 tellAttrs:241 tellIt:242 tellTagHTML:243 heroTags:245 levelBars:255 rankMarks:260 skillRanksHTML:266 conditionOf:274 heroCard:283
+Consts: BAR_ICONS:7 EMBLEM:112 RES_ICON:175 CLASS_ICON:269
+Functions: popRes:70 toast:72 toastHide:90 needText:92 portraitHTML:95 roleLine:98 barIcon:110 emblem:130 provIcon:133 uiBtn:137 wasNow:152 fromTo:155 uiOffer:159 uiPerson:169 resIcon:177 resHTML:179 pouchBtn:186 uiFoot:192 uiPageFoot:198 uiPick:201 uiX:204 uiHead:209 topbar:212 applyMute:224 bars:231 tellAttrs:238 tellIt:239 tellTagHTML:240 heroTags:242 levelBars:252 rankMarks:257 skillRanksHTML:263 conditionOf:271 heroCard:280

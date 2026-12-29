@@ -148,6 +148,8 @@ function load(){ saveCorrupt=false;
 /** Ready to march: not resting at a house and not working at a worksite. */
 function heroReady(h){ return !h.resting&&!h.work; }
 function heroById(id){ return G.roster.find(h=>h.id===id); }
+/** A hero whose page can be open: one of yours, or an arrival still waiting at the Stagecoach. */
+function anyHero(id,g=G){ return g.roster.concat(g.coach||[]).find(h=>h.id===id); }
 /** Gives hero h the quirk q (an entry of QUIRKS_POS / QUIRKS_NEG) unless they have it or are full on that side. True when added. */
 function addQuirk(h,q){ const side=QUIRKS_POS.includes(q)?QUIRKS_POS:QUIRKS_NEG;
  if(h.quirks.includes(q.key)||h.quirks.filter(k=>byKey(side,k)).length>=TUNE.expedition.quirkCap)return false;

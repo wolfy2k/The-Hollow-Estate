@@ -74,10 +74,16 @@ function skillShowRec(h,i){ const P=showParty(h,i),sk=CLASSES[h.cls].skills[i],o
 /* ---- the page ---- */
 /** The skills in the order of the hero page: the two that are always carried, then those to choose from. */
 const showOrder=h=>[...heroPlaces({...h,level:0}),3,4,5];
-/** The hero's page in the open Roster, if it is his. */
-const showBox=id=>/** @type {HTMLElement|null} */($(`#modal-root .ros .ros-detail[data-is="${id}"]`));
+/** The hero's page in the open Roster or Stagecoach, if it is his. */
+const showBox=id=>/** @type {HTMLElement|null} */($(`#modal-root :is(.ros,.coach) .ros-detail[data-is="${id}"]`));
+/** What scrolls it: the page itself in the Roster, the whole window at the Stagecoach. */
+const showRoll=box=>/** @type {HTMLElement} */(box.closest('.coach')?box.closest('.modal'):box);
+/** Bring the small stage into view. */
+function showSee(box){ const m=showRoll(box); if(m===box){ box.scrollTop=0; return; }
+ const r=box.querySelector('.rp-mini').getBoundingClientRect(),q=s=>m.querySelector(s).getBoundingClientRect();
+ const up=r.top-q('.win-head').bottom-8,down=r.bottom-q('.foot').top+8; m.scrollTop+=up<0?up:clamp(down,0,up); }
 /** Around the stage: the skill's name above, its rules below. */
-function skillShowHTML(){ const {id,i}=RP.show,h=RP.G.roster.find(x=>x.id===id),sk=CLASSES[h.cls].skills[i];
+function skillShowHTML(){ const {id,i}=RP.show,h=anyHero(id,RP.G),sk=CLASSES[h.cls].skills[i];
  const st=heroStats({...h,level:Math.max(h.level,TUNE.combat.skillLevels[i])}),d=skillDmg(sk,st);
  return `<div class="rp-mini rp-show"><div class="arch-top"><div class="arch-name"><h3>${sk.n}</h3>${skillRanksHTML(sk)}</div>
   <span class="arch-nav">${uiBtn({label:barIcon('close'),flat:true,act:'replayClose',cls:'ros-nav',
@@ -95,9 +101,9 @@ function skillShowBar(){ const p=RP.paused,b=(art,name,act,a1,aria)=>pouchBtn({a
   b(barIcon('fwd'),Tx('Next'),'skillShowStep','1',Tx('Next skill'))}</div>`; }
 let _showAsk=0; // the preview asked for last: an older one that is still being made ready does not open
 /** Show skill i of a hero on his page. */
-async function skillShow(id,i){ const h=(RP?RP.G:G).roster.find(x=>x.id===id),at=RP&&RP.show?RP.top:0,ask=++_showAsk; if(!h)return;
+async function skillShow(id,i){ const h=anyHero(id,RP?RP.G:G),at=RP&&RP.show?RP.top:0,ask=++_showAsk; if(!h)return;
  SFX.click(); if(RP)replayDrop(); const box=showBox(id); if(!box||UI.screen!=='hub')return;
- const top=box.querySelector('.rp-mini')?at:box.scrollTop,real=G,o=skillShowRec(h,i);
+ const top=box.querySelector('.rp-mini')?at:showRoll(box).scrollTop,real=G,o=skillShowRec(h,i);
  await replayWarm([...replayWorld(o),'expedition'],()=>{ partyAhead(partyHeroes());
   SHOW_FOES.forEach(k=>pressAhead(ENEMIES[k].img,()=>pressFH(MINI.sprite,false))); });
  const now=showBox(id); if(ask!==_showAsk||RP||UI.screen!=='hub'||G!==real||!now)return;
@@ -105,11 +111,12 @@ async function skillShow(id,i){ const h=(RP?RP.G:G).roster.find(x=>x.id===id),at
   paused:false,over:false,speed:1,G:real,top});
  replayFrom(0); const b=/** @type {HTMLElement|null} */($('#rp-bar [data-act="replayPause"]')); if(b)b.focus({preventScroll:true}); }
 /** The next skill (1) or the one before (-1), round and round. */
-function skillShowStep(d){ const {id,i}=RP.show,l=showOrder(RP.G.roster.find(x=>x.id===id));
+function skillShowStep(d){ const {id,i}=RP.show,l=showOrder(anyHero(id,RP.G));
  skillShow(id,l[(l.indexOf(i)+ +d+l.length)%l.length]); }
 /** Back on the hero page, at the skill that was seen last, in its place. */
-function skillShowBack(show,top){ const h=heroById(show.id); if(h)UI.skillAt=skillPlaceOf(h,show.i);
- rosterDialog(); const box=showBox(show.id); if(!box)return; box.scrollTop=top;
+function skillShowBack(show,top){ const h=anyHero(show.id); if(h)UI.skillAt=skillPlaceOf(h,show.i);
+ if(heroById(show.id))rosterDialog(); else villageModal('coach');
+ const box=showBox(show.id); if(!box)return; showRoll(box).scrollTop=top;
  const b=/** @type {HTMLElement|null} */(box.querySelector(`[data-act="skillShow"][data-a2="${show.i}"]`)); if(!b)return;
  b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest'}); }
 registerFns({skillShow,skillShowStep});

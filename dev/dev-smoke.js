@@ -152,13 +152,34 @@
       $('[data-act="pickDest"][data-a1="estate"]').click();
       return (curDest() === 'estate' && UI.mission !== 'exterior') || 'estate destination not picked';
     });
+    await step('stagecoach: the upgrade first, then the arrivals beside the whole page of one; nothing of theirs can be changed; Recruit at the foot', async () => {
+      await toHub({}); G.gold = 1000; G.roster = G.roster.slice(0, 4); G.coach = [newHero('cantor', 0), newHero('witch', 2), newHero('knight', 0)]; villageHouse('coach');
+      const box = q => $('#modal-root .coach ' + q), who = () => box('.ros-detail').dataset.is, l = G.coach.slice(), foot = () => box('.foot [data-act="recruit"]');
+      if (!(box('.pg-up').compareDocumentPosition(box('.coach-split')) & 4)) return 'the upgrade does not come first';
+      if ($$('#modal-root .coach .ros-row').length !== 3 || who() !== l[0].id || HFIG.id !== l[0].id) return 'not three arrivals and the first of them';
+      box(`.ros-row[data-a1="${l[1].id}"]`).click(); if (who() !== l[1].id || !box('.ros-row.sel').textContent.includes(l[1].name)) return 'a pick does not open the page';
+      if ($$('#modal-root .coach .hp-tile').length < 8 || !box('.hp-fig') || box('.hp-lvl') || box('.hp-gear') || box('[data-act="dismissHero"]')) return 'not the page of an arrival';
+      box('[data-act="skillPlace"][data-a2="3"]').click(); const k = [l[1].third, l[1].pick].join();
+      if ($$('#modal-root .coach .sk-row').length !== 4 || box('[data-act="pickSkill"]')) return 'the skills of an arrival can be changed';
+      pickSkill(l[1].id, 4); if ([l[1].third, l[1].pick].join() !== k) return 'a skill was changed before hiring';
+      if (!foot().textContent.includes(recruitCost(l[1]) + 'g')) return 'no price at the foot'; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); if (who() !== l[2].id) return 'the arrow keys do not step';
+      const n = G.roster.length; foot().click(); if (G.roster.length !== n + 1 || !heroById(l[2].id) || who() !== l[1].id) return 'the wrong one was hired: ' + who();
+      G.gold = 0; villageModal('coach'); if (!foot().disabled || !/Need/.test(box('.foot-info .warn').textContent)) return 'a veteran without the gold';
+      G.roster = Array.from({ length: rosterCap() }, () => newHero('knight')); villageModal('coach'); if (!foot().disabled || !/full/.test(box('.foot-info .warn').textContent)) return 'a full roster can hire';
+      G.coach = []; villageModal('coach'); const none = !!box('.foot') || !box('[data-act="shuffleCoach"]'); closeModal(); return !none || 'an empty coach'; });
+    await step('stagecoach: the preview of a skill plays on the page of an arrival and leads back to it', async () => {
+      await toHub({}); villageHouse('coach'); const h = G.coach[0], g = JSON.stringify(G), b = $('#modal-root .coach [data-act="skillShow"]'), i = +b.dataset.a2; b.click();
+      if (!await waitFor(() => RP && RP.show && RP.show.i === i && EXP && EXP.combat && $('.coach .rp-show #game'), 8000)) return 'it does not play';
+      const c = $('#game').getBoundingClientRect(), m = $('#modal-root .modal').getBoundingClientRect(); if (c.top < m.top || c.bottom > m.bottom) return 'the stage is out of view';
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(150); if (RP || UI.screen !== 'hub' || !$(`#modal-root .coach .ros-detail[data-is="${h.id}"] .hp-fig`)) return 'not back on the page';
+      closeModal(); return JSON.stringify(G) === g || 'the campaign has changed'; });
     await step('roster: list beside the hero page; pick, step, keep scroll, dismiss in place', async () => {
       await toHub({}); villageRoster(); const one = () => $('#modal-root .ros');
       if (!one() || !$('#modal-root .ros-list') || !$('#modal-root .ros-detail')) return 'no list + page';
       const b = rosterSorted()[1]; $(`#modal-root .ros-row[data-a1="${b.id}"]`).click();
       if (one().dataset.hero !== b.id || !$('#modal-root .ros-row.sel[data-a1="' + b.id + '"]')) return 'pick did not select';
       if ($('#modal-root [data-act="upWeapon"], #modal-root [data-act="upArmor"], #modal-root [data-act="upSkill"]')) return 'hero page sells upgrades';
-      if ($$('#modal-root .hp-tile').length < 9) return 'hero stats missing';
+      if ($$('#modal-root .hp-tile').length < 8) return 'hero stats missing';
       for (const t of $$('#modal-root .hp-tile')) { t.click(); if (!t.title || $('#toast').textContent !== `${t.dataset.a1}: ${t.title}`) return 'a tap on a stat says nothing: ' + t.textContent; }
       $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
       b.level = 4; heroDetail(b.id, 'again'); const place = p => $(`#modal-root [data-act="skillPlace"][data-a2="${p}"]`).click();

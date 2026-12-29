@@ -356,6 +356,8 @@ interface UIState {
   /** Map village: build mode on, selected house id, plan being placed, saved scroll [left, top], optional test box [w, h]. */
   /** Roster dialog: on a phone, true = the hero page shows instead of the list; the hero id asked to be dismissed. */
   rosOpen?: boolean; heroAsk?: string | null;
+  /** Stagecoach: the arrival whose page is open; on a phone, true = that page shows instead of the list. */
+  coachHero?: string; coachOpen?: boolean;
   /** Hero page: the open place of the four skills (0-3; unset = skillPlaceAt picks it). */
   skillAt?: number;
   /** Hero page: the trinket picked from the spare ones while both slots are full; the list of those other heroes wear is unfolded. */

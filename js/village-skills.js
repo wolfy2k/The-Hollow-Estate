@@ -11,14 +11,14 @@ const skillPlaceAt=h=>UI.skillAt??(placesFree(h)?2:0);
 function skillPlaceOf(h,i){ const k=heroPlaces(h).indexOf(i),at=skillPlaceAt(h);
  return at>1&&placeChoice(h,at).includes(i)?at:k>=0?k:3; }
 /** Open a place. */
-function skillPlace(id,p){ const h=heroById(id); if(!h)return; SFX.click(); UI.skillAt=+p; heroDetail(id,'again'); }
+function skillPlace(id,p){ if(!anyHero(id))return; SFX.click(); UI.skillAt=+p; heroAgain(id); }
 /** The medallion of a skill: the hero's emblem on the special, else what the skill does. */
 const skillMed=(h,i)=>{ const c=CLASSES[h.cls];
  return `<span class="sk-coin">${i===c.special.i?emblem(h.cls):barIcon(skillRole(c.skills[i]))}</span>`; };
-/** One of the four places. */
+/** One of the four places. away: nothing can be changed now (on the road, or not hired yet). */
 function skillPlaceHTML(h,p,away){ const i=heroPlaces(h)[p],s=i==null?null:CLASSES[h.cls].skills[i],lvl={level:skillLevel(3)};
  const note=p===0?Tx('special'):p===1?Tx('always'):!placesFree(h)?s?Tx('until Level {level}',lvl):Tx('Level {level}',lvl)
-  :away?Tx('away'):`<span class="free">${Tx('change')}${barIcon('unfold')}</span>`;
+  :!heroById(h.id)?Tx('your choice'):away?Tx('away'):`<span class="free">${Tx('change')}${barIcon('unfold')}</span>`;
  return uiBtn({flat:true,act:'skillPlace',a1:h.id,a2:p,pressed:skillPlaceAt(h)===p,cls:'sk-place'+(s?'':' none'),
   label:`${s?skillMed(h,i):`<span class="sk-coin">${barIcon('lock')}</span>`}<b>${s?s.n:Tx('Fourth skill')}</b>${
    s?skillRanksHTML(s):''}<span class="sk-note">${note}</span>`}); }
@@ -36,10 +36,11 @@ function skillRowHTML(h,p,i,away){ const s=CLASSES[h.cls].skills[i],st=heroStats
   uiBtn({flat:true,act:'skillShow',a1:h.id,a2:i,cls:'sk-play',label:barIcon('play'),title:Tx('Preview'),
    aria:Tx('Preview {skill}',{skill:esc(s.n)})})}</div>`; }
 /** The skills of the hero page. */
-function heroKitHTML(h){ const p=skillPlaceAt(h),free=placesFree(h),away=!!(G.expedition&&G.expedition.party.includes(h.id));
+function heroKitHTML(h){ const p=skillPlaceAt(h),free=placesFree(h),mine=!!heroById(h.id);
+ const away=!mine||!!(G.expedition&&G.expedition.party.includes(h.id));
  const lvl={level:skillLevel(3)},say=p===0?CLASSES[h.cls].special.say:p===1?Tx('Always carried.')
   :!free?p===2?Tx('From Level {level} another skill may take this place.',lvl):Tx('At Level {level} a fourth skill joins the three.',lvl)
-  :away?Tx('Locked until the party returns.')
+  :!mine?Tx('Two of these four go with the hero. Once hired, the choice is yours.'):away?Tx('Locked until the party returns.')
   :Tx('Two of these four go with the hero. {tap} one to carry it here, free of charge.',{tap:tapVerb()});
  return `<div class="sk-kit"><h3 class="cz hp-h">${Tx('Skills')}</h3>
   <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes’ ranks 1·2·3·4.')}</p>

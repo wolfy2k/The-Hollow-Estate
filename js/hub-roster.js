@@ -98,7 +98,8 @@ function rosterLine(){ const names={};
 /** Gold to hire an arrival: a Level 1 recruit is free (seatVolunteer: a wipe is never a dead end), a veteran costs per level above it. */
 const recruitCost=h=>TUNE.shop.recruitPerLevel*h.level;
 function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.gold<recruitCost(h))return; const cost=recruitCost(h);
- G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); bookNote('hire',{n:h.name,c:h.cls});
+ G.coach.splice(i,1); UI.coachHero=(G.coach[i]||G.coach[i-1]||{}).id; UI.coachOpen=false; // the next one off the coach; a phone: the list
+ G.gold-=cost; G.roster.push(h); bookNote('hire',{n:h.name,c:h.cls});
  const gift=visitGift(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
  toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
   +(gift?' · '+Tx('the widow’s gift: a +{n} weapon',{n:gift}):'')); }

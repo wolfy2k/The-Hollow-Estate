@@ -225,6 +225,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, dismiss) |
 | `js/village-skills.js` | the four places of skills on the hero page and what the open one can hold |
 | `js/skill-show.js` | the Preview arrow of a skill: the skill played on the small stage in place of the hero page (`docs/SUBSYSTEMS.md`, "Recorded fights") |
+| `js/village-coach.js` | the Stagecoach page: the arrivals, the whole hero page of the chosen one before hiring, Recruit at the foot, Shuffle |
 | `js/village-trinkets.js` | trinkets on the hero page: two worn slots that stay in view, tiles of the spare ones, the swap; `TRINKET_ART` = their pictures |
 | `js/archive.js` | the archivist's records (`G.book`): notes of the village, expeditions, foes met; what a page or a foe costs (rules only, loaded by the simulator) |
 | `js/record.js`, `js/record-store.js`, `js/replay.js` | fights written down, kept in the browser's IndexedDB and played again from the page of their week: `docs/SUBSYSTEMS.md`, "Recorded fights" |
@@ -256,7 +257,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 
 | House | Page in the modal (`js/village-pages.js`) |
 |---|---|
-| Stagecoach | arrival cards with Recruit (`pageCoach`), then the classes still missing (by coach / by quest) and Shuffle; a full roster links to the Roster |
+| Stagecoach | under the upgrade the arrivals (`pageCoach`, `js/village-coach.js`: class, how many you have, quirks, price), the classes still missing and Shuffle; beside them the hero page of the chosen one (figure, stats, skills with Preview; no gear, trinkets, Dismiss), Recruit at the foot of the window; phones: list and hero in turn; a full roster links to the Roster |
 | Tavern, Abbey | who rests here (Abbey) or had a drink (Tavern); every hero with stress to ease, now → after, one button each (`pageRelief`); heroes resting elsewhere or at work dimmed with the reason |
 | Sanitarium | who rests here until next week; every hero with something to treat; one line per affliction or bad quirk with what it does (`pageSanitarium`); heroes resting elsewhere dimmed |
 | Blacksmith, Guild Hall | every hero with level pips, price and next-level preview per upgrade (`pageForge`) |

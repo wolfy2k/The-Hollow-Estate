@@ -395,16 +395,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pg-row.pg-forge{grid-template-columns:minmax(170px,240px) repeat(auto-fit,minmax(150px,1fr))}
 .pg-cell{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 8px}
 .pg-cell .pg-prev{grid-column:1/-1;color:#b9ad94}
-.pg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 24px}
-.pg-card{display:flex;flex-direction:column;gap:8px;padding:14px 0}
-.pg-card-head{display:flex;flex-direction:column;gap:8px}
-.pg-card .portrait.pg-pt{width:56px;height:72px}
-.pg-card .pg-who{gap:12px}
-.pg-card .role-line{margin:0}
-.pg-card-tags{display:flex;flex-wrap:wrap;gap:4px}
-.pg-card-tags:empty{display:none}
-.pg-card .pg-desc{color:#cdbd93;font-style:italic;line-height:1.4}
-.pg-card .btn-block{margin-top:auto}
 .pg-tool{margin:10px 0 0}
 .pg-tool .pg-up-txt b{font-size:var(--fs-meta)}
 .pg-up{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:14px;padding:12px 0}
@@ -791,6 +781,24 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.ros-anim .ros-detail{animation:none}}
+/* the Stagecoach (js/village-coach.js): a house page like the others that scrolls as a whole; under its upgrade the arrivals and, beside
+   them, the hero page of the chosen one. The list stays in view, Recruit stands at the foot of the window */
+.coach-split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;border-top:1px solid var(--bar-rule)}
+.coach-split :is(.ros-list,.ros-detail){overflow:visible;scrollbar-gutter:auto}
+.coach-split .ros-list{position:sticky;top:calc(53px - var(--mp));align-self:start;padding-bottom:4px}
+.coach-split .ros-detail{padding-right:0;animation:rosFade .18s ease-out}
+.coach .role-line{margin:0}.coach .foot-info .warn{cursor:default}
+@media (max-width:760px){
+ .coach:not(.open) :is(.ros-detail,.foot),.coach.open .ros-list,.coach.open>:not(.win-head,.coach-split,.foot){display:none}
+ .coach-split{grid-template-columns:minmax(0,1fr)}.coach.open .coach-split{border-top:0}
+ .coach-split .ros-list{position:static;padding:0}.coach-split .ros-detail{padding:0 0 0 var(--mp);animation-name:rosSlide}
+}
+@media (max-width:620px) and (orientation:portrait){ /* the foot is Recruit's: the way back and the arrows stay above the hero */
+ .coach .hp-head{grid-template-areas:"back back prev next" "pt name name name" "pt sum sum sum"}
+ .coach .hp-head :is(.ros-back,.ros-nav){display:inline-flex}
+}
+body.reduce-motion .coach .ros-detail{animation:none}
+@media (prefers-reduced-motion:reduce){.coach .ros-detail{animation:none}}
 /* the four skills of the hero page (js/village-skills.js): the places as in a fight, the open one runs into the panel under it */
 .sk-kit{container-type:inline-size;scroll-margin:12px}
 .sk-belt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--bar-line)}
@@ -831,8 +839,6 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .sp-med{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#2a1a08;
  background:radial-gradient(circle at 38% 28%,#fff0c0,#e3b95c 45%,#9a6b22 100%);box-shadow:0 0 0 1px #2a1a08,0 0 0 2px #d9b365}
 .sp-med .bi{width:68%;height:68%;stroke:#2a1a08;stroke-width:1.9}
-.sp-line{display:flex;align-items:center;gap:10px;margin:2px 0 4px;font-size:var(--fs-meta);line-height:1.3;color:#f0e4c6}
-.sp-line b{display:block;font-family:Cinzel,serif;color:var(--gold2)}
 .hp-skill .small{color:#cdbd93}
 body.reduce-motion .hp-skill{transition:none}
 /* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows ===== */
