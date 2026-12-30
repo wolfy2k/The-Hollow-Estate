@@ -114,8 +114,8 @@ function needsHouses(hs){ const r=[];
   if(!can.length)continue; const open=can.flatMap(h=>FORGE_KEYS[b].filter(k=>!heroUpWhy(h,k)).map(k=>heroUpCost(h,k)));
   r.push(houseNeed(b,`${what(nHeroes(can.length))} · ${Tx('from {x}g',{x:Math.min(...open)})}`)); }
  for(const u of upgradesReady())r.push(houseNeed(u.id,`${
-   Tx('Upgrade to Level {x}',{x:shownHouseLevel(u.id)+1})} · ${resStr(upCost(u))}`,
-  {up:1,cost:resStr(upCost(u))}));
+   Tx('Upgrade to Level {x}',{x:shownHouseLevel(u.id)+1})} · ${gems(resStr(upCost(u)))}`,
+  {up:1,cost:gems(resStr(upCost(u)))}));
  return r; }
 /** Gold to spend elsewhere: buildings you can afford, spare trinkets someone can wear, curios you can pay for. */
 function needsSpend(hs,ready){ const r=[];

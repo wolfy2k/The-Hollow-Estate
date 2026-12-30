@@ -250,7 +250,7 @@ const HELP={start:[Tx('Start'),helpStart],road:[Tx('Road'),helpRoad],fight:[Tx('
  nerve:[Tx('Stress'),helpNerve],light:[Tx('Light'),helpLight]};
 function showHelp(ch='start'){ const at=HELP[ch]?ch:'start',was=$('#modal-root .help-ch'); SFX.click();
  modal(`<div class="help-ch" data-ch="${at}">${uiHead(Tx('How to play'))}
- ${uiPick(Object.keys(HELP).map(k=>({label:HELP[k][0],act:'showHelp',a1:k,pressed:k===at,size:'sm'})),Tx('Chapters'),'help-pick')}
+ ${uiPick(Object.keys(HELP).map(k=>({label:HELP[k][0],act:'showHelp',a1:k,pressed:k===at})),Tx('Chapters'),'help-pick')}
  ${HELP[at][1]().map(p=>`<p style="margin:12px 0">${p}</p>`).join('')}
  ${uiPageFoot(Tx('Understood'))}</div>`,'showHelp');
  if(was&&(/** @type {HTMLElement} */(was)).dataset.ch!==at)$('#modal-root .modal').scrollTop=0; }

@@ -45,7 +45,7 @@ function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lv
     cost?`${job?Tx('The builders are at work. Next week:'):Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span>${
     cost&&!busy?visitNoteHTML('build')||` <span class="small">${BUILDERS_RULE}</span>`:''}</div>
   <div class="act">${job?uiBtn({size:'sm',label:Tx('Stop the work'),act:'villageJobStop'})+needText(villageBackText(villageJob()))
-   :cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost,upCost(u,false))}`,
+   :cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${gems(costStr(cost,upCost(u,false)))}`,
     act:'buyUpgrade',a1:u.id,disabled:!!busy||!canAfford(cost)})
    +needText(busy||(miss.length?`<span class="tell" ${tellAttrs(HEIRLOOM_SAY)}>${
     Tx('Need {x}',{x:listAnd(miss)})}</span>`:''))
@@ -57,7 +57,7 @@ const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.s
 /** The heroes this house has nothing to do for, as one line that opens on a tap (UI.pgIdle = the house whose line is open). */
 function pgIdle(house,text,rows){ if(!rows.length)return ''; const open=UI.pgIdle===house;
  return `<div class="pg-idle"><span class="small">${text}</span>${
-  uiBtn({size:'sm',label:open?Tx('Hide'):Tx('Show'),act:'pgIdleToggle',a1:house,tone:'quiet',
+  uiBtn({size:'sm',label:`${open?Tx('Hide'):Tx('Show')} ${barIcon('unfold')}`,act:'pgIdleToggle',a1:house,tone:'quiet',
    attrs:`aria-expanded="${open}"`})}</div>${open?pgList(rows,''):''}`; }
 /** A hero this house already takes care of: a row like the others, first in the list, tinted, with what happens (`tag`) in place of
     the button. Blue = away and cannot march; `had` (amber) = served and still free to go. `sub` = a line under it, `btn` = a button. */
@@ -192,10 +192,10 @@ function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G
 /** Supplies page: the storehouse (provisions), then this week's trinkets beside the gold → heirloom exchange. */
 function pageShop(){ const S=TUNE.shop,offer=shopOffer();
  const curio=id=>{ const t=TRINKETS.find(x=>x.id===id);
-  return `<div class="shop-item"><div><b>${t.n}</b><span class="small">${t.d}</span></div>
+  return `<div class="shop-item">${trinketPic(id)}<div><b>${t.n}</b><span class="small">${t.d}</span></div>
    ${pgBuy({label:gFmt(S.trinketPrice),act:'buyShopTrinket',a1:id,
     aria:Tx('Buy {target}, {trinketPrice} gold',{target:t.n,trinketPrice:S.trinketPrice})},S.trinketPrice)}</div>`; };
- const ex=(k,n)=>`<div class="shop-item"><div><b>+1 ${n}</b><span class="small">${Tx('for building upgrades')}</span></div>
+ const ex=(k,n)=>`<div class="shop-item"><div><b>+1 ${gems(n)}</b><span class="small">${Tx('for building upgrades')}</span></div>
   ${pgBuy({label:gFmt(S.heirloomPrice),act:'buyHeirloom',a1:k,
    aria:Tx('Buy one {n}, {heirloomPrice} gold',{n,heirloomPrice:S.heirloomPrice})},S.heirloomPrice)}</div>`;
  return `${storehouseHTML()}

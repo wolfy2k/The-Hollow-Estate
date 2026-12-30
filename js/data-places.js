@@ -29,7 +29,7 @@ const PLACES={
   hunger:'Hunger. The party eats in silence, listening to the house listen back.',collects:'The estate collects.',
   stirs:'The estate stirs…',resume:'The house kept your place, exactly where you left it.',
   gate:'the estate gate',from:'from the estate',
-  endTitle:'THE STEWARD IS DISMISSED',endArt:'title',endAlt:'The Hollow Estate beneath the mountain, its windows dark at last',
+  endTitle:'The steward is dismissed',endArt:'title',endAlt:'The Hollow Estate beneath the mountain, its windows dark at last',
   endLine:'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, the tower’s light burns on'
    +' — and for the first time in thirty winters, the estate’s windows answer with honest darkness.'},
  mine:{
@@ -56,7 +56,7 @@ const PLACES={
   stirs:'Something knocks in the rock…',
    resume:'The mine kept your lamps burning, exactly where you left them.',
   gate:'the mine head',from:'from the mine',
-  endTitle:'THE GREAT WHEEL STANDS STILL',endArt:'loc-mine',endAlt:'The wheel chamber of the drowned mine, its water gone quiet',
+  endTitle:'The great wheel stands still',endArt:'loc-mine',endAlt:'The wheel chamber of the drowned mine, its water gone quiet',
   endLine:'The wheel groans, slows, and stops. In the hush the water finds its level, and one by one the lamps in the deep go out'
    +' — not stolen this time, only put down, by men whose shift is over at last.'}
 };

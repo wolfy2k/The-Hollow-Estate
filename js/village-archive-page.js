@@ -38,7 +38,7 @@ function archList(sel){ const tab=(id,label)=>({label,act:'archiveTab',a1:id,pre
  const gs=archGroups();
  return `<aside class="ros-list" aria-label="${archFoes()?Tx('Foes'):Tx('Weeks')}">
   ${uiPick([tab('weeks',Tx('Chronicle')),tab('foes',Tx('Foes'))],Tx('What to read'),'ros-sort')}
-  ${gs.map(g=>(g.t?`<h4 class="arch-h">${g.t}</h4>`:'')+g.ids.map(id=>archRow(id,sel)).join('')).join('')}</aside>`; }
+  ${gs.map(g=>(g.t?`<h4 class="arch-dec">${g.t}</h4>`:'')+g.ids.map(id=>archRow(id,sel)).join('')).join('')}</aside>`; }
 
 /* ---- the open page ---- */
 const archSays=()=>[Tx('Previous page'),Tx('Next page')];
@@ -158,7 +158,8 @@ function archiveDialog(){ const b=bookData(),sel=archSel(),ids=archIds();
  const anim=!same||old.classList.contains('open')!==!!UI.archOpen,read=ids.filter(id=>bookHas(archWhat(),id)).length;
  const cls=(UI.archOpen?' open':'')+(sel===undefined?' none':'')+(anim?' ros-anim':'');
  modal(`<div class="vmodal ros arch${cls}" data-vh="archive" data-page="${key}">
-  ${uiHead(vBuildOf('archive').n,{art:vHouseImg('archive'),more:pgChips([ids.length?Tx('{n}/{all} read',{n:read,all:ids.length}):''])})}
+  ${uiHead(vBuildOf('archive').n,{art:vHouseImg('archive')})}
+  <div class="ros-facts">${pgChips([ids.length?Tx('{n}/{all} read',{n:read,all:ids.length}):''])}</div>
   <div class="ros-split">${archList(sel)}<section class="ros-detail">${sel===undefined?`<p class="narrator pg-empty">${archFoes()
     ?Tx('“No party has met a foe yet. I have sharpened the quill.”'):Tx('“The first page is still wet. Come back next week.”')}</p>`
    :archFoes()?archFoeHTML(sel):archWeekHTML(sel)}</section></div>${archFoot()}</div>`);

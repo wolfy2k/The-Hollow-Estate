@@ -79,14 +79,14 @@ PLACES.prison={
  hubRead:'Someone is still held up the road. The gaolers are in no hurry.',
  hubWon:'The cells stand open. The wind goes in and out as it likes.',wonNote:'The cells stand open.',
  freed:'The gaolers fall, and the keys with them. The last door opens, and someone walks out blinking beside you.',
- freedTitle:'THE PRISONER IS FREE',relic:'A set of keys recovered.',loot:'the confiscated goods',
+ freedTitle:'The prisoner is free',relic:'A set of keys recovered.',loot:'the confiscated goods',
  restTip:'Resting in the guardroom trims the lantern',
  restLine:'A stolen rest by the guards’ own stove. Wounds dressed, nerves mended, lantern trimmed.',
  trapHint:'⚠ a chain hangs across the dark…',trap:'A chain snaps tight about the ankles of {h}. Somewhere a bell notes the attempt.',
  hunger:'Hunger. The party eats on its feet, out of reach of the bars.',collects:'The prison collects.',
  stirs:'Keys jingle in the dark…',resume:'The prison kept your place. It is what it does best.',
  gate:'the prison gate',from:'from the prison',
- endTitle:'THE PRISONER IS FREE',endArt:'loc-keep',endAlt:'A prisoner with a candle steps out through an open cell door',
+ endTitle:'The prisoner is free',endArt:'loc-keep',endAlt:'A prisoner with a candle steps out through an open cell door',
  endLine:'The last door swings open, and stays open.'};
 Object.assign(NARR,{
  prisonStart:['The gate opens inward easily. It is said to be less obliging the other way.',

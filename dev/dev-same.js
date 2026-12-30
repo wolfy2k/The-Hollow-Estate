@@ -1,5 +1,5 @@
 /* The Hollow Estate: checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior",
-   "skills"): numbers, messages, the colour of gold, section titles, the ways to close a window. The words themselves: tools/texts.mjs. */
+   "skills"): numbers, messages, headings, names, gold, choices, rows and portraits, the ways to close a window. The words themselves: tools/texts.mjs. */
 'use strict';
 (function (DEV) {
   const { toVillage, toExterior, toCombat, waitFor, sleep } = DEV;
@@ -34,17 +34,44 @@
     await toExterior({ camp: '2' }); toast('The lantern is already full'); const m = MSG.events[MSG.events.length - 1];
     return (m && /full\.<\/p>$/.test(m.html)) || 'on the road: ' + (m && m.html);
   }
-  /** Section titles have one face and one colour, and gold has one colour, in every window (the purse in a top bar is white beside its coin). */
+  /** One look for one kind of thing, in every window: the section headings (face, size, colour, a hairline above and none below), the names
+   *  under them (white), gold (colour and face; in a top bar it is white beside its coin), crests and busts (their two colours, drawn). */
   async function looksCheck() {
-    await rich(); const face = {}, gold = {}, put = (o, at, e, c) => { const k = c.color + (o === face ? ' ' + c.fontFamily.split(',')[0] : ''); (o[k] = o[k] || []).push(`${at}: ${e.textContent.trim().slice(0, 24)}`); };
+    await rich(); const face = {}, names = {}, gold = {}, purse = {}; let gem = '';
+    const put = (o, at, e, k) => { (o[k] = o[k] || []).push(`${at}: ${e.textContent.trim().slice(0, 24)}`); }, seen = q => $$(q).filter(e => e.getClientRects().length);
+    const HEAD = ':is(h3.emb-sec,.hp-h,.vb-sec,.arch-h,.lt-head,.store-head h3,.shop-split h3)', frame = e => getComputedStyle(e.closest('.store-head') || e);
     const look = at => {
-      for (const e of $$('#modal-root :is(h2,h3,h4,.lt-head),#hud-loot .lt-head,.vb-sec,.nb-n')) if (e.getClientRects().length) put(face, at, e, getComputedStyle(e));
-      for (const e of $$('.gold:not(.loot-chip),.cc-total,.cg,.ld-g:not(.off),.lt-gold')) if (e.getClientRects().length && /\d/.test(e.textContent)) put(gold, at, e, getComputedStyle(e)); };
+      for (const e of seen(HEAD)) { const c = getComputedStyle(e), f = frame(e);
+        put(face, at, e, [c.color, c.fontFamily.split(',')[0], c.fontSize, `line ${f.borderTopWidth}/${f.borderBottomWidth}`].join(' ')); }
+      for (const e of seen(':is(.nb-n,.mission-card h3,.ros-txt>b,.need:not(.hot,.lvl) .need-txt>b,.sr-name b,.shop-item b)')) put(names, at, e, getComputedStyle(e).color);
+      for (const e of seen('.gold:not(.loot-chip),.cc-total,.cg,.ld-c:not(.ok,.nx)>.ld-g:not(.off),.lt-gold')) if (/\d/.test(e.textContent)) { const c = getComputedStyle(e);
+        put(gold, at, e, `${c.color} ${c.fontFamily.split(',')[0]}`); }
+      for (const e of seen('.res b,.lc-n')) { const c = getComputedStyle(e); put(purse, at, e, `${c.color} ${c.fontFamily.split(',')[0]} ${c.fontWeight}`); }
+      const bare = said(document.body).find(t => /[◆♟]/.test(t)); if (bare) gem = `${at}: "${bare.slice(0, 40)}" writes a crest or a bust as a letter`; };
     for (const [id, go] of Object.entries(PAGES)) { go(); look(id); }
-    closeModal(); if (!UI.vBoardOpen) villageToggleBoard(); look('board'); villageToggleBoard();
-    await toExterior({ camp: '5' }); EXP.gold = 700; updateHUD(); look('road'); toggleLoot(); look('pack'); toggleLoot();
+    heroDetail(G.roster[0].id); look('hero'); closeModal(); if (!UI.vBoardOpen) villageToggleBoard(); look('board'); villageToggleBoard();
+    await toExterior({ camp: '5' }); EXP.gold = 700; EXP.crests = 2; EXP.busts = 1; updateHUD(); look('road'); toggleLoot(); look('pack'); toggleLoot();
+    modal(campRideHomeHTML()); look('ride home'); closeModal();
     const odd = o => Object.keys(o).length > 1 && Object.entries(o).map(([k, v]) => `${k} (${v[0]})`).join(' and ');
-    return (odd(face) && 'titles: ' + odd(face)) || (odd(gold) && 'gold: ' + odd(gold)) || true;
+    for (const [n, o] of Object.entries({ headings: face, names, gold, purse })) { if (!Object.keys(o).length) return `no ${n} seen`; if (odd(o)) return `${n}: ${odd(o)}`; }
+    return gem || true;
+  }
+  /** The parts to press: choices are as high everywhere, on and off is always the pair of words, a list that opens a page shows its line
+   *  between the rows, a hero in a list has one portrait size, what unfolds has the arrow, and every page has its cross. */
+  async function partsCheck() {
+    await rich(); Object.assign(G.roster[1], { stress: 120, affliction: 'Hopeless' }); render(); const high = {}, size = {};
+    const look = at => {
+      for (const e of $$('#modal-root .btn-group>.btn')) if (e.getClientRects().length) high[getComputedStyle(e).minHeight] = at;
+      for (const e of $$(':is(.ros-row,.need,.pg-who) .portrait')) if (e.getClientRects().length) { const c = getComputedStyle(e); size[`${c.width} x ${c.height}`] = at; }
+      const flat = $$('.ros-row+.ros-row').find(e => !parseFloat(getComputedStyle(e).borderTopWidth)), fold = $$('.btn-quiet[aria-expanded]').find(e => !e.querySelector('.bi'));
+      return flat ? at + ': rows without a line' : fold ? `${at}: "${fold.textContent}" has no arrow` : ''; };
+    for (const [id, go] of Object.entries(PAGES)) { go(); const bad = look(id) || ($('#modal-root .win-head .x-btn') ? '' : id + ' has no cross'); if (bad) return bad; }
+    closeModal(); if (!UI.vBoardOpen) villageToggleBoard(); const art = !!$('.vboard-panel .vm-art'), bad = look('board'); villageToggleBoard();
+    if (bad || !art) return bad || 'the Notice Board has no picture';
+    for (const [n, o] of Object.entries({ 'height of choices': high, 'size of portraits': size })) if (Object.keys(o).length !== 1) return `${n}: ${JSON.stringify(o)}`;
+    await toExterior({ camp: '5' }); EXP.loot = TRINKETS.slice(0, 2).map(t => t.key); toggleLoot();
+    const pics = $$('.lt-find .trk-pic path').filter(e => e.getAttribute('d')).length; toggleLoot(); if (pics !== 2) return 'the Pack shows no pictures of its trinkets';
+    toggleLight(); const on = $$('#minimap .set-row .btn').map(e => e.textContent).join(); toggleLight(); return on === [Tx('Off'), Tx('On')].join() || 'light alerts: ' + on;
   }
   /** The cross, Esc, the phone's Back and the lit button of the bar: each closes any page of the village. */
   async function pagesCloseCheck() {
@@ -161,7 +188,8 @@
     await step('same: the keys keep their place in a window whose button has just gone off', focusCheck);
     await step('same: a number is written one way on every page (12,840 and −5)', numbersCheck);
     await step('same: a message ends like a sentence', messagesCheck);
-    await step('same: titles have one face and gold one colour in every window', looksCheck);
+    await step('same: headings, names, gold, crests and busts look alike in every window', looksCheck);
+    await step('same: choices, rows, portraits and crosses look alike in every window', partsCheck);
     await step('same: every page of the village closes by its cross, Esc, Back and Close', pagesCloseCheck);
     await step('same: no two living heroes share a first name', namesCheck);
   }

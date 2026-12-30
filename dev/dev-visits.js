@@ -132,7 +132,7 @@
     await step('visits window: tap, choose, the purse and the map follow; rows for a hero; Back; it closes when they are gone', async () => {
       await meet('monk'); fig().click(); const m = () => $('#modal-root [data-vh="visit"]'); if (!m() || $$('#modal-root [data-act="visitTake"]').length !== 2) return 'no window with two choices';
       if (m().textContent.length > 700) return 'too long to read: ' + m().textContent.length; $('#modal-root [data-act="visitTake"][data-a1="heroes"]').click();
-      if (m() || fig() || G.busts !== 3 || !/2 ♟/.test($('#toast').textContent)) return 'after the answer: ' + $('#toast').textContent;
+      if (m() || fig() || G.busts !== 3 || !/^−2 /.test($('#toast').textContent) || !$('#toast .gem.bust')) return 'after the answer: ' + $('#toast').textContent;
       await meet('soldier'); fig().click(); $('#modal-root [data-act="visitPick"]').click(); const rows = $$('#modal-root .pg-row').length; if (rows !== visitPupils().length || !rows) return 'heroes to train: ' + rows;
       $('#modal-root [data-act="visitPick"][data-a1=""]').click(); if ($$('#modal-root .pg-row').length) return 'Back does not go back';
       G.gold = 0; delete visitData().now; render(); return !m() || 'the window stays open without them';

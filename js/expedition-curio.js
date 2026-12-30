@@ -32,9 +32,10 @@ function locLootTier(lm){ return EXP.locScale?lm*(1+(EXP.tier-1)*TUNE.locations.
 /* What the current fight, chest or find has given so far, one chip per thing: the panel shows it as one total (showGain). */
 /** @type {GainChip[]} */ let GAIN=[];
 const GAIN_TEXT={gold:n=>Tx('+{n} gold',{n}),crest:n=>Txn(n,'+{n} crest','+{n} crests'),bust:n=>Txn(n,'+{n} bust','+{n} busts')};
-/** Add n of a kind to the total; t: the chip's words for a kind that is not counted (a trinket, a quest item). */
-function gainAdd(k,n,t=''){ const was=!t&&GAIN.find(c=>c.k===k); if(was)n+=was.n;
- const chip={k,n,t:t||GAIN_TEXT[k](n)}; if(was)Object.assign(was,chip); else GAIN.push(chip); }
+/** Add n of a kind to the total; t: the chip's words for a kind that is not counted (a trinket, whose `id` gives the picture;
+ *  a quest item). */
+function gainAdd(k,n,t='',id=''){ const was=!t&&GAIN.find(c=>c.k===k); if(was)n+=was.n;
+ const chip={k,n,t:t||GAIN_TEXT[k](n),id}; if(was)Object.assign(was,chip); else GAIN.push(chip); }
 /** The total, in a fixed order (gold, crests, busts, trinkets, quest items), and start a new one. */
 function gainTake(){ const O=['gold','crest','bust','trinket','relic'],out=GAIN; GAIN=[];
  return out.sort((a,b)=>O.indexOf(a.k)-O.indexOf(b.k)); }
@@ -57,7 +58,7 @@ function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isE
   const n=RI(1,2);EXP.busts+=n; gainAdd('bust',n); return GAIN_TEXT.bust(n)+'.'; }
  if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.key));
   if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.key);
-   SFX.sparkle(); gainAdd('trinket',1,`${tr.n}: ${tr.d}`);
+   SFX.sparkle(); gainAdd('trinket',1,`${tr.n}: ${tr.d}`,tr.id);
    burst(x,objY()-L.sprite*.5,36,'127,212,201',190,.9,3.2);
    return Tx('Trinket found: {item} ({d}).',{item:tr.n,d:tr.d}); }
   return gainLoot('loot',x); } // nothing new to find (every trinket owned or carried): the roll pays as an ordinary gold stash

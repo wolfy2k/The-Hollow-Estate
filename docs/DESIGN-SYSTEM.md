@@ -17,6 +17,9 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | `--note-glass`, `--note-band` | a message on the glass bars; the same where it lies over figures and boards |
 | `--cell`, `--cell-hi` | a thing to press, the same under the pointer |
 | `--on`, `--on-line`, `--main` | chosen: tint and amber line; letters of the main action |
+| `--light`, `--soft`, `--dim` | letters: what is said, a second line (class, level, small facts), a note |
+| `--good`, `--warn`, `--hard`, `--bad` | states in words, from best to worst |
+| `--amber`, `--crest`, `--bust` | gold, crests, busts, wherever they are named. `check` refuses a hex that is all but one of these tokens |
 | `--mp` | padding of a window; headers and feet use it to reach the edges |
 
 | `--edge`, `--edge-t`, `--edge-b` | what every bar at the rim of the screen adds to its padding (sides, top, bottom; never a margin: lines and lit cells run to the rim), so nothing lies in a phone's round corners (owner, 2026-12). 0 except in fullscreen and the installed app on a touch screen. Those two look the same: write `:is(:fullscreen,.app-full)`, never `:fullscreen` alone |
@@ -26,7 +29,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 |---|---|---|
 | Button | `uiBtn({label,act,a1,tone,size,...})` | tone `primary`/`quiet`/`danger`; size `sm` inside a row, `bar` in a top bar; `gauge` when a meter runs along its bottom (the lantern): open = the plate alone, no amber line over the meter |
 | Pouch | `pouchBtn({art,name,n,main,...})` | icon over one word on a bottom bar |
-| Head | `uiHead(title,{art,more,x,tip})` | the header of **every** window and panel: one title size, one height, the cross on the right, a line under it; `x:''` = no cross, centred |
+| Head | `uiHead(title,{art,x,tip})` | the header of **every** window and panel: one title size, one height, the cross on the right, a line under it; `art` for every house, the Notice Board too; `x:''` = no cross, centred. On phones only a question (two ways out in its foot) hides its cross. Facts about the page stand under the header (`pgChips`), never in it. Titles are written like a sentence, never in capitals |
 | Foot | `uiFoot([props...],{info,lead})`, `uiPageFoot(label)` | the bar at the foot of a window that asks something: ONE row. `info`: what to know, left of the framed buttons, two short `<span>` lines (`.warn` = amber), never a row of its own above them; between the two a hairline as high as the button (`--hair`, fading at both ends), never a full-height divider. **Only for a real action**: in the village Close is in the bottom bar, so no window has a closing button of its own there. `uiPageFoot`: the way out of a page that also opens on an expedition or the title (Settings, help); hidden in the village. `lead`: first cell on its own row on phones |
 | Person | `uiPerson({n,say,about,pic,offers,body,foot,vh})` | somebody with a deal, on the road or in the village: one low sheet for both (name, words, offers), on the road they stay in sight above it, in the village their small picture (`pic`) is beside the words |
 | Offer | `uiOffer({t,fx,why,act,a1})` | an offer that is its own button: its name, + what it gives, − what it costs and how much the party has; why not stands under it (people on the road) |
@@ -34,7 +37,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | Deal | `wasNow(was,now,worse)` | a value that no longer counts because of somebody met: ~~was~~ **now**, green or red (`worse`): discounts they got you (`heroUpCost(h,key,true)`, `costStr(c,full)`), and drawn the same way the signposts (`signRows`: Fit word, pay). **Only for deals** (owner, 2026-12): regular changes (hero upgrades, levels, Tavern and Abbey) keep the arrow, 38 → 41; the fight preview, bars and reports have neither |
 | Amount | `fromTo(was,now,worse)` | what you own before and after a deal: 8 → **2**, green or red; nothing crossed out, the old amount is not a price that no longer counts (owner, 2026-12): every offer of a traveller or a visitor (oil, bandages, light, HP, stress, XP, heirlooms) |
 | Tell | `tellAttrs(say,name)`, tag: `tellTagHTML(cls,name,say)` | a fact that explains itself: hover, or a tap (notice strip). **Phones have no hover: never put something the player decides by only in a `title`** (owner, 2026-12). Sparingly, only what matters: the dotted underline (class `tell`) is spread with caution (owner, 2026-12): only on a word the player decides by, that the screen does not already explain, outside any button. Now: the hero page's stats and Stress, quirks and moods, pack items on a phone, the crests and busts a house still needs, the Stagecoach's volunteer rule. A ⚠ needs no mark. Not inside a card or button: there the price goes in visible words, a question (Flee) or a first-time tip (Back, Fwd, Pass) |
-| Choice | `uiPick([props...],label)` | one of a few (settings, sorting, plans); uses `pressed`. From less to more: Off before On, Small before Large |
+| Choice | `uiPick([props...],label)` | one of a few (settings, sorting, plans); uses `pressed`. From less to more: Off before On, Small before Large. At least 44 px high everywhere; its label beside it is `.set-lab` or `.ws-lab`. On and off is always this pair (`setRowHTML`), also in the lantern panel: no sliding switches |
 | Cross | `uiX(act)` | closes a window or panel |
 | Window | `modal(html,bar,ask)` | in the village between the two bars, see "One frame" below. On an expedition and the title: below the whole top bar; on upright phones a sheet standing on the bottom edge, one that nearly reaches the top bar goes all the way (`winFill`). The map, pack and lantern hang from the top bar, as wide as the screen |
 | Notice | `#msg` (`showEvent`, `showGain`, `narrate`, `msgNote`, `guide`), `toast(msg)`, `.vguide` | whatever the game says: a strip from edge to edge standing on a bar or hanging from one, **never a floating box**. One rule in `css/base.css`; a screen decides only which bar. Over a village window it stands at the window's lower edge (on its foot), under the header only over a visitor's low sheet. Bad news: red line, dark red tint |
@@ -45,7 +48,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 Surfaces, rows, cells and state words are grouped selectors in one block of `css/base.css` ("Surfaces"): add a new class to the
 right list there instead of writing its own background and border.
 
-Exceptions: pieces of the map and the scene (houses, camps, plots, room discs, skill cards, the lantern switch), painted signboards,
+Exceptions: pieces of the map and the scene (houses, camps, plots, room discs, skill cards), painted signboards,
 the gold medallion of a hero's special skill, and the developer menu.
 
 ## One frame (village windows)
@@ -71,11 +74,15 @@ stand beside it, until the player closes it; only the Road Gate (same quests, wh
 ## Spacing and sizes
 - Everything in a window starts and ends `--mp` from its edge; no 2 px extras. Buttons in a row are `size:'sm'`; a full-width button is plain. The button of a row stands at its **right** end, also when it
   wraps under the words.
-- Sections of a long page: a hairline **above** the heading (`.emb-sec`, `.hp-h`), never one below it.
+- Sections of a long page or panel: **one heading** (`.emb-sec`, `.hp-h`, `.vb-sec`, `.arch-h`, `.lt-head`, `.store-head`: one rule in `css/base.css`): gold, 17 px, a hairline **above** it, never one below. The names of the things in the section (a hero, a quest, a supply, a trinket) are white; only an offer that is its own button has a gold name.
+- A list to press (Roster, Stagecoach, Archive, "Needs you now"): a hairline between the rows, from edge to edge of the text, and `›` where the row leads to a page of its own. A hero in a list has a 40 × 52 portrait.
+- Amounts of gold are set in the text face, amber, with a small g (`gFmt`); Cinzel only on the label of a button. The purse is white beside its coin, the same in the village and on an expedition.
+- What unfolds in place says so with a word and the arrow (`barIcon('unfold')`).
 - Every meter is `.bar`/`.pg-bar`/`.sr-bar`/`.obj-prog`: one flat track; numbers beside stacked meters have a fixed width, so the tracks line up.
 
 ## One icon for one thing (owner 2026-12-26: "unify icons everywhere")
 What waits somewhere has **one** drawn icon, from `BAR_ICONS`: swords = foes (one pair for each step of their size), spark = curio, chest = stash or strongroom, moon = rest or lean-to, a face under a floppy old hat =
 somebody (owner's pick; a hood read as a monk), skull = a boss, two winding tracks = a Quiet Track, a star of lines = "something glints". The rules still name them by marks (`'⚔'`, `'◆'`, `extSignInfo`, `darkKind`, `doorWords`), but a mark is
 **never shown**: HTML goes through `wayMark(ic)`, a canvas through `drawWayMark(ctx,ic,...)`, legends through `mapLegend`, the bottom bar through `wayIcon(ic)` (`js/scene-ways.js`). A new kind of place = a new mark
-in `WAY_ICONS` with its icon. ◆ and ♟ in texts stay what they are: crests and busts, money.
+in `WAY_ICONS` with its icon. ◆ and ♟ in texts stay what they are: crests and busts, money. On screen `gems(html)` draws them like the ones in the purse, in their two colours
+(a font would give each its own size). A trinket always has its drawn picture (`trinketPic`): on the hero page, in the shop, in the Pack and in the news of a find.

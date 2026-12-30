@@ -24,7 +24,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
  save(); if(quiet)return; SFX.click();
  const sum=$('#summary'); if(!sum)return;
  sum.hidden=false;
- sum.innerHTML=`<div class="sum-box">${uiHead(Tx('TURNED BACK'),{x:''})}
+ sum.innerHTML=`<div class="sum-box">${uiHead(Tx('Turned back'),{x:''})}
   <p class="narrator" style="margin:14px 0">${
     Tx('“The party found neither a fight nor a farthing beyond {from}. The village barely noticed they were gone.”',{from})}</p>
   <p class="small">${Tx('No week passes: resting heroes still rest, and the Stagecoach and Supplies keep what they have.')}</p>
@@ -57,9 +57,9 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  G.homecoming={week:G.week,won:success,boss:wasBoss,ash:!!H&&H.boss&&H.week===G.week-1}; save(); // how the village receives them
  const sum=$('#summary');
  const title=gateSumTitle()||(wasBoss?place().endTitle:freed?place().freedTitle
-  :ext&&EXP.extractedBy==='flare'?Tx('HOME BY SIGNAL FLARE')
-  :ext&&EXP.extractedBy==='milestone'?Tx('SAFE RETURN FROM CAMP'):ext&&retreated?Tx('EMERGENCY RETREAT')
-  :success?Tx('EXPEDITION COMPLETE'):retreated?Tx('A PRUDENT RETREAT'):Tx('THE PARTY IS LOST'));
+  :ext&&EXP.extractedBy==='flare'?Tx('Home by signal flare')
+  :ext&&EXP.extractedBy==='milestone'?Tx('Safe return from camp'):ext&&retreated?Tx('Emergency retreat')
+  :success?Tx('Expedition complete'):retreated?Tx('A prudent retreat'):Tx('The party is lost'));
  const line=gateSumLine()||(freed?m.freed||place().freed
   :wasBoss?place().endLine
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlareHome')

@@ -3,7 +3,10 @@
 /* ONE design system (docs/DESIGN-SYSTEM.md): one flat dark surface, thin gold rules instead of frames, gold letters for the main thing,
    an amber line for what is chosen. Type scale: every size follows the Text-size setting (--ts). */
 /* ===== Tokens & Reset ===== */
-:root{--ink:#07090c;--panel:#0e0d0c;--gold:#c9a45c;--gold2:#e8cf94;--parch:#e6d9b8;--blood:#a4232a;--teal:#3fa7a0;--amber:#e8a33d;--dim:#a49d8c;
+:root{--ink:#07090c;--panel:#0e0d0c;--gold:#c9a45c;--gold2:#e8cf94;--parch:#e6d9b8;--blood:#a4232a;--teal:#3fa7a0;--amber:#e8a33d;
+/* letters: --light what is said, --soft a second line (class, level, small facts), --dim a note; states: --good, --warn, --hard, --bad;
+   gold is --amber, crests and busts have their own two. Never a hex next to one of these for words: `check` refuses it */
+ --light:#f0e4c4;--soft:#cdbd93;--dim:#b9ad94;--good:#9fe8b0;--warn:#ffd76a;--hard:#ffb07a;--bad:#ff9d8c;--crest:#7fd4c9;--bust:#c9a7e8;
  --line:rgba(201,164,92,.28);--line-strong:rgba(201,164,92,.6);
 /* surface: every bar, window, panel and plate; --bar-glass = the same for the bars over the live scene (road, fights, title): it shows through; --note-glass = a message over it, a touch darker to read on, --note-band where it lies over figures and boards; --bar-line = its edge towards the picture, --bar-rule = the hairline between its parts */
  --bar-bg:#0e0d0c;--bar-glass:rgba(12,11,10,.4);--note-glass:rgba(12,11,10,.62);--note-band:rgba(12,11,10,.86);--bar-line:rgba(201,164,92,.42);--bar-rule:rgba(201,164,92,.17);--btn-line:rgba(201,164,92,.28);
@@ -50,8 +53,8 @@ button{
    per-button faded/dashed variant or an opacity override (and no animation may end on opacity:1). */
 button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.4)}
 .btn-primary{color:var(--main);background:rgba(232,207,148,.13);border-color:var(--bar-line)}
-@media (hover:hover) and (pointer:fine){.btn-primary:hover:not(:disabled){color:#ffe9b8;background:rgba(232,207,148,.21)}}
-.btn-quiet{background:none;border-color:transparent;color:#cdbf9f}
+@media (hover:hover) and (pointer:fine){.btn-primary:hover:not(:disabled){color:var(--light);background:rgba(232,207,148,.21)}}
+.btn-quiet{background:none;border-color:transparent;color:var(--soft)}
 .btn-danger{color:#eda797}
 @media (hover:hover) and (pointer:fine){.btn-danger:hover:not(:disabled){color:#eda797}}
 .btn-sm{min-height:40px;padding:6px 14px}
@@ -74,30 +77,31 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .bi{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (orientation:portrait),(max-width:560px){.btn-ic .btn-lbl{display:none}.btn-ic{padding:0}}
 /* what a deal changes: an old price crossed out (wasNow), an amount with an arrow (fromTo); the new one green, or red when it is worse */
-s{color:#c4b69a;font-weight:400;text-decoration:none;background:linear-gradient(to bottom right,transparent calc(50% - .8px),#e0694a calc(50% - .5px),#e0694a calc(50% + .5px),transparent calc(50% + .8px)) center/100% 62% no-repeat;
+s{color:var(--dim);font-weight:400;text-decoration:none;background:linear-gradient(to bottom right,transparent calc(50% - .8px),#e0694a calc(50% - .5px),#e0694a calc(50% + .5px),transparent calc(50% + .8px)) center/100% 62% no-repeat;
  padding:0 1px}
-ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
+ins{color:var(--good);font-weight:700;text-decoration:none}ins.worse{color:var(--bad)}
 /* offer size (uiOffer): the whole offer is the button, its name over what it gives and costs */
 .btn-offer{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;width:100%;padding:9px 14px 10px;
  border-color:transparent;text-align:left;white-space:normal;letter-spacing:0}
 .btn-offer>b{color:var(--main);font-weight:600;font-size:calc(16.5px*var(--ts,1));letter-spacing:.03em}
-.btn-offer>span{display:flex;gap:8px;font:400 calc(16px*var(--ts,1))/1.3 'Crimson Pro',Georgia,serif;color:#f0e4c4}
+.btn-offer>span{display:flex;gap:8px;font:400 calc(16px*var(--ts,1))/1.3 'Crimson Pro',Georgia,serif;color:var(--light)}
 .btn-offer i{flex:none;width:.7em;font-style:normal;font-weight:700;text-align:center}
-.btn-offer .pos i{color:#9fe8b0}.btn-offer .neg i{color:#ffab9e}
-.btn-offer .inf,.btn-offer small{color:#b9ad94}.btn-offer small{font-size:.9em}.btn-offer :is(.pos,.neg) small{white-space:nowrap}
+.btn-offer .pos i{color:var(--good)}.btn-offer .neg i{color:var(--bad)}
+.btn-offer .inf,.btn-offer small{color:var(--dim)}.btn-offer small{font-size:.9em}.btn-offer :is(.pos,.neg) small{white-space:nowrap}
 /* tile size: a thing with a picture that is its own button (trinkets): picture, name, effects one under another, the harmful ones red */
 .btn-tile{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto 1fr;gap:3px 9px;min-width:0;padding:9px 9px 10px;
  border:1px solid transparent;border-radius:3px;background:var(--cell);text-align:left;white-space:normal;letter-spacing:0;
- font:400 var(--fs-meta)/1.28 'Crimson Pro',Georgia,serif;color:#d9ceb2}
+ font:400 var(--fs-meta)/1.28 'Crimson Pro',Georgia,serif;color:var(--soft)}
 .btn-tile>b{color:#fff;font-weight:600;font-size:calc(14.5px*var(--ts,1));line-height:1.18}
-.btn-tile .trk-pic{grid-row:1/3;width:30px;height:30px;fill:none;stroke:var(--gold2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.btn-tile .trk-fx{display:flex;flex-direction:column}.btn-tile .bad{color:#e08f80}
-.btn-tile small{color:#b9ad94;font-size:var(--fs-micro)}
+.btn-tile .trk-pic{grid-row:1/3;width:30px;height:30px}
+.trk-pic{fill:none;stroke:var(--gold2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.btn-tile .trk-fx{display:flex;flex-direction:column}.btn-tile .bad{color:var(--bad)}
+.btn-tile small{color:var(--dim);font-size:var(--fs-micro)}
 .btn-tile:is(.btn-on,[aria-pressed="true"]){border-color:var(--amber)}.btn-tile.btn-on>b{color:var(--main)}
 .btn-tile.trk-worn{background:var(--cell-hi);border-color:var(--bar-line)}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}
-.btn-group>.btn{flex:1 1 auto;min-width:min-content;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
+.btn-group>.btn{flex:1 1 auto;min-width:min-content;min-height:44px;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
 .btn-group>.btn+.btn{border-left-color:var(--bar-rule)}
 /* .btn-list: a menu, one full-width cell under another */
 .btn-list{display:flex;flex-direction:column;margin:10px calc(-1*var(--mp)) 0;border-top:1px solid var(--bar-rule)}
@@ -111,7 +115,7 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 .foot-info::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:var(--hair)}
 .foot-info>*{display:block}.foot-info>:first-child{font-size:calc(16.5px*var(--ts,1));line-height:1.2}
 .foot-info>[class^="fit-"]{font-weight:600}.foot-info>:nth-child(2){margin-top:3px;font-size:calc(13.5px*var(--ts,1));line-height:1.2}
-.foot-info>:nth-child(2):not(.warn){color:#b3a78b}
+.foot-info>:nth-child(2):not(.warn){color:var(--dim)}
 .foot-cells{flex:1;display:flex;gap:10px;min-width:0}
 .foot-cells>.btn{flex:1 1 0;min-width:0;padding:6px 10px;line-height:1.2}
 .foot-info+.foot-cells{flex:none;max-width:62%}.foot-info+.foot-cells>.btn{flex:none;min-height:46px;padding:6px 18px}.foot-info+.foot-cells>.btn:only-child{min-width:136px}
@@ -124,22 +128,28 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 .win-head.plain h2{text-align:center}
 .vm-art{flex:none;width:60px;height:44px;object-fit:contain}
 .win-head .x-btn{margin-right:-14px}
-@media (max-width:620px){.win-head .win-more{order:5;flex:1 0 100%;padding:2px 0 6px}.vm-art{width:52px;height:38px}}
+@media (max-width:620px){.vm-art{width:52px;height:38px}}
 @media (max-height:540px) and (orientation:landscape){.win-head{min-height:45px;padding:0 var(--mp);margin-bottom:8px}
  .win-head h2{font-size:var(--fs-h3)}.vm-art{width:48px;height:34px}}
-.x-btn{flex:none;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:calc(15px*var(--ts,1));color:#cdbf9f}
+.x-btn{flex:none;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:calc(15px*var(--ts,1));color:var(--soft)}
 /* ===== Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
    cells (things to press). One rule each; a page may lay them out, never repaint them. ===== */
 .modal,.vboard-panel,#minimap,#summary .sum-box,.dev-panel,.motion-ask,.emb-drag-ghost{
  background:var(--bar-bg);border:1px solid var(--bar-line);border-radius:3px;box-shadow:0 10px 34px rgba(0,0,0,.6)}
 /* THE notice: whatever the game says is a strip from edge to edge, standing on a bar or hanging from one, never a floating box. Its place (which
    bar) is the only thing a screen decides. The words keep a readable width in the middle. */
-#msg,.toast,.vguide{--np:max(16px,calc(50vw - 310px));left:0;right:0;box-sizing:border-box;padding:9px var(--np);color:#f0e4c4;background:var(--bar-bg);
+#msg,.toast,.vguide{--np:max(16px,calc(50vw - 310px));left:0;right:0;box-sizing:border-box;padding:9px var(--np);color:var(--light);background:var(--bar-bg);
  border:0 solid var(--bar-line);border-bottom-width:1px}
 .modal,.vboard-panel,#minimap,#summary .sum-box{--mp:16px;scrollbar-width:thin;padding:var(--mp);overflow:auto;overscroll-behavior:contain}
 .panel,.pg-list,.pg-up,.store-list,.shop-item,.nb-card,.vb-needs .need,.hp-tile,.hp-gear-t,.hp-lvl,.ws-plan,.cc-side,.gate-foot,.emb-party,
 .sum-hero,.stat-grid .stat,.emb-drop-empty{border:0;border-top:1px solid var(--bar-rule);border-radius:0;background:none}
 .pg-row,.store-row{border-top:1px solid var(--bar-rule)}
+/* THE section heading of a page, a board or a panel: gold, one size, a hairline above it and never one below. The names of the things in the
+   section (a quest, a hero, a supply) are white */
+:is(.emb-sec,.hp-h,.vb-sec,.arch-h,.lt-head,.store-head,.shop-split h3){margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--bar-rule)}
+:is(h3.emb-sec,.hp-h,.vb-sec,.arch-h,.lt-head,.store-head h3,.shop-split h3){color:var(--gold2);font:700 var(--fs-h3)/1.3 Cinzel,serif;letter-spacing:.04em}
+.lt-head+.lt-find{border-top:0}
+.panel.mission-card h3{color:#fff;font-size:calc(16px*var(--ts,1))}
 .mission-card,.hero-card,.dest-tab,.slot,.emb-row,.hp-skill,.need-chip,.pg-idle{border:0;border-radius:3px;background:var(--cell);transition:background .15s,box-shadow .15s}
 @media (hover:hover) and (pointer:fine){:is(.mission-card,.hero-card,.dest-tab,.slot,.emb-row,.hp-skill,.need-chip,.ros-row,.need[role=button]):hover{background:var(--cell-hi)}}
 :is(.mission-card,.hero-card,.dest-tab,.slot,.emb-row,.hp-skill,.need-chip,.ros-row,.need[role=button]):active{background:var(--cell-hi)}
@@ -152,7 +162,7 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 button:focus-visible,.hero-card:focus-visible,.mission-card:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 button.btn-flat:focus-visible{outline-offset:-3px}
 
-.cond.ready{color:#9fe8b0}.cond.warn{color:#ffd76a}.cond.bad{color:#ffab9e}.cond.rest{color:#bfe3ff}
+.cond.ready{color:var(--good)}.cond.warn{color:var(--warn)}.cond.bad{color:var(--bad)}.cond.rest{color:#bfe3ff}
 .class-ico{color:var(--gold2);margin-right:5px}
 .bar{position:relative}
 .hpbar:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(0,0,0,.75) calc(25% - 1px) 25%)}
@@ -205,8 +215,8 @@ body.reduce-motion .title-fog{animation:none}
 [data-act]{cursor:pointer} /* the dialog backdrop (.modal-wrap, data-act="modalBackdrop") resets this, or every dialog would inherit it */
 button[data-act]:disabled{cursor:not-allowed}
 .title-box{position:relative;text-align:center;max-width:760px;padding:24px 16px 0}
-.game-title{font-size:clamp(38px,8vw,76px);font-weight:900;color:#f3e5c0;text-shadow:0 2px 0 #000,0 0 34px rgba(232,163,61,.45),0 6px 24px #000;line-height:1.02}
-.game-sub{font-family:Cinzel,serif;color:#f3e5c0;font-weight:700;letter-spacing:.34em;text-indent:.34em;font-size:clamp(12px,2.4vw,17px);margin:10px 0 4px;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 18px rgba(0,0,0,1),0 0 30px rgba(0,0,0,.9)}
+.game-title{font-size:clamp(38px,8vw,76px);font-weight:900;color:var(--light);text-shadow:0 2px 0 #000,0 0 34px rgba(232,163,61,.45),0 6px 24px #000;line-height:1.02}
+.game-sub{font-family:Cinzel,serif;color:var(--light);font-weight:700;letter-spacing:.34em;text-indent:.34em;font-size:clamp(12px,2.4vw,17px);margin:10px 0 4px;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 18px rgba(0,0,0,1),0 0 30px rgba(0,0,0,.9)}
 .title-screen .small{color:#d3deee;text-shadow:0 1px 3px #000,0 0 8px #000}
 .title-quote{font-style:italic;color:#cfd8e6;text-shadow:0 2px 10px #000;margin:14px auto 22px;max-width:560px;font-size:calc(19px*var(--ts,1))}
 /* the title's own bottom bar */
@@ -223,15 +233,16 @@ button[data-act]:disabled{cursor:not-allowed}
 .topbar .brand{font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:var(--fs-body)}
 .res{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-family:Cinzel,serif;font-size:var(--fs-meta)}
 .res b{color:#fff;font-family:'Crimson Pro',Georgia,serif;font-size:1.1em}
-.coin{color:var(--amber)}.crest{color:#7fd4c9}.bust{color:#c9a7e8}
+.coin{color:var(--amber)}.crest{color:var(--crest)}.bust{color:var(--bust)}
 .res>span{display:inline-flex;align-items:center;gap:.35em}.res-i{display:block;flex:none;width:.8em;height:.8em}
+.gem .res-i{display:inline-block;vertical-align:-.04em}.btn:disabled .gem{opacity:.55}
 .content{flex:1;padding:18px var(--cpad) 44px;max-width:1240px;width:100%;margin:0 auto}
 .panel{padding:12px 0}
 .panel h3{color:var(--gold2);margin-bottom:10px;font-size:var(--fs-h3)}
 .content{--cpad:16px}
 .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
  font-family:'Crimson Pro',Georgia,serif;font-size:calc(11.5px*var(--ts,1));font-weight:700;line-height:1;letter-spacing:0;
- background:rgba(201,164,92,.22);color:#ffe9b8;border:1px solid rgba(201,164,92,.55)}
+ background:rgba(201,164,92,.22);color:var(--light);border:1px solid rgba(201,164,92,.55)}
 .grid{display:grid;gap:14px}
 .roster-grid{grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}
 .hero-card{display:flex;gap:12px;align-items:flex-start;cursor:pointer;position:relative}
@@ -252,7 +263,7 @@ button[data-act]:disabled{cursor:not-allowed}
 .stressbar.hot i{background:repeating-linear-gradient(45deg,#ffb03a 0 6px,#c94a2a 6px 12px)}
 .bar-label{font-size:calc(13px*var(--ts,1));color:var(--dim);display:flex;justify-content:space-between;line-height:1.5;margin-top:5px}
 
-.tag.pos{color:#9fe8b0}.tag.neg{color:#ffab9e}.tag.aff{color:#ff8a7a;font-weight:700}.tag.vir{color:#7fe0d2;font-weight:700}
+.tag.pos{color:var(--good)}.tag.neg{color:var(--bad)}.tag.aff{color:var(--bad);font-weight:700}.tag.vir{color:var(--crest);font-weight:700}
 .small{font-size:var(--fs-meta);color:var(--dim)}
 body.reduce-motion .title-art i,body.reduce-motion .unit img,body.reduce-motion .stage .lantern{animation:none!important}
 body.reduce-motion #midstrip,body.reduce-motion #skill-bar{transition:none}
@@ -262,12 +273,12 @@ body.reduce-motion #midstrip,body.reduce-motion #skill-bar{transition:none}
 .ot-sep,.ot-m{display:inline}.os-short{display:none}
 .title-glow{position:absolute;left:50%;bottom:12%;width:min(720px,90vw);height:300px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse,rgba(255,176,66,.20),transparent 65%);animation:titleGlow 3.4s ease-in-out infinite}
 @keyframes titleGlow{0%,100%{opacity:.75}38%{opacity:1}62%{opacity:.82}}
-body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{color:#ff8a7a}.tealc{color:#7fd4c9}
+body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{color:var(--bad)}.tealc{color:var(--crest)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spacer{flex:1}
 /* ===== Place Banners ===== */
 /* ===== Modals & Map Nodes ===== */
-.narrator{font-style:italic;color:#e8dcc0;font-size:calc(18px*var(--ts,1))}
+.narrator{font-style:italic;color:var(--light);font-size:calc(18px*var(--ts,1))}
 .modal-wrap{cursor:auto;position:fixed;inset:0;background:rgba(3,5,8,.8);z-index:80;display:flex;align-items:center;justify-content:center;
  padding:calc(var(--bar-t,0px) + 14px) 14px 14px}
 /* the village: the two bars are a fixed frame and every window fills the height between them; on a computer it is a column that
@@ -306,7 +317,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
  .win-full{height:var(--win-h)}
  body .over-bar .modal{--foot-x:0px;--foot-pad:0px;max-width:none;height:100%;border-width:1px 0 0}
  .foot-up{display:flex}
- .modal-wrap:not(.over-bar) .modal:has(.foot [data-act="closeModal"]) .win-head .x-btn{display:none}
+ .modal-wrap:not(.over-bar) .modal:has(.foot [data-act="closeModal"]:not(:only-child)) .win-head .x-btn{display:none} /* a question: its buttons are the way out */
  .foot{gap:12px}.foot-info{padding-right:12px}.foot-info+.foot-cells{max-width:74%}.foot-info+.foot-cells>.btn:not(:only-child){padding:6px 11px}
  .foot-lead>.foot-cells{flex-wrap:wrap}
  .foot-lead>.foot-cells>.btn:first-child{flex:1 0 100%}
@@ -329,11 +340,11 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .room-btn .room-check{position:absolute;top:1px;right:1px;width:14px;height:14px;border-radius:50%;background:#eef0e0;color:#14240f;
  font-size:calc(9px*var(--ts,1));font-weight:900;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .map-legend{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;
- display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:5px 10px;font-size:calc(12px*var(--ts,1));color:#d9ceb2;line-height:1.3}
+ display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:5px 10px;font-size:calc(12px*var(--ts,1));color:var(--soft);line-height:1.3}
 .map-legend .lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .map-legend .lg-icons{grid-column:1/-1;white-space:normal;color:var(--dim);font-size:calc(11.5px*var(--ts,1))}
 .map-legend .sw{width:17px;height:17px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;
- font-size:calc(10.5px*var(--ts,1));font-weight:900;border:2px dashed rgba(201,164,92,.5);background:#12100d;color:#b3a68a}
+ font-size:calc(10.5px*var(--ts,1));font-weight:900;border:2px dashed rgba(201,164,92,.5);background:#12100d;color:var(--dim)}
 .map-legend .sw.cleared{border:0;background:#eef0e0;color:#14240f;font-style:normal;width:15px;height:15px}
 /* A mark (wayMark, js/scene-ways.js): the icon of what waits somewhere, on both maps and in their legends; foes show a sword pair for each step of their size */
 .wm{display:inline-flex;align-items:center;justify-content:center}.wm .bi{stroke-width:2.1}
@@ -345,7 +356,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .road-map{aspect-ratio:380/322;margin:0 calc(-1*var(--mp)) 8px;overflow:hidden;border-bottom:1px solid var(--bar-rule)}
 .road-intro{margin-bottom:10px}
 .rm-land{position:absolute;inset:0;width:100%;height:100%;display:block}
-.road-stop.room-btn{width:6.8%;height:auto;min-height:0;aspect-ratio:1;border:1px solid rgba(201,164,92,.6);background:rgba(14,15,18,.86);color:#d8cba8;
+.road-stop.room-btn{width:6.8%;height:auto;min-height:0;aspect-ratio:1;border:1px solid rgba(201,164,92,.6);background:rgba(14,15,18,.86);color:var(--soft);
  font-size:calc(13px*var(--ts,1));box-shadow:0 2px 5px rgba(0,0,0,.55)}
 .road-stop.room-btn.reach{width:9.4%;border:2px solid var(--gold2);background:rgba(14,15,18,.92);z-index:3}
 .road-stop.room-btn.reach:after{content:'';position:absolute;inset:-7px} /* a finger's width to tap */
@@ -364,7 +375,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .plan-map.round .plan-stop{border-radius:50%}.plan-map.round .plan-stop.reach .room-check{top:-3px;right:-3px}
 .plan-stop.room-btn .wm{display:flex;margin:auto;width:28px;height:28px;border-radius:50%;background:rgba(12,13,17,.84)}
 .plan-stop.room-btn .wm .bi{width:18px;height:18px}
-.plan-stop.cleared:not(.reach) .wm{opacity:.6}.plan-stop.cleared .wm{color:#b9b09a}
+.plan-stop.cleared:not(.reach) .wm{opacity:.6}.plan-stop.cleared .wm{color:var(--dim)}
 .plan-stop.reach{border:2px solid var(--gold2);background:rgba(255,206,120,.14);box-shadow:0 0 0 1.5px rgba(8,7,6,.85),0 0 12px rgba(255,190,90,.45);cursor:pointer;z-index:3}
 .plan-stop.reach:after{content:'';position:absolute;inset:-5px} /* a finger's width to tap */
 @media (orientation:landscape) and (max-height:540px){.plan-stop.room-btn .wm{width:24px;height:24px}.plan-stop.room-btn .wm .bi{width:16px;height:16px}
@@ -391,19 +402,19 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 /* a run's ladder (ladderHTML): start and camps on one line, each with its pay; --k 0..1 = how far up, the pay grows with it */
 .ladder{display:flex;align-items:flex-start;max-width:800px;margin:12px 0 4px}
 .ld-c{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
-.ld-g{display:flex;align-items:flex-end;height:28px;font-family:Cinzel,serif;font-weight:700;line-height:1;white-space:nowrap;color:var(--amber);
+.ld-g{display:flex;align-items:flex-end;height:28px;font-weight:700;line-height:1;white-space:nowrap;color:var(--amber);
  font-size:calc((15px + 7px*var(--k))*var(--ts,1))}
-.ld-g small{font:400 calc(13px*var(--ts,1)) 'Crimson Pro',Georgia,serif;color:#cfc6b2}
+.ld-g small{font:400 calc(13px*var(--ts,1)) 'Crimson Pro',Georgia,serif;color:var(--soft)}
 .ld-d{position:relative;z-index:1;display:grid;place-items:center;box-sizing:border-box;width:17px;height:17px;border-radius:50%;background:#15120c;
  border:2px solid #c9a45c;font:700 calc(11px*var(--ts,1))/1 sans-serif;color:#15120c}
 .ld-c::before{content:'';position:absolute;top:38px;left:-50%;right:50%;height:3px;background:#6d5426}
 .ld-c:first-child::before{display:none}
-.ld-n{display:inline-flex;align-items:center;gap:3px;font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:#cfc6b2;white-space:nowrap}
+.ld-n{display:inline-flex;align-items:center;gap:3px;font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:var(--soft);white-space:nowrap}
 .ld-n .bi{width:15px;height:15px;stroke:var(--gold2)}
-.ld-b{font-size:calc(12px*var(--ts,1));color:#7fd4c9;white-space:nowrap}
-.ld-c.ok::before{background:#c9a45c}.ld-c.ok .ld-d{background:#c9a45c}.ld-c.ok .ld-g{color:#a99a78}
+.ld-b{font-size:calc(12px*var(--ts,1));color:var(--crest);white-space:nowrap}
+.ld-c.ok::before{background:#c9a45c}.ld-c.ok .ld-d{background:#c9a45c}.ld-c.ok .ld-g{color:var(--dim)}
 .ld-c.me .ld-d{background:#7fd4c9;border-color:#d6fff8;box-shadow:0 0 10px rgba(127,212,201,.7)}.ld-c.me .ld-n{color:#fff}
-.ld-c.nx .ld-g{color:#fff1c0;text-shadow:0 0 12px rgba(255,205,120,.7)}.ld-c.nx .ld-d{border-color:#ffe08c;box-shadow:0 0 10px rgba(255,205,120,.6)}
+.ld-c.nx .ld-g{color:var(--light);text-shadow:0 0 12px rgba(255,205,120,.7)}.ld-c.nx .ld-d{border-color:#ffe08c;box-shadow:0 0 10px rgba(255,205,120,.6)}
 @media(max-width:560px){.sp-jump{flex:1 1 100%}.ld-g{font-size:calc((11px + 3px*var(--k))*var(--ts,1));height:22px}.ld-c::before{top:32px}.ladder.wide .ld-g{font-size:calc((10.5px + 2px*var(--k))*var(--ts,1))}
  .sp-pick{width:100%}.sp-cur{flex:1 1 auto;min-width:0}.ld-n{font-size:calc(12px*var(--ts,1))}}
 /* destinations: a compact tab strip (embark step 1): the road, discovered places and a veiled rumour */
@@ -426,7 +437,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
  .dest-tab.dest-unknown{flex:0 0 38px;min-width:38px;padding:6px 0}.dest-unknown .dt-txt{display:none}}
 
 .prov.prov-flare svg{stroke:#ff9e6d}
-.rank-fit{font-weight:700}.rank-fit.good{color:#a8efc0}.rank-fit.warn{color:#ffe08a}.rank-fit.bad{color:#ff9b8c}
+.rank-fit{font-weight:700}.rank-fit.good{color:var(--good)}.rank-fit.warn{color:var(--warn)}.rank-fit.bad{color:var(--bad)}
 .hero-card.compact{padding:10px;gap:10px}.hero-card.compact .portrait{width:52px;height:68px}
 .tile-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 /* an amount (levels) = bars; ranks = four dots (js/ui-widgets.js levelBars, rankMarks) */
@@ -437,7 +448,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .rk-marks i{width:var(--rk-w);height:var(--rk-w);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(var(--rk),.45)}
 .rk-marks .on{background:rgb(var(--rk));box-shadow:none}.rk-marks .half{background:linear-gradient(90deg,rgb(var(--rk)) 50%,transparent 50%);box-shadow:inset 0 0 0 1px rgba(var(--rk),.75)}
 .rk-marks .at{outline:1.5px solid #fff;outline-offset:1.5px}
-.rk-sep{color:#8d8370}.rk-word{font-family:'Crimson Pro',Georgia,serif;letter-spacing:0;font-size:var(--fs-meta);color:#9fd6a0}.rk-word.foe{color:#ff9b8c}
+.rk-sep{color:#8d8370}.rk-word{font-family:'Crimson Pro',Georgia,serif;letter-spacing:0;font-size:var(--fs-meta);color:var(--good)}.rk-word.foe{color:var(--bad)}
 /* level-up ready: the gold ↑ on hero cards and the roster's tag */
 .lvl-ready{color:var(--amber);font-weight:700}
 .tag.lvl{color:var(--main)}
@@ -479,7 +490,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 /* ===== Checklist, Toast, Spend Feedback & Mobile Topbar ===== */
 .act{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:100%}
 .act.block{display:flex;align-items:stretch}.act .btn-block,.btn-block{width:100%}
-.need{display:block;font-family:'Crimson Pro',Georgia,serif;font-size:var(--fs-micro);line-height:1.25;color:#cdbd93;letter-spacing:0}
+.need{display:block;font-family:'Crimson Pro',Georgia,serif;font-size:var(--fs-micro);line-height:1.25;color:var(--soft);letter-spacing:0}
 .need.note{font-style:italic;color:var(--dim)}
 .up-row .up-prev{margin:2px 0 4px;color:var(--gold2)}
 .checklist{margin-bottom:14px}
@@ -491,13 +502,13 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .role-line{color:var(--gold2);font-size:var(--fs-meta);margin-top:6px}
 .cond.arrival{color:var(--gold2)}
 /* quest cards: pay line, danger/foes/fit line; footer notes as one row of chips */
-.mc-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.mc-top b{font-family:Cinzel,serif}
+.mc-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.mc-top b{flex:none;font-size:var(--fs-body)}
 .mc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:3px}
-.fit-0{color:#9fe8b0}.fit-1{color:#ffd76a}.fit-2{color:#ffb07a}.fit-3{color:#ff8a7a}
-.foot-info .warn{color:#ffd76a}.foot-info .warn[role=button]{cursor:pointer}.foot-cells small{display:block;font:400 calc(13px*var(--ts,1))/1.2 'Crimson Pro',serif;letter-spacing:0;color:#cdc0a0}
+.fit-0{color:var(--good)}.fit-1{color:var(--warn)}.fit-2{color:var(--hard)}.fit-3{color:var(--bad)}
+.foot-info .warn{color:var(--warn)}.foot-info .warn[role=button]{cursor:pointer}.foot-cells small{display:block;font:400 calc(13px*var(--ts,1))/1.2 'Crimson Pro',serif;letter-spacing:0;color:var(--soft)}
 .title-fs{
  position:absolute;top:max(calc(12px + var(--edge-t)),env(safe-area-inset-top,0px));right:max(calc(12px + var(--edge)),env(safe-area-inset-right,0px));z-index:3;
- min-width:44px;padding:0;font-size:calc(18px*var(--ts,1))}
+ min-width:44px;padding:0;font-size:var(--bb-fs)}
 .title-ver{position:absolute;top:max(calc(12px + var(--edge-t)),env(safe-area-inset-top,0px));left:max(calc(14px + var(--edge)),env(safe-area-inset-left,0px));z-index:3;opacity:.75;line-height:1.3;pointer-events:none}
 /* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the dock while building on a phone.
    Only the part of the camera cutout that no bar above it covers is padded */
@@ -521,6 +532,7 @@ body.reduce-motion .res .pop{animation:none}
  .tb-info{grid-area:2/1;align-self:start;display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap}
  .tb-info .small,.tb-info .res{font-size:calc(11.5px*var(--ts,1));line-height:1.3}
  .tb-info .res{gap:0 9px;flex-wrap:nowrap;margin-left:0}
+ .topbar:not(.tb-wide) .tb-info{gap:clamp(6px,2.4vw,10px)}.topbar:not(.tb-wide) .res{gap:0 clamp(5px,2.2vw,9px)}
  .tb-info .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .tb-btns{grid-area:1/2/3/3}
 }

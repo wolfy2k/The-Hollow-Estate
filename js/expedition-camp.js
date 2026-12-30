@@ -167,7 +167,7 @@ function ladderHTML(start,at=null){
  const node=c=>{ const done=at!=null&&c<=at,cls=(c===(at==null?start:at)?' me':done?' ok':'')+(at!=null&&c===at+1?' nx':'');
   const say=c===start?Tx('Start: {place}',{place:c?Tx('Camp {x}',{x:c}):Tx('village edge')})
    :Tx('Camp {x} pays {pay}',{x:c,pay:gFmt(campPay(c))})+(done?` · ${Tx('reached')}`:c>best?` · ${Tx('a new best camp')}: +1 ◆`:'');
-  const nb=!done&&c>best&&c>start?`<small class="ld-b">+${TUNE.exterior.newBestCrests} ◆</small>`:'';
+  const nb=!done&&c>best&&c>start?`<small class="ld-b">+${TUNE.exterior.newBestCrests} ${gems('◆')}</small>`:'';
   return `<span class="ld-c${done||c===start?' ok':''}${cls}" title="${say}" style="--k:${n>1?((c-start-1)/(n-1)).toFixed(2):1}">
    <span class="ld-g">${c===start?`<small>${Tx('start')}</small>`:gFmt(campPay(c))}</span>
    <i class="ld-d">${done?'✓':''}</i><b class="ld-n">${c?`${barIcon('tent')}${c}`:Tx('Edge')}</b>${nb}</span>`; };
@@ -225,7 +225,7 @@ function campStakes(){
  const c=EXP.camp||0,best=(G.path&&G.path.best)||0,o=[],last=atLastCamp();
  o.push(...relicsHeld());
  if(EXP.loot.length)o.push(Txn(EXP.loot.length,'{n} trinket','{n} trinkets'));
- return {c,total:EXP.gold||0,next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
+ return {c,total:EXP.gold||0,next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:gems(o.join(' · '))};
 }
 /** Nothing carried and no finds: a fresh start (setting out from a camp), so nothing to bank or risk. */
 function campEmptyHanded(k){ return k.total<=0&&!k.other; }
@@ -235,7 +235,7 @@ function campRideHomeHTML(){
  const k=campStakes(),none=campEmptyHanded(k);
  const on=k.last?'':`<div class="cc-side"><h3>${Tx('Press on')}</h3><div class="cc-total">+${gFmt(k.next)}</div>
   <p class="cc-sum">${Tx('at Camp {x}, {left}, plus the spoils on the way',{x:k.c+1,left:campLeftText()})}${
-    k.newBest?` · ${Tx('a new best camp')} +${TUNE.exterior.newBestCrests} ◆`:''}</p>
+    k.newBest?` · ${Tx('a new best camp')} +${TUNE.exterior.newBestCrests} ${gems('◆')}`:''}</p>
   ${none?'':`<p class="cc-note">${Tx('If the party falls, everything carried is lost.')}</p>`}</div>`;
  const banked=none?Tx('Nothing yet'):k.total>0?gFmt(k.total):k.other;
  const home=`<div class="cc-side cc-safe"><h3>${Tx('Ride home')}</h3><div class="cc-total">${banked}</div>

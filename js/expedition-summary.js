@@ -58,8 +58,8 @@ function freedHTML(h){ const c=CLASSES[h.cls]; return `<div class="sum-freed">
 /** What it paid, one column a kind. */
 function sumPayHTML(gold){ const one=(cls,n,word)=>n?`<div><b class="${cls}">${n}</b><span>${word}</span></div>`:'';
  return `<div class="sum-pay">${one('gold','+'+numT(gold),Tx('gold'))}${
-  one('crest',EXP.crests&&'◆ +'+EXP.crests,Txn(EXP.crests,'crest','crests'))}${
-  one('bust',EXP.busts&&'♟ +'+EXP.busts,Txn(EXP.busts,'bust','busts'))}${
+  one('crest',EXP.crests&&gems('◆')+' +'+EXP.crests,Txn(EXP.crests,'crest','crests'))}${
+  one('bust',EXP.busts&&gems('♟')+' +'+EXP.busts,Txn(EXP.busts,'bust','busts'))}${
   one('',EXP.relics&&'✦ +'+EXP.relics,Txn(EXP.relics,'relic','relics'))}</div>`; }
 /** The small print, folded: where the pay is from, the way walked, what went back on the shelves, the graves so far. */
 function sumDetailsHTML(t){ const f=t.first&&firstClearText({...t.first,hero:'',trinket:''});
