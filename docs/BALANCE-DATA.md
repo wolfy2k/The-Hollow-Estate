@@ -26,7 +26,10 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- (nic; tabulky níž jsou z 2026-12-30)
+- 2026-12-30 · **Superiorové a o 15 % silnější strašící nepřátelé** (`TUNE.superior`, `SUPERIORS`, `docs/DESIGN-FOES.md`; zatím jen na větvi). `npm run sim -- fun`, 120 nových kampaní na hráče (seedy od 7101, 7301, 7501), dnešní hra → se superiory:
+  lehké souboje mezi Perkmistrem a Krakonošem neopatrný 59 % → 53 %, silný 61 % → 54 %; na začátku 57 → 55 a 59 → 56. Krakonoš padl neopatrnému v 75 → 72 kampaních ze 120, silnému v 109 → 113; mediány týdne podle seedů 49–51 → 47–49 a 42–43 → 41–43.
+  Starší seedy (8001, 9501; 80 na hráče): neopatrný 54 → 44, silný 75 → 78. Dohromady neopatrný 129 → 116 z 200 (rozdíl může být náhoda, ale spíš je to o něco těžší).
+  Zkoušeno: `superior.heal` 30 % a `calm` 10: neopatrný 84 ze 120, silný 115, ale o týden až dva dřív; necháno 20 %. HP ×1,6 a poškození +25 %: neopatrný 17 ze 40 místo 30. Bez odměny 18 ze 40 místo 24. Nové triky (vrací rány, dvakrát za kolo...) dají konec 44–50 % lehkých, vlastník je nechce.
 
 ### Co ukázalo měření 2026-12-30
 Zahrnuje všechno z dalšího oddílu. Proti tabulkám z 2026-12-28 (stejné seedy, stejní čtyři hráči):
