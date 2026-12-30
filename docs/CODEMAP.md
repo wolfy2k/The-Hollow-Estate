@@ -52,11 +52,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-construct.js (60) // scaffolding, the new one rising out of it, then the scaffolding drops away (CSS in css/village.css, "Construction").
 - js/village-figures.js (349) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
 - js/village-stride.js (54) How the map village's little people move without costing a repaint: the breath of a figure (js/village-figures.js) is a layer over
-- js/village-life.js (258) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
+- js/village-life.js (265) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 - js/village-horse.js (108) The draft horse that waits at the Stagecoach: standing, facing right, 120 x 104, its hooves at 96. Mane, blanket and harness, snow on
 - js/village-folk.js (66) (tap = hero page), resting heroes wait by the house they rest in, afflicted ones by the Sanitarium, every fallen hero gets a cross
-- js/village-life.js (261) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
-- js/village-folk.js (87) (tap = hero page), resting heroes wait by the house they rest in, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-doings.js (130) What people in the map village stop to do on their way: two meet and talk, somebody draws water at the well, reads the Notice Board,
 - js/village-mood.js (56) How the map village takes your last expedition, until the next week: after a good one people wait at the gate for the party and
 - js/village-wilds.js (115) The danger past the Road Gate, felt and never told: eyes glint in the dark between the trees (none by the gate, more with every
@@ -220,5 +218,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:858 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:868 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 27580 lines in 179 files.
-Total JS: 27359 lines in 176 files.
+Total JS: 27642 lines in 180 files.
