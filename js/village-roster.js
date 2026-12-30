@@ -144,8 +144,7 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
  if(st.stressRes)t.push(tile(Tx('Stress taken'),`${sg(-st.stressRes)}%`,
   Tx('Changes all stress this hero gains: {from} stress becomes {to}. Each level above the first gives −{lvl}%, the rest is quirks, '
    +'moods and trinkets',{from:20,to:Math.round(20*(1-st.stressRes/100)),lvl:S.levelRes})));
- if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing skills of this hero restore this much more. Those that heal a '
-  +'share of max HP get only half of it')));
+ if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing skills of this hero restore this much more')));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
 /** Gear & training, read-only: level bars and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);

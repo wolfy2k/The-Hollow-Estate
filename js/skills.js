@@ -44,7 +44,7 @@ function comboWords(k,pct){ const p={pct:Math.round(pct*100)};
   bleed:[Tx('+{pct}% vs bleeding',p),Tx('+{pct}% damage to a bleeding foe',p)],
   blight:[Tx('+{pct}% vs blighted',p),Tx('+{pct}% damage to a blighted foe',p)]}[k]; }
 /** Heal of one use on one target, [low, high]: a roll (fx.heal) or a share of the target's own max HP (fx.healP). */
-function healRange(fx,st,max){ if(fx.healP){ const v=Math.round(max*fx.healP*(1+st.healPct/200)); return [v,v]; }
+function healRange(fx,st,max){ if(fx.healP){ const v=Math.round(max*fx.healP*(1+st.healPct/100)); return [v,v]; }
  return [0,1].map(i=>Math.round(fx.heal[i]*(1+st.healPct/100))); }
 /** Bleed or blight a skill leaves, {dmg, rounds, chance}: fixed numbers (foes) or a share of the user's mean damage (heroes). */
 function dotOf(fx,k,st){ const p=fx[k+'P'],d=p||fx[k]; if(!d)return null;
@@ -53,7 +53,7 @@ function dotOf(fx,k,st){ const p=fx[k+'P'],d=p||fx[k]; if(!d)return null;
 /** What the skill does for allies or its user. t = the unit aimed at, if any. */
 function boonFacts(sk,st,t){ const fx=sk.fx||{},out=[],mods=(m,r)=>Txn(r,'{x} for {n} round','{x} for {n} rounds',
   {x:modsText(m)});
- if(fx.healP&&!t)out.push(Tx('heals {pct}% of max HP',{pct:Math.round(fx.healP*(100+st.healPct/2))}));
+ if(fx.healP&&!t)out.push(Tx('heals {pct}% of max HP',{pct:Math.round(fx.healP*(100+st.healPct))}));
  else if(fx.heal||fx.healP){ const [x,x2]=healRange(fx,st,t?t.maxHp:0);
   out.push(x===x2?Tx('heals {x} HP',{x}):Tx('heals {x}–{x2}',{x,x2})); }
  if(fx.stressHeal)out.push(Tx('−{stressHeal} stress',{stressHeal:fx.stressHeal}));
@@ -105,7 +105,7 @@ function skillFacts(sk,st,t){ const hostile=!['self','ally','allA'].includes(sk.
   ...(limitText(sk)?[limitText(sk)]:[])]; }
 /** The same rules in a word or two each, most telling first (the card on the skill bar shows two). */
 function skillTags(sk,st){ const fx=sk.fx||{},tags=[],p=v=>Math.round(v*100);
- if(fx.healP)tags.push(Tx('Heal {pct}%',{pct:Math.round(fx.healP*(100+st.healPct/2))}));
+ if(fx.healP)tags.push(Tx('Heal {pct}%',{pct:Math.round(fx.healP*(100+st.healPct))}));
  if(fx.heal){ const [x,x2]=healRange(fx,st,0); tags.push(Tx('Heal {x}–{x2}',{x,x2})); }
  if(fx.extra)tags.push(Tx('Acts again')); if(fx.guard)tags.push(Tx('Guards'));
  if(fx.taunt)tags.push(Tx('Draws blows')); if(fx.riposte||fx.selfRiposte)tags.push(Tx('Strikes back'));

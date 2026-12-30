@@ -21,7 +21,7 @@ function wagerChoice(){ const w=EXP.map.rooms[EXP.room].wager;
     the foes. */
 function wagerGoal(w){ return {quick:Tx('Win your next fight within {n} rounds.',w),
   hard:Tx('Win a fight marked ⚔⚔⚔ within {n} rounds, before the next camp.',w),
-  whole:Tx('Win a fight, then reach the next camp with every hero alive and above {n}% HP.',w)}[w.kind]; }
+  whole:Tx('Win a fight, then reach the next camp with every hero alive and at {n}% HP or more.',w)}[w.kind]; }
 /** The fine print: what counts and what does not. */
 function wagerRule(w){ return {
   quick:Tx('The short way always has a fight. An ambush counts too. Fleeing loses the wager.'),
@@ -39,7 +39,7 @@ function wagerPays(r){ const w=EXP.wager; return w&&w.kind!=='whole'&&(w.kind!==
 function wagerEye(C){ const w=EXP.wager; if(!w)return '';
  if(wagerClock(C))return Tx('Wager: by round {n}',w);
  return {quick:Tx('Wager: win in {n} rounds',w),hard:Tx('Wager: beat ⚔⚔⚔'),
-  whole:w.won?Tx('Wager: HP above {n}%',w):Tx('Wager: win a fight')}[w.kind]; }
+  whole:w.won?Tx('Wager: {n}% HP or more',w):Tx('Wager: win a fight')}[w.kind]; }
 /** It is about to be lost: the last round that still wins it, or a hero too hurt (or dead) right now. */
 function wagerTight(C){ const w=EXP.wager; if(!w)return false; if(w.kind!=='whole')return wagerClock(C)&&C.round>=w.n;
  const hs=C?C.heroes.filter(u=>!u.dead).map(u=>u.hp/u.maxHp):partyHeroes().map(h=>h.hp/maxHp(h));

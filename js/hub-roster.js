@@ -22,11 +22,12 @@ function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(
   :!villageHouses()[U.b]?Tx('Build the {house} ({cost}g)',{house:b.n,cost:villageCost(U.b)}):h[key]>=heroUpMax(key)?Tx('Max level')
   :G.gold<cost?Tx('Need {cost}g',{cost}):''; }
 /** What the next level of `key` gives a hero: the same heroStats, one level higher. */
-function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),d=hitRange(st),d2=hitRange(n),t=h.skill*TUNE.combat.skillPct;
+function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),d=hitRange(st),d2=hitRange(n),C=TUNE.combat,s=h.skill;
  return {weapon:Tx('Damage {x}–{x2} → {x3}–{x4}',{x:d[0],x2:d[1],x3:d2[0],x4:d2[1]}),
   armor:`${Tx('HP {maxHp} → {maxHp2}',{maxHp:st.maxHp,maxHp2:n.maxHp})} · ${
     Tx('Dodge {dodge} → {dodge2}',{dodge:st.dodge,dodge2:n.dodge})} · ${Tx('Protection {prot}% → {prot2}%',{prot:st.prot,prot2:n.prot})}`,
-  skill:Tx('Damage, healing, bleed and blight +{pc}% → +{pc2}%',{pc:t,pc2:t+TUNE.combat.skillPct})}[key]; }
+  skill:`${Tx('Damage, bleed and blight +{pc}% → +{pc2}%',{pc:s*C.skillPct,pc2:(s+1)*C.skillPct})} · ${
+    Tx('Healing +{pc}% → +{pc2}%',{pc:s*C.skillHealPct,pc2:(s+1)*C.skillHealPct})}`}[key]; }
 /** Buy the next level of `key` for a hero; refreshes the open page (a village page redraws itself on render). */
 function heroUp(id,key,say=null){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h,key);
  G.gold-=cost; h[key]++; if(key==='armor')h.hp=Math.min(maxHp(h),h.hp+3); SFX.coin(); save();

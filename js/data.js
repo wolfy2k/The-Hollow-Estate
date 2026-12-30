@@ -60,11 +60,11 @@ const TRINKETS=[
  {id:'t6',n:'Frostbitten Rosary',d:'+15% blight & bleed resist',mod:{blightRes:15,bleedRes:15}},
  {id:'t7',n:'Cracked Hunting Horn',d:'+2 speed, −6 accuracy',mod:{spd:2,acc:-6}},
  {id:'t8',n:'Ancestor’s Signet',d:'+15% damage, +15% stress taken',mod:{dmg:15,stressRes:-15}},
- {id:'t9',n:'Silver Bell',d:'+25% healing done',mod:{healPct:25}},
+ {id:'t9',n:'Silver Bell',d:'+12% healing done',mod:{healPct:12}},
  {id:'t10',n:'Estate Wine, Unopened',d:'+12% max HP, −1 speed',mod:{hpPct:12,spd:-1}},
  {id:'t12',n:'Hare’s Foot',d:'+10 dodge, −10% max HP',mod:{dodge:10,hpPct:-10}},
  {id:'t13',n:'Bone Dice',d:'+8% crit, −8% protection',mod:{crit:8,prot:-8}},
- {id:'t14',n:'Apothecary’s Sigil',d:'+30% healing done, −1 speed',mod:{healPct:30,spd:-1}},
+ {id:'t14',n:'Apothecary’s Sigil',d:'+15% healing done, −1 speed',mod:{healPct:15,spd:-1}},
  {id:'t15',n:'Bear Pelt Clasp',d:'+15% max HP, −5 dodge',mod:{hpPct:15,dodge:-5}},
  {id:'t16',n:'Hound’s Collar',d:'+20% bleed resist, −4% crit',mod:{bleedRes:20,crit:-4}},
  // unique: never a random drop or shop item; a location boss's first clear grants it (LOCATIONS[].bossTrinket)
