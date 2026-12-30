@@ -178,7 +178,7 @@ function* bakeLight(g,spr,x0,y0,FW,FH,o){ const sx=Math.sign(o.rimDX||0),sy=Math
 const FIGCACHE={};
 /** FIGCACHE key of a baked figure: the image plus every option that changes the bake. */
 function figKey(img,o){ const tintQ=o.tint?Math.round(o.tint/7)*7:0;
- return [img.src,o.rimWarm||'',o.rimCool||'',o.rimDX||0,o.rimDY||0,o.glow||'',tintQ,o.dim?'dim':'',o.fh].join('|'); }
+ return [img.src,o.rimWarm||'',o.rimCool||'',o.rimDX||0,o.rimDY||0,o.glow||'',tintQ,o.dim?'dim':'',o.sup?'sup':'',o.fh].join('|'); }
 function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young end
  const tintQ=o.tint?Math.round(o.tint/7)*7:0;
  const key=figKey(img,o);
@@ -196,7 +196,7 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
   g.drawImage(sil,x0+Math.cos(a)*2.8*u,y0+Math.sin(a)*2.8*u,FW,FH);}
  g.restore();
  const spr=brightSprite(img);
- if(tintQ)g.filter=`hue-rotate(${tintQ}deg)`;
+ if(tintQ||o.sup)g.filter=`hue-rotate(${tintQ}deg)${o.sup?' brightness(.74) saturate(.8)':''}`;
  if(o.dim){ // non-targets: darkened and drained at FULL alpha (not a faded ghost)
   g.filter=(tintQ?`hue-rotate(${tintQ}deg) `:'')+'brightness(.42) saturate(.35)';
   g.drawImage(spr,x0,y0,FW,FH); }

@@ -200,7 +200,8 @@ function enemyXs(list){ const n=list.length,base=list.map((u,i)=>enemyPos(i).x);
    if(right>VW-m){ const k=Math.max(.55,(VW-m-ws[n-1]/2-x0)/tot); for(let i=0;i<d.length;i++)d[i]=Math.max(d[i]*k,L.spacing*.7); } } }
  const out=[x0]; for(let i=0;i<d.length;i++)out.push(out[i]+d[i]);
  return out; }
-function UH(u){ const base=L.sprite*(u.side==='enemy'&&ENEMIES[u.key].tall?ENEMIES[u.key].tall:u.big?1.16:u.small?.74:1)*(u.scale||1);
+function UH(u){ const own=(u.scale||1)*(u.sup?TUNE.superior.size:1);
+ const base=L.sprite*(u.side==='enemy'&&ENEMIES[u.key].tall?ENEMIES[u.key].tall:u.big?1.16:u.small?.74:1)*own;
  // reserve real headroom above the sprite for the whole stat plate, so the
  // plate sits clear of the body instead of stacking down over head and torso
  const refY=u.homeY!=null?u.homeY:(u.y!=null?u.y:FLOOR);
@@ -208,7 +209,7 @@ function UH(u){ const base=L.sprite*(u.side==='enemy'&&ENEMIES[u.key].tall?ENEMI
  if(PORTRAIT&&EXP&&EXP.combat)cap=refY-L.stageTop-combatPlateHeight(u.side)-(compactCombatRanks()?11:13);
  // enemies: keep the drawn width (height x aspect) under maxW sprite-heights (data-enemies.js, default .7), so wide art is shrunk
  const en=u.side==='enemy'?ENEMIES[u.key]:null,iw=en?IMG[u.img]:null;
- if(en&&iw&&iw.naturalWidth)cap=Math.min(cap,(en.maxW||.7)*L.sprite*(u.scale||1)*iw.naturalHeight/iw.naturalWidth);
+ if(en&&iw&&iw.naturalWidth)cap=Math.min(cap,(en.maxW||.7)*L.sprite*own*iw.naturalHeight/iw.naturalWidth);
  // wide sprites (the Hound) must not clip at the portrait edge ranks
  if(PORTRAIT){ const im=IMG[u.img];
   if(im&&im.naturalWidth&&im.naturalHeight)

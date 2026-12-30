@@ -65,6 +65,7 @@ Rules: DESIGN-LOCATIONS. Found at their camp; quests are posted over time; the s
 
 ## Fights
 - **Turns and ranks**, aim preview, move, pass, flee (never from a boss), provisions in a fight. SUBSYSTEMS "Combat" · `combat` `combat-actions` `combat-effects` `combat-flow`
+- **Superiors**: from `TUNE.superior.from` on one ordinary foe of a fight may be a stronger one of its kind with its own name, the likelier the further the camp; beating it gives the party HP, calm and gold. DESIGN-FOES · `combat-foes` (`supRise`, `supBeaten`) `data-enemies` (`SUPERIORS`)
 - **Foes**: 32 kinds, how they choose, and **big attacks told by a shadow** a round ahead (blow, hunt, dread, drag; stun, guard, step away). A foe stands **open** after a drag, a stun in time or a guard. DESIGN-FOES · `data-enemies` `combat-foes` `scene-omens`
 - **Barks and narrator**. TEXTS · `data-narration`
 

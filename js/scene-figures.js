@@ -209,7 +209,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   alpha,rot,sway:u.dead?0:sway, // idle/crouch move the upper body; feet stay planted
   flash:u.flash,ring,ringAlpha:ringPulse,
   ringDash:(isTarget&&!hot)||threatened||(isHover&&!isActive),death,ringDouble:hot||(isActive&&!isTarget&&!threatened),
-  flip:!!(u.act&&u.act.flip||u.flee&&u.flee.flip),tint:u.tint||0,down:!!u.dd,dim,
+  flip:!!(u.act&&u.act.flip||u.flee&&u.flee.flip),tint:u.tint||0,down:!!u.dd,dim,sup:!!u.sup,
   // the lantern hangs between the lines: its light falls on the front ranks (their rank as the fight began, so a
   // change of places never bakes a figure anew); the dim variant has no light, so it shares one cache entry
   ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
@@ -225,7 +225,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
 }
 /* Queue the unit nameplate and target/active marker. */
 /** The short name on a plate. */
-function unitLabel(u){ return u.side==='hero'?u.name.split(' ')[0]:{servant:Tx('Servant'),ghoul:Tx('Ghoul'),hound:Tx('Hound'),
+function unitLabel(u){ return u.side==='hero'?u.name.split(' ')[0]:u.sup?u.name:{servant:Tx('Servant'),ghoul:Tx('Ghoul'),hound:Tx('Hound'),
  widow:Tx('Widow'),
  doll:Tx('Doll'),revenant:Tx('Revenant'),leech:Tx('Leech'),steward:Tx('Steward'),perkmistr:Tx('Perkmistr')}[u.key]||u.name; }
 function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,t,dt,rm){
@@ -249,7 +249,7 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
   const danger=lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null;
   const hotT=isTarget&&C.selSkill!=null&&(hitsMany(curSkill())||s.hoverUid===u.uid||s.selTargetUid===u.uid);
   const plate=drawPlate(ctx,{x:plateX,headY:plateHeadY,label,
-   labelCol:u.dd?'#ff7a6a':lowHp?'#ff9b8a':null,unit:u,chips:statusChips(u),accent,danger,
+   labelCol:u.dd?'#ff7a6a':lowHp?'#ff9b8a':u.sup?'#f2ae4e':null,unit:u,chips:statusChips(u),accent,danger,
    accentW:isActive?2.8:hotT?3.2:isTarget||threatened?2.2:1.8,alpha:u.plateA,
    reserve:true,pred,t,rm,dx:rm?0:Math.sin(t*70)*(u.flash||0)*3}); // plate shakes with its victim
   const marker=isTarget?(u.side==='hero'?'#6effbe':'#ff7a5c'):threatened?'#ff5a4a'

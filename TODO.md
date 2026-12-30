@@ -1,5 +1,8 @@
 # TODO
 
+> **PŘED SLOUČENÍM SUPERIORŮ DO `main`: PŘIPOMENOUT VLASTNÍKOVI V CHATU NOVÉ KRESBY.** (Vlastník, 2026-12-30: „Remind me in this chat before this is merged to main to bring new drawings.“)
+> Superiorové (`docs/DESIGN-FOES.md`) jsou na větvi `claude/eloquent-hopper-6rwbdx` a zatím používají kresbu svého druhu, jen větší a tmavší. Neslučovat, dokud vlastník kresby nedodá nebo neřekne, že počkají.
+
 Otevřené úkoly. Pravidla, která už platí, jsou v `docs/DESIGN-*.md`, naměřená čísla v `docs/BALANCE-DATA.md`, co se kdy udělalo v `git log`.
 
 1. **Konec hry a otevřené vyvážení** (dole): finální lokace, pozdní zlato. Hlavní směr.

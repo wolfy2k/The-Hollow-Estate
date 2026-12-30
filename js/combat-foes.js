@@ -15,6 +15,21 @@ const liveHeroes=()=>EXP.combat.heroes.filter(h=>!h.dead);
 /** How many of the hero's attacks and aids work from a rank (1 = front). */
 const skillsAt=(h,rank)=>skillsOf(h).filter(sk=>sk.from.includes(rank)&&skillReady(h,sk)).length;
 
+/* ---- superiors (TUNE.superior, names in SUPERIORS) ---- */
+/** Foe `u` is a superior: its name and its HP. Its damage: unitStats, its shadows: omenTurn, its size: UH. */
+function supMake(u){ u.sup=true; u.name=SUPERIORS[u.key]; u.hp=u.maxHp=u.dispHp=Math.round(u.maxHp*TUNE.superior.hp); }
+/** A new fight: maybe one of its ordinary foes is a superior, the likelier the further the camp. */
+function supRise(es){ const T=TUNE.superior,lv=foeLevel(),l=es.filter(u=>SUPERIORS[u.key]),[a,b]=T.chance; if(lv<T.from||!l.length)return;
+ if(Math.random()<a+(b-a)*clamp(lv/T.full,0,1))supMake(pick(l)); }
+/** On its card. */
+const supWords=()=>Tx('A superior: +{hp}% HP, +{dmg}% damage, and its shadow falls more often.',
+ {hp:Math.round((TUNE.superior.hp-1)*100),dmg:Math.round((TUNE.superior.dmg-1)*100)});
+/** The fight was won and a superior is among the dead: the party takes heart. Returns the line for the spoils ('' = there was none). */
+function supBeaten(C){ const T=TUNE.superior; if(!C.sup)return '';
+ partyHeroes().forEach(h=>{ h.hp=Math.min(maxHp(h),Math.round(h.hp+maxHp(h)*T.heal)); h.stress=Math.max(0,h.stress-T.calm); });
+ return Tx('{who} is beaten and the party takes heart: +{heal}% HP, −{calm} stress.',
+  {who:SUPERIORS[C.sup],heal:Math.round(T.heal*100),calm:T.calm}); }
+
 /* ---- an ordinary turn ---- */
 /** Foes that show what they are up to and think as they always did: everybody in a boss's room, and the White Alpha anywhere. */
 const plainIntent=u=>isBossFight()||u.key==='alpha';
@@ -91,7 +106,8 @@ function omenLost(u){ const C=EXP.combat,o=C&&C.omen; if(!o||o.to!==u.uid)return
 /** This foe's turn, if a shadow has anything to do with it: true = the turn is taken. */
 function omenTurn(u){ const C=EXP.combat,o=C.omen; if(o&&o.by===u.uid)return omenStrike(u,o);
  const rest=u.omenRest; u.omenRest=false;
- const p=fateCast(u,()=>o||rest||isBossFight()||!FOE_KIND[u.key]||Math.random()>=TUNE.omen.chance?null:omenPlan(u)); if(!p)return false;
+ const chance=u.sup?TUNE.superior.omen:TUNE.omen.chance;
+ const p=fateCast(u,()=>o||rest||isBossFight()||!FOE_KIND[u.key]||Math.random()>=chance?null:omenPlan(u)); if(!p)return false;
  omenCast(u,p); return true; }
 async function omenCast(u,p){ const C=EXP.combat,first=!C.omenSeen,band=torchBand(); C.omenSeen=true;
  C.omen={by:u.uid,...p,acts:0,age:0,fast:!first}; C.omenGone=null; u.nextSkill=null;
