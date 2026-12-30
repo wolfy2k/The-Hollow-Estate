@@ -47,7 +47,8 @@ function rosterFoot(n){ return !UI.rosOpen?''
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
- const ls=old?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
+ const at=q=>{ const e=old&&old.querySelector(q); return e?e.scrollTop:0; }; // with nobody left there is neither list nor page
+ const ls=at('.ros-list'),ds=same?at('.ros-detail'):0;
  if(!same){ UI.trkPick=null; UI.skillAt=undefined; } // a trinket half swapped does not wait for another hero or another visit
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;
  const rest=G.roster.filter(x=>x.resting).length,aff=G.roster.filter(x=>x.affliction).length;
@@ -59,11 +60,11 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
    spare?Txn(spare,'{n} spare trinket','{n} spare trinkets'):''])})}
   ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${heroSortHTML()}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
-   :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
-    +uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}
+   :`<div class="ros-none">${pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))}
+    ${uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}</div>`}
   ${rosterFoot(s.length)}</div>`,'villageRoster');
  const n=$('#modal-root .ros'); if(n&&h){ n.querySelector('.ros-list').scrollTop=ls; n.querySelector('.ros-detail').scrollTop=ds;
-  const at=s.indexOf(h),L=s.length; heroFigure(h,L>1?[s[(at+1)%L],s[(at+L-1)%L]]:[]); } }
+  const i=s.indexOf(h),L=s.length; heroFigure(h,L>1?[s[(i+1)%L],s[(i+L-1)%L]]:[]); } }
 /** Show a hero (from the list: 'pick', from the map: none, a redraw: 'again'); on a phone this opens the hero page. */
 function heroDetail(id,from){ const h=heroById(id); if(!h)return;
  if(from!=='again'){ SFX.click(); UI.heroAsk=UI.trkPick=null; UI.skillAt=undefined; UI.rosOpen=true; }
