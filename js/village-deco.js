@@ -82,7 +82,6 @@ function villagePaths(houses,portrait){
  *  moves nothing that is not in its way. What changes from week to week is in village-weekly.js. */
 function villageDecor(houses,portrait,rich,seed){
  const P=villagePaths(houses,portrait),out=[],used=new Set(),lamps=[],cand=[],S=VSTYLE.stage[villageStage()];
- const g=villageGrowth(),next=VSTYLE.stage[Math.min(2,villageStage()+1)].lamps,most=Math.round(S.lamps+(next-S.lamps)*(g%1));
  for(let y=0;y<VGRID;y++)for(let x=0;x<VGRID;x++){ const k=x+','+y; if(P.occ.has(k)||P.cells.has(k))continue;
   const rnd=villageRng(villageHash(seed+k)); cand.push({x,y,k,r:rnd(),rnd}); }
  cand.sort((a,b)=>a.r-b.r);
@@ -92,7 +91,7 @@ function villageDecor(houses,portrait,rich,seed){
   used.add(c.k); out.push(mk(c,c.rnd)); m++; } };
  const apart=(c,L)=>near(c,P.cells)&&L.every(l=>Math.hypot(l[0]-c.x,l[1]-c.y)>=2.2),later=/** @type {number[][]} */([]),spots=new Set();
  for(const c of cand)if(later.length<VSTYLE.stage[2].lamps&&apart(c,later)){ later.push([c.x+.5,c.y+.62]); spots.add(c.k); } // a Town's
- take(Math.min(most,2+(rich/3|0)),c=>spots.has(c.k), // they come one by one, and the well leaves room for all, so it never has to move
+ take(Math.min(villageCap('lamps'),2+(rich/3|0)),c=>spots.has(c.k), // one by one; the well leaves room for all, so none ever pushes it away
   c=>{ const l={t:'lamp',x:c.x+.5,y:c.y+.62,torch:villageStage()===0,v:lamps.length%2}; lamps.push(l); return l; });
  take(1,c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3&&near(c,P.cells)&&!spots.has(c.k),c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
  take(Math.min(3,1+(rich/7|0)),c=>c.x>0&&c.x<VGRID-1&&!P.occ.has(c.x+','+(c.y-1))&&!P.occ.has(c.x+','+(c.y-2))&&near8(c,P.occ),
@@ -101,7 +100,7 @@ function villageDecor(houses,portrait,rich,seed){
   &&out.every(f=>f.t!=='fence'||Math.hypot(f.x-c.x,f.y-c.y)>=3.5),
  
   (c,rnd)=>({t:'fence',x:c.x,y:c.y,h:true,k:S.fences[(rnd()*S.fences.length)|0]}));
- let pi=0; take(S.props,c=>c.y<VGRID-1&&(near8(c,P.occ)||near(c,P.cells)), // barrels, a woodyard, a shrine
+ let pi=0; take(villageCap('props'),c=>c.y<VGRID-1&&(near8(c,P.occ)||near(c,P.cells)), // barrels, a woodyard, a shrine
   (c,rnd)=>({t:'prop',x:c.x+.3+rnd()*.4,y:c.y+.54+rnd()*.2,s:.19+rnd()*.06,k:[2,1,3][(pi++)%3]}));
  return {items:out,paths:P}; }
 /** Tells how much open ground (1 = clearing, 0 = forest) a world point has. STATIC: depends only on position and orientation

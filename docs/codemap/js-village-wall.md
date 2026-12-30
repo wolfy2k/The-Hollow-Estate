@@ -1,4 +1,4 @@
-# js/village-wall.js · 189 lines
-The old wall that joins the Road Gate and runs into the woods on both sides. It follows the village stage: a Hamlet has what the
-Consts: VWALL:10 VRUIN:13 VTOWER:17
-Functions: vTowerPic:24 vWallAt:26 vWallOpen:30 vWallSide:33 vWallHit:36 vWallWay:40 vWallHigh:46 vWallItems:50 vWallSite:60 vStone:66 vWallSnow:72 vWallRubble:80 vWallAcross:85 vAlongHigh:106 vWallShape:109 vAlongFace:112 vAlongEnd:121 vAlongTop:125 vAlongBlock:140 vWallAlong:148 vWallTower:165 vWallFlag:172 vWallWorks:177 vWallPiece:188
+# js/village-wall.js · 223 lines
+The old wall that joins the Road Gate and runs into the woods on both sides. It follows the village: a Hamlet has what the years
+Consts: VWALL:12 VRUIN:15 VGAPS:19 VTOWER:21 VSTAKE:198
+Functions: vTowerPic:28 vWallAt:30 vWallOpen:34 vWallSide:37 vWallHit:40 vWallWay:44 vWallHigh:50 vWallItems:54 vWallSite:69 vStone:75 vWallSnow:81 vWallRubble:89 vWallAcross:94 vAlongHigh:115 vWallShape:118 vAlongFace:121 vAlongEnd:130 vAlongTop:134 vAlongBlock:149 vWallAlong:157 vWallTower:174 vWallFlag:181 vWallWorks:186 vWallStake:200 vWallStakes:207 vWallHeap:217 vWallPiece:222

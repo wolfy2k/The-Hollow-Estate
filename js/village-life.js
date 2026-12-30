@@ -113,8 +113,8 @@ function villageSpawnWalker(geo,gen,mid){
  if(k.f&&FR(0,1)<.34&&_vWalkN<villageWalkMax()){ const dog=FR(0,1)<.52;
   villageWalkOne(w,geo,pts,{kind:dog?'dog':'child',sz:dog?.68:.68,sp:k.sp},d0+1.05/k.sp*1000*FR(.52,.78),gen); } }
 
-/** Most walkers at once: grows with the village stage; after a death fewer leave their houses. */
-function villageWalkMax(){ return Math.round(VSTYLE.stage[villageStage()].walkers*(villageMood().grief?.6:1)); }
+/** Most walkers at once: grows with the village; after a death fewer leave their houses. */
+function villageWalkMax(){ return Math.round(villageCap('walkers')*(villageMood().grief?.6:1)); }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 const _vWalks=/** @type {Set<Animation>} */(new Set());
 /** End every walk: before the map is drawn anew and when the village is left. The walks of figures that are no longer on the

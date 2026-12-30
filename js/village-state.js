@@ -98,14 +98,22 @@ let _vStageForce=null;
 function villageStage(){ if(_vStageForce!==null)return _vStageForce;
  const {own,lv}=villageBuilt(); let s=0; TUNE.growth.stages.forEach((st,i)=>{ if(own>=st.charters&&lv>=st.levels)s=i; }); return s; }
 /** How far the village has come without jumps, 0 to 2 (1 = just a Village, 2 = the Town): every house and level moves it on.
- *  The lamps and the lanes follow it. */
+ *  The lamps, the lanes, the props and the people about follow it. In the Hamlet most of it comes from the buildings (from the third to
+ *  the ninth, about one a week), because the upgrades come late (owner 2026-12-30: the start was dull). */
 function villageGrowth(){ const s=villageStage(); if(_vStageForce!==null||s>1)return s;
  const {own,lv}=villageBuilt(),[,V,T]=TUNE.growth.stages;
- return s+Math.min(.99,s?(lv-V.levels)/(T.levels-V.levels):(Math.min(1,own/V.charters)+Math.min(1,lv/V.levels))/2); }
-/** How much of the next wall stands, 0 to 1, from the Road Gate outwards. The Hamlet leaves its ruin alone at first (owner 2026-12-30):
- *  the builders start only with the fourth charter and the first upgrade. In the Village they raise the mended wall to the Town's. */
+ if(s)return s+Math.min(.99,(lv-V.levels)/(T.levels-V.levels));
+ return .6*clamp((own-2)/7,0,1)+.4*Math.min(1,lv/V.levels)*.99; }
+/** A cap of VSTYLE.stage (lamps, props, walkers) on its way to the next stage's. */
+function villageCap(k){ const s=villageStage(),S=VSTYLE.stage,a=S[s][k];
+ return Math.round(a+(S[Math.min(2,s+1)][k]-a)*(villageGrowth()%1)); }
+/** How much of the next wall stands, 0 to 1, from the Road Gate outwards. The Hamlet leaves its ruin alone at first (owner 2026-12-30),
+ *  then closes the gaps with stakes (villageStakes); the masons start with the second upgrade. In the Village they raise the wall. */
 function villageWallWork(){ const s=villageStage(); if(_vStageForce!==null||s>1)return 0; if(s)return villageGrowth()-1;
- const {own,lv}=villageBuilt(),V=TUNE.growth.stages[1]; return clamp(Math.min((own-3)/(V.charters-3),lv/V.levels),0,1); }
+ const {own,lv}=villageBuilt(),V=TUNE.growth.stages[1]; return own<V.charters?0:clamp((lv-1)/(V.levels-1),0,1); }
+/** The Hamlet's own work on the ruin, a step with every building: 1 = the third, the fallen stones are gathered; then a gap is
+ *  staked with each (VGAPS). */
+function villageStakes(){ return _vStageForce!==null||villageStage()?0:clamp(villageBuilt().own-2,0,1+VGAPS.length); }
 /** Has this building been paid for once (its charter survives demolition)? */
 function villageOwned(id){ return villageData().owned.includes(id); }
 /** Gold to raise a building now: free once owned, else its VBUILD cost. */

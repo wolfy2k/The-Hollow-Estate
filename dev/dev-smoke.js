@@ -1222,19 +1222,22 @@
       } finally { w.villageWalkFrames = real; UI.vBox = null; UI.visitGo = null; _vPage = null; }
       return raw > 50 || 'the guard was not put to the test: ' + raw;
     });
-    await step('village growth in between: the ruin is left alone at first, then every house and upgrade moves wall, lanes and lamps on a little, never back', async () => {
+    await step('village growth in between: the ruin is left alone at first, then staked with every house, then every house and upgrade moves wall, lanes and lamps on a little, never back', async () => {
       await DEV.toVillage({}); const force = _vStageForce, own = G.village.owned, ups = { ...G.upgrades }, ids = VBUILD.map(b => b.id), keys = Object.keys(G.upgrades);
       const houses = villageHouses(), at = (n, lv) => { G.village.owned = ids.slice(0, n); keys.forEach((k, i) => G.upgrades[k] = (lv / 6 | 0) + (i < lv % 6 ? 1 : 0)); };
       const has = /** @type {Record<string, number[]>} */ ({}); for (const id of ids) if (houses[id]) has[id] = houses[id];
       try { _vStageForce = null; // houses that stand count as paid: take them down for this
         for (const portrait of [false, true]) { const geo = { ...villageGeo(), portrait }; let was = null;
-          for (const [n, lv] of [[2, 0], [3, 3], [9, 0], [4, 1], [6, 2], [6, 4], [8, 7], [9, 11], [10, 16], [10, 18]]) {
+          for (const [n, lv] of [[2, 0], [3, 3], [4, 1], [5, 1], [7, 1], [9, 1], [6, 2], [9, 3], [6, 4], [8, 7], [9, 11], [10, 16], [10, 18]]) {
             for (const id of ids) delete houses[id]; at(n, lv); G.village.houses = {};
             const w = vWallItems(geo), new1 = w.filter(o => o.d != null && o.stage > villageStage()).length, sites = w.filter(o => o.works).length;
             const all = villageDecor(has, portrait, n + lv, 'x').items, lamps = all.filter(o => o.t === 'lamp').map(o => o.x + ',' + o.y), g = villageGrowth();
             const well = all.filter(o => o.t === 'prop' && o.k === 4).map(o => o.x + ',' + o.y).join(); if (was && well !== was.well) return `${n} houses, ${lv} upgrades: the well moved`;
-            if ((n < 4 || !lv) && (new1 || sites || w.some(o => o.stage))) return `${n} houses, ${lv} upgrades: the builders are at the ruin already`;
-            if (n === 4 && (!new1 || sites !== 2)) return `the work on the wall does not start: ${new1} pieces, ${sites} scaffolds`;
+            if ((n < 6 || lv < 2) && (new1 || sites || w.some(o => o.stage))) return `${n} houses, ${lv} upgrades: the masons are at the ruin already`;
+            if (n === 6 && lv === 2 && (!new1 || sites !== 2)) return `the work on the wall does not start: ${new1} pieces, ${sites} scaffolds`;
+            const stakes = w.filter(o => o.stakes).length, heap = w.filter(o => o.heap).length; // the third house: the stones; then a gap with each
+            if (lv < 2 && stakes !== clamp(n - 3, 0, VGAPS.length)) return `${n} houses: ${stakes} gaps are staked`;
+            if (heap !== (n > 2 && !villageStage() ? 1 : 0) || (villageStage() && stakes)) return `${n} houses, ${lv} upgrades: ${heap} heaps, ${stakes} stakes`;
             if ((villageStage() === 2 || lv === 4) && sites) return 'a scaffold at a finished wall';
             if (w.some(o => o.d && o.stage > w.find(q => q.s === o.s && q.d != null && Math.abs(q.d - o.d + VWALL.chunk) < .01).stage)) return 'the wall does not grow from the gate';
             if (was && n >= was.n && lv >= was.lv && (g < was.g || was.lamps.some(l => !lamps.includes(l)))) return `${n} houses, ${lv} upgrades: the village went back`;
