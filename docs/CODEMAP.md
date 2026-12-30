@@ -14,8 +14,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
 - js/data-narration.js (213) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (63) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (296) Central balance, threshold, chance and combat-timing constants.
-- js/data-tuning.js (287) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (297) Central balance, threshold, chance and combat-timing constants.
 - js/data-prisons.js (102) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares
 - js/data-summit.js (175) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
@@ -169,8 +168,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/combat.js (212) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-rules.js (132) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
 - js/combat-actions.js (156) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
-- js/combat-effects.js (152) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
-- js/combat-effects.js (150) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
+- js/combat-effects.js (153) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-foes.js (148) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
 - js/combat-flow.js (345) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/replay.js (135) A recorded fight (js/record.js) played again on the real stage, opened from the Archive. It is drawn by the very code of a fight: the
@@ -208,8 +206,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-visits.js (295) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (385) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:69 WorkSite:89 LangPack:97 Named:99 Skill:101 HeroClass:104 Curio:109 Unit:112 Provision:139 Mission:143 Place:152 RoadLeg:154 Msg:160 GainChip:162 Omen:166 Combat:168 Room:178 Wager:203 PersonChoice:207 Person:208 Expedition:210 Game:250 Book:297 BookWeek:298 BookTrip:300 FightLine:305 RouteStop:307 WayRecord:309 FightAct:314 FightRecord:317 Replay:323 BuildJob:330 VisitState:336 VisitRow:344 VisitOpt:345 Visitor:346 UIState:352
-- dev/types.d.ts (385) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:69 WorkSite:88 LangPack:96 Named:98 Skill:100 HeroClass:103 Curio:108 Unit:111 Provision:142 Mission:146 Place:155 RoadLeg:157 Msg:163 GainChip:165 Omen:169 Combat:171 Room:182 Wager:207 PersonChoice:211 Person:212 Expedition:214 Game:254 Book:301 BookWeek:302 BookTrip:304 FightLine:309 RouteStop:311 WayRecord:313 FightAct:318 FightRecord:321 Replay:327 BuildJob:334 VisitState:340 VisitRow:344 VisitOpt:345 Visitor:346 UIState:352
+- dev/types.d.ts (390) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:69 WorkSite:89 LangPack:97 Named:99 Skill:101 HeroClass:104 Curio:109 Unit:112 Provision:143 Mission:147 Place:156 RoadLeg:158 Msg:164 GainChip:166 Omen:170 Combat:172 Room:183 Wager:208 PersonChoice:212 Person:213 Expedition:215 Game:255 Book:302 BookWeek:303 BookTrip:305 FightLine:310 RouteStop:312 WayRecord:314 FightAct:319 FightRecord:322 Replay:328 BuildJob:335 VisitState:341 VisitRow:349 VisitOpt:350 Visitor:351 UIState:357
 
 ## css/
 - css/base.css (617) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -218,5 +215,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:858 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:868 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 27573 lines in 176 files.
-Total JS: 27359 lines in 176 files.
+Total JS: 27635 lines in 177 files.
