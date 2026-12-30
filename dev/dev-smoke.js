@@ -168,7 +168,7 @@
       G.roster = Array.from({ length: rosterCap() }, () => newHero('knight')); villageModal('coach'); if (!foot().disabled || !/full/.test(box('.foot-info .warn').textContent)) return 'a full roster can hire';
       G.coach = []; villageModal('coach'); const none = !!box('.foot') || !box('[data-act="shuffleCoach"]'); closeModal(); return !none || 'an empty coach'; });
     await step('stagecoach, upright phone: the arrows, the way back and Recruit stand in one row at the foot, as in the Roster', async () => {
-      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
       await toHub({}); G.gold = 0; G.coach = [newHero('cantor', 0), newHero('witch', 2)]; villageHouse('coach'); const box = q => $('#modal-root .coach ' + q), seen = e => !!e && e.getClientRects().length > 0;
       if (seen(box('.foot')) || seen(box('.ros-detail'))) return 'it does not start with the list'; const l = G.coach; box(`.ros-row[data-a1="${l[0].id}"]`).click();
       if ($$('#modal-root .hp-head :is(.ros-nav,.ros-back)').some(seen)) return 'arrows above the hero too';
@@ -347,8 +347,8 @@
       closeModal(); return true;
     });
     await step('windows, upright phone: a tall one starts at the top bar, no strip of the map above it', async () => {
-      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
-      await toHub(); const bar = () => $('.topbar').getBoundingClientRect().bottom, bad = [];
+      if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      await toHub({}); const bar = () => $('.topbar').getBoundingClientRect().bottom, bad = [];
       const see = (name, el) => { const gap = el.getBoundingClientRect().top - bar(); if (gap > 1.5 && gap < innerHeight * .15) bad.push(name + ' ' + Math.round(gap)); return gap; };
       gotoEmbark(); if (see('Road Gate', $('#modal-root .modal')) > 1.5) bad.push('Road Gate is not full');
       rosterDialog(); if (see('Roster', $('#modal-root .modal')) > 1.5) bad.push('Roster is not full');
@@ -624,6 +624,11 @@
       if (partyHeroes()[1].cls !== fresh || G.roster.length !== n) return 'replace failed: ' + partyHeroes().map(h => h.cls);
       devSetClass(before[0]); const now = partyHeroes().map(h => h.cls);
       return (now[0] === fresh && now[1] === before[0]) || 'swap failed: ' + now;
+    });
+    await step('roster: with nobody left the page stands, also drawn again (a turned phone)', async () => {
+      await toHub({}); G.roster = []; rosterDialog(); rosterDialog(); const p = $('#modal-root .ros-none');
+      if (!p || !p.querySelector('[data-a1="coach"]')) return 'no way to the Stagecoach';
+      return p.querySelector('p').getBoundingClientRect().left - $('#modal-root .ros').getBoundingClientRect().left > 10 || 'the words stick to the edge';
     });
     await step('dev menu: every hero discovered, and a class the roster lacks hired', async () => {
       await toHub({ estate: 1 }); const c = devMissing().find(x => !classAvailable(x)), n = G.roster.length;
@@ -979,7 +984,9 @@
       if (hitDoor(on) !== d.id) return 'the sign slid away from between the fingers';
       const was = LOOK.x; ev('pointerdown', x, y); ev('pointermove', x + 20, y); ev('pointerup', x + 20, y); if (s.busy || Math.abs(LOOK.x - was - 20) > .5) return `a drag moved the stage by ${LOOK.x - was}, walking: ${s.busy}`;
       ev('pointerdown', x + 20, y); ev('pointerup', x + 20, y); if (!s.busy) return 'a tap on the enlarged sign does not march';
-      return !cv.style.transform || 'the party walks out of an enlarged stage';
+      if (cv.style.transform) return 'the party walks out of an enlarged stage';
+      lookTo(2, -80, -80); dispatchEvent(new Event('resize')); if (LOOK.z !== 2) return 'an address bar ends the zoom';
+      _lookW = innerWidth + 1; dispatchEvent(new Event('resize')); return LOOK.z < 1.01 || 'a turned phone looks at bare ground';
     });
     await step('quiet bar: a tap beside a button does nothing, a tap above the bar reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
@@ -1033,7 +1040,7 @@
     });
     await step('message panel, upright phone: standing on the dock, pushed up when buttons come', async () => {
       await toExterior({ depth: '2' });
-      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
       await waitFor(() => !scene().busy, 4000);
       const el = $('#msg'), dock = $('#dock'), gap = () => dock.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
       const settle = ok => waitFor(() => Math.abs(gap()) < 1.5 && ok(), 1500); MSG.events = []; MSG.tips = [];
@@ -1047,7 +1054,7 @@
       await waitFor(() => !scene().busy, 15000); return ok;
     });
     await step('a fight begins, upright phone: the ground, the upper row and the room stay where they are', async () => {
-      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
       const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const lines = () => [L.stageTop, FLOOR, EFLOOR, isExterior() ? extHorY() : intGeo().key].join(' ');
       for (const [where, go] of /** @type {[string, () => any][]} */ ([['road', () => toExterior({ depth: '2' })], ['estate', () => toExplore({})]])) {

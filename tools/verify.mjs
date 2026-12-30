@@ -28,7 +28,7 @@ const partsOf = s => FILTER[s] || [s], PARTS = ALL.flatMap(partsOf);
 const TESTS = {
   'dev/dev-smoke.js': { smokeCampaign: 'hub', smokeFights: 'combat', smokeRoad: 'exterior', smokeCamps: 'camp', smokeVillage: 'village' },
   'dev/dev-checks.js': { smokeLocationsAndQuests: 'location', smokeSaves: 'save', smokeEconomy: 'economy', controlChecks: 'keyboard',
-    combatItemsCheck: 'keyboard', expeditionLayoutCheck: 'keyboard', portraitControlsCheck: 'keyboard' },
+    combatItemsCheck: 'keyboard', turnedCheck: 'keyboard', phoneFightCheck: 'phone', expeditionLayoutCheck: 'keyboard', portraitControlsCheck: 'keyboard' },
 };
 /* First matching rule wins. [pattern, suites or parts of them it needs]. [] = check only. */
 const RULES = [
