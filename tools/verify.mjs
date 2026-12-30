@@ -41,6 +41,7 @@ const RULES = [
   [/^dev\/dev-errand\.js$/, ['errand']],
   [/^dev\/dev-wager\.js$/, ['wager']],
   [/^dev\/dev-keeps\.js$/, ['save']],
+  [/^dev\/dev-looks\.js$/, ['village', 'location', 'exterior', 'phone']],
   [/^dev\/dev-road\.js$/, ['ways']],
   [/^dev\/dev-people\.js$/, ['people']],
   [/^dev\/dev-(works|archive)\.js$/, ['economy']],

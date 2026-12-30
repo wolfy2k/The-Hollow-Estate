@@ -1,4 +1,4 @@
-# js/scene-ahead.js · 119 lines
+# js/scene-ahead.js · 123 lines
 What the party meets next is made ready before it comes: the finds, camps and shelters behind the boards of the signpost, the
 Consts: AHEAD:18
-Functions: aheadLate:21 aheadJob:24 picAhead:26 aheadPace:30 aheadFrame:36 aheadPart:43 aheadWork:47 aheadGo:49 aheadStep:53 runSteps:57 aheadProp:60 partyAhead:66 stageAhead:71 aheadBehind:95 savedAhead:103 departAhead:110
+Functions: aheadLate:21 aheadJob:24 picAhead:26 aheadPace:30 aheadFrame:36 aheadPart:43 aheadWork:47 aheadGo:49 aheadStep:53 lineDone:57 runSteps:61 aheadProp:64 partyAhead:70 stageAhead:75 aheadBehind:99 savedAhead:107 departAhead:114

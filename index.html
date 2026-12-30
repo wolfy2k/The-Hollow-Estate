@@ -87,7 +87,7 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['clock','core','fixtures','smoke','checks','keeps','skills','foes','wager','road','people','errand','mine','summit','works','archive','replay','visits','perf','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['clock','core','fixtures','smoke','checks','keeps','looks','skills','foes','wager','road','people','errand','mine','summit','works','archive','replay','visits','perf','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/pictures.js"></script>
 <script src="js/i18n.js"></script>
