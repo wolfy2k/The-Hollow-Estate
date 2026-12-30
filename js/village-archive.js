@@ -25,10 +25,8 @@ const BOOK_VISITS=/** @type {Record<string,string>} */({
  'dice.play':Tx('A dice player came to collect. The reeve settled what the heroes owed.'),
  'soldier.train':Tx('An old soldier drilled one of the heroes until the light went.'),
  'soldier.smith':Tx('An old soldier had a word with the smith, and for a week iron was cheap.'),
- 'death.back':Tx('Death sat at our board and took all the gold. One grave is empty. I have counted twice.'),
+ 'death.back':Tx('Death sat at our board and was paid what they asked. One grave is empty. I have counted twice.'),
  'death.rest':Tx('Death made the reeve an offer, and was refused. I did not know that could be done.'),
- 'kin.take':Tx('An heir came for the sword and stayed for the rest of it. The same nose, the same bad ideas.'),
- 'kin.home':Tx('An heir was sent home with our thanks. It is the only kind thing I have written this month.'),
  'pilgrims.gifts':Tx('Pilgrims brought what they had. It was not much, and they were ashamed of it.'),
  'pilgrims.feast':Tx('There was a feast for the pilgrims. Somebody sang.'),
  'deserter.lesson':Tx('A deserter sold his notes. The drawings were poor and the advice was good.'),
@@ -38,7 +36,7 @@ const BOOK_VISITS=/** @type {Record<string,string>} */({
  'tax.pay':Tx('The Emperor’s collector was paid, and wrote us a receipt longer than this page.'),
  'tax.refuse':Tx('The Emperor’s collector left with nothing. He asked how to spell our name.'),
  'quarter.stores':Tx('A quartermaster unloaded two sledges for us. He had heard who did not come home, and asked half the price.'),
- 'quarter.man':Tx('A quartermaster left one of his escort behind with us, and drove on.'),
+ 'quarter.men':Tx('A quartermaster left some of his escort behind with us, and drove on lighter.'),
  'widow.pay':Tx('A widow came for what was owed to her, and was paid.'),
  'widow.refuse':Tx('A widow came for what was owed to her, and was turned away. I write it down all the same.')});
 const bookHouse=id=>(vBuildOf(id)||WORKSITES[id]||{n:id}).n;

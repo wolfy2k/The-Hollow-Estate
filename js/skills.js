@@ -96,7 +96,7 @@ function harmFacts(sk,st,t,tst){ const fx=sk.fx||{},out=[];
  if(fx.leechAlly)out.push(Tx('{pct}% of damage heals the most hurt ally',{pct:Math.round(fx.leechAlly*100)}));
  if(fx.killCalm)out.push(Tx('a kill calms the party: −{n} stress',{n:fx.killCalm}));
  if(fx.hpCost)out.push(Tx('costs {pct}% of own max HP',{pct:Math.round(fx.hpCost*100)}));
- if(sk.stress)out.push(Tx('+{skillStress} stress to target',{skillStress:skillStress(sk)}));
+ if(sk.stress)out.push(Tx('+{skillStress} stress to target',{skillStress:stressRoad(skillStress(sk))}));
  return out; }
 /** Every rule of a skill, one phrase each. st = the user's stats (unitStats / heroStats), t = the unit aimed at. */
 function skillFacts(sk,st,t){ const hostile=!['self','ally','allA'].includes(sk.to);

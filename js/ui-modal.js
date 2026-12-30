@@ -200,7 +200,7 @@ function helpRoad(){ return [
      +'drops <b>{pct}% of carried gold</b> and adds {retreatStress} stress. If the party falls, on the road or '
      +'in any place off it, <b>everything carried is lost</b>. In a place off the road, retreat costs the same stress and '
      +'keeps your spoils, but forfeits the quest '
-     +'reward.',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})]; }
+     +'reward.',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:stressRoad(TUNE.expedition.retreatStress)})]; }
 /** Help: ranks, shadows, fleeing, death. */
 function helpFight(){ return [
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
@@ -222,7 +222,7 @@ function helpFight(){ return [
      +'wounds but heal {pct2}% of their HP before you meet them again. A place held by foes counts as explored once they are beaten. '
      +'There is <b>no fleeing from a boss</b>, or from a prisoner’s keepers. A wiped '
      +'party ends the expedition, not the campaign — the stagecoach always brings more hopeful '
-     +'fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:TUNE.combat.fleeStressOk,fleeStressFail:TUNE.combat.fleeStressFail,pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch}),
+     +'fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:stressRoad(TUNE.combat.fleeStressOk),fleeStressFail:stressRoad(TUNE.combat.fleeStressFail),pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch}),
    Tx('<b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. '
      +'<b>Death is permanent.</b> The graveyard keeps the names.')]; }
 /** Help: stress. */
@@ -243,7 +243,7 @@ function helpLight(){ return [
      +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
      +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
      +'at a camp, and resting by its fire adds {restTorchGain}, or brings the lantern '
-     +'up to {restTorchFloor} (still Dim).',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,restTorchGain:TUNE.exterior.restTorchGain,
+     +'up to {restTorchFloor} (still Dim).',{x:stressRoad(TUNE.torch.walkStress[2]),roundStressLow:stressRoad(TUNE.torch.roundStressLow),x2:stressRoad(TUNE.torch.walkStress[1]),x3:stressRoad(TUNE.torch.walkStress[0]),oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,restTorchGain:TUNE.exterior.restTorchGain,
       far:TUNE.exterior.paths.sight[4],near:TUNE.exterior.paths.sight[3]})]; }
 /** How to Play, a chapter at a time: [the name on its button, its paragraphs]. @type {Record<string,[string,()=>string[]]>} */
 const HELP={start:[Tx('Start'),helpStart],road:[Tx('Road'),helpRoad],fight:[Tx('Fights'),helpFight],

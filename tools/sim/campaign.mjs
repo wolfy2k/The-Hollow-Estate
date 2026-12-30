@@ -5,7 +5,7 @@
      1b answer the visitor (--visits=0: never answer): the crew when gold allows, else advice; a mass for busts while the builders have work,
        else for all; a bench hero after the thief; food for the family; heirlooms towards the scarcer kind; the bet, or the heroes' game above
        30 stress; the drill for the main party's least experienced; the widow is paid when gold allows, else sent away;
-       after a disaster the quartermaster's stores (P.quarter: or 'man'); Death is always paid, the hunter's bet taken, the tax paid (P.tax: or 'refuse')
+       after a disaster the quartermaster's men (P.quarter: or 'stores'); Death is always paid, the hunter's bet taken, the tax paid (P.tax: or 'refuse')
      2 raise houses in --build order (default coach, shop, smith, tavern, guild, board, graveyard, abbey, sanitarium) when the gold
        is there; strictly in order (a dear house is saved for, not skipped)
      3 recruit arrivals until the roster holds --roster heroes (default 8), the most seasoned first: a paid veteran while the gold
@@ -31,7 +31,7 @@ import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], quarter: 'stores', home: false, visits: true, healer: true, can: new Set(), fit: 'Comfortable', bossFit: 'Hard', from: 'par', par: .65,
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], quarter: 'men', home: false, visits: true, healer: true, can: new Set(), fit: 'Comfortable', bossFit: 'Hard', from: 'par', par: .65,
   retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
@@ -94,8 +94,7 @@ function answerVisit(ctx, P, log) {
       return n >= 2 && open('swap') ? ['swap', (d > 0 ? 'c' : 'b') + n] : null; },
     dice: () => avg >= 30 && open('play') ? ['play'] : rich(T.dice.bet) && open('bet') ? ['bet'] : null,
     soldier: () => { const a = open('train') ? hs.filter(h => rows('train').includes(h.id)).sort((x, y) => x.xp - y.xp)[0] : null; return a ? ['train', a.id] : ['smith']; },
-    death: () => [open('back') ? 'back' : 'rest'],
-    kin: () => [open('take') ? 'take' : 'home'],
+    death: () => { const o = opts.find(x => x.id === 'back'); return !open('back') ? ['rest'] : o.rows ? ['back', rows('back')[0]] : ['back']; },
     pilgrims: () => [avg >= 30 && open('feast') ? 'feast' : 'gifts'],
     deserter: () => { const a = open('lesson') && rich(T.deserter.gold) ? rows('lesson')[0] : null; return a ? ['lesson', a] : ['talk']; },
     hunter: () => [rich(T.hunter.gold) && open('bet') ? 'bet' : 'game'],

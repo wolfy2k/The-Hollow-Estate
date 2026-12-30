@@ -447,7 +447,7 @@
         if (!EXP.combat || EXP.combat.phase !== ph) return 'fled from a boss';
       } finally { room.type = was; }
       askFlee(); const ask = $('#modal-root .modal'), says = ask ? ask.textContent : ''; closeModal();
-      return (!!EXP.combat && says.includes(`+${TUNE.combat.fleeStressOk} stress`)) || 'Flee does not say its price first: ' + says;
+      return (!!EXP.combat && says.includes(`+${stressRoad(TUNE.combat.fleeStressOk)} stress`)) || 'Flee does not say its price first: ' + says;
     });
     await step('flee keeps the same enemies', async () => {
       const room = EXP.map.rooms[EXP.room], keys = EXP.combat.enemies.map(u => u.key).join();

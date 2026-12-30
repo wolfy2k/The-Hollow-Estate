@@ -13,7 +13,7 @@ const peopleShort=x=>EXP.gold<x?Tx('You carry only {x}g',{x:EXP.gold}):'';
 const peopleNeeds=(kind,n)=>(EXP.prov[kind]||0)<n?Tx('Not enough in the pack'):'';
 /* What an offer costs, and how much of it there is: gold, rations, bandages. */
 const peopleHave=kind=>Tx('you have {n}',{n:EXP.prov[kind]||0});
-const peopleStress=n=>['-',Tx('Every hero takes {n} stress',{n})];
+const peopleStress=n=>['-',Tx('Every hero takes {n} stress',{n:stressRoad(n)})];
 const peopleGold=x=>['-',gFmt(x),Tx('you carry {x}g',{x:EXP.gold})];
 const peopleFood=n=>['-',Txn(n,'{n} ration','{n} rations'),peopleHave('food')];
 /* ---- Who ----

@@ -111,9 +111,9 @@ function fleeTip(){ const T=TUNE.exterior,B=TUNE.combat,pct=v=>Math.round(v*100)
   byPlace(Tx('fall back to the last crossroads'),Tx('fall back to the clearing you came from'),Tx('fall back to the room you came from')),
   Tx('drop {pct}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light',
    {pct:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch}),
-  Tx('+{fleeStressOk} stress each',{fleeStressOk:B.fleeStressOk}),
+  Tx('+{fleeStressOk} stress each',{fleeStressOk:stressRoad(B.fleeStressOk)}),
   EXP.combat.roadAmbush?Tx('these foes do not follow'):Tx('the foes hold their ground and heal {pct}% of their HP',{pct:pct(B.fledHeal)}),
-  Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:B.fleeStressFail})].join(' · '); }
+  Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:stressRoad(B.fleeStressFail)})].join(' · '); }
 /** A flight always costs something, so the Flee button asks first and names it. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
  if(isBossFight()){ SFX.deny(); msgNote(Tx('The way back is cut off. No fleeing from this one.')); return; }
@@ -122,9 +122,9 @@ function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
    Tx('Flee? {pct}% chance. On success you fall back to the clearing you came from.',p),
    Tx('Flee? {pct}% chance. On success you fall back to the room you came from.',p)),
   Tx('You drop {pct2}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light, and every hero takes +{stress} stress.',
-   {pct2:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,stress:B.fleeStressOk}),
+   {pct2:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,stress:stressRoad(B.fleeStressOk)}),
   C.roadAmbush?'':Tx('The foes hold their ground and heal {pct}% of their HP.',{pct:pct(B.fledHeal)}),
-  Tx('A failed try costs the turn and +{stress} stress.',{stress:B.fleeStressFail})].filter(Boolean).join(' '),fleeCombat,Tx('Flee')); }
+  Tx('A failed try costs the turn and +{stress} stress.',{stress:stressRoad(B.fleeStressFail)})].filter(Boolean).join(' '),fleeCombat,Tx('Flee')); }
 async function fleeCombat(){ const C=EXP.combat,s=scene(),exp=EXP;
  if(!C||C.phase!=='player'||isBossFight())return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD(); recDeed('x',1);

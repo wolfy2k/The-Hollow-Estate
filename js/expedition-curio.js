@@ -4,7 +4,8 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** Stress that gets through a hero's resistance. */
-function stressFelt(h,amt){ return Math.round(amt*(1-heroStats(h).stressRes/100)); }
+const stressRoad=n=>Math.round(n*TUNE.stress.roadMult); // what an expedition's stress comes to before a hero resists any of it
+function stressFelt(h,amt){ return Math.round(amt*TUNE.stress.roadMult*(1-heroStats(h).stressRes/100)); }
 function addStress(h,amt,why,real=stressFelt(h,amt)){
  h.stress=clamp(h.stress+real,0,TUNE.stress.max);
  // outside a fight the breaking point waits for the next arrival (settleBreaks); resting before then does not undo it

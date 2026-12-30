@@ -334,8 +334,8 @@ interface BuildJob { id: string; up?: boolean; x?: number; y?: number; plot?: nu
     mass, smith = the week they count in, heir = the week the family's eldest arrives, gift = weapon level for the next recruit,
     came = id of the eldest who has just joined, until the village has said so. */
 interface VisitState {
-  now?: { k: string; told?: boolean; goods?: Record<string, number>; wares?: string[]; fallen?: string; weapon?: number; gear?: number; level?: number; /** Death's or the tax collector's price, named as they came */ price?: number; quest?: string };
-  /** Heroes Death has sold back. */ back?: number; /** The week of the last boss the pilgrims gave thanks for. */ thanked?: number; /** Quests a deserter came for. */ failed?: string[];
+  now?: { k: string; told?: boolean; goods?: Record<string, number>; wares?: string[]; fallen?: string; weapon?: number; gear?: number; /** Death's or the tax collector's price, named as they came */ price?: number; /** What Death asks for, and which house or hero */ ask?: string; want?: string; quest?: string };
+  /** The week of the last boss the pilgrims gave thanks for. */ thanked?: number; /** Quests a deserter came for. */ failed?: string[];
   /** The first week the hunter / the tax collector may come again. */ hunter?: number; tax?: number;
   /** The hunter's bet: a new camp by this week. */ hunt?: { until: number; camp: number }; /** A bet that is over, until the village has told it. */ bet?: { won: boolean; trinket?: string };
   /** The quartermaster's stores: the last week they are open, and up to which +level gear is cheaper. */ help?: { until: number; gear: number };

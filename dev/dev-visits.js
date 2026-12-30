@@ -136,10 +136,12 @@
       G.graveyard = []; let n = 0; while (heroUpCost(h, 'weapon') === now[0] && n < 30) { passWeek(); n++; }
       return n === T0.weeks && all().join() === was.join() && !visitData().help || `open for ${n} weeks, promised ${T0.weeks}`;
     });
-    await step('visits quartermaster: or one of the escort joins, a level and a step below the fallen; no room = the reason; no discount then', async () => {
-      await DEV.toVillage({ best: '0', freeze: '1' }); G.graveyard = []; G.roster.length = 4; disaster(3, 4, 3); const n = G.roster.length; visitDo('man'); const h = G.roster[n];
-      if (!h || h.level !== 2 || h.weapon !== 3 || h.armor !== 3 || h.skill !== 3 || h.hp !== maxHp(h)) return 'who joined: ' + JSON.stringify(h); if (visitCheap() !== 1) return 'and the stores too';
-      while (G.roster.length < rosterCap()) G.roster.push(newHero('knight')); visitCome('quarter'); return !!opt('man').why && visitDo('man') === null || 'joined a full roster';
+    await step('visits quartermaster: or three of his men, in the classes of the best fallen, a level and a step of gear below; as many as fit; no discount then', async () => {
+      await DEV.toVillage({ best: '0', freeze: '1' }); G.graveyard = []; G.roster.length = 4; for (const [c, l] of /** @type {[string, number][]} */([['hunter', 1], ['witch', 4], ['cantor', 0], ['knight', 3]])) G.graveyard.push({ name: 'A B', cls: c, level: l, weapon: 4, armor: 3, skill: 0, week: G.week });
+      passWeek(); const n = G.roster.length; visitDo('men'); const got = G.roster.slice(n).map(h => [h.cls, h.level, h.weapon, h.armor, h.skill, h.hp === maxHp(h)].join());
+      if (got.join('|') !== 'witch,3,3,2,0,true|knight,2,3,2,0,true|hunter,0,3,2,0,true') return 'who joined: ' + got.join('|'); if (visitCheap() !== 1) return 'and the stores too';
+      while (G.roster.length < rosterCap() - 1) G.roster.push(newHero('knight')); visitCome('quarter'); if (opt('men').why || visitDo('men') === null || G.roster.length !== rosterCap()) return 'one place left: ' + G.roster.length;
+      visitCome('quarter'); return !!opt('men').why && visitDo('men') === null || 'joined a full roster';
     });
   }
 
@@ -153,26 +155,34 @@
     try { return await run(); } finally { TUNE.visits.chance = chance; } }
 
   async function smokeVisitCause(step) {
-    await step('visits death: comes when a veteran really fell and the gold is there, never for a recruit, a dismissed hero, three at once or too little gold', () => quiet(() => {
-      const k = () => visitNow() && visitNow().k; G.gold = T().death.min - 1; fall(4); if (k() === 'death') return 'came for too little gold'; G.gold = 9000; fall(1); if (k()) return 'came for a recruit';
-      const d = newHero('knight', 4); G.roster.push(d); UI.heroAsk = d.id; dismissYes(d.id); passWeek(); if (k()) return 'came for the dismissed'; if (disaster(3, 4) !== 'quarter') return 'three fell: ' + k();
-      fall(4); if (k() !== 'death') return 'did not come, two weeks running: ' + k(); passWeek(); return !k() && !G.graveyard.some(x => x.hero) || 'the offer or its hero stays for good';
+    /** Death can ask only for this. */
+    const only = (ask, run) => quiet(() => { G.gold = ask === 'gold' ? 9000 : 100; if (ask !== 'house') for (const id of ['tavern', 'smith', 'guild', 'abbey', 'sanitarium']) { villageDemolish(id); const v = villageData(); v.owned = v.owned.filter(x => x !== id); }
+      G.roster.forEach(h => { h.level = ask === 'hero' ? 2 : 0; }); return run(); });
+    await step('visits death: comes when a veteran really fell, gold or not; never for a recruit, a dismissed hero or three at once', () => quiet(() => {
+      const k = () => visitNow() && visitNow().k; G.gold = 0; fall(1); if (k()) return 'came for a recruit';
+      const d = newHero('knight', 4); G.roster.push(d); G.gold = 9000; UI.heroAsk = d.id; dismissYes(d.id); passWeek(); if (k()) return 'came for the dismissed'; if (disaster(3, 4) !== 'quarter') return 'three fell: ' + k();
+      G.gold = 0; fall(4); if (k() !== 'death' || visitNow().ask === 'gold') return 'a poor village: ' + JSON.stringify(visitNow()); passWeek(); return !k() && !G.graveyard.some(x => x.hero) || 'the offer or its hero stays for good';
     }));
-    await step('visits death: takes all the gold named on arrival; the hero is back with level and gear, 60 stress, a new bad quirk, resting; once each; dearer next time; a save keeps it', () => quiet(() => {
-      const n = G.roster.length, h = fall(4, { quirks: [] }); if (visitNow().k !== 'death' || visitNow().price !== 9000) return 'price ' + JSON.stringify(visitNow());
-      G.gold = 8000; if (!opt('back').why || visitDo('back') !== null) return 'spending first makes it cheaper'; G.gold = 9000; const s = normalizeSave(JSON.parse(JSON.stringify(G))); if (s.visit.now.price !== 9000 || !s.graveyard.some(d => d.hero)) return 'lost in a save';
-      visitDo('back'); const b = G.roster[n]; if (!b || b.id !== h.id || Number(G.gold) !== 0 || G.graveyard.length) return 'not back: ' + G.gold + ' ' + G.graveyard.length;
+    await step('visits death, for gold: half of it, at least 5,000, named on arrival; the hero is back with level and gear, 60 stress, a new bad quirk, resting; once only; a save keeps it', () => only('gold', () => {
+      const n = G.roster.length, h = fall(4, { quirks: [] }); if (visitNow().ask !== 'gold' || visitNow().price !== T().death.gold) return 'price ' + JSON.stringify(visitNow());
+      G.gold = 4000; if (!opt('back').why || visitDo('back') !== null) return 'spending first makes it cheaper'; G.gold = 9000; const s = normalizeSave(JSON.parse(JSON.stringify(G))); if (s.visit.now.price !== 5000 || s.visit.now.ask !== 'gold' || !s.graveyard.some(d => d.hero)) return 'lost in a save';
+      visitDo('back'); const b = G.roster[n]; if (!b || b.id !== h.id || Number(G.gold) !== 4000 || G.graveyard.length) return 'not back: ' + G.gold + ' ' + G.graveyard.length;
       if (b.level !== 4 || b.weapon !== 4 || b.stress !== T().death.stress || b.quirks.length !== 1 || !b.resting || b.hp !== maxHp(b) || b.trinkets.length) return 'comes back as ' + JSON.stringify(b);
-      G.gold = 90000; G.roster.pop(); G.roster.push(b); digGrave(b, 'a test'); passWeek(); if (visitNow() && VISITORS[visitNow().k].sure) return 'sold the same hero twice';
-      delete visitData().now; visitData().tax = 999; G.gold = T().death.min * 2 - 1; fall(4); if (visitNow().k === 'death') return 'the second costs no more'; G.gold++; fall(4); return visitNow() && visitNow().k === 'death' || 'does not come for the second';
+      G.gold = 90000; digGrave(b, 'a test'); passWeek(); if (visitNow() && VISITORS[visitNow().k].sure) return 'gave the same hero back twice'; delete visitData().now; G.gold = 20000; fall(4); return visitNow().price === 10000 || 'half of 20,000 is ' + visitNow().price;
     }));
-    await step('visits death: refusing costs nothing and calms all; a full roster says so', () => quiet(() => {
-      fall(4); while (G.roster.length < rosterCap()) G.roster.push(newHero('knight')); if (!opt('back').why) return 'a hero too many'; calm(30); visitDo('rest'); return stress() === '20' && Number(G.gold) === 9000 || purse() + ' ' + stress();
+    await step('visits death, for a house: the most upgraded one but never the Stagecoach, with charter and upgrades; demolishing it first does not help; a save keeps it', () => only('house', () => {
+      G.upgrades.coach = 3; G.upgrades.smith = 2; G.upgrades.guild = 1; const h = fall(4); if (visitNow().ask !== 'house' || visitNow().want !== 'smith') return 'asked for ' + JSON.stringify(visitNow());
+      if (normalizeSave(JSON.parse(JSON.stringify(G))).visit.now.want !== 'smith') return 'lost in a save'; villageDemolish('smith'); if (opt('back').why) return 'demolished, and Death is cheated: ' + opt('back').why;
+      visitDo('back'); renderVillage(); return !!heroById(h.id) && !villageHouses().smith && !villageOwned('smith') && G.upgrades.smith === 0 && villageCost('smith') > 0 && Number(G.gold) === 100 || JSON.stringify([villageData().owned, G.upgrades]);
     }));
-    await step('visits heir: comes when a veteran fell and Death does not; same class, a level and a step of gear below, for 500g; or calm for nothing', () => quiet(() => {
-      const k = () => visitNow() && visitNow().k, n = G.roster.length; fall(4); if (k() !== 'death') return 'Death comes first: ' + k(); G.gold = 900; fall(1); if (k()) return 'came for a recruit'; if (disaster(3, 4) !== 'quarter') return 'three fell: ' + k();
-      fall(4); if (k() !== 'kin') return 'did not come: ' + k(); visitDo('take'); const h = G.roster[n]; if (!h || h.cls !== 'knight' || h.level !== 3 || [h.weapon, h.armor, h.skill].join() !== '3,2,1' || h.hp !== maxHp(h)) return 'who came: ' + JSON.stringify(h);
-      if (Number(G.gold) !== 400) return 'paid ' + (900 - G.gold); fall(4); if (!opt('take').why || visitDo('take') !== null) return 'came for less than the price'; calm(30); visitDo('home'); return stress() === '20' && G.roster.length === n + 1 || stress();
+    await step('visits death, for a hero: the least of those near the fallen in level, never a recruit; room or not; the one taken brings nobody next week', () => only('hero', () => {
+      G.roster[0].level = 0; G.roster[1].level = 3; G.roster[2].weapon = 5; const want = G.roster[3]; G.roster.slice(4).forEach(x => { x.weapon = 5; }); while (G.roster.length < rosterCap()) G.roster.push(newHero('knight', 0));
+      const h = fall(4); if (visitNow().ask !== 'hero' || visitNow().want !== want.id) return 'asked for ' + JSON.stringify([visitNow(), want.id]); if (opt('back').why) return 'a full roster: ' + opt('back').why;
+      visitDo('back'); if (!heroById(h.id) || heroById(want.id) || G.roster.length !== rosterCap()) return 'not swapped'; passWeek(); return (!visitNow() || visitNow().k !== 'death') && G.graveyard.length === 1 || 'Death comes for the one they took';
+    }));
+    await step('visits death: two veterans fell = the player picks which one comes back, the other stays dead; refusing costs nothing and calms all', () => only('gold', () => {
+      const a = newHero('witch', 3); G.roster.push(a); digGrave(a, 'a test'); const b = fall(4); if (opt('back').rows().map(r => r.arg).join() !== [b.id, a.id].join()) return 'to pick from: ' + JSON.stringify(opt('back').rows().length);
+      if (visitDo('back') !== null) return 'nobody was picked'; visitDo('back', a.id); if (!heroById(a.id) || heroById(b.id) || G.graveyard.length !== 1) return 'the wrong one, or both'; fall(4); calm(30); visitDo('rest'); return stress() === '20' && Number(G.gold) === 4000 || purse() + ' ' + stress();
     }));
     await step('visits pilgrims: once after the first win over a boss; gifts or a feast', () => quiet(() => {
       if (trip({ m: 'boss', at: 'estate', how: 'boss' })) return 'came for a boss beaten before'; if (trip({ m: 'boss', at: 'estate', how: 'boss', seal: true }) !== 'pilgrims') return 'did not come';
