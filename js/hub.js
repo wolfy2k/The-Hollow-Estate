@@ -48,7 +48,7 @@ function newGame(){ audio(); SFX.bell();
      +'for thirty winters. Four heroes are stamping their feet at the gate, only one road leads out, and somewhere along it waits a '
      +'problem with excellent posture.'),Tx('To the Village'))); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
- muted=!!G.muted; applySettings(); audio();
+ muted=!!G.muted; applySettings(); audio(); if(roadWait(continueGame)){ G=null; return; }
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
  else { if(G.expedition&&G.expedition.over){G.expedition=null;save();} UI.screen='hub'; }
  render(); }

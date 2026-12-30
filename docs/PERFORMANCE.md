@@ -95,12 +95,16 @@ fight), the mountains of the next region and all foes `foePool` names.
   in `scene-fx.js`; nothing else asks for a hundred files at once, or they all come late together. The offline copy waits for the last wave (`imgQuiet`).
 - **The village is shown whole.** `villageArrive` shows it when every file its map names is there (`villagePictures` reads them from the pieces themselves), else the
   lantern of the loading screen until then (`villageWait`), at most 8 s without a new file. What must come after the village is on screen: `whenVillage(f)`.
+- **The outlines of the figures** (half of what a first visit downloads) come after the title, in the same waves: `lookFetch(src)` fetches a look, picture or
+  outlines, `lookHere(src)` says whether it is here. Continue on the road or in a fight waits for the party and its foes behind the same lantern (`roadWait`).
 - An `<img>` of the map or a window carries `decoding="sync"`: without it the browser may show the page first and the picture some frames later. It is unpacked
   beside the game before (`villageUnpack`), so this holds nothing up.
 - What the ground is painted with (`vGroundComing`) is waited for before a stroke is painted: a picture that came later threw the finished ground away.
 
 ## Things that look harmless and are not
 - `el.style.setProperty('--x',..)` on the game shell: every element that inherits it is styled anew. Set it on the element that uses it (`barSizes`).
+- Asking `innerWidth`, `clientWidth` or `scrollLeft` in work done in slices: it styles and lays the page out each time while something on it is animated. The size
+  of the page is `PAGE` (`js/ui.js`), what the map shows is `vMapSeen()`.
 - Reading `offsetHeight` or `getComputedStyle` after writing: the page is laid out at once. Read first, write what changed (`setHTML`).
 - A bar that changes its height for a moment: the stage is laid out for it, and every still of the backdrop is painted again.
 - `filter`, `backdrop-filter`, `mix-blend-mode` on something that moves: one more render pass each, in every frame.
@@ -254,7 +258,18 @@ moment after the title, two or three runs each (they differ by half a second and
 | files the later visit asked the server for | 126 | 1 |
 
 What was behind it: a hundred files asked for at once; the offline copy that asked the server for each picture it held; and a village drawn without looking whether its pictures were there.
-Most of what is left of the later visits is the ground, painted behind the lantern.
+(These were taken with a server that did not compress the scripts, as the live host does: the first visit was slower there than it is.)
+
+Tenth round (what else is slow). The same way of measuring, the server compressing like the live host, two runs each:
+| | before | after |
+|---|---|---|
+| first visit, 10 Mbit/s: the title is there | 4.0 s | 2.5 s |
+| styling the page: from Continue to the village at rest | 440 to 540 ms | 250 to 260 ms |
+| styling the page: the Roster opens | 370 to 440 ms | 70 to 140 ms |
+| the longest halt before the title | 230 to 240 ms | about 105 ms |
+
+What was behind it: 1.8 MB (compressed) of outlines loaded before a title that shows nobody; slices of work asking for the size of the page. A later visit is as fast as before (about 1.1 s
+from the tap to the whole village). Tried and dropped: keeping the painted ground between visits (painting takes under 0.2 s of the slowed processor), looking up the lands' clearings once.
 
 The first four rows of the first table, all times of the second and the third table: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
 So they say what the phone's processor is spared, not how many frames a second a certain phone shows.

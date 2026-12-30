@@ -65,7 +65,10 @@ the hound's eye), `python dev/trace_figure.py e-x`, `pkStill('assets/e-x.webp','
 
 ## Runtime
 
-`index.html` loads `assets/fig/*.js` (they fill `window.FIG`), then `js/scene-paint.js` (decoder, renderer, registry),
+`index.html` loads `assets/fig/heads.js` (`window.FIG` with the size and part order of every figure; written by `tools/figheads.mjs` inside
+`npm run check`). The outlines, `assets/fig/<name>.js`, are 4 MB, stand there as `<script type="figure">` (a browser does not fetch that) and are fetched after
+the title by `figFetch(F)`; a new figure needs such a tag, `check` says so. Until `figHere(F)` a figure is not drawn; if its file never comes, the painting is
+shown instead (`figGone`). A dev session has them all from the start. Then come `js/scene-paint.js` (decoder, renderer, registry),
 `js/scene-paint-rig.js` (walk rig) and `js/scene-paint-heroes.js` (which figures, rig specs). Each figure is
 registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.webp`, `assets/e-ghoul.webp`);
 `pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read: for portraits, and for the figure on stage where there is no WebGL2.

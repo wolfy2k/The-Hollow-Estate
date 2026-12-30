@@ -35,7 +35,7 @@ function* vGroundPlan(key,geo,houses){ const cv=document.createElement('div'); c
  return {key,cv,geo,houses,size:geo.W+'x'+geo.H,sheets,items,lands,all:all.sort((a,b)=>a.sortY-b.sortY),paths:deco.paths,lamps,well,
   it:null,goal:null,lost:false}; }
 /** The sheet to paint next: the one nearest to what the player looks at; null when all are done, or (seen) all that are in view. */
-function vGroundNext(T,seen=false){ const V=vMapView(),p=T.geo.portrait,s=UI.vScroll||[0,0];
+function vGroundNext(T,seen=false){ const V=vMapSeen(),p=T.geo.portrait,s=UI.vScroll||[0,0];
  const now=V?p?V.t:V.l:s[p?1:0],from=(T.goal??now)+T.geo.crop;
  const to=from+(V?p?V.h:V.w:p?innerHeight:innerWidth);
  let best=null,bd=seen?1:1/0; // px between a sheet and the view

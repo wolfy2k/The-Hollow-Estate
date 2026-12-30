@@ -1,4 +1,4 @@
-# js/ui.js · 191 lines
+# js/ui.js · 196 lines
 Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen, the update button.
-Consts: UPDATED_KEY:134
-Functions: snowWake:7 fsElement:39 fsSupported:40 fsWebview:42 fsAvailable:46 fsOn:47 fsLabel:48 fsBtn:50 syncFsButtons:54 fsRelayout:58 exitFs:63 fsViewportSane:66 fsBail:75 fsHealthCheck:76 toggleFullscreen:82 onFsChange:111 fsBand:119 fsCloseBand:121 updateAvailable:137 pageMeta:139 gameVersion:142 gameBuilt:144 gameFiles:148 askFile:156 newestPage:159 checkVersion:163 versionAfter:167 updateGame:169 updateNote:178 offlineCopy:184
+Consts: PAGE:7 UPDATED_KEY:137
+Functions: snowWake:10 fsElement:42 fsSupported:43 fsWebview:45 fsAvailable:49 fsOn:50 fsLabel:51 fsBtn:53 syncFsButtons:57 fsRelayout:61 exitFs:66 fsViewportSane:69 fsBail:78 fsHealthCheck:79 toggleFullscreen:85 onFsChange:114 fsBand:122 fsCloseBand:124 updateAvailable:140 pageMeta:142 gameVersion:145 gameBuilt:148 gameBuiltText:149 gameFiles:153 askFile:161 newestPage:164 checkVersion:168 versionAfter:172 updateGame:174 updateNote:183 offlineCopy:189

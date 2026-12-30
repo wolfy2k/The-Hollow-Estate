@@ -14,7 +14,7 @@ const HFIG={cv:/** @type {HTMLCanvasElement|null} */(null),id:'',seen:false,an:/
 const HERO_BREATH=1.7; // times the breath of the stage: the figure is small here and nothing else moves
 /** Its size in css px: the canvas w x h, the figure's height fig, its feet at y; px: canvas px per css px. over: how far the canvas
  *  reaches past its column on both sides. The column is as wide as most heroes are (122 of 156 high); only the harpoon needs more. */
-function heroFigBox(){ const big=innerWidth>760&&innerHeight>540,w=big?218:166,fig=big?204:156;
+function heroFigBox(){ const big=PAGE.w>760&&PAGE.h>540,w=big?218:166,fig=big?204:156;
  return {w,over:big?29:22,h:fig+16,fig,y:fig+8,px:clamp(devicePixelRatio||1,1,2)}; }
 /** Everything about the canvas is said here: an open window is patched (domPatch), and what the HTML does not say is taken away. */
 function heroFigHTML(h){ const B=heroFigBox(),long=h.cls==='harpooner'?12:0; // his harpoon would touch the name

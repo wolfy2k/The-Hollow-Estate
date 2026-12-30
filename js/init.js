@@ -13,7 +13,8 @@ maybeAskMotion();
 updateNote();
 offlineCopy();
 savedAhead();
-picturesAhead();
+// the title first: which pictures come next is reckoned behind it
+if(VREADY_DEV)picturesAhead(); else requestAnimationFrame(()=>setTimeout(picturesAhead)); // check-ok
 /* Back button / swipe: close what is open first (a window, the board, Build mode step by step, a road panel or question);
    only then ask before leaving the page. */
 try{ history.pushState({he:1},''); }catch(e){}

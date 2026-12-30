@@ -71,7 +71,10 @@ window.addEventListener('resize',()=>{ if(LOOK.z>1)lookTo(LOOK.z,LOOK.x,LOOK.y);
 /* ---- The village map ---- */
 /** What the map shows, in its own px (as if nothing were zoomed): the corner in view and how much of it. */
 function vMapView(){ const m=$('#vmap'),z=UI.vZoom||1;
- return m?{l:m.scrollLeft/z,t:m.scrollTop/z,w:m.clientWidth/z,h:m.clientHeight/z}:null; }
+ _vSeen={m,at:performance.now(),V:m?{l:m.scrollLeft/z,t:m.scrollTop/z,w:m.clientWidth/z,h:m.clientHeight/z}:null}; return _vSeen.V; }
+let _vSeen=/** @type {{m:Element|null,at:number,V:{l:number,t:number,w:number,h:number}|null}} */({m:null,at:0,V:null});
+/** The same for work done in slices: a third of a second old at most (scrolling renews it), for asking lays the page out. */
+function vMapSeen(){ return _vSeen.m===$('#vmap')&&performance.now()-_vSeen.at<330?_vSeen.V:vMapView(); }
 /** Lay the zoom on the map. Whole, it moves along the road only (css: overflow); closer, every way. */
 function vZoomLay(m){ const z=UI.vZoom||1,w=$('#vworld'),v=m.closest('.village');
  w.style.transform=z>1?`scale(${z})`:''; v.classList.toggle('vzoom',z>1);

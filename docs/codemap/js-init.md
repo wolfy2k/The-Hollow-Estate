@@ -1,3 +1,3 @@
-# js/init.js · 31 lines
+# js/init.js · 32 lines
 Boot: clear stale view state and render the title screen. Must load last.
-Functions: onBackButton:20
+Functions: onBackButton:21

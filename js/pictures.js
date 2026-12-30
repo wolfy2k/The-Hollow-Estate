@@ -39,11 +39,14 @@ function imgFetch(src){ const im=IMG[src]; if(!IMG_LEFT.has(src)||im._in)return 
  im._in=new Promise(r=>{ const end=()=>{ IMG_LEFT.delete(src); r(); };
   im.addEventListener('load',end); im.addEventListener('error',end); });
  im.src=src; return im._in; }
+/** What a hero, a foe or a thing looks like: its picture file, or the outlines it is drawn from. */
+const lookFetch=src=>PAINTERS[src]?figFetch(PAINTERS[src].F):imgFetch(src);
+const lookHere=src=>PAINTERS[src]?figHere(PAINTERS[src].F):!IMG_LEFT.has(src);
 /** Wave after wave. One file that hangs holds the next wave up for so many ms at most. */
 const IMG_WAVE=12000;
 async function imgWaves(waves){ for(const w of waves)
- await Promise.race([Promise.all(w.map(imgFetch)),new Promise(r=>setTimeout(r,IMG_WAVE))]); } // check-ok: no game flow
+ await Promise.race([Promise.all(w.map(lookFetch)),new Promise(r=>setTimeout(r,IMG_WAVE))]); } // check-ok: no game flow
 /** All that is left, now: the road may need any of them. */
-const imgAll=()=>Promise.all([...IMG_LEFT].map(imgFetch));
+const imgAll=()=>Promise.all([...(EXP?partyHeroes().map(h=>CLASSES[h.cls].img):[]),...Object.keys(PAINTERS),...IMG_LEFT].map(lookFetch));
 /** Settles once every wave was sent and answered: only then the offline copy may use the line (offlineCopy, js/ui.js). */
-let imgQuiet=/** @type {Promise<any>} */(Promise.resolve());
+let imgQuiet=/** @type {Promise<any>} */(new Promise(()=>{})); // picturesAhead says it

@@ -3,6 +3,9 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** The size of the page. Asking `innerWidth` itself lays the whole page out when anything on it was just written. */
+const PAGE={w:innerWidth,h:innerHeight};
+window.addEventListener('resize',()=>{ PAGE.w=innerWidth; PAGE.h=innerHeight; });
 /* ============================== SNOW ============================== */
 let snowWake=()=>{}; // called when a screen or a setting has changed: starts the title's snow if it is to fall
 (function(){ const cv=$('#snow'),ctx=cv.getContext('2d'); let W=0,H=0,flakes=[];
@@ -141,7 +144,9 @@ const pageMeta=(name,doc=document)=>{ const m=/** @type {HTMLMetaElement|null} *
 /** The version this page was deployed as ('1.122'), else 'dev'. */
 function gameVersion(){ return pageMeta('game-version')||'dev'; }
 /** When it was deployed, in the player's own time and language; '' for 'dev'. */
-function gameBuilt(){ const t=new Date(pageMeta('game-built'));
+let _built=/** @type {string[]|null} */(null); // [language, text]: making the words takes a phone 30 ms
+function gameBuilt(){ if(!_built||_built[0]!==LANG)_built=[LANG,gameBuiltText()]; return _built[1]; }
+function gameBuiltText(){ const t=new Date(pageMeta('game-built'));
  return isNaN(+t)?'':t.toLocaleString(LANG==='xx'?'en':LANG,{dateStyle:'medium',timeStyle:'short'}); }
 /** Every file of the game this browser may hold; the page itself comes first. `doc`: the page whose scripts count (the one just fetched:
     a changed script has a new address there, and its old one is of no use any more). */

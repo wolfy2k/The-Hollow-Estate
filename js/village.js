@@ -235,7 +235,7 @@ function villageBoardBack(at){ if(UI.screen!=='hub'||UI.vBuild||boardBeside()||$
  UI.vBoardOpen=true; villageBoardRender(); const p=$('#vboard-panel'); p.scrollTop=at.top;
  const b=[...p.querySelectorAll('[data-act]')].find(x=>x.dataset.act===at.act&&x.dataset.a1===at.a1); if(b)b.focus({preventScroll:true}); }
 /** Room for the Notice Board beside a window or Build mode (a computer): it then stays open until the player closes it. */
-function boardBeside(){ return innerWidth>=1200&&innerWidth>innerHeight; }
+function boardBeside(){ return PAGE.w>=1200&&PAGE.w>PAGE.h; }
 /** One thing at a time in the village: a window (modal), the Notice Board or Build mode. Called by modal() for every window,
     so the board never stays under one (only beside it, boardBeside) and Build never goes on behind it. */
 function villageAlone(ask){ villageBoardAside(); if(!ask&&villageBuildOff())render(); }

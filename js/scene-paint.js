@@ -22,8 +22,22 @@ function pkInstall(table){ for(const src of Object.keys(PAINTERS))table[src]=pkI
 
 const pkLerp=(a,b,t)=>a+(b-a)*t;
 const pkSmooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
-/** Traced figure data (assets/fig/<name>.js), or null when its script is missing. */
+/** Traced figure data (its head: assets/fig/heads.js, its parts: figFetch), or null when there is none. */
 function pkFig(name){ const F=/** @type {any} */(window).FIG; return F&&F[name]||null; }
+/** Are the outlines of this figure here? */
+const figHere=F=>!!(F.parts||F.pic);
+/** Fetch the outlines of a figure, once. They are megabytes and nobody is drawn on the title, so they come after it. */
+function figFetch(F){ if(figHere(F))return Promise.resolve(); return F._in||(F._in=figLoad(F,3)); }
+function figLoad(F,tries){ return new Promise(ok=>{ const s=document.createElement('script');
+ const tag=/** @type {any} */(document.querySelector(`script[type=figure][src*="/${F.name}.js"]`));
+ s.onload=()=>{ s.remove(); ok(); };
+ s.onerror=()=>{ s.remove(); if(tries<2){ figGone(F); ok(); return; }
+  setTimeout(()=>figLoad(F,tries-1).then(ok),1500); }; // check-ok: no game flow
+ s.src=tag?tag.src:`assets/fig/${F.name}.js`; document.head.appendChild(s); }); }
+/** It does not come: whoever wears it is shown as the painting it was traced from. */
+function figGone(F){ console.warn('Hollow Estate: missing figure',F.name);
+ for(const src of Object.keys(PAINTERS))if(PAINTERS[src].F===F){
+  delete PAINTERS[src]; const im=IMG[src]=new Image(); im.src=src.replace(PK_NL_SUF,''); } }
 const PK_B64=new Uint8Array(128);
 [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'].forEach((c,i)=>{ PK_B64[c.charCodeAt(0)]=i; });
 /** Decode one layer string: sub-paths of zigzag base-64 varints, first point absolute, then deltas. */

@@ -1,4 +1,4 @@
-# js/pictures.js · 50 lines
+# js/pictures.js · 53 lines
 Picture files that are painted onto a canvas (the snow of the road map, the people of the road, the shades of the foes): each
-Consts: PIC_KEEP:10 PICS:12 IMG_LEFT:36 IMG_WAVE:43
-Functions: picOf:15 picComing:20 picOpen:23 picLoad:28 imgFetch:38 imgWaves:44 imgAll:47
+Consts: PIC_KEEP:10 PICS:12 IMG_LEFT:36 IMG_WAVE:46
+Functions: picOf:15 picComing:20 picOpen:23 picLoad:28 imgFetch:38 lookFetch:43 lookHere:44 imgWaves:47 imgAll:50
