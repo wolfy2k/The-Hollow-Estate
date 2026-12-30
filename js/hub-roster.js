@@ -11,7 +11,7 @@ const HERO_UP={weapon:{b:'smith',label:Tx('Weapon'),act:'upWeapon'},armor:{b:'sm
 const heroUpBase=lvl=>{ const t=TUNE.shop.gearPrice,n=t.length-1; return lvl<=n?t[lvl]:t[n]+(lvl-n)*(t[n]-(t[n-1]||0)); };
 const heroUpCost=(h,key,full=false)=>Math.round(heroUpBase(h[key])
  *TUNE.shop.gearLevelMult[clamp(h.level,0,TUNE.shop.gearLevelMult.length-1)]
- *(full?1:visitForge(key))/5)*5;
+ *(full?1:visitForge(key,h[key]))/5)*5;
 /** Level limit of an upgrade kind (2 + the building's upgrade level, never above TUNE.shop.gearCap when one is set). */
 function heroUpMax(key){ const c=TUNE.shop.gearCap; return Math.min(2+G.upgrades[HERO_UP[key].b],c>0?c:Infinity); }
 /** "Weapon +2": the name of an upgrade with how far this hero has it (never "level", that is for heroes and houses). */
@@ -100,7 +100,7 @@ function rosterLine(){ const names={};
  return Tx('Roster {length}/{rosterCap}{x}.{x2}',{length:G.roster.length,rosterCap:rosterCap(),x:have?': '+have:'',x2:missing.length?` ${
    Tx('No {x} yet.',{x:listOr(missing)})}`:` ${Tx('Every class is represented.')}`}); }
 /** Gold to hire an arrival: a Level 1 recruit is free (seatVolunteer: a wipe is never a dead end), a veteran costs per level above it. */
-const recruitCost=h=>TUNE.shop.recruitPerLevel*h.level;
+const recruitCost=h=>Math.round(TUNE.shop.recruitPerLevel*h.level*visitCheap());
 function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.gold<recruitCost(h))return; const cost=recruitCost(h);
  G.coach.splice(i,1); UI.coachHero=(G.coach[i]||G.coach[i-1]||{}).id; UI.coachOpen=false; // the next one off the coach; a phone: the list
  G.gold-=cost; G.roster.push(h); bookNote('hire',{n:h.name,c:h.cls});

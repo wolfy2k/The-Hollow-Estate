@@ -109,25 +109,6 @@ function villageFell(geo){ const dead=G.graveyard.filter(d=>d.at!=null).slice(-1
  return out; }
 /** What of them shapes the terrain (villageTerrainKey). */
 const villageFellKey=()=>G.graveyard.filter(d=>d.at!=null).slice(-12).map(d=>[d.name,d.at,d.week>=G.week-1?1:0].join()).join(';');
-/** A stone cross in the snow, inked like the walls and boulders by the road and painted with them, under the dusk; a fresh one has
- *  a candle at its foot. */
-function vGraveCross(c,x,y,fresh){ const tilt=((x*7.3)%1-.5)*.16; c.save(); c.translate(x,y);
- vFoot(c,.03,.01,.17,.055,.55);
- if(fresh)vGlow(c,.1,-.05,.34,'255,190,98',.42);
- c.save(); c.rotate(tilt); const g=c.createLinearGradient(-.08,-.3,.08,0); g.addColorStop(0,'#5b738e'); g.addColorStop(1,'#202d3f');
- c.fillStyle=g; c.strokeStyle='#060a12'; c.lineWidth=.017; c.lineJoin='round'; c.beginPath();
- const o=[[-.026,0],[-.026,-.175],[-.09,-.175],[-.09,-.228],[-.026,-.228],[-.026,-.3]]; // the left half, mirrored for the right
- o.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b)); for(const [a,b] of [...o].reverse())c.lineTo(-a,b);
- c.closePath(); c.fill(); c.stroke();
- c.fillStyle='rgba(222,238,254,.86)';
- for(const [a,b,w] of [[-.03,-.312,.06],[-.094,-.24,.066],[.028,-.24,.066]]){ c.beginPath(); c.roundRect(a,b,w,.022,.01); c.fill(); }
- c.restore();
- c.fillStyle='rgba(212,228,245,.92)'; c.beginPath(); c.moveTo(-.1,.02);
- c.quadraticCurveTo(-.03,-.05,.02,-.03); c.quadraticCurveTo(.08,-.03,.11,.02);
- c.closePath(); c.fill();
- if(fresh){ c.fillStyle='#e6d6b2'; c.fillRect(.09,-.045,.022,.05);
-  c.fillStyle='#ffd27a'; c.beginPath(); c.ellipse(.101,-.062,.012,.02,0,0,6.283); c.fill(); }
- c.restore(); }
 /** Nothing to see: the place over a painted cross that tells who fell there on hover. */
 function villageFellHTML(geo){ return villageFell(geo).map(g=>
  `<i class="vfell" style="left:${(g.x*geo.cs).toFixed(1)}px;top:${(g.y*geo.cs).toFixed(1)}px" title="${vCrossTitle(g.d)}"></i>`).join(''); }

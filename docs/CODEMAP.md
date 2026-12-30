@@ -15,6 +15,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-narration.js (213) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (63) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
 - js/data-tuning.js (288) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (297) Central balance, threshold, chance and combat-timing constants.
 - js/data-prisons.js (102) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares
 - js/data-summit.js (175) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
@@ -22,7 +23,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/audio-players.js (168) Builds the notes of real players from numbers (assets/snd/players.js, measured by dev/measure_sound.py): several players at once, each
 - js/audio-score.js (294) The music, written down: one waltz (D F A | Bb A | G E C# | D) that every place plays in its own way. Data only, played by
 - js/audio-music.js (193) The band: the instruments (INST, each note rendered once by the bakery of audio.js) and the player that reads the score
-- js/state.js (223) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
+- js/state.js (230) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/skills.js (133) Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
 - js/locations.js (240) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/archive.js (57) The archivist's records (G.book): what happened in the village and on the road, week by week, and the foes the parties have met.
@@ -38,42 +39,47 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/hub-works.js (162) Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
 - js/village-state.js (158) Map village (the village screen): which house stands where on the build grid,
 - js/village-job.js (102) The builders: one job at a time, a paid house, the next level of a standing one, or a worksite. It is paid for at once and done when
-- js/village-visit.js (227) Visits (owner 2026-12-24): after about every other return somebody waits in the village with a choice of two. Rules and words only;
+- js/village-visit.js (249) Visits (owner 2026-12-24): after about every other return somebody waits in the village with a choice of two. Rules and words only;
+- js/village-visit-cause.js (193) Visitors with a reason (owner 2026-12-30): they come because of what happened on the road, not by turn. Added to VISITORS, whose
 - js/village-ways.js (45) Map village: how the places lie off the Mountain Road. Each has its own way in (short, winding, a switchback), its own
 - js/village-deco.js (332) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
-- js/village-art.js (237) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
+- js/village-art.js (110) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour), the soft shadow and the
+- js/village-craft.js (123) The hand that draws the small things of the village (js/village-items.js, js/village-week-art.js): hewn wood, single stones, wrought
+- js/village-items.js (192) The small things that always stand in the village and by its road, painted into the ground: street lamps and the torches and fire
+- js/village-week-art.js (155) The pictures of what comes and goes in the village (js/village-weekly.js says when and where): the snowman, the fallen spruce, the
 - js/village-trees.js (171) The trees of the map village and of the road maps: a family of spruce kinds drawn by one hand (dark blue tiers, ink line,
-- js/village-growth.js (50) /** The stage as a heading word (Notice Board).
+- js/village-growth.js (24) /** The stage as a heading word (Notice Board).
 - js/village-wall.js (152) The old wall that joins the Road Gate and runs into the woods on both sides. It follows the village stage: a Hamlet has what the
 - js/village-scaffold.js (25) ): the scaffolding in the houses' 3/4 view, and a builder with a hammer.
 - js/village-construct.js (60) // scaffolding, the new one rising out of it, then the scaffolding drops away (CSS in css/village.css, "Construction").
 - js/village-figures.js (349) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
 - js/village-stride.js (54) How the map village's little people move without costing a repaint: the breath of a figure (js/village-figures.js) is a layer over
-- js/village-life.js (261) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
-- js/village-folk.js (87) (tap = hero page), resting heroes wait by the house they rest in, afflicted ones by the Sanitarium, every fallen hero gets a cross
+- js/village-life.js (265) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
+- js/village-horse.js (108) The draft horse that waits at the Stagecoach: standing, facing right, 120 x 104, its hooves at 96. Mane, blanket and harness, snow on
+- js/village-folk.js (66) (tap = hero page), resting heroes wait by the house they rest in, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-doings.js (130) What people in the map village stop to do on their way: two meet and talk, somebody draws water at the well, reads the Notice Board,
 - js/village-mood.js (56) How the map village takes your last expedition, until the next week: after a good one people wait at the gate for the party and
-- js/village-wilds.js (134) The danger past the Road Gate, felt and never told: eyes glint in the dark between the trees (none by the gate, more with every
+- js/village-wilds.js (115) The danger past the Road Gate, felt and never told: eyes glint in the dark between the trees (none by the gate, more with every
 - js/village-lands.js (99) How the Mountain Road looks on the village map as it goes on: the land of each region (TUNE.exterior.regions) between two camps,
-- js/village-weekly.js (241) What is different in the village from one week to the next (owner: lamps, walls and trees are static, a few things come and go):
+- js/village-weekly.js (135) What is different in the village from one week to the next (owner: lamps, walls and trees are static, a few things come and go):
 - js/village-sound.js (41) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village-keep.js (40) The village page stays on screen: a render asks what each piece of it is made of and draws anew only what is another now.
 - js/village-ground.js (97) The painted ground of the map village: snow, road, forest, walls, dusk. It gets longer with every camp, so it is a row of sheets
 - js/village.js (310) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
-- js/village-pages.js (215) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
+- js/village-pages.js (216) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-hero.js (54) The hero of the hero page (js/village-roster.js, js/village-coach.js), whole and breathing: one small canvas beside the words.
 - js/village-roster.js (173) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, dismissing;
 - js/village-skills.js (50) Skills on the hero page: the four places of the hero, as in a fight, and under them what the open place can hold: the same four
 - js/village-trinkets.js (91) Trinkets on the hero page of the Roster: the two worn slots, the tiles of the spare ones, and the swap between them.
 - js/village-coach.js (83) The page of the Stagecoach. Like every house page: its facts, its upgrade, then what it is for: this week's arrivals on the left and
-- js/village-archive.js (89) The Archive's words: the weeks of the campaign as the archivist tells them. The records and the prices: js/archive.js, the window:
+- js/village-archive.js (101) The Archive's words: the weeks of the campaign as the archivist tells them. The records and the prices: js/archive.js, the window:
 - js/village-archive-page.js (184) The Archive's window: a list on the left (weeks or foes: what is there, what is read, what the rest costs), the open page on the right;
 - js/village-archive-way.js (109) The map of an expedition on the page of its week: the way the party walked (js/record.js, routeStop), the light of its lantern going from
 - js/village-archive-land.js (70) The picture under the map of an expedition (js/village-archive-way.js). The road: the snow, spruces and road of the
 - js/village-build.js (203) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/village-keys.js (33) Build mode from the keyboard: Enter takes the house in focus in hand, the arrows move it (or the plan being placed) cell by cell,
 - js/village-works.js (217) Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
-- js/village-visitor.js (112) A visit (js/village-visit.js) as the player meets it: the figure beside the Notice Board (by the gate fire while no board stands),
+- js/village-visitor.js (127) A visit (js/village-visit.js) as the player meets it: the figure beside the Notice Board (by the gate fire while no board stands),
 - js/village-guide.js (40) First steps in a new village, one at a time: raise the Stagecoach, raise Supplies, stock food, open the Road Gate.
 - js/village-ready.js (64) The village is shown when all of it is there, never house by house: which picture files its map needs, the order in which the game
 - js/embark.js (210) Expedition preparation screen: objective and provisions; the party of four is js/embark-party.js.
@@ -148,7 +154,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-camp-gather.js (122) The party comes to a camp fire and leaves it again. The march breaks up a few steps before the camp: the land eases to rest while
 - js/scene-errand.js (76) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (176) Pointer/keyboard input inside expeditions and combat target cycling.
-- js/expedition.js (201) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
+- js/expedition.js (202) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (255) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
 - js/expedition-paths.js (77) The Mountain Road between two camps: the whole stretch is laid out at once. A long calm way, a short way with foes, where they cross and
 - js/expedition-people.js (198) People met on the Mountain Road (owner 2026-12-25): one at most between two camps, on the calm way, at a turning or among the foes of
@@ -162,20 +168,23 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-walk.js (213) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (51) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (259) Expedition rooms: stress, loot, curios, treasure, resting.
+- js/expedition-walk.js (210) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
+- js/expedition-curio.js (260) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (110) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
 - js/expedition-finish.js (160) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/expedition-summary.js (112) The summary of an expedition, one window for every end: who came home (or whom they freed, or the beaten boss's place) as the
 - js/combat.js (212) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-rules.js (132) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
 - js/combat-actions.js (156) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
-- js/combat-effects.js (150) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
+- js/combat-effects.js (153) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-foes.js (148) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
 - js/combat-flow.js (347) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/replay.js (135) A recorded fight (js/record.js) played again on the real stage, opened from the Archive. It is drawn by the very code of a fight: the
 - js/replay-mini.js (68) The small view of a recorded fight: it plays inside the Archive's window, on the page of its week (and on a hero's page the preview of a
 - js/skill-show.js (123) The preview of a skill on the hero page: the hero uses it once on the small stage of the Archive (js/replay-mini.js), then whoever it
 - js/audio-scene.js (98) What is heard where: for every place its music, its bed of sound (wind, fire, a room, the rock), what is heard now and then, its
-- js/dev-menu.js (294) Developer menu: a floating "Dev" pill on every screen opens a drawer with tabs: "Levels" (js/dev-levels.js), then cheats for
+- js/dev-menu.js (305) Developer menu: a floating "Dev" pill on every screen opens a drawer with tabs: "Levels" (js/dev-levels.js), then cheats for
 - js/dev-levels.js (131) Dev menu, the tab "Levels": your own village and heroes walk straight into any quest of any place, or onto the road from any camp,
 - js/dev-stage.js (92) Dev menu, what is met on an expedition, on demand: rooms of a place, people and finds of the road, any foes, any light, the shadow of a
 - js/dev-stats.js (152) Numbers on screen for the developer menu: how smoothly the game runs on this very phone, and what each stutter was made of.
@@ -203,10 +212,11 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-skills.js (156) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1942) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (291) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
-- dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
+- dev/dev-visits.js (295) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (391) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:71 WorkSite:90 LangPack:98 Named:100 Skill:102 HeroClass:105 Curio:110 Unit:113 Provision:148 Mission:152 Place:161 RoadLeg:163 Msg:169 GainChip:171 Omen:175 Combat:177 Room:188 Wager:213 PersonChoice:217 Person:218 Expedition:220 Game:260 Book:307 BookWeek:308 BookTrip:310 FightLine:315 RouteStop:317 WayRecord:319 FightAct:324 FightRecord:327 Replay:333 BuildJob:340 VisitState:346 VisitRow:350 VisitOpt:351 Visitor:352 UIState:358
+- dev/types.d.ts (390) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:69 WorkSite:89 LangPack:97 Named:99 Skill:101 HeroClass:104 Curio:109 Unit:112 Provision:143 Mission:147 Place:156 RoadLeg:158 Msg:164 GainChip:166 Omen:170 Combat:172 Room:183 Wager:208 PersonChoice:212 Person:213 Expedition:215 Game:255 Book:302 BookWeek:303 BookTrip:305 FightLine:310 RouteStop:312 WayRecord:314 FightAct:319 FightRecord:322 Replay:328 BuildJob:335 VisitState:341 VisitRow:349 VisitOpt:350 Visitor:351 UIState:357
 
 ## css/
 - css/base.css (617) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -216,3 +226,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:858 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:868 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
 Total JS: 27453 lines in 177 files.
+Total JS: 27918 lines in 181 files.

@@ -53,7 +53,7 @@
     for (const g of ['food', 'oil', 'bandage']) G.store[g] = storeCap(g);
     G.trinkets = [...new Set([...G.trinkets, 't3', 't4'])];
     if (!visitFallen()) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
-    visitCome(k);
+    devVisitCause(k); visitCome(k);
   }
   /** &book=N: the archivist has N weeks written down (every way a week can end) and has met a dozen foes; &read=1: half of it is paid for. */
   function bookFixture(n, read) {

@@ -1,4 +1,4 @@
-# js/village-visitor.js · 112 lines
+# js/village-visitor.js · 127 lines
 A visit (js/village-visit.js) as the player meets it: the figure beside the Notice Board (by the gate fire while no board stands),
 Consts: VISIT_LOOK:8
-Functions: visitSledge:12 visitSVG:20 visitFigures:21 visitAt:23 visitKeep:25 visitSpot:35 visitHTML:46 visitLeaves:52 visitNews:63 visitNoteHTML:70 visitNeed:72 visitXpHTML:78 visitRowHTML:82 visitPickHTML:84 visitFx:90 visitModal:93 villageVisit:102 visitPick:104 visitTake:106
+Functions: visitSledge:25 visitSVG:33 visitFigures:34 visitAt:36 visitKeep:38 visitSpot:48 visitHTML:59 visitLeaves:65 visitNews:76 visitNoteHTML:84 visitNeed:86 visitXpHTML:92 visitRowHTML:96 visitPickHTML:98 visitFx:104 visitModal:107 villageVisit:117 visitPick:119 visitTake:121

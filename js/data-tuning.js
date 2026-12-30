@@ -45,6 +45,7 @@ const TUNE={
   virtueChance:.22, virtueReset:45, abusiveBark:5, abusiveRefuse:4,
   ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14,
   enemyMult:1.15,          // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
+  roadMult:1.3,            // all stress of an expedition, whatever it comes from (stressRoad): heroes need rest, others get their turn
   levelRes:5,              // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
   maxRes:75                // stress taken is never cut by more than this, however many quirks, virtues and trinkets stack
  },
@@ -184,7 +185,16 @@ const TUNE={
  visits:{from:3,chance:.75,who:{
   carpenter:{gold:300,cut:.25}, monk:{stress:20,busts:2}, thief:{min:4,crests:2}, family:{food:4,weeks:3,quirks:2,gold:150},
   merchant:{max:6,wares:2}, dice:{bet:200,win:500,chance:.5,debts:120,stress:10}, soldier:{xp:3,stress:15,cut:.2},
-  widow:{weeks:4,gold:200,stress:10,busts:2,refuse:5}}},
+  widow:{weeks:4,gold:200,stress:10,busts:2,refuse:5},
+  // comes for sure the week after an expedition that lost `fell` heroes or more; cut = share off for `weeks` weeks
+  // or `men` replacements, `less` levels and steps of gear below the fallen
+  quarter:{fell:3,weeks:6,cut:.5,men:3,less:1},
+  // fewer fell: Death gives one of them back for `share` of the gold (never less than `gold`), for the best house, or for a hero
+  // at most `under` levels below the fallen; level: 0-based, the least they come for
+  death:{gold:5000,share:.5,level:3,under:2,stress:60,calm:10},
+  pilgrims:{weeks:3,heirlooms:2,gold:100,calm:25}, deserter:{weeks:2,gold:150,calm:10}, // the lesson itself: as the soldier's
+  hunter:{trips:3,wait:8,gold:300,weeks:3,crests:3,goods:2}, // `trips` road expeditions without a new camp bring the hunter
+  tax:{from:15000,share:.2,wait:15,soon:5,stress:15}}},
  // worksites outside the village (docs/PLAN-WORKSITES.md): build price (includes clearing the plot; gold is the only requirement, and
  // the price makes them a MID-GAME purchase, after the core houses),
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)

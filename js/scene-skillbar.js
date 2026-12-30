@@ -154,7 +154,7 @@ function previewTarget(targets){ const s=scene();
 function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),all=EXP.gold,keep=out?Math.round(all*X.retreatGoldKeep):all,g=n=>`<b>${gFmt(n)}</b>`;
  const kept=!all?'':keep<all?Tx('Keep {keep} of {all}',{keep:g(keep),all:gFmt(all)}):Tx('Keep {keep}',{keep:g(keep)});
  const lost=out?(EXP.wager?Tx('Wager lost'):''):EXP.objectiveDone?Tx('Reward lost'):Tx('Quest lost');
- const stress=Tx('+{retreatStress} stress',{retreatStress:TUNE.expedition.retreatStress});
+ const stress=Tx('+{retreatStress} stress',{retreatStress:stressRoad(TUNE.expedition.retreatStress)});
  const l1=kept||lost||Tx('Nothing gathered yet'),l2=[kept&&lost,stress].filter(Boolean).join(' · ');
  const fl=keep<all&&provState(EXP.map.rooms[EXP.room]).flare;
  const flare=fl&&!fl.off?`<span class="gold">${Tx('A Signal Flare keeps all {all}',{all:gFmt(all)})}</span>`:'';

@@ -668,7 +668,7 @@ body .over-bar .modal:has(.person-win){height:auto;max-height:100%}
 .vgrave svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1.5px rgba(2,5,11,.74))}
 .vgrave.fresh::after{content:'';position:absolute;left:96%;bottom:-4%;width:64%;aspect-ratio:1;border-radius:50%;
  background:radial-gradient(circle,#fff3c4 0 18%,rgba(255,180,80,.72) 32%,rgba(255,150,60,0) 72%);animation:vlamp 2.2s linear infinite}
-.vhorse{position:absolute;left:77%;top:52%;width:25%;transform:scaleX(-1)}
+.vhorse{position:absolute;left:76.5%;top:42%;width:29%;transform:scaleX(-1)}
 .vhorse svg{display:block;width:100%;filter:drop-shadow(0 2px 3px rgba(2,5,11,.72))}
 .vrecruit{position:absolute;width:calc(var(--cs)*.38*var(--wk));aspect-ratio:38/56;transform:translate(-50%,-100%)}
 .vrecruit svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 2px rgba(2,5,11,.68))}

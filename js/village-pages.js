@@ -210,5 +210,6 @@ function pageShop(){ const S=TUNE.shop,offer=shopOffer();
 function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null,up=u?pgUpgrade(u):'';
  const pages={coach:pageCoach,tavern:()=>pageRelief('tavern',up),abbey:()=>pageRelief('abbey',up),sanitarium:pageSanitarium,
   smith:()=>pageForge(['weapon','armor'],up),guild:()=>pageForge(['skill'],up),graveyard:pageGraveyard,shop:pageShop};
- return (b.tab==='smith'||b.tab==='coach'?visitNoteHTML(b.tab):'')+(pages[b.tab]||pageShop)(up); }
+ const cheap=pages[b.tab]&&b.tab!=='graveyard';
+ return (b.tab==='smith'||b.tab==='coach'?visitNoteHTML(b.tab):'')+(cheap?visitNoteHTML('help'):'')+(pages[b.tab]||pageShop)(up); }
 registerFns({pgIdleToggle});

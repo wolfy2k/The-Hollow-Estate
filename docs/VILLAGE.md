@@ -71,6 +71,9 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **Camps** (`villageCampArt`, same file): four kinds (chest, goods, second tent, coach), some mirrored, in the order of `VCAMP_LOOK`, so neighbours never look alike; made from the one painted camp by
   `dev/make_camps.py`, each also cold. The flames are their own picture (`v-camp-fire`): the furthest camp has a tall fire, a banner and a watchman, the one behind it a normal fire and smoke; older ones are dimmer,
   with a low fire and half the light on the snow. Look at both: `?fixture=village&best=13&estate=1&scroll=far`.
+- **The small things** (`js/village-craft.js`, `village-items.js`, `village-week-art.js`, `village-horse.js`, owner 2026-12-30: "I like A"): the owner's designs, drawn with more care.
+  All of them come from one hand: 100 units = one cell, foot at (0, 0), light from the left, dark ink outside, wood with grain, stones one by one, iron with a cold edge, soft snow on
+  every top (`vkSnow`, `vkCap`) and a little blown against the foot (`vkDrift`). Each looks the same every time (`vkRng` of its spot). A new thing: build it from the `vk*` parts, never from an own palette.
 - **By the walls, fences and boulders** (`vBush`, `vFenceBush`, `js/village-art.js`): a bare winter bush at one end or behind, a tuft of dry grass, or nothing (most often); fixed by the spot on the map.
 - **Figures** (`js/village-figures.js`): every villager, hero and dog is a 38x56 inline SVG built from articulated parts: counter-swinging far and near arms (`.varm-b`, `.varm`), two-piece booted legs (`.vlg-b`, `.vlg-f`; each limb's group carries its joint in `data-o`), tailored winter coats, robes and dresses with belts, capes, fur trim and shoulder snow, expressive profile heads/hoods/helms across four skin tones, carried items and cold breath steam. A figure that walks shows a strip of 16 poses made from these parts (`villageStrideHTML`, `js/village-stride.js`; paced by `--bob`), breath is a layer over it (`vfAlive`): nothing inside an SVG is animated, see `docs/PERFORMANCE.md`. Hero classes (`VHERO_ART`) match their `assets/h-*.webp` portraits (Lantern Knight with shield & lantern, Grave Warden with witch-hunter hat, crimson cape & spectral lantern, Frost Witch with silver hair, fur-trimmed indigo gown & crystal staff, Plague Alchemist with goggled beak mask, vial bandolier & emerald flask, Wolf Hunter with wolf-pelt hood, quiver & crossbow, Cantor with 3-candle iron crown, gold stole, tome & bell). Shared gradients (`#vshade`, `#vwarm`, `#vsteel` in `villageFigureDefs`) provide top-left moonlight, warm snow bounce and burnished steel.
 - **Your campaign in the village** (`js/village-folk.js`): about 4 in 10 walkers are your own heroes (`villageHeroSVG`, warm ring + class light at the feet; tap = hero page via `villageHero`). Resting heroes wait outside the house they rest in (`h.restAt`), afflicted ones outside the Sanitarium (`villageWaitingHTML`, flanking the courtyard clear of the nameplate, at most 3 a house, hidden in Build mode). The graveyard shows a carved cross per fallen hero (latest 8, `VGRAVE_SLOTS`, named on hover, a votive candle for recent fallen). While recruits wait, the Stagecoach shows a harnessed bay draft horse by the stable fence, waiting travellers on the front apron and lit coach & stable lamps (`villageCoachHTML`).
@@ -107,6 +110,8 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
   Nothing is forced: no answer = gone when the week turns. The window is **the same low sheet as for people on the road** (owner 2026-12-25; one builder for both, `uiPerson` in `js/ui-widgets.js`, `.person-win`): the whole offer is the button, + gains, − costs with what you have, ~~old~~ new values; the map stays in sight above it. The visitor's small figure is **inside the window, beside their words** (`pic`, `.person-pic`; owner: not outside the dialog). A choice that needs a pick (hero, trinket, how many) asks for it on a second page with Back. The eight and their numbers: `docs/DESIGN-ECONOMY.md` (4b), `TUNE.visits`.
   State `G.visit`: `now` = who waits and what came with them, `seen`/`last` = whose turn, and favours still open, each read where it counts: `job` (`jobPrice`, `visitJobTake`), `mass` (`villageBusyWhy`),
   `smith` (`visitForge`), `gift` (`visitGift`), `heir` (`visitHeir`). `visitNote` says each open favour on the page where it counts and on the board. Prices of building work always go through `villageCost` / `upCost` / `workCost`, never straight from the tables.
+  **Visitors with a reason** (owner 2026-12-30, a combination) take no turn: `sure` (Death for one or two dead, the quartermaster for three or more) come at once after a death, `cause` (pilgrims, deserter, hunter, tax collector) go before whoever is next but keep to every other week.
+  They live in `js/village-visit-cause.js`; what happened is read from the archivist's weeks (`bookData().weeks[w].trip`) and from the graves (`digGrave` keeps the hero whole for one week). What Death asks is drawn on arrival (`now.ask`/`want`/`price`, `visitDeathAsk`). More state: `thanked`, `failed`, `hunter`, `tax`, `hunt`, `bet`, `help`.
   A new visitor: an entry in `VISITORS`, its numbers in `TUNE.visits.who`, its look in `VISIT_LOOK`, a step in `dev/dev-visits.js`, a rule in `answerVisit` (`tools/sim/campaign.mjs`). Look at one: `?fixture=village&visit=monk`, or Dev menu, Next visitor.
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
@@ -163,7 +168,7 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
   - *Weekly* (`js/village-weekly.js`, `villageWeekPlan(week)`): a **tale** over some weeks (`VWEEK_TALES`: snowman, fallen tree, a scarecrow that comes nearer, broken cart), a thing **for one week** (`VWEEK_ONCE`: wolf
     tracks, crows on a wall, snow fort, linen, deep snow, a ring of candles), and what the **last expedition** left (`villageMood`: fresh earth and black cloth on the gate after a death, a wreath for a boss and ash the week
     after, stakes after a retreat). Usually one or two at a time, never the same two weeks running, the order differs per campaign (`G.salt`). Nothing looks like it could be tapped (no merchants, no chests), nothing explains it.
-    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: a picture in `VWEEK_ART` / `VWEEK_MORE` (foot at 0,0, in cells), its place in `villageWeekItems`.
+    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: a picture in `VWEEK_ART` (`js/village-week-art.js`, foot at 0,0, 100 units = one cell), its place in `villageWeekItems`.
 - **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
   edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
@@ -217,7 +222,11 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-state.js` | `VGRID`, `VBUILD` (houses), `VSTYLE` (visual/layout tuning), `VDEFAULT` layout, `villageData` (repairs saves, keeps charters), place/raise (paid)/demolish, plans, richness, signature, house subtitles |
 | `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
 | `js/village-trees.js` | the kinds of trees, baked once, and the rules of the forest: what grows where, how much snow |
-| `js/village-art.js` | gate/camp/rumour piece markup, inked lamps, 3/4 fences/walls and map props |
+| `js/village-art.js` | gate/camp/rumour piece markup, the shadow under things (`vFoot`), bushes, lit windows (`VWIN`) |
+| `js/village-craft.js` | the hand the small things are drawn with: ink, wood, stone, iron, snow, fire (`vk*`) |
+| `js/village-items.js` | what always stands there: lamps, torches, fire baskets, walls and fences, well, props, crosses by the road |
+| `js/village-week-art.js` | the pictures of what comes and goes (`VWEEK_ART`) |
+| `js/village-horse.js` | the draft horse at the Stagecoach |
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
 | `js/village-ready.js` | arrival: which files the map needs, the order pictures are fetched in, the lantern until all are there |
 | `js/village-ground.js` | the ground as a row of sheets: when each is painted, kept, painted anew |
@@ -229,7 +238,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-doings.js` | what people stop to do: talk, well, board, fire, graves, lamps, the chase |
 | `js/village-mood.js` | the village after your last expedition: greeting, feast, mourners, sounds |
 | `js/village-wilds.js` | the danger past the gate: eyes, howl, wolves, crosses by the road |
-| `js/village-growth.js` | village stage names, `vTorch`, `villageGrowthCheck()` stage toast, per-picture lookups |
+| `js/village-growth.js` | village stage names, which light stands where (`vLight`), `villageGrowthCheck()` stage toast, per-picture lookups |
 | `js/village-wall.js` | the wall beside the Road Gate, per village stage |
 | `js/village-scaffold.js` | scaffolding and builder drawn over a house under construction |
 | `js/village-construct.js` | the 5.4 s construction sequence when a house is raised or upgraded to a new picture |
@@ -250,6 +259,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-archive-land.js` | the picture under that map: country or floor plan, and the light of the lantern on it |
 | `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
 | `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
+| `js/village-visit-cause.js` | visitors with a reason: Death, the heir, quartermaster, pilgrims, deserter, hunter, tax collector |
 | `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
 | `js/village-keys.js` | Build mode from the keyboard: take in hand, move, set down |

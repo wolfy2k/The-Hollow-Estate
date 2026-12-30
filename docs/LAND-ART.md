@@ -11,8 +11,8 @@ are quiet (flat shapes, fog, few details, much dark) and the heroes are the only
 - trees stand where, as high and as deep in the fog as the drawn ones did before them; clouds are faint;
 - where the drawn thing already has its own style, keep the hand and vary it: Blender trees and a Blender wall were turned down for the village map, the game's own
   trees in more kinds were taken (`docs/VILLAGE.md`, "The forest");
-- the small things of the village (lamps, torches, fire baskets, well, fences, the horse at the Stagecoach) stay as they are drawn: a set cut out of the game's own
-  paintings was shown and turned down (owner 2026-12-30);
+- the small things of the village (lamps, torches, fire baskets, well, fences, the horse at the Stagecoach): never cut out of the game's own paintings (such a
+  set was turned down). Shown both, the owner took the improved drawings over the Blender ones: `docs/VILLAGE.md`, "The small things";
 - one thing at a time: first a picture of it in the real scene beside today's, then the owner's yes, then the game.
 
 ## Trees and clouds

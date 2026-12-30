@@ -184,6 +184,26 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
 | **Old soldier** (stojí Blacksmith) | jeden hrdina +3 XP a +15 stresu (ne přes bod zlomu) | zbraně a zbroj ten týden o 20 % levnější |
 | **Widow** (za poslední 4 týdny padl hrdina) | `200g`: všem −10 stresu a 2 ♟ | všem +5 stresu (nikdy ne k bodu zlomu), další nováček dostane zbraň padlého |
 
+### Návštěvy s důvodem (vlastník 2026-12-30: kombinace)
+
+Osm návštěv výše se dál střídá a důvod nepotřebuje. K nim chodí návštěvy, které přivedlo něco, co se v kampani stalo; mají přednost před tím, kdo je na řadě (`js/village-visit-cause.js`).
+Death a Quartermaster přijdou vždy hned, i dva týdny po sobě (`sure`); ostatní drží pravidlo „nikdy dvakrát po sobě“ (`cause`).
+
+| Kdo (proč přijde) | Buď | Nebo | Proti zneužití |
+|---|---|---|---|
+| **Death** (padl 1 nebo 2 hrdinové, aspoň jeden od Level 4) | padlý se vrátí i s výbavou (padli-li dva takoví, hráč vybere kdo) za **jednu cenu, kterou určí Death**: půlka zlata (nejméně 5 000g), nejvylepšenější dům i s listinou a vylepšeními, nebo jiný hrdina nadobro | mrtví odpočívají, všem −10 stresu | cenu losuje Death při příchodu z toho, co vesnice má, a už se nemění (zbourat dům předem nepomůže); hrdina nejvýš 2 úrovně pod padlým, nikdy nováček; nikdy Stagecoach; každý se vrátí jen jednou, s 60 stresu, novou špatnou vlastností a týdnem odpočinku; propuštění nikoho nepřivolají |
+| **Quartermaster** (jen týden po výpravě, kde padli aspoň 3 hrdinové) | na 6 týdnů o 50 % levnější: zbraně, zbroj a výcvik do průměrného +N padlých; najímání, Tavern, Abbey, Sanitarium a zásoby | hned a zdarma tři hrdinové (kolik se jich vejde): třídy nejlepších padlých, každý o úroveň níž a výbava o stupeň níž | počítají se jen hroby, ne propuštění; padlí bez výbavy nestačí |
+| **Pilgrims** (první vítězství nad bossem) | 2 ◆ a 2 ♟ | hostina `100g`: všem −25 stresu | jednou za bosse |
+| **Deserter** (úkol se nedokončil) | `150g`: hrdina, který tam byl, +3 XP a +15 stresu | všem −10 stresu | jednou za úkol |
+| **Hunter** (3 výpravy po cestě bez nového tábora) | sázka `300g`: nový tábor do 3 týdnů a nikdo nepadne = trinket a 3 ◆ | 2 jídla a 2 obvazy | platí se předem, počítá se jen nový tábor, nejdřív po 8 týdnech |
+| **Tax collector** (víc než 15 000g) | pětina zlata, 15 týdnů klid | odmítnout: všem +15 stresu, vrátí se už za 5 týdnů | bez odpovědi = odmítnutí |
+
+**Quartermaster** (vlastník 2026-12-30: pomoc po katastrofě má mít tvář a volbu) nemá svou řadu: přijde vždy (`sure`), i dva týdny po sobě, a nikdy jindy. Počítají se jen skuteční padlí (hroby); propuštění hrdinové ne. Padlí bez výbavy ho nepřivolají,
+takže obětovat nováčky se nevyplatí. Jeho sleva a sleva starého vojáka se nesčítají, platí ta lepší.
+
+**Jedna starost, jeden návštěvník** (vlastník 2026-12-30): jeden nebo dva padlí = Death, tři a víc = Quartermaster. Heir (dědic za 500g) byl zrušen. Ceny Death vybral vlastník: peníze, dům, hrdina; svíčka (návrat na 10 týdnů) a „poslední svého druhu“ se nepoužijí.
+**Stres na výpravě** `TUNE.stress.roadMult` 1,3 (vlastník 2026-12-30: ať je přirozené hrdiny střídat): násobí všechen stres z výpravy; čísla na obrazovce ho už obsahují (`stressRoad`). Práce, návštěvy a ceny úlevy se nemění.
+
 **Krádež se stane hned při příchodu** (proto o ní mluví správce skladu, ne zloděj): zabalit zásoby na výpravu před odpovědí tak ničemu nepomůže.
 
 Vliv na kampaň je v mezích náhody (`docs/BALANCE-DATA.md`, 2026-12-24).

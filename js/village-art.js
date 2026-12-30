@@ -1,7 +1,6 @@
 /* The Hollow Estate · js/village-art.js
-   Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
-   and hand-inked high-angle village props
-   (wrought-iron street lanterns, 3/4 horizontal & vertical fences/walls, rock outcrops, woodpiles, barrels, mileposts).
+   Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour), the soft shadow and the
+   glow under what stands in the snow, bushes and grass, the lit windows of the houses. The small things: village-items.js.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -22,28 +21,6 @@ function villageRumourArt(){
 function vFoot(c,x,y,rx,ry,a=.5,rgb='3,7,14'){ c.save(); c.translate(x,y); c.scale(1,ry/rx); const g=c.createRadialGradient(0,0,0,0,0,rx);
  g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(.45,`rgba(${rgb},${a*.62})`); g.addColorStop(1,`rgba(${rgb},0)`);
  c.fillStyle=g; c.fillRect(-rx,-rx,2*rx,2*rx); c.restore(); }
-/** Wrought-iron Bohemian street lantern on a snow-dusted stone plinth with scroll bracket and warm four-pane glass. */
-function vLamp(c,x,y){
- vFoot(c,x+.05,y+.015,.27,.09,.6);
- const px=x-.055,pg=c.createLinearGradient(px-.09,y-.16,px+.09,y); pg.addColorStop(0,'#5d748f'); pg.addColorStop(1,'#202d3e');
- c.fillStyle=pg; c.strokeStyle='#060a12'; c.lineWidth=.02;
- c.beginPath(); c.roundRect(px-.085,y-.15,.17,.16,.03); c.fill(); c.stroke();
- c.fillStyle='rgba(224,238,252,.88)'; c.beginPath(); c.ellipse(px,y-.15,.088,.032,0,0,6.283); c.fill();
- c.strokeStyle='#101722'; c.lineWidth=.05; c.lineCap='round';
- c.beginPath(); c.moveTo(px,y-.15); c.lineTo(px,y-.75); c.stroke();
- c.lineWidth=.024; c.beginPath(); c.moveTo(px,y-.69); c.quadraticCurveTo(px,y-.83,x,y-.81); c.stroke();
- c.lineWidth=.016; c.beginPath(); c.moveTo(px,y-.58); c.quadraticCurveTo(x-.02,y-.67,x-.02,y-.77); c.stroke();
- vGlow(c,x,y-.71,.62,'255,196,104',.38);
- const lg=c.createRadialGradient(x,y-.7,0,x,y-.7,.12);
- lg.addColorStop(0,'#fff9dc'); lg.addColorStop(.55,'#ffba52'); lg.addColorStop(1,'#c6681a');
- c.fillStyle=lg; c.strokeStyle='#0a0f17'; c.lineWidth=.018;
- c.beginPath(); c.moveTo(x-.058,y-.62); c.lineTo(x-.076,y-.77); c.lineTo(x+.076,y-.77); c.lineTo(x+.058,y-.62);
- c.closePath(); c.fill(); c.stroke();
- c.beginPath(); c.moveTo(x,y-.62); c.lineTo(x,y-.77); c.stroke();
- c.fillStyle='#161e2b'; c.beginPath(); c.moveTo(x-.096,y-.77); c.lineTo(x,y-.87); c.lineTo(x+.096,y-.77); c.closePath();
- c.fill(); c.stroke();
- c.fillStyle='rgba(226,240,255,.9)'; c.beginPath(); c.moveTo(x-.082,y-.77); c.quadraticCurveTo(x-.02,y-.86,x+.03,y-.84);
- c.lineTo(x+.05,y-.77); c.closePath(); c.fill(); }
 /** What grows by a wall, a fence or a boulder: a bare winter bush, or a tuft of dry grass (`grass`), h high,
  *  out of a little drift. */
 function vBush(c,x,y,h,rnd,grass=false){ const n=grass?9:7+(rnd()*3|0),tips=[]; c.save(); c.translate(x,y); c.lineCap='round';
@@ -65,110 +42,6 @@ function vBush(c,x,y,h,rnd,grass=false){ const n=grass?9:7+(rnd()*3|0),tips=[]; 
 const vSpotRng=(x,y)=>villageRng(villageHash('b'+Math.round(x*50)+','+Math.round(y*50)));
 /** What grows by the fence at (x, y), told before it is drawn: nothing (most often), a bush at one end or behind it, or dry grass. */
 function vFenceBush(x,y){ const r=vSpotRng(x,y),k=r(); return {rnd:r,left:r()<.5,kind:k<.42?'none':k<.68?'end':k<.84?'behind':'grass'}; }
-/** Bohemian village 3/4 yard wall with snow drift, some with a winter bush:
- *  0 = dry-stone, 1 = wrought-iron, 2 = split-rail. */
-function vFence(c,x,y,kind){
- const B=vFenceBush(x,y),k=(kind|0)%3; c.save(); c.translate(x,y);
- vFoot(c,.52,.6,.56,.1,.5);
- if(B.kind==='behind')vBush(c,B.left?.3:.68,.48,.3,B.rnd);
- c.strokeStyle='#060a12'; c.lineJoin='round'; c.lineCap='butt';
- if(k===0){
-  c.lineWidth=.017;
-  for(let r=0;r<2;r++)for(let u=.11;u<.83;){ const sw=.14+((u*17+r*7)%5)*.024,sy=.49-r*.082;
-   const sg=c.createLinearGradient(0,sy,0,sy+.09); sg.addColorStop(0,'#5b738e'); sg.addColorStop(1,'#202d3f');
-   c.fillStyle=sg; c.beginPath(); c.roundRect(u,sy,Math.min(sw,.87-u),.085,.022); c.fill(); c.stroke(); u+=sw+.012; }
-  c.fillStyle='rgba(220,236,252,.86)'; c.beginPath(); c.moveTo(.1,.42);
-  for(let u=.1;u<.86;u+=.18)c.quadraticCurveTo(u+.09,.365,Math.min(.88,u+.18),.42);
-  c.lineTo(.88,.45); c.lineTo(.1,.45); c.closePath(); c.fill();
- } else if(k===1){
-  c.strokeStyle='#111722'; c.lineWidth=.02;
-  for(const ry of [.41,.54]){ c.beginPath(); c.moveTo(.12,ry); c.lineTo(.86,ry); c.stroke(); }
-  c.lineWidth=.016;
-  for(let i=1;i<6;i++){ const px=.12+i*.124; c.beginPath(); c.moveTo(px,.59); c.lineTo(px,.34); c.stroke();
-   c.fillStyle='#182230'; c.beginPath(); c.moveTo(px,.29); c.lineTo(px-.02,.34); c.lineTo(px+.02,.34); c.closePath(); c.fill(); }
-  for(const px of [.12,.86]){ c.fillStyle='#526982'; c.strokeStyle='#060a12'; c.lineWidth=.017;
-   c.beginPath(); c.roundRect(px-.048,.36,.096,.24,.018); c.fill(); c.stroke();
-   c.fillStyle='rgba(222,238,254,.88)'; c.beginPath(); c.ellipse(px,.36,.052,.022,0,0,6.283); c.fill(); }
- } else {
-  c.lineWidth=.017;
-  for(const ry of [.42,.52]){ c.fillStyle='#4a3422'; c.beginPath(); c.roundRect(.1,ry,.78,.042,.012); c.fill(); c.stroke();
-   c.fillStyle='rgba(220,236,252,.72)'; c.fillRect(.12,ry-.01,.74,.016); }
-  for(const px of [.13,.49,.85]){ c.fillStyle='#312216'; c.beginPath(); c.roundRect(px-.03,.35,.06,.25,.014); c.fill(); c.stroke();
-   c.fillStyle='rgba(222,238,254,.85)'; c.beginPath(); c.ellipse(px,.35,.035,.017,0,0,6.283); c.fill(); }
- }
- if(B.kind==='end')vBush(c,B.left?.08:.91,.6,.24+B.rnd()*.07,B.rnd);
- if(B.kind==='grass')
-  for(const gx of B.left?[.03,.12]:[.86,.95])vBush(c,gx,.6+B.rnd()*.03,.15+B.rnd()*.05,B.rnd,true);
- c.restore(); }
-/** Centerpiece stone village well (4) or snow-dusted wooden handcart (5), in local prop coordinates. */
-function vWellOrCart(c,k){
- if(k===4){
-  const wg=c.createLinearGradient(-.22,-.14,.22,.08); wg.addColorStop(0,'#637c97'); wg.addColorStop(1,'#1e2b3d');
-  c.fillStyle=wg; c.beginPath(); c.roundRect(-.21,-.12,.42,.19,.05); c.fill(); c.stroke();
-  c.fillStyle='#0b121c'; c.beginPath(); c.ellipse(0,-.11,.17,.058,0,0,6.283); c.fill(); c.stroke();
-  c.strokeStyle='#637c97'; c.lineWidth=.032; c.beginPath(); c.ellipse(0,-.11,.18,.062,0,0,6.283); c.stroke();
-  c.strokeStyle='rgba(5,9,16,.85)'; c.lineWidth=.02;
-  for(const px of [-.15,.15]){ c.fillStyle='#382516'; c.beginPath(); c.roundRect(px-.022,-.4,.044,.3,.01); c.fill(); c.stroke(); }
-  c.strokeStyle='#2b1d12'; c.lineWidth=.024; c.beginPath(); c.moveTo(-.15,-.28); c.lineTo(.15,-.28); c.stroke();
-  c.fillStyle='#4f3723'; c.strokeStyle='rgba(5,9,16,.85)'; c.lineWidth=.018;
-  c.beginPath(); c.roundRect(-.04,-.24,.08,.09,.015); c.fill(); c.stroke();
-  const rg=c.createLinearGradient(-.26,-.52,.26,-.34); rg.addColorStop(0,'#463325'); rg.addColorStop(1,'#1f1712');
-  c.fillStyle=rg; c.beginPath(); c.moveTo(-.27,-.36); c.lineTo(0,-.55); c.lineTo(.27,-.36); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle='rgba(226,240,255,.9)'; c.beginPath(); c.moveTo(-.25,-.37); c.lineTo(0,-.55); c.lineTo(.22,-.39);
-  c.quadraticCurveTo(.04,-.42,-.25,-.37); c.closePath(); c.fill();
- } else {
-  c.strokeStyle='#2c1d12'; c.lineWidth=.026; c.beginPath(); c.moveTo(.16,-.04); c.lineTo(.34,.04); c.stroke();
-  const cg=c.createLinearGradient(-.22,-.2,.18,.04); cg.addColorStop(0,'#5d4028'); cg.addColorStop(1,'#281a10');
-  c.fillStyle=cg; c.strokeStyle='rgba(5,9,16,.85)'; c.lineWidth=.02;
-  c.beginPath(); c.moveTo(-.22,-.16); c.lineTo(.18,-.16); c.lineTo(.14,-.01); c.lineTo(-.18,-.01); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle='#7c6b54'; c.beginPath(); c.ellipse(-.02,-.17,.15,.075,0,0,6.283); c.fill(); c.stroke();
-  c.fillStyle='rgba(224,239,254,.86)'; c.beginPath(); c.ellipse(-.03,-.2,.13,.045,-.08,0,6.283); c.fill();
-  c.fillStyle='#221710'; c.beginPath(); c.arc(-.03,.02,.105,0,6.283); c.stroke();
-  c.lineWidth=.016; for(let a=0;a<4;a++){ const r=a*.785; c.beginPath();
-   c.moveTo(-.03+Math.cos(r)*.1,.02+Math.sin(r)*.1); c.lineTo(-.03-Math.cos(r)*.1,.02-Math.sin(r)*.1); c.stroke(); }
- } }
-/** Gothic village set-piece: 0 = rock & scrub, 1 = woodyard & chopping axe, 2 = barrels & crate, 3 = wayside shrine, 4 = well, 5 = cart. */
-function vProp(c,x,y,s,kind){
- const sc=(s||.2)*3.1,k=(kind|0)%6; c.save(); c.translate(x,y); c.scale(sc,sc);
- vFoot(c,.03,.025,.4,.14,.55);
- c.strokeStyle='rgba(5,9,16,.84)'; c.lineWidth=.02; c.lineJoin='round';
- if(k>=4){ vWellOrCart(c,k); c.restore(); return; }
- if(k===0){ const r=vSpotRng(x,y),g=r(); // some boulders have a bush or grass behind
-  if(g<.45)vBush(c,r()<.5?-.2:.2,-.03,.34,r,g<.15); c.strokeStyle='rgba(5,9,16,.84)'; c.lineWidth=.02;
-  for(const [ox,oy,w,h] of [[-.09,0,.17,.15],[.11,0,.16,.13],[0,.02,.15,.12]]){
-   const bg=c.createLinearGradient(ox-w,oy-h,ox+w,oy+h); bg.addColorStop(0,'#5d7590'); bg.addColorStop(1,'#192536');
-   c.fillStyle=bg; c.beginPath(); c.moveTo(ox-w,oy+.03); c.lineTo(ox-w*.7,oy-h*.8); c.lineTo(ox+w*.1,oy-h);
-   c.lineTo(ox+w*.8,oy-h*.55); c.lineTo(ox+w,oy+.03); c.closePath(); c.fill(); c.stroke();
-   c.fillStyle='rgba(222,238,254,.85)'; c.beginPath(); c.moveTo(ox-w*.68,oy-h*.78); c.lineTo(ox+w*.1,oy-h*1.02);
-   c.lineTo(ox+w*.74,oy-h*.56); c.quadraticCurveTo(ox,oy-h*.45,ox-w*.68,oy-h*.78); c.closePath(); c.fill(); }
- } else if(k===1){
-  for(const [lx,ly] of [[-.15,-.01],[-.02,-.01],[.11,-.01],[-.085,-.09],[.045,-.09],[-.02,-.16]]){
-   c.fillStyle='#3b2717'; c.beginPath(); c.roundRect(lx-.09,ly-.045,.18,.082,.03); c.fill(); c.stroke();
-   c.fillStyle='#ad7d4f'; c.beginPath(); c.arc(lx+.072,ly-.004,.038,0,6.283); c.fill(); c.stroke(); }
-  c.fillStyle='rgba(224,239,254,.88)'; c.beginPath(); c.moveTo(-.2,-.11); c.quadraticCurveTo(-.02,-.25,.16,-.1);
-  c.quadraticCurveTo(-.02,-.14,-.2,-.11); c.closePath(); c.fill();
-  c.fillStyle='#4a321e'; c.beginPath(); c.roundRect(.14,-.08,.11,.11,.02); c.fill(); c.stroke();
-  c.fillStyle='#c49563'; c.beginPath(); c.ellipse(.195,-.08,.055,.022,0,0,6.283); c.fill(); c.stroke();
-  c.strokeStyle='#3a2616'; c.lineWidth=.022; c.beginPath(); c.moveTo(.19,-.09); c.lineTo(.27,-.22); c.stroke();
-  c.fillStyle='#9aa8b8'; c.lineWidth=.015; c.beginPath(); c.moveTo(.17,-.12); c.lineTo(.22,-.15);
-  c.lineTo(.2,-.08); c.closePath(); c.fill(); c.stroke();
- } else if(k===2){
-  c.fillStyle='#4a3421'; c.beginPath(); c.roundRect(-.2,-.18,.18,.18,.02); c.fill(); c.stroke();
-  c.fillStyle='rgba(224,239,254,.84)'; c.fillRect(-.19,-.19,.16,.035);
-  for(const [bx,by,r] of [[.04,-.01,.095],[.17,.01,.086],[.1,-.11,.082]]){
-   const og=c.createLinearGradient(bx-r,by-r,bx+r,by+r); og.addColorStop(0,'#6e4b2e'); og.addColorStop(1,'#26190f');
-   c.fillStyle=og; c.beginPath(); c.roundRect(bx-r*.85,by-r*1.2,r*1.7,r*1.45,r*.35); c.fill(); c.stroke();
-   c.fillStyle='rgba(222,238,254,.84)'; c.beginPath(); c.ellipse(bx,by-r*1.2,r*.72,r*.26,0,0,6.283); c.fill(); }
- } else {
-  const mg=c.createLinearGradient(-.09,-.38,.1,.04); mg.addColorStop(0,'#6a829e'); mg.addColorStop(1,'#1e2c3e');
-  c.fillStyle=mg; c.beginPath(); c.roundRect(-.08,-.3,.16,.33,.02); c.fill(); c.stroke();
-  c.fillStyle='#101824'; c.beginPath(); c.roundRect(-.042,-.25,.084,.11,.03); c.fill();
-  c.fillStyle='#ffbe5c'; c.beginPath(); c.arc(0,-.19,.024,0,6.283); c.fill();
-  c.fillStyle='#34465c'; c.beginPath(); c.moveTo(-.12,-.29); c.lineTo(0,-.4); c.lineTo(.12,-.29); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle='rgba(226,240,255,.9)'; c.beginPath(); c.moveTo(-.11,-.3); c.lineTo(0,-.4); c.lineTo(.1,-.31); c.closePath(); c.fill();
- }
- c.restore(); }
-
 /** Lit windows per painted house, found in the art: x,y (% of the picture) and size (% of its width). Lets them glow. */
 function vWinTable(){ return VWIN; }
 const VWIN={

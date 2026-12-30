@@ -172,7 +172,8 @@ function torchLabel(band=torchBand()){ return LIGHT_BANDS[band]; }
 /** What a light band does, most important first: [text, 'good'|'bad'|'none', short text for narrow bars] (read from TUNE). */
 function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior(),sum=!ext&&place().narr==='summit',signs=ext||sum;
  /** @type {(t:string,k:string,s?:string)=>[string,string,string]} */ const e=(t,k,s)=>[t,k,s||t];
- const see=TUNE.exterior.paths.sight[band],walk=B.walkStress[band],round=[B.roundStressDark,B.roundStressDim,B.roundStressLow,0,0][band];
+ const see=TUNE.exterior.paths.sight[band],walk=stressRoad(B.walkStress[band]);
+ const round=stressRoad([B.roundStressDark,B.roundStressDim,B.roundStressLow,0,0][band]);
  const per=ext?Tx('+{walk} stress per crossroads',{walk}):sum?Tx('+{walk} stress per clearing',{walk}):Tx('+{walk} stress per room',{walk});
  const st=[...(walk?[e(per,'bad',Tx('+{walk} stress',{walk}))]:[]),...(round?[e(
    Tx('+{round} stress per fight round',{round}),'bad')]:[])];

@@ -62,7 +62,7 @@ function restLeavesShort(h){ if(!heroReady(h))return false;
 const SHORT_WHY=Tx('Needs four ready heroes to march'),WORK_AWAY=Tx('At work: call them home first');
 /** Where a resting hero is, in words, by h.restAt (old saves do not know: plain "Resting"). */
 const REST_AT=/** @type {Record<string,string>} */({abbey:Tx('At the Abbey'),sanitarium:Tx('At the Sanitarium'),
- chase:Tx('Resting after the chase')});
+ chase:Tx('Resting after the chase'),grave:Tx('Back from the dead, resting')});
 const restWord=h=>REST_AT[h.restAt||'']||Tx('Resting');
 /** The tag of a hero who is away resting, like workTag. */
 const restTag=h=>`<span class="tag">☾ ${restWord(h)}</span>`;
@@ -92,7 +92,7 @@ function storeRestockable(){ return villageHouses().shop
 function storeLow(){ return Object.entries(TUNE.shop.low).some(([k,n])=>(G.store[k]||0)<n); }
 /** Tavern/Abbey price for a hero: grows with the hero's level (a fresh recruit is cheap, a veteran dear), cut by upgrades. */
 function reliefCost(kind,h){ const r=TUNE.relief[kind];
- return Math.round(Math.max(r.min,r.base+r.perLevel*h.level-r.discount*G.upgrades[kind])*reliefMult()); }
+ return Math.round(Math.max(r.min,r.base+r.perLevel*h.level-r.discount*G.upgrades[kind])*reliefMult()*visitCheap()); }
 /** Relief price multiplier: like provMult, the further the road is known the dearer the village's care (TUNE.reliefScale). */
 function reliefMult(){ const S=TUNE.reliefScale; return Math.min(S.cap,1+S.perCamp*((G.path&&G.path.best)||0)); }
 /** What `discount` off a care price saves the player now, at today's prices. */
@@ -100,7 +100,7 @@ const reliefCut=discount=>Math.round(discount*reliefMult());
 /** Sanitarium price for a hero: 'aff' (cure an affliction) or 'quirk' (remove one negative quirk). */
 function sanCost(kind,h){ const S=TUNE.relief.sanitarium,u=G.upgrades.sanitarium||0;
  return Math.round((kind==='aff'?Math.max(S.affMin,S.affBase+S.affPerLevel*h.level-S.affDiscount*u)
-  :Math.max(S.quirkMin,S.quirkBase+S.quirkPerLevel*h.level-S.quirkDiscount*u))*reliefMult()); }
+  :Math.max(S.quirkMin,S.quirkBase+S.quirkPerLevel*h.level-S.quirkDiscount*u))*reliefMult()*visitCheap()); }
 /** Weekly slots (beds) of a relief building and how many are left. */
 function reliefSlots(kind){ const n=(kind==='sanitarium'?1:2)+(G.upgrades[kind]||0);
  return {n,left:Math.max(0,n-(G.reliefUsed[kind]||0))}; }
@@ -141,7 +141,7 @@ const provWord=(k,n)=>k==='food'?Txn(n,'Ration','Rations'):k==='bandage'?Txn(n,'
 function provCount(k,n){ return k==='food'?Txn(n,'{n} Ration','{n} Rations'):k==='bandage'?Txn(n,'{n} Bandage','{n} Bandages')
  :k==='key'?Txn(n,'{n} Skeleton Key','{n} Skeleton Keys'):k==='shovel'?Txn(n,'{n} Shovel','{n} Shovels')
  :k==='flare'?Txn(n,'{n} Signal Flare','{n} Signal Flares'):k==='antivenom'?Tx('{n} Antivenom',{n}):Tx('{n} Lantern Oil',{n}); }
-function provPrice(k){ return Math.round(PROVISIONS[k].price*provMult()); }
+function provPrice(k){ return Math.round(PROVISIONS[k].price*provMult()*visitCheap()); }
 /** How many of a provision can be bought now, up to n: limited by storehouse room and gold. */
 function provBuyable(k,n){ const room=storeCap(k)-(G.store[k]||0);
  return Math.max(0,Math.min(n,room,Math.floor(G.gold/provPrice(k)))); }
