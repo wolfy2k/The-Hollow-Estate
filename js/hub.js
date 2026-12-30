@@ -27,7 +27,7 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
   ${saveCorrupt&&!saved?`<p class="red" style="margin-top:14px;text-shadow:0 2px 8px #000">${
     Tx('The old ledger was damaged beyond reading. A clean one has been opened.')}</p>`:''}
   <p class="small" style="margin-top:16px;text-shadow:0 2px 8px #000">${
-    Tx('A gothic party RPG of lantern-light, stress and permadeath')} · ${Tx('progress is saved in this browser')}</p></div>
+    Tx('A gothic party RPG of lantern-light, stress and permadeath.')} ${Tx('Progress is saved in this browser.')}</p></div>
  ${uiFoot([saved&&{label:Tx('Continue — Week {week}',{week:saved.week}),act:'continueGame',tone:'primary'},
    {label:Tx('New Campaign'),act:'newGame',tone:saved?'':'primary'},{label:Tx('How to Play'),act:'showHelp'},
    {label:Tx('Settings'),act:'showSettings'}],{lead:true,cls:'title-bar'})}</div>`; }

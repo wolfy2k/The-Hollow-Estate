@@ -39,7 +39,6 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
  objectLabel(ctx,t,s,room,x,y,k,active,interactive);
  ctx.restore();
 }
-/* Select and draw the room object prop for this room or curio. */
 function roomPropKind(room){
  if(room.peak)return 'summitcross';
  return room.type==='treasure'?(summitOn()?'weatherhut':'chest'):
@@ -309,6 +308,12 @@ function propGrade(ctx,room,x,y){
   ctx.fillStyle=pl;ctx.fillRect(lx0-130,cyp-130,260,260);ctx.restore(); }
 }
 /* Name plate above the interactive object, measured to fit and kept clear of the door plaques. */
+/** Centre of a plate (half its width: hw) over the object at x, slid off the doors on either side as far as the screen lets it. */
+function labelClear(cx,hw,x,roomId){ if(!intOn()||summitOn())return cx;
+ const rest=roomObjX(EXP.map.rooms[roomId].type); let l=hw+2,r=VW-hw-2;
+ for(const d of intDoors(roomId,intBackId(roomId)))if(d.kind==='wall'){ const dx=d.x-rest+x,w=d.w/2+hw+2;
+  if(dx>x)r=Math.min(r,dx-w); else l=Math.max(l,dx+w); }
+ return l>r?clamp(cx,Math.min(l,VW-hw-2),Math.max(hw+2,r)):clamp(cx,l,r); }
 function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
  if(active&&interactive){ ctx.textAlign='center';
   const hover=!!s.hoverObj;
@@ -325,6 +330,7 @@ function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
   let ly2=Math.max(L.stageTop+26,y-300*k);
   if(s.doorLabelBottom!=null)ly2=Math.max(ly2,s.doorLabelBottom+26);
   let lx2=clamp(x,tw/2+12,Math.max(tw/2+12,VW-tw/2-12));
+  lx2=labelClear(lx2,tw/2+11,x,room.id);
   // when the party has walked up to the object in landscape, the front
   // hero's stat plate would cover the label — slide it clear to the right
   if(!PORTRAIT){ const frontRight=partyPos(0).x+clamp(L.spacing-8,56,112)/2+6;

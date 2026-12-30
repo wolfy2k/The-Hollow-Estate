@@ -40,9 +40,11 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  if(next.length)M.t=setTimeout(msgSync,Math.min(...next)+8); } // check-ok: reading time is real time
 /** Upright phones: the panel stands at the bottom, right above the dock (on the very bottom when the dock is empty), and rides up
     when buttons come (slide: the same message moves, a new one just appears). Where the dock leaves no room for it under the
-    party's feet it goes between the two rows. In a fight the type is large when there is room.
+    party's feet it goes between the two rows in a fight; on the way it covers boots rather than the signpost it speaks of.
+    In a fight the type is large when there is room.
     Called for a new message and by setLayout when the dock changes. */
 function msgPlace(slide=false){ const el=$('#msg'),M=MSG; if(!el)return; const C=EXP&&EXP.combat,now=performance.now();
+ const dk=!slide&&!replayMini()&&$('#dock'); if(dk&&dk.offsetHeight!==L.dock){ L.dock=dk.offsetHeight; barSizes(); } // the dock now
  const grew=L.dock>M.dock+20; M.dock=L.dock;
  if(!PORTRAIT){ el.classList.remove('low','big','slide'); el.style.top=''; return; }
  const was=el.classList.contains('low');
@@ -53,8 +55,8 @@ function msgPlace(slide=false){ const el=$('#msg'),M=MSG; if(!el)return; const C
  el.classList.toggle('last',last);
  el.classList.add('low'); el.classList.toggle('big',!!C&&M.cur.kind!=='gain'); // loot and the road stay small
  if(el.offsetHeight+6>bottom-feet)el.classList.remove('big');
- const h=el.offsetHeight,fits=h<=bottom-feet;
- el.classList.toggle('slide',slide); el.classList.toggle('low',fits);
+ const h=el.offsetHeight,fits=!C||h<=bottom-feet;
+ el.classList.toggle('slide',slide&&fits===was); el.classList.toggle('low',fits); // never a flight across the party
  el.style.top=Math.round((fits?bottom:L.msgY)-h)+'px';
  if(!fits&&was&&C&&M.cur===M.line){ M.line=null; msgSync(); } } // the blow has landed: its line does not jump up
 /** The dock takes no taps for a quarter of a second. */

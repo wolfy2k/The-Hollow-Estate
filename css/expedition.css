@@ -495,12 +495,14 @@ body.reduce-motion :is(.fr-fig,.sp-fig,.fr-who,.sum-told){animation:none}
  .game-shell:not(.in-combat) .lc-heir .loot-chip{font-size:calc(12.5px*var(--ts,1));gap:3px}
  .ts-big .game-shell:not(.in-combat) .lc-heir{gap:5px}
  .ts-big .game-shell:not(.in-combat) .lc-heir .loot-chip{font-size:calc(10.5px*var(--ts,1));gap:2px}
- .hud-track:not(.road) .obj-prog{width:48px;margin:0}
+ .hud-track:not(.road) .obj-prog{width:auto;flex:0 1 48px;min-width:0;margin:0}
  /* walking: the left column is the progress; it stretches to the buttons, so pips grow with the screen */
  .game-shell:not(.in-combat) .obj-title .ot-l{font-size:calc(18px*var(--ts,1))}
  .game-shell:not(.in-combat) .obj-title .ot-l.two{white-space:normal;text-overflow:clip;text-wrap:balance;font-size:calc(15.5px*var(--ts,1));line-height:1.08}
  .ts-big .game-shell:not(.in-combat) .obj-title .ot-l.two{font-size:calc(14px*var(--ts,1));line-height:1.04}
  .game-shell:not(.in-combat) .hud-track .obj-sub{width:100%;align-items:stretch}
+ .game-shell:not(.in-combat) .hud-track:not(.road) .obj-sub{width:auto;flex:none;max-width:100%} /* the words first, the bar takes what they leave */
+ .hud-track .obj-prog.one{display:none} /* one deed, done or not: the words say it */
  .game-shell:not(.in-combat) .trk{width:100%;gap:6px}.trk .cl,.trk .cp.from,.trk .nb-star{display:none}
  .game-shell:not(.in-combat) .trk .cp{font-size:calc(13px*var(--ts,1));line-height:16px}
  .game-shell:not(.in-combat) .trk .seg{flex:1 1 auto;min-width:0}

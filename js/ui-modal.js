@@ -142,7 +142,7 @@ function langRowHTML(){ const all=Object.entries(LANGS); if(all.length<2)return 
  return `<div class="set-row"><span class="set-lab">${Tx('Language')}</span>${
   uiPick(all.map(([k,n])=>({label:n,act:'setLang',a1:k,pressed:k===LANG,attrs:`lang="${k}"`})),Tx('Language'),'set-wide')}</div>`; }
 function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); saveAside(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
- if(k==='text'&&UI.screen==='hub')render(); // the top bar picks its rows by text size
+ if(k==='text'){ if(UI.screen==='hub')render(); else if(EXP)hudFit(); } // the top bar picks its rows and its title's size by it
  showSettings(); }
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}

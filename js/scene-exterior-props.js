@@ -171,7 +171,7 @@ function drawSignRow(ctx,row,cx,ty,max,sf,col){
   if(p.ic)drawWayMark(ctx,p.ic,x,ty-sf*.32,sf*1.35,ink);
   else if(p.pic)ctx.drawImage(wayPic(p.pic,ink),x,ty-sf*.92,w,w);
   else{ const y=ty-(p.k?sf*(1-p.k)*.3:0);
-   ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.strokeText(p.t,x,y); ctx.fillStyle=ink; ctx.fillText(p.t,x,y); }
+   ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.fillStyle=ink; inkText(ctx,p.t,x,y); }
   if(p.old){ ctx.strokeStyle='#e0694a'; ctx.lineWidth=1.5; ctx.beginPath();
    ctx.moveTo(x-1.5,ty-sf*.22); ctx.lineTo(x+w+1.5,ty-sf*.34); ctx.stroke(); }
   x+=w+sf*.32; }
@@ -282,8 +282,8 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  if(!active&&!spent)return; // a finished object stays, spent: no halo, label or tap
  const x=(PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+(off||0),y=vergeY();
  if(x<-240||x>VW+240)return;
- const fit=kind==='person'?(y-L.stageTop-46)/personTop(room.who):9; // room for his name over him
- const k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.4,fit));
+ const fit=kind==='person'?(y-L.stageTop-58)/personTop(room.who):9; // room for his name over him
+ const k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.2,fit));
  const rise=kind==='person'?personTop(room.who)+22:250; // a name hangs over a hat, not on it
  const lyTop=Math.max(L.stageTop+28,y-rise*k);
  sceneLight(x,y-125*k,150*k,175*k,ctx.globalAlpha*alpha);

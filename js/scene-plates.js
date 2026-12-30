@@ -7,6 +7,8 @@
    numbers scale with it (bars grow to hold them), chip height likewise.
    The plate WIDTH is not touched — text shrinks to fit instead. */
 let _pm=null;
+/** Outlined text. The outline turns its corners round: sharp ones grow thorns on a 4, a 1 or a slash. */
+function inkText(g,t,x,y){ g.lineJoin='round'; g.strokeText(t,x,y); g.fillText(t,x,y); }
 function plateMetrics(){ if(_pm&&_pm.nm===L.name)return _pm; // memoised per Text-size/layout, no per-frame allocation
  const ts=clamp((G&&G.settings&&G.settings.text)||1,.9,1.3),fs=clamp(L.name*.86,10,15*ts),hpH=Math.round(fs*1.2),cfs=clamp(L.name*.86,10.5,14.5*ts);
  return _pm={nm:L.name,fs,hpH,stH:hpH-2,cfs,chipH:Math.round(cfs*1.26)}; }
@@ -45,23 +47,21 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
   if(u.side==='hero'){ if(!u.dd&&pr.hi>=u.hp)tag='DD'; }
   else if(pr.hi>=u.hp)tag=pr.lo>=u.hp?Tx('KILL'):Tx('KILL?'); }
  ctx.strokeStyle=frac<=.25?'rgba(255,120,90,.8)':'rgba(232,207,148,.35)';ctx.lineWidth=1;ctx.strokeRect(x-w/2+.5,y+.5,w-1,H-1);
- // numbers: compact glyph prefix + crisp dark backing behind digits so hatches never obscure them
+ // numbers: compact glyph prefix, and nothing dark behind the digits: the end of the bar is seen under them
  const hpTxt=Math.max(0,Math.round(u.hp))+'/'+u.maxHp,lt=tag||'♥';
  let f=pm.fs; ctx.font=`700 ${f}px "Crimson Pro",serif`;
  const tw=ctx.measureText(hpTxt).width+ctx.measureText(lt).width+12;
  if(tw>w-2){ f=Math.max(10,f*(w-2)/tw); ctx.font=`700 ${f}px "Crimson Pro",serif`; }
- const ty=y+H/2+f*.34,numW=ctx.measureText(hpTxt).width;
- ctx.fillStyle='rgba(4,7,12,.72)';
- ctx.fillRect(x+w/2-numW-6,y+1,numW+5,H-2);
- ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.92)';ctx.textAlign='left';
+ const ty=y+H/2+f*.34;
+ ctx.lineWidth=2.8;ctx.strokeStyle='rgba(0,0,0,.92)';ctx.textAlign='left';
  if(tag){ const tgw=ctx.measureText(tag).width+6;
   ctx.fillStyle='rgba(164,35,42,.96)';ctx.fillRect(x-w/2+1,y+1,tgw,H-2);
   ctx.fillStyle='#fff';ctx.fillText(tag,x-w/2+4,ty); }
  else{ const lw=ctx.measureText(lt).width;
   ctx.fillStyle='rgba(4,7,12,.58)';ctx.fillRect(x-w/2+1,y+1,lw+5,H-2);
-  ctx.fillStyle='#ffb8b2';ctx.strokeText(lt,x-w/2+3,ty);ctx.fillText(lt,x-w/2+3,ty); }
+  ctx.fillStyle='#ffb8b2';inkText(ctx,lt,x-w/2+3,ty); }
  ctx.textAlign='right';ctx.fillStyle='#fff';
- ctx.strokeText(hpTxt,x+w/2-3,ty);ctx.fillText(hpTxt,x+w/2-3,ty);
+ inkText(ctx,hpTxt,x+w/2-3,ty);
  if(u.side!=='hero')return H;
  return drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f);
 }
@@ -75,21 +75,20 @@ function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
  ctx.save();ctx.beginPath();ctx.rect(bx,y2+1,bw*sf,SH-2);ctx.clip();
  ctx.strokeStyle='rgba(10,14,20,.52)';ctx.lineWidth=1.5;ctx.beginPath();
  for(let sx=x-w/2-SH;sx<x+w/2;sx+=6){ctx.moveTo(sx,y2+SH);ctx.lineTo(sx+SH-1,y2);}ctx.stroke();ctx.restore();
- // resolve-test tick at 100/200 (drawn before text backing so it never cuts across digits)
- ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-.75,y2-.5,1.5,SH+1);
+ // resolve-test tick at 100/200: a mark over and under the bar, clear of the digits
+ ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-1,y2-2.5,2,3.5);ctx.fillRect(x-1,y2+SH-1,2,3);
  const stNum=Math.round(u.hero.stress)+'/200',stLbl=u.hero.stress>=100?'⚠':'↯'; let f2=f; // ⚠ past the breaking point: shape, not only colour
  ctx.font=`700 ${f2}px "Crimson Pro",serif`;
  const sw2=ctx.measureText(stNum).width+ctx.measureText(stLbl).width+12;
  if(sw2>w-2){ f2=Math.max(10,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }
- const sty=y2+SH/2+f2*.34,numW=ctx.measureText(stNum).width,lblW=ctx.measureText(stLbl).width;
+ const sty=y2+SH/2+f2*.34,lblW=ctx.measureText(stLbl).width;
  ctx.fillStyle='rgba(4,7,12,.76)';
  ctx.fillRect(x-w/2+1,y2+1,lblW+5,SH-2);
- ctx.fillRect(x+w/2-numW-6,y2+1,numW+5,SH-2);
- ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.92)';
+ ctx.lineWidth=2.8;ctx.strokeStyle='rgba(0,0,0,.92)';
  ctx.textAlign='left';ctx.fillStyle=u.hero.stress>=100?'#ffd08a':'#c9d6ff';
- ctx.strokeText(stLbl,x-w/2+3,sty);ctx.fillText(stLbl,x-w/2+3,sty);
+ inkText(ctx,stLbl,x-w/2+3,sty);
  ctx.textAlign='right';ctx.fillStyle='#fff';
- ctx.strokeText(stNum,x+w/2-3,sty);ctx.fillText(stNum,x+w/2-3,sty);
+ inkText(ctx,stNum,x+w/2-3,sty);
  return H+3+SH;
 }
 /* the intent chip's own glyph per kind (⚔ attack, ⚔+ heavy, ⚔⚔ all, ↯ dread,
