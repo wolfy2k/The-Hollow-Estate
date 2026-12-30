@@ -770,7 +770,10 @@ body.reduce-motion :is(.fr-fig,.sp-fig,.fr-who,.sum-told){animation:none}
 @media (max-height:540px) and (orientation:landscape){
  .game-shell.in-combat{--dk:calc(38px*var(--ts,1));--sm:26px}
  #action-bar .fight-belt[data-items="3"] .prov .pouch-l{display:none}
+ #action-bar .fight-belt .pouch{padding:0 clamp(6px,1.8vw,16px)}
 }
+/* a small phone on its side: Back to Flee keep their words, the supplies are icon and count, or the row runs off both edges */
+@media (max-height:540px) and (max-width:700px) and (orientation:landscape){ #action-bar .fight-belt .prov .pouch-l{display:none} }
 @media (max-height:400px) and (orientation:landscape){.game-shell.in-combat{--dk:38px;--sm:24px}}
 @media (orientation:portrait){
  .game-shell.in-combat{--dk:50px;--sm:28px}

@@ -69,7 +69,7 @@ function renderExpedition(){ const s=scene(); s.ended=false; UI.vZoom=1;
  if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')enterRoadAmbush(leg); },450); return; }
  }
  if(!EXP.combat)hint(howTo(roomHasThing(room)&&!room.cleared
-  ?Tx('Tap the glowing object to investigate'):(isExterior()?Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${
+  ?(isExterior()?Tx('Tap what waits by the road, or follow the signpost'):Tx('Tap the glowing object to investigate')):(isExterior()?Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${
     Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost to walk on'):
     Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`))));
  if(!EXP.combat&&(room.type==='battle'||room.type==='boss')&&!room.cleared&&s.suppressAuto!==EXP.room&&!s.busy){
