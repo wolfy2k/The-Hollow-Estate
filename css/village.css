@@ -855,7 +855,7 @@ body.reduce-motion .coach .ros-detail{animation:none}
 .sp-med .bi{width:68%;height:68%;stroke:#2a1a08;stroke-width:1.9}
 .hp-skill .small{color:var(--soft)}
 body.reduce-motion .hp-skill{transition:none}
-/* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows ===== */
+/* ===== Worksite page (docs/DESIGN-ECONOMY.md 4a): the Work / For / Stress limit rows ===== */
 .ws-plan{margin:4px 0 0;max-width:640px;padding:0 0 14px}
 .ws-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
 .ws-lab{flex:0 0 calc(88px*var(--ts,1))}

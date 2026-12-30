@@ -1,6 +1,6 @@
 # Gemini prompts: house pictures per upgrade level
 
-For `docs/PLAN-VILLAGE-GROWTH.md` step 5. Reference pictures (today's art on white, 2x) are in `.tmp/gemini-refs/<house>-today.png`.
+**All 18 pictures are painted and in the game**; kept for a redo. How they are used: `docs/VILLAGE.md`, "Stages and house levels". Reference pictures (today's art on white, 2x) are in `.tmp/gemini-refs/<house>-today.png`.
 
 ## How to work (one house at a time, as a chain)
 

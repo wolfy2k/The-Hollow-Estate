@@ -87,7 +87,7 @@ interface Hero {
   work?: string | null;
 }
 
-/** A worksite beside the road (docs/PLAN-WORKSITES.md). */
+/** A worksite beside the road (docs/DESIGN-ECONOMY.md 4a). */
 interface WorkSite {
   plot: number; plan: string; weeks: number; stop: string; left: number | null;
   total: { gold: number; goods: number; xp: number }; worked: number;
@@ -294,7 +294,7 @@ interface Game {
   coachRolls?: number;
   /** Supplies: trinket ids offered for sale this week (rerolled on every return). */
   shopStock?: string[];
-  /** Worksites beside the road (docs/PLAN-WORKSITES.md): cleared plot indices and each standing worksite by id. */
+  /** Worksites beside the road (docs/DESIGN-ECONOMY.md 4a): cleared plot indices and each standing worksite by id. */
   works?: { cleared: number[]; sites: Record<string, WorkSite> };
   /** Who waits in the village, whose turn it was and the favours still open (js/village-visit.js). */
   visit?: VisitState;
@@ -380,7 +380,7 @@ interface UIState {
   trkPick?: string | null; trkAway?: boolean;
   /** Map village: ids of the party just back from the road (walk home once through the gate, then cleared). */
   vReturn?: string[] | null;
-  /** Worker walks still to play on the village map (docs/PLAN-WORKSITES.md): out = to the site, else home to the gate; t0 = ms start. */
+  /** Worker walks still to play on the village map (docs/DESIGN-ECONOMY.md 4a): out = to the site, else home to the gate; t0 = ms start. */
   vWork?: { id: string; plot: number; out: boolean; t0: number }[];
   /** The house being built after an upgrade gave it a new picture: old picture `from`, start/until in performance.now() ms. */
   vGrow?: { id: string; from: string; start: number; until: number } | null;

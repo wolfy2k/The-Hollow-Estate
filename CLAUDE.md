@@ -5,7 +5,7 @@ Canvas 2D expedition scene + DOM HUD. Art in `assets/*.webp`, audio is procedura
 Owner's rule: **polish the core, graphics and UX; do not add game systems or levels** unless asked.
 
 ## Token-cheap workflow (read this first)
-1. **Do not read whole files unnecessarily.** Open `docs/CODEMAP.md` (~2k tokens: file index) first, then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
+1. **Do not read whole files unnecessarily.** `docs/CODEMAP.md` is the file index (~8k tokens; `grep` it for a word instead of reading it whole), then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
 2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's or constant's body too (one call, no extra Read).
 3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, RoadLeg, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
 4. Verify with **`npm run verify`** once per logical change (not after every edit). It reads `git diff`, runs `check` (+ `tsc` if code changed) and only the smoke suites that cover the changed files, in parallel (a few seconds to ~50 s; docs/art/audio-only changes run `check` alone). `npm run verify -- --dry` shows the plan.
@@ -24,10 +24,12 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 | `npm run codemap` | Regenerates `docs/CODEMAP.md` + `docs/codemap/*.md`. |
 | `npm run where -- [-b] name` | Definition + callers of a symbol; `-b` also prints the function body. |
 | `npm run verify` | Change-aware: check (+tsc) + only the smoke suites matching `git diff`, in parallel. `--dry`, `--full`, `--base=<ref>`, or name suites. See `tools/verify.mjs`. |
-| `npm run smoke` | Headless Chrome/Edge, prints one line `SMOKE PASS N/N` (or `SMOKE FAIL` + failed steps; pass a filter like `npm run smoke -- village` to run one suite in ~1.5 s; `-- --steps` lists all; `-- --show` opens a visible window). Scenario list and fixture URLs (`&fixture=village|combat|hub|embark|explore|exterior|summary`): `docs/DEV-HARNESS.md`. |
+| `npm run smoke` | Headless Chrome/Edge, prints one line `SMOKE PASS N/N` (or `SMOKE FAIL` + failed steps; pass a filter like `npm run smoke -- village` to run one suite in ~1.5 s; `-- --steps` lists all; `-- --show` opens a visible window). Scenario list and fixture URLs (`&fixture=village|combat|hub|embark|explore|exterior|curio|stash|rescue|summary`): `docs/DEV-HARNESS.md`. |
 | `npm run shot` | Headless Chrome/Edge screenshot / contact sheet in ~2 s (`npm run shot -- village` writes a 4-panel `.tmp/shot-village.webp`; `npm run shot -- sprites` builds a dark-backdrop sprite sheet of `assets/v-*.webp`; or pass `"?fixture=..."`). Use instead of interactive browser sessions. |
 | `npm run sound` | The sound without ears: renders music, effects and beds through the real mixer into `.tmp/sound/*.wav` and prints loudness, peak, brightness, width (~25 s for all; `-- battle hit` for some). Targets: `docs/SOUND.md`. |
 | `npm run sim -- fights\|runs\|campaign\|fun\|report` | Deterministic balance simulator: the real game code in a Node vm, seeded (same command = same table), no browser (~1000 fights in 3 s, 60 campaign weeks in <1 s). `fights`: win rate, HP lost, stress, deaths, rounds per party (`--party=L4g5s5`) vs road camp (`--camps=5,10`) or location mission (`--missions=long,boss --best=15`). `runs`: camps per road run before turning home (`--from=0,10 --detail`). `campaign`: week by week gold/◆/♟, houses, upgrades, gear, levels, quests, best camp, stage under one stated spending policy (`--weeks=60`; `--vs="a=1;b=2" --seeds=5` compares variants). `fun`: easy / close / lost fights, repeated skills and bosses up to Krakonoš for a careless and a strong player (`--seeds=60`, fewer mislead). `--bot=smart\|naive`, `--set=path=value` TUNE overrides. `report`: measures the whole game again into `docs/BALANCE-DATA.md` (~4 min). Read `docs/BALANCE-TOOLS.md` (policies, what is not modelled) before quoting a number. |
+| `npm run balance` | Per best camp: every quest's strength, gold and Fit word for a stated party (`-- --works`: the worksites). No fights: those are `sim`. |
+| `npm run bench -- fixture=combat` | Frame times on a real GPU (a visible browser; not for cloud containers). |
 
 `npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
 `?dev=1` is silent (no AudioContext is created); add `&sound=1` to hear sound and music in a dev session.
@@ -43,8 +45,9 @@ number into the code by hand. How it works, raising the major: `docs/DEPLOY.md`.
 All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `sed -i` and Edit keep LF as is.
 
 ## Layout
-`index.html` loads, in this order: core, pictures, i18n, data*, audio, state, ui*, hub*, village* (map village, `docs/VILLAGE.md`), embark, scene*, expedition*, combat*, audio-scene, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
-(ES modules would break `file://`). `dev/dev-*.js` (core, fixtures, smoke, checks, errand, mine, compare) load only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
+`index.html` loads, in this order: core, pictures, i18n, data*, audio*, state, skills, locations, archive, record*, ui*, zoom, hub*, village* (map village, `docs/VILLAGE.md`), embark*, scene* (with the figures `assets/fig/`),
+expedition*, combat*, replay*, skill-show, audio-scene, the dev menu (`js/dev-*.js`, opened with `?devmenu=1`), init (init boots the game and must be last). All are **classic scripts sharing one global scope**
+(ES modules would break `file://`). `dev/dev-*.js` (the clock, fixtures, smoke steps by area) load only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
 - Loading screen: inline boot script in `index.html` + `#boot` in `css/base.css`; it waits only for the title (scripts, fonts, painting). It draws the party lantern as the gauge, so `js/scene-lantern-art.js` loads before `core.js` and must stay free of dependencies. All other art loads in the background from `IMG` (`js/scene-fx.js`).
 - Installable and playable offline on the web copy only: `manifest.webmanifest`, `sw.js`, `offlineCopy` (`js/ui.js`): `docs/DEPLOY.md`.
 - File roles (what each `core/data/ui/hub/scene/expedition/combat` file does): `docs/SUBSYSTEMS.md`, or the purpose lines in `docs/CODEMAP.md`.
@@ -52,7 +55,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
 
 ## Rules that bite
-- **CSS cascade**: `css/fonts.css` (bundled fonts, `assets/fonts/`) -> `css/base.css` -> `expedition.css` load in that order and later rules override earlier ones; put each fix in its owning section (the old `refinements.css` is folded in).
+- **CSS cascade**: `css/fonts.css` (bundled fonts, `assets/fonts/`) -> `css/base.css` -> `expedition.css` -> `village.css` load in that order and later rules override earlier ones; put each fix in its owning section.
 - **Buttons are ONE component**: build new buttons with `uiBtn({label,act,a1,size,tone,round,flat,pressed,...})` (`js/ui-widgets.js`, look in the `.btn*` block of `css/base.css`). The foot of a window is `uiFoot([...])`, a choice of one `uiPick([...])`, a close cross `uiX(act)`. Never write a raw `<button>` or restyle one per screen (`check` fails); add a prop instead. All parts and tokens: **`docs/DESIGN-SYSTEM.md`**. Buttons lying on a bar (top bars, expedition dock, village bar) are `flat`: the bar is their plate; an icon over one word there is `pouchBtn`.
 - **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` (core.js) or registered by `registerFns({...})` at the bottom of the file that defines it; `check` fails on dead ones.
 - **Texts**: every text a player reads goes through `Tx('..{slot}..',{slot})`, `Txn(n,'one','many')` or a data table listed under `localize`
@@ -85,8 +88,12 @@ painted as separate complete parts: `docs/PARTS-SHEET.md`) and walk on a motion-
 review every walk frame with `node dev/fig_walk.cjs <cls>` + `python dev/fig_review.py <cls> --video` before showing it.
 
 ## Design rules & status
+Heroes and their skills (each hero's one job, limits, combos, who sets up whom): **`docs/DESIGN-SKILLS.md`**, read it before touching `js/data-classes.js` or `js/skills.js`.
 Foes' big attacks (shadows, the four kinds, what the player sees): **`docs/DESIGN-FOES.md`**, read it before touching `js/combat-foes.js` or `js/scene-omens.js`.
 Owner decisions for the Mountain Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
 The village economy (empty start, building prices and charters, the 10 houses' roles, relief, Supplies shop, provision prices/caps,
 trinket drop rates, loot scaling) is locked in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
 Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.
+Why things are as they are, and what was tried and turned down: `docs/PLAN-ROAD.md` (the road), `docs/PLAN-FUN.md` (big attacks), `docs/PLAN-REPLAY.md` (recorded fights). These are history, not rules.
+Not built, only proposed: `docs/PLAN-PACE.md`. Open tasks: `TODO.md`. A finished plan does not stay a plan: move its rules into the `DESIGN-*` / subsystem file and delete it (git keeps it).
+Prompts for paintings: `docs/ART-PROMPTS-*.md`. The access key of the public web build: `docs/GATE.md`. Trees, clouds, doors from Blender: `docs/LAND-ART.md`.

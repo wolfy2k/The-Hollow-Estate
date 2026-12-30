@@ -63,7 +63,7 @@ function saveAside(){ if(replaying()||!G)return; const mid=EXP&&!EXP.over&&(EXP.
  if(!g||!g.expedition){ save(); return; }
  for(const k of ASIDE)g[k]=G[k];
  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(g)); }catch(e){} }
-/** Worksites (docs/PLAN-WORKSITES.md): unknown sites dropped, plots marked cleared, unknown plans/stops reset; a missing value is empty. */
+/** Worksites (DESIGN-ECONOMY.md 4a): unknown sites dropped, plots marked cleared, unknown plans/stops reset; a missing value is empty. */
 function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]} */([]),sites:/** @type {Record<string,WorkSite>} */({})};
  if(!w||typeof w!=='object')return out;
  (Array.isArray(w.cleared)?w.cleared:[]).forEach(p=>{ p=Math.floor(+p);

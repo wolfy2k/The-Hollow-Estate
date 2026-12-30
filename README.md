@@ -4,8 +4,9 @@ A gothic horror party RPG in the spirit of Darkest Dungeon. You are the reeve of
 village beneath the mountain: roster management, expeditions into a frozen
 estate and out along the endless **Mountain Road** (forward-only crossroads,
 signposts, roadside finds and ambushes, numbered Camps, and Signal Flares),
-places discovered on the road (the Hollow Estate, the Drowned Mine, the Summit) with quests posted over time,
-rank-based turn combat with a four-skill kit per hero, stress, afflictions and permadeath.
+places discovered on the road (the Hollow Estate, the Drowned Mine, the Summit, and three small prisons between them)
+with quests posted over time, a village you build house by house on a map, with worksites, visitors and an Archive where past
+fights can be watched again, rank-based turn combat with a four-skill kit per hero, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No framework, no bundler, no npm dependencies,
 no build step and no external requests: the fonts (Cinzel + Crimson Pro, SIL Open Font
@@ -25,12 +26,14 @@ python3 -m http.server 8000
 
 ## Controls
 
-- Mouse / touch for everything.
-- `F` fullscreen · `M` expedition map · `L` lantern (light) panel · `Esc` close / cancel.
+- Mouse / touch for everything. Pinch (or `Ctrl` + wheel) enlarges the scene or the village map.
+- `F` fullscreen · `M` expedition map · `L` lantern (light) panel · `I` what you carry · `Esc` close / cancel.
 - Combat: `1`–`4` select a skill, `←`/`→` cycle targets, `Space`/`Enter` confirm.
 - Exploring: `↑`/`↓` highlight a door or signpost board and `Enter` goes there;
   `←`/`→` walk to the first/last door or branch; `Space`/`Enter` or a click on the
   canvas interacts with curios and roadside finds.
+- Building in the village: `Enter` takes a house in hand and sets it down, the arrows move it, `Esc` goes back a step.
+- Watching a recorded fight: `Space` pause, `←`/`→` round before / after, `Esc` leave.
 - Tap/click during a walk or animation to hurry it along (a walking party breaks into a run).
 - Accessibility: Settings has Text size (scales every screen, including canvas
   nameplates) and Reduced motion; screen readers get the narration, combat log
@@ -46,9 +49,12 @@ Progress auto-saves to `localStorage` in the browser profile:
 | `hollow-estate-campaign-backup` | previous save, kept as a corruption fallback |
 | `hollow-estate-settings` | settings (reduced motion, text size, tutorial, …) |
 
+Recorded fights and routes (for the Archive) are kept apart, in the browser's IndexedDB `hollow-estate-records`; without them
+the game plays on, only the replays are missing.
+
 Saves are per-origin: a save made on `http://localhost:8000` is not visible
 from `file://` or another port/host. To move one, copy the JSON value of the
-key between origins via the devtools console (`localStorage.getItem(...)` / `setItem(...)`).
+key between origins via the devtools console (`localStorage.getItem(...)` / `setItem(...)`); the recorded fights do not move with it.
 
 ## For developers
 
@@ -62,6 +68,6 @@ key between origins via the devtools console (`localStorage.getItem(...)` / `set
 - **Checks** (Node 18+, dev only; the game itself needs nothing): `npm run check`
   (type check + wiring), `npm run verify` (check plus the smoke suites for what changed).
 - **Dev URL flags**: `?dev=1` (2× speed, silent; `&speed=N`, `&sound=1`), `?seed=N`,
-  `?fixture=combat|hub|embark|explore|exterior|summary|village`, `?smoke=1`.
+  `?fixture=combat|hub|embark|explore|exterior|curio|stash|rescue|summary|village`, `?smoke=1`.
   Details: `docs/DEV-HARNESS.md`.
 - **AI maintainers**: start with `CLAUDE.md`.

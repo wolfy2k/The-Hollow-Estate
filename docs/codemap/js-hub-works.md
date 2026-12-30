@@ -1,4 +1,4 @@
 # js/hub-works.js · 162 lines
-Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
+Rules of the worksites outside the village (docs/DESIGN-ECONOMY.md 4a): the Hunter's lodge, the Gold mine and the Veterans'
 Consts: MINE_GOLD:9 WORKSITES:12 WORKSTOPS:27
 Functions: worksData:29 worksStanding:31 workName:32 workTag:33 worksOnPlot:35 worksAllPlots:37 worksJob:39 worksFreePlots:40 worksCleared:42 workerAt:44 workPlan:46 workStressRes:48 weekStress:50 weekYield:53 trainRoom:56 shareGoods:58 goodsCount:63 packMax:65 workCost:67 worksBuildWhy:69 worksReady:74 worksBuild:76 worksRaise:79 worksCanMove:83 worksMove:84 workWalk:89 worksDemolish:91 workWhy:94 worksSaved:103 workAssign:104 workRecall:108 workSet:111 workStay:119 worksBest:123 workWeek:128 worksEnd:134 worksSiteWeek:137 worksWeek:146 passWeek:150 homeWhy:154 homeWeek:157 workSetPlan:158 workSetWeeks:159 workSetStop:160

@@ -1,9 +1,7 @@
 # Map village
 
 The map village is THE village screen (the old classic hub, a painted scene with place buttons and tabs, was removed). It is one
-continuous world: the village, the Road Gate and the Mountain Road. `render()` draws it for `UI.screen==='hub'`.
-`render()` draws the hub through `renderVillage()`. Nothing else in the game changed: roster, upgrades, relief,
-graveyard, stagecoach and embark are reused.
+continuous world: the village, the Road Gate and the Mountain Road. For `UI.screen==='hub'` `render()` draws it through `renderVillage()`.
 The page is **kept** between two renders (`js/village-keep.js`): the bars, each piece of the map (`villagePieces`) and the people are replaced
 only when the text they are made of, or who walks where (`vLifeKey`), is another. Another size or text size builds it anew.
 A test that wants a reload sets `_vPage=null` before `render()`.
@@ -45,7 +43,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; large text and small sideways phones show the arrows alone. While a window is open their place belongs to Close.
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
-  figures in `VWALK_KINDS` — traveller, goodwife with bread basket or lantern, child with trailing scarf, elder with cane, monk with candle or censer, woodcutter with logs or axe, watchman with halberd & lantern — now and then with a child or hound in tow; lantern-, candle- and magic-bearers cast a moving light pool `.vwk-glow` onto the snow; some are mid-stroll immediately on open, up to `VWALK_MAX` (8) at once, none in Build mode), plus the campfire on the snow beside the Road Gate (`V_FIRE`, `villageFireHTML`; its own forest clearing and roadside-prop gap). Your heroes gather at the fire (`villageFireHeroes`): out of the forest on the first visit of a campaign, and after every expedition the surviving party walks up the road from the visible end of the map (`UI.vReturn`, `villageRoadIn`). While no house stands they stay there; once houses stand they warm up 6–9 s, then go through the gate one by one, each to its own house if resting or afflicted, else a random door (`villageFireThenDepart`, `villageDepart`), and a "road continues" fade at the end of the scroll. All of it respects Reduced motion.
+  figures in `VWALK_KINDS` — traveller, goodwife with bread basket or lantern, child with trailing scarf, elder with cane, monk with candle or censer, woodcutter with logs or axe, watchman with halberd & lantern — now and then with a child or hound in tow; lantern-, candle- and magic-bearers cast a moving light pool `.vwk-glow` onto the snow; some are mid-stroll immediately on open, up to `villageWalkMax()` at once (by the stage, fewer in a week of grief), none in Build mode), plus the campfire on the snow beside the Road Gate (`V_FIRE`, `villageFireHTML`; its own forest clearing and roadside-prop gap). Your heroes gather at the fire (`villageFireHeroes`): out of the forest on the first visit of a campaign, and after every expedition the surviving party walks up the road from the visible end of the map (`UI.vReturn`, `villageRoadIn`). While no house stands they stay there; once houses stand they warm up 6–9 s, then go through the gate one by one, each to its own house if resting or afflicted, else a random door (`villageFireThenDepart`, `villageDepart`), and a "road continues" fade at the end of the scroll. All of it respects Reduced motion.
 - **What people do** (`js/village-doings.js`, owner 2026-12-26): about 6 in 10 who set out (`VDO_SHARE`) have something to do (`VDOES`: weight, people needed, how long, who):
   two meet and talk (then part, or go on together), somebody draws water at the well, reads the Notice Board (not while a visitor waits there), warms up at the gate fire,
   kneels at the graves, the watchman trims a lamp (its light sinks and burns up again), children chase the hound. Each is a walk to a spot (`VDO_SPOTS`), a while standing (`.vdoes .vdo-<kind>`,
@@ -86,7 +84,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **Sounds** (`js/village-sound.js`): every few seconds one house in view makes its sound (`VSOUND`: anvil, tavern chatter and fiddle,
   Abbey chant, crows over the graveyard, a restless horse while recruits wait, a moan from the Sanitarium while someone is afflicted),
   louder the nearer it is to the middle of the view. A new week opens with the Abbey bell, or three slow tolls if someone fell.
-  Procedural (`tone`/`noise`), so Mute and silent `?dev=1` sessions apply.
+  Played through `sfxPlay` like every effect (`docs/SOUND.md`), so Mute and silent `?dev=1` sessions apply.
 
 ## Build mode
 
@@ -175,13 +173,13 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
 - Not done yet: seasons / melting snow by week (planned as a later layer).
 
 ## Worksites
-Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, numbers and owner decisions: `docs/PLAN-WORKSITES.md`; rules code
-`js/hub-works.js`, map and pages `js/village-works.js`, tuning `TUNE.works`). The Road, not the village's growth, unlocks them.
+Three worksites, room for two: the Hunter's lodge, the Gold mine and the Veterans' camp (rules, numbers and owner decisions: `docs/DESIGN-ECONOMY.md` 4a; rules code
+`js/hub-works.js`, map and pages `js/village-works.js`, tuning `TUNE.works`).
 - **Plots.** Two 2x2-cell squares in the forest, one north and one south of the road just past the Road Gate (`TUNE.works.plots`, road coordinates
   `VSTYLE.plots`; `vPlotSpots(geo)`). They are the only places a worksite can stand. Gold is the only requirement: no camp unlocks them. An unbuilt plot is plain
   forest (no stake, no sign); it shows only as a dashed square while a site is being placed or moved. The house grid `VGRID` does not change.
 - **Forest exception.** The static world never changes, with one exception: `vClearing` opens a small blob at a plot once it is in `G.works.cleared`
-  (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
+  (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace). Building a worksite clears its plot; the plot stays cleared after demolishing.
   While the builders are on a plot it is open too (`worksCleared()`); it counts as cleared for good only once the site stands.
   Nothing else in the forest moves. `villageTerrain`'s cache key includes `worksCleared()`.
 - **Build mode.** The tray lists the worksites among the houses, by price (two plots: the third reads "No free plot" until one is pulled down). Picking one (`UI.vPlace = 'lodge'`) lights the free plots
@@ -193,8 +191,9 @@ Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, nu
   a redraw mid-walk resumes the walk, and reduced motion or an ask older than 45 s play no walk. Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
 
 ## Stages and house levels
-Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of
+Visual only (owner: a stage changes no price, slot or rule, and follows what is built in the village, not the road or the worksites). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of
 `TUNE.growth.stages` whose charters (`G.village.owned`) and upgrade levels (each house counts at most 3) are both reached; it never goes back.
+Today: Village = 6 charters and 4 levels, Town = 9 and 18. Supplies, Graveyard, Notice Board and Archive have no levels, so they keep one picture.
 `villageGrowthCheck()` (`js/village-growth.js`) toasts a new stage once (`G.stageSeen`; old saves take their stage silently).
 - `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail).
   The Hamlet's lamps are torches (`vTorch`, `.vlamp-glow.torch`). `villageSig()` ends in `#g<stage>`, so the decor and terrain re-roll on a change.
@@ -260,14 +259,14 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-coach.js` | the Stagecoach page: the arrivals, the whole hero page of the chosen one before hiring, Recruit at the foot, Shuffle |
 | `js/village-trinkets.js` | trinkets on the hero page: two worn slots that stay in view, tiles of the spare ones, the swap; `TRINKET_ART` = their pictures |
 | `js/archive.js` | the archivist's records (`G.book`): notes of the village, expeditions, foes met; what a page or a foe costs (rules only, loaded by the simulator) |
-| `js/record.js`, `js/record-store.js`, `js/replay.js` | fights written down, kept in the browser's IndexedDB and played again from the page of their week: `docs/SUBSYSTEMS.md`, "Recorded fights" |
+| `js/record.js`, `js/record-store.js`, `js/replay.js`, `js/replay-mini.js` | fights written down, kept in the browser's IndexedDB and played again from the page of their week: `docs/SUBSYSTEMS.md`, "Recorded fights" |
 | `js/village-archive.js` | the words of a week: notes, visits, how an expedition ended |
 | `js/village-archive-page.js` | the Archive's window: list of weeks or foes beside the open page, the notes on a foe |
 | `js/village-archive-way.js` | the map of a week's expedition: where its stops lie, what happened at each, walking it |
 | `js/village-archive-land.js` | the picture under that map: country or floor plan, and the light of the lantern on it |
 | `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
 | `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
-| `js/village-visit-cause.js` | visitors with a reason: Death, the heir, quartermaster, pilgrims, deserter, hunter, tax collector |
+| `js/village-visit-cause.js` | visitors with a reason: Death, quartermaster, pilgrims, deserter, hunter, tax collector |
 | `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
 | `js/village-keys.js` | Build mode from the keyboard: take in hand, move, set down |

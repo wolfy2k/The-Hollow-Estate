@@ -1,7 +1,7 @@
 # Balance tools (`npm run sim`)
 
-Deterministic balance tables from the **real game code**. `tools/sim/engine.mjs` loads the game's logic files (`FILES`, index.html order:
-core, data*, state, locations, hub*, village-state/growth, embark, expedition*, combat*) into a Node `vm`, stubs the drawing, sound and
+Deterministic balance tables from the **real game code**. `tools/sim/engine.mjs` loads the game's logic files (the list `FILES`, in the order of index.html:
+core, i18n, data*, state, skills, locations, archive, record, hub*, the rules of the village, embark*, expedition*, combat*) into a Node `vm`, stubs the drawing, sound and
 DOM layer (tweens and sleeps resolve at once, timers run as microtasks, the save is never written) and plays the game with a stated bot.
 Nothing is re-implemented: damage, stress, Death's Door, afflictions, loot, camps, quests, prices and XP are the game's own functions,
 so a change in `js/` shows up in the next run. No browser: ~1000 fights take about 3 s, a 60-week campaign under 1 s.
@@ -53,9 +53,8 @@ are how `fitNow`'s wear terms were fitted), no quirks or trinkets, fights to
 the end (40 rounds = a stalemate, counted as lost). Not modelled: the light changing mid-fight, combat provisions, what came before.
 
 ## `npm run sim -- runs`
-One Mountain Road run per sample through the game's own road flow: `startExpedition`, signpost boards from `expandCrossroadsOn` (the real
-per-stretch fight budget: 1 fight + `fightSecondChance` + `fightLongChance`, `ambushChance`, quiet tracks, stashes, uncharted boards),
-road curios, `extStepTorch`, fights, the camp's `restAtCamp` (`TUNE.expedition.restHp` / `restStressHeal`, the light floor), `eatFood`,
+One Mountain Road run per sample through the game's own road flow: `startExpedition`, the stretch to the next camp from `js/expedition-paths.js` (the real
+ways: long and calm or short with foes, turnings with a stash or a lean-to, `TUNE.exterior.paths`; `ambushChance`), the people by the road, road curios, `extStepTorch`, fights, the camp's `restAtCamp` (`TUNE.expedition.restHp` / `restHeal` / `restStressHeal`, the light floor), `eatFood`,
 `useOil`, `retreat`, `extractAtMilestone`, `finishExpedition`. Flags: `--party`, `--from=0,10` (start camp), `--n=40` runs per row,
 `--pack=food:4,oil:6,...` (clipped to pack limits as on the embark screen), `--detail` (per camp: heroes alive, HP, highest stress, light
 after camp care). The road policy:
@@ -73,7 +72,7 @@ after camp care). The road policy:
   The `dead` column is heroes lost per run.
 
 Read `camps` as "camps reached on one run by a party that turns home on these rules"; `home` says what ended the runs. HP is the usual
-limit: a camp rest heals only 4-8 HP and a ration 3-6, so wounds add up stretch by stretch.
+limit between two camps; the fire then gives back most of what is missing (`restHeal`, 90 %).
 
 ## `npm run sim -- campaign`
 A whole campaign from `freshGame()` (450 gold, 4 ◆, 2 ♟, the four starting heroes with their random quirks), one expedition per week
@@ -133,7 +132,7 @@ between the `sim:report` markers of **`docs/BALANCE-DATA.md`**; everything else 
 `git diff`. `--out=file.md` writes elsewhere, `--set=...` measures a variant. The policies are `PLAYERS` in `tools/sim/report.mjs`.
 
 ## What is not modelled
-- The Level 3 choice (`Hero.pick` stays on the first option), dismissing heroes, the Stagecoach shuffle, repeats of cleared quests, oil poured in a fight.
+- The choice of skills from Level 3 (`Hero.third` and `Hero.pick` stay on the default), the Archive (never built, it gives nothing), dismissing heroes, the Stagecoach shuffle, repeats of cleared quests, oil poured in a fight.
 - The bot's judgement: it does not plan a round ahead, set up combinations or plan a whole stretch. It turns
   home and flees by fixed thresholds. Expect a human to do better; use the tools to compare settings, not to predict a player.
 - The campaign is ONE policy: a different build order or spending rule can change the curve a lot (try `--build`, `--ups`, `--broker`,

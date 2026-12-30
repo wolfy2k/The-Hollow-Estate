@@ -1,6 +1,7 @@
 # Dev harness: smoke test, fixtures and headless screenshots
 
 Code: `dev/dev-clock.js` (the clock of the tests), `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.js`, `dev/dev-checks.js`, `dev/dev-compare.js`, `tools/smoke.mjs`, `tools/shot.mjs`.
+The other `dev/dev-*.js` hold the steps of one area each (road, people, wager, mine, summit, works, visits, archive, replay, skills, foes, perf ...).
 
 ## Verify (`npm run verify`): the default after an edit
 Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).

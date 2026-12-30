@@ -1,6 +1,7 @@
 # Heroes and skills, redefined
 
-Status 2026-12-23: **built** on the owner's answers (section 8). The tables in section 5 are printed from the game's own data.
+The heroes and their skills as they are in the game (built 2026-12-23, reworked 2026-12-28; tables checked against `js/data-classes.js` on 2026-12-30). Read it before changing a skill.
+Sections 2 and 6 are measurements from the time of the change; today's pace of the campaign is in `docs/BALANCE-DATA.md`.
 
 ## 1. What changed
 
@@ -216,6 +217,9 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 | L3 | Lantern Glare | 2-4 › 1-4 | x0.3 damage · −25 ACC, −15 dodge for 2 rounds |
 | **L5** | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · a moved foe stands open · once per fight |
 
+**The starting skill that may be left at home** from Level 3 (`swap`): Knight Lantern Bash, Warden Hook & Drag, Witch Winter's Grasp, Alchemist Noxious Cloud, Hunter Snare Shot, Cantor Bell of Dawn,
+Reaver Splitting Chop, Hussite Over the Shield, Pilgrim Cross-Staff, Nun Bloodglass, Zealot Pyre Psalm, Harpooner Gaff Spike.
+
 **Reworked 2026-12-28** (Knight, Harpooner, Witch, Cantor, Pilgrim, Reaver, and every skill that moves a foe): a hero who pressed one skill on more than half of his turns got a second
 step that answers the first (light up, then strike; make it bleed, then haul; freeze, then shatter). Measure a hero with every fourth skill before changing one: numbers in `docs/BALANCE-DATA.md`.
 
@@ -259,7 +263,7 @@ The master skills were usable on too few of these turns to judge one by one.
 **Still true, and not part of this work:**
 - Healers remain the strongest classes and the Zealot, the Hunter and the Witch the weakest, by about 3-7 points of HP. The gap is smaller than it was, not gone.
 - Against a boss the fourth skill matters much more than on the road: up to 13 points for the Harpooner at the Perkmistr (Lantern Glare is right there, the others are not).
-- Foes stay simple: none protects or helps another, and few lose their attack when shoved back. A foe pass is the natural next step.
+- Foes do not protect or help each other (owner: too complex). What they got instead are big attacks announced by a shadow: `docs/DESIGN-FOES.md`.
 
 ## 7. Where it lives
 

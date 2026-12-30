@@ -6,6 +6,8 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 
 ## Status
 
+All 12 heroes are rigged and walk in the game (`docs/FIGURES.md`). Below: which sheet each came from and what was done by hand, for a redo.
+
 - **Knight: done** (from `dev/parts/sheets/knight-muse-2.png`, mail skirt from `knight-muse-1.png`, whose skirt matches
   the painting). Owner: "not bad, tune later".
 - **Alchemist: rigged** (from `alchemist-muse-1.png`; raised arm with the flask cut from the painting; head, torso,
