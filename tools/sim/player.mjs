@@ -27,7 +27,7 @@ const MOD_WORTH = { dmg: 1, crit: 0.9, acc: 0.6, dodge: 1, prot: 1.2, hpPct: 0.8
 export const heals = (ctx, h) => ctx.heroSkills(h).some(sk => ['ally', 'allA'].includes(sk.to) && sk.fx && sk.fx.healP);
 export function trinketValue(ctx, h, id) {
   const t = ctx.TRINKETS.find(x => x.id === id); if (!t) return 0;
-  return Object.entries(t.mod).reduce((a, [k, v]) => a + v * (k === 'healPct' ? (heals(ctx, h) ? 0.5 : 0) : MOD_WORTH[k] || 0), 0);
+  return Object.entries(t.mod).reduce((a, [k, v]) => a + v * (k === 'healPct' ? (heals(ctx, h) ? 1 : 0) : MOD_WORTH[k] || 0), 0);
 }
 /** Hand the strongbox out to the marching four, best match first; the bench wears nothing. */
 export function wearTrinkets(ctx, ids) {

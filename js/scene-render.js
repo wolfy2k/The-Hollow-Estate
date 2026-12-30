@@ -16,7 +16,8 @@ function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(
  const step=now=>{ s.raf=requestAnimationFrame(step);
   if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;aheadGo();return;}
   if(!stageBeat(now))return;
-  const dt=Math.min(.05,(now-s.lastT)/1000); s.lastT=now; aheadPace(now);
+  // never back in time: after a slow start the first frame carries a time from before startLoop (the flash grew and filled the stage red)
+  const dt=clamp((now-s.lastT)/1000,0,.05); s.lastT=now; aheadPace(now);
   tweenPump(now); // move first, then draw
   if(stageRests(now)){ aheadWork(12); return; }
   try{ drawScene(now/1000,dt); s._drawErrs=0; }
@@ -130,7 +131,8 @@ function sceneTimers(s,dt){
  if(s.run&&!s.busy)s.run=false; // the party stands still: a hurried way is over (startRun)
 
  s.flash=Math.max(0,s.flash-dt*2.4);
- s.enterT=Math.min(1,s.enterT+dt*1.4);
+ if(s.enterT<1){ const here=partyHeroes().every(h=>pressHere(CLASSES[h.cls].img)); // little light until they are painted
+  s.enterT=Math.min(1,s.enterT+dt*(here?1.4:.3)); }
  if(s.trapT>0)s.trapT-=dt;
  if(s.recoilT>0)s.recoilT-=dt;
 }

@@ -29,11 +29,6 @@ const TRINKET_ART={
  t18:'M9 21L14 7c1-4 5-4 5-1 0 2-2 2.5-3 1.5M10.5 14l4 1'};
 const trinketOf=id=>TRINKETS.find(t=>t.id===id);
 const trinketPic=id=>`<svg class="trk-pic" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRINKET_ART[id]||''}"/></svg>`;
-/** One effect in words, as the trinkets' own texts say it: stress resistance reads as stress taken. */
-function modWords(k,n){ const v=(k==='stressRes'?-n:n),s=`${v>0?'+':'−'}${Math.abs(v)}`;
- return {stressRes:Tx('{v}% stress taken',{v:s}),bleedRes:Tx('{v}% bleed resist',{v:s}),blightRes:Tx('{v}% blight resist',{v:s}),
-  hpPct:Tx('{v}% max HP',{v:s}),healPct:Tx('{v}% healing done',{v:s}),dmg:Tx('{v}% dmg',{v:s}),crit:Tx('{v}% crit',{v:s}),
-  acc:Tx('{v} ACC',{v:s}),dodge:Tx('{v} dodge',{v:s}),prot:Tx('{v} PROT',{v:s}),spd:Tx('{v} SPD',{v:s})}[k]||`${s} ${statName(k)}`; }
 /** The effects one under another: what helps first, what harms after it in red. */
 function modLines(mod){ const e=Object.entries(mod).filter(([,v])=>v).sort((a,b)=>+(b[1]>0)-+(a[1]>0));
  return `<span class="trk-fx">${e.map(([k,v])=>`<span${v<0?' class="bad"':''}>${modWords(k,v)}</span>`).join('')
@@ -88,8 +83,8 @@ function pickTrinket(id,tid){ const h=heroById(id); if(!h||h.trinkets.includes(t
  SFX.click(); trinketRedraw(id,()=>{ UI.trkPick=UI.trkPick===tid?null:tid; }); }
 /** The picked trinket takes the slot of `old`, which becomes a spare one. */
 function swapTrinket(id,old){ const h=heroById(id),t=trinketOf(UI.trkPick); if(!h||!t||!h.trinkets.includes(old))return;
- trinketRedraw(id,()=>{ UI.trkPick=null; h.trinkets=h.trinkets.map(x=>x===old?t.id:x);
-  h.hp=Math.min(h.hp,maxHp(h)); SFX.sparkle(); save(); });
+ trinketRedraw(id,()=>{ UI.trkPick=null; keepWounds(h,()=>{ h.trinkets=h.trinkets.map(x=>x===old?t.id:x); });
+  SFX.sparkle(); save(); });
  toast(Tx('{h} equips {x}',{...heroT(h),x:t.n})); }
 function foldTrinkets(id){ SFX.click(); UI.trkAway=!UI.trkAway; heroDetail(id,'again'); }
 registerFns({pickTrinket, swapTrinket, foldTrinkets});

@@ -7,10 +7,10 @@ const EXT_SIGN_META={
  battle:{ic:'⚔',lbl:Tx('Foes'),col:'#ff9d8c'},
  curio:{ic:'✦',lbl:Tx('Curio'),col:'#8ce4d8'},
  treasure:{ic:'◆',lbl:Tx('Stash'),col:'#ffd76a'},
- rest:{ic:'☾',lbl:Tx('Lean-To'),col:'#ffc98c'},
+ rest:{ic:'☾',lbl:Tx('Lean-to'),col:'#ffc98c'},
  person:{ic:'♙',lbl:Tx('Somebody'),col:'#f0cfa0'},
  milestone:{ic:'⛺',lbl:Tx('Camp'),col:'#fff1bc'},
- empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('calm')}`,col:'#c6d6e6'}
+ empty:{ic:'·',lbl:`${Tx('Quiet track')} · ${Tx('calm')}`,col:'#c6d6e6'}
 };
 /** The one road board of a run's last camp: no way on, the carriage goes home (a tap asks, like the carriage). */
 const ROAD_END_BOARD=/** @type {any} */({id:'end',type:'end',roadName:'Old Village Post-Road'});
@@ -27,7 +27,7 @@ function extSignInfo(r,at=EXP.room){ // at: the crossroads the board stands at
 function extSignFull(r){
  if(r.type==='battle'){ const th=r.threat||2,w=wagerPays(r),x=w?2*w.stake:0;
   // everything a win pays (loot + bonus purses)
-  const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10),pay=n=>`+${r10(g[0]+n)}–${r10(g[1]+n)}g`;
+  const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10),pay=n=>`+${numT(r10(g[0]+n))}–${gFmt(r10(g[1]+n))}`;
   const fit=roadBoardFit(r),old=roadBoardFit(r,true); // the party as it is now: the word and colour of the embark Fit chip
   return {short:fit?Tx('{label} fight',{label:fit.label}):'',
    was:old&&fit&&old.label!==fit.label?old.label:'',wasPay:w?pay(0):'',bet:!!w,ic:'⚔'.repeat(th),
@@ -171,7 +171,7 @@ function drawSignRow(ctx,row,cx,ty,max,sf,col){
   if(p.ic)drawWayMark(ctx,p.ic,x,ty-sf*.32,sf*1.35,ink);
   else if(p.pic)ctx.drawImage(wayPic(p.pic,ink),x,ty-sf*.92,w,w);
   else{ const y=ty-(p.k?sf*(1-p.k)*.3:0);
-   ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.strokeText(p.t,x,y); ctx.fillStyle=ink; ctx.fillText(p.t,x,y); }
+   ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.fillStyle=ink; inkText(ctx,p.t,x,y); }
   if(p.old){ ctx.strokeStyle='#e0694a'; ctx.lineWidth=1.5; ctx.beginPath();
    ctx.moveTo(x-1.5,ty-sf*.22); ctx.lineTo(x+w+1.5,ty-sf*.34); ctx.stroke(); }
   x+=w+sf*.32; }
@@ -270,8 +270,8 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  }else if(room){
   if(room.type==='milestone'){ kind='milestone'; active=true;
    // portrait: a longer plate runs under the boards; the flag there names the camp
-   label=PORTRAIT||SHORT?Tx('Ride Home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride Home')}`:` · ${
-     Tx('Ride Home (safe return)')}`)}); }
+   label=PORTRAIT||SHORT?Tx('Ride home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride home')}`:` · ${
+     Tx('Ride home (safe return)')}`)}); }
   else if(room.type==='person'){ spent=!!room.cleared; kind='person'; label=PEOPLE[room.who].n; active=!spent; }
   else if(roomHasThing(room)){
    spent=!!room.cleared; kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
@@ -282,8 +282,8 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  if(!active&&!spent)return; // a finished object stays, spent: no halo, label or tap
  const x=(PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+(off||0),y=vergeY();
  if(x<-240||x>VW+240)return;
- const fit=kind==='person'?(y-L.stageTop-46)/personTop(room.who):9; // room for his name over him
- const k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.4,fit));
+ const fit=kind==='person'?(y-L.stageTop-58)/personTop(room.who):9; // room for his name over him
+ const k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.2,fit));
  const rise=kind==='person'?personTop(room.who)+22:250; // a name hangs over a hat, not on it
  const lyTop=Math.max(L.stageTop+28,y-rise*k);
  sceneLight(x,y-125*k,150*k,175*k,ctx.globalAlpha*alpha);

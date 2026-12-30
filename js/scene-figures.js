@@ -253,11 +253,11 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
    ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';
    const mx=plate.x+plate.w/2-1,my=plate.top+8+Math.sin(t*3.2+(u.phase||0))*2;
    const glyph=isTarget||threatened?'▼':'◆'; // shape, not just colour: target vs acting
-   ctx.strokeText(glyph,mx,my);ctx.fillText(glyph,mx,my);
+   inkText(ctx,glyph,mx,my);
    const sk=isTarget&&u.side==='enemy'?curSkill():null;
    if(sk&&comboHot(sk,u)){ const m=comboMult(sk,u),txt=m>1?`+${Math.round((m-1)*100)}%`:'✦'; // this foe answers the skill's combo
     ctx.font=`800 ${Math.max(13,L.name)}px "Crimson Pro",serif`; ctx.fillStyle='#ffd76a';
     const ty=plate.top-5-L.name<L.stageTop?plate.bot+L.name+2:plate.top-5; // under the plate where the top bar leaves no room
-    ctx.strokeText(txt,plate.x,ty);ctx.fillText(txt,plate.x,ty); }
+    inkText(ctx,txt,plate.x,ty); }
    ctx.restore(); } } });
 }

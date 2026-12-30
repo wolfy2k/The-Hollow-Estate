@@ -19,7 +19,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   say:()=>Tx('“I have roofed three abbeys and buried two apprentices. Feed my men, and what you are building stands by nightfall.”'),
   about:()=>villageJobText(),
   opts:()=>{ const T=TUNE.visits.who.carpenter,x=visitGold(T.gold),j=villageJob(),house=j?vWordsOf(j.id).n:''; return [
-   {id:'crew',t:Tx('Hire the crew'),fx:[...(j?[['+',j.up?Tx('The {house}: level {x} at once, not next week',
+   {id:'crew',t:Tx('Hire the crew'),fx:[...(j?[['+',j.up?Tx('The {house}: Level {x} at once, not next week',
       {house,x:shownHouseLevel(j.id)+1})
       :Tx('The {house} stands at once, not next week',{house})],['+',Tx('Your builders are free for another job this week')]]
      :[['+',Tx('The next thing you build or upgrade stands at once, not next week')],
@@ -27,7 +27,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
       ['',Tx('You still pay the price of that job')]]),
      visitPays({gold:x})],
     why:visitShort(x),run:()=>{ G.gold-=x; if(villageJob()){ villageJobWeek(); return ''; } visitData().job='now';
-     return `−${x}g · ${Tx('The crew is ready: the next thing you build or upgrade stands at once')}`; }},
+     return `−${gFmt(x)} · ${Tx('The crew is ready: the next thing you build or upgrade stands at once')}`; }},
    {id:'advice',t:Tx('Ask for advice'),fx:[['+',Tx('The next thing you build or upgrade costs {n}% less',{n:visitPct(T.cut)})],
      ['',Tx('It still takes a week')],visitFree()],
     run:()=>{ visitData().job='cheap'; return Tx('The next thing you build or upgrade costs {n}% less',{n:visitPct(T.cut)}); }}]; }},
@@ -70,7 +70,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
      return `−${f} ${PROVISIONS.food.n.toLowerCase()} · ${Tx('Their eldest joins your heroes in {w} weeks',{w:T.weeks})}`; }},
    {id:'guide',t:Tx('Show them the safe road'),
     fx:[['+',costStr({gold:x})],visitFree()],
-    run:()=>{ G.gold+=x; return `+${x}g · ${Tx('The family goes on by the safe road')}`; }}]; }},
+    run:()=>{ G.gold+=x; return `+${gFmt(x)} · ${Tx('The family goes on by the safe road')}`; }}]; }},
  merchant:{n:Tx('Merchant'),came:at=>Tx('A merchant with a sledge waits {at}.',{at}),
   ok:()=>Math.max(G.crests,G.busts)>=2,
   come:()=>{ const pool=commonTrinkets().map(t=>t.id).filter(id=>!G.trinkets.includes(id)&&!(G.shopStock||[]).includes(id)),wares=[];
@@ -98,9 +98,9 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
      ['-',Tx('{p}% chance: you lose {x}g',{p:visitPct(1-T.chance),x}),Tx('you have {x}',{x:costStr({gold:G.gold})})]],
     why:visitShort(x),
     run:()=>{ const won=Math.random()<T.chance; G.gold+=won?w-x:-x;
-     return won?`+${w-x}g · ${Tx('The dice are kind, which is suspicious')}`:`−${x}g · ${Tx('The dice are not kind')}`; }},
+     return won?`+${gFmt(w-x)} · ${Tx('The dice are kind, which is suspicious')}`:`−${gFmt(x)} · ${Tx('The dice are not kind')}`; }},
    {id:'play',t:Tx('Let the heroes play'),fx:[visitCalm(n),visitPays({gold:d})],
-    why:visitShort(d),run:()=>{ G.gold-=d; visitStress(-n); return `−${d}g · ${Tx('All heroes: −{n} stress',{n})}`; }}]; }},
+    why:visitShort(d),run:()=>{ G.gold-=d; visitStress(-n); return `−${gFmt(d)} · ${Tx('All heroes: −{n} stress',{n})}`; }}]; }},
  soldier:{n:Tx('Old soldier'),came:at=>Tx('An old soldier waits {at}.',{at}),
   ok:()=>!!villageHouses().smith&&visitPupils().some(r=>!r.why),
   say:()=>Tx('“I was the best blade of a regiment that no longer exists. Draw your own conclusions.”'),
@@ -122,12 +122,12 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
    {id:'pay',t:Tx('Pay what is owed'),fx:[visitCalm(T.stress),['+',costStr({busts:T.busts})],visitPays({gold:x})],
     why:visitShort(x),
     run:()=>{ G.gold-=x; G.busts+=T.busts; visitStress(-T.stress);
-     return `−${x}g · +${T.busts} ♟ · ${Tx('All heroes: −{n} stress',{n:T.stress})}`; }},
-   {id:'refuse',t:Tx('Turn her away'),fx:[['+',Tx('The next hero you hire gets {name}’s +{l} weapon',{name,l:now.weapon})],
+     return `−${gFmt(x)} · +${T.busts} ♟ · ${Tx('All heroes: −{n} stress',{n:T.stress})}`; }},
+   {id:'refuse',t:Tx('Turn her away'),fx:[['+',Tx('The next hero you recruit gets {name}’s +{l} weapon',{name,l:now.weapon})],
      ['-',Tx('All heroes: +{n} stress',{n:T.refuse}),visitStressNow(T.refuse)]],
     run:()=>{ visitStress(T.refuse); visitData().gift=now.weapon;
      return `${Tx('All heroes: +{n} stress',{n:T.refuse})} · ${
-      Tx('the next hero you hire gets a +{l} weapon',{l:now.weapon})}`; }}]; }},
+      Tx('the next hero you recruit gets a +{l} weapon',{l:now.weapon})}`; }}]; }},
  quarter:{n:Tx('Quartermaster'),sure:true,came:at=>Tx('A quartermaster with two laden sledges waits {at}.',{at}),
   ok:()=>{ const L=visitLost(); return L.n>=TUNE.visits.who.quarter.fell&&L.gear>0; },
   come:()=>{ const {gear,level}=visitLost(); return {gear:Math.max(1,gear),level}; },
@@ -135,7 +135,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   opts:now=>{ const T=TUNE.visits.who.quarter,n=visitPct(T.cut),w=T.weeks,l=visitManLevel(now),g=visitManGear(now); return [
    {id:'stores',t:Tx('Unload the sledges'),
     fx:[['+',Tx('Weapons, armour and skill training cost {n}% less, up to +{g}',{n,g:now.gear}),Tx('what your fallen had on average')],
-     ['+',Tx('Hiring, the Tavern, the Abbey, the Sanitarium and supplies for the road cost {n}% less',{n})],
+     ['+',Tx('Recruits, the Tavern, the Abbey, the Sanitarium and supplies for the road cost {n}% less',{n})],
      ['',Txn(w,'For {n} week','For {n} weeks')],visitFree()],
     run:()=>{ visitData().help={until:G.week+w-1,gear:now.gear};
      return Txn(w,'The quartermaster’s stores are open for {n} week','The quartermaster’s stores are open for {n} weeks'); }},
@@ -182,12 +182,12 @@ function visitNote(at){ const v=visitData(),T=TUNE.visits.who;
     {n:visitPct(T.carpenter.cut)}):'')
   :at==='help'?visitHelpText()
   :at==='smith'?(visitSoldier('weapon')<1?Tx('The old soldier’s word: {n}% off this week.',{n:visitPct(T.soldier.cut)}):'')
-  :v.gift?Tx('The widow’s gift waits: the next hero you hire gets a +{n} weapon.',{n:v.gift}):''; }
+  :v.gift?Tx('The widow’s gift waits: the next hero you recruit gets a +{n} weapon.',{n:v.gift}):''; }
 
 /** The quartermaster's offer as a line ('' = his stores are not open). */
 function visitHelpText(){ const q=visitHelp(); return !q?'':Txn(q.until-G.week+1,
- 'The quartermaster’s stores: {p}% off gear and training up to +{g}, hiring, care and supplies. This is the last week.',
- 'The quartermaster’s stores: {p}% off gear and training up to +{g}, hiring, care and supplies, for {n} more weeks.',
+ 'The quartermaster’s stores: {p}% off gear and training up to +{g}, recruits, care and supplies. This is the last week.',
+ 'The quartermaster’s stores: {p}% off gear and training up to +{g}, recruits, care and supplies, for {n} more weeks.',
  {p:visitPct(TUNE.visits.who.quarter.cut),g:q.gear}); }
 
 /* ---- Small helpers ---- */
@@ -195,10 +195,11 @@ function visitHelpText(){ const q=visitHelp(); return !q?'':Txn(q.until-G.week+1
 function visitStress(n,hs=G.roster){ const top=TUNE.stress.resolve-1;
  hs.forEach(h=>{ h.stress=n<0?Math.max(0,h.stress+n):Math.max(h.stress,Math.min(top,h.stress+n)); }); }
 /** Lines of a choice (fx): calmer heroes, a price with what you have, no price at all. */
-/* the hero it matters most to stands for all: before and after */
-const visitStressNow=n=>{ const h=G.roster.slice().sort((a,b)=>b.stress-a.stress)[0]; if(!h)return '';
- const was=Math.round(h.stress),top=TUNE.stress.resolve-1,to=n<0?Math.max(0,was+n):Math.max(was,Math.min(top,was+n));
- return Tx('{h}: {x}',{...heroT(h),x:fromTo(was,to,n>0)}); };
+/* the most stressed hero it really changes stands for all: before and after ('' = it changes nobody) */
+const visitStressNow=n=>{ const top=TUNE.stress.resolve-1,now=h=>Math.round(h.stress);
+ const to=h=>n<0?Math.max(0,now(h)+n):Math.max(now(h),Math.min(top,now(h)+n));
+ const h=G.roster.filter(x=>to(x)!==now(x)).sort((a,b)=>b.stress-a.stress)[0];
+ return h?Tx('{h}: {x}',{...heroT(h),x:fromTo(now(h),to(h),n>0)}):''; };
 const visitCalm=n=>['+',Tx('All heroes: −{n} stress',{n}),visitStressNow(-n)];
 const visitPays=c=>['-',costStr(c),Tx('you have {x}',{x:costStr(Object.fromEntries(Object.keys(c).map(k=>[k,G[k]])))})];
 const visitFree=()=>['',Tx('It costs you nothing')];
@@ -227,8 +228,8 @@ const visitHeirLevel=()=>Math.max(0,G.roster.reduce((a,h)=>Math.max(a,h.level),0
 
 /** The merchant's rates: 6, 4 or 2 of what you have, both ways. */
 function visitSwaps(max){ return ['crests','busts'].flatMap(k=>[max,max-2,max-4].filter(n=>n>0&&n<=G[k]).map(n=>k==='crests'
- ?{arg:'c'+n,t:Tx('{n} ◆ for {n} ♟',{n}),d:visitPurse(-n),btn:Tx('Swap')}
- :{arg:'b'+n,t:Tx('{n} ♟ for {n} ◆',{n}),d:visitPurse(n),btn:Tx('Swap')})); }
+ ?{arg:'c'+n,t:Tx('Give {n} ◆, get {n} ♟',{n}),d:visitPurse(-n),btn:Tx('Swap')}
+ :{arg:'b'+n,t:Tx('Give {n} ♟, get {n} ◆',{n}),d:visitPurse(n),btn:Tx('Swap')})); }
 /** The heirlooms before and after a swap (n crests more, n busts fewer). */
 const visitPurse=n=>`◆ ${fromTo(G.crests,G.crests+n,n<0)} · ♟ ${fromTo(G.busts,G.busts-n,n>0)}`;
 /** Heroes the old soldier can train: home, below the last level, and calm enough for the drill. */

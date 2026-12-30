@@ -3,8 +3,11 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const NAMES_F=['Anežka','Eliška','Marta','Božena','Ludmila','Růžena','Vlasta','Milada','Zdenka','Jarmila'];
-const NAMES_M=['Oldřich','Prokop','Václav','Bedřich','Ctibor','Havel','Jaroslav','Klement','Mojmír','Radek'];
+// enough for a full roster and a full Stagecoach: the plates show the first name alone, so no two living heroes should share one (newHero)
+const NAMES_F=['Anežka','Eliška','Marta','Božena','Ludmila','Růžena','Vlasta','Milada','Zdenka','Jarmila',
+ 'Dorota','Johana','Barbora','Libuše','Hedvika','Markéta','Kateřina','Apolena','Rozálie','Magda'];
+const NAMES_M=['Oldřich','Prokop','Václav','Bedřich','Ctibor','Havel','Jaroslav','Klement','Mojmír','Radek',
+ 'Matěj','Ondřej','Šimon','Jakub','Tomáš','Vojtěch','Kryštof','Hynek','Vavřinec','Čeněk'];
 const SURNAMES=[
  ['Dlouhý','Dlouhá'],['Novák','Nováková'],['Svoboda','Svobodová'],['Krejčí','Krejčí'],
  ['Malý','Malá'],['Pokorný','Pokorná'],['Havelka','Havelková'],['Zeman','Zemanová'],
@@ -60,11 +63,11 @@ const TRINKETS=[
  {id:'t6',n:'Frostbitten Rosary',d:'+15% blight & bleed resist',mod:{blightRes:15,bleedRes:15}},
  {id:'t7',n:'Cracked Hunting Horn',d:'+2 speed, −6 accuracy',mod:{spd:2,acc:-6}},
  {id:'t8',n:'Ancestor’s Signet',d:'+15% damage, +15% stress taken',mod:{dmg:15,stressRes:-15}},
- {id:'t9',n:'Silver Bell',d:'healing done +25%',mod:{healPct:25}},
+ {id:'t9',n:'Silver Bell',d:'+12% healing done',mod:{healPct:12}},
  {id:'t10',n:'Estate Wine, Unopened',d:'+12% max HP, −1 speed',mod:{hpPct:12,spd:-1}},
  {id:'t12',n:'Hare’s Foot',d:'+10 dodge, −10% max HP',mod:{dodge:10,hpPct:-10}},
  {id:'t13',n:'Bone Dice',d:'+8% crit, −8% protection',mod:{crit:8,prot:-8}},
- {id:'t14',n:'Apothecary’s Sigil',d:'healing done +30%, −1 speed',mod:{healPct:30,spd:-1}},
+ {id:'t14',n:'Apothecary’s Sigil',d:'+15% healing done, −1 speed',mod:{healPct:15,spd:-1}},
  {id:'t15',n:'Bear Pelt Clasp',d:'+15% max HP, −5 dodge',mod:{hpPct:15,dodge:-5}},
  {id:'t16',n:'Hound’s Collar',d:'+20% bleed resist, −4% crit',mod:{bleedRes:20,crit:-4}},
  // unique: never a random drop or shop item; a location boss's first clear grants it (LOCATIONS[].bossTrinket)
@@ -86,7 +89,11 @@ const PROVISIONS={ // the numbers in the words: eatFood (expedition-walk.js), co
  flare:{n:'Signal Flare',price:160,max:1,d:'Calls the carriage from a quiet crossroads: you go home with all you carry. Mountain Road only',
   p:'M12 3l1.4 3.6L17 8l-3.6 1.4L12 13l-1.4-3.6L7 8l3.6-1.4zM12 13v8M9 21h6'}};
 stableKeys(QUIRKS_POS,QUIRKS_NEG,AFFLICTIONS,VIRTUES,TRINKETS);
-/** Name of a modifier key ({acc:5,dodge:-4}) as players read it. */
-const statName=k=>({acc:Tx('ACC'),crit:Tx('crit'),dmg:Tx('dmg'),spd:Tx('SPD'),dodge:Tx('dodge'),prot:Tx('PROT'),
- stressRes:Tx('stress resist'),bleedRes:Tx('bleed resist'),blightRes:Tx('blight resist'),
- hpPct:Tx('% max HP'),healPct:Tx('% healing')}[k]||k);
+/** One modifier in words ({acc:5} = "+5 accuracy"), the same everywhere: quirks, trinkets, skills, the fight card, floaters.
+ *  Stress resistance reads as stress taken. */
+function modWords(k,n){ const v=(k==='stressRes'?-n:n),s=`${v>0?'+':'−'}${Math.abs(v)}`;
+ return {stressRes:Tx('{v}% stress taken',{v:s}),bleedRes:Tx('{v}% bleed resist',{v:s}),blightRes:Tx('{v}% blight resist',{v:s}),
+  hpPct:Tx('{v}% max HP',{v:s}),healPct:Tx('{v}% healing done',{v:s}),dmg:Tx('{v}% damage',{v:s}),crit:Tx('{v}% crit',{v:s}),
+  acc:Tx('{v} accuracy',{v:s}),dodge:Tx('{v} dodge',{v:s}),prot:Tx('{v}% protection',{v:s}),spd:Tx('{v} speed',{v:s})}[k]||`${s} ${k}`; }
+/** Several modifiers in words, joined by commas. */
+const modsText=m=>Object.entries(m).map(([k,v])=>modWords(k,v)).join(', ');

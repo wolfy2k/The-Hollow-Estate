@@ -49,7 +49,8 @@ function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs
  return `<button class="vloc${disc?vLocGated(l)?' gated':'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
   style="left:${o.x*cs-w/2}px;top:${o.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${open?Tx('{x}, its cells empty',{x:esc(l.n)}):disc?Tx('{x}, embark',{x:esc(l.n)}):Tx('Rumour of a place beyond the road')}">
-  ${disc?`<img src="assets/${pic}.webp" alt="" draggable="false">${open?'':villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
+  ${disc?`<img src="assets/${pic}.webp" alt="" decoding="sync" draggable="false">${
+   open?'':villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
   <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${sub}</small></span></button>`; }
 /** A place on the map was tapped: the Road Gate opens on it, unless it is a prison that holds nobody any more. */
 function vLocOpen(id){ const l=locationById(id);
@@ -88,9 +89,10 @@ const VCAMP_LOOK=['chest','sacks<','tents','chest<','coach','sacks','tents<','co
 /** A camp. Nobody has been there yet: cold. The furthest one is the liveliest: a tall fire, a banner, a man on watch. The fires of
  *  those left behind burn low. */
 function villageCampArt(k,best){ const look=VCAMP_LOOK[(k-1)%VCAMP_LOOK.length],n=look.replace('<',''),cold=k>best;
- const art=`<img class="vcamp-art" src="assets/v-camp-${n}${cold?'-cold':''}.webp" alt="" draggable="false">`,cls=look===n?'':' flip';
+ const art=`<img class="vcamp-art" src="assets/v-camp-${n}${cold?'-cold':''}.webp" alt="" decoding="sync" draggable="false">`,
+  cls=look===n?'':' flip';
  if(cold)return `<span class="vcamp-in${cls}">${art}</span>`;
- const last=k===best,near=best-k<2,fire='<img class="vcamp-fire" src="assets/v-camp-fire.webp" alt="" draggable="false">';
+ const last=k===best,near=best-k<2,fire='<img class="vcamp-fire" src="assets/v-camp-fire.webp" alt="" decoding="sync" draggable="false">';
  const flag=last?'<i class="vcamp-flag"><i></i></i>':'',smoke=near?'<i class="vsmoke vcs"></i>':'';
  return `<span class="vcamp-in${cls}${last?' last':near?'':' low'}">${flag}${art}<i class="vcamp-glow"></i>${fire}${smoke}</span>`
   +(last?`<i class="vcamp-watch${cls}">${villageWalkerSVG('watch',VWALK_CLOAKS[5],1)}</i>`:''); }

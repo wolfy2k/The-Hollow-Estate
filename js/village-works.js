@@ -5,11 +5,11 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** Plot centres in world cells, per orientation (static: they never depend on progress). */
+/** Plot centres in world cells, per orientation (static: they never depend on progress), and the neck of open ground towards the road. */
 const _vPB=new Map();
 function vPlotBase(portrait){ if(_vPB.has(portrait))return _vPB.get(portrait);
  const g={portrait},out=VSTYLE.plots.map(p=>{ const u=vCampU(p.camp)+p.du,rw=VMID+vRoadWave(u);
-  const [x,y]=vPt(g,u,rw+p.v); return {x,y}; });
+  const [x,y]=vPt(g,u,rw+p.v),neck=vPt(g,u+.5,rw+p.v*.58); return {x,y,neck}; });
  _vPB.set(portrait,out); return out; }
 /** The plots of this layout: position, and whether the forest there has been cleared (worksCleared). */
 function vPlotSpots(geo){ const cl=G?worksCleared():[];
@@ -69,16 +69,16 @@ function villageWorksite(id){ const site=villageSiteId()===id; if(_vSwallow||!si
  if(UI.vBuild){ if(!UI.vPlace){ UI.vSel=UI.vSel===id?null:id; renderVillage(); } return; }
  if(site)villageJobPage(id); else worksModal(id); }
 function worksDemolishAsk(id){ const c=TUNE.works.sites[id].cost,n=workName(id); SFX.click();
- confirmModal(Tx('Pull down the {n}? Worksites have no charter: building it again costs {c}g and a week.',{n,c}),()=>{
+ confirmModal(Tx('Demolish the {n}? Worksites have no charter: building it again costs {c}g and a week.',{n,c}),()=>{
   if(worksDemolish(id)){ UI.vSel=null; SFX.creak(); SFX.fall(); save(); render(); toast(
-    Tx('The {n} is pulled down. Its plot stays cleared.',{n})); } },Tx('Demolish')); }
+    Tx('You demolished the {n}. Its plot stays cleared.',{n})); } },Tx('Demolish')); }
 /** Taps in Build mode off any piece while a worksite is placed or selected: no house rules (the plots are outside the grid). */
 function worksGround(e,moved){ const place=worksIsSite(UI.vPlace),sel=!UI.vPlace&&worksIsSite(UI.vSel); if(!place&&!sel)return false;
  if(moved){ _vSwallow=true; return true; } if(e.target.closest('.vws,.vplot,.vgate,.vcamp,.vloc'))return true;
  if(place){ SFX.deny(); toast(Tx('Pick a plot outside the village.')); } else{ UI.vSel=null; renderVillage(); } return true; }
 /** Gold, a number of supplies and XP as words: "120g", "8 supplies", "+2 XP", or several. */
 function worksWords(gold,goods,xp){
- return [gold?`${gold}g`:'',goods?Txn(goods,'{n} supply','{n} supplies'):'',xp?Tx('+{xp} XP',{xp}):''].filter(Boolean).join(' · '); }
+ return [gold?gFmt(gold):'',goods?Txn(goods,'{n} supply','{n} supplies'):'',xp?Tx('+{xp} XP',{xp}):''].filter(Boolean).join(' · '); }
 /** What a week of `plan` brings a hero, as words. */
 function worksYieldText(h,plan){ const y=weekYield(h,plan); return worksWords(y.gold,y.goods,y.xp); }
 /** Delivered supplies by name: "3 Rations, 2 Bandages". */
@@ -107,7 +107,8 @@ function worksPlanRows(id,s,w){ const T=TUNE.works,W=WORKSITES[id],best=w?null:w
  const long=T.weeks.map(n=>({label:n?Txn(n,'{n} week','{n} weeks'):Tx('Ongoing'),act:'workSetWeeks',a1:id,a2:n,pressed:s.weeks===n}));
  const stop=Object.keys(T.stops).map(k=>({label:`${WORKSTOPS[k]}<span class="ws-sub">${Tx('up to {x}',{x:T.stops[k]})}</span>`,
   act:'workSetStop',a1:id,a2:k,pressed:s.stop===k}));
- const note=best?Tx('For your best free hero (Level {level})',{level:shownLevel(best)}):'';
+ const note=!best?'':workWhy(best,id)?Tx('Shown for your best hero (Level {level})',{level:shownLevel(best)})
+  :Tx('Shown for your best free hero (Level {level})',{level:shownLevel(best)});
  return `<div class="ws-plan">${worksChoice(Tx('Work'),work,note)+worksChoice(Tx('For'),long)
   +worksChoice(Tx('Stress limit'),stop,worksPlanText(s))}</div>`; }
 /** At the camp: how far hero `h` is towards the next level ("" elsewhere, and at the top level). */
@@ -133,8 +134,8 @@ function worksPickHTML(id){ const plan=workPlan(id),left=worksData().sites[id].w
   return pgRow(h,worksRowMid(h,plan,why?'':worksStayText(h,id,left)),
    why?pgOffBtn(Tx('Assign'),why)
     :`<div class="act">${uiBtn({size:'sm',label:Tx('Assign'),act:'workAssign',a1:h.id,a2:id})}</div>`,!!why); };
- return pgWhy(plan.xp?Tx('Nobody trains here. Pick a hero: they gain experience and stress each week.')
-   :Tx('Nobody works here. Pick a hero: they gain stress each week and no experience.'))
+ return pgWhy(plan.xp?Tx('Nobody trains here. Pick a hero: they gain XP and stress each week.')
+   :Tx('Nobody works here. Pick a hero: they gain stress each week and no XP.'))
   +pgList(pgOrder(G.roster,h=>!workWhy(h,id)).map(row),Tx('No heroes. The stagecoach brings more.')); }
 /** The page of a worksite: ledger, the three plan rows, then the worker or the list of heroes to send. */
 function pageWorksite(id){ const s=worksData().sites[id],w=workerAt(id);
@@ -192,7 +193,7 @@ function worksWorkersHTML(geo){
 function homeYieldText(){ const all=worksStanding().map(workWeek).filter(Boolean);
  const sum=f=>all.reduce((a,y)=>a+f(y),0);
  const g=sum(y=>y.gold),n=sum(y=>goodsCount(y.goods)),xp=sum(y=>y.xp);
- return [g?`+${g}g`:'',n?Txn(n,'+{n} supply','+{n} supplies'):'',xp?Tx('+{xp} XP',{xp}):''].filter(Boolean).join(' · '); }
+ return [g?`+${gFmt(g)}`:'',n?Txn(n,'+{n} supply','+{n} supplies'):'',xp?Tx('+{xp} XP',{xp}):''].filter(Boolean).join(' · '); }
 /** Does anybody work at a site now? With no yield (homeYieldText) it means that they all come home instead (worksEnd). */
 function worksManned(){ return worksStanding().some(id=>!!workerAt(id)); }
 /** The "Stay home" strip (embark page and worksite pages): only once a worksite stands. */

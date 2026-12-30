@@ -28,7 +28,7 @@ const partsOf = s => FILTER[s] || [s], PARTS = ALL.flatMap(partsOf);
 const TESTS = {
   'dev/dev-smoke.js': { smokeCampaign: 'hub', smokeFights: 'combat', smokeRoad: 'exterior', smokeCamps: 'camp', smokeVillage: 'village' },
   'dev/dev-checks.js': { smokeLocationsAndQuests: 'location', smokeSaves: 'save', smokeEconomy: 'economy', controlChecks: 'keyboard',
-    combatItemsCheck: 'keyboard', expeditionLayoutCheck: 'keyboard', portraitControlsCheck: 'keyboard' },
+    combatItemsCheck: 'keyboard', turnedCheck: 'keyboard', phoneFightCheck: 'phone', expeditionLayoutCheck: 'keyboard', portraitControlsCheck: 'keyboard' },
 };
 /* First matching rule wins. [pattern, suites or parts of them it needs]. [] = check only. */
 const RULES = [
@@ -40,6 +40,9 @@ const RULES = [
   [/^dev\/dev-foes\.js$/, ['foes']],
   [/^dev\/dev-errand\.js$/, ['errand']],
   [/^dev\/dev-wager\.js$/, ['wager']],
+  [/^dev\/dev-keeps\.js$/, ['save']],
+  [/^dev\/dev-looks\.js$/, ['village', 'location', 'exterior', 'phone']],
+  [/^dev\/dev-same\.js$/, ['village', 'exterior', 'skills']],
   [/^dev\/dev-road\.js$/, ['ways']],
   [/^dev\/dev-people\.js$/, ['people']],
   [/^dev\/dev-(works|archive)\.js$/, ['economy']],
@@ -52,6 +55,8 @@ const RULES = [
   [/^dev\/dev-summit\.js$|^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['summit', 'errand']],
   [/^js\/(record|record-store|replay|replay-mini)\.js$/, ['campaign', 'control', 'economy', 'save']],
   [/^js\/skill-show\.js$/, ['replay']],
+  [/^(assets\/fig\/|tools\/figheads)/, ['village', 'ahead', 'combat']],
+  [/^js\/village-ready\.js$/, ['village', 'campaign', 'perf']],
   [/^js\/(archive|village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit', 'perf']],
   [/^js\/zoom\.js$/, ['village', 'exterior', 'combat', 'keyboard', 'economy']],
   [/^js\/embark(-drag|-party)?\.js$/, ['campaign', 'road']],

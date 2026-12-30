@@ -69,7 +69,7 @@ function renderExpedition(){ const s=scene(); s.ended=false; UI.vZoom=1;
  if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')enterRoadAmbush(leg); },450); return; }
  }
  if(!EXP.combat)hint(howTo(roomHasThing(room)&&!room.cleared
-  ?Tx('Tap the glowing object to investigate'):(isExterior()?Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${
+  ?(isExterior()?Tx('Tap what waits by the road, or follow the signpost'):Tx('Tap the glowing object to investigate')):(isExterior()?Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${
     Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost to walk on'):
     Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`))));
  if(!EXP.combat&&(room.type==='battle'||room.type==='boss')&&!room.cleared&&s.suppressAuto!==EXP.room&&!s.busy){
@@ -129,7 +129,7 @@ function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),f
   :EXP.objectiveDone?1:0;
  const need=sp?sp.need:bossObjective(m)?1:m.need,pct=clamp(cur/need*100,0,100);
  setHTML(obj,`<span class="os-long">${esc(objectiveText())}</span><span class="os-short">${esc(objectiveShort())}</span>`);
- obj.title=''; prog.className='obj-prog'+(EXP.objectiveDone?' done':''); fill.style.width=pct+'%';
+ obj.title=''; prog.className='obj-prog'+(EXP.objectiveDone?' done':'')+(need===1?' one':''); fill.style.width=pct+'%';
  prog.setAttribute('aria-label',Tx('Objective progress')); prog.setAttribute('aria-valuenow',String(Math.round(pct))); }
 /** Wealth carried, as plain text with the village's symbols: gold always, crests and busts once there are some. Not a button: the
  *  Bag beside it opens the full list. The chips persist between updates, so the numbers can count up. */
@@ -153,29 +153,29 @@ function countTo(el,to,fmt){ if(!el)return;
  const set=v=>{ el.dataset.v=String(v); el.textContent=fmt(v); };
  if(from===to||reducedMotion()||document.hidden){ set(to); return; }
  const dur=Math.min(1400,Math.max(500,Math.abs(to-from)*110)),t0=performance.now();
- const tick=now=>{ const k=Math.min(1,(now-t0)/dur);
+ const tick=now=>{ const k=clamp((now-t0)/dur,0,1);
   if(k>=1){ set(to); COUNTERS.delete(el); return; }
   set(Math.round(from+(to-from)*k)); COUNTERS.set(el,requestAnimationFrame(tick)); };
  COUNTERS.set(el,requestAnimationFrame(tick)); }
 /** Gold in the bar stays short: 12.3k from 10000. */
-function fmtGold(n){ return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n); }
+function fmtGold(n){ return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':numT(n); }
 function toggleLoot(){ roadPanel('lootOpen'); }
 /** Spoils panel: the map dialog's frame (title, intro, picture, the cost of leaving last). */
 function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const med=(ic,n,l)=>`<div class="lt-med${n?'':' none'}"><i class="lt-ring" aria-hidden="true">${ic}</i><b>${n}</b><span>${l}</span></div>`;
  const home=ext?Tx('Retreat drops <b>{retreatGoldKeep}g</b>',{retreatGoldKeep:EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)})
   :Tx('Retreat keeps what you carry');
- const risk=`${home} · ${Tx('Flee <b>{fleeGoldLoss}g</b>',{fleeGoldLoss:fleeGoldLoss(EXP.gold)})} · ${Tx('a wipe loses all')}`;
+ const risk=`${home} · ${Tx('Fleeing a fight drops <b>{fleeGoldLoss}g</b>',{fleeGoldLoss:fleeGoldLoss(EXP.gold)})} · ${Tx('If all fall, all is lost')}`;
  const g=EXP.lastGain,last=g?`<div class="lt-head">${Tx('Last gain')}</div><div class="lt-last"><b>${g.title}</b>${
    g.chips.map(gainChipHTML).join('')}</div>`:'';
  const finds=EXP.loot.length?`<div class="lt-head">${
-   Tx('Named finds')}</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(lootName(l))}</div>`).join('')
-  :`<p class="small lt-empty">${Tx('No named finds yet. Curios, stashes and the road pay them out.')}</p>`;
+   Tx('Trinkets')}</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(lootName(l))}</div>`).join('')
+  :`<p class="small lt-empty">${Tx('No trinkets yet. Curios, stashes and won fights may hold one.')}</p>`;
  mm.innerHTML=`${uiHead(Tx('What you carry'),{x:'toggleLoot',tip:Tx('Close (I)')})}
   <p class="small map-intro">${Tx('Your spoils and what is left of your supplies.')}</p>
-  <div class="lt-gold"><span aria-hidden="true">●</span>${EXP.gold.toLocaleString('en-US')}<small>${Tx('gold')}</small></div>
-  <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${med('✦',EXP.relics||0,
-    Tx('Relics'))}</div>
+  <div class="lt-gold"><span aria-hidden="true">●</span>${numT(EXP.gold)}<small>${Tx('gold')}</small></div>
+  <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${
+   mission().objective==='gather'?med('✦',EXP.relics||0,Tx('Relics')):''}</div>
   ${last}
   ${wagerPackHTML()}${peoplePackHTML()}${packListHTML()}
   ${finds}
@@ -209,7 +209,7 @@ let _hudFitKey='';
 /** The top bar slims down in steps (data-tight 1..4, css/expedition.css) until its texts fit: the room they need depends on the
     window, the text size and the language, so it is measured. Again only when one of these changes. Portrait has its own grid. */
 function hudFit(){ const bar=$('#topbar'),tr=$('.hud-track'); if(!bar||!tr||!EXP)return;
- if(PORTRAIT){ _hudFitKey=''; if(bar.dataset.tight)delete bar.dataset.tight; return; }
+ if(PORTRAIT){ _hudFitKey=''; if(bar.dataset.tight)delete bar.dataset.tight; titleFit($('#hud-title')); return; }
  const key=[innerWidth,innerHeight,settings().text,document.fonts&&document.fonts.status,!!EXP.combat,EXP.gold,EXP.crests,EXP.busts,
   $('#hud-title').textContent,$('#hud-obj').textContent,$('#turn-chips').children.length].join('|');
  if(key===_hudFitKey)return; _hudFitKey=key; delete bar.dataset.tight;

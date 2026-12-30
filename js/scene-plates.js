@@ -7,6 +7,8 @@
    numbers scale with it (bars grow to hold them), chip height likewise.
    The plate WIDTH is not touched — text shrinks to fit instead. */
 let _pm=null;
+/** Outlined text. The outline turns its corners round: sharp ones grow thorns on a 4, a 1 or a slash. */
+function inkText(g,t,x,y){ g.lineJoin='round'; g.strokeText(t,x,y); g.fillText(t,x,y); }
 function plateMetrics(){ if(_pm&&_pm.nm===L.name)return _pm; // memoised per Text-size/layout, no per-frame allocation
  const ts=clamp((G&&G.settings&&G.settings.text)||1,.9,1.3),fs=clamp(L.name*.86,10,15*ts),hpH=Math.round(fs*1.2),cfs=clamp(L.name*.86,10.5,14.5*ts);
  return _pm={nm:L.name,fs,hpH,stH:hpH-2,cfs,chipH:Math.round(cfs*1.26)}; }
@@ -45,23 +47,21 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
   if(u.side==='hero'){ if(!u.dd&&pr.hi>=u.hp)tag='DD'; }
   else if(pr.hi>=u.hp)tag=pr.lo>=u.hp?Tx('KILL'):Tx('KILL?'); }
  ctx.strokeStyle=frac<=.25?'rgba(255,120,90,.8)':'rgba(232,207,148,.35)';ctx.lineWidth=1;ctx.strokeRect(x-w/2+.5,y+.5,w-1,H-1);
- // numbers: compact glyph prefix + crisp dark backing behind digits so hatches never obscure them
+ // numbers: compact glyph prefix, and nothing dark behind the digits: the end of the bar is seen under them
  const hpTxt=Math.max(0,Math.round(u.hp))+'/'+u.maxHp,lt=tag||'♥';
  let f=pm.fs; ctx.font=`700 ${f}px "Crimson Pro",serif`;
  const tw=ctx.measureText(hpTxt).width+ctx.measureText(lt).width+12;
  if(tw>w-2){ f=Math.max(10,f*(w-2)/tw); ctx.font=`700 ${f}px "Crimson Pro",serif`; }
- const ty=y+H/2+f*.34,numW=ctx.measureText(hpTxt).width;
- ctx.fillStyle='rgba(4,7,12,.72)';
- ctx.fillRect(x+w/2-numW-6,y+1,numW+5,H-2);
- ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.92)';ctx.textAlign='left';
+ const ty=y+H/2+f*.34;
+ ctx.lineWidth=2.8;ctx.strokeStyle='rgba(0,0,0,.92)';ctx.textAlign='left';
  if(tag){ const tgw=ctx.measureText(tag).width+6;
   ctx.fillStyle='rgba(164,35,42,.96)';ctx.fillRect(x-w/2+1,y+1,tgw,H-2);
   ctx.fillStyle='#fff';ctx.fillText(tag,x-w/2+4,ty); }
  else{ const lw=ctx.measureText(lt).width;
   ctx.fillStyle='rgba(4,7,12,.58)';ctx.fillRect(x-w/2+1,y+1,lw+5,H-2);
-  ctx.fillStyle='#ffb8b2';ctx.strokeText(lt,x-w/2+3,ty);ctx.fillText(lt,x-w/2+3,ty); }
+  ctx.fillStyle='#ffb8b2';inkText(ctx,lt,x-w/2+3,ty); }
  ctx.textAlign='right';ctx.fillStyle='#fff';
- ctx.strokeText(hpTxt,x+w/2-3,ty);ctx.fillText(hpTxt,x+w/2-3,ty);
+ inkText(ctx,hpTxt,x+w/2-3,ty);
  if(u.side!=='hero')return H;
  return drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f);
 }
@@ -75,21 +75,20 @@ function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
  ctx.save();ctx.beginPath();ctx.rect(bx,y2+1,bw*sf,SH-2);ctx.clip();
  ctx.strokeStyle='rgba(10,14,20,.52)';ctx.lineWidth=1.5;ctx.beginPath();
  for(let sx=x-w/2-SH;sx<x+w/2;sx+=6){ctx.moveTo(sx,y2+SH);ctx.lineTo(sx+SH-1,y2);}ctx.stroke();ctx.restore();
- // resolve-test tick at 100/200 (drawn before text backing so it never cuts across digits)
- ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-.75,y2-.5,1.5,SH+1);
+ // resolve-test tick at 100/200: a mark over and under the bar, clear of the digits
+ ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-1,y2-2.5,2,3.5);ctx.fillRect(x-1,y2+SH-1,2,3);
  const stNum=Math.round(u.hero.stress)+'/200',stLbl=u.hero.stress>=100?'⚠':'↯'; let f2=f; // ⚠ past the breaking point: shape, not only colour
  ctx.font=`700 ${f2}px "Crimson Pro",serif`;
  const sw2=ctx.measureText(stNum).width+ctx.measureText(stLbl).width+12;
  if(sw2>w-2){ f2=Math.max(10,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }
- const sty=y2+SH/2+f2*.34,numW=ctx.measureText(stNum).width,lblW=ctx.measureText(stLbl).width;
+ const sty=y2+SH/2+f2*.34,lblW=ctx.measureText(stLbl).width;
  ctx.fillStyle='rgba(4,7,12,.76)';
  ctx.fillRect(x-w/2+1,y2+1,lblW+5,SH-2);
- ctx.fillRect(x+w/2-numW-6,y2+1,numW+5,SH-2);
- ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.92)';
+ ctx.lineWidth=2.8;ctx.strokeStyle='rgba(0,0,0,.92)';
  ctx.textAlign='left';ctx.fillStyle=u.hero.stress>=100?'#ffd08a':'#c9d6ff';
- ctx.strokeText(stLbl,x-w/2+3,sty);ctx.fillText(stLbl,x-w/2+3,sty);
+ inkText(ctx,stLbl,x-w/2+3,sty);
  ctx.textAlign='right';ctx.fillStyle='#fff';
- ctx.strokeText(stNum,x+w/2-3,sty);ctx.fillText(stNum,x+w/2-3,sty);
+ inkText(ctx,stNum,x+w/2-3,sty);
  return H+3+SH;
 }
 /* the intent chip's own glyph per kind (⚔ attack, ⚔+ heavy, ⚔⚔ all, ↯ dread,
@@ -121,8 +120,8 @@ function drawGuardLinks(ctx,C,t,rm){ C.heroes.forEach(u=>{ const g=!u.dead&&guar
  shieldMark(ctx,sx,sy,21,'rgba(20,12,4,.85)'); shieldMark(ctx,sx,sy,16,'#ffd76a'); }); }
 /* Statuses as small coloured signs on the plate, without boxes — full names live in the
    tap-to-inspect preview, never as text stacked over the body. The intent
-   chip ([glyph,col,true]) is always leftmost; at most 3 chips,
-   then "+n". */
+   chip ([glyph,col,true]) is always leftmost; chipRow picks what
+   fits, the rest is "+n". */
 function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  // only bosses' rooms (and the Alpha) show every intent; elsewhere a shadow announces the big attacks (combat-foes.js)
  if(u.side==='enemy'&&C&&!u.stun&&!u.dead&&plainIntent(u)){
@@ -140,11 +139,10 @@ function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.mark>0)chips.push(['◎'+u.mark,'#ff9ecf']);
  const buffR=(u.buffs||[]).filter(b=>Object.values(b.mod).some(v=>v>0));
  const debuffR=(u.buffs||[]).filter(b=>Object.values(b.mod).some(v=>v<0));
- if(debuffR.length)chips.push(['▼'+Math.max(...debuffR.map(b=>b.rounds)),'#c9a7e8']);
- if(buffR.length)chips.push(['▲'+Math.max(...buffR.map(b=>b.rounds)),'#ffe9b8']);
+ if(debuffR.length)chips.push(['▼'+Math.max(...debuffR.map(b=>roundsLeft(u,b))),'#c9a7e8']);
+ if(buffR.length)chips.push(['▲'+Math.max(...buffR.map(b=>roundsLeft(u,b))),'#ffe9b8']);
  if(u.side==='hero'&&u.hero.affliction)chips.push(['✶','#ffab9e']);
  if(u.side==='hero'&&u.hero.virtue)chips.push(['✦','#7fd4c9']);
- if(chips.length>3)return chips.slice(0,3).concat([['+'+(chips.length-3),'#d8e2f0']]);
  return chips; }
 /** THE plate behind a label in the scene (a door, an object, the way back): flat and dark with a thin gold line under it; pointed at,
  *  it warms and the line turns amber, like a chosen button. */
@@ -200,27 +198,26 @@ function plateRims(ctx,o,danger,px,top,w,hgt){ if(!o.accent&&!danger)return;
  ctx.beginPath(); ctx.roundRect(px-w/2,top,w,hgt,3); ctx.strokeStyle=o.accent||dCol; ctx.lineWidth=o.accentW||2; ctx.stroke();
  if(o.accent&&dCol){ ctx.strokeStyle=dCol;ctx.lineWidth=1.4;
   ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,2);ctx.stroke(); } }
+/** The signs of a plate that find room side by side, so that none ever stands on the next hero's plate: three at most, the first matter
+ *  most, the rest are counted ("+2"). First with their words, then closer together and a little smaller, then one sign fewer. */
+function chipRow(ctx,list,room,pm){ const CH=pm.chipH,gap=3;
+ // intent chip: glyph + word + target ranks ("● Bleed ›1–2"), shortened step by step when space is tight
+ const text=([glyph,,intent,short,tgt],brief)=>!intent?(brief?glyph.split(' ')[0]:glyph)
+  :glyph+(short&&!brief?' '+short:'')+(tgt?(tgt==='all'?' ›all':' ›'+tgt):'');
+ const lay=(chips,cfs,brief,pad,least)=>{ ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
+  const labels=chips.map(c=>text(c,brief)),icW=chips.map(c=>c[5]?CH*.72:0),
+   widths=labels.map((txt,i)=>Math.max(least,ctx.measureText(txt).width+pad+icW[i]));
+  return {chips,labels,icW,widths,cfs,gap,total:widths.reduce((a,b)=>a+b,0)+(chips.length-1)*gap}; };
+ for(let n=Math.min(list.length,3);;n--){ const rest=list.length-n,chips=rest?[...list.slice(0,n),['+'+rest,'#d8e2f0']]:list;
+  let row=lay(chips,pm.cfs,false,8,CH+4); if(row.total<=room)return row;
+  row=lay(chips,pm.cfs,true,7,CH); if(row.total<=room)return row;
+  const least=Math.max(10,pm.cfs*.82); row=lay(chips,pm.cfs,true,2,0);
+  if(row.total>room)row=lay(chips,Math.max(least,pm.cfs*room/row.total*.98),true,2,0);
+  if(row.total<=room||n===1)return row; } }
 /** The row of statuses (and the intent) at the foot of a plate; cy2 its top. */
 function plateChips(ctx,list,px,cy2,w,pm){ if(!list||!list.length)return;
- const gap=3,CH=pm.chipH;
-  // expand intent chip with concise 1-word label when plate width permits
-  ctx.textAlign='center'; let cfs=pm.cfs; ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
-  // intent chip: glyph + word + target ranks ("● Bleed ›1–2"), shortened step by step when space is tight
-  const tg=c=>c[4]?(c[4]==='all'?' ›all':' ›'+c[4]):'';
-  const labels=list.map(([glyph,,intent,short,tgt])=>{
-   if(!intent)return glyph;
-   if(!short)return glyph+tg([0,0,0,0,tgt]);
-   return `${glyph} ${short}${tg([0,0,0,0,tgt])}`; });
-  const icW=list.map(c=>c[5]?CH*.72:0),measure=lbls=>lbls.map((txt,i)=>Math.max(CH+4,ctx.measureText(txt).width+8+icW[i]));
-  let widths=measure(labels),total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap;
-  if(total>w-8&&list[0]&&list[0][2]&&list[0][3]&&list.length>1){
-   labels[0]=list[0][0]+tg(list[0]); widths=measure(labels); total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
-  if(total>w-8){ cfs=Math.max(10,cfs*(w-8)/total);
-   ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
-   widths=labels.map((txt,i)=>Math.max(CH,ctx.measureText(txt).width+7+icW[i]));
-   total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
-  let cx=px-total/2;
-  list.forEach(([,col,,,,icon],i)=>{ const cw=widths[i],txt=labels[i];
-   ctx.fillStyle=col;ctx.fillText(txt,cx+cw/2+icW[i]/2,cy2+CH/2+cfs*.34); // a word in its colour is enough: the plate is its frame
-   if(icon)shieldMark(ctx,cx+3+icW[i]/2,cy2+CH/2,CH*.6,col);
-   cx+=cw+gap; }); }
+ const CH=pm.chipH,{chips,labels,icW,widths,cfs,gap,total}=chipRow(ctx,list,w-8,pm); let cx=px-total/2; ctx.textAlign='center';
+ chips.forEach(([,col,,,,icon],i)=>{ const cw=widths[i];
+  ctx.fillStyle=col;ctx.fillText(labels[i],cx+cw/2+icW[i]/2,cy2+CH/2+cfs*.34); // a word in its colour is enough: the plate is its frame
+  if(icon)shieldMark(ctx,cx+3+icW[i]/2,cy2+CH/2,CH*.6,col);
+  cx+=cw+gap; }); }

@@ -121,7 +121,7 @@ function campArrivalFx(room,isBest){
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  hint(found?'':boardHint(room)||(EXP.torch<TUNE.torch.bright&&!last
   ?Tx('The lantern is low — rest by the fire for a little light, or burn oil. Or ride home before the next crossroads'):''));
- tut('camp',Tx('A camp. Rest by the Fire, once per camp: it closes most wounds, calms, and gives back a little light. '
+ tut('camp',Tx('A camp. Rest by the fire, once per camp: it closes most wounds, calms, and gives back a little light. '
   +'Food works here too.'),true);
 }
 /** Headline of the summary: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
@@ -137,12 +137,14 @@ function campSummaryLine(){
 function campLeftText(){ return Tx('in {x} crossroads',{x:campGapText()}); }
 /** The same as "3–6". */
 function campGapText(){ const [lo,hi]=legsToCamp(EXP.room); return lo===hi?String(lo):lo+'–'+hi; }
+/** How far up the road the party stands, in words. */
+const crossroadsText=()=>EXP.depth?Tx('Crossroads {d}',{d:EXP.depth}):Tx('At the start of the road');
 /** Where the party is on the road, for the pause menu: crossroads, the next camp and its pay, the persistent best camp. */
 function campHudText(room){
  const d=EXP.depth||0,best=(G.path&&G.path.best)||0,P=stretchPos(d);
  const where=campHere(room)?Tx('Camp {x}',{x:room.camp||''}):
-   Tx('Next camp {x} {campLeftText}, pays {pay}',{x:P.st+1,campLeftText:campLeftText(),pay:gFmt(campPay(P.st+1))});
- return `${Tx('Crossroads {d}',{d})} · ${where} · ${Tx('Best camp {best}',{best})}`;
+   Tx('Camp {x} {campLeftText}, pays {pay}',{x:P.st+1,campLeftText:campLeftText(),pay:gFmt(campPay(P.st+1))});
+ return `${crossroadsText()} · ${where} · ${Tx('Best camp {best}',{best})}`;
 }
 /** Top-bar camp track: the camp behind, the road to the next camp (a pip per crossroads of the calm way; the short way skips some), the camp
  *  ahead with what it pays (★ when it would be a new best). At the run's last camp there is no road on. */
@@ -222,13 +224,11 @@ function relicsHeld(){ const o=[];
 function campStakes(){
  const c=EXP.camp||0,best=(G.path&&G.path.best)||0,o=[],last=atLastCamp();
  o.push(...relicsHeld());
- if(EXP.loot.length)o.push(Txn(EXP.loot.length,'{n} named find','{n} named finds'));
+ if(EXP.loot.length)o.push(Txn(EXP.loot.length,'{n} trinket','{n} trinkets'));
  return {c,total:EXP.gold||0,next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
 }
 /** Nothing carried and no finds: a fresh start (setting out from a camp), so nothing to bank or risk. */
 function campEmptyHanded(k){ return k.total<=0&&!k.other; }
-/** Gold as "1,085g". */
-function gFmt(v){ return v.toLocaleString('en-US')+'g'; }
 /** Ride Home / the carriage: the run's ladder, then the two ways on side by side. Staying is the main button while a road leads on:
     the panel nudges the player to keep risking, so it asks before leaving, never before walking on. */
 function campRideHomeHTML(){
@@ -246,7 +246,7 @@ function campRideHomeHTML(){
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}
   <div class="cc-two">${on}${home}</div>
   ${uiFoot([{label:Tx('Stay at camp'),act:'closeModal',tone:k.last?'':'primary'},
-   {label:none?Tx('Ride home anyway'):Tx('Ride Home'),act:'campRideHome',tone:k.last?'primary':''}])}`;
+   {label:none?Tx('Ride home anyway'):Tx('Ride home'),act:'campRideHome',tone:k.last?'primary':''}])}`;
 }
 /** Ride Home button and the carriage: ask with what riding home banks. */
 function showRideHome(){ if(!extAtCamp()||EXP.over||scene().busy)return; SFX.click(); modal(campRideHomeHTML()); }

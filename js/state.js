@@ -13,9 +13,8 @@ let UI={screen:'title',vBoardOpen:false,selHero:null,party:[],mission:'short',so
 const skillIndex=v=>[0,1,2,3,4,5].includes(v)?v:undefined;
 function newHero(cls,level=0){ const female=['warden','witch','pilgrim','nun'].includes(cls)||Math.random()<.4;
  const taken=new Set(G?G.roster.concat(G.coach||[]).map(h=>h.name.split(' ')[0]):[]);
- let first=female?pick(NAMES_F):pick(NAMES_M);
- for(let i=0;i<12&&taken.has(first);i++)first=female?pick(NAMES_F):pick(NAMES_M);
- const name=first+' '+pick(SURNAMES)[female?1:0];
+ const names=female?NAMES_F:NAMES_M,free=names.filter(n=>!taken.has(n));
+ const name=pick(free.length?free:names)+' '+pick(SURNAMES)[female?1:0];
  // a standing Graveyard (read straight from G: state.js sits below village-state.js) sends recruits in calm and unflawed
  const graves=!!(G&&G.village&&G.village.houses&&G.village.houses.graveyard);
  const h={id:uid(),name,cls,level,xp:xpForLevel(level),hp:0,stress:graves?0:RI(0,15),quirks:[],affliction:null,virtue:null,
@@ -55,6 +54,15 @@ function save(){ if(replaying())return; try{ if(G){G.expedition=EXP?serializeExp
   const prev=localStorage.getItem(SAVE_KEY);
   if(prev){ try{JSON.parse(prev);localStorage.setItem(SAVE_KEY+'-backup',prev);}catch(e){} }
   localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate(Tx('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.'),5000); } } }
+/** What is not play: settings and tips already read. */
+const ASIDE=['muted','settings','tut','tutDone','seenCombat','seenCurio'];
+/** Save from outside the game's own flow (a setting, a tip, leaving for the title). In the middle of a turn, a walk or a deed only what is
+ *  not play is written: the rest stays as at the last safe point, so closing the game undoes a deed whole and never by half. */
+function saveAside(){ if(replaying()||!G)return; const mid=EXP&&!EXP.over&&(EXP.combat||scene().busy); let g=null;
+ if(mid)try{ g=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){}
+ if(!g||!g.expedition){ save(); return; }
+ for(const k of ASIDE)g[k]=G[k];
+ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(g)); }catch(e){} }
 /** Worksites (docs/PLAN-WORKSITES.md): unknown sites dropped, plots marked cleared, unknown plans/stops reset; a missing value is empty. */
 function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]} */([]),sites:/** @type {Record<string,WorkSite>} */({})};
  if(!w||typeof w!=='object')return out;
@@ -130,10 +138,10 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
    }
    if(!ex.party.length)g.expedition=null;
    if(g.expedition){
-   // a combat snapshot is only honoured if every hero in it still exists
    const cs=ex.combatState;
-   if(cs&&(!Array.isArray(cs.heroes)||!Array.isArray(cs.enemies)||!cs.enemies.length
-     ||cs.heroes.some(s2=>!g.roster.some(h=>h.id===s2.id))
+   if(cs&&Array.isArray(cs.heroes)){ // who has fallen since the turn began is out of the fight; the others fight on
+    const n=cs.heroes.length; cs.heroes=cs.heroes.filter(s2=>g.roster.some(h=>h.id===s2.id)); if(cs.heroes.length<n)cs.omen=null; }
+   if(cs&&(!Array.isArray(cs.heroes)||!Array.isArray(cs.enemies)||!cs.enemies.length||!cs.heroes.length
      ||cs.enemies.some(s2=>!ENEMIES[s2.key])))ex.combatState=null;
    } } }
  if(!Array.isArray(g.party)||g.party.length!==4)delete g.party; // the kept line-up of the Road Gate
@@ -155,7 +163,7 @@ function anyHero(id,g=G){ return g.roster.concat(g.coach||[]).find(h=>h.id===id)
 /** Gives hero h the quirk q (an entry of QUIRKS_POS / QUIRKS_NEG) unless they have it or are full on that side. True when added. */
 function addQuirk(h,q){ const side=QUIRKS_POS.includes(q)?QUIRKS_POS:QUIRKS_NEG;
  if(h.quirks.includes(q.key)||h.quirks.filter(k=>byKey(side,k)).length>=TUNE.expedition.quirkCap)return false;
- h.quirks.push(q.key); h.hp=Math.min(h.hp,maxHp(h)); return true; } // a flaw may lower the most HP they can have
+ keepWounds(h,()=>h.quirks.push(q.key)); return true; }
 function quirkObj(k){ return byKey(QUIRKS_POS,k)||byKey(QUIRKS_NEG,k); }
 /** On-screen names of what a save holds by key: a quirk, an affliction or virtue, a trinket found on this run (EXP.loot). */
 const quirkName=k=>(quirkObj(k)||{n:k}).n, moodName=k=>(byKey(AFFLICTIONS,k)||byKey(VIRTUES,k)||{n:k}).n;
@@ -182,6 +190,10 @@ function levelReady(h){ return levelForXp(h.xp)>h.level; }
 /** XP inside the current level: `have` of `need` towards the next one, or null at max level. */
 function xpProgress(h){ if(h.level>=TUNE.expedition.xpLevels.length-1)return null;
  const a=xpForLevel(h.level),b=xpForLevel(h.level+1); return {have:clamp(h.xp-a,0,b-a),need:b-a}; }
+/** A change to the most HP a hero can have (a trinket, armour, a quirk): the wounds stay as they are, so who was whole stays whole. */
+function keepWounds(h,change){ const miss=Math.max(0,maxHp(h)-h.hp),down=h.hp<=0; change(); h.hp=down?0:clamp(maxHp(h)-miss,1,maxHp(h)); }
+/** Harm outside a fight never kills, and does not lift a hero who is already down either. */
+function hurtHero(h,n){ h.hp=Math.max(Math.min(1,h.hp),h.hp-n); }
 function maxHp(h){ const c=CLASSES[h.cls],m=modsOf(h);
  return Math.round((c.hp+h.level*4+h.armor*3)*(1+m.hpPct/100)); }
 function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
@@ -189,7 +201,7 @@ function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
   spd:c.spd+m.spd,dodge:c.dodge+m.dodge+h.armor*2,prot:clamp(c.prot+m.prot+h.armor*5,0,80),
   crit:c.crit+m.crit,acc:m.acc,dmgPct:m.dmg+h.skill*TUNE.combat.skillPct,stressRes:Math.min(TUNE.stress.maxRes,m.stressRes+h.level*TUNE.stress.levelRes),
   bleedRes:Math.min(TUNE.combat.dotResMax,20+m.bleedRes),
-  blightRes:Math.min(TUNE.combat.dotResMax,20+m.blightRes),healPct:m.healPct+h.skill*TUNE.combat.skillPct}; }
+  blightRes:Math.min(TUNE.combat.dotResMax,20+m.blightRes),healPct:m.healPct+h.skill*TUNE.combat.skillHealPct}; }
 function rosterCap(){ return 10+G.upgrades.coach*2; }
 /** Is a Stagecoach standing? (read straight from G: state.js sits below village-state.js) */
 function coachStands(){ return !!(G.village&&G.village.houses&&G.village.houses.coach); }

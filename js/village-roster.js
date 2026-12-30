@@ -47,7 +47,8 @@ function rosterFoot(n){ return !UI.rosOpen?''
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
- const ls=old?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
+ const at=q=>{ const e=old&&old.querySelector(q); return e?e.scrollTop:0; }; // with nobody left there is neither list nor page
+ const ls=at('.ros-list'),ds=same?at('.ros-detail'):0;
  if(!same){ UI.trkPick=null; UI.skillAt=undefined; } // a trinket half swapped does not wait for another hero or another visit
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;
  const rest=G.roster.filter(x=>x.resting).length,aff=G.roster.filter(x=>x.affliction).length;
@@ -59,11 +60,11 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
    spare?Txn(spare,'{n} spare trinket','{n} spare trinkets'):''])})}
   ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${heroSortHTML()}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
-   :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
-    +uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}
+   :`<div class="ros-none">${pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))}
+    ${uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}</div>`}
   ${rosterFoot(s.length)}</div>`,'villageRoster');
  const n=$('#modal-root .ros'); if(n&&h){ n.querySelector('.ros-list').scrollTop=ls; n.querySelector('.ros-detail').scrollTop=ds;
-  const at=s.indexOf(h),L=s.length; heroFigure(h,L>1?[s[(at+1)%L],s[(at+L-1)%L]]:[]); } }
+  const i=s.indexOf(h),L=s.length; heroFigure(h,L>1?[s[(i+1)%L],s[(i+L-1)%L]]:[]); } }
 /** Show a hero (from the list: 'pick', from the map: none, a redraw: 'again'); on a phone this opens the hero page. */
 function heroDetail(id,from){ const h=heroById(id); if(!h)return;
  if(from!=='again'){ SFX.click(); UI.heroAsk=UI.trkPick=null; UI.skillAt=undefined; UI.rosOpen=true; }
@@ -103,7 +104,7 @@ function heroHeadHTML(h,n,{step='heroStep',back='rosterBack',all=Tx('All heroes'
  return `<div class="hp-head">${uiBtn({label:`‹ ${all}`,act:back,flat:true,cls:'ros-back',
    aria:Tx('Back to the list')})}${nav}
    ${heroFigHTML(h)}<div class="hp-name"><h3>${esc(h.name)}</h3>
-   <span class="hp-cls">${c.name} · <span class="hp-lv">${
+   <span class="hp-cls">${c.name}<span class="hp-dot"> · </span><span class="hp-lv">${
      Tx('Level {level} {levelBars}',{level:shownLevel(h),levelBars:levelBars(shownLevel(h),maxHeroLevel()+1)})}</span></span></div>
    <div class="hp-sum">${more}<p class="small">${c.desc}</p><div class="pg-tags">${heroTags(h)}</div>
     <div class="hp-bars">${pgHp(h)}${pgStress(h,null,false,stressSay())}</div></div></div>`; }
@@ -125,26 +126,25 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
   tile(Tx('Speed'),st.spd,Tx('Decides who acts first. Every round each fighter gets speed + a random 0 to {n}, '
    +'and the highest goes first',
    {n:C.initRollMax})),
-  tile(Tx('Dodge'),st.dodge,Tx('Each point is 1% less chance to be hit: a foe’s {from}% attack hits this hero {to}% of the time',
+  tile(Tx('Dodge'),numT(st.dodge),Tx('Each point is 1% less chance to be hit: a foe’s {from}% attack hits this hero {to}% of the time',
    {from:foe,to:clamp(foe-st.dodge,C.hitMin,C.hitMax)})),
-  tile(Tx('Protection'),`${st.prot}%`,Tx('Hits do {n}% less damage to this hero. Bleeding and blight ignore it',{n:st.prot})),
+  tile(Tx('Protection'),`${numT(st.prot)}%`,Tx('Hits do {n}% less damage to this hero. Bleeding and blight ignore it',{n:st.prot})),
   tile(Tx('Crit'),`${sg(st.crit)}%`,Tx('Every attack skill has its own crit chance, and this is added to it. '
    +'A crit does {pct}% more damage and takes {calm} stress off every hero',
    {pct:Math.round((C.critMult-1)*100),calm:C.critKillStressHeal})),
-  tile(Tx('Bleed resist'),`${st.bleedRes}%`,Tx('Lowers the chance to start bleeding: {from}% becomes {to}%. '
+  tile(Tx('Bleed resist'),`${numT(st.bleedRes)}%`,Tx('Lowers the chance to start bleeding: {from}% becomes {to}%. '
    +'Bleeding costs HP every turn',
    res(st.bleedRes))),
-  tile(Tx('Blight resist'),`${st.blightRes}%`,Tx('Lowers the chance to be blighted: {from}% becomes {to}%. '
+  tile(Tx('Blight resist'),`${numT(st.blightRes)}%`,Tx('Lowers the chance to be blighted: {from}% becomes {to}%. '
    +'Blight costs HP every turn',
    res(st.blightRes)))];
- if(st.acc)t.push(tile(Tx('Accuracy'),`${sg(st.acc)}%`,Tx('Changes the chance to hit of every attack by {x}%. '
+ if(st.acc)t.push(tile(Tx('Accuracy'),sg(st.acc),Tx('Changes the chance to hit of every attack by {x}%. '
   +'The foe’s dodge lowers it further',
   {x:sg(st.acc)})));
  if(st.stressRes)t.push(tile(Tx('Stress taken'),`${sg(-st.stressRes)}%`,
   Tx('Changes all stress this hero gains: {from} stress becomes {to}. Each level above the first gives −{lvl}%, the rest is quirks, '
    +'moods and trinkets',{from:20,to:Math.round(20*(1-st.stressRes/100)),lvl:S.levelRes})));
- if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing skills of this hero restore this much more. Those that heal a '
-  +'share of max HP get only half of it')));
+ if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing skills of this hero restore this much more')));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
 /** Gear & training, read-only: level bars and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);
@@ -164,7 +164,7 @@ function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${
    Tx('Dismiss {h}? They leave the village for good, and you pay them {c}g of severance.{x}',{...heroTF(h),c,x:G.gold<c?` ${
    Tx('You need {x}g more.',{x:c-G.gold})}`:''})}</span><span class="spacer"></span>
-  ${uiBtn({label:`${Tx('Yes, dismiss')} · ${c}g`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}
+  ${uiBtn({label:`${Tx('Dismiss')} · ${gFmt(c)}`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}
   ${uiBtn({size:'sm',label:Tx('Keep'),act:'dismissNo',a1:h.id})}</div>`
   :`<div class="hp-foot">${uiBtn({label:Tx('Dismiss hero'),act:'dismissHero',a1:h.id,size:'sm',tone:'danger',disabled:!!h.work})}</div>`; }
 registerFns({heroDetail, heroStep, rosterBack});

@@ -32,7 +32,8 @@ function archRow(id,sel){ const has=bookHas(archWhat(),id),t=archFoes()?null:boo
  return `<div class="ros-row arch-row${id===sel?' sel':''}${has?' has':''}" tabindex="0" role="button"
   data-act="archivePick" data-a1="${id}" aria-current="${id===sel}" aria-label="${aria}">
   ${archFoes()?`<img class="arch-face" src="${e.img}" alt="">`:`<span class="arch-no">${id}</span>`}
-  <div class="ros-txt"><b>${name}</b><span class="small">${say}</span></div>${has?'':`<span class="arch-g gold">${price}g</span>`}</div>`; }
+  <div class="ros-txt"><b>${name}</b><span class="small">${say}</span></div>${
+  has?'':`<span class="arch-g gold">${gFmt(price)}</span>`}</div>`; }
 function archList(sel){ const tab=(id,label)=>({label,act:'archiveTab',a1:id,pressed:archFoes()===(id==='foes')});
  const gs=archGroups();
  return `<aside class="ros-list" aria-label="${archFoes()?Tx('Foes'):Tx('Weeks')}">
@@ -53,7 +54,7 @@ const archPart=(title,html)=>html?`<h4 class="arch-h">${title}</h4>${html}`:'';
 /** A page that is not paid for: what stands in it, what it costs now (and next week), one button. */
 function archShut(id,lines){ const price=archPrice(id),poor=G.gold<price;
  return `<div class="arch-shut"><p class="small">${Tx('What you will read:')}</p><ul>${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
-  ${uiBtn({label:`${Tx('Buy and read')} · ${price}g`,act:'archiveBuy',a1:id,tone:'primary',disabled:poor})}${pgPoor(false,price)}
+  ${uiBtn({label:`${Tx('Buy and read')} · ${gFmt(price)}`,act:'archiveBuy',a1:id,tone:'primary',disabled:poor})}${pgPoor(false,price)}
   <p class="small">${archFoes()?Tx('You pay once. The notes stay yours.')
    :Tx('You pay once. Next week this page costs {n}g.',{n:price+TUNE.archive.pageStep})}</p></div>`; }
 /** Who marched: faces and names, the fallen in grey. */
@@ -109,7 +110,7 @@ function archWeekHTML(w){ const p=bookData().weeks[w],t=p.trip,title=Tx('Week {w
 /** Where it may be met, only as far as the village has got: camps of the road, places already found. */
 function foeHaunts(k){ const best=pathBest(),R=TUNE.exterior.regions,out=[];
  const camps=R.map((r,i)=>r.pool.includes(k)&&r.from<=best?`${r.from}${R[i+1]?'–'+(R[i+1].from-1):'+'}`:'').filter(Boolean);
- if(camps.length)out.push(Tx('Most often by the Mountain Road, camps {x}.',{x:camps.join(', ')}));
+ if(camps.length)out.push(Tx('Most often by the Mountain Road, Camps {x}.',{x:camps.join(', ')}));
  const lives=l=>[...Object.values(l.foes||(l.id==='estate'?[1,2,3].map(estateFoes):{})).flat(),
   ...l.missions.flatMap(id=>[missionById(id).foes||[],missionById(id).foeMix||[]].flat(2))].includes(k);
  const x=listAnd(questLocations().filter(lives).map(l=>l.n));
@@ -155,8 +156,9 @@ function archiveDialog(){ const b=bookData(),sel=archSel(),ids=archIds();
  const same=!!old&&old.dataset.page===key,tab=!!old&&old.dataset.page.split(':')[0]===archWhat();
  const ls=tab?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
  const anim=!same||old.classList.contains('open')!==!!UI.archOpen,read=ids.filter(id=>bookHas(archWhat(),id)).length;
- modal(`<div class="vmodal ros arch${UI.archOpen?' open':''}${anim?' ros-anim':''}" data-vh="archive" data-page="${key}">
-  ${uiHead(vBuildOf('archive').n,{art:vHouseImg('archive'),more:pgChips([ids.length?Tx('{n} of {all} read',{n:read,all:ids.length}):''])})}
+ const cls=(UI.archOpen?' open':'')+(sel===undefined?' none':'')+(anim?' ros-anim':'');
+ modal(`<div class="vmodal ros arch${cls}" data-vh="archive" data-page="${key}">
+  ${uiHead(vBuildOf('archive').n,{art:vHouseImg('archive'),more:pgChips([ids.length?Tx('{n}/{all} read',{n:read,all:ids.length}):''])})}
   <div class="ros-split">${archList(sel)}<section class="ros-detail">${sel===undefined?`<p class="narrator pg-empty">${archFoes()
     ?Tx('“No party has met a foe yet. I have sharpened the quill.”'):Tx('“The first page is still wet. Come back next week.”')}</p>`
    :archFoes()?archFoeHTML(sel):archWeekHTML(sel)}</section></div>${archFoot()}</div>`);

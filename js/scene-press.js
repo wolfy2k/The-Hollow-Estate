@@ -36,6 +36,12 @@ function pressWarm(){ if(PGL.off||PSLOT.size)return true;
  if(!PGL.gl){ const r=(PGL.making||(PGL.making=pglMake())).next(false); if(r.done)PGL.making=null; return r.value===false?null:false; }
  if(!_pressSeen){ _pressSeen=pglRehearse(); pressCopy([{x:0,y:0,rw:64,rh:64}]); return null; }
  return _pressSeen()||null; }
+/** Is this figure painted, ready to stand on stage? (One the press cannot take is drawn the other way, at once.) */
+function pressHere(src){ const P=PAINTERS[src]; if(!pressOn()||!P&&!pressPicture(src))return true;
+ const J=PATLAS.get(P?pressName(src):src); return !!(J&&J.t); }
+/** Until these foes are painted, five seconds at most: on a slow phone nobody strikes before he is seen. */
+async function pressWait(foes){ const t0=performance.now(),here=u=>pressHere(`assets/e-${u.key}.webp`);
+ while(EXP&&!foes.every(here)&&performance.now()-t0<5000)await gsleep(40); }
 /** The GPU context or the browser's canvases were lost: everything is drawn again on next use. */
 function pressLost(){ PATLAS.clear(); PRESS.lay++; _pressSeen=null; }
 onCanvasesLost(()=>{ for(const s of PSLOT.values())s.sig=''; });
@@ -81,7 +87,8 @@ function pressStep(J,ms){ const t0=performance.now(); if(J.t)return true; if(J.F
  J.t=pglTexture(J.c); J.c.width=J.c.height=0; J.c=J.g=null; J.F._dec=null; // the points are not needed again
  return !!J.t; }
 /** The part texture of figure `name` for a bake height fh, or null while it is being drawn (ms: how long to draw now). */
-function pressAtlas(name,F,fh,ms){ let J=PATLAS.get(name); const k=Math.min(1,fh*1.1/F.h),t0=performance.now();
+function pressAtlas(name,F,fh,ms){ if(!figHere(F)){ void figFetch(F); return null; }
+ let J=PATLAS.get(name); const k=Math.min(1,fh*1.1/F.h),t0=performance.now();
  if(!J&&!F.pic&&!pressBoxes(F,ms))return null; ms-=performance.now()-t0;
  if(!J||J.k<k*.85){ if(J)pglDrop(J.t); PATLAS.delete(name);
   while(PATLAS.size>=PRESS_KEEP){ const [n,o]=PATLAS.entries().next().value; pglDrop(o.t); PATLAS.delete(n); }
@@ -93,7 +100,7 @@ const pressName=src=>{ const F=PAINTERS[src].F;
 /** Get the parts of a figure (vectors, or an enemy's painting) ready ahead of need, as a job of scene-ahead.js; fh(): the height
  *  it will be pressed at. */
 function pressAhead(src,fh){ aheadJob('figure:'+src,ms=>{ if(!pressOn())return true; const P=PAINTERS[src];
- if(P)return !!pressAtlas(pressName(src),P.F,fh(),ms);
+ if(P)return !!pressAtlas(pressName(src),P.F,fh(),ms)||(figHere(P.F)?false:null); // null: its outlines are on their way
  const p=pressPicture(src); return !p||!!pressAtlas(src,p.F,fh(),ms)||(PPIC[src]?null:true); }); } // null: being unpacked, wait
 /** Height a figure drawn h px tall is pressed at: its device pixels and a little over, in steps of 40. */
 function pressFH(h,hero){ return clamp(Math.ceil(h*stageDpr()*(hero?1.2:1.1)/40)*40,160,560); }

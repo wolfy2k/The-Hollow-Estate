@@ -3,6 +3,9 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** The size of the page. Asking `innerWidth` itself lays the whole page out when anything on it was just written. */
+const PAGE={w:innerWidth,h:innerHeight};
+window.addEventListener('resize',()=>{ PAGE.w=innerWidth; PAGE.h=innerHeight; });
 /* ============================== SNOW ============================== */
 let snowWake=()=>{}; // called when a screen or a setting has changed: starts the title's snow if it is to fall
 (function(){ const cv=$('#snow'),ctx=cv.getContext('2d'); let W=0,H=0,flakes=[];
@@ -141,7 +144,9 @@ const pageMeta=(name,doc=document)=>{ const m=/** @type {HTMLMetaElement|null} *
 /** The version this page was deployed as ('1.122'), else 'dev'. */
 function gameVersion(){ return pageMeta('game-version')||'dev'; }
 /** When it was deployed, in the player's own time and language; '' for 'dev'. */
-function gameBuilt(){ const t=new Date(pageMeta('game-built'));
+let _built=/** @type {string[]|null} */(null); // [language, text]: making the words takes a phone 30 ms
+function gameBuilt(){ if(!_built||_built[0]!==LANG)_built=[LANG,gameBuiltText()]; return _built[1]; }
+function gameBuiltText(){ const t=new Date(pageMeta('game-built'));
  return isNaN(+t)?'':t.toLocaleString(LANG==='xx'?'en':LANG,{dateStyle:'medium',timeStyle:'short'}); }
 /** Every file of the game this browser may hold; the page itself comes first. `doc`: the page whose scripts count (the one just fetched:
     a changed script has a new address there, and its old one is of no use any more). */
@@ -149,7 +154,7 @@ function gameFiles(doc=document){ const page=location.origin+location.pathname; 
  const own=/** @type {any[]} */([...doc.querySelectorAll('script[src],link[href]')]).map(e=>e.src||e.href);
  const app=k?[`${page}?k=${encodeURIComponent(k)}`]:[]; // the address the Android app opens (docs/GATE.md)
  return [...new Set([page+location.search,...app,
-  ...own,...Object.keys(IMG).filter(k=>!PAINTERS[k]).map(k=>IMG[k].src), // drawn figures are no files, and reading one draws it
+  ...own,...Object.keys(IMG).filter(k=>!PAINTERS[k]).map(k=>new URL(k,page).href), // drawn figures are no files
   ...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>!/[?&]v=/.test(u))])]
   .filter(u=>u&&u.startsWith(location.origin+'/')); }
 /** Ask the server about one file, past the browser's copy; `gone`: the file may no longer exist there. */
@@ -172,19 +177,19 @@ async function updateGame(){ if(updating)return; updating=true; showSettings();
   await Promise.all(gameFiles(page).slice(1).map(async u=>(await askFile(u,true)).arrayBuffer()));
  }catch(e){ updating=false; if($('.set-list'))showSettings();
   toast(Tx('The server does not answer. Try again when you are online.')); return; }
- save(); try{ sessionStorage.setItem(UPDATED_KEY,'1'); }catch(e){}
+ saveAside(); try{ sessionStorage.setItem(UPDATED_KEY,'1'); }catch(e){}
  location.reload(); }
 /** Boot, after an update: say which version runs now and when it was released. */
 function updateNote(){ try{ if(!sessionStorage.getItem(UPDATED_KEY))return; sessionStorage.removeItem(UPDATED_KEY); }catch(e){ return; }
  const version=esc(gameVersion()),when=gameBuilt();
  toast(when?Tx('You have the newest version: {version} ({when}).',{version,when}):Tx('You have the newest version.')); }
 /* ============================== OFFLINE ============================== */
-/** Boot of a deployed game: let sw.js keep a whole copy on the device, once the title has its own files (it wants the connection first).
+/** Boot of a deployed game: let sw.js keep a whole copy on the device, once the game has its own pictures (they want the connection first).
     A failure only means no offline play. */
 function offlineCopy(){ if(!('serviceWorker' in navigator)||!updateAvailable()||gameVersion()==='dev')return;
  const keep=async()=>{ try{ await (await navigator.serviceWorker.register('sw.js')).update(); } // update: a new version is kept at once
   catch(e){ if(navigator.onLine)console.warn('Hollow Estate: no offline copy',e); } };
- const go=()=>setTimeout(keep,4000); // check-ok
+ const go=()=>void imgQuiet.then(()=>setTimeout(keep,4000)); // check-ok
  if(document.readyState==='complete')go(); else window.addEventListener('load',go,{once:true}); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({toggleFullscreen, updateGame});

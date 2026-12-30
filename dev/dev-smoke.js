@@ -49,12 +49,12 @@
       [['campaign', 'hub'], () => smokeCampaign(step)],
       [['campaign', 'combat'], () => smokeFights(step)],
       [['campaign', 'replay'], () => DEV.replayChecks(step)],
-      [['road', 'exterior'], () => smokeRoad(step)],
+      [['road', 'exterior'], async () => { await smokeRoad(step); await DEV.roadLooks(step); await DEV.roadSame(step); }],
       [['road', 'camp'], () => smokeCamps(step)],
-      [['village', 'vworld'], () => smokeVillage(step)],
-      [['location', 'quest', 'estate'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
+      [['village', 'vworld'], async () => { await smokeVillage(step); await DEV.villageLooks(step); await DEV.villageSame(step); }],
+      [['location', 'quest', 'estate'], async () => { await DEV.smokeLocationsAndQuests(step, embarkOffer); await DEV.stageLooks(step); }],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
-      [['control', 'skills'], () => DEV.skillChecks(step)],
+      [['control', 'skills'], async () => { await DEV.skillChecks(step); await DEV.fightSame(step); }],
       [['control', 'foes'], () => DEV.foeChecks(step)],
       [['road', 'ways'], () => DEV.roadChecks(step)],
       [['road', 'people'], () => DEV.peopleChecks(step)],
@@ -62,7 +62,7 @@
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],
       [['summit'], () => DEV.smokeSummit(step)],
-      [['save'], () => DEV.smokeSaves(step)],
+      [['save'], async () => { await DEV.smokeSaves(step); await DEV.keepChecks(step); }],
       [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); await DEV.smokeArchive(step); }],
       [['visit'], () => DEV.smokeVisits(step)],
       [['perf', 'ahead'], () => DEV.perfChecks(step)],
@@ -168,7 +168,7 @@
       G.roster = Array.from({ length: rosterCap() }, () => newHero('knight')); villageModal('coach'); if (!foot().disabled || !/full/.test(box('.foot-info .warn').textContent)) return 'a full roster can hire';
       G.coach = []; villageModal('coach'); const none = !!box('.foot') || !box('[data-act="shuffleCoach"]'); closeModal(); return !none || 'an empty coach'; });
     await step('stagecoach, upright phone: the arrows, the way back and Recruit stand in one row at the foot, as in the Roster', async () => {
-      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
       await toHub({}); G.gold = 0; G.coach = [newHero('cantor', 0), newHero('witch', 2)]; villageHouse('coach'); const box = q => $('#modal-root .coach ' + q), seen = e => !!e && e.getClientRects().length > 0;
       if (seen(box('.foot')) || seen(box('.ros-detail'))) return 'it does not start with the list'; const l = G.coach; box(`.ros-row[data-a1="${l[0].id}"]`).click();
       if ($$('#modal-root .hp-head :is(.ros-nav,.ros-back)').some(seen)) return 'arrows above the hero too';
@@ -190,7 +190,7 @@
       if (one().dataset.hero !== b.id || !$('#modal-root .ros-row.sel[data-a1="' + b.id + '"]')) return 'pick did not select';
       if ($('#modal-root [data-act="upWeapon"], #modal-root [data-act="upArmor"], #modal-root [data-act="upSkill"]')) return 'hero page sells upgrades';
       if ($$('#modal-root .hp-tile').length < 8) return 'hero stats missing';
-      for (const t of $$('#modal-root .hp-tile')) { t.click(); if (!t.title || $('#toast').textContent !== `${t.dataset.a1}: ${t.title}`) return 'a tap on a stat says nothing: ' + t.textContent; }
+      for (const t of $$('#modal-root .hp-tile')) { t.click(); if (!t.title || $('#toast').textContent !== endStop(`${t.dataset.a1}: ${t.title}`)) return 'a tap on a stat says nothing: ' + t.textContent; }
       $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
       b.level = 4; heroDetail(b.id, 'again'); const place = p => $(`#modal-root [data-act="skillPlace"][data-a2="${p}"]`).click();
       const can = i => $(`#modal-root [data-act="pickSkill"][data-a2="${i}"]`); place(3); can(4).click();
@@ -220,12 +220,15 @@
       dismissHero(b.id); $('#modal-root [data-act="dismissYes"]').click(); await sleep(40);
       return (!heroById(b.id) && !!one() && one().dataset.hero !== b.id) || 'dismiss did not return to the roster';
     });
-    await step('tell: Stress, an affliction, missing crests or busts and pack items explain themselves on a tap', async () => {
-      await toHub({ up: 1 }); const h = G.roster[0], a = AFFLICTIONS[0]; h.affliction = a.key; G.crests = G.busts = 0;
+    await step('tell: Stress, missing crests or busts and pack items explain themselves on a tap; the Sanitarium says what an affliction does', async () => {
+      await toHub({ up: 1 }); const h = G.roster[0], a = AFFLICTIONS[0]; h.affliction = a.key; h.stress = 109; G.crests = G.busts = 0;
       const tap = (sel, want) => { const e = $('#modal-root ' + sel); if (!e) return 'nothing to tap: ' + sel; toast('-'); e.click();
         return $('#toast').textContent.includes(want) ? '' : `${sel} says: ${$('#toast').textContent}`; };
       heroDetail(h.id); let bad = tap('.pg-stat .tell', String(TUNE.stress.resolve)); if (bad) return bad;
-      villageModal('sanitarium'); bad = tap('.pg-prob .tell.aff', a.d) || tap('.pg-up .need .tell', 'Supplies'); if (bad) return bad;
+      villageModal('sanitarium'); bad = tap('.pg-up .need .tell', 'Supplies'); if (bad) return bad;
+      const page = () => $('#modal-root .pg-list').textContent, cure = /Cure also lowers stress to 60/;
+      if (!page().includes(a.d) || !cure.test(page())) return 'the affliction or its cure is not told';
+      h.stress = 60; villageRefreshModal(); if (cure.test(page())) return 'the cure promises less stress to a hero at 60';
       h.affliction = null; await toEmbark({}); return tap('.pack-row .tell', PROVISIONS.food.d) || true;
     });
     await step('trinkets: a tile fills a free slot; with both full it is picked, the slots say what changes, one more tap swaps', async () => {
@@ -239,7 +242,7 @@
       if (ids() !== 't1,t3') return 'a pick already swapped';
       if (Math.abs(top('t2') - was) > 1.5) return `the picked tile slid by ${top('t2') - was}`;
       const said = tile('swapTrinket', 't1'), says = said ? said.textContent : '';
-      if (['−25% stress taken', '−18% dmg', '+4 dodge'].some(x => !says.includes(x))) return 'the slot says: ' + says;
+      if (['−25% stress taken', '−18% damage', '+4 dodge'].some(x => !says.includes(x))) return 'the slot says: ' + says;
       tile('pickTrinket', 't2').click(); if (tile('swapTrinket', 't1')) return 'the second tap did not put it back';
       tile('pickTrinket', 't2').click(); tile('swapTrinket', 't1').click(); if (ids() !== 't2,t3' || UI.trkPick) return 'swap: ' + ids();
       tile('unequipTrinket', 't2').click(); if (ids() !== 't3') return 'take off: ' + ids();
@@ -344,8 +347,8 @@
       closeModal(); return true;
     });
     await step('windows, upright phone: a tall one starts at the top bar, no strip of the map above it', async () => {
-      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
-      await toHub(); const bar = () => $('.topbar').getBoundingClientRect().bottom, bad = [];
+      if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      await toHub({}); const bar = () => $('.topbar').getBoundingClientRect().bottom, bad = [];
       const see = (name, el) => { const gap = el.getBoundingClientRect().top - bar(); if (gap > 1.5 && gap < innerHeight * .15) bad.push(name + ' ' + Math.round(gap)); return gap; };
       gotoEmbark(); if (see('Road Gate', $('#modal-root .modal')) > 1.5) bad.push('Road Gate is not full');
       rosterDialog(); if (see('Roster', $('#modal-root .modal')) > 1.5) bad.push('Roster is not full');
@@ -622,6 +625,11 @@
       devSetClass(before[0]); const now = partyHeroes().map(h => h.cls);
       return (now[0] === fresh && now[1] === before[0]) || 'swap failed: ' + now;
     });
+    await step('roster: with nobody left the page stands, also drawn again (a turned phone)', async () => {
+      await toHub({}); G.roster = []; rosterDialog(); rosterDialog(); const p = $('#modal-root .ros-none');
+      if (!p || !p.querySelector('[data-a1="coach"]')) return 'no way to the Stagecoach';
+      return p.querySelector('p').getBoundingClientRect().left - $('#modal-root .ros').getBoundingClientRect().left > 10 || 'the words stick to the edge';
+    });
     await step('dev menu: every hero discovered, and a class the roster lacks hired', async () => {
       await toHub({ estate: 1 }); const c = devMissing().find(x => !classAvailable(x)), n = G.roster.length;
       if (!c || !devHeroesTab().includes('hire_' + c)) return 'no button for ' + c;
@@ -737,7 +745,7 @@
         await go(); EXP.gold = 300; EXP.crests = 2; EXP.loot = ['Bone Charm'];
         const g0 = G.gold, c0 = G.crests; finishExpedition(false); await sleep(60);
         if (G.gold !== g0 || G.crests !== c0) return `${EXP.mode}: kept ${G.gold - g0}g ${G.crests - c0} crests`;
-        if (!/lost with the party: 300g, 2 crests, 1 find/.test($('#summary').innerHTML)) return EXP.mode + ': summary lacks the loss';
+        if (!/lost with the party: 300g, 2 crests, 1 trinket/.test($('#summary').innerHTML)) return EXP.mode + ': summary lacks the loss';
       }
       return true;
     });
@@ -976,7 +984,9 @@
       if (hitDoor(on) !== d.id) return 'the sign slid away from between the fingers';
       const was = LOOK.x; ev('pointerdown', x, y); ev('pointermove', x + 20, y); ev('pointerup', x + 20, y); if (s.busy || Math.abs(LOOK.x - was - 20) > .5) return `a drag moved the stage by ${LOOK.x - was}, walking: ${s.busy}`;
       ev('pointerdown', x + 20, y); ev('pointerup', x + 20, y); if (!s.busy) return 'a tap on the enlarged sign does not march';
-      return !cv.style.transform || 'the party walks out of an enlarged stage';
+      if (cv.style.transform) return 'the party walks out of an enlarged stage';
+      lookTo(2, -80, -80); dispatchEvent(new Event('resize')); if (LOOK.z !== 2) return 'an address bar ends the zoom';
+      _lookW = innerWidth + 1; dispatchEvent(new Event('resize')); return LOOK.z < 1.01 || 'a turned phone looks at bare ground';
     });
     await step('quiet bar: a tap beside a button does nothing, a tap above the bar reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
@@ -1008,7 +1018,7 @@
     });
     await step('village: with fewer than four ready heroes the Stagecoach shows its arrivals, builders or not', async () => {
       await DEV.toVillage({}); G.roster = []; G.coach = []; seatVolunteer(); G.village.job = { id: 'coach', up: true };
-      const t = () => villageJobSub('coach', villageSub('coach')).t; if (!/arrival/.test(t())) return 'hidden behind: ' + t();
+      const t = () => villageJobSub('coach', villageSub('coach')).t; if (!/recruit/.test(t())) return 'hidden behind: ' + t();
       while (G.roster.length < 4) G.roster.push(newArrival(0)); return /next week/.test(t()) || 'with four ready: ' + t();
     });
     await step('summary: new quirks, the fallen and the long walk are named, HP fits the new flaw, no XP says why', async () => {
@@ -1030,7 +1040,7 @@
     });
     await step('message panel, upright phone: standing on the dock, pushed up when buttons come', async () => {
       await toExterior({ depth: '2' });
-      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
       await waitFor(() => !scene().busy, 4000);
       const el = $('#msg'), dock = $('#dock'), gap = () => dock.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
       const settle = ok => waitFor(() => Math.abs(gap()) < 1.5 && ok(), 1500); MSG.events = []; MSG.tips = [];
@@ -1044,7 +1054,7 @@
       await waitFor(() => !scene().busy, 15000); return ok;
     });
     await step('a fight begins, upright phone: the ground, the upper row and the room stay where they are', async () => {
-      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
       const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const lines = () => [L.stageTop, FLOOR, EFLOOR, isExterior() ? extHorY() : intGeo().key].join(' ');
       for (const [where, go] of /** @type {[string, () => any][]} */ ([['road', () => toExterior({ depth: '2' })], ['estate', () => toExplore({})]])) {
@@ -1081,7 +1091,7 @@
       if (!atLastCamp() || EXP.camp !== runLastCamp()) return 'camp ' + EXP.camp + ' is not the last';
       if (!(await waitFor(() => scene().doors.some(d => String(d.id) === 'end'), 4000))) return 'no closed board';
       moveToRoom('end'); const html = $('#modal-root').innerHTML; closeModal();
-      if (/Press on/.test(html) || !/primary[^>]*>Ride Home/.test(html)) return 'the last camp still offers the road on';
+      if (/Press on/.test(html) || !/primary[^>]*>Ride home/.test(html)) return 'the last camp still offers the road on';
       if (!/Last camp/.test($('#hud-obj').textContent)) return 'top bar: ' + $('#hud-obj').textContent;
       await extractAtMilestone(); await waitFor(() => EXP.over, 6000); returnToVillage(); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render();
       const rungs = $$('#modal-root .ld-c').length, go = startCampChoice(); closeModal();
@@ -1140,7 +1150,7 @@
       if (!villageDemolish('smith') || villagePlans().length !== VBUILD.length - Object.keys(villageHouses()).length) return 'demolish/plan';
       if (!villagePlace('smith', sm0[0], sm0[1])) return 'plan could not be placed again';
       const up0 = G.upgrades.smith, g0 = G.gold; G.upgrades.smith = 3; UI.vSel = 'smith'; villageDemolishAsk(); // upgrades survive demolishing
-      if (!/returns at level 4/.test($('#modal-root').textContent)) return 'demolish text does not name the kept level';
+      if (!/returns at Level 4/.test($('#modal-root').textContent)) return 'demolish text does not name the kept level';
       $('[data-act="confirmYes"]').click(); if (villageHouses().smith) return 'smith not demolished';
       if (!villageRaise('smith', sm0[0], sm0[1]) || G.upgrades.smith !== 3 || G.gold !== g0) return 'rebuilt smith lost its level or cost gold';
       G.upgrades.smith = up0; renderVillage();
@@ -1209,6 +1219,29 @@
       G.upgrades.guild = G.upgrades.coach = G.upgrades.abbey = 3; G.upgrades.sanitarium = 2; if (villageStage() !== 1) return 'a town before every house is finished';
       G.upgrades.sanitarium = 3; if (villageStage() !== 2) return 'town not reached: ' + villageStage();
       delete G.stageSeen; villageGrowthCheck(); if (G.stageSeen !== 2) return 'an old save did not take its stage'; return true;
+    });
+    await step('village on arrival: the lantern until every picture is there, then the whole map at once', async () => {
+      await toHub({}); const need = villagePictures(villageMeasure()), files = $$('#vworld img').map(i => i.getAttribute('src'));
+      const lost = files.filter(src => !IMG[src] || !need.includes(src)); if (lost.length) return 'on the map but not waited for: ' + lost.join();
+      let left = 1, told = 0; $('#app').innerHTML = ''; villageWait(villageMeasure(), 2, () => left);
+      whenVillage(() => { told = $('#vworld') ? 1 : -1; });
+      await sleep(150); if (!$('#boot') || $('#vworld') || told) return 'the map did not wait for its pictures';
+      left = 0; for (let i = 0; i < 100 && $('#boot'); i++) await sleep(50);
+      if ($('#boot') || $('#app').inert || VREADY.on) return 'the lantern stayed';
+      if (told !== 1) return 'what waited for the village came at the wrong time: ' + told;
+      return $$('#vworld .vh').length === VBUILD.length || 'the map is not whole';
+    });
+    await step('figures: the outlines come by themselves when missing, and a lost file gives way to the painting', async () => {
+      const src = 'assets/h-knight.webp', P = PAINTERS[src], F = P.F, parts = F.parts, fake = 'assets/h-knight.webp?nobody';
+      if (Object.values(PAINTERS).some(p => !figHere(p.F))) return 'a dev session starts without its figures';
+      try {
+        delete F.parts; delete F._in; if (lookHere(src)) return 'missing outlines count as here';
+        if (pressAtlas('knight', F, 300, 5) !== null) return 'the press worked without outlines';
+        await figFetch(F); if (!figHere(F) || PAINTERS[src].F !== F || pkFig('knight') !== F) return 'the outlines did not come into the same figure';
+        if (Object.keys(F.parts).length !== Object.keys(parts).length) return 'other parts than before';
+      } finally { F.parts = parts; }
+      PAINTERS[fake] = { ...P, F: { ...F, name: 'nobody' } }; figGone(PAINTERS[fake].F); const im = IMG[fake]; delete IMG[fake];
+      return !PAINTERS[fake] && im instanceof HTMLImageElement && !!PAINTERS[src] || 'a lost figure is not shown as its painting';
     });
     await step('village house levels: a missing level picture falls back to the highest delivered one below it', async () => {
       await toHub({}); settings().village = 'map'; render(); const up0 = G.upgrades.tavern, art0 = VLEVEL_ART.tavern;
@@ -1299,7 +1332,7 @@
       villageModal('tavern'); const rows = () => $$('#modal-root .pg-row').length;
       if (rows() !== 1 || !$('#modal-root .pg-idle')) return 'calm heroes not folded: ' + rows() + ' rows';
       $('[data-act="pgIdleToggle"]').click(); if (rows() !== G.roster.length) return 'Show did not list them: ' + rows();
-      relief(G.roster[0].id, 'tavern'); if (!$('.topbar .res').textContent.includes(String(G.gold))) return 'purse not redrawn';
+      relief(G.roster[0].id, 'tavern'); if (!$('.topbar .res').textContent.includes(numT(G.gold))) return 'purse not redrawn';
       G.upgrades.smith = 3; villageModal('smith'); const bars = $('#modal-root .pg-up .lvl-bars'), n = bars.querySelectorAll('.on').length + '/' + bars.children.length; closeModal();
       return n === '4/6' || 'Blacksmith level 4 shows ' + n;
     });

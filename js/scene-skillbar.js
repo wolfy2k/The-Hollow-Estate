@@ -37,18 +37,18 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
  const go=(art,label,sub)=>out.push(actCard({art,main:true,act:'approachObject',label,sub}));
  if(extAtCamp()){ const gl=restLightGain();
   out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,
-   label:room.rested?Tx('Rested'):Tx('Rest by the Fire'),
-   sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')} · ${(gl>0?Tx('+{gl} light',{gl}):Tx('lantern full'))}`,
+   label:room.rested?Tx('Rested'):Tx('Rest by the fire'),
+   sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')}${gl>0?` · ${Tx('+{gl} light',{gl})}`:''}`,
    title:Tx('Once per camp: heal and calm the party, and bring the light up a little (to at least {restTorchFloor}, still Dim)',
     {restTorchFloor:TUNE.exterior.restTorchFloor})})); }
  if(open&&room.type==='person')out.push(actCard({art:'traveller',main:true,act:'speakPerson',label:Tx('Speak'),sub:PEOPLE[room.who].n}));
  if(open&&room.type==='curio')go('search',Tx('Investigate'),esc(findCurio(room.curio).n));
- if(open&&room.type==='treasure')go('chest',ext?Tx('Loot the Stash'):
+ if(open&&room.type==='treasure')go('chest',ext?Tx('Loot the stash'):
    Tx('Loot the {strong}',{strong:place().strong}),ext?Tx('snowbound'):place().loot);
- if(open&&room.type==='rest')go('fire',ext?Tx('Rest at Lean-To'):Tx('Rest Here'),ext?Tx('heals a little, gives no light'):Tx('once'));
+ if(open&&room.type==='rest')go('fire',ext?Tx('Rest at the lean-to'):Tx('Rest here'),ext?Tx('heals a little, gives no light'):Tx('once'));
  if(open&&(room.type==='battle'||room.type==='boss'))out.push(actCard({art:'swords',main:true,act:'enterRoomCombat',
-  label:room.type==='boss'?Tx('Face {x}',{x:(mission().foeShort||place().bossFace)}):Tx('Face Them')}));
- if(EXP.objectiveDone)out.push(actCard({art:'coach',main:true,act:'finishExpedition',a1:'true',label:Tx('Return in Triumph'),sub:
+  label:room.type==='boss'?Tx('Face {x}',{x:(mission().foeShort||place().bossFace)}):Tx('Face them')}));
+ if(EXP.objectiveDone)out.push(actCard({art:'coach',main:true,act:'finishExpedition',a1:'true',label:Tx('Return in triumph'),sub:
    Tx('objective done')}));
  const home=rideHomeCard(room); if(home)out.push(home);
  return out; }
@@ -144,7 +144,7 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
   const lo=Math.max(1,Math.round(ast.dmg[0]*m)),hi=Math.max(lo,Math.round(ast.dmg[1]*m));
   const acc=clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
   return {dmg:[lo,hi],acc,crit:t.open&&actor.side==='hero'?100:skill.crit+ast.crit,
-   text:`${Tx('{lo}–{hi} dmg (avg {x})',{lo,hi,x:Math.round((lo+hi)/2)})} · ${Tx('{hitMax}% hit',{hitMax:acc})}`}; }
+   text:`${Tx('{lo}–{hi} damage (avg {x})',{lo,hi,x:Math.round((lo+hi)/2)})} · ${Tx('{hitMax}% hit',{hitMax:acc})}`}; }
  if(fx.heal||fx.healP)return {text:boonFacts(skill,ast,t)[0]};
  return {text:''}; }
 /** Mouse hover, keyboard selection and confirmation share the same visible target. */
@@ -160,6 +160,29 @@ function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),all=EXP.gold,keep=
  const flare=fl&&!fl.off?`<span class="gold">${Tx('A Signal Flare keeps all {all}',{all:gFmt(all)})}</span>`:'';
  return uiFoot([{label:Tx('Stay'),act:'cancelRetreat'},{label:Tx('Retreat'),act:'confirmRetreat',tone:'primary'}],
   {info:`<span>${l1}</span><span>${l2}</span>${flare}`}); }
+/** Whom the chosen skill is aimed at and what it does there. On a phone only what the plate above the foe does not say already:
+ *  no HP, the foe by the short name of its plate, no crit beside a blow that kills anyway. */
+function aimLine(u,sk,t,whom){ const tp=targetPreview(u,sk,t),short=PORTRAIT||SHORT,foe=t.side!=='hero',D=foe&&!t.dd&&tp.dmg;
+ const kill=D?(D[0]>=t.hp?Tx('kills if it hits'):D[1]>=t.hp?Tx('may kill'):''):'';
+ const nm=!short?t.name:foe?plateName(t.name,clamp(L.spacing-8,56,112),t.side).label:t.name.split(' ')[0];
+ const parts=[whom?`<b>${whom}</b>`:'',`<b>${esc(nm)}</b>`];
+ if(!short||!foe)parts.push(Tx('HP <b>{x}{x2}</b>',{x:Math.max(0,Math.round(t.hp)),x2:short?'':'/'+t.maxHp}));
+ if(short&&tp.dmg)parts.push(`<b>${Tx('{x} damage',{x:tp.dmg[0]+'–'+tp.dmg[1]})}</b>`,`<b>${Tx('{hitMax}% hit',{hitMax:tp.acc})}</b>`);
+ else if(tp.text)parts.push(`<b>${tp.text}</b>`);
+ if(tp.crit!=null&&!(short&&D&&D[0]>=t.hp))parts.push(Tx('crit <b>{crit}%</b>',{crit:tp.crit}));
+ if(kill)parts.push(`<span class="pv-kill">${kill}</span>`);
+ return `<span class="pv-line">→ ${parts.filter(Boolean).join(' · ')}</span>`; }
+/** The two lines of an aimed skill are read whole: where they do not fit the strip (a narrow phone, large text), their type gets
+ *  smaller step by step, down to 9 px. Side by side, the first leaves the second its share. */
+function fitPreview(){ const pv=$('#preview'),[line]=/** @type {HTMLElement[]} */([...pv.querySelectorAll('.pv-line:not(.pv-rules)')]),
+  [rules]=/** @type {HTMLElement[]} */([...pv.querySelectorAll('.pv-rules')]);
+ const fit=(el,tight)=>{ let f=parseFloat(getComputedStyle(el).fontSize);
+  while(tight(f)&&f>9){ f=Math.max(9,f-.5); el.style.fontSize=f+'px'; } };
+ if(line)fit(line,()=>line.scrollWidth>line.clientWidth+1||SHORT&&line.offsetWidth>pv.clientWidth*.52);
+ if(!rules||getComputedStyle(rules).whiteSpace==='nowrap')return;
+ const under=line&&rules.offsetTop>line.offsetTop+4?line.offsetHeight:0,room=pv.clientHeight-under-2;
+ fit(rules,f=>{ rules.style.webkitLineClamp=String(Math.max(1,Math.floor(room/(f*1.16))));
+  return rules.scrollHeight>rules.clientHeight+2; }); }
 function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null,s=scene();
  pv.classList.toggle('retreat',!!s.retreatConfirm);
@@ -170,7 +193,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
   if(!hsk){pv.classList.remove('hover-pv');setPreview('');return;}
   pv.classList.add('hover-pv');
   const st=unitStats(u),d=skillDmg(hsk,st);
-  const stat=d?`<b>${Tx('{x} damage',{x:d[0]+'–'+d[1]})}</b> · ${Tx('{x} ACC',{x:hsk.acc+st.acc})} · ${
+  const stat=d?`<b>${Tx('{x} damage',{x:d[0]+'–'+d[1]})}</b> · ${Tx('{x} accuracy',{x:hsk.acc+st.acc})} · ${
     Tx('{x}% crit',{x:hsk.crit+st.crit})}`:'';
   const desc=fxText(u,hsk)||esc(hsk.desc||'');
   setPreview(`<span class="pv-name">${hsk.n}</span><span class="pv-line">${stat}${stat&&desc?' · ':''}<span class="pv-desc">${desc}</span></span>`);
@@ -180,26 +203,13 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const hover=previewTarget(targets);
  const many=hitsMany(sk),instant=sk.to==='self'||many;
  const whom=!many?'':sk.to==='allA'?Tx('Whole party'):sk.to==='allE'?Tx('All foes'):Tx('All in reach');
- let line='';
- if(hover&&sk.to!=='self'){ const tp=targetPreview(u,sk,hover);
-  let kill='';
-  if(tp.dmg&&hover.side!==u.side&&!hover.dd){
-   if(tp.dmg[0]>=hover.hp)kill=` · <span class="pv-kill">${Tx('kills if it hits')}</span>`;
-   else if(tp.dmg[1]>=hover.hp)kill=` · <span class="pv-kill">${Tx('may kill')}</span>`; }
-  const short=PORTRAIT;
-  const nm=short?(hover.side==='hero'?hover.name.split(' ')[0]:hover.name.replace(`${Tx('Hollow')} `,'').replace(`${
-    Tx('Frost')} `,'').replace(`${Tx('Estate')} `,'').replace(`${Tx('Porcelain')} `,'')):hover.name;
-  const tpText=short?tp.text.replace(/ \(avg \d+\)/,'').replace(' dmg',''):tp.text;
-  line=`<span class="pv-line">→ ${whom?`<b>${whom}</b> · `:''}<b>${esc(nm)}</b> · ${
-    Tx('HP <b>{x}{x2}</b>',{x:Math.max(0,Math.round(hover.hp)),x2:short?'':'/'+hover.maxHp})}${tpText?` · <b>${tpText}</b>`:''}${tp.crit!=null?` · ${
-    Tx('crit <b>{crit}%</b>',{crit:tp.crit})}`:''}${kill}</span>`; }
+ const line=hover&&sk.to!=='self'?aimLine(u,sk,hover,whom):'';
  const said=line&&hover?targetPreview(u,sk,hover).text:''; // the heal stands beside the name already
  const rules=skillFacts(sk,unitStats(u),hover).filter(f=>f!==said).join(' · ')||esc(sk.desc||'');
  const long=rules.replace(/<[^>]*>/g,'').length>84;
- line+=`<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>`;
- setPreview(`<span class="pv-name">${sk.n}</span>${line}
+ setPreview(`<span class="pv-name">${sk.n}</span>${line}<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>
   ${instant?uiBtn({label:Tx('Use'),act:'confirmSkill',flat:true,tone:'primary'})
-   :uiBtn({label:Tx('Cancel'),act:'cancelTargeting'})}`); }
+   :uiBtn({label:Tx('Cancel'),act:'cancelTargeting'})}`); fitPreview(); }
 function cancelTargeting(){ const C=EXP.combat; if(!C)return;
  C.selSkill=null; scene().selTargetUid=null; SFX.click(); updateHUD(); }
 /* controls reachable via data-act (see core.js registerFns) */

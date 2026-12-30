@@ -139,7 +139,7 @@
     EXP.escort = { gold: 130, light: 4 }; const c = extSignInfo(camp), x = campPay(5); EXP.escort = null;
     if (c.wasPay !== '+' + gFmt(x) || !c.lbl.endsWith('+' + gFmt(x + 130) + ' ◆')) return `camp board ${c.wasPay} > ${c.lbl}`;
     for (const [kind, threats] of /** @type {any} */ ([['quick', '1,2,3'], ['hard', '3'], ['whole', '']])) { EXP.wager = { kind, camp: 4, stake: 200, prize: 'bust', n: 3 };
-      const on = [1, 2, 3].filter(t => { const i = extSignInfo(foe(t)), g = roadBoardGold(foe(t))[1]; return i.wasPay && i.bet && i.lbl.endsWith(`–${Math.round((g + 400) / 10) * 10}g ♟`); }).join();
+      const on = [1, 2, 3].filter(t => { const i = extSignInfo(foe(t)), g = roadBoardGold(foe(t))[1]; return i.wasPay && i.bet && i.lbl.endsWith(`–${gFmt(Math.round((g + 400) / 10) * 10)} ♟`); }).join();
       if (on !== threats) return `wager "${kind}" shows its win on ⚔${on}`; EXP.torch = 30; if (extSignInfo(foe(3)).wasPay) return 'Dim light tells the gold'; EXP.torch = 100; }
     EXP.wager = null; const r = await meet('smuggler'); personTake(0); const way = EXP.map.adj[EXP.room].find(i => i === r.path);
     return (signTitle(EXP.map.rooms[way]) === 'Smuggler’s Path' && doorName(way).startsWith('Smuggler’s Path')) || 'her path has no name of its own';

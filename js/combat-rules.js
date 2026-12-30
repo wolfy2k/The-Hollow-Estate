@@ -28,12 +28,15 @@ function turnTips(u){ const sks=skillsOf(u);
  if(sks.some(sk=>skillReady(u,sk)&&validTargets(u,sk).some(t=>comboHot(sk,t)))&&tut('combo',
   Tx('A card that glows from within is a chance: a foe in reach is in the state that skill waits for, so it does more now.')))return;
  if(sks.some(sk=>restLeft(u,sk)>0||(u.used&&u.used[sk.key]))&&tut('limits',
-  Tx('Strong skills rest: the number on the card counts the rounds. Diamonds are the uses left in this fight.')))return;
+  Tx('Strong skills rest: the number on the card counts the rounds. A gold 2× means two uses left in this fight.')))return;
  tut('belt',Tx('Back, Fwd and Pass each use up the hero’s turn. Pass also eases {n} stress.',{n:TUNE.combat.passStressHeal})); }
 /** Real chance to stun this target now, in %. */
 function stunChance(fx,t){ return t.dazed>0?0:clamp(fx.stun-((t.side==='enemy'&&ENEMIES[t.key].stunRes)||0),0,100); }
 /** Rounds an effect gets so that it covers that many of the target's OWN turns, whether or not it has acted this round. */
 function fxRounds(t,n){ return (n||2)+(EXP.combat.queue.includes(t.uid)?0:1); }
+/** The rounds of a bonus or penalty as its skill counts them ("for 3 rounds"): who has acted this round carries one more (fxRounds). */
+function roundsLeft(u,b){ const C=EXP&&EXP.combat; if(!C)return b.rounds;
+ return Math.max(1,b.rounds-(C.queue.includes(u.uid)||C.phase==='player'&&C.activeUid===u.uid?0:1)); }
 function addMod(t,mod,rounds,src){ t.buffs=t.buffs.filter(b=>b.src!==src); t.buffs.push({mod,rounds,src}); }
 /** Round start: everything that runs for a number of rounds loses one. */
 function tickRound(u){ u.buffs=u.buffs.filter(b=>--b.rounds>0);

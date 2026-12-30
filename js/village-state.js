@@ -10,8 +10,8 @@ const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road
 /** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id;
     `cost` = gold to raise it the first time (DESIGN-ECONOMY.md); `d` = what it gives, shown in the Build tray. */
 const VBUILD=[
- {id:'coach',img:'v-coach',n:Tx('Stagecoach'),tab:'coach',up:'coach',cost:0,d:Tx('New heroes for hire every week'),
-  about:Tx('Heroes for hire arrive here by coach, new ones each week.')},
+ {id:'coach',img:'v-coach',n:Tx('Stagecoach'),tab:'coach',up:'coach',cost:0,d:Tx('New recruits every week'),
+  about:Tx('Recruits arrive here by coach, new ones each week.')},
  {id:'shop',img:'v-shop',n:Tx('Supplies'),tab:'shop',cost:0,d:Tx('Food, oil and gear for the road')},
  {id:'graveyard',img:'v-graveyard',n:Tx('Graveyard'),tab:'graveyard',cost:150,d:Tx('New recruits arrive calm, with no bad quirks'),
   about:Tx('Where fallen heroes are remembered. Recruits who arrive while it stands come calm, with no stress and no bad quirks.')},
@@ -22,7 +22,7 @@ const VBUILD=[
  {id:'smith',img:'v-smith',n:Tx('Blacksmith'),tab:'smith',up:'smith',cost:500,d:Tx('Better weapons and armour'),
   about:Tx('Pay gold to improve a hero’s weapon and armour so they hit harder and survive longer.')},
  {id:'guild',img:'v-guild',n:Tx('Guild Hall'),tab:'guild',up:'guild',cost:600,d:Tx('Stronger skills'),
-  about:Tx('Train heroes so their attack skills hit harder: damage, healing, bleed and blight (buffs are unchanged).')},
+  about:Tx('Training raises a hero’s damage, healing, bleed and blight.')},
  {id:'abbey',img:'v-abbey',n:Tx('Abbey'),tab:'abbey',up:'abbey',cost:750,d:Tx('−100 stress, but the hero rests a week'),
   about:Tx('Deep, costly relief for a hero close to breaking.')},
  {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions and bad quirks'),
@@ -55,7 +55,7 @@ const VSTYLE={
  // worksite plots (docs/PLAN-WORKSITES.md): two 2x2 squares in the forest; u = a camp's road position + du, v = across the road
  // (+ south/right, - north/left); an unbuilt plot is plain forest; a built one gets a small
  // clearing, plotClearR, so the site stays among the trees
- plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotClearR:1.15,
+ plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotClearR:1.15, plotNeckR:.45,
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
  // open ground along the wall beside the Road Gate (village-wall.js), sideways / upright: middle and depth along the road, half length
  wallClear:[{u:VE+.6,deep:.45,half:3.1},{u:VE+1.2,deep:.75,half:3.2}],
@@ -134,9 +134,9 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
  const aff=ready.filter(h=>h.affliction).length;
  switch(id){
   case 'coach': return !G.coach.length?S(''):G.roster.length>=rosterCap()?S(Tx('roster full'),true)
-   :S(Txn(G.coach.length,'{n} arrival','{n} arrivals'),ready.length<4); // no party without them: said over the builders' label too
+   :S(Txn(G.coach.length,'{n} recruit','{n} recruits'),ready.length<4); // no party without them: said over the builders' label too
   case 'shop': return storeLow()?S(Tx('low stock'),true):S('');
-  case 'smith': return f(forgeCan('smith').length,Tx('can forge'));
+  case 'smith': return f(forgeCan('smith').length,Tx('can upgrade'));
   case 'guild': return f(forgeCan('guild').length,Tx('can train'));
   case 'tavern': return f(reliefCan('tavern').length,Tx('can drink'));
   case 'abbey': return f(reliefCan('abbey').length,Tx('strained'));

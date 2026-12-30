@@ -35,7 +35,7 @@ export function rng(seed) {
    A real definition in a loaded file replaces the stub (function declarations win). */
 const NOOP_NAMES = ('updateHUD render renderVillage hint roadPanelsOff lookWhole narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact fxMoment fxAura fxStain groundRing skillElem shake flash vignette srSay '
   + 'audio tut guideReset hideGuide tipDone toast popRes modal closeModal confirmModal setPreview '
-  + 'strikeBegin strikeTo strikeTip partyWins freePrisoner partyFlees flightEnds leaveFight stageAhead villageAhead partyAhead departAhead omenWarm renderPreview heroDetail villageGrowMark villageJobShow villageHouseView visitNews discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
+  + 'strikeBegin strikeTo strikeTip partyWins freePrisoner partyFlees flightEnds leaveFight stageAhead villageAhead partyAhead departAhead omenWarm pressWait renderPreview heroDetail villageGrowMark villageJobShow villageHouseView visitNews discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
   + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
 const PRE = `
     function floater(){ __scene.floaters=[{}]; } // useOil tags the text it has just made

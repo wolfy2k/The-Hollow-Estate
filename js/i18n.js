@@ -25,7 +25,11 @@ const pseudoText=s=>'⟦'+s.replace(/<[^>]*>|\{[^}]*\}|&\w+;|[aeiouy]/gi,m=>m.le
     where `name` is a slot given as 'm' or 'f' (heroG). */
 function fillText(s,p){ return p?s.replace(/\{(\w+)(?:\.(\w+)|:([^|}]*)\|([^}]*))?\}/g,(m,k,form,a,b)=>{ if(!(k in p))return m;
  if(a!==undefined)return p[k]==='f'?b:a; const f=form&&LANG_PACK&&LANG_PACK.forms&&LANG_PACK.forms[p[k]];
- return f&&f[form]!=null?f[form]:String(p[k]); }):s; }
+ return f&&f[form]!=null?f[form]:typeof p[k]==='number'?numT(p[k]):String(p[k]); }):s; }
+/** A number as a player reads it, the same on every screen: 12,840 and −5. The slots of Tx() do it by themselves. */
+function numT(v){ return (v<0?'−':'')+Math.abs(v).toLocaleString(LANG==='en'||LANG==='xx'?'en-US':LANG); }
+/** Gold as "1,085g". */
+function gFmt(v){ return numT(v)+'g'; }
 /** English texts whose meaning depends on the place carry a context: 'nav::Back'. It is dropped on screen. */
 const plainText=s=>s.replace(/^\w+::/,'');
 /** The text `s` in the player's language, its {slots} filled from `p`. `s` must be a literal: tools/texts.mjs collects them.
@@ -63,6 +67,6 @@ const unitT=u=>({who:esc(u.name),g:u.hero?heroG(u.hero):'m'});
 const listJoin=(a,w)=>a.length<2?a.join(''):`${a.slice(0,-1).join(', ')} ${w} ${a[a.length-1]}`;
 const listAnd=a=>listJoin(a,Tx('and')), listOr=a=>listJoin(a,Tx('or'));
 /** Settings: switch the language. The page reloads (the tables are translated as they load); the campaign is saved first. */
-function setLang(code){ if(!LANGS[code]||code===LANG)return; settings().lang=code; save();
+function setLang(code){ if(!LANGS[code]||code===LANG)return; settings().lang=code; saveAside();
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(settings())); }catch(e){} location.reload(); }
 registerFns({setLang});

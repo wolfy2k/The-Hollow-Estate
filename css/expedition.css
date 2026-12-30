@@ -46,7 +46,7 @@
 .trk .pp.on{background:#b9802c}
 .trk .pp.me{height:10px;background:#ffe3a0;box-shadow:0 0 8px rgba(255,205,120,.75)}
 /* the camp ahead says what it pays */
-.trk .cg{margin-left:6px;padding-left:6px;border-left:1px solid rgba(201,164,92,.45);color:#ffd76a}
+.trk .cg{margin-left:6px;padding-left:6px;border-left:1px solid rgba(201,164,92,.45);color:var(--amber)}
 .trk .cp{line-height:14px}.trk .seg{display:inline-flex}
 .trk .seg .pips{display:flex;align-items:center;gap:4px;height:10px;padding:0 2px}
 .trk-end{font-size:calc(13px*var(--ts,1));color:#d8cba6;white-space:nowrap}
@@ -159,7 +159,7 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 .m-chip{display:inline-flex;align-items:baseline;gap:6px;font-weight:600;line-height:1.3;color:#7fd4c9}
 #msg .m-chip{font-size:calc(17.5px*var(--ts,1))}
 .m-chip i{flex:none;font-style:normal}
-.m-chip.gold{color:#ffd76a}.m-chip.bust{color:#c9a7e8}
+.m-chip.gold{color:var(--amber)}.m-chip.bust{color:#c9a7e8}
 #msg .btn{flex:none}
 body.reduce-motion #msg{transition:none}
 /* ===== Bottom Dock & Action Bar ===== */
@@ -191,7 +191,6 @@ body.reduce-motion #action-bar.on>*{animation:none}
 #preview .pv-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:calc(15px*var(--ts,1));white-space:nowrap}
 #preview .pv-line{font-size:calc(14.5px*var(--ts,1));color:#e6dcc2;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #preview .pv-line b{color:#ffd76a}
-#preview .pv-why{color:#ffab9e;white-space:normal} /* why a skill cannot be used: read whole, on two lines if need be */
 #preview .pv-desc{color:#b9c4d6}
 #preview .pv-kill{color:#8affb0;font-weight:700}
 #preview:not(.retreat) button{padding:5px 16px;min-height:34px;flex:none}
@@ -266,7 +265,7 @@ body.reduce-motion #action-bar.on>*{animation:none}
 /* the class's special: a medallion of solid gold, always there (the glow of .hot comes and goes) */
 .sk-med .sp-med{width:100%;height:100%}.sk-med .sp-med .bi{width:68%;height:68%;stroke:#2a1a08;stroke-width:1.9}
 .skill-card .sk-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:calc(13px*var(--ts,1));display:block;line-height:1.12;padding-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.skill-card .sk-tags{font-family:'Crimson Pro',Georgia,serif;font-size:calc(12px*var(--ts,1));color:#d6cbb2;display:block;line-height:1.14;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill-card .sk-tags{font-family:'Crimson Pro',Georgia,serif;font-size:calc(12px*var(--ts,1));letter-spacing:0;color:#d6cbb2;display:block;line-height:1.14;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .skill-card.role-sup .sk-tags{color:#a8e8c0}
 .skill-card.role-ctl .sk-tags{color:#b4d4f4}
 /* the ranks of the skill, the hero's own ringed (red when it does not work from there), then the uses left */
@@ -300,7 +299,7 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .lt-fx b.good{color:#a9d89a}.lt-fx b.bad{color:#f0a08a}.lt-fx b.none{color:#aab4c2;font-weight:400}
 .lt-row:not(.cur) .lt-fx b{filter:saturate(.55) brightness(.85)}
 /* spoils panel: the map dialog's frame; gold as the headline, three medallions like the map's room nodes, then named finds */
-.lt-gold{display:flex;align-items:baseline;gap:8px;font-family:Cinzel,serif;font-weight:700;font-size:calc(26px*var(--ts,1));color:#f6e3b0;margin:2px 0 10px}
+.lt-gold{display:flex;align-items:baseline;gap:8px;font-family:Cinzel,serif;font-weight:700;font-size:calc(26px*var(--ts,1));color:var(--amber);margin:2px 0 10px}
 .lt-gold span{color:#e8b54d;font-size:.7em}.lt-gold small{font-family:'Crimson Pro',serif;font-weight:400;font-size:calc(13px*var(--ts,1));color:var(--dim)}
 .lt-meds{display:flex;gap:8px;margin-bottom:10px}
 .lt-med{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -495,12 +494,14 @@ body.reduce-motion :is(.fr-fig,.sp-fig,.fr-who,.sum-told){animation:none}
  .game-shell:not(.in-combat) .lc-heir .loot-chip{font-size:calc(12.5px*var(--ts,1));gap:3px}
  .ts-big .game-shell:not(.in-combat) .lc-heir{gap:5px}
  .ts-big .game-shell:not(.in-combat) .lc-heir .loot-chip{font-size:calc(10.5px*var(--ts,1));gap:2px}
- .hud-track:not(.road) .obj-prog{width:48px;margin:0}
+ .hud-track:not(.road) .obj-prog{width:auto;flex:0 1 48px;min-width:0;margin:0}
  /* walking: the left column is the progress; it stretches to the buttons, so pips grow with the screen */
  .game-shell:not(.in-combat) .obj-title .ot-l{font-size:calc(18px*var(--ts,1))}
  .game-shell:not(.in-combat) .obj-title .ot-l.two{white-space:normal;text-overflow:clip;text-wrap:balance;font-size:calc(15.5px*var(--ts,1));line-height:1.08}
  .ts-big .game-shell:not(.in-combat) .obj-title .ot-l.two{font-size:calc(14px*var(--ts,1));line-height:1.04}
  .game-shell:not(.in-combat) .hud-track .obj-sub{width:100%;align-items:stretch}
+ .game-shell:not(.in-combat) .hud-track:not(.road) .obj-sub{width:auto;flex:none;max-width:100%} /* the words first, the bar takes what they leave */
+ .hud-track .obj-prog.one{display:none} /* one deed, done or not: the words say it */
  .game-shell:not(.in-combat) .trk{width:100%;gap:6px}.trk .cl,.trk .cp.from,.trk .nb-star{display:none}
  .game-shell:not(.in-combat) .trk .cp{font-size:calc(13px*var(--ts,1));line-height:16px}
  .game-shell:not(.in-combat) .trk .seg{flex:1 1 auto;min-width:0}
@@ -719,7 +720,7 @@ body.reduce-motion :is(.fr-fig,.sp-fig,.fr-who,.sum-told){animation:none}
 /* Camp Ride Home panel (showRideHome): what a Ride Home banks and what pressing on risks */
 .cc-side{display:flex;flex-direction:column;gap:6px;padding:12px 0}
 .cc-side h3{margin:0;font-family:Cinzel,serif;font-size:calc(16px*var(--ts,1));letter-spacing:.05em}
-.cc-total{font-family:Cinzel,serif;font-weight:700;font-size:calc(30px*var(--ts,1));color:#ffd76a}
+.cc-total{font-family:Cinzel,serif;font-weight:700;font-size:calc(30px*var(--ts,1));color:var(--amber)}
 .cc-total small{font-size:calc(13px*var(--ts,1));font-weight:400;opacity:.8}
 .cc-sum,.cc-note{margin:0;font-size:calc(14px*var(--ts,1));opacity:.9}
 @media (max-width:620px){ .cc-total{font-size:calc(24px*var(--ts,1))} }
@@ -770,7 +771,10 @@ body.reduce-motion :is(.fr-fig,.sp-fig,.fr-who,.sum-told){animation:none}
 @media (max-height:540px) and (orientation:landscape){
  .game-shell.in-combat{--dk:calc(38px*var(--ts,1));--sm:26px}
  #action-bar .fight-belt[data-items="3"] .prov .pouch-l{display:none}
+ #action-bar .fight-belt .pouch{padding:0 clamp(6px,1.8vw,16px)}
 }
+/* a small phone on its side: Back to Flee keep their words, the supplies are icon and count, or the row runs off both edges */
+@media (max-height:540px) and (max-width:700px) and (orientation:landscape){ #action-bar .fight-belt .prov .pouch-l{display:none} }
 @media (max-height:400px) and (orientation:landscape){.game-shell.in-combat{--dk:38px;--sm:24px}}
 @media (orientation:portrait){
  .game-shell.in-combat{--dk:50px;--sm:28px}

@@ -89,7 +89,8 @@ function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
    additive save-v1 field. Reloading resumes that exact turn: enemy HP,
    statuses, buffs, ranks and turn order intact, instead of refighting the
    room against fresh horrors. A reload mid-animation rolls back only to the
-   current turn's start, provisions included, so nothing is duplicated. */
+   current turn's start, provisions included, so nothing is duplicated. What is saved in the middle of a turn goes
+   through saveAside (state.js); a hero's death is kept at once (killHero). */
 function snapshotCombat(queueIds,extra=false){ const C=EXP&&EXP.combat; if(!C)return;
  EXP.combatState={...combatState(C,queueIds,extra),rec:recMark()};
  EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
@@ -126,7 +127,7 @@ function combatFrom(cs,roadAmbush){
   activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush,
   omen:omenLoad(cs.omen,heroes,enemies),omenSeen:true};
  layoutCombat(); omenWarm(enemies); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
- if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
+ if(!cs.queue||cs.queue.length&&!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
  if(cs.extra)EXP.combat.extra=EXP.combat.queue[0];
  resolveQueue.length=0; heroes.forEach(u=>{ if((cs.heroes.find(s2=>s2.id===u.hero.id)||{}).breaks)resolveQueue.push(u); });
@@ -144,14 +145,14 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
- if(isExterior())return `${Tx('Crossroads {x}',{x:EXP.depth||0})} · ${
+ if(isExterior())return `${crossroadsText()} · ${
    Tx('{n} camps ahead, up to {sum}. Ride home from any of them.',
     {n:runLastCamp()-(EXP.camp||0),sum:gFmt(runPay(EXP.camp||0,runLastCamp()))})}`;
- if(EXP.objectiveDone)return Tx('Objective complete — return in triumph, or push deeper for loot.');
+ if(EXP.objectiveDone)return Tx('Objective complete — return in triumph, or push deeper for more spoils.');
  const sp=summitProgress(m); if(sp)return sp.long;
  if(m.objective==='explore')return Tx('Explore rooms: {explored}/{need}',{explored:EXP.explored,need:m.need});
  if(m.objective==='gather')return Tx('Relics recovered: {relics}/{need}',{relics:EXP.relics,need:m.need});
- return m.objective==='captive'?place().captiveTask:place().bossTask; }
+ return m.objective==='captive'?Tx('Find {foeShort} and free the prisoner.',{foeShort:m.foeShort}):place().bossTask; }
 /** Is the objective done now? fought: a fight was just won for it, and the party has already taken that in. */
 function checkObjective(fought=false){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;
@@ -159,7 +160,7 @@ function checkObjective(fought=false){ const m=mission(); if(EXP.objectiveDone||
  if(summitDone(m))EXP.objectiveDone=true;
  if(EXP.objectiveDone){ SFX.fanfare(); if(!fought)partyWins();
   showEvent(Tx('Objective complete'),Tx('Return in triumph — or let greed decide.'),{icon:'sign'}); narrate(place().doneLine);
-  tut('objective',Tx('Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
+  tut('objective',Tx('<b>Return in triumph</b> banks the reward; pushing deeper risks it all for more spoils. Wounded or '
     +'rattled parties should return while they can.'));
   updateHUD(); } }
 /** Light band 4 radiant … 0 pitch black (thresholds: TUNE.torch). */

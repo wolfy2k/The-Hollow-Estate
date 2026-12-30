@@ -13,9 +13,9 @@ const vcMenHTML=id=>[0,1].map(i=>`<span class="vc-man m${i}" style="${vcDelay(i,
 /** The house's pictures: the plain one; the builders' week (scaffold round it); or the finish: old + new pictures and the props. */
 function villageHouseArtHTML(id){ const job=villageJobAt(id),win=villageWindowsHTML(vPicKey(id),WORKSITES[id]?'ws':'');
  if(job)return villageJobArtHTML(id,job);
- if(!villageConstructing(id))return `<img src="assets/${vHouseImg(id)}.webp" alt="" draggable="false">${win}`;
+ if(!villageConstructing(id))return `<img src="assets/${vHouseImg(id)}.webp" alt="" decoding="sync" draggable="false">${win}`;
  const g=UI.vGrow,dly=vcDelay,ar=vcRatio(id);
- const img=(n,c)=>`<img class="${c}" src="assets/${n}.webp" alt="" draggable="false">`;
+ const img=(n,c)=>`<img class="${c}" src="assets/${n}.webp" alt="" decoding="sync" draggable="false">`;
  const spark=[[30,66],[70,66],[50,40],[62,54],[38,52]]
   .map(([x,y],i)=>`<i class="vc-spark" style="left:${x}%;top:${y}%;${dly(i,.28)}"></i>`).join('');
  const dust=[16,34,66,84].map((x,i)=>`<i class="vc-dust" style="left:${x}%;${dly(i,.37)}"></i>`).join('');

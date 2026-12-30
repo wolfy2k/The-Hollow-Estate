@@ -197,12 +197,12 @@ function rankBadge(ctx,x,y,i,hero,col){ const front=i===0;
   ctx.strokeStyle=`rgba(${col},${front?1:.78})`;ctx.lineWidth=1.5;ctx.strokeRect(-d/2,-d/2,d,d);
   ctx.restore();
   ctx.font='900 12.5px Cinzel,serif';ctx.textAlign='center';
-  if(!front){ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(String(i+1),x,y+4.3);}
+  ctx.lineJoin='round';if(!front){ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(String(i+1),x,y+4.3);}
   ctx.fillStyle=front?'#140d04':'#fff4d6';ctx.fillText(String(i+1),x,y+4.3);
   ctx.font='900 10.5px Cinzel,serif';ctx.fillStyle=`rgba(${col},.92)`;
   const dir=PORTRAIT?(hero?'▲':'▼'):(hero?'▶':'◀');
   const cx=PORTRAIT?x+17:(hero?x+17:x-17);
-  if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8);}
+  if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';inkText(ctx,dir,cx,y+3.8);}
 }
 function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
  fxCritDark(ctx,s,dt); fxBack(ctx,s); // the light of the effects on wall and floor (scene-fx-aura.js)
@@ -257,6 +257,6 @@ function fxFloaters(ctx,dt,s){
   if(f.size<22&&!f.note){ const tw=ctx.measureText(f.text).width,ph=f.size*1.15; // small tags sit on a dark pill so they read over any art
    ctx.fillStyle='rgba(8,10,16,.66)'; ctx.beginPath(); ctx.roundRect(-tw/2-7,-ph*.82,tw+14,ph,ph/2); ctx.fill(); }
   ctx.lineWidth=f.note?2.5:f.quiet?4:5;ctx.strokeStyle='rgba(0,0,0,.85)';
-  ctx.strokeText(f.text,0,0);ctx.fillStyle=f.col;ctx.fillText(f.text,0,0);
+  ctx.fillStyle=f.col;inkText(ctx,f.text,0,0);
   ctx.restore(); });
 }

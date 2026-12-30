@@ -609,6 +609,25 @@
         .filter(t => Object.keys(t.mod).some(k => !keys.includes(k)));
       return !bad.length || 'dead keys: ' + bad.map(t => t.n + ' ' + JSON.stringify(t.mod)).join('; ');
     });
+    await step('economy: quirks, trinkets, afflictions and virtues say exactly the numbers they change', async () => {
+      const W = { dmg: /% damage/, acc: / accuracy/, dodge: / dodge/, spd: / speed/, crit: /% crit/, prot: /% protection/, hpPct: /% max HP/,
+        stressRes: /% stress taken/, healPct: /healing done/, bleedRes: /bleed/, blightRes: /blight/ }, bad = [];
+      for (const t of [...QUIRKS_POS, ...QUIRKS_NEG, ...AFFLICTIONS, ...VIRTUES, ...TRINKETS]) for (const k in W) {
+        const v = (t.mod || {})[k] * (k === 'stressRes' ? -1 : 1), part = t.d.split(/, |; /).find(x => W[k].test(x));
+        if (v ? !part || !part.includes((v > 0 ? '+' : '−') + Math.abs(v)) : part && /[+−]\d/.test(part)) bad.push(`${t.n}: "${t.d}" but ${k} ${v || 0}`);
+      }
+      return !bad.length || bad.join('; ');
+    });
+    await step('economy: a house upgrade saves exactly the gold its page promises, also far up the road', async () => {
+      await toHub({}); G.path.best = 12; const h = G.roster[0], bad = []; h.level = 4;
+      for (const [id, price, off] of /** @type {[string, () => number, number][]} */ ([
+        ['tavern', () => reliefCost('tavern', h), TUNE.relief.tavern.discount], ['abbey', () => reliefCost('abbey', h), TUNE.relief.abbey.discount],
+        ['sanitarium', () => sanCost('aff', h), TUNE.relief.sanitarium.affDiscount], ['sanitarium', () => sanCost('quirk', h), TUNE.relief.sanitarium.quirkDiscount]])) {
+        G.upgrades[id] = 0; const was = price(), says = UPGRADES.find(u => u.id === id).next(0); G.upgrades[id] = 1; const save = was - price();
+        if (Math.abs(save - reliefCut(off)) > 1 || !says.includes(reliefCut(off) + 'g')) bad.push(`${id}: "${says}" but saves ${save}g`);
+      }
+      return !bad.length || bad.join('; ');
+    });
     await step('economy: veteran arrivals cost gold per level; hero upgrades are cheaper for low-level heroes', async () => {
       await toHub({}); G.gold = 1000; G.coach = [newHero('knight', 0), newHero('cantor', 1)]; G.roster = G.roster.slice(0, 4);
       const n = () => G.roster.length; recruit(0); if (G.gold !== 1000 || n() !== 5) return 'a Level 1 recruit should be free';
@@ -672,6 +691,8 @@
     });
     await step('combat: portrait controls and rows fit every text size', portraitControlsCheck);
     await step('combat: the belt offers only items that help now, once per turn', combatItemsCheck);
+    await step('combat: a phone turned in the middle of a blow has the whole fight on the screen at once', turnedCheck);
+    await step('combat, upright phone: what a skill will do is read whole, the signs stay in their own plate', phoneFightCheck);
     await step('expedition: menu at every screen size and portrait staging', expeditionLayoutCheck);
     await step('sound: every place and fight has its air and its music; the levels are kept', soundCheck);
     await step('sound: a clock that moves on by whole buffers is no hole, a lost stretch is one', () => {
@@ -682,6 +703,40 @@
         gone = .15; look(10); if (GAPS.lost < .1 || GAPS.lost > .2) return 'a hole of .15 s is told as ' + GAPS.lost;
         const was = GAPS.lost; look(100); return GAPS.lost === was || 'told twice: ' + GAPS.lost;
       } finally { AC = ac; Object.assign(GAPS, keep, { low: null, win: [] }); } });
+  }
+
+  /** Turned during a foe's turn, half the screen stayed black and the party was gone until the turn was over. */
+  async function turnedCheck() {
+    const C = await toCombat({ enemies: 'servant,servant' }), all = [...C.heroes, ...C.enemies], s = scene();
+    try {
+      for (const [w, h] of [[390, 844], [844, 390], [1280, 720]]) {
+        C.phase = 'anim'; const u = C.heroes[0]; s.floaters = []; floater(u.homeX, cy(u), '8'); setLayout(w, h);
+        if (VW !== w) return `the stage kept its old size at ${w}x${h}`;
+        const lost = all.find(x => x.x !== x.homeX || x.x < 0 || x.x > w || x.y > h);
+        if (lost) return `${lost.name} is not in place at ${w}x${h}`;
+        if (Math.abs(s.floaters[0].x - u.homeX) > L.spacing / 2) return 'a number stayed where the hero stood before';
+      }
+      C.phase = 'anim'; setLayout(1280, 660); // an address bar: waits for the next turn
+      return VH === 720 || 'a change of height alone staged the fight anew in the middle of a blow';
+    } finally { C.phase = 'player'; s.skip = false; setLayout(innerWidth, innerHeight); updateHUD(); }
+  }
+
+  async function phoneFightCheck() {
+    if (innerHeight < innerWidth) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+    const C = await toCombat({ enemies: 'servant,servant,servant' }), st = settings(), old = st.text, cut = [];
+    const ill = { stun: 1, mark: 2, block: 2, dots: { bleed: { dmg: 2, rounds: 3 }, blight: { dmg: 2, rounds: 3 } } }; hideGuide();
+    try {
+      for (const text of [1, 1.28]) { st.text = text; applySettings(); updateHUD(); await sleep(300);
+        for (const u of C.heroes) { C.activeUid = u.uid; C.phase = 'player'; updateHUD();
+          skillsOf(u).forEach((sk, i) => { if (!usableSkills(u).includes(sk)) return; selectSkill(i); const t = validTargets(u, sk)[0];
+            t.hp = 1; scene().hoverUid = t.uid; renderPreview();
+            for (const e of $$('#preview .pv-line, #preview .pv-rules')) if (e.scrollWidth > e.clientWidth + 1) cut.push(sk.key + ' at ' + text); }); }
+        const u = C.heroes[1], w = clamp(L.spacing - 8, 56, 112), was = { ...u }; Object.assign(u, ill); const n = statusChips(u).length;
+        const row = chipRow(document.createElement('canvas').getContext('2d'), statusChips(u), w - 8, plateMetrics()); Object.assign(u, was);
+        if (n < 4 || row.total > w - 8 || !/^\+\d$/.test(row.labels[row.labels.length - 1])) return `${n} signs in a plate ${w | 0} wide take ${row.total | 0}`;
+      }
+      return !cut.length || 'cut: ' + cut.slice(0, 4).join(', ');
+    } finally { st.text = old; applySettings(); updateHUD(); }
   }
 
   async function combatItemsCheck() {
@@ -761,7 +816,7 @@
       document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       if ($('#modal-root').innerHTML || document.activeElement !== menu) return 'menu did not restore focus';
     } finally { closeModal(); }
-    if (!PORTRAIT) return true;
+    if (innerHeight < innerWidth) return true;
     const st = settings(), oldText = st.text;
     try {
       for (const text of [1, 1.28]) {

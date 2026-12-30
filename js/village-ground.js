@@ -18,6 +18,8 @@ const VGROUND={sheet:800,over:4,near:3,most:2.4e7,haste:60};
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
  !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),villageWeekKey(),
  geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady(),villageStage()===2&&!!vTowerPic(geo.portrait)].join('|'); }
+/** Is a picture this ground is painted with still on its way? (villageTerrainKey asks for them.) */
+const vGroundComing=()=>['v-snow','v-lands','v-gate','v-gate-port'].some(n=>picComing(`assets/${n}.webp`));
 /** Everything that lies or stands on this ground, and its sheets, none of them painted yet. */
 function* vGroundPlan(key,geo,houses){ const cv=document.createElement('div'); cv.className='vterrain';
  cv.style.width=geo.W+'px'; cv.style.height=geo.H+'px';
@@ -33,7 +35,7 @@ function* vGroundPlan(key,geo,houses){ const cv=document.createElement('div'); c
  return {key,cv,geo,houses,size:geo.W+'x'+geo.H,sheets,items,lands,all:all.sort((a,b)=>a.sortY-b.sortY),paths:deco.paths,lamps,well,
   it:null,goal:null,lost:false}; }
 /** The sheet to paint next: the one nearest to what the player looks at; null when all are done, or (seen) all that are in view. */
-function vGroundNext(T,seen=false){ const V=vMapView(),p=T.geo.portrait,s=UI.vScroll||[0,0];
+function vGroundNext(T,seen=false){ const V=vMapSeen(),p=T.geo.portrait,s=UI.vScroll||[0,0];
  const now=V?p?V.t:V.l:s[p?1:0],from=(T.goal??now)+T.geo.crop;
  const to=from+(V?p?V.h:V.w:p?innerHeight:innerWidth);
  let best=null,bd=seen?1:1/0; // px between a sheet and the view
@@ -73,7 +75,8 @@ function villageGroundLater(key,geo,houses){ if(!_vTerJob||_vTerJob.key!==key)_v
 /** Paint the ground of the village before the party is home (scene-ahead.js): while the summary is read, or the title shows. What
  *  the road still had in line is of no use any more. */
 function villageAhead(){ AHEAD.q.length=0; aheadJob('village',ms=>{ const end=performance.now()+ms; if(UI.screen==='hub')return true;
- if(!_vTerJob){ if(!vSnowReady())return null; const geo=villageMeasure(),key=villageTerrainKey(geo);
+ if(!_vTerJob){ vSnowReady(); if(vGroundComing())return null; // all it is painted with, or it is painted twice
+  const geo=villageMeasure(),key=villageTerrainKey(geo); if(vGroundComing())return null; villageUnpack(geo);
   if(EXP)villageStrideAhead(partyHeroes(),geo.cs); if(_vTer&&_vTer.key===key&&!_vTer.lost){ vGroundRest(); return true; }
   _vTerJob={key,it:villageTerrainSteps(key,geo,villageSites())}; return false; }
  while(performance.now()<end)if(_vTerJob.it.next().done){ _vTerJob=null; vGroundRest(); return true; }

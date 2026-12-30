@@ -177,7 +177,7 @@ function renderPlanMinimap(mm){ const V=planView(),sum=V.out,round=sum||place().
    <span class="lg"><i class="sw reach"></i>${Tx('Walk there')}</span>
    <span class="lg"><i class="sw cleared">✓</i>${Tx('Cleared')}</span>
    <span class="lg lg-icons">${mapLegend([['⚔',Tx('foes')],['✦',Tx('curio')],['◆',place().strong.toLowerCase()],
-     ['☾',Tx('rest')],['♜',place().bossShort],
+     ['☾',Tx('rest')],['♜',guardWord()],
      ['⌂',Tx('entrance')],...summitLegend(),['?',Tx('unexplored')],...(torchBand()===1?[['✧',Tx('something glints')]]:[])])}</span>
   </div>`;
  mapHang(mm.querySelector('.plan-map'),planPicture(V)); }

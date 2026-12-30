@@ -85,11 +85,15 @@ async function walkIn(to=0){ const s=scene(),off0=s.partyOff,gap0=s.rankGap||0; 
   stepTick(s,last);
  });
  s.rankGap=0; s.partyOff=to; s.partyOffT=to; s.walking=0; }
-async function corridorEvent(id,wasVisited){ const s=scene();
+/** Until the whole party is seen in the room it is coming into (at the latest until the walk ends): what befalls it on the way must
+ *  not play out in a dark doorway. */
+async function partyInSight(){ const s=scene(),seen=()=>partyHeroes().every((_h,i)=>{ const x=partyPos(i).x; return x>18&&x<VW-18; });
+ while(s.transit&&s.transit.p<1&&(s.transit.dark>.3||!seen()))await gsleep(30); }
+async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
    Tx('The lantern is fading. The darker it burns, the less you see ahead and the more stress the party gathers on the way. '
-     +'Burn Oil any time; in combat it is free once per turn.'));
+     +'Burn oil any time; in a fight it is free once per turn.'));
  summitStormStep();
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  const roll=Math.random();
@@ -100,7 +104,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   SFX.creak(); await gsleep(620);
   const tp=partyPos(idx); s.trapX=tp.x; s.trapY=tp.y; s.trapOnErrand=false; s.trapT=.9; s.recoilHero=h.id; s.recoilT=.7;
   SFX.trap(); flash('255,60,40',.3); shake(3.6);
-  h.hp=Math.max(1,h.hp-dmg); addStress(h,6,'a trap');
+  hurtHero(h,dmg); addStress(h,6,'a trap');
   s.floaters=s.floaters.filter(f=>f!==hint); // the warning has come true: its words make way
   floater(s.trapX,s.trapY-L.sprite-42,Tx('TRAP! −{dmg} HP',{dmg}),'#ff8a7a',30);
   burst(s.trapX,s.trapY-22,26,'255,120,90',220,.6,3.4);
@@ -110,7 +114,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   if(EXP.prov.food>=1){ EXP.prov.food--;
    msgNote(Tx('The party eats. −1 ration'));
    partyHeroes().forEach((h,i)=>{const pp=partyPos(i);motes(pp.x,pp.y-L.sprite*.55,8,'255,220,160');});
-  } else { partyHeroes().forEach(h=>{h.hp=Math.max(1,h.hp-3);addStress(h,8,'hunger');});
+  } else { partyHeroes().forEach(h=>{hurtHero(h,3);addStress(h,8,'hunger');});
    SFX.stress(); flash('120,90,200',.22);
    msgNote(Tx('No food: −3 HP and more stress for all')); }
  } else if(!wasVisited&&roll<TUNE.expedition.scoutMax){ // scout
@@ -177,7 +181,8 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  // walkSteps steps at a human cadence (up the summit more: summitLeg); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
  const behind=intBackAfter(id)??-1; // going back, the room they return to keeps the way back it had
- await walkRooms(id,id===intBackId(EXP.room),()=>{ corridorEvent(id,wasVisited); });
+ let met=Promise.resolve(); await walkRooms(id,id===intBackId(EXP.room),()=>{ met=corridorEvent(id,wasVisited); });
+ await met; // a trap has sprung before anybody meets them there
  to.parent=EXP.prevRoom=behind; EXP.room=id; EXP.turns++;
  s.transit=null; stageAhead();
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;

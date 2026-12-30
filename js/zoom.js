@@ -53,7 +53,7 @@ function lookTo(z,x,y,soft=false){ const el=LOOK.el; if(!el)return; const w=el.c
  LOOK.z=z; LOOK.x=clamp(x,w*(1-z),0); LOOK.y=clamp(y,h*(1-z),0);
  el.classList.toggle('look-soft',soft&&!reducedMotion());
  el.style.transform=z>1?`translate(${LOOK.x}px,${LOOK.y}px) scale(${z})`:''; }
-/** Back to the whole stage: the party walks on, or a fight begins. */
+/** Back to the whole stage: the party walks on, a fight begins, or the phone is turned (below). */
 function lookWhole(){ LOOK.press=null; if(LOOK.z>1)lookTo(1,0,0,true); }
 /** The stage was built anew. */
 function lookListen(cv){ Object.assign(LOOK,{el:cv,z:1,x:0,y:0,press:null}); zoomListen(cv,{z:()=>LOOK.z,
@@ -66,12 +66,18 @@ function lookPress(e){ LOOK.press=LOOK.z>1&&!zoomHeld()?{x:e.clientX,y:e.clientY
 function lookDrag(e){ if(zoomHeld())return true; const p=LOOK.press; if(!p)return false; const dx=e.clientX-p.x,dy=e.clientY-p.y;
  if(!p.on){ if(Math.hypot(dx,dy)<ZOOM.slip)return false; p.on=true; onCanvasCancel(e); }
  lookTo(LOOK.z,LOOK.x+dx,LOOK.y+dy); p.x=e.clientX; p.y=e.clientY; return true; }
-window.addEventListener('resize',()=>{ if(LOOK.z>1)lookTo(LOOK.z,LOOK.x,LOOK.y); });
+// an address bar that comes or goes keeps what is looked at; a turned phone shows the whole stage: the old corner would show bare ground
+let _lookW=innerWidth;
+window.addEventListener('resize',()=>{ const turned=innerWidth!==_lookW; _lookW=innerWidth;
+ if(LOOK.z>1)turned?lookTo(1,0,0):lookTo(LOOK.z,LOOK.x,LOOK.y); });
 
 /* ---- The village map ---- */
 /** What the map shows, in its own px (as if nothing were zoomed): the corner in view and how much of it. */
 function vMapView(){ const m=$('#vmap'),z=UI.vZoom||1;
- return m?{l:m.scrollLeft/z,t:m.scrollTop/z,w:m.clientWidth/z,h:m.clientHeight/z}:null; }
+ _vSeen={m,at:performance.now(),V:m?{l:m.scrollLeft/z,t:m.scrollTop/z,w:m.clientWidth/z,h:m.clientHeight/z}:null}; return _vSeen.V; }
+let _vSeen=/** @type {{m:Element|null,at:number,V:{l:number,t:number,w:number,h:number}|null}} */({m:null,at:0,V:null});
+/** The same for work done in slices: a third of a second old at most (scrolling renews it), for asking lays the page out. */
+function vMapSeen(){ return _vSeen.m===$('#vmap')&&performance.now()-_vSeen.at<330?_vSeen.V:vMapView(); }
 /** Lay the zoom on the map. Whole, it moves along the road only (css: overflow); closer, every way. */
 function vZoomLay(m){ const z=UI.vZoom||1,w=$('#vworld'),v=m.closest('.village');
  w.style.transform=z>1?`scale(${z})`:''; v.classList.toggle('vzoom',z>1);

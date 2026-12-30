@@ -50,23 +50,24 @@ function villagePlansReady(){ return villageBusyWhy()?[]:villagePlans().filter(b
 /* ---- What shows the job ---- */
 /** What was finished when the week turned, until the village has shown it ('' = nothing). */
 function villageDoneText(){ const d=villageData().done; if(!d)return ''; const house=vWordsOf(d.id).n;
- return d.up?Tx('The builders have finished: the {house} is now level {x}.',{house,x:shownHouseLevel(d.id)})
+ return d.up?Tx('The builders have finished: the {house} is now Level {x}.',{house,x:shownHouseLevel(d.id)})
   :WORKSITES[d.id]?Tx('The builders have finished: the {house} stands. Open it to give it work.',{house})
   :Tx('The builders have finished: the {house} stands.',{house}); }
 /** The job as a line for the Notice Board ('' = the builders are free). */
 function villageJobText(){ const j=villageJob(); if(!j)return ''; const house=vWordsOf(j.id).n;
- return j.up?Tx('The builders are at work on the {house}: level {x} next week.',{house,x:shownHouseLevel(j.id)+1})
+ return j.up?Tx('The builders are at work on the {house}: Level {x} next week.',{house,x:shownHouseLevel(j.id)+1})
   :Tx('The builders are at work on the {house}: it stands next week.',{house}); }
 /** Toast: the builders were given a new house or worksite. */
 function villageStartText(id,cost){
- return `−${cost}g · ${Tx('The builders start on the {house}: it stands next week',{house:vWordsOf(id).n})}`; }
+ return `−${gFmt(cost)} · ${Tx('The builders start on the {house}: it stands next week',{house:vWordsOf(id).n})}`; }
 /** The house's subtitle on the map: the scaffold's one, unless the house itself has something urgent to say. */
 function villageJobSub(id,sub){ const j=villageJobAt(id); return j&&(!j.up||!sub.warn)?{t:Tx('ready next week'),warn:false}:sub; }
 /** Ms since the job was given in this session (the scaffold goes up once, then stands): the house's `--vce`. */
 function villageJobMs(){ return UI.vJobT?Math.min(9999,Math.round(performance.now()-UI.vJobT)):9999; }
 /** The house in the builders' week: a new one is the first courses of its walls, a standing one is itself, both behind the scaffold. */
 function villageJobArtHTML(id,job){ const cls=job.up?'':' class="vj-base"';
- return `<img${cls} src="assets/${vHouseImg(id)}.webp" alt="" draggable="false">`+(job.up?villageWindowsHTML(vPicKey(id)):'')
+ return `<img${cls} src="assets/${vHouseImg(id)}.webp" alt="" decoding="sync" draggable="false">`
+  +(job.up?villageWindowsHTML(vPicKey(id)):'')
   +`<span class="vc-fx" aria-hidden="true" style="aspect-ratio:${vcRatio(id)}">${vcScaffoldSVG()}${vcMenHTML(id)}</span>`; }
 /** The page of a building site: what it will be, when, and the way back. */
 function villageJobPage(id){ const b=vWordsOf(id);

@@ -112,7 +112,7 @@ stableKeys(SUMMIT_CURIOS,ENEMIES.alpha.skills,ENEMIES.krakonos.skills);
 BOSS_ACTS.krakonos={col:'200,225,255',flash:'170,200,255',turn:'The mountain turns',line:'“You climbed in the wrong order.”',
  say:'Krakonoš strikes the rock with his staff. The ridge heaves, and the party is thrown about like dice.',shuffle:1,
  dies:'Krakonoš sits down on the rock, slowly, as an old man does. When the snow clears, there is only the rock.'};
-TRINKETS.push({id:'t18',n:'Krakonoš’s Walking Staff',d:'+2 SPD, +6 PROT, −10% stress taken',mod:{spd:2,prot:6,stressRes:10},
+TRINKETS.push({id:'t18',n:'Krakonoš’s Walking Staff',d:'+2 speed, +6% protection, −10% stress taken',mod:{spd:2,prot:6,stressRes:10},
  unique:true});
 stableKeys(TRINKETS);
 PLACES.summit={

@@ -97,7 +97,7 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 .btn-tile.trk-worn{background:var(--cell-hi);border-color:var(--bar-line)}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}
-.btn-group>.btn{flex:1 1 auto;min-width:0;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
+.btn-group>.btn{flex:1 1 auto;min-width:min-content;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
 .btn-group>.btn+.btn{border-left-color:var(--bar-rule)}
 /* .btn-list: a menu, one full-width cell under another */
 .btn-list{display:flex;flex-direction:column;margin:10px calc(-1*var(--mp)) 0;border-top:1px solid var(--bar-rule)}
@@ -391,7 +391,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 /* a run's ladder (ladderHTML): start and camps on one line, each with its pay; --k 0..1 = how far up, the pay grows with it */
 .ladder{display:flex;align-items:flex-start;max-width:800px;margin:12px 0 4px}
 .ld-c{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
-.ld-g{display:flex;align-items:flex-end;height:28px;font-family:Cinzel,serif;font-weight:700;line-height:1;white-space:nowrap;color:#ffd76a;
+.ld-g{display:flex;align-items:flex-end;height:28px;font-family:Cinzel,serif;font-weight:700;line-height:1;white-space:nowrap;color:var(--amber);
  font-size:calc((15px + 7px*var(--k))*var(--ts,1))}
 .ld-g small{font:400 calc(13px*var(--ts,1)) 'Crimson Pro',Georgia,serif;color:#cfc6b2}
 .ld-d{position:relative;z-index:1;display:grid;place-items:center;box-sizing:border-box;width:17px;height:17px;border-radius:50%;background:#15120c;

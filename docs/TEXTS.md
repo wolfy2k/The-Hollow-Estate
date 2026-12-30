@@ -37,8 +37,29 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 | shadow | omen, telegraph, intent | the warning of a foe's big attack; the foe "casts" it, a stun "breaks" it (intent = the small label in a boss's room) |
 | open | exposed, vulnerable, staggered | a foe whose big attack was spoiled, or that a hero has dragged or shoved: the next hit on it is a sure critical |
 | level | | how experienced a hero is, or how far a house is built up; a new house is level 1 (`shownHouseLevel`) |
+| +5 accuracy, −20% protection, +15% damage, +2 speed | ACC, PROT, dmg, SPD, a bare −20 | every number that changes a figure, from `modWords` (js/data.js); a skill that costs its user something says "self:" |
+| trinket | find, named find | what a hero wears; "finds" = curios and stashes together |
 | +1, +2 (weapon, armour, skill training) | level 1 weapon | how far a hero's gear or training is improved |
 | wager, stake | bet | the offer by the camp fire, and the gold put down for it |
+| recruit | arrival, volunteer, hero for hire | whoever steps off the coach (`newArrival`, `seatVolunteer` in the code) |
+| spoils | loot (as a noun) | what an expedition brings home: gold, crests, busts, trinkets (the stash is still "looted") |
+| quest | mission | `MISSIONS` in the code |
+| fight | battle, combat | |
+| demolish | pull down | a house or a worksite |
+| Level 3 | level 3 | a capital before a number, for heroes and houses alike |
+
+`check` (`NAMES` in `tools/texts.mjs`) refuses the wrong names; stories, letters and what visitors say are free.
+
+## One way to write it (2026-12)
+
+- **Capitals** belong to names (places, houses, worksites, items, skills, quests, people). Every other button, title and label is a
+  sentence: "Ride home", "Begin a new campaign".
+- **Numbers**: 12,840 and −5, with a real minus. The slots of `Tx`/`Txn` do it by themselves; elsewhere `numT(n)`, and gold is always `gFmt(n)`.
+  Only the purse on an expedition shortens (12.8k from 10,000 on). Counts of a whole are `4/6`.
+- **Messages** (`toast`, `msgNote`) end with a full stop: `endStop` adds it. A prompt (`hint`) and the reason under a button have none.
+- **Questions**: `confirmModal(question, act, 'Flee')`: the button names what it does, never "Yes"; the way back stands first and holds the focus.
+- **Closing**: whatever is open goes by its cross, Esc and the phone's Back alike.
+- `dev/dev-same.js` (smoke steps "same: ...") checks numbers, messages, title faces, the colour of gold and closing on the real screens.
 
 ## How a text reaches the screen (`js/i18n.js`)
 English in the code is the key; a pack maps it to another language, and anything missing falls back to English.

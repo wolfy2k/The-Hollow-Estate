@@ -30,17 +30,16 @@ function applySettings(){ const st=settings(); document.documentElement.style.se
  document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};
-['assets/hall.webp','assets/title.webp',
- // the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
+[// the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
  ...[...VBUILD.map(b=>b.img),...Object.entries(VLEVEL_ART).flatMap(([id,ls])=>ls.map(n=>`v-${id}-${n}`)),
   ...Object.values(VLOC_ART),...Object.values(WORKSITES).map(w=>w.img),
-  'v-toll-empty','v-bridewell-empty','v-keep-empty','v-gate','v-gate-port','v-camp','v-camp-fire',...['chest','sacks','tents','coach'].flatMap(n=>['v-camp-'+n,`v-camp-${n}-cold`]),'v-lands','v-wolf','v-rumour'].map(n=>`assets/${n}.webp`),
- 'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
- 'assets/place-smith.webp','assets/place-guild.webp','assets/place-graveyard.webp',
- 'assets/hall-s.webp',...Object.keys(CLASSES).map(c=>`assets/pt-${c}.webp`),...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
+  'v-toll-empty','v-bridewell-empty','v-keep-empty','v-gate','v-gate-port','v-camp','v-camp-fire',
+  ...['chest','sacks','tents','coach'].flatMap(n=>['v-camp-'+n,`v-camp-${n}-cold`]),'v-lands','v-wolf','v-rumour',
+  ...UPGRADES.map(u=>u.img),'place-graveyard','hall-s',...Object.keys(CLASSES).map(c=>'pt-'+c),
+  ...LOCATIONS.map(l=>l.art).filter(a=>a!=='title')].map(n=>`assets/${n}.webp`), // the title's painting is the loading screen's business
+ ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
  .filter(src=>!PAINTERS[src]).forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;
-  console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
- if(im.decode)im.decode().catch(()=>{});});
+  console.warn('Hollow Estate: missing asset',src);};IMG[src]=im;IMG_LEFT.add(src);}); // fetched by picturesAhead (js/village-ready.js)
 pkInstall(IMG); // runtime-drawn figures (scene-paint.js) answer for their old asset keys
 /** @returns {Scene} */
 function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,
@@ -65,10 +64,14 @@ window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().
    doorOff:s.doorOff,pan:tr.pan||0}:null;}};
 /** How fast the game's time runs: a replay can stand still. */
 const pace=s=>RP&&RP.paused?0:s.speed;
-/* What waits here belongs to the fight on stage: when a replay is closed or jumps (another RP), its old flow never goes on. */
-function gsleep(ms){ const s=scene(),rp=RP; return new Promise(r=>{
+/* What waits here (gsleep, tween, msgHold) belongs to what is on stage now: when a replay is closed or jumps (another RP) or the
+   player leaves for the title (stageCut), the old flow never goes on. */
+let stageNo={};
+const stageNow=()=>RP||stageNo;
+function stageCut(){ stageNo={}; }
+function gsleep(ms){ const s=scene(),on=stageNow(); return new Promise(r=>{
  let t=performance.now(),p=0; // progress is integrated, so a hurry tap changes the rate, never jumps the position
- (function chk(){ if(rp!==RP)return; const n=performance.now(); p+=(n-t)*pace(s)/(s.skip?.12:1)/ms; t=n;
+ (function chk(){ if(on!==stageNow())return; const n=performance.now(); p+=(n-t)*pace(s)/(s.skip?.12:1)/ms; t=n;
    if(p>=1)r(); else setTimeout(chk,16); })(); }); }
 /* Running tweens. The render loop steps them just BEFORE it draws: stepped by their own frame callbacks they ran after the
    draw, so the world on screen was a frame old and scrolled unevenly whenever frame times varied (a phone). The pump's
@@ -81,8 +84,8 @@ function tweenPump(now){ if(now===tweenAt)return; tweenAt=now;
 function tweenTick(now){ tweenRaf=0; tweenPump(now); if(TWEENS.length&&!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); }
 /** runRate: given for a WALK only, the share of the time it takes while the party runs (s.run). A walk is never
     fast-forwarded: a tap that skipped what came before it (s.skip) must not make the party race home. */
-function tween(dur,fn,runRate=0){ const s=scene(),rp=RP; return new Promise(r=>{ let t=performance.now(),p=0;
- (function step(now){ if(rp!==RP)return; p=Math.min(1,p+Math.max(0,now-t)*pace(s)/(runRate?(s.run?runRate:1):s.skip?.15:1)/dur); t=now;
+function tween(dur,fn,runRate=0){ const s=scene(),on=stageNow(); return new Promise(r=>{ let t=performance.now(),p=0;
+ (function step(now){ if(on!==stageNow())return; p=Math.min(1,p+Math.max(0,now-t)*pace(s)/(runRate?(s.run?runRate:1):s.skip?.15:1)/dur); t=now;
    fn(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,p);
    if(p<1){ TWEENS.push(step); if(!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); } else r(); })(t); }); }
 /** Particles thrown out from a point; k: their look (FXP, scene-fx-draw.js). */

@@ -90,7 +90,7 @@ function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furth
 function devQuickStart(){
  const go=()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); closeModal();
   G.gold=1200; G.trinkets=['t2','t6']; devRaiseAll(); devFillStore(); };
- if(load())confirmModal('DEV: replace the saved campaign with a fresh, fully built village?',go); else go(); }
+ if(load())confirmModal('DEV: replace the saved campaign with a fresh, fully built village?',go,'Replace it'); else go(); }
 /* ---------- expedition (road + estate) ---------- */
 function devPartyHeal(){
  partyHeroes().forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.resolved=false; h.breaking=false; });
@@ -168,7 +168,7 @@ function devLose(){ const C=devCombatReady(); if(!C)return;
    G.graveyard.push({name:h.name,cls:h.cls,level:h.level,weapon:h.weapon,armor:h.armor,skill:h.skill,week:G.week,
     cause:'Struck down by the developer.'});
    G.roster=G.roster.filter(x=>x.id!==h.id); });
-  EXP.party=[]; devMenuClose(); combatWipe(); }); }
+  EXP.party=[]; devMenuClose(); combatWipe(); },'Lose the fight'); }
 function devFoes1(){ const C=devCombatReady(); if(!C)return;
  C.enemies.forEach(u=>{ if(!u.dead){ u.hp=1; u.dispHp=1; u.trailHp=1; } }); devDone('every foe at 1 HP'); }
 async function devStress(){ const C=devCombatReady(); if(!C)return;
@@ -177,7 +177,7 @@ async function devStress(){ const C=devCombatReady(); if(!C)return;
 function devSpeed(v){ scene().speed=v; devDone('animation speed ×'+v); }
 function devWipeSave(){ confirmModal('DEV: delete the saved campaign and go back to the title screen?',()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); localStorage.removeItem(DEVL_KEY);
- G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); }); }
+ G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); },'Delete it'); }
 function devShow(){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(e){} }
 function devHide(){ dstatOn(false); try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
  toast('Dev menu hidden · bring it back with three taps on the title'); }

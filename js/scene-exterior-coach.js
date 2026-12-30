@@ -27,7 +27,7 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s,rise=250){
  let txt=label;
  if(s&&s.curioChoice){
   const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
-  if(hover)txt=hasItem?`${tapVerb()} · ${Tx('Use {n}',{n:PROVISIONS[curio.item].n})}`:`${tapVerb()} · ${Tx('Search Bare-handed')}`;
+  if(hover)txt=hasItem?`${tapVerb()} · ${Tx('Use {n}',{n:PROVISIONS[curio.item].n})}`:`${tapVerb()} · ${Tx('Search bare-handed')}`;
  }
  let fs=13.5; ctx.font=`700 ${fs}px Cinzel,serif`;
  let tw=ctx.measureText(txt).width;

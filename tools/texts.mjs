@@ -89,6 +89,26 @@ for (const l of packs) {
   }
 }
 
+// one name per number, in whole words (docs/TEXTS.md): "+5 accuracy", never "+5 ACC"; a minus is "−", never "-"
+for (const [k, f] of texts) { const t = k.replace(/\{\w+\}/g, 'X');
+  if (/\b(PROT|ACC|SPD|DMG)\b|\bdmg\b/.test(t)) errors.push(`js/${f.replace(/^js\//, '')}: '${k}' shortens a stat: write damage, protection, accuracy, speed`);
+  if (/(^|[\s(])-\d/.test(t)) errors.push(`js/${f.replace(/^js\//, '')}: '${k}' has a hyphen for a minus, use −`); }
+
+// one name per thing (docs/TEXTS.md, 'One thing, one name'): the words that crept in for things that already have a name. Stories keep theirs.
+const NAMES = [[/\b(arrivals?|volunteers?|for hire)\b/i, 'recruit'], [/\bmissions?\b/i, 'quest'], [/\b(keeps?|more|all|the) loot\b/i, 'spoils'],
+  [/\bbattles?\b/i, 'fight'], [/\b(enemy|enemies)\b/i, 'foe'], [/\bhealth\b|\bhit points\b/i, 'HP'], [/\bexperience\b/i, 'XP'],
+  [/(?<!Party )\blevel (\{|\d)/, 'Level, with a capital, before a number']];
+const TOLD = /^(data tables|village-archive\.js|hub-works\.js|village-visit\.js)$/; // tales, letters and what visitors say
+for (const [k, f] of texts) if (!TOLD.test(f)) for (const [re, say] of NAMES)
+  if (re.test(k)) errors.push(`js/${f}: '${k.slice(0, 80)}' has another name for a thing: write ${say}`);
+// a button is a sentence; capitals belong to names. Gold goes through gFmt (12,840g on every screen), as numbers in a slot do by themselves
+const NAMED = /\b(Camp|Level|Week|Roster|Roadside Stash|Stagecoach|Supplies|Road Gate|Notice Board|Signal Flare|Guild Hall|Blacksmith|Tavern|Abbey|Sanitarium|Archive|Mountain Road|Enter|HP|XP)\b/g;
+for (const f of files) { const s = read('js/' + f);
+  for (const m of s.matchAll(/\b(?:label|btn)[:=][^,\n]{0,60}?Tx\('([^'\n]+)'/g)) if (/\s\p{Lu}/u.test(m[1].replace(NAMED, 'x').replace(/[.!?:] \p{Lu}/gu, '')))
+    errors.push(`js/${f}:${lineOf(s, m.index)}  button '${m[1]}': only the first word and names take a capital`);
+  for (const m of s.matchAll(/\$\{[^{}`]*\}g(?![a-zA-Z])|\+ ?'g'/g))
+    errors.push(`js/${f}:${lineOf(s, m.index)}  a price put together by hand (${m[0].slice(0, 30)}): use gFmt()`); }
+
 const arg = process.argv.slice(2), todo = arg.find(a => a.startsWith('--todo='))?.slice(7);
 if (arg.includes('--list')) for (const [k, f] of texts) console.log(f + '\t' + k);
 else if (todo) {

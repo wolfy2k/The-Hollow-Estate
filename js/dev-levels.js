@@ -21,7 +21,7 @@ function devKeep(){ if(UI.screen!=='title')save(); const k=devKept(); if(k&&k.sa
 function devUndo(){ const k=devKept(); if(!k||!devIdle())return;
  confirmModal(`DEV: put the campaign back to Week ${k.week}, as it was before the first test? What happened since is forgotten.`,()=>{
   localStorage.setItem(SAVE_KEY,k.raw); localStorage.removeItem(DEVL_KEY); closeModal(); devLeave(); UI.vReturn=null; continueGame();
-  devMenuMount(); toast('DEV · back to Week '+k.week+', before the tests'); }); }
+  devMenuMount(); toast('DEV · back to Week '+k.week+', before the tests'); },'Put it back'); }
 function devKeepResults(){ localStorage.removeItem(DEVL_KEY); devMenuMount(); toast('DEV · the tests count: this is your campaign now'); }
 /* ---------- the jump ---------- */
 /** Nothing is moving that could finish on the next stage. */

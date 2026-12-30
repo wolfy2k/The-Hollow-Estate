@@ -11,8 +11,8 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
  if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player out of the village
  snowWake(); if(scr!=='hub')villageWalksEnd();
  if(UI.screen==='title')renderTitle();
- else if(UI.screen==='hub')renderVillage();
- else if(UI.screen==='expedition')renderExpedition();
+ else if(UI.screen==='hub')villageArrive();
+ else if(UI.screen==='expedition'){ void imgAll(); renderExpedition(); }
  if(fa&&scr!=='expedition'&&scr!=='title'){ const n=$$('#app [data-act]').find(e=>e.dataset.act===fa[0]&&e.dataset.a1===fa[1]&&e.dataset.a2===fa[2]);
   if(n&&n.focus)n.focus({preventScroll:true}); } }
 function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;applySettings();G=null;}
@@ -27,9 +27,9 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
   ${saveCorrupt&&!saved?`<p class="red" style="margin-top:14px;text-shadow:0 2px 8px #000">${
     Tx('The old ledger was damaged beyond reading. A clean one has been opened.')}</p>`:''}
   <p class="small" style="margin-top:16px;text-shadow:0 2px 8px #000">${
-    Tx('A gothic party RPG of lantern-light, stress and permadeath')} · ${Tx('progress is saved in this browser')}</p></div>
+    Tx('A gothic party RPG of lantern-light, stress and permadeath.')} ${Tx('Progress is saved in this browser.')}</p></div>
  ${uiFoot([saved&&{label:Tx('Continue — Week {week}',{week:saved.week}),act:'continueGame',tone:'primary'},
-   {label:Tx('New Campaign'),act:'newGame',tone:saved?'':'primary'},{label:Tx('How to Play'),act:'showHelp'},
+   {label:Tx('New campaign'),act:'newGame',tone:saved?'':'primary'},{label:Tx('How to play'),act:'showHelp'},
    {label:Tx('Settings'),act:'showSettings'}],{lead:true,cls:'title-bar'})}</div>`; }
 function titleParallax(e,el){ if(reducedMotion())return;
  const r=el.getBoundingClientRect();
@@ -38,16 +38,17 @@ function titleParallax(e,el){ if(reducedMotion())return;
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
 function newGame(){ audio(); SFX.bell();
  if(load()){ confirmModal(
-   Tx('Start a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); },
-   Tx('Start a new campaign')); return; }
+   Tx('Begin a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); },
+   Tx('Begin a new campaign')); return; }
  G=freshGame(); recClear(); G.stageSeen=0; G.salt=villageHash(G.roster.map(h=>h.name).join());
  applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
-   narratorModal(Tx('You have been elected reeve of a ruined village, chiefly because nobody else raised a hand. It has stood empty '
+   whenVillage(()=>narratorModal(
+     Tx('You have been elected reeve of a ruined village, chiefly because nobody else raised a hand. It has stood empty '
      +'for thirty winters. Four heroes are stamping their feet at the gate, only one road leads out, and somewhere along it waits a '
-     +'problem with excellent posture.'),Tx('To the Village')); } }
+     +'problem with excellent posture.'),Tx('To the village'))); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
- muted=!!G.muted; applySettings(); audio();
+ muted=!!G.muted; applySettings(); audio(); if(roadWait(continueGame)){ G=null; return; }
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
  else { if(G.expedition&&G.expedition.over){G.expedition=null;save();} UI.screen='hub'; }
  render(); }
@@ -61,7 +62,7 @@ function hubNarratorLine(){ const ls=questLocations().filter(l=>!l.prison||!pris
  const won=l=>{ const b=MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss'); return !!b&&bossWon(b); };
  const l=ls.find(x=>!x.prison&&!won(x))||ls.find(x=>x.prison),words=x=>PLACES[x.prison?'prison':x.id];
  return l?words(l).hubRead:words(ls[ls.length-1]).hubWon; }
-function exitToTitle(){ SFX.click(); closeModal(); save(); EXP=null;
+function exitToTitle(){ SFX.click(); closeModal(); saveAside(); EXP=null; stageCut();
  resetSceneAfterRun(); // left in the middle of a walk: Continue finds a stage at rest
  UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
@@ -112,32 +113,34 @@ function needsHouses(hs){ const r=[];
   if(!can.length)continue; const open=can.flatMap(h=>FORGE_KEYS[b].filter(k=>!heroUpWhy(h,k)).map(k=>heroUpCost(h,k)));
   r.push(houseNeed(b,`${what(nHeroes(can.length))} · ${Tx('from {x}g',{x:Math.min(...open)})}`)); }
  for(const u of upgradesReady())r.push(houseNeed(u.id,`${
-   Tx('Upgrade to level {x}',{x:shownHouseLevel(u.id)+1})} · ${resStr(upCost(u))}`,
+   Tx('Upgrade to Level {x}',{x:shownHouseLevel(u.id)+1})} · ${resStr(upCost(u))}`,
   {up:1,cost:resStr(upCost(u))}));
  return r; }
 /** Gold to spend elsewhere: buildings you can afford, spare trinkets someone can wear, curios you can pay for. */
 function needsSpend(hs,ready){ const r=[];
  const plans=villagePlansReady();
- if(plans.length)r.push(need('build',Tx('Build'),plans.map(b=>`${b.n} <span class="gold">${villageCost(b.id)}g</span>`).join(' · '),
+ if(plans.length)r.push(need('build',Tx('Build'),plans.map(b=>`${b.n} <span class="gold">${gFmt(villageCost(b.id))}</span>`).join(' · '),
   'hubBuild',null,{img:plans[0].img}));
  const spare=G.trinkets.filter(tid=>!G.roster.some(x=>x.trinkets.includes(tid)));
  const wearer=ready.find(h=>h.trinkets.length<2)||G.roster.find(h=>h.trinkets.length<2);
  if(spare.length&&wearer)r.push(need('trinkets',
-   Tx('Trinket chest'),Txn(spare.length,'<b>{n}</b> trinket nobody wears','<b>{n}</b> trinkets nobody wears'),
+   Tx('Spare trinkets'),Txn(spare.length,'<b>{n}</b> trinket nobody wears','<b>{n}</b> trinkets nobody wears'),
   'heroDetail',wearer.id,{hero:wearer}));
  const price=TUNE.shop.trinketPrice,sale=hs.shop&&G.gold>=price?shopOffer().length:0;
  if(sale)r.push(houseNeed('shop',`${Txn(sale,'<b>{n}</b> trinket for sale this week','<b>{n}</b> trinkets for sale this week')} · ${
    Tx('{price}g each',{price})}`));
  return r; }
 /** One tile: art, title, its lines, a chevron; the whole tile is the button. */
-function needTileHTML(g){ const ic=g.fig||(g.hero?portraitHTML(g.hero.cls):`<img class="need-art" src="assets/${g.img}.webp" alt="">`);
+function needTileHTML(g){ const ic=g.fig||(g.hero?portraitHTML(g.hero.cls):`<img
+  decoding="sync" class="need-art" src="assets/${g.img}.webp" alt="">`);
  const aria=esc((g.t+': '+g.lines.join('; ')).replace(/<[^>]+>/g,''));
  return `<div class="need${g.hot?' hot':g.lvl?' lvl':''}" role="button" tabindex="0" data-act="${g.a}"${g.a1!=null?` data-a1="${g.a1}"`:''}
   aria-label="${aria}"><span class="need-ic">${ic}</span><span class="need-txt"><b>${g.t}</b>
   ${g.lines.map(l=>`<span class="small">${l}</span>`).join('')}</span><span class="need-go" aria-hidden="true">›</span></div>`; }
 /** Houses whose only offer is an upgrade share one tile of chips (one per house). */
 function needUpsHTML(ups){ if(!ups.length)return '';
- return `<div class="need need-ups"><span class="need-ic"><img class="need-art" src="assets/${ups[0].img}.webp" alt=""></span>
+ return `<div class="need need-ups"><span class="need-ic"><img
+  decoding="sync" class="need-art" src="assets/${ups[0].img}.webp" alt=""></span>
   <span class="need-txt"><b>${Tx('Upgrades you can afford')}</b><span class="need-chips">${ups.map(u=>`<span class="need-chip" role="button"
    tabindex="0" data-act="hubTab" data-a1="${u.a1}">${u.t} <span class="small">${u.cost}</span></span>`).join('')}</span></span></div>`; }
 /** Compute grouped village action tiles, upgrade-only houses, ready count, and urgency. */
@@ -149,7 +152,7 @@ function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses
 /** The one piece of advice on the Notice Board: the first thing about this village that would make the next expedition safer. */
 function boardAdvice(){ const ready=G.roster.filter(heroReady),hs=villageHouses(),best=pathBest(),S=TUNE.stress;
  if(ready.length<4)return G.coach.length&&G.roster.length<rosterCap()
-  ?Tx('An expedition needs four heroes. Hire at the Stagecoach before you open the Road Gate.')
+  ?Tx('An expedition needs four heroes. Recruit at the Stagecoach before you open the Road Gate.')
   :Tx('Four heroes march, no fewer. Let the others finish their rest first.');
  const four=strongestParty().map(heroById).filter(Boolean),worn=four.filter(h=>h.stress>=S.near).sort((a,b)=>b.stress-a.stress)[0];
  if(worn)return ready.length>4&&ready.some(h=>!four.includes(h)&&h.stress<S.near)
@@ -178,7 +181,8 @@ function villageBoardHTML(notices){ const {tiles,ups}=villageNeeds(),now=tiles.f
    ||`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`):''}`; }
 /** A quest's goal in a few words (the line under its card). */
 function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?
-  Tx('Recover {need} relics',{need:m.need}):m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
+  Tx('Recover {need} relics',{need:m.need})
+ :m.objective==='captive'?Tx('Defeat {foeShort}, free the prisoner',{foeShort:m.foeShort}):m.objective==='boss'?place(m).bossGoal
  :Tx('Explore {need} of {rooms} rooms',{need:m.need,rooms:m.rooms}); }
 /** When the next notice is pinned, spoiler-free ('' when every notice is up). */
 function questNextLine(){ const q=G.quests,next=nextTimedQuest();
@@ -186,14 +190,14 @@ function questNextLine(){ const q=G.quests,next=nextTimedQuest();
   return Txn(n,'Next notice after {n} more expedition.','Next notice after {n} more expeditions.'); }
  const l=questLocations().find(x=>questSchedule(x).some(e=>e.how==='boss'&&!q.revealed.includes(e.id))); if(!l)return '';
  const n=Math.max(0,questTune(l).bossEstateDone-questDoneAt(l));
- return n?Txn(n,'One last notice waits: {n} more mission at {place}.','One last notice waits: {n} more missions at {place}.',{place:l.n.replace(/^The /,'the ')}):
+ return n?Txn(n,'One last notice waits: {n} more quest at {place}.','One last notice waits: {n} more quests at {place}.',{place:l.n.replace(/^The /,'the ')}):
    Tx('One last notice will be pinned soon.'); }
 /** One pinned quest: name, NEW, danger bars, text, goal and reward, Embark (opens the Road Gate with it chosen). */
 function questCardHTML(m,fresh){
  return `<div class="nb-card${fresh?' fresh':''}"><div class="nb-top"><b class="nb-n">${m.n}</b>
    ${fresh?`<span class="nb-new">${Tx('NEW')}</span>`:''}<span class="spacer"></span>${levelBars(m.tier,3,Tx('Danger'))}</div>
   <p class="small nb-d">${m.d}</p>
-  <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${missionReward(m)}g</span></span>
+  <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${gFmt(missionReward(m))}</span></span>
    ${uiBtn({size:'sm',label:Tx('Embark'),act:'embarkQuest',a1:m.id,aria:Tx('Embark on {x}',{x:esc(m.n)})})}</div></div>`; }
 /** The notices: posted quests still to be won, by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the
  *  first find. Won quests are repeated from the Road Gate only (owner 2026-12-26). */

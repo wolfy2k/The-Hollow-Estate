@@ -15,7 +15,8 @@ const TUNE={
   strayChance:.25             // Pitch Black on the road: a will-o'-wisp leads the party to another board than the one chosen
  },
  combat:{
-  skillPct:10, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level
+  skillPct:10, // Guild Hall training: +% to a hero's damage, bleed and blight per level
+  skillHealPct:5, // the same for healing
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotResMax:75,            // a hero's bleed / blight resist never rises above this, however much stacks
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.4, // share of foe attacks aimed at the most hurt or marked hero (else random)

@@ -62,9 +62,12 @@ function sumGroundTile(band,h){ const low=SUM_CREST+pathUp()+pathDn(),kind='grou
   for(const [n,[x,y,i]] of D.entries()){ if(n%9===8)yield; const l=(60+190*y/H)*(.6+.7*extHash(i*7.1)); // wind-carved drifts, far to near
    for(const o of [-w,0,w])sumSastruga(q,x+o,y,l,l*(.055+.05*extHash(i*2.9))); }
   yield; sumHareTracks(q,w,H,low+7); yield;
+  const dock=H-40-L.dockRef; // nothing dark grows where the bar's words lie over the snow: the bar is glass
   for(let i=0;i<band*2;i++){ const x=extHash(i*9.3+band)*w,y=low+14+extHash(i*4.9)*(H-low-34),r=5+9*(y/H)*(.6+.6*extHash(i));
+   if(y>dock)continue;
    sumBoulder(q,x,y,r,i*5+band); } // a few small stones, only higher up
   for(let c=0;c<(band===2?3:8);c++){ const x=extHash(c*6.7+1)*w,y=low+12+extHash(c*8.3)*(H-low-32),n=2+Math.floor(extHash(c*2.2)*4);
+   if(y>dock)continue;
    oilDab(q,x,y+2,18+22*y/H,4+4*y/H,'24,34,58',.3); // grass in clumps, standing in its own hollow
    for(let k=0;k<n;k++)sumTuft(q,x+(k-n/2)*(6+9*y/H),y+(extHash(c+k*3)-.5)*8*y/H,(8+17*(y/H))*(.7+.5*extHash(c*5+k)),c*11+k); }
   sumTrail(q,w,SUM_CREST,low);

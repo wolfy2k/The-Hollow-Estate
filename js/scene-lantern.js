@@ -68,7 +68,7 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
 function lightAlertsOn(){ return settings().lightAlerts!==false; }
 function toggleLightAlerts(){ SFX.click(); settings().lightAlerts=!lightAlertsOn();
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(settings())); }catch(e){}
- save(); updateHUD(); }
+ saveAside(); updateHUD(); }
 /** Open/close the lantern panel; it shares the map's panel, so opening one closes the other. */
 function toggleLight(){ roadPanel('lightOpen'); }
 registerFns({toggleLight,toggleLightAlerts});

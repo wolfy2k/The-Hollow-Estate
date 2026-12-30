@@ -46,7 +46,6 @@ const ACTIONS={
  narratorModalBtn:()=>{ if(_narratorCb)_narratorCb(); else closeModal(); },
  hideGuide:()=>hideGuide(),
  closeModalRender:()=>{ closeModal(); render(); },
- closePreview:()=>{ setPreview(''); updateHUD(); },
  mapMove:id=>{ toggleMap(); moveToRoom(id); },
  setSort:k=>{ UI.sort=k; render(); },
  pickMission:id=>{ UI.mission=id; const mm=MISSIONS.find(x=>x.id===id);

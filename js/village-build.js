@@ -66,7 +66,7 @@ onCanvasesLost(()=>{ _vThumbs.clear(); villageThumbs(); });
 /** Plan tray over the map, three columns on a phone: each plan with its price, what is missing and what it gives. */
 function villageTrayHTML(){ return villageTrayPlans().map(p=>{ const no=p.why||(p.short?Tx('{x}g short',{x:p.short}):'');
  const tag=p.built?`✓ ${Tx('Built')}`:p.site?Tx('Ready next week'):`${
-  p.c?wasNow(p.full+'g',p.c+'g'):Tx('Free')}${no?` <small>${no}</small>`:''}`;
+  p.c?wasNow(gFmt(p.full),gFmt(p.c)):Tx('Free')}${no?` <small>${no}</small>`:''}`;
  return `<button class="btn-flat vplan${p.built||p.site?' built':''}" ${no||p.built?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
   +`<canvas data-img="${p.img}" aria-hidden="true"></canvas><b>${p.n}</b><span class="vplan-t">${tag}</span>`
   +`<span class="vplan-d">${p.d}</span></button>`; })
@@ -112,11 +112,11 @@ function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.u
  if(id&&id===villageSiteId())return villageJobStop(); // nothing stands yet, everything comes back
  if(worksIsSite(id))return worksDemolishAsk(id);
  if(!b)return; SFX.click();
- confirmModal(x?Tx('Demolish the {house}? You keep its charter and its upgrades: raise it again for free and it returns at level {x}.',
+ confirmModal(x?Tx('Demolish the {house}? You keep its charter and its upgrades: raise it again for free and it returns at Level {x}.',
   {house:b.n,x:x+1}):Tx('Demolish the {house}? Its charter stays with you, so raising it again costs nothing.',{house:b.n}),()=>{
   if(villageDemolish(id)){ UI.vSel=null; SFX.creak(); SFX.fall(); renderVillage(); toast(
-    x?Tx('You pulled down the {house}. You keep the charter and level {x}.',{house:b.n,x:x+1})
-     :Tx('You pulled down the {house}. You keep the charter.',{house:b.n})); } },Tx('Demolish')); }
+    x?Tx('You demolished the {house}. You keep the charter and Level {x}.',{house:b.n,x:x+1})
+     :Tx('You demolished the {house}. You keep the charter.',{house:b.n})); } },Tx('Demolish')); }
 function villageGateLock(){ SFX.deny(); toast(Tx('The Road Gate is part of the road. It cannot be moved or demolished.')); }
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */
 function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs*(UI.vZoom||1);

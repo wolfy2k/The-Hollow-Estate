@@ -22,17 +22,18 @@ function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(
   :!villageHouses()[U.b]?Tx('Build the {house} ({cost}g)',{house:b.n,cost:villageCost(U.b)}):h[key]>=heroUpMax(key)?Tx('Max level')
   :G.gold<cost?Tx('Need {cost}g',{cost}):''; }
 /** What the next level of `key` gives a hero: the same heroStats, one level higher. */
-function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),d=hitRange(st),d2=hitRange(n),pc=v=>(v>=0?'+':'')+v;
- return {weapon:Tx('DMG {x}–{x2} → {x3}–{x4}',{x:d[0],x2:d[1],x3:d2[0],x4:d2[1]}),
+function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),d=hitRange(st),d2=hitRange(n),C=TUNE.combat,s=h.skill;
+ return {weapon:Tx('Damage {x}–{x2} → {x3}–{x4}',{x:d[0],x2:d[1],x3:d2[0],x4:d2[1]}),
   armor:`${Tx('HP {maxHp} → {maxHp2}',{maxHp:st.maxHp,maxHp2:n.maxHp})} · ${
-    Tx('Dodge {dodge} → {dodge2}',{dodge:st.dodge,dodge2:n.dodge})} · ${Tx('PROT {prot}% → {prot2}%',{prot:st.prot,prot2:n.prot})}`,
-  skill:Tx('Damage, healing, bleed and blight {pc}% → {pc2}%',{pc:pc(st.dmgPct),pc2:pc(n.dmgPct)})}[key]; }
+    Tx('Dodge {dodge} → {dodge2}',{dodge:st.dodge,dodge2:n.dodge})} · ${Tx('Protection {prot}% → {prot2}%',{prot:st.prot,prot2:n.prot})}`,
+  skill:`${Tx('Damage, bleed and blight +{pc}% → +{pc2}%',{pc:s*C.skillPct,pc2:(s+1)*C.skillPct})} · ${
+    Tx('Healing +{pc}% → +{pc2}%',{pc:s*C.skillHealPct,pc2:(s+1)*C.skillHealPct})}`}[key]; }
 /** Buy the next level of `key` for a hero; refreshes the open page (a village page redraws itself on render). */
 function heroUp(id,key,say=null){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h,key);
- G.gold-=cost; h[key]++; if(key==='armor')h.hp=Math.min(maxHp(h),h.hp+3); SFX.coin(); save();
+ G.gold-=cost; keepWounds(h,()=>{ h[key]++; }); SFX.coin(); save();
  SFX[key==='skill'?'slash':'anvil']();
  const page=!!$('#modal-root .vmodal'); spentGold(); if(!page)heroDetail(id);
- toast(`−${cost}g · ${say?say({...heroT(h),lvl:h[key]}):''}`); }
+ toast(`−${gFmt(cost)} · ${say?say({...heroT(h),lvl:h[key]}):''}`); }
 /** Why a hero cannot level up now ('' = can): not enough XP, max level, or away on the road. */
 function levelUpWhy(h){ return !xpProgress(h)?Tx('Max level'):!levelReady(h)?Tx('Not enough XP yet')
  :G.expedition&&G.expedition.party.includes(h.id)?Tx('Away on the road'):''; }
@@ -50,7 +51,7 @@ function levelUpDearer(h){ const m=TUNE.shop.gearLevelMult,at=l=>m[clamp(l,0,m.l
  return Math.round((at(h.level+1)/at(h.level)-1)*100); }
 /** The Level up button: raise one level (the new HP comes filled), then a short flourish on the hero page. */
 function levelUpHero(id){ const h=heroById(id); if(!h||levelUpWhy(h))return;
- const hp0=maxHp(h); h.level++; h.hp=Math.min(maxHp(h),h.hp+maxHp(h)-hp0);
+ keepWounds(h,()=>{ h.level++; });
  if(h.level===maxHeroLevel())bookNote('top',{n:h.name,l:shownLevel(h)});
  SFX.fanfare(); save(); render(); heroDetail(id,'again');
  const head=$('#modal-root .hp-head'); if(head){ void head.offsetWidth; head.classList.add('lvl-flash'); } // again, also twice in a row
@@ -71,8 +72,8 @@ function spentGold(){ popRes('gold'); render(); }
 function upWeapon(id){ heroUp(id,'weapon',p=>Tx('{h}’s weapon is now +{lvl}',p)); }
 function upArmor(id){ heroUp(id,'armor',p=>Tx('{h}’s armour is now +{lvl}',p)); }
 function upSkill(id){ heroUp(id,'skill',p=>Tx('{h}’s skill training is now +{lvl}',p)); }
-function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();h.trinkets.push(tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');const t=TRINKETS.find(x=>x.id===tid);toast(Tx('{h} equips {x}',{...heroT(h),x:t?t.n:Tx('a trinket')}));}
-function unequipTrinket(id,tid){const h=heroById(id);SFX.click();h.trinkets=h.trinkets.filter(x=>x!==tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');}
+function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();keepWounds(h,()=>h.trinkets.push(tid));save();heroDetail(id,'again');const t=TRINKETS.find(x=>x.id===tid);toast(Tx('{h} equips {x}',{...heroT(h),x:t?t.n:Tx('a trinket')}));}
+function unequipTrinket(id,tid){const h=heroById(id);SFX.click();keepWounds(h,()=>{h.trinkets=h.trinkets.filter(x=>x!==tid);});save();heroDetail(id,'again');}
 /** Dismiss is confirmed on the hero page itself (no dialog over the dialog): ask, then Yes or Keep. */
 function dismissHero(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.heroAsk=id; heroDetail(id,'again');
  const q=$('.hp-dismiss'); if(q)q.scrollIntoView({block:'nearest'}); } // the question is taller than the button it replaces
@@ -82,13 +83,13 @@ const dismissCost=h=>TUNE.shop.dismissPerLevel*(h.level+1);
 function dismissYes(id){ const h=heroById(id); if(!h||h.work||UI.heroAsk!==id||G.gold<dismissCost(h))return; UI.heroAsk=null;
  const cost=dismissCost(h); G.gold-=cost; G.roster=G.roster.filter(x=>x.id!==id); bookNote('left',{n:h.name});
  SFX.creak(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${Tx('{h} leaves the village',heroT(h))}`); }
+ toast(`−${gFmt(cost)} · ${Tx('{h} leaves the village',heroT(h))}`); }
 /** Price of shuffling this week's arrivals: rises with every shuffle in the week, resets with the week. */
 const shuffleCost=()=>TUNE.shop.shuffleStep*((G.coachRolls||0)+1);
 /** Pay to send the coach away and have a fresh set of arrivals roll at once. */
 function shuffleCoach(){ const cost=shuffleCost(); if(!(G.village&&G.village.houses&&G.village.houses.coach)||G.gold<cost)return;
  G.gold-=cost; G.coachRolls=(G.coachRolls||0)+1; G.coach=[]; refreshCoach(); SFX.bell(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${Tx('new arrivals step off the coach')}`); }
+ toast(`−${gFmt(cost)} · ${Tx('new recruits step off the coach')}`); }
 function rosterLine(){ const names={};
  G.roster.forEach(h=>{ const n=CLASSES[h.cls].name; names[n]=(names[n]||0)+1; });
  const have=Object.entries(names).map(([n,c])=>n+(c>1?' ×'+c:'')).join(', ');
@@ -101,7 +102,7 @@ function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.
  G.coach.splice(i,1); UI.coachHero=(G.coach[i]||G.coach[i-1]||{}).id; UI.coachOpen=false; // the next one off the coach; a phone: the list
  G.gold-=cost; G.roster.push(h); bookNote('hire',{n:h.name,c:h.cls});
  const gift=visitGift(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
- toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
+ toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${gFmt(cost)} · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
   +(gift?' · '+Tx('the widow’s gift: a +{n} weapon',{n:gift}):'')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, pickSkill, shuffleCoach,

@@ -53,7 +53,7 @@ function destInfo(dest){
 function destTabHTML(dest){ const i=destInfo(dest),sel=curDest()===dest,n=destMissions(dest).length;
  return `<div class="dest-tab ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
   data-act="pickDest" data-a1="${dest}" aria-label="${Tx('Choose {i}',{i:i.n})}">
-  <img class="dt-art" src="assets/${i.art}.webp" alt="">
+  <img decoding="sync" class="dt-art" src="assets/${i.art}.webp" alt="">
   <span class="dt-txt"><b>${i.n}</b><small>${dest==='road'?
     pathBest()?Tx('Camp {pathBest} reached',{pathBest:pathBest()}):Tx('No camp reached yet'):
     Txn(n,'{n} quest','{n} quests')}</small></span></div>`; }
@@ -69,10 +69,11 @@ function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.m
 function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFit(mm,ids):null,fi=f?FIT_LABELS.indexOf(f.label):-1;
  return `<div class="panel mission-card ${picked?'picked':''}" tabindex="0" role="button"
    aria-pressed="${picked}" data-act="${act}" data-a1="${mm.id}">
-  <div class="mc-top"><h3>${mm.n}</h3><b class="gold" title="${Tx('Reward')}">${missionReward(mm)}g</b></div>
+  <div class="mc-top"><h3>${mm.n}</h3><b class="gold" title="${Tx('Reward')}">${gFmt(missionReward(mm))}</b></div>
   <p class="small mc-desc">${mm.d}</p>
   <p class="small mc-meta"><span>${
-    place(mm).narr==='summit'?Txn(mm.rooms,'{n} clearing','{n} clearings'):Txn(mm.rooms,'{n} room','{n} rooms')} · ${
+    place(mm).narr==='summit'?Txn(mm.rooms,'{n} clearing in all','{n} clearings in all')
+     :Txn(mm.rooms,'{n} room in all','{n} rooms in all')} · ${
     mm.rooms<=8?Tx('length::short'):mm.rooms<=10?Tx('length::medium'):Tx('length::long')}</span>${f?`<span class="mc-fit fit-${fi}" title="${Tx('How the foes match this party')}">${
     f.label}</span>`:''}${missionRecText(mm)}</p>
   ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
@@ -185,8 +186,8 @@ function embarkModal(){ villageShutBoard(); // it shows the same quests and need
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
  const extMode=m.mode==='exterior';
- const camp=startCampChoice(),goLbl=!extMode?Tx('Embark')
-  :Tx('Take the Road')+(camp>0?`<small>${Tx('from Camp {k}',{k:camp})}</small>`:'');
+ const camp=startCampChoice(),goLbl=!extMode?`${Tx('Embark')}<small>${m.n}</small>`
+  :Tx('Take the road')+(camp>0?`<small>${Tx('from Camp {k}',{k:camp})}</small>`:'');
  modal(`<div class="vmodal vembark" data-vh="embark">
   ${uiHead(Tx('Road Gate'),{art:'v-gate'})}
   ${homeStripHTML()}

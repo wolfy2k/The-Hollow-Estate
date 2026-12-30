@@ -81,8 +81,9 @@ function closeModal(){ if(replayMini())replayDrop(); // it plays in the window t
  const r=_modalOpener; _modalOpener=null;
  if(had&&r&&r.isConnected&&r.focus&&!r.disabled)try{ r.focus({preventScroll:true}); }catch(e){} }
 let _confirmCb=null;
-/** Ask before something that cannot be undone. `yes` names what the button does; the way back holds the focus, so Enter is safe. */
-function confirmModal(msg,cb,yes=Tx('Yes, do it')){ _confirmCb=cb;
+/** Ask before something that cannot be undone. `yes` names what the button does ("Flee", never "Yes");
+    the way back holds the focus, so Enter is safe. @param {string} msg @param {() => void} cb @param {string} yes */
+function confirmModal(msg,cb,yes){ _confirmCb=cb;
  modal(`${uiHead(Tx('Are you certain?'))}<p>${msg}</p>
  ${uiFoot([{label:Tx('No, go back'),act:'closeModal',attrs:'data-focus'},{label:yes,act:'confirmYes',tone:'primary'}])}`,'',true); }
 let _narratorCb=null;
@@ -91,7 +92,7 @@ function narratorModal(line,btn=Tx('Continue'),cb=null){ _narratorCb=cb; modal(`
 function showExpeditionMenu(){ SFX.click();
  // the phone top bar keeps only the place and the camp pips: the rest of the road status lives here
  const status=EXP&&isExterior()?`<p class="small">${esc(mission().n)} · ${esc(campHudText(EXP.map.rooms[EXP.room]))}</p>`:'';
- modal(`${uiHead(Tx('Expedition Menu'))}${status}<div class="btn-list expedition-menu">${uiBtn({label:Tx('How to play'),act:'showHelp',flat:true})}
+ modal(`${uiHead(Tx('Expedition menu'))}${status}<div class="btn-list expedition-menu">${uiBtn({label:Tx('How to play'),act:'showHelp',flat:true})}
   ${uiBtn({label:Tx('Settings'),act:'showSettings',flat:true})}
   ${uiBtn({label:Tx('Sound: {x}',{x:muted?Tx('off'):Tx('on')}),act:'toggleMuteScene',flat:true})}${fsBtn({flat:true},true)}</div>
  ${uiFoot([{label:Tx('Back to expedition'),act:'closeModal',tone:'primary',attrs:'data-focus'}])}`); }
@@ -116,7 +117,7 @@ function showSettings(){ SFX.click(); const st=settings(); if(!$('.set-list'))ch
     pressed:Math.abs((st.text||1)-v)<.01})),Tx('Text size'),'set-wide')}</div>
   ${setRowHTML(Tx('Reduced motion'),!!st.motion,on=>({act:'setSetting',a1:'motion',a2:on}),
     Tx('Calms snow, shake and drifting art.'))}
-  ${setRowHTML(Tx('First-run guidance'),!(st.tutOff||(G&&G.tutDone)),on=>({act:'setTutSetting',a1:on}),
+  ${setRowHTML(Tx('First-time guidance'),!(st.tutOff||(G&&G.tutDone)),on=>({act:'setTutSetting',a1:on}),
     Tx('First steps in the village, prompts on the first expedition.'))}
   ${setRowHTML(Tx('Narration'),st.narration!==false,on=>({act:'setSetting',a1:'narration',a2:on}),
     Tx('The italic story lines. Screen readers still hear them.'))}
@@ -141,12 +142,12 @@ function setSoundLevel(k,v){ if(k!=='music'&&k!=='sfx')return; settings()[k]=+v;
 function langRowHTML(){ const all=Object.entries(LANGS); if(all.length<2)return '';
  return `<div class="set-row"><span class="set-lab">${Tx('Language')}</span>${
   uiPick(all.map(([k,n])=>({label:n,act:'setLang',a1:k,pressed:k===LANG,attrs:`lang="${k}"`})),Tx('Language'),'set-wide')}</div>`; }
-function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); save(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
- if(k==='text'&&UI.screen==='hub')render(); // the top bar picks its rows by text size
+function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); saveAside(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
+ if(k==='text'){ if(UI.screen==='hub')render(); else if(EXP)hudFit(); } // the top bar picks its rows and its title's size by it
  showSettings(); }
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
- if(G){G.tutDone=!on; if(on)G.tut={}; save();} if(!on)guideReset(); if(UI.screen==='hub')render(); showSettings(); }
+ if(G){G.tutDone=!on; if(on)G.tut={}; saveAside();} if(!on)guideReset(); if(UI.screen==='hub')render(); showSettings(); }
 function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags
@@ -158,7 +159,7 @@ function tut(key,text,here=false){ if(!G||G.tutDone||replaying()||settings().tut
  if(G.tut[key])return false;
  if(key==='combat'&&G.seenCombat)return false;
  if(key==='curio'&&G.seenCurio)return false;
- G.tut[key]=true; save(); guide(text,here); return true; }
+ G.tut[key]=true; saveAside(); guide(text,here); return true; }
 /** Help: where it all begins, the week, the controls. */
 function helpStart(){ return [
    Tx('You are the reeve of a ruined village beneath the mountain, elected because nobody else raised a hand. Start with '
@@ -167,13 +168,13 @@ function helpStart(){ return [
      +'discover places and their quests: the Hollow Estate first, others further up the road. Each has a master, and beating one wins '
      +'a <b>seal</b>.'),
    Tx('<b class="gold">A week</b> passes with every expedition, and the builders finish one job in it: a new house, an upgrade, or a '
-     +'worksite. Give them work before you march. Heroes earn XP from the battles they win, and more for '
+     +'worksite. Give them work before you march. Heroes earn XP from the fights they win, and more for '
      +'riding home from a camp or completing a quest (not after a Signal Flare or a retreat): raise their level on their '
      +'page in the Roster, their gear at the Blacksmith and their skills at the Guild Hall. A <b>worksite</b> outside the village '
      +'brings gold or supplies, or trains a hero, every week somebody works there. There is room for two of the three, and while one '
      +'stands you may also spend a week at home. Now and then <b>somebody waits</b> at the Notice Board, or by the gate fire, with a choice '
      +'for you: they are gone the next week.'),
-   Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In combat, choose a '
+   Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In a fight, choose a '
      +'skill{kbd2}, then tap a glowing target. {kbd3} With no skill chosen, tap any figure '
      +'to read about it. The preview shows damage, hit and crit chances before you commit. Tap during an '
      +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
@@ -192,11 +193,11 @@ function helpRoad(){ return [
    Tx('<b class="gold">The road pays by the camp:</b> every camp you reach puts gold in the pack, and each one pays more than the '
      +'last, as do the fights and finds beyond it. The foes grow with it. One expedition climbs {runCamps} camps from where it starts; a camp '
      +'you have reached is a place to start from next time.',{runCamps:TUNE.exterior.runCamps}),
-   Tx('<b class="gold">Getting home:</b> <b>Ride Home</b> at any camp keeps everything you carry. A <b>Signal Flare</b> does the same '
+   Tx('<b class="gold">Getting home:</b> <b>Ride home</b> at any camp keeps everything you carry. A <b>Signal Flare</b> does the same '
      +'from a quiet crossroads away from the village edge, once any roadside encounter is finished. <b>Retreat</b> between fights '
      +'drops <b>{pct}% of carried gold</b> and adds {retreatStress} stress. If the party falls, on the road or '
-     +'in any place off it, <b>everything carried is lost</b>. In a place off the road, retreat costs the same stress and keeps loot, '
-     +'but forfeits the quest '
+     +'in any place off it, <b>everything carried is lost</b>. In a place off the road, retreat costs the same stress and '
+     +'keeps your spoils, but forfeits the quest '
      +'reward.',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})]; }
 /** Help: ranks, shadows, fleeing, death. */
 function helpFight(){ return [
@@ -224,7 +225,7 @@ function helpFight(){ return [
      +'<b>Death is permanent.</b> The graveyard keeps the names.')]; }
 /** Help: stress. */
 function helpNerve(){ return [
-   Tx('<b class="gold">Stress</b> is a second health bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
+   Tx('<b class="gold">Stress</b> is a second HP bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '
      +'most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span '
      +'class="tealc">virtue</span>. At {max2} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions: the '
@@ -246,7 +247,7 @@ function helpLight(){ return [
 const HELP={start:[Tx('Start'),helpStart],road:[Tx('Road'),helpRoad],fight:[Tx('Fights'),helpFight],
  nerve:[Tx('Stress'),helpNerve],light:[Tx('Light'),helpLight]};
 function showHelp(ch='start'){ const at=HELP[ch]?ch:'start',was=$('#modal-root .help-ch'); SFX.click();
- modal(`<div class="help-ch" data-ch="${at}">${uiHead(Tx('How to Play'))}
+ modal(`<div class="help-ch" data-ch="${at}">${uiHead(Tx('How to play'))}
  ${uiPick(Object.keys(HELP).map(k=>({label:HELP[k][0],act:'showHelp',a1:k,pressed:k===at,size:'sm'})),Tx('Chapters'),'help-pick')}
  ${HELP[at][1]().map(p=>`<p style="margin:12px 0">${p}</p>`).join('')}
  ${uiPageFoot(Tx('Understood'))}</div>`,'showHelp');
@@ -261,7 +262,7 @@ function maybeAskMotion(){ const st=settings();
  el.innerHTML=`<p>${Tx('Your system asks for less motion. Calm the snow, screen shake and drifting art?')}</p>
   ${uiFoot([{label:Tx('Keep motion'),act:'answerMotion',a1:false},{label:Tx('Reduce motion'),act:'answerMotion',a1:true,tone:'primary'}])}`;
  document.body.appendChild(el); }
-function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=true; st.motionAsked=true; applySettings(); save();
+function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=true; st.motionAsked=true; applySettings(); saveAside();
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(st))}catch(e){}
  const el=$('.motion-ask'); if(el)el.remove(); toast(on?Tx('Reduced motion is on — change it any time in Settings.'):
    Tx('Motion kept — Settings can calm it any time.')); }

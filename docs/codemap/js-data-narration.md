@@ -1,4 +1,4 @@
-# js/data-narration.js · 208 lines
+# js/data-narration.js · 213 lines
 Narrator lines, barks and non-repeating line picker.
-Consts: NARR:6 BARKS:195
-Functions: narrKey:201 pickNarr:203
+Consts: NARR:6 BARKS:200
+Functions: narrKey:206 pickNarr:208
