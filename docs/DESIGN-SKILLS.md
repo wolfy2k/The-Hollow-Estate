@@ -1,7 +1,7 @@
 # Heroes and skills, redefined
 
 The heroes and their skills as they are in the game (built 2026-12-23, reworked 2026-12-28; tables checked against `js/data-classes.js` on 2026-12-30). Read it before changing a skill.
-Sections 2 and 6 are measurements from the time of the change; today's pace of the campaign is in `docs/BALANCE-DATA.md`.
+Sections 2, 4 and 6 are measurements from the time of the change; today's pace of the campaign is in `docs/BALANCE-DATA.md`.
 
 ## 1. What changed
 
@@ -11,32 +11,16 @@ The old skills were not badly tuned, they were badly *structured*: most turns ha
 - **Four skills in a fight, never more:** three at Level 1, a fourth from Level 3. The special and one more are always carried; the other two places are chosen from three skills at Level 3 and four at Level 5 (since 2026-12-28).
 - **Shared rules** give the player something to decide: limits, combos, protection, block and numbers that grow.
 
-## 2. What was wrong (measured before the change)
+## 2. What was wrong, so it does not come back
+Measured before the change with three players (first button, sensible, one that plays every option forward). The full tables are in the git history of this file.
 
-Measured with a fast copy of the combat rules, checked against `npm run sim -- fights` (12 pairs of rows, HP lost within 0-2 points).
-Three players: **first button** (first usable skill, first foe), **sensible** (weighs each skill for this turn), **strong** (plays every option forward in random futures).
-
-| Starting party, HP lost per fight (rounds) | First button | Sensible | Strong |
-|---|---|---|---|
-| Level 2, after camp 5 | 27% (5.7) | 23% (5.1) | **5% (12.9)** |
-| Level 3, after camp 10 | 39% (7.1) | 31% (6.1) | **12% (15.3)** |
-| Level 4, after camp 20 | 31% (6.5) | 26% (5.6) | **10% (13.8)** |
-
-1. **Thinking hardly pays.** Choosing skills sensibly saves 4-8 points of HP over pressing the first button.
-2. **Stalling pays hugely.** Heals and stuns have no limit, so the strong player drags the fight to 13-15 rounds and walks away nearly whole.
-   That also undermines the road, which is built on wounds adding up.
-3. **Healers only heal.** With all five skills open, the strong player's Cantor presses Mending Hymn on 64% of turns, the Nun Turn the Glass on 60%, the Pilgrim one of two heals on 61%.
-4. **16 of 60 skills are close to dead** (8% of turns or less in both test runs): Hold the Line, Hook & Drag, Last Rites, Heartfreeze, Incendiary, Dirge of Frost, Sanctuary,
-   Antler Gore, Rut Call, Pavise Wall, Cross-Staff, Bloodglass, The Last Hour, Crown of Thorns, Cinder Rain, Reel In.
-5. **Self-buffs lose damage.** Crown of Thorns costs a whole attack and gives +30% on *one* attack. Rut Call costs one and gives +25% on two.
-6. **There is no tank.** Foes pick targets at random or by lowest HP. The Knight and the Hussite take 28-29% of the blows, barely more than an even share among four. Nothing lets them stand in the way.
-7. **Heroes do not work together.** The only link is Mark (+25% damage from everyone), and a mark that deals no damage needs about four more hits on the same foe to earn back its turn.
-8. **The classes repeat each other.** 7 of 12 have a stun, 6 a bleed, 6 a heal, 10 of the 60 skills are plain attacks.
-9. **Bleed, blight and heals fade.** They are fixed numbers: a full 3x3 bleed is worth 82% of a weapon hit on a new hero and 30% at Level 6. Mending Hymn falls from 19% to 15% of a front hero's HP.
-10. **The back line runs dry.** A last foe always stands in rank 1, where Crossbow Bolt, Ice Shard, Harpoon Throw and Bloodglass cannot reach. In the starting party a quarter of all turns against the last foe have no attack to use.
-11. **Two faults in the rules, whatever we decide:**
-    - The stun chance on screen ignores the foe's resistance. Lantern Bash says 65% on Krakonoš; the real chance is 5%.
-    - A foe can be stunned again every round. Winter's Grasp alone takes 42% of a lone Frost Ghoul's turns.
+1. **Thinking hardly paid** (4-8 points of HP) and **stalling paid hugely**: heals and stuns had no limit, so the strong player dragged fights to 13-15 rounds and left nearly whole. Hence limits and rests.
+2. **Healers only healed** (60 % of their turns) and 16 of 60 skills were close to dead (8 % of turns or less).
+3. **Self-buffs lost damage:** a buff that costs a whole attack must give back more than one.
+4. **Nobody could stand in the way**, and the only link between heroes was Mark. Hence guard, taunt, combos.
+5. **Fixed numbers fade:** bleed, blight and heals are shares now, never plain numbers.
+6. **The back line ran dry** against the last foe, who always stands in rank 1: every back-line hero needs an attack that reaches it.
+7. **The screen lied** about stuns (a foe's resistance was left out), and a foe could be stunned again every round. Hence the true chance and Dazed.
 
 ## 3. The shared rules, and where the player sees them
 
@@ -231,34 +215,19 @@ Stun: Knight, Witch, Nun, Harpooner → Witch. Under half HP: anyone → Knight,
 Nobody has played this by hand; the owner asked for simulation only. Three kinds of simulated player measured it. Fun itself cannot be simulated, only its ingredients:
 is there a decision to make, does it change from turn to turn, does thinking pay, do heroes help each other, is there an answer to what the foe announces.
 
-**Ingredients of fun** (a player that tries every option out before each turn, about 40 seconds of play per row, random parties):
+| Level 4, a player that tries every option before each turn | Old | New |
+|---|---|---|
+| Most-pressed skill is the best choice | 38-40% | 33% |
+| Best choice is the same as last turn | 30-32% | **15%** |
+| Foes' announced blows answered | 26-27% | **59%** |
+| Turns spent on the last foe left | 34-37% | 24% |
+| Rounds per fight | 8.4-8.6 | 6.3 |
 
-| | Old, Level 4 | New, Level 4 | Old, Level 6 | New, Level 6 |
-|---|---|---|---|---|
-| Most-pressed skill is the best choice | 38-40% | 33% | 43% | 36% |
-| Best choice is the same as last turn | 30-32% | **15%** | 34% | **12%** |
-| Foes' announced blows answered | 26-27% | **59%** | 31% | **56%** |
-| Turns spent on the last foe left | 34-37% | 24% | 33% | 25% |
-| Rounds per fight | 8.4-8.6 | 6.3 | 6.5 | 5.8 |
-
-**What got worse:** pressing a random skill is punished a little less than before (1.4-1.7 points of HP instead of 1.4-2.7), because there are fewer useless skills to press.
-Close calls (a hero under 25% HP) fell from 50-57% to 41% of fights at Level 4.
-
-**Difficulty is unchanged, fights are shorter.** Sensible player, all 495 possible parties, the real game code:
-
-| Fight | HP lost, old → new | Won, old → new | Rounds, old → new | Gap between best and worst class, old → new |
-|---|---|---|---|---|
-| Level 2, after camp 5 | 24% → 23% | 99% → 100% | 6.3 → 4.4 | 16 → 8 points |
-| Level 4, after camp 15 | 29% → 28% | 99% → 99% | 6.7 → 5.5 | 16 → 12 |
-| Steward, Level 4 | 28% → 28% | 98% → 100% | 10.3 → 6.4 | 26 → 14 |
-| Perkmistr, Level 5 | 63% → 62% | 89% → 96% | 19.0 → 12.5 | 26 → 17 |
-| Krakonoš, Level 6 | 76% → 76% | 77% → 82% | 23.0 → 15.5 | 23 → 18 |
-
-**Whole campaigns** (120 of them, `docs/BALANCE-DATA.md`): the strong player beats the Steward in week 16, the Perkmistr in week 30 and Krakonoš in week 45-50 (before: 18, 33, 44) and buries 4 heroes (before 3-4, target 4-8).
-**The weak player has a harder late game:** this bot uses no trinkets, items, tactics or worksites and none of the new combos or guards. It beats the Perkmistr in 7 of 20 campaigns (before 14) and Krakonoš in 1 (before 4), with 12 deaths (before 11).
-
-**Every skill has its moment:** for the player that tries everything, the least used of the first five skills of each class (Rime Armour) is the best choice on 13% of the turns it can be used. Before, 16 of 60 skills were used on 8% of turns or less.
-The master skills were usable on too few of these turns to judge one by one.
+- **Difficulty stayed, fights got shorter** (all 495 parties, the real game code): HP lost within a point, rounds 6.3 → 4.4 on the early road and 23 → 15.5 at Krakonoš, the gap between the best and
+  the worst class 16-26 → 8-18 points. Close calls (a hero under 25% HP) fell from 50-57% to 41% of fights at Level 4.
+- **Every skill has its moment:** the least used of the first five of each class is the best choice on 13% of the turns it can be used. Masters were usable on too few turns to judge.
+- A player who presses random skills is punished a little less than before: there are fewer useless skills to press.
+- What it did to whole campaigns, then and since: `docs/BALANCE-DATA.md`.
 
 **Still true, and not part of this work:**
 - Healers remain the strongest classes and the Zealot, the Hunter and the Witch the weakest, by about 3-7 points of HP. The gap is smaller than it was, not gone.
