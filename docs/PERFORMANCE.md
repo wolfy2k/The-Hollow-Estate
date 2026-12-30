@@ -160,116 +160,20 @@ A new heavy function gets its name in `DSTAT_WORK`.
   Only one page a browser: a tab in the background gets no frames.
 - Real speed: `npm run bench -- fixture=combat --thr=4 --size=412x860` on a computer with a GPU, or a phone over USB with `chrome://inspect` → Performance.
 
-## Where it came from (measured 2026-12 on an emulated phone, 412x860, before and after)
-| | before | after |
-|---|---|---|
-| main thread blocked in the first 10 s, road / fight | 4.5 s / 4.9 s | 0.4 s / 0 |
-| longest freeze meanwhile, road / fight | 0.32 s / 0.40 s | 0.09 s / 0 |
-| freeze on the first tap on a skill card | 0.5 s | none |
-| the scene's own work a frame, road / fight | 95 ms / 17 ms | 5 ms / 5 ms |
-| memory of all canvases, road / fight | 190 / 290 MB and growing | 41 / 32 MB |
-| screens painted a frame, road / room / fight | 11.8 / 8.3 / 9.4 | 6.4 / 3.7 / 3.8 |
-| gradients made a frame on the road | 79 | 15 |
-| village at rest, main thread | 210 to 310 ms a second | 7 to 19 ms a second |
-| village, render passes a frame | 28 | 7 |
+## Where it came from: ten rounds, one lesson each
+Measured in December 2026, mostly on an emulated phone (412x860, processor slowed three or four times) and led by reports from a real one (Mali-G715). The tables are in the git history of this file.
+What it came to: the main thread is blocked 0 to 0.4 s in the first ten seconds instead of 4.5 to 4.9, all canvases weigh 32 to 41 MB instead of 190 to 290, the village at rest asks 7 to 19 ms a second
+instead of 210 to 310, and that phone shows 60 pictures a second everywhere, up to depth 34.
 
-Second round, trips on the same emulated phone. Longest stretch in which the game answers nothing (setting out: longest pause between two frames):
-| | before | after |
-|---|---|---|
-| the fight opens, in an estate room / in a mine room | 226 ms / 429 ms | 65 ms / 87 ms |
-| after the win | 160 to 175 ms | 55 to 60 ms |
-| the way to camp 1 | 150 to 160 ms | 57 to 61 ms |
-| setting out, first 3 s on the road / the next 3 s | 0.67 to 0.73 s / 70 to 80 ms | about 0.4 s / 20 to 30 ms |
-| camp 1, gradients / paths a frame | 42 / 260 | 15 / 76 |
-| the stage laid out when a fight opens | 2 times | once |
+1. *Everything was painted in every frame.* Stills, kept backdrops, the figure press (rules 1 to 5).
+2. *A fight opened with a freeze* (226 to 429 ms, now 65 to 87): the stage was laid out twice and all painted at once. Work is spread, not gone: its late frames fall where the party stands.
+3. *The road beyond Camp 1*: snow as a shape a flake; now copies of one picture (rule 8).
+4. *36 to 43 frames a second though our code took 3 to 5 ms*: the browser unpacked `v-snow.webp` anew at every crossroads (rule 7), and too many small jobs for the drawing process (rule 3).
+5. *Single freezes where something was met cold*: the figure press compiled in the first frame that needed it, the village asked the campaign for every tree, mountains were painted anew for a few pixels (rule 9).
+6. *Every tap in a village window built the whole village anew* (267 to 333 ms, now 50 to 67): pieces are kept (`village-keep.js`), pages patched (`domPatch`).
+7. *The stage went on being drawn under the summary*, so the village was not ready; portraits unpacked pictures of 640 px; the pace keeper changed the sharpness in the middle of a walk.
+8. *Freezes in which none of our code ran*: the walkers' strips were SVG, 700 shapes each. To the graphics chip an SVG on the page is no picture: it draws every shape for every place it is shown. Paint it once into a picture.
+9. *Pictures came late*: a hundred files asked for at once. Waves, and the village shown whole (`village-ready.js`): from the first house to the last 2 to 10 s, now 0.
+10. *A slow first start* (4.0 s to the title, now 2.5 on 10 Mbit/s): the figures' outlines come after the title; the size of the page is `PAGE`, never asked for in slices of work.
 
-Third round, the road beyond camp 1 (depth 7 to 9, nine ways each, same phone), on average:
-| | before | after |
-|---|---|---|
-| longest pause between two frames on a way, with the arrival | 176 ms (167 to 183) | 87 ms (67 to 133) |
-| frames later than 25 ms while walking a way / in the 2 s of standing after it | 23 / 8 | 17 / 33 |
-| shapes a frame, most of them snow | 147 | 49 |
-| all that may come next is ready (standing at a crossroads after camp 1) | not within 14 s | 13 s |
-| longest pause while a fight opens at a crossroads / frames later than 25 ms round it | 200 ms / 24 | 133 ms / 40 |
-
-The freezes are gone because their work is spread, not because there is less of it. The late frames it costs fall where the party stands.
-
-Fourth round, led by a report from a real phone (Mali-G715, 60 Hz): smooth to camp 1, 36 to 43 frames a second from depth 15 on, though our own code took 3 to 5 ms
-a frame. Two causes. Every crossroads froze for 60 to 230 ms while the browser unpacked `v-snow.webp` again for the road map. And the drawing process had so
-many small jobs that the phone, once it seemed to have got warm (the same work took 2.5 times as long after four minutes), no longer kept up. Whole Chrome with the canvas on an emulated GPU, phone-sized,
-processor time a frame:
-| | before | after |
-|---|---|---|
-| drawing process: standing / at camp / walking / fight | 9.9 / 12.2 / 16.0 / 8.9 ms | 4.1 / 6.8 / 9.6 / 6.0 ms |
-| filling the pixels: standing / at camp / walking / fight | 131 / 163 / 233 / 147 ms | 59 / 133 / 132 / 129 ms |
-| longest step of the road map | 140 to 197 ms | 1.7 ms |
-
-Fifth round, led by the second report from the same phone: 60 frames a second everywhere, up to depth 34, and no slowing down in eleven minutes. What was left were single freezes where
-something was met cold or anew. Phone-sized, canvas on an emulated GPU, CPU slowed four times:
-| | before | after |
-|---|---|---|
-| Continue in a camp at depth 16: longest frame / our own part of it | 633 / 664 ms | 333 / 260 ms |
-| home from the summary, into the village: longest frame / our own part | 950 / 932 ms | 333 / 184 ms |
-| a fight opens on the road: longest frame / our own part | 500 to 533 / 473 to 513 ms | 167 to 183 / 13 to 92 ms |
-| shapes in the frame in which a fight opens, road / summit | 1526 / 1701 | 145 / 340 |
-| after a fight, while the backdrop comes forward: frames without a kept backdrop, road / summit | 47 of 77 / 33 of 79 | 0 / 0 |
-
-What was behind them: the figure press compiled its programs and grew its canvas in the first frame that needed it; the ground of the village was painted on arrival and asked the
-campaign's state for every tree; mountains, wooded ridges and the summit's ground were painted anew because a fight's stage is a few pixels higher or lower.
-On the phone the same freezes were 292, 217 and 58 ms. The price: the title and the summary now have a few late frames, while nobody does anything there.
-
-Sixth round, led by the third report from the same phone (version 1.127): the road and the fights ran at 60 frames a second without a stutter to speak of, for ten minutes. What was left
-was the village: 37 of the 43 stutters came there or while packing. Phone-sized, canvas on an emulated GPU, CPU slowed four times:
-| longest frame | before | after |
-|---|---|---|
-| a tap while packing (a slot, a supply, swap two heroes) | 267 to 333 ms | 50 to 67 ms |
-| the packing window opens or closes | 333 ms | 133 ms |
-| setting out from a camp | 733 to 750 ms | 333 to 350 ms |
-
-What was behind them: every tap threw the whole village away and built it anew, map, houses, people and the open window, though next to nothing of it had changed; and the camp a party
-sets out from was painted when it stood there already. On the phone: 59 to 125 ms while packing, 83 and 108 ms at setting out.
-
-Seventh round, led by a report of twelve minutes (version 1.159): fights at 60, single freezes on the way home and in the village, and 50 frames a second on the walks at depth 25 to 29,
-with the phone warm by then. Our own part, phone-sized, CPU slowed three times:
-| | before | after |
-|---|---|---|
-| home from the summary, read for a second and a half | 218 ms | 97 to 103 ms |
-| a plot chosen for a worksite | 235 ms | 80 ms, and 60 ms when its ground is ready |
-
-What was behind them: the stage went on being drawn under the summary, so its ground was not ready when the party came home (now the stage rests there, and nothing blurs it); a changed ground
-was painted whole in the frame of the tap; every portrait unpacked a picture of 640 px and the hall behind it one of 1920; and the pace keeper changed the sharpness in the middle of a walk, which
-painted everything kept anew. Whether the deep walks were slow for that reason or for the heat alone is not known.
-
-Eighth round, led by the next report (version 1.163): 110 frames a second in the village, but freezes of 100 to 225 ms in which none of our code ran. Taking the village apart on an emulated GPU
-(what the graphics chip spends on painting it anew; each part hidden by turns) showed who it was: the strip of poses of everybody who walks was an SVG, 700 shapes and 16 soft shadows.
-| what the graphics chip draws | before | after |
-|---|---|---|
-| the village anew, with people on their way: in all / longest piece | 312 to 347 / 64 ms | 92 to 104 / 6 to 16 ms |
-
-An SVG shown by the page is no picture to the graphics chip: it draws every shape of it, for every place it is shown. Many shapes or an SVG filter: paint it once into a picture.
-
-Ninth round (owner: pictures come late, above all in the village). The deployed copy over HTTP/2 on a slowed line, phone-sized, CPU slowed four times, Continue tapped a
-moment after the title, two or three runs each (they differ by half a second and more). From the first house on screen to the last / from the tap to the last:
-| | before | after |
-|---|---|---|
-| first visit, 10 Mbit/s | 2.0 / 3.0 to 3.6 s | 0 / 0.9 s |
-| a later visit, all files on the device, 10 Mbit/s, 250 ms a request | 2.1 to 2.5 / 4.4 to 4.7 s | 0 / 2.9 to 3.3 s |
-| the same on a bad line, 3 Mbit/s, 1.5 s a request | 10.6 to 10.8 / 12.0 s | 0 / 3.3 s |
-| files the later visit asked the server for | 126 | 1 |
-
-What was behind it: a hundred files asked for at once; the offline copy that asked the server for each picture it held; and a village drawn without looking whether its pictures were there.
-(These were taken with a server that did not compress the scripts, as the live host does: the first visit was slower there than it is.)
-
-Tenth round (what else is slow). The same way of measuring, the server compressing like the live host, two runs each:
-| | before | after |
-|---|---|---|
-| first visit, 10 Mbit/s: the title is there | 4.0 s | 2.5 s |
-| styling the page: from Continue to the village at rest | 440 to 540 ms | 250 to 260 ms |
-| styling the page: the Roster opens | 370 to 440 ms | 70 to 140 ms |
-| the longest halt before the title | 230 to 240 ms | about 105 ms |
-
-What was behind it: 1.8 MB (compressed) of outlines loaded before a title that shows nobody; slices of work asking for the size of the page. A later visit is as fast as before (about 1.1 s
-from the tap to the whole village). Tried and dropped: keeping the painted ground between visits (painting takes under 0.2 s of the slowed processor), looking up the lands' clearings once.
-
-The first four rows of the first table, all times of the second and the third table: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
-So they say what the phone's processor is spared, not how many frames a second a certain phone shows.
+Tried and dropped: keeping the painted ground between visits (painting takes under 0.2 s of the slowed processor), looking up the lands' clearings once.

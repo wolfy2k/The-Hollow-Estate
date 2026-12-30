@@ -70,4 +70,5 @@ key between origins via the devtools console (`localStorage.getItem(...)` / `set
 - **Dev URL flags**: `?dev=1` (2× speed, silent; `&speed=N`, `&sound=1`), `?seed=N`,
   `?fixture=combat|hub|embark|explore|exterior|curio|stash|rescue|summary|village`, `?smoke=1`.
   Details: `docs/DEV-HARNESS.md`.
+- **Everything the game has**, one line each: `docs/FEATURES.md`.
 - **AI maintainers**: start with `CLAUDE.md`.

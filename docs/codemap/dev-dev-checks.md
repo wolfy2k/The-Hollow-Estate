@@ -1,2 +1,2 @@
 # dev/dev-checks.js · 895 lines
-Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+locations, quests, saves & responsive control regressions (run inside smoke()).

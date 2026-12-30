@@ -170,7 +170,6 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
 - **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
   edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
-- Not done yet: seasons / melting snow by week (planned as a later layer).
 
 ## Worksites
 Three worksites, room for two: the Hunter's lodge, the Gold mine and the Veterans' camp (rules, numbers and owner decisions: `docs/DESIGN-ECONOMY.md` 4a; rules code
@@ -228,58 +227,10 @@ Today: Village = 6 charters and 4 levels, Town = 9 and 18. Supplies, Graveyard, 
 
 ## Files
 
-| File | Role |
-|---|---|
-| `js/village-state.js` | `VGRID`, `VBUILD` (houses), `VSTYLE` (visual/layout tuning), `VDEFAULT` layout, `villageData` (repairs saves, keeps charters), place/raise (paid)/demolish, plans, richness, signature, house subtitles |
-| `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
-| `js/village-trees.js` | the kinds of trees, baked once, and the rules of the forest: what grows where, how much snow |
-| `js/village-art.js` | gate/camp/rumour piece markup, the shadow under things (`vFoot`), bushes, lit windows (`VWIN`) |
-| `js/village-craft.js` | the hand the small things are drawn with: ink, wood, stone, iron, snow, fire (`vk*`) |
-| `js/village-streets.js` | what the lanes are made of (mud, cobbles, setts), trodden snow, the square at the well |
-| `js/village-items.js` | what always stands there: lamps, torches, fire baskets, walls and fences, well, props, crosses by the road |
-| `js/village-week-art.js` | the pictures of what comes and goes (`VWEEK_ART`) |
-| `js/village-horse.js` | the draft horse at the Stagecoach |
-| `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
-| `js/village-ready.js` | arrival: which files the map needs, the order pictures are fetched in, the lantern until all are there |
-| `js/village-ground.js` | the ground as a row of sheets: when each is painted, kept, painted anew |
-| `js/village-lands.js` | the land of each region by the road, the camps |
-| `js/village-weekly.js` | what differs from one week to the next, the cloth or wreath on the Road Gate |
-| `js/village-fire.js` | the heroes' fire outside the gate, in five steps (`VFIRE`, `villageFireStep`) |
-| `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
-| `js/village-stride.js` | walk strips (16 poses) and breath layers of the figures |
-| `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |
-| `js/village-doings.js` | what people stop to do: talk, well, board, fire, graves, lamps, the chase |
-| `js/village-mood.js` | the village after your last expedition: greeting, feast, mourners, sounds |
-| `js/village-wilds.js` | the danger past the gate: eyes, howl, wolves, crosses by the road |
-| `js/village-growth.js` | village stage names, which light stands where (`vLight`), `villageGrowthCheck()` stage toast, per-picture lookups |
-| `js/village-wall.js` | the wall beside the Road Gate, per village stage |
-| `js/village-scaffold.js` | scaffolding and builder drawn over a house under construction |
-| `js/village-construct.js` | the 5.4 s construction sequence when a house is raised or upgraded to a new picture |
-| `js/village-sound.js` | house sounds in view, the new-week bell |
-| `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
-| `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
-| `js/village-hero.js` | the hero on the hero page: whole and breathing, posed by the figure press; its loop runs only while the figure can be seen |
-| `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, dismiss) |
-| `js/village-skills.js` | the four places of skills on the hero page and what the open one can hold |
-| `js/skill-show.js` | the Preview arrow of a skill: the skill played on the small stage in place of the hero page (`docs/SUBSYSTEMS.md`, "Recorded fights") |
-| `js/village-coach.js` | the Stagecoach page: the arrivals, the whole hero page of the chosen one before hiring, Recruit at the foot, Shuffle |
-| `js/village-trinkets.js` | trinkets on the hero page: two worn slots that stay in view, tiles of the spare ones, the swap; `TRINKET_ART` = their pictures |
-| `js/archive.js` | the archivist's records (`G.book`): notes of the village, expeditions, foes met; what a page or a foe costs (rules only, loaded by the simulator) |
-| `js/record.js`, `js/record-store.js`, `js/replay.js`, `js/replay-mini.js` | fights written down, kept in the browser's IndexedDB and played again from the page of their week: `docs/SUBSYSTEMS.md`, "Recorded fights" |
-| `js/village-archive.js` | the words of a week: notes, visits, how an expedition ended |
-| `js/village-archive-page.js` | the Archive's window: list of weeks or foes beside the open page, the notes on a foe |
-| `js/village-archive-way.js` | the map of a week's expedition: where its stops lie, what happened at each, walking it |
-| `js/village-archive-land.js` | the picture under that map: country or floor plan, and the light of the lantern on it |
-| `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
-| `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
-| `js/village-visit-cause.js` | visitors with a reason: Death, quartermaster, pilgrims, deserter, hunter, tax collector |
-| `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |
-| `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
-| `js/village-keys.js` | Build mode from the keyboard: take in hand, move, set down |
-| `js/village-guide.js` | first steps of a new campaign: the 4-step card and the pulse (`.vg-hi`) on the one thing to press; the step is computed from the campaign state, ends with the first expedition, on Skip, or with the tutorial off |
-| `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
-| `css/village.css` | all map styling (loads after `expedition.css`) |
-| `assets/v-*.webp` | cut-out, high-angle art (every picture is drawn equally wide, so a tall house needs empty margins at its sides, as `v-abbey` and `v-archive` have: 70–100 px high at `--cs` 60): 10 houses, `v-gate` & `v-gate-port`, `v-camp` (the source of the map's `v-camp-*`, itself used by Embark and the road map), `v-lands`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites are `v-lodge`, `v-goldmine` and `v-veterans` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture) |
+What each file is for: `grep village- docs/CODEMAP.md` (written from the first lines of the files, so it is never behind); a function: `npm run where -- <name>`.
+The rules a simulator needs are in files that draw nothing: `village-state`, `village-job`, `village-visit`, `village-visit-cause`, `archive`. All styling: `css/village.css` (after `expedition.css`).
+
+**Pictures** (`assets/v-*.webp`): cut-out, high-angle art (every picture is drawn equally wide, so a tall house needs empty margins at its sides, as `v-abbey` and `v-archive` have: 70–100 px high at `--cs` 60): 10 houses, `v-gate` & `v-gate-port`, `v-camp` (the source of the map's `v-camp-*`, itself used by Embark and the road map), `v-lands`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites are `v-lodge`, `v-goldmine` and `v-veterans` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture)
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `villageNeeds`, `noticeBoardHTML`),
 `hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (hero rules; the roster dialog and hero page are drawn in `village-roster.js`, hero upgrades, `recruit`).
@@ -314,7 +265,7 @@ Every page: the house picture and name stay fixed at the top (the purse is in th
 under it (never what the intro line or a button already says), compact rows, the reason buttons are off said once (`pgWhy`), and the
 house's own upgrade on one bar at the bottom (`pgUpgrade`: pips up to `upMax`, `UPGRADES[].next(l)` = what the next level really gives).
 Heroes a house has nothing to do for (calm, nothing to treat) are one line with Show (`pgIdle`, `UI.pgIdle`). A page takes the keyboard focus
-itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` (50) and `near` (70).
+itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` and `TUNE.stress.near`.
 A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
 (`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; at the lower
 edge of an open page (on its foot, if it has one), so they never hide the facts they have just changed; on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate opens with the line-up the player left there (`G.party`, saved on every change; one who is away leaves an empty place), else the last party, else calm heroes (`openingParty`).
@@ -337,7 +288,7 @@ at a time (`UI.rosOpen`): the hero page slides in, "‹ Roster" goes back. Dismi
 there is never a dialog over a dialog. The hero page only shows gear
 (level pips, what each level adds, stat tiles); weapon, armour and skill upgrades are bought only at the Blacksmith and Guild Hall.
 
-`hubTab(t, place)` calls (old tab names, for instance from the Journal checklist or Recruit) are routed to the owning house by `villageTab`; if that house is
+`hubTab(t, place)` calls (old tab names, for instance from the Notice Board or Recruit) are routed to the owning house by `villageTab`; if that house is
 demolished a toast says to rebuild it. An open village page is redrawn after every action (`villageRefreshModal`) and closed when the
 player leaves for embark.
 
@@ -357,5 +308,4 @@ player leaves for embark.
 
 ## Ideas not done
 
-- Seasons and melting snow by week; more locations (data only).
-- Real-device touch testing (tap-select, placing).
+Seasons and melting snow by week. Trying the map on more real devices (tap-select, placing). What the owner asked for is in `TODO.md`.
