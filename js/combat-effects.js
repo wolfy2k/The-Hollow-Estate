@@ -84,13 +84,16 @@ async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0
  await Promise.all([tween(900,(e,p)=>{u.deathP=e;u.deathT=p;}),blowOver(),boss&&msgHold()]);
  const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);C.closing=u.side;layoutCombat();}
  updateHUD(); }
+/** From the roster to the graveyard. The hero lies there whole for a week: Death may sell them back (js/village-visit-cause.js). */
+function digGrave(h,cause,at=undefined){ const {name,cls,level,weapon,armor,skill}=h;
+ G.graveyard.push({name,cls,level,weapon,armor,skill,week:G.week,cause,at,hero:JSON.parse(JSON.stringify(h))});
+ G.roster=G.roster.filter(x=>x.id!==h.id); }
 async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero; if(EXP.combat)EXP.combat.lost=true;
  clog(Tx('{h} has died.',heroTF(h)));
  showEvent(Tx('{h} has died',heroTF(h)),pickNarr(isExterior()?'extDeath':'death'),{icon:'skull',bad:true});
  SFX.death(panAt(u.x)); SFX.toll(); flash('120,10,16',.45); shake(3.4);
  burst(u.x,cy(u),40,'255,170,150',200,1.1,3.6);
- G.graveyard.push({name:h.name,cls:h.cls,level:h.level,weapon:h.weapon,week:G.week,cause,at:fellAt()});
- G.roster=G.roster.filter(x=>x.id!==h.id);
+ digGrave(h,cause,fellAt());
  const C=EXP.combat;
  if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.heroDeathParty);});
  await Promise.all([tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;}),blowOver(),msgHold()]);

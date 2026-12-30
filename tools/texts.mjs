@@ -98,7 +98,7 @@ for (const [k, f] of texts) { const t = k.replace(/\{\w+\}/g, 'X');
 const NAMES = [[/\b(arrivals?|volunteers?|for hire)\b/i, 'recruit'], [/\bmissions?\b/i, 'quest'], [/\b(keeps?|more|all|the) loot\b/i, 'spoils'],
   [/\bbattles?\b/i, 'fight'], [/\b(enemy|enemies)\b/i, 'foe'], [/\bhealth\b|\bhit points\b/i, 'HP'], [/\bexperience\b/i, 'XP'],
   [/(?<!Party )\blevel (\{|\d)/, 'Level, with a capital, before a number']];
-const TOLD = /^(data tables|village-archive\.js|hub-works\.js|village-visit\.js)$/; // tales, letters and what visitors say
+const TOLD = /^(data tables|village-archive\.js|hub-works\.js|village-visit\.js|village-visit-cause\.js)$/; // tales, letters and what visitors say
 for (const [k, f] of texts) if (!TOLD.test(f)) for (const [re, say] of NAMES)
   if (re.test(k)) errors.push(`js/${f}: '${k.slice(0, 80)}' has another name for a thing: write ${say}`);
 // a button is a sentence; capitals belong to names. Gold goes through gFmt (12,840g on every screen), as numbers in a slot do by themselves

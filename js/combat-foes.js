@@ -142,6 +142,6 @@ function omenNote(u){ const o=EXP.combat&&EXP.combat.omen,f=o&&omenFoe(o),band=t
    :Tx('{who} strikes the front two next round. Step back or block, or stop it.',p),
   hunt:Tx('{who} leaps at this hero next round. Heal them, or let a guard catch it.',p),
   dread:Tx('{who} frightens this hero next round: +{n} stress. Calm them, or let a guard catch it.',
-   {...p,n:Math.round(TUNE.omen.dread*TUNE.stress.enemyMult)}),
+   {...p,n:stressRoad(Math.round(TUNE.omen.dread*TUNE.stress.enemyMult))}),
   drag:Tx('{who} drags this hero to rank {n} next round. A guard can catch it.',
    {...p,n:Math.min(o.dest,liveHeroes().length)})}[o.kind]; }

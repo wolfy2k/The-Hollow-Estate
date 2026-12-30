@@ -65,7 +65,19 @@ function devNextWeek(){
  passWeek();
  devDone('week '+G.week+': relief, recruits, shop and worksites rolled'); }
 /** This visitor waits in the village ('' = the next one who has a reason to come); what his choice needs may be missing. */
-function devVisit(who=''){ const k=who||visitTurn(); if(k)visitCome(k);
+/** What brings a visitor with a reason (from week 4 on, so that there are weeks to look back at): a fallen veteran and the gold for them,
+    a boss beaten, a quest given up, the same road for weeks. */
+function devVisitCause(k){ if(VISITORS[k].sure||VISITORS[k].cause)G.week=Math.max(G.week,4); const w=G.week-1,W=bookData().weeks;
+ const trip=t=>({ev:[],trip:{m:'exterior',how:'camp',who:G.roster.slice(0,4).map(h=>({n:h.name,c:h.cls})),...t}});
+ const dead=k==='death'?1:k==='quarter'?3:0; if(dead)G.graveyard=G.graveyard.filter(d=>d.week!==w);
+ for(let i=0;i<dead;i++){ const h=newHero(['knight','warden','cantor'][i],4-i); Object.assign(h,{weapon:4,armor:3,skill:3});
+  if(!i)h.name='Matěj Kovář'; digGrave(h,'Struck down by the developer.'); G.graveyard[G.graveyard.length-1].week=w; }
+ if(k==='death')G.gold=Math.max(G.gold,6400);
+ if(k==='pilgrims')W[w]=trip({m:'boss',at:'estate',how:'boss',seal:true});
+ if(k==='deserter'){ W[w]=trip({m:'long',at:'estate',how:'back'}); delete visitData().failed; }
+ if(k==='hunter')for(let i=0;i<3;i++)W[w-i]=trip({from:0,camp:1});
+ if(k==='tax')G.gold=Math.max(G.gold,18000); }
+function devVisit(who=''){ const k=who||visitTurn(); if(k){ devVisitCause(k); visitCome(k); }
  devDone(k?'visitor: '+VISITORS[k].n:'nobody has a reason to come'); }
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
@@ -165,8 +177,7 @@ async function devKillOne(){ const C=devCombatReady(); if(!C)return;
 function devLose(){ const C=devCombatReady(); if(!C)return;
  confirmModal('DEV: the whole party dies (they go to the graveyard). Lose the fight?',()=>{
   C.heroes.filter(u=>!u.dead).forEach(u=>{ const h=u.hero; u.dead=true; u.hp=0;
-   G.graveyard.push({name:h.name,cls:h.cls,level:h.level,weapon:h.weapon,week:G.week,cause:'Struck down by the developer.'});
-   G.roster=G.roster.filter(x=>x.id!==h.id); });
+   digGrave(h,'Struck down by the developer.'); });
   EXP.party=[]; devMenuClose(); combatWipe(); },'Lose the fight'); }
 function devFoes1(){ const C=devCombatReady(); if(!C)return;
  C.enemies.forEach(u=>{ if(!u.dead){ u.hp=1; u.dispHp=1; u.trailHp=1; } }); devDone('every foe at 1 HP'); }
