@@ -7,7 +7,7 @@
 /** How each visitor looks: [villager kind ('builder' = one of the builders), cloak, variant]; of two, the last one leads. */
 const VISIT_LOOK={carpenter:[['builder','',2]],monk:[['monk','#3c2c20',1]],thief:[['elder','#3c4858',1]],
  family:[['child','#682c32',1],['wife','#543e2c',2]],merchant:[['sledge','',0],['traveller','#7a4a1e',0]],dice:[['traveller','#4c3952',1]],
- soldier:[['watch','#682c32',0]],widow:[['wife','#1b1a22',0]]};
+ soldier:[['watch','#682c32',0]],widow:[['wife','#1b1a22',0]],quarter:[['sledge','',0],['watch','#3c4858',1]]};
 /** The merchant's sledge: two runners, a few boards, sacks under a rope. */
 const visitSledge=()=>`<svg viewBox="0 0 56 56" aria-hidden="true"><ellipse cx="27" cy="52.6" rx="24" ry="2.8" fill="rgba(8,15,26,.46)"/>`
  +'<path d="M4 51.5H46C51 51.5 53.5 48 52 43.5M12 51V43M38 51V43" fill="none" stroke="#1a120c" stroke-width="3.6" stroke-linecap="round"/>'

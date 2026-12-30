@@ -154,6 +154,8 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
   unese výprava **6 obvazů a 6 protijedů** místo 4 (`packMax`, `packBonus`); jídlo ani olej ne (12 oleje dalo silné partě +30 % zlata).
 - **Tábor veteránů učí jen ty, kdo zaostávají:** nikdo se tu nedostane nad `80 %` XP nejlepšího hrdiny (`trainRoom`, `xpCap`); kdo tam dojde, vrátí se domů sám.
   XP nezávisí na úrovni, stres ano. Silného hráče tak nezrychluje, pomáhá po ztrátě hrdiny.
+- **Tábor má druhou úroveň** (vlastník 2026-12-30): `2000g`, týden stavitelů, potom oba plány učí o `5 XP` týdně víc (`TUNE.works.sites.veterans.up`, `planXp`).
+  Kdo tam cvičí, cvičí i během stavby. Bez listiny: zbouráním se úroveň ztratí. Ostatní pracoviště druhou úroveň nemají.
 - **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, zásoby 4 / 8 / 10 / 12. Dělník nikdy nedosáhne stresu 100
   (plán skončí PŘED týdnem, který by překročil zvolenou hranici, nejvýš 90), neztrácí HP a kromě tábora nedostává XP.
 - **Výnos se doručí sám** při každém týdnu, který posune výprava (`worksWeek()` po `G.week++`); „Turned back“ týden neposouvá. Plné skladiště plán chaty neukončí:
@@ -183,6 +185,10 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
 | **Dice player** (stojí Tavern) | sázka `200g`, 50 %: zpět `500g`, jinak nic | všem −10 stresu za `120g` |
 | **Old soldier** (stojí Blacksmith) | jeden hrdina +3 XP a +15 stresu (ne přes bod zlomu) | zbraně a zbroj ten týden o 20 % levnější |
 | **Widow** (za poslední 4 týdny padl hrdina) | `200g`: všem −10 stresu a 2 ♟ | všem +5 stresu (nikdy ne k bodu zlomu), další nováček dostane zbraň padlého |
+| **Quartermaster** (jen týden po výpravě, kde padli aspoň 3 hrdinové) | na 6 týdnů o 50 % levnější: zbraně, zbroj a výcvik do průměrného +N padlých; najímání, Tavern, Abbey, Sanitarium a zásoby | hned a zdarma jeden hrdina: o úroveň níž než padlí a výbava o stupeň níž |
+
+**Quartermaster** (vlastník 2026-12-30: pomoc po katastrofě má mít tvář a volbu) nemá svou řadu: přijde vždy (`sure`), i dva týdny po sobě, a nikdy jindy. Počítají se jen skuteční padlí (hroby); propuštění hrdinové ne. Padlí bez výbavy ho nepřivolají,
+takže obětovat nováčky se nevyplatí. Jeho sleva a sleva starého vojáka se nesčítají, platí ta lepší.
 
 **Krádež se stane hned při příchodu** (proto o ní mluví správce skladu, ne zloděj): zabalit zásoby na výpravu před odpovědí tak ničemu nepomůže.
 

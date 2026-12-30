@@ -25,6 +25,8 @@ const BOOK_VISITS=/** @type {Record<string,string>} */({
  'dice.play':Tx('A dice player came to collect. The reeve settled what the heroes owed.'),
  'soldier.train':Tx('An old soldier drilled one of the heroes until the light went.'),
  'soldier.smith':Tx('An old soldier had a word with the smith, and for a week iron was cheap.'),
+ 'quarter.stores':Tx('A quartermaster unloaded two sledges for us. He had heard who did not come home, and asked half the price.'),
+ 'quarter.man':Tx('A quartermaster left one of his escort behind with us, and drove on.'),
  'widow.pay':Tx('A widow came for what was owed to her, and was paid.'),
  'widow.refuse':Tx('A widow came for what was owed to her, and was turned away. I write it down all the same.')});
 const bookHouse=id=>(vBuildOf(id)||WORKSITES[id]||{n:id}).n;

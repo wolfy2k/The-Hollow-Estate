@@ -136,9 +136,24 @@ function worksPickHTML(id){ const plan=workPlan(id),left=worksData().sites[id].w
  return pgWhy(plan.xp?Tx('Nobody trains here. Pick a hero: they gain experience and stress each week.')
    :Tx('Nobody works here. Pick a hero: they gain stress each week and no experience.'))
   +pgList(pgOrder(G.roster,h=>!workWhy(h,id)).map(row),Tx('No heroes. The stagecoach brings more.')); }
+/** The bar with the site's second level: its price, or what comes next week while the builders are on it ('' = the site has none). */
+function worksUpHTML(id,s){ const T=TUNE.works.sites[id].up,job=villageJobAt(id); if(!T)return '';
+ const what=Tx('Heroes who train here learn +{xp} XP more every week.',{xp:T.xp}),why=job||s.up?'':worksUpWhy(id);
+ const price=wasNow(T.cost+'g',workUpCost(id)+'g');
+ return `<div class="pg-up"><div class="pg-up-txt"><b>${WORKSITES[id].n} ${levelBars(shownHouseLevel(id),2)}</b>
+   <span class="small">${s.up?Tx('Fully restored.'):`${job?Tx('The builders are at work. Next week:'):Tx('Next level:')} ${what}`}</span>${
+    s.up||job||villageBusyWhy()?'':visitNoteHTML('build')||` <span class="small">${BUILDERS_RULE}</span>`}</div>
+  <div class="act">${job?uiBtn({size:'sm',label:Tx('Stop the work'),act:'villageJobStop'})+needText(villageBackText(job))
+   :s.up?uiBtn({size:'sm',label:Tx('Max level'),disabled:true})
+   :uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${price}`,act:'worksUp',a1:id,disabled:!!why})
+    +needText(why)}</div></div>`; }
+/** The Upgrade button of a worksite. */
+function worksUp(id){ const cost=workUpCost(id); if(!worksUpBuy(id))return; const now=villageDoneNow();
+ SFX.coin(); save(); popRes('gold'); closeModal(); render(); if(now)villageHouseView(id); else villageJobShow(id);
+ toast(now||`−${cost}g · ${villageJobText()}`); }
 /** The page of a worksite: ledger, the three plan rows, then the worker or the list of heroes to send. */
 function pageWorksite(id){ const s=worksData().sites[id],w=workerAt(id);
- return worksLedger(s)+worksPlanRows(id,s,w)+(w?worksWorkerHTML(id,s,w):worksPickHTML(id)); }
+ return worksLedger(s)+worksUpHTML(id,s)+worksPlanRows(id,s,w)+(w?worksWorkerHTML(id,s,w):worksPickHTML(id)); }
 /** On the hero page of a worker: where they work, with Call home and a way to the site's page. */
 function heroWorkHTML(h){ const s=h.work&&worksData().sites[h.work]; if(!s)return ''; const W=WORKSITES[h.work];
  return `<div class="pg-up hp-work"><span>${Tx('Working at the {x}',{x:esc(W.n)})} · ${W.plans[s.plan]} · ${
@@ -155,7 +170,8 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
   if(here&&l.home)add(Tx('<b>{first}</b> came home: {x}',{first:first(l.home.name),x:l.home.why==='stop'?
     Tx('stress limit reached ({stress})',{stress:l.home.stress}):
     l.home.why==='taught'?Tx('nothing more to learn'):Tx('plan finished')}));
-  if(!workerAt(id))add(Tx('Idle: assign a hero')); }
+  if(!workerAt(id))add(Tx('Idle: assign a hero'));
+  if(!worksUpWhy(id))add(`${Tx('Upgrade to level {x}',{x:2})} · ${workUpCost(id)}g`); }
  for(const id of worksReady()){ const W=WORKSITES[id];
   r.push(need(id,W.n,Tx('A site outside the village: <span class="gold">{cost}g</span>',{cost:workCost(id)}),'hubBuild',null
     ,{img:W.img})); }
@@ -213,4 +229,4 @@ function worksModal(id){ const W=WORKSITES[id];
  modal(`<div class="vmodal" data-vh="ws:${id}">
   ${uiHead(W.n,{art:W.img})}
   <p class="vm-about">${W.about}</p>${pageWorksite(id)}${homeStripHTML()}</div>`); }
-registerFns({stayHome,worksPlot,villageWorksite});
+registerFns({worksUp,stayHome,worksPlot,villageWorksite});

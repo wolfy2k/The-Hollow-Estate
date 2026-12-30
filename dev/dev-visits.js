@@ -25,7 +25,7 @@
         if (last) gaps.push(G.week - last); last = G.week; came.push(v.k);
       }
       if (gaps.some(g => g < 2)) return 'two weeks in a row'; const avg = gaps.reduce((a, g) => a + g, 0) / gaps.length;
-      if (avg < 2 || avg > 3) return 'one visit in ' + avg.toFixed(2) + ' weeks'; const all = Object.keys(VISITORS).length;
+      if (avg < 2 || avg > 3) return 'one visit in ' + avg.toFixed(2) + ' weeks'; const all = Object.keys(VISITORS).filter(k => !VISITORS[k].sure).length;
       if (came.some((k, i) => came.slice(Math.max(0, i - 3), i).includes(k))) return 'the same one again after fewer than three others: ' + came;
       return new Set(came.slice(0, all)).size === all || 'somebody came twice in the first round: ' + came.slice(0, all);
     });
@@ -105,6 +105,44 @@
     });
   }
 
+  /** `n` heroes with +`gear` everywhere and level `lv` fell this week; then the week turns. */
+  function disaster(n, gear, lv = 3) {
+    for (let i = 0; i < n; i++) G.graveyard.push({ name: 'A B', cls: 'knight', level: lv, weapon: gear, armor: gear, skill: gear, week: G.week });
+    passWeek(); return visitNow() && visitNow().k;
+  }
+  async function smokeVisitQuarter(step) {
+    await step('visits quartermaster: for sure the week after three fall, even two weeks running; never for two, for bare recruits or by turn', async () => {
+      await DEV.toVillage({ best: '0', freeze: '1' }); G.graveyard = []; const chance = TUNE.visits.chance; TUNE.visits.chance = 0;
+      try {
+        if (disaster(2, 4)) return 'came for two'; if (disaster(3, 0)) return 'came for bare recruits'; if (disaster(3, 4) !== 'quarter') return 'did not come for three';
+        if (visitData().seen.includes('quarter')) return 'took a turn'; if (disaster(4, 4) !== 'quarter') return 'not two weeks running'; passWeek(); return !visitNow() || 'still here after his week';
+      } finally { TUNE.visits.chance = chance; }
+    });
+    await step('visits quartermaster: dismissed heroes never call him, not even beside two who really fell', async () => {
+      await DEV.toVillage({ best: '0', freeze: '1' }); G.graveyard = []; G.gold = 9000; const chance = TUNE.visits.chance; TUNE.visits.chance = 0;
+      const send = n => { for (let i = 0; i < n; i++) { const h = newHero('knight', 4); Object.assign(h, { weapon: 5, armor: 5, skill: 5 }); G.roster.push(h); UI.heroAsk = h.id; dismissYes(h.id); if (heroById(h.id)) return 'not dismissed'; } return ''; };
+      try { const bad = send(4); if (bad) return bad; passWeek(); if (visitNow()) return 'came for the dismissed'; send(3); return !disaster(2, 5) || 'counted the dismissed with the fallen'; }
+      finally { TUNE.visits.chance = chance; }
+    });
+    await step('visits quartermaster: his stores cut gear up to the +level of the fallen, hiring, care and supplies, for the weeks promised; a save keeps it', async () => {
+      await DEV.toVillage({ best: '12', freeze: '1' }); G.graveyard = []; if (disaster(3, 4) !== 'quarter') return 'not here';
+      const h = G.roster[0], T0 = T().quarter; Object.assign(h, { weapon: 3, armor: 4, skill: 0, level: 3 }); const vet = newHero('knight', 3);
+      const all = () => [heroUpCost(h, 'weapon'), heroUpCost(h, 'skill'), heroUpCost(h, 'armor'), recruitCost(vet), reliefCost('abbey', h), reliefCost('tavern', h), sanCost('aff', h), sanCost('quirk', h), provPrice('oil')], was = all();
+      visitDo('stores'); const now = all(), off = now.map((x, i) => x / was[i]);
+      if (now[2] !== was[2]) return 'gear past +4 is cheaper too'; if (off.some((x, i) => i !== 2 && Math.abs(x - (1 - T0.cut)) > .06)) return 'shares: ' + off.map(x => x.toFixed(2));
+      visitData().smith = G.week; if (heroUpCost(h, 'weapon') !== now[0]) return 'the soldier adds up with him'; delete visitData().smith;
+      const g = normalizeSave(JSON.parse(JSON.stringify(G))); if (JSON.stringify(g.visit.help) !== JSON.stringify(visitData().help)) return 'lost in a save: ' + JSON.stringify(g.visit);
+      for (const p of ['smith', 'guild', 'coach', 'tavern', 'abbey', 'sanitarium', 'shop']) { villageHouse(p); if (!/quartermaster/.test($('#modal-root').textContent)) return 'no word of it at ' + p; closeModal(); }
+      G.graveyard = []; let n = 0; while (heroUpCost(h, 'weapon') === now[0] && n < 30) { passWeek(); n++; }
+      return n === T0.weeks && all().join() === was.join() && !visitData().help || `open for ${n} weeks, promised ${T0.weeks}`;
+    });
+    await step('visits quartermaster: or one of the escort joins, a level and a step below the fallen; no room = the reason; no discount then', async () => {
+      await DEV.toVillage({ best: '0', freeze: '1' }); G.graveyard = []; G.roster.length = 4; disaster(3, 4, 3); const n = G.roster.length; visitDo('man'); const h = G.roster[n];
+      if (!h || h.level !== 2 || h.weapon !== 3 || h.armor !== 3 || h.skill !== 3 || h.hp !== maxHp(h)) return 'who joined: ' + JSON.stringify(h); if (visitCheap() !== 1) return 'and the stores too';
+      while (G.roster.length < rosterCap()) G.roster.push(newHero('knight')); visitCome('quarter'); return !!opt('man').why && visitDo('man') === null || 'joined a full roster';
+    });
+  }
+
   async function smokeVisitMap(step) {
     const near = (el, x, y, r) => { const a = el.getBoundingClientRect(), cs = +$('#vworld').dataset.cs; return Math.hypot(a.x + a.width / 2 - x, a.bottom - y) < r * cs; };
     const fig = () => /** @type {HTMLElement} */ ($('.vvisit'));
@@ -180,6 +218,6 @@
     });
   }
 
-  async function smokeVisits(step) { await smokeVisitWeeks(step); await smokeVisitBuilders(step); await smokeVisitPeople(step); await smokeVisitMap(step); }
+  async function smokeVisits(step) { await smokeVisitWeeks(step); await smokeVisitBuilders(step); await smokeVisitPeople(step); await smokeVisitQuarter(step); await smokeVisitMap(step); }
   Object.assign(DEV, { smokeVisits });
 })(window.DEV);

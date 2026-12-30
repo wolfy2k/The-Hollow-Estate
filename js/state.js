@@ -67,6 +67,7 @@ function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]}
   s.weeks=T.weeks.includes(+s.weeks)?+s.weeks:0; s.left=s.left==null?null:Math.max(0,Math.floor(+s.left)||0);
   const t=s.total||{},l=s.last; s.total={gold:+t.gold||0,goods:(+t.goods||0)+(+t.food||0),xp:+t.xp||0}; // food: saves before 2026-12-22
   if(l&&l.food){ l.goods={food:+l.food||0}; delete l.food; }
+  if(s.up&&T.sites[id].up)s.up=1; else delete s.up;
   s.worked=Math.max(0,Math.floor(+s.worked)||0); out.sites[id]=s; }
  return out; }
 /** Visits (js/village-visit.js): who waits, whose turn it was, and the favours still open. */
@@ -74,9 +75,11 @@ function normalizeVisit(v){ const who=TUNE.visits.who,o=v&&typeof v==='object'?v
  const out=/** @type {VisitState} */({seen:[],last:Math.max(0,+o.last||0)});
  out.seen=Array.isArray(o.seen)?o.seen.filter(k=>who[k]):[]; const n=o.now;
  if(n&&who[n.k])out.now={k:n.k,...(n.told?{told:true}:{}),fallen:String(n.fallen||''),weapon:Math.max(1,Math.floor(+n.weapon)||1),
+  gear:Math.max(1,Math.floor(+n.gear)||1),level:clamp(Math.floor(+n.level)||0,0,maxHeroLevel()),
   goods:Object.fromEntries(Object.entries(n.goods||{}).filter(([k,x])=>PROVISIONS[k]&&+x>0)),
   wares:Array.isArray(n.wares)?n.wares.filter(id=>TRINKETS.some(t=>t.id===id)):[]};
  if(o.job==='now'||o.job==='cheap')out.job=o.job; if(o.came)out.came=String(o.came);
+ if(o.help&&+o.help.until>0&&+o.help.gear>0)out.help={until:Math.floor(+o.help.until),gear:Math.floor(+o.help.gear)};
  for(const k of ['mass','smith','heir','gift'])if(+o[k]>0)out[k]=Math.floor(+o[k]);
  return out; }
 function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;

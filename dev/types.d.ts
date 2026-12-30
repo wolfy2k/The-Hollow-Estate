@@ -86,7 +86,7 @@ interface Hero {
 
 /** A worksite beside the road (docs/PLAN-WORKSITES.md). */
 interface WorkSite {
-  plot: number; plan: string; weeks: number; stop: string; left: number | null;
+  plot: number; plan: string; weeks: number; stop: string; left: number | null; /** The second level is built (TUNE.works.sites[id].up). */ up?: number;
   total: { gold: number; goods: number; xp: number }; worked: number;
   last?: { week: number; gold?: number; goods?: Record<string, number>; xp?: number; who?: string; idle?: boolean;
     home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' | 'taught' } };
@@ -333,13 +333,14 @@ interface BuildJob { id: string; up?: boolean; x?: number; y?: number; plot?: nu
     mass, smith = the week they count in, heir = the week the family's eldest arrives, gift = weapon level for the next recruit,
     came = id of the eldest who has just joined, until the village has said so. */
 interface VisitState {
-  now?: { k: string; told?: boolean; goods?: Record<string, number>; wares?: string[]; fallen?: string; weapon?: number };
+  now?: { k: string; told?: boolean; goods?: Record<string, number>; wares?: string[]; fallen?: string; weapon?: number; gear?: number; level?: number };
+  /** The quartermaster's stores: the last week they are open, and up to which +level gear is cheaper. */ help?: { until: number; gear: number };
   seen: string[]; last: number; job?: 'now' | 'cheap'; mass?: number; smith?: number; heir?: number; gift?: number; came?: string;
 }
 interface VisitRow { arg: string; hero?: Hero; t?: string; d?: string; after?: number; xp?: number; btn: string; why?: string }
 interface VisitOpt { id: string; t: string; fx: string[][]; why?: string; run: (arg?: any) => string; ask?: string; rows?: () => VisitRow[] }
 interface Visitor {
-  n: string; s?: string; came: (at: string) => string; ok: () => boolean; come?: () => Record<string, any>;
+  n: string; s?: string; sure?: boolean; came: (at: string) => string; ok: () => boolean; come?: () => Record<string, any>;
   say: (now: any) => string; about?: (now: any) => string; opts: (now: any) => VisitOpt[];
 }
 

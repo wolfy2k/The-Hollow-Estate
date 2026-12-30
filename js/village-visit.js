@@ -2,12 +2,14 @@
    Visits (owner 2026-12-24): after about every other return somebody waits in the village with a choice of two. Rules and words only;
    the figure on the map, the window and the news are in js/village-visitor.js. Numbers: TUNE.visits. State: G.visit.
    Nothing is forced: whoever got no answer is gone when the week turns. What a visit leaves behind is read where it counts:
-   jobPrice / visitJobTake (builders), visitMass, visitForge (Blacksmith), visitGift (the next recruit), visitHeir.
+   jobPrice / visitJobTake (builders), visitMass, visitForge (Blacksmith, Guild Hall), visitGift (the next recruit), visitHeir,
+   visitCheap (the quartermaster: hiring, care, supplies).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /* ---- The visitors ----
-   n: name (s: a shorter one for the plate on the map) · came(at): the news · ok(): may they come now · come(): what they bring
+   n: name (s: a shorter one for the plate on the map) · sure: no turn of his own, he comes the week ok() is true (visitWeek) ·
+   came(at): the news · ok(): may they come now · come(): what they bring
    say(now): their words · about(now): what one should know, in plain words · opts(now): the choices {id, t title, fx what it gives
    and costs, one thing a line: ['+' gain, '-' cost, '' to know; the words; a side note], why it cannot be taken,
    run(arg) does it and returns the news, rows() = pick one first (ask = the question): {arg, hero | t+d, btn, why}} */
@@ -125,7 +127,24 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
      ['-',Tx('All heroes: +{n} stress',{n:T.refuse}),visitStressNow(T.refuse)]],
     run:()=>{ visitStress(T.refuse); visitData().gift=now.weapon;
      return `${Tx('All heroes: +{n} stress',{n:T.refuse})} · ${
-      Tx('the next hero you hire gets a +{l} weapon',{l:now.weapon})}`; }}]; }}
+      Tx('the next hero you hire gets a +{l} weapon',{l:now.weapon})}`; }}]; }},
+ quarter:{n:Tx('Quartermaster'),sure:true,came:at=>Tx('A quartermaster with two laden sledges waits {at}.',{at}),
+  ok:()=>{ const L=visitLost(); return L.n>=TUNE.visits.who.quarter.fell&&L.gear>0; },
+  come:()=>{ const {gear,level}=visitLost(); return {gear:Math.max(1,gear),level}; },
+  say:()=>Tx('“Word of your dead came down the road before you did. I have two full sledges, no regiment and no questions.”'),
+  opts:now=>{ const T=TUNE.visits.who.quarter,n=visitPct(T.cut),w=T.weeks,l=visitManLevel(now),g=visitManGear(now); return [
+   {id:'stores',t:Tx('Unload the sledges'),
+    fx:[['+',Tx('Weapons, armour and skill training cost {n}% less, up to +{g}',{n,g:now.gear}),Tx('what your fallen had on average')],
+     ['+',Tx('Hiring, the Tavern, the Abbey, the Sanitarium and supplies for the road cost {n}% less',{n})],
+     ['',Txn(w,'For {n} week','For {n} weeks')],visitFree()],
+    run:()=>{ visitData().help={until:G.week+w-1,gear:now.gear};
+     return Txn(w,'The quartermaster’s stores are open for {n} week','The quartermaster’s stores are open for {n} weeks'); }},
+   {id:'man',t:Tx('Take one of the escort'),
+    fx:[['+',Tx('A Level {l} hero joins your heroes now',{l:l+1})],
+     ...(g?[['+',Tx('With +{g} weapon, armour and skill training',{g})]]:[]),visitFree(),['-',Tx('The sledges drive on')]],
+    why:G.roster.length>=rosterCap()?Tx('No free place in the roster'):'',
+    run:()=>{ const h=newArrival(l); h.weapon=h.armor=h.skill=g; h.hp=maxHp(h); G.roster.push(h); bookNote('heir',{n:h.name});
+     return Tx('{h}, Level {l}, joins your heroes',{...heroT(h),l:shownLevel(h)}); }}]; }}
 });
 
 function visitData(){ if(!G.visit)G.visit={seen:[],last:0}; return G.visit; }
@@ -143,8 +162,14 @@ function jobPrice(n,gold=true,cut=visitData().job==='cheap'){ if(!cut)return n; 
 function visitJobTake(){ const v=visitData(),j=v.job||''; delete v.job; return j; }
 /** The builders are at the monk's mass: no paid work can start this week. */
 function visitMass(){ return visitData().mass===G.week; }
-/** Share of the Blacksmith's price this week (the old soldier's word). */
-function visitForge(key){ return key!=='skill'&&visitData().smith===G.week?1-TUNE.visits.who.soldier.cut:1; }
+/** Share of the Blacksmith's or Guild Hall's price for the step from `lvl`: the old soldier's word or the quartermaster's stores,
+ *  whichever is better (they never add up). */
+function visitForge(key,lvl=0){ const q=visitHelp(); return Math.min(q&&lvl<q.gear?visitCheap():1,visitSoldier(key)); }
+const visitSoldier=key=>key!=='skill'&&visitData().smith===G.week?1-TUNE.visits.who.soldier.cut:1;
+/** The quartermaster's stores while they are open ({until, gear}), or null. */
+function visitHelp(){ const q=visitData().help; return q&&G.week<=q.until?q:null; }
+/** Share of the price of hiring, care and supplies for the road (the quartermaster). */
+function visitCheap(){ return visitHelp()?1-TUNE.visits.who.quarter.cut:1; }
 /** The widow's gift goes to the hero hired now: the weapon level it brings (0 = there is none). */
 function visitGift(h){ const v=visitData(),n=v.gift||0; delete v.gift; if(n<=h.weapon)return 0; h.weapon=n; return n; }
 /** Lines about favours still open, by where they count: 'build', 'smith', 'coach', 'heir' ('' = nothing). */
@@ -155,8 +180,15 @@ function visitNote(at){ const v=visitData(),T=TUNE.visits.who;
  return at==='build'?(v.job==='now'?Tx('The master carpenter is here: the next thing you build or upgrade stands at once.')
    :v.job==='cheap'?Tx('The master carpenter’s advice: the next thing you build or upgrade costs {n}% less.',
     {n:visitPct(T.carpenter.cut)}):'')
-  :at==='smith'?(visitForge('weapon')<1?Tx('The old soldier’s word: {n}% off this week.',{n:visitPct(T.soldier.cut)}):'')
+  :at==='help'?visitHelpText()
+  :at==='smith'?(visitSoldier('weapon')<1?Tx('The old soldier’s word: {n}% off this week.',{n:visitPct(T.soldier.cut)}):'')
   :v.gift?Tx('The widow’s gift waits: the next hero you hire gets a +{n} weapon.',{n:v.gift}):''; }
+
+/** The quartermaster's offer as a line ('' = his stores are not open). */
+function visitHelpText(){ const q=visitHelp(); return !q?'':Txn(q.until-G.week+1,
+ 'The quartermaster’s stores: {p}% off gear and training up to +{g}, hiring, care and supplies. This is the last week.',
+ 'The quartermaster’s stores: {p}% off gear and training up to +{g}, hiring, care and supplies, for {n} more weeks.',
+ {p:visitPct(TUNE.visits.who.quarter.cut),g:q.gear}); }
 
 /* ---- Small helpers ---- */
 /** Every hero's stress goes up or down; a visit alone never pushes anyone to the breaking point. */
@@ -180,10 +212,15 @@ const visitSpare=()=>G.roster.filter(h=>heroReady(h)&&!restLeavesShort(h));
 const visitTrinkets=()=>TRINKETS.filter(t=>G.trinkets.includes(t.id)&&!G.roster.some(h=>h.trinkets.includes(t.id)));
 /** The latest fallen hero of the last weeks, for the widow. */
 function visitFallen(){ const d=G.graveyard[G.graveyard.length-1]; return d&&d.week>=G.week-TUNE.visits.who.widow.weeks?d:null; }
+/** Who fell last week: how many, their mean gear and their mean level (0-based). Sending bare recruits to die earns nothing. */
+function visitLost(){ const d=G.graveyard.filter(x=>x.week===G.week-1),mean=f=>d.length?d.reduce((a,x)=>a+(f(x)||0),0)/d.length:0;
+ return {n:d.length,gear:Math.round(mean(x=>(+x.weapon||0)+(+x.armor||0)+(+x.skill||0))/3),level:Math.round(mean(x=>+x.level))}; }
+/** The quartermaster's man: a level below the fallen, his gear a step below theirs. */
+const visitManLevel=now=>Math.max(0,now.level-1),visitManGear=now=>Math.max(0,now.gear-1);
 /** Is there any paid work left for the builders? */
 function visitWorkLeft(){ const h=villageHouses(),W=worksData().sites;
  return villagePlans().some(b=>!villageOwned(b.id)&&b.cost>0)||UPGRADES.some(u=>h[u.id]&&G.upgrades[u.id]<upMax(u))
-  ||Object.keys(TUNE.works.sites).some(id=>!W[id])&&worksFreePlots().length>0; }
+  ||Object.keys(TUNE.works.sites).some(id=>W[id]?!W[id].up&&!!TUNE.works.sites[id].up:worksFreePlots().length>0); }
 const visitShort=n=>G.gold<n?Tx('Need {x}g more',{x:n-G.gold}):'';
 /** The level the family's eldest would come with (0-based): one below your best hero. */
 const visitHeirLevel=()=>Math.max(0,G.roster.reduce((a,h)=>Math.max(a,h.level),0)-1);
@@ -202,15 +239,16 @@ function visitPupils(){ const n=TUNE.visits.who.soldier.stress;
 /* ---- The weeks ---- */
 /** Somebody comes: they wait until the week turns. */
 function visitCome(k){ const v=visitData(),V=VISITORS[k]; v.now={k,...(V.come?V.come():{})};
- v.seen=v.seen.filter(x=>x!==k).concat(k); v.last=G.week; }
+ if(!V.sure)v.seen=v.seen.filter(x=>x!==k).concat(k); v.last=G.week; }
 /** Whose turn it is: somebody who has not been here since the others were, and has a reason to come ('' = nobody). */
-function visitTurn(){ const v=visitData(),can=Object.keys(VISITORS).filter(k=>VISITORS[k].ok());
+function visitTurn(){ const v=visitData(),can=Object.keys(VISITORS).filter(k=>!VISITORS[k].sure&&VISITORS[k].ok());
  let pool=can.filter(k=>!v.seen.includes(k));
  for(const keep of [3,1])if(!pool.length){ v.seen=v.seen.slice(-keep);
   pool=can.filter(k=>!v.seen.includes(k)); } return pool.length?pick(pool):''; }
 /** The week turns (passWeek): whoever got no answer has gone, the family's eldest may arrive, and about every other week, never two
- *  weeks in a row, somebody new waits. */
-function visitWeek(){ const v=visitData(),T=TUNE.visits; delete v.now; visitHeir();
+ *  weeks in a row, somebody new waits. After a disaster on the road it is always the quartermaster. */
+function visitWeek(){ const v=visitData(),T=TUNE.visits; delete v.now; visitHeir(); if(v.help&&!visitHelp())delete v.help;
+ const sure=Object.keys(VISITORS).find(k=>VISITORS[k].sure&&VISITORS[k].ok()); if(sure)return visitCome(sure);
  if(G.week<T.from||(v.last&&G.week-v.last<2)||Math.random()>=T.chance)return;
  const k=visitTurn(); if(k)visitCome(k); }
 /** The family keeps its word: their eldest joins as soon as the weeks are up and there is a free place. */

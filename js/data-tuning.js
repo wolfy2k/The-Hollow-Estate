@@ -181,7 +181,9 @@ const TUNE={
  visits:{from:3,chance:.75,who:{
   carpenter:{gold:300,cut:.25}, monk:{stress:20,busts:2}, thief:{min:4,crests:2}, family:{food:4,weeks:3,quirks:2,gold:150},
   merchant:{max:6,wares:2}, dice:{bet:200,win:500,chance:.5,debts:120,stress:10}, soldier:{xp:3,stress:15,cut:.2},
-  widow:{weeks:4,gold:200,stress:10,busts:2,refuse:5}}},
+  widow:{weeks:4,gold:200,stress:10,busts:2,refuse:5},
+  // comes for sure the week after an expedition that lost `fell` heroes or more; cut = share off for `weeks` weeks
+  quarter:{fell:3,weeks:6,cut:.5}}},
  // worksites outside the village (docs/PLAN-WORKSITES.md): build price (includes clearing the plot; gold is the only requirement, and
  // the price makes them a MID-GAME purchase, after the core houses),
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)
@@ -189,7 +191,8 @@ const TUNE={
   sites:{
    lodge:{cost:1000,plans:{game:{goods:true,stress:8},pelts:{gold:160,stress:8}}},
    mine:{cost:1500,plans:{seam:{gold:240,stress:8},deep:{gold:360,stress:16}}},
-   veterans:{cost:1200,plans:{drill:{xp:2,stress:8},hard:{xp:3,stress:16}}}},
+   // up: the site's second level, gold for the builders' week and what every week of work there brings on top
+   veterans:{cost:1200,up:{cost:2000,xp:5},plans:{drill:{xp:2,stress:8},hard:{xp:3,stress:16}}}},
   plots:2,
   yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], goods:[4,8,10,12], // by h.level 0..3 (shown Level 1..4; higher levels use the last)
   // the lodge fills the emptiest of these shelves first; an item that fits nowhere becomes pelts (gold each); while anyone works there
