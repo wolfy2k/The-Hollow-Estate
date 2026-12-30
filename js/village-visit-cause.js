@@ -10,10 +10,10 @@ Object.assign(VISITORS,/** @type {Record<string,Visitor>} */({
   ok:()=>{ const d=visitDead(); return !!d&&visitLost().n<TUNE.visits.who.quarter.fell&&G.gold>=visitDeathMin(); },
   come:()=>({fallen:visitDead().hero.id,price:G.gold}),
   say:()=>Tx('“I was going to keep this one. But I have never been offered a whole village’s gold, and I am curious.”'),
-  about:now=>{ const d=visitDead(now.fallen); return d?Tx('{name} fell last week.',{name:d.name}):''; },
+  about:now=>{ const d=visitDead(now.fallen); return d?Tx('{name} fell last week.',{name:esc(d.name)}):''; },
   opts:now=>{ const T=TUNE.visits.who.death,d=visitDead(now.fallen),x=now.price; return [
-   {id:'back',t:d?Tx('Buy {name} back',{name:d.name}):Tx('Buy the hero back'),
-    fx:[...(d?[['+',Tx('{name}, Level {l}, comes back to life',{name:d.name,l:d.level+1}),
+   {id:'back',t:d?Tx('Buy {name} back',{name:esc(d.name)}):Tx('Buy the hero back'),
+    fx:[...(d?[['+',Tx('{name}, Level {l}, comes back to life',{name:esc(d.name),l:d.level+1}),
        Tx('with their weapon, armour and skill training')]]:[]),visitPays({gold:x}),
      ['-',Tx('They come back with {n} stress and a new bad quirk, and rest until next week',{n:T.stress})],
      ['',Tx('Nobody comes back twice, and the next one costs at least {x}',{x:gFmt(visitDeathMin()*2)})]],
@@ -21,6 +21,22 @@ Object.assign(VISITORS,/** @type {Record<string,Visitor>} */({
     run:()=>{ const h=visitRaise(d); G.gold-=x; visitData().back=(visitData().back||0)+1;
      return `−${gFmt(x)} · ${Tx('{h} opens their eyes and asks what day it is',heroT(h))}`; }},
    {id:'rest',t:Tx('Let the dead rest'),fx:[visitCalm(T.calm),visitFree()],
+    run:()=>{ visitStress(-T.calm); return Tx('All heroes: −{n} stress',{n:T.calm}); }}]; }},
+ kin:{n:Tx('Heir'),sure:true,came:at=>Tx('Somebody waits {at}, with the eyes of the one you lost.',{at}),
+  ok:()=>!!visitDead()&&visitLost().n<TUNE.visits.who.quarter.fell,come:()=>({fallen:visitDead().hero.id}),
+  say:now=>{ const d=visitDead(now.fallen),name=d?esc(d.name.split(' ')[0]):'';
+   return Tx('“{name} taught me everything except when to run. I would like to see where that leads.”',{name}); },
+  about:now=>{ const d=visitDead(now.fallen); return d?Tx('{name} fell last week.',{name:esc(d.name)}):''; },
+  opts:now=>{ const T=TUNE.visits.who.kin,d=visitDead(now.fallen),g=k=>Math.max(0,(d[k]||0)-T.gear); return !d?[]:[
+   {id:'take',t:Tx('Take them in'),
+    fx:[['+',Tx('A Level {l} {cls} joins your heroes now',{l:Math.max(0,d.level-T.level)+1,cls:CLASSES[d.cls].name})],
+     ['+',Tx('With +{w} weapon, +{a} armour and +{s} skill training',{w:g('weapon'),a:g('armor'),s:g('skill')}),
+      Tx('a step below what {name} had',{name:esc(d.name.split(' ')[0])})],visitPays({gold:T.gold})],
+    why:G.roster.length>=rosterCap()?Tx('No free place in the roster'):visitShort(T.gold),
+    run:()=>{ const h=newHero(d.cls,Math.max(0,d.level-T.level)); for(const k of ['weapon','armor','skill'])h[k]=g(k);
+     h.hp=maxHp(h); G.gold-=T.gold; G.roster.push(h);
+     return `−${gFmt(T.gold)} · ${Tx('{h}, Level {l}, joins your heroes',{...heroT(h),l:shownLevel(h)})}`; }},
+   {id:'home',t:Tx('Send them home'),fx:[['+',Tx('All heroes: −{n} stress',{n:T.calm}),visitStressNow(-T.calm)],visitFree()],
     run:()=>{ visitStress(-T.calm); return Tx('All heroes: −{n} stress',{n:T.calm}); }}]; }},
  quarter:{n:Tx('Quartermaster'),sure:true,came:at=>Tx('A quartermaster with two laden sledges waits {at}.',{at}),
   ok:()=>{ const L=visitLost(); return L.n>=TUNE.visits.who.quarter.fell&&L.gear>0; },
@@ -37,7 +53,7 @@ Object.assign(VISITORS,/** @type {Record<string,Visitor>} */({
     fx:[['+',Tx('A Level {l} hero joins your heroes now',{l:l+1})],
      ...(g?[['+',Tx('With +{g} weapon, armour and skill training',{g})]]:[]),visitFree(),['-',Tx('The sledges drive on')]],
     why:G.roster.length>=rosterCap()?Tx('No free place in the roster'):'',
-    run:()=>{ const h=newArrival(l); h.weapon=h.armor=h.skill=g; h.hp=maxHp(h); G.roster.push(h); bookNote('heir',{n:h.name});
+    run:()=>{ const h=newArrival(l); h.weapon=h.armor=h.skill=g; h.hp=maxHp(h); G.roster.push(h);
      return Tx('{h}, Level {l}, joins your heroes',{...heroT(h),l:shownLevel(h)}); }}]; }},
  pilgrims:{n:Tx('Pilgrims'),cause:true,came:at=>Tx('Pilgrims wait {at}. They have heard what you did.',{at}),
   ok:()=>visitSeal()>0,come:()=>{ visitData().thanked=visitSeal(); return {}; },
@@ -116,7 +132,8 @@ const visitPrize=()=>commonTrinkets().filter(t=>!G.trinkets.includes(t.id));
 
 /* ---- Death ---- */
 /** The best hero who fell last week and may come back (or the one with this id), as the graveyard keeps them for that week; null = nobody.
- *  Green recruits are not worth Death's trouble, and nobody returns twice. */
+ *  Green recruits are not worth Death's trouble, and nobody returns twice.
+ *  The heir takes the place of the same hero when Death does not come. */
 function visitDead(id=''){ const lv=TUNE.visits.who.death.level;
  return G.graveyard.filter(d=>d.week===G.week-1&&d.hero&&(id?d.hero.id===id:d.level>=lv&&!d.hero.back))
  .sort((a,b)=>b.level-a.level||b.weapon+b.armor+b.skill-a.weapon-a.armor-a.skill)[0]||null; }

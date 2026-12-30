@@ -187,11 +187,12 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
 ### Návštěvy s důvodem (vlastník 2026-12-30: kombinace)
 
 Osm návštěv výše se dál střídá a důvod nepotřebuje. K nim chodí návštěvy, které přivedlo něco, co se v kampani stalo; mají přednost před tím, kdo je na řadě (`js/village-visit-cause.js`).
-Death a Quartermaster přijdou vždy hned, i dva týdny po sobě (`sure`); ostatní drží pravidlo „nikdy dvakrát po sobě“ (`cause`).
+Death, Heir a Quartermaster přijdou vždy hned, i dva týdny po sobě (`sure`); ostatní drží pravidlo „nikdy dvakrát po sobě“ (`cause`).
 
 | Kdo (proč přijde) | Buď | Nebo | Proti zneužití |
 |---|---|---|---|
 | **Death** (padl 1 nebo 2 hrdinové, aspoň jeden od Level 4, a ve vesnici je 5 000g) | nejlepší padlý se vrátí i s výbavou za **všechno zlato** | mrtví odpočívají, všem −10 stresu | cena se určí při příchodu; každý jen jednou; nejnižší cena se po každém návratu zdvojí; vrátí se s 60 stresu a novou špatnou vlastností, týden odpočívá |
+| **Heir** (padl 1 nebo 2 hrdinové, aspoň jeden od Level 4, a Death nepřišla) | `500g`: hned hrdina stejné třídy, o úroveň níž a každá výbava o stupeň níž než nejlepší padlý | všem −10 stresu | vždy horší než ten, kdo padl, a platí se; propuštění a nováčci nikoho nepřivolají |
 | **Quartermaster** (jen týden po výpravě, kde padli aspoň 3 hrdinové) | na 6 týdnů o 50 % levnější: zbraně, zbroj a výcvik do průměrného +N padlých; najímání, Tavern, Abbey, Sanitarium a zásoby | hned a zdarma jeden hrdina: o úroveň níž než padlí a výbava o stupeň níž | počítají se jen hroby, ne propuštění; padlí bez výbavy nestačí |
 | **Pilgrims** (první vítězství nad bossem) | 2 ◆ a 2 ♟ | hostina `100g`: všem −25 stresu | jednou za bosse |
 | **Deserter** (úkol se nedokončil) | `150g`: hrdina, který tam byl, +3 XP a +15 stresu | všem −10 stresu | jednou za úkol |

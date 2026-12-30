@@ -95,6 +95,7 @@ function answerVisit(ctx, P, log) {
     dice: () => avg >= 30 && open('play') ? ['play'] : rich(T.dice.bet) && open('bet') ? ['bet'] : null,
     soldier: () => { const a = open('train') ? hs.filter(h => rows('train').includes(h.id)).sort((x, y) => x.xp - y.xp)[0] : null; return a ? ['train', a.id] : ['smith']; },
     death: () => [open('back') ? 'back' : 'rest'],
+    kin: () => [open('take') ? 'take' : 'home'],
     pilgrims: () => [avg >= 30 && open('feast') ? 'feast' : 'gifts'],
     deserter: () => { const a = open('lesson') && rich(T.deserter.gold) ? rows('lesson')[0] : null; return a ? ['lesson', a] : ['talk']; },
     hunter: () => [rich(T.hunter.gold) && open('bet') ? 'bet' : 'game'],

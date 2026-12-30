@@ -187,6 +187,7 @@ const TUNE={
   quarter:{fell:3,weeks:6,cut:.5},
   // fewer fell: Death sells the best of them back for all the gold there is, never for less than `min` (doubled after each return)
   death:{min:5000,level:3,stress:60,calm:10}, // level: 0-based, the least they come for
+  kin:{gold:500,level:1,gear:1,calm:10}, // the heir comes when Death does not: so many levels and steps of gear below the fallen
   pilgrims:{weeks:3,heirlooms:2,gold:100,calm:25}, deserter:{weeks:2,gold:150,calm:10}, // the lesson itself: as the soldier's
   hunter:{trips:3,wait:8,gold:300,weeks:3,crests:3,goods:2}, // `trips` road expeditions without a new camp bring the hunter
   tax:{from:15000,share:.2,wait:15,soon:5,stress:15}}},

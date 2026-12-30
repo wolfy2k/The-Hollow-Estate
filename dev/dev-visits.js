@@ -154,7 +154,7 @@
 
   async function smokeVisitCause(step) {
     await step('visits death: comes when a veteran really fell and the gold is there, never for a recruit, a dismissed hero, three at once or too little gold', () => quiet(() => {
-      const k = () => visitNow() && visitNow().k; G.gold = T().death.min - 1; fall(4); if (k()) return 'came for too little gold'; G.gold = 9000; fall(1); if (k()) return 'came for a recruit';
+      const k = () => visitNow() && visitNow().k; G.gold = T().death.min - 1; fall(4); if (k() === 'death') return 'came for too little gold'; G.gold = 9000; fall(1); if (k()) return 'came for a recruit';
       const d = newHero('knight', 4); G.roster.push(d); UI.heroAsk = d.id; dismissYes(d.id); passWeek(); if (k()) return 'came for the dismissed'; if (disaster(3, 4) !== 'quarter') return 'three fell: ' + k();
       fall(4); if (k() !== 'death') return 'did not come, two weeks running: ' + k(); passWeek(); return !k() && !G.graveyard.some(x => x.hero) || 'the offer or its hero stays for good';
     }));
@@ -163,11 +163,16 @@
       G.gold = 8000; if (!opt('back').why || visitDo('back') !== null) return 'spending first makes it cheaper'; G.gold = 9000; const s = normalizeSave(JSON.parse(JSON.stringify(G))); if (s.visit.now.price !== 9000 || !s.graveyard.some(d => d.hero)) return 'lost in a save';
       visitDo('back'); const b = G.roster[n]; if (!b || b.id !== h.id || Number(G.gold) !== 0 || G.graveyard.length) return 'not back: ' + G.gold + ' ' + G.graveyard.length;
       if (b.level !== 4 || b.weapon !== 4 || b.stress !== T().death.stress || b.quirks.length !== 1 || !b.resting || b.hp !== maxHp(b) || b.trinkets.length) return 'comes back as ' + JSON.stringify(b);
-      G.gold = 90000; G.roster.pop(); G.roster.push(b); digGrave(b, 'a test'); passWeek(); if (visitNow() && visitNow().k === 'death') return 'sold the same hero twice';
-      delete visitData().now; visitData().tax = 999; G.gold = T().death.min * 2 - 1; fall(4); if (visitNow()) return 'the second costs no more'; G.gold++; fall(4); return visitNow() && visitNow().k === 'death' || 'does not come for the second';
+      G.gold = 90000; G.roster.pop(); G.roster.push(b); digGrave(b, 'a test'); passWeek(); if (visitNow() && VISITORS[visitNow().k].sure) return 'sold the same hero twice';
+      delete visitData().now; visitData().tax = 999; G.gold = T().death.min * 2 - 1; fall(4); if (visitNow().k === 'death') return 'the second costs no more'; G.gold++; fall(4); return visitNow() && visitNow().k === 'death' || 'does not come for the second';
     }));
     await step('visits death: refusing costs nothing and calms all; a full roster says so', () => quiet(() => {
       fall(4); while (G.roster.length < rosterCap()) G.roster.push(newHero('knight')); if (!opt('back').why) return 'a hero too many'; calm(30); visitDo('rest'); return stress() === '20' && Number(G.gold) === 9000 || purse() + ' ' + stress();
+    }));
+    await step('visits heir: comes when a veteran fell and Death does not; same class, a level and a step of gear below, for 500g; or calm for nothing', () => quiet(() => {
+      const k = () => visitNow() && visitNow().k, n = G.roster.length; fall(4); if (k() !== 'death') return 'Death comes first: ' + k(); G.gold = 900; fall(1); if (k()) return 'came for a recruit'; if (disaster(3, 4) !== 'quarter') return 'three fell: ' + k();
+      fall(4); if (k() !== 'kin') return 'did not come: ' + k(); visitDo('take'); const h = G.roster[n]; if (!h || h.cls !== 'knight' || h.level !== 3 || [h.weapon, h.armor, h.skill].join() !== '3,2,1' || h.hp !== maxHp(h)) return 'who came: ' + JSON.stringify(h);
+      if (Number(G.gold) !== 400) return 'paid ' + (900 - G.gold); fall(4); if (!opt('take').why || visitDo('take') !== null) return 'came for less than the price'; calm(30); visitDo('home'); return stress() === '20' && G.roster.length === n + 1 || stress();
     }));
     await step('visits pilgrims: once after the first win over a boss; gifts or a feast', () => quiet(() => {
       if (trip({ m: 'boss', at: 'estate', how: 'boss' })) return 'came for a boss beaten before'; if (trip({ m: 'boss', at: 'estate', how: 'boss', seal: true }) !== 'pilgrims') return 'did not come';

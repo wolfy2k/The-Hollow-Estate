@@ -27,6 +27,8 @@ const BOOK_VISITS=/** @type {Record<string,string>} */({
  'soldier.smith':Tx('An old soldier had a word with the smith, and for a week iron was cheap.'),
  'death.back':Tx('Death sat at our board and took all the gold. One grave is empty. I have counted twice.'),
  'death.rest':Tx('Death made the reeve an offer, and was refused. I did not know that could be done.'),
+ 'kin.take':Tx('An heir came for the sword and stayed for the rest of it. The same nose, the same bad ideas.'),
+ 'kin.home':Tx('An heir was sent home with our thanks. It is the only kind thing I have written this month.'),
  'pilgrims.gifts':Tx('Pilgrims brought what they had. It was not much, and they were ashamed of it.'),
  'pilgrims.feast':Tx('There was a feast for the pilgrims. Somebody sang.'),
  'deserter.lesson':Tx('A deserter sold his notes. The drawings were poor and the advice was good.'),

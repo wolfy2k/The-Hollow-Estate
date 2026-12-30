@@ -9,7 +9,7 @@ const VISIT_LOOK={carpenter:[['builder','',2]],monk:[['monk','#3c2c20',1]],thief
  family:[['child','#682c32',1],['wife','#543e2c',2]],merchant:[['sledge','',0],['traveller','#7a4a1e',0]],dice:[['traveller','#4c3952',1]],
  soldier:[['watch','#682c32',0]],widow:[['wife','#1b1a22',0]],quarter:[['sledge','',0],['watch','#3c4858',1]],
  death:[['death','#15151b',0]],pilgrims:[['child','#5a4a34',2],['monk','#4a3a2a',0]],deserter:[['traveller','#5b5f45',2]],
- hunter:[['woodman','#4a5a3a',0]],tax:[['elder','#5a1f2a',0]]};
+ kin:[['traveller','#5a3a30',1]],hunter:[['woodman','#4a5a3a',0]],tax:[['elder','#5a1f2a',0]]};
 /** Death: a hood with a skull in its shadow and a scythe, long black cloth, no breath in the cold. */
 VF_KIND.death=(c,v,s)=>{
   const scythe='<path d="M29.6 1L26.6 52" stroke="#3b2d20" stroke-width="2.2" stroke-linecap="round"/>'

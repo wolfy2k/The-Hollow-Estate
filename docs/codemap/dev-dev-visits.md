@@ -1,2 +1,2 @@
-# dev/dev-visits.js · 280 lines
+# dev/dev-visits.js · 285 lines
 Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the

@@ -69,8 +69,8 @@ function devNextWeek(){
     a boss beaten, a quest given up, the same road for weeks. */
 function devVisitCause(k){ if(VISITORS[k].sure||VISITORS[k].cause)G.week=Math.max(G.week,4); const w=G.week-1,W=bookData().weeks;
  const trip=t=>({ev:[],trip:{m:'exterior',how:'camp',who:G.roster.slice(0,4).map(h=>({n:h.name,c:h.cls})),...t}});
- if(k==='death'){ const h=newHero('knight',4); Object.assign(h,{name:'Matěj Kovář',weapon:4,armor:3,skill:3});
-  G.gold=Math.max(G.gold,6400,visitDeathMin());
+ if(k==='death'||k==='kin'){ const h=newHero('knight',4); Object.assign(h,{name:'Matěj Kovář',weapon:4,armor:3,skill:3});
+  if(k==='death')G.gold=Math.max(G.gold,6400,visitDeathMin());
   G.graveyard=G.graveyard.filter(d=>d.week!==w); digGrave(h,'Struck down by the developer.');
   G.graveyard[G.graveyard.length-1].week=w; }
  if(k==='pilgrims')W[w]=trip({m:'boss',at:'estate',how:'boss',seal:true});
