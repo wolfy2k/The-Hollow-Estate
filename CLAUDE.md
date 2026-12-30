@@ -10,6 +10,9 @@ that something is missing, or build it, before looking there. In short: week-bas
 the endless Mountain Road (camps, two ways, 10 people with offers, wager, finds, regions, light as knowledge), 3 great places and 3 prisons with quests and bosses, rank fights with shadow-told big attacks, guidance, settings, sound, dev menu, simulator.
 **A feature is done when the docs know it**, in the same commit: its line in `docs/FEATURES.md` (`check` fails without it), its rules in the doc named there, the How to play text (`HELP` in `js/ui-modal.js`) if a rule the player must know changed, and the simulator
 (or "What is not modelled" in `docs/BALANCE-TOOLS.md`) if it moves gold, stress, XP or fights. The owner should never have to remind you that something exists.
+**Numbers in docs** (owner, 2026-12-30): a setting is named, not copied: `stress.roadMult` (a name, never a line number; `npm run where -- stress.roadMult` prints its value and why). Where a rule cannot be understood without the size,
+write it in one piece, `TUNE.stress.roadMult=1.3`; `check` fails when a name is gone, a value differs or stands loose beside its name. The owner's targets, measurements (with a date) and history stay as numbers.
+Tables between `<!-- gen:... -->` marks (skills, prices, quests) are written by `check` from the game's data: never edit them, change the data or `GEN` in `tools/docnums.mjs`.
 
 ## Token-cheap workflow (read this first)
 1. **Do not read whole files unnecessarily.** `docs/CODEMAP.md` is the file index (~10k tokens; `grep` it for a word instead of reading it whole), then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
@@ -20,16 +23,16 @@ the endless Mountain Road (camps, two ways, 10 people with offers, wager, finds,
    Underlying tools, for targeted use: `npm run check` (~5 s), `npm run smoke -- <suite>` (~2-30 s; suites: campaign road village location control errand mine summit save economy visit perf). Never run the unfiltered `npm run smoke` (every suite one after another) during iteration, and never hand-drive an interactive browser subagent for routine checks (~150k tokens).
    **Visual / styling-only changes** (CSS, terrain, art): skip smoke; capture a single downscaled screenshot or contact sheet via **`npm run shot`** (`npm run shot -- village` or `npm run shot -- "?fixture=..."`) and read that one image (~1.5k tokens).
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
-6. The code map regenerates itself inside `npm run check` (no manual step). One commit per logical change.
+6. The code map and the generated tables in the docs regenerate themselves inside `npm run check` (no manual step). One commit per logical change.
 
 ## Commands
 | Command | What it does |
 |---|---|
-| `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets, features missing from `docs/FEATURES.md`). Must print `check: OK`. |
+| `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets, features missing from `docs/FEATURES.md`, settings and values in the docs that differ from the game: `tools/docnums.mjs`). Must print `check: OK`. |
 | `npm run css -- <selector>` | Every CSS rule for a class/id (`.torch-line`, `#loot-tray`) in cascade order with `file:start-end` and its `@media`. |
 | `npm run texts` | Player-facing texts: count, `-- --list`, `-- --todo=cs` (missing translations). `check` runs its rules. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md` + `docs/codemap/*.md`. |
-| `npm run where -- [-b] name` | Definition + callers of a symbol; `-b` also prints the function body. |
+| `npm run where -- [-b] name` | Definition + callers of a symbol; `-b` also prints the function body. A setting (`stress.roadMult`): its value and comment. |
 | `npm run verify` | Change-aware: check (+tsc) + only the smoke suites matching `git diff`, in parallel. `--dry`, `--full`, `--base=<ref>`, or name suites. See `tools/verify.mjs`. |
 | `npm run smoke` | Headless Chrome/Edge, prints one line `SMOKE PASS N/N` (or `SMOKE FAIL` + failed steps; pass a filter like `npm run smoke -- village` to run one suite in ~1.5 s; `-- --steps` lists all; `-- --show` opens a visible window). Scenario list and fixture URLs (`&fixture=village|combat|hub|embark|explore|exterior|curio|stash|rescue|summary`): `docs/DEV-HARNESS.md`. |
 | `npm run shot` | Headless Chrome/Edge screenshot / contact sheet in ~2 s (`npm run shot -- village` writes a 4-panel `.tmp/shot-village.webp`; `npm run shot -- sprites` builds a dark-backdrop sprite sheet of `assets/v-*.webp`; or pass `"?fixture=..."`). Use instead of interactive browser sessions. |

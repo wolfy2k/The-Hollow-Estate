@@ -189,6 +189,11 @@ try { execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs'), '--check'
 catch { /* generated files: only AI edits this repo, so refresh instead of failing */
   execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs')], { stdio: 'pipe' }); console.log('NOTE  code map was stale: regenerated docs/CODEMAP.md + docs/codemap/'); }
 
+/* 5a. Settings and values named in the rule docs are the game's; tables that copy game data are generated (tools/docnums.mjs). */
+{ const nums = (...a) => { try { execFileSync(process.execPath, [join(ROOT, 'tools/docnums.mjs'), ...a], { encoding: 'utf8', stdio: 'pipe' }); return 0; }
+    catch (e) { if (e.status !== 2) (e.stdout || String(e.stderr).slice(0, 400)).trim().split('\n').forEach(err); return e.status; } };
+  if (nums('--check') === 2) { nums(); console.log('NOTE  tables in the docs were stale: written anew from the game data'); } }
+
 /* 5a. docs/FEATURES.md lists everything the game has: every js/ file and every named thing must be in it, so whoever comes next knows it exists. */
 { const md = read('docs/FEATURES.md'), marks = [...md.matchAll(/`([a-z][\w-]*\*?)`/g)].map(m => m[1]);
   /* `audio*` covers a family; the big families are too wide to say anything about a new file, so these need its own name */

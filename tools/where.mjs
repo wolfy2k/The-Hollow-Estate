@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Find a symbol fast.  Usage: node tools/where.mjs [-b|--body] <name> [more names...]   (or: npm run where -- <name>)
    Prints where it is defined (file:line + the signature line) and where it is used (grouped by file, max 12 lines each).
+   A setting (`TUNE.stress.roadMult`, or just `stress.roadMult`) is answered with its line in js/data-tuning.js and the comment above it.
    Replaces several grep round-trips. Zero dependencies. */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -14,7 +15,25 @@ const body = process.argv.includes('-b') || process.argv.includes('--body');
 const names = process.argv.slice(2).filter(a => a !== '-b' && a !== '--body');
 if (!names.length) { console.log('usage: node tools/where.mjs <symbol> [symbol...]'); process.exit(1); }
 
+/** Print a setting of TUNE: its lines, with the comment that belongs to it. False when there is none of that name. */
+function setting(path) {
+  const file = 'js/data-tuning.js', text = readFileSync(join(ROOT, file), 'utf8'), L = text.split('\n');
+  const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'[^'\n]*'/g, m => m.replace(/[^\n]/g, ' '));
+  const close = i => { let d = 0; do { if ('{['.includes(code[i])) d++; else if ('}]'.includes(code[i])) d--; i++; } while (d); return i; };
+  let at = code.indexOf('const TUNE={') + 11, end = close(at), key = at;
+  for (const k of path.replace(/^TUNE\./, '').split('.')) {
+    let i = at + 1, d = 0; key = -1;
+    for (; i < end - 1 && key < 0; i++) {
+      if ('{['.includes(code[i])) d++; else if ('}]'.includes(code[i])) d--;
+      else if (!d && code.startsWith(k + ':', i) && !/[\w$]/.test(code[i - 1])) key = i; }
+    if (key < 0) return false;
+    at = key + k.length + 1; const v = /[{[]/.exec(code[at] || ''); end = v ? close(at) : at; if (!v) at = end; }
+  const line = i => code.slice(0, i).split('\n').length, to = Math.min(line(end), line(key) + 40); let from = line(key);
+  while (/^\s*\/\//.test(L[from - 2])) from--;
+  console.log(`== ${path}\n${file}:${line(key)}\n` + L.slice(from - 1, to).join('\n')); return true; }
+
 for (const name of names) {
+  if (name.includes('.') && setting(name)) continue;
   const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const word = new RegExp(`(?<![\\w$])${esc}(?![\\w$])`);
   const def = new RegExp(`^\\s*(?:async\\s+)?(?:function\\s+${esc}\\b|(?:const|let|var|interface|type)\\b[^;]*?(?:^|[\\s,])${esc}\\s*(?:=|[:(]))|^\\s*${esc}\\s*:\\s*(?:async\\s*)?(?:\\(|function|[\\w$]+\\s*=>)`);

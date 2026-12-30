@@ -253,7 +253,7 @@ Every page: the house picture and name stay fixed at the top (the purse is in th
 under it (never what the intro line or a button already says), compact rows, the reason buttons are off said once (`pgWhy`), and the
 house's own upgrade on one bar at the bottom (`pgUpgrade`: pips up to `upMax`, `UPGRADES[].next(l)` = what the next level really gives).
 Heroes a house has nothing to do for (calm, nothing to treat) are one line with Show (`pgIdle`, `UI.pgIdle`). A page takes the keyboard focus
-itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` (50) and `near` (70).
+itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` and `TUNE.stress.near`.
 A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
 (`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; at the lower
 edge of an open page (on its foot, if it has one), so they never hide the facts they have just changed; on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate opens with the line-up the player left there (`G.party`, saved on every change; one who is away leaves an empty place), else the last party, else calm heroes (`openingParty`).

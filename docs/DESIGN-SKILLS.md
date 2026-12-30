@@ -1,6 +1,6 @@
 # Heroes and skills, redefined
 
-The heroes and their skills as they are in the game (built 2026-12-23, reworked 2026-12-28; tables checked against `js/data-classes.js` on 2026-12-30). Read it before changing a skill.
+The heroes and their skills as they are in the game (built 2026-12-23, reworked 2026-12-28; the skill tables are generated from `js/data-classes.js`). Read it before changing a skill.
 Sections 2, 4 and 6 are measurements from the time of the change; today's pace of the campaign is in `docs/BALANCE-DATA.md`.
 
 ## 1. What changed
@@ -42,21 +42,6 @@ Measured before the change with three players (first button, sensible, one that 
 (*SHATTERED*), a sight closes on a marked one (*MARK HIT*), two red cuts on one under half HP (*CUT DEEP*, or *REAPED* when it dies), a bleeding wound opens (*TORN OPEN*),
 life streams from the foe to whoever drinks it (*FEEDS +n HP*), flames climb a hero who pays with blood (*BURNS n HP*). The word belongs to the combo, not to the class.
 
-| Hero | Special |
-|---|---|
-| Lantern Knight | Stand Behind Me |
-| Grave Warden | Reaping Arc |
-| Frost Witch | Ice Shard |
-| Plague Alchemist | Catalyst |
-| Wolf Hunter | Mark Prey |
-| Cantor | Mending Hymn |
-| Antler Reaver | Hart's Hunger |
-| Hussite Flailman | To the Wagons! |
-| Censer Pilgrim | Relic Ward |
-| Hourglass Nun | Turn the Glass |
-| Ember Zealot | Crown of Thorns |
-| Chain Harpooner | Reel In |
-
 Every status is also spelled out on the unit's page. Limits, combos, guard, taunt and the extra turn are explained in one sentence the first time they come up, and the stun chance on screen is now the true one (it used to ignore the foe's resistance).
 
 ## 4. How many skills?
@@ -79,130 +64,153 @@ On the road each of the three choices ends within about 3 points of HP of its cl
 
 ## 5. The heroes
 
-`x1` = a normal weapon hit. Bleed and blight are shown for a Level 4 hero without upgrades. Ranks: from › to.
+The tables are written by `npm run check` from `js/data-classes.js`, in the game's own words (`tools/docnums.mjs`): never edit them by hand.
+Level = where the skill opens. ★ = the special. ⇄ = the starting skill that may be left at home from Level 3 (`swap`). `x1` = a normal weapon hit.
+Bleed and blight are shown for a Level 4 hero without upgrades. Ranks: from › to.
 
 ### Lantern Knight: the bodyguard (ranks 1-2)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Oathblade | 1-2 › 1-2 | x1 damage |
-| L1 | Lantern Bash | 1-2 › 1-2 | x0.5 damage · 45% stun · marks target (+25% dmg taken) · rests 1 round |
-| L1 | Stand Behind Me | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20 PROT for 3 rounds · self: next blow halved · self: strikes back at 30% strength, 3 rounds · rests 2 rounds |
-| L3 | Radiant Ward | 1-3 › ally | heals 18% of max HP · −8 stress · 2 times per fight |
-| L3 | Executioner’s Arc | 1-2 › 1-2 | x0.95 damage · +80% damage to a foe under half HP · rests 1 round |
-| **L5** | Unshuttered | 1-2 › 1-2 | x0.6 damage · hits every rank it reaches at once · 60% stun · once per fight |
+<!-- gen:skills knight -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Oathblade | 1-2 › 1-2 | x1 damage |
+| 1 | Lantern Bash ⇄ | 1-2 › 1-2 | x0.5 damage · 45% stun · marks the target: it takes +25% damage for 3 rounds · rests 1 round |
+| 1 | Stand Behind Me ★ | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20% protection for 3 rounds · self: next blow halved · self: strikes back, 3 rounds · rests 2 rounds · (strikes back at 30% strength) |
+| 3 | Radiant Ward | 1-3 › ally | heals 18% of max HP · −8 stress · 2 times per fight |
+| 3 | Executioner’s Arc | 1-2 › 1-2 | x0.95 damage · +80% damage to a foe under half HP · rests 1 round |
+| 5 | Unshuttered | 1-2 › 1-2 | x0.6 damage · hits every rank it reaches at once · 60% stun · once per fight |
+<!-- /gen -->
 
 ### Grave Warden: the reaper with the long reach (ranks 1-3)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Halberd Sweep | 1-3 › 1-2 | x0.72 damage · hits every rank it reaches at once |
-| L1 | Hook & Drag | 1-3 › 2-4 | x0.7 damage · pulls 2 ranks forward · a moved foe stands open · rests 1 round |
-| L1 | Reaping Arc | 1-3 › 1-2 | x0.95 damage · +70% damage to a foe under half HP · rests 1 round |
-| L3 | Grave Chill | 2-4 › 1-3 | x0.45 damage · 90% blight 5×3 |
-| L3 | Last Rites | 2-4 › ally | −24 stress · 2 times per fight |
-| **L5** | An Open Grave | 1-3 › 1-3 | x1.4 damage · +100% damage to a foe under half HP · a kill calms the party: −8 stress · once per fight |
+<!-- gen:skills warden -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Halberd Sweep | 1-3 › 1-2 | x0.72 damage · hits every rank it reaches at once |
+| 1 | Hook & Drag ⇄ | 1-3 › 2-4 | x0.7 damage · pulls 2 ranks forward · a moved foe stands open · rests 1 round |
+| 1 | Reaping Arc ★ | 1-3 › 1-2 | x0.95 damage · +70% damage to a foe under half HP · rests 1 round |
+| 3 | Grave Chill | 2-4 › 1-3 | x0.45 damage · 90% blight: 5 HP a round, 3 rounds |
+| 3 | Last Rites | 2-4 › ally | −24 stress · 2 times per fight |
+| 5 | An Open Grave | 1-3 › 1-3 | x1.4 damage · +100% damage to a foe under half HP · a kill calms the party: −8 stress · once per fight |
+<!-- /gen -->
 
 ### Frost Witch: control, then shatter (ranks 3-4)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Ice Shard | 2-4 › 1-4 | x0.85 damage · +75% damage to a stunned or dazed foe |
-| L1 | Winter’s Grasp | 2-4 › 1-3 | x0.8 damage · 65% stun · rests 2 rounds |
-| L1 | Whiteout | 2-4 › all foes | x0.35 damage · −15 ACC for 2 rounds · rests 2 rounds |
-| L3 | Rime Armour | 2-4 › party | +15 PROT for 3 rounds · rests 3 rounds |
-| L3 | Heartfreeze | 3-4 › 1-4 | x1.2 damage · +90% damage to a stunned or dazed foe · rests 2 rounds |
-| **L5** | Deep Winter | 3-4 › all foes | x0.45 damage · 45% stun · once per fight |
+<!-- gen:skills witch -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Ice Shard ★ | 2-4 › 1-4 | x0.85 damage · +75% damage to a stunned or dazed foe |
+| 1 | Winter’s Grasp ⇄ | 2-4 › 1-3 | x0.8 damage · 65% stun · rests 2 rounds |
+| 1 | Whiteout | 2-4 › all foes | x0.35 damage · −15 accuracy for 2 rounds · rests 2 rounds |
+| 3 | Rime Armour | 2-4 › party | +15% protection for 3 rounds · rests 3 rounds |
+| 3 | Heartfreeze | 3-4 › 1-4 | x1.2 damage · +90% damage to a stunned or dazed foe · rests 2 rounds |
+| 5 | Deep Winter | 3-4 › all foes | x0.45 damage · 45% stun · once per fight |
+<!-- /gen -->
 
 ### Plague Alchemist: rot now, cash it in later (ranks 2-4)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Acid Flask | 2-4 › 1-3 | x0.6 damage · 95% blight 5×3 |
-| L1 | Noxious Cloud | 2-4 › all foes | x0.3 damage · 85% blight 2×3 · rests 2 rounds |
-| L1 | Catalyst | 2-4 › 1-4 | x0.75 damage · all its blight bursts at once, ×1.7 |
-| L3 | Stimulant | 2-4 › ally | heals 12% of max HP · cures bleeding and blight · +25 dmg for 2 rounds · 3 times per fight |
-| L3 | Incendiary | 2-4 › 2-3 | x0.6 damage · hits every rank it reaches at once · 80% bleed 3×3 · rests 2 rounds |
-| **L5** | Magnum Opus | 2-4 › all foes | x0.4 damage · all its blight bursts at once, ×1.7 · once per fight |
+<!-- gen:skills alchemist -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Acid Flask | 2-4 › 1-3 | x0.6 damage · 95% blight: 5 HP a round, 3 rounds |
+| 1 | Noxious Cloud ⇄ | 2-4 › all foes | x0.3 damage · 85% blight: 2 HP a round, 3 rounds · rests 2 rounds |
+| 1 | Catalyst ★ | 2-4 › 1-4 | x0.75 damage · all its blight bursts at once, ×1.7 |
+| 3 | Stimulant | 2-4 › ally | heals 12% of max HP · cures bleeding and blight · +25% damage for 2 rounds · 3 times per fight |
+| 3 | Incendiary | 2-4 › 2-3 | x0.6 damage · hits every rank it reaches at once · 80% bleed: 3 HP a round, 3 rounds · rests 2 rounds |
+| 5 | Magnum Opus | 2-4 › all foes | x0.4 damage · all its blight bursts at once, ×1.7 · once per fight |
+<!-- /gen -->
 
 ### Wolf Hunter: one target, followed to the end (ranks 3-4)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Crossbow Bolt | 2-4 › 1-4 | x0.9 damage · +40% damage to a marked foe |
-| L1 | Mark Prey | 2-4 › 1-4 | x0.4 damage · marks target (+25% dmg taken) · −12 dodge for 3 rounds · rests 1 round |
-| L1 | Snare Shot | 2-4 › 1-2 | x0.8 damage · pushes 2 ranks back · a moved foe stands open · rests 1 round |
-| L3 | Kill Shot | 3-4 › 1-4 | x1.3 damage · +80% damage to a marked foe · rests 2 rounds |
-| L3 | Broadhead | 2-4 › 1-4 | x0.7 damage · 90% bleed 5×3 |
-| **L5** | The Long Shot | 2-4 › 1-4 | x2.2 damage · +40% damage to a marked foe · once per fight |
+<!-- gen:skills hunter -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Crossbow Bolt | 2-4 › 1-4 | x0.9 damage · +40% damage to a marked foe |
+| 1 | Mark Prey ★ | 2-4 › 1-4 | x0.4 damage · marks the target: it takes +25% damage for 3 rounds · −12 dodge for 3 rounds · rests 1 round |
+| 1 | Snare Shot ⇄ | 2-4 › 1-2 | x0.8 damage · pushes 2 ranks back · a moved foe stands open · rests 1 round |
+| 3 | Kill Shot | 3-4 › 1-4 | x1.3 damage · +80% damage to a marked foe · rests 2 rounds |
+| 3 | Broadhead | 2-4 › 1-4 | x0.7 damage · 90% bleed: 5 HP a round, 3 rounds |
+| 5 | The Long Shot | 2-4 › 1-4 | x2.2 damage · +40% damage to a marked foe · once per fight |
+<!-- /gen -->
 
 ### Cantor: the healer of one, the calm of all (ranks 3-4)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Chastise | 2-4 › 1-3 | x0.85 damage · marks target (+25% dmg taken) |
-| L1 | Mending Hymn | 2-4 › ally | heals 26% of max HP · 3 times per fight |
-| L1 | Bell of Dawn | 2-4 › party | −10 stress · +15 dmg for 2 rounds · 2 times per fight |
-| L3 | Dirge of Frost | 2-4 › 1-4 | x0.75 damage · −30 dmg for 2 rounds · rests 1 round |
-| L3 | Sanctuary | 2-4 › ally | heals 18% of max HP · halves the next 2 blows taken · cannot be killed for 3 rounds · once per fight |
-| **L5** | Hymn of the Returned | 2-4 › party | heals 14% of max HP · −12 stress · once per fight |
+<!-- gen:skills cantor -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Chastise | 2-4 › 1-3 | x0.85 damage · marks the target: it takes +25% damage for 3 rounds |
+| 1 | Mending Hymn ★ | 2-4 › ally | heals 26% of max HP · 3 times per fight |
+| 1 | Bell of Dawn ⇄ | 2-4 › party | −10 stress · +15% damage for 2 rounds · 2 times per fight |
+| 3 | Dirge of Frost | 2-4 › 1-4 | x0.75 damage · −30% damage for 2 rounds · rests 1 round |
+| 3 | Sanctuary | 2-4 › ally | heals 18% of max HP · halves the next 2 blows taken · cannot be killed for 3 rounds · once per fight |
+| 5 | Hymn of the Returned | 2-4 › party | heals 14% of max HP · −12 stress · once per fight |
+<!-- /gen -->
 
 ### Antler Reaver: the bruiser who feeds on bleeding foes (ranks 1-2)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Splitting Chop | 1-2 › 1-2 | x1.25 damage |
-| L1 | Bearded Hook | 1-2 › 1-3 | x0.6 damage · 90% bleed 5×3 |
-| L1 | Hart’s Hunger | 1-2 › 1-2 | x0.9 damage · +35% damage to a bleeding foe · heals self 16% if the foe bleeds · rests 1 round |
-| L3 | Antler Gore | 1-2 › 1-2 | x0.8 damage · pushes 2 ranks back · a moved foe stands open · rests 2 rounds |
-| L3 | Rut Call | 1-2 › 1-2 | x1.9 damage · −20 PROT for 2 rounds · rests 2 rounds |
-| **L5** | Wild Hunt | 1-2 › 1-3 | x0.85 damage · hits every rank it reaches at once · +50% damage to a bleeding foe · once per fight |
+<!-- gen:skills reaver -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Splitting Chop ⇄ | 1-2 › 1-2 | x1.25 damage |
+| 1 | Bearded Hook | 1-2 › 1-3 | x0.6 damage · 90% bleed: 5 HP a round, 3 rounds |
+| 1 | Hart’s Hunger ★ | 1-2 › 1-2 | x0.9 damage · +35% damage to a bleeding foe · heals self 16% if the foe bleeds · rests 1 round |
+| 3 | Antler Gore | 1-2 › 1-2 | x0.8 damage · pushes 2 ranks back · a moved foe stands open · rests 2 rounds |
+| 3 | Rut Call | 1-2 › 1-2 | x1.9 damage · self: −20% protection for 2 rounds · rests 2 rounds |
+| 5 | Wild Hunt | 1-2 › 1-3 | x0.85 damage · hits every rank it reaches at once · +50% damage to a bleeding foe · once per fight |
+<!-- /gen -->
 
 ### Hussite Flailman: the wall (ranks 1-2)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Flail Blow | 1-2 › 1-2 | x1 damage |
-| L1 | To the Wagons! | 1-2 › self | foes in reach must strike here, 3 rounds · +25 PROT for 2 rounds · rests 2 rounds |
-| L1 | Over the Shield | 1-2 › 1-3 | x0.75 damage · −20 PROT for 3 rounds |
-| L3 | Pavise Wall | 1-2 › party | halves the next blow taken · rests 2 rounds |
-| L3 | Chalice Oath | 1-3 › party | −9 stress · 2 times per fight |
-| **L5** | Let Them Come | 1-2 › self | halves the next 2 blows taken · foes in reach must strike here, 3 rounds · strikes back at every blow for 3 rounds · once per fight |
+<!-- gen:skills hussite -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Flail Blow | 1-2 › 1-2 | x1 damage |
+| 1 | To the Wagons! ★ | 1-2 › self | foes in reach must strike here, 3 rounds · +25% protection for 2 rounds · rests 2 rounds |
+| 1 | Over the Shield ⇄ | 1-2 › 1-3 | x0.75 damage · −20% protection for 3 rounds |
+| 3 | Pavise Wall | 1-2 › party | halves the next blow taken · rests 2 rounds |
+| 3 | Chalice Oath | 1-3 › party | −9 stress · 2 times per fight |
+| 5 | Let Them Come | 1-2 › self | halves the next 2 blows taken · foes in reach must strike here, 3 rounds · strikes back at every blow for 3 rounds · once per fight · (strikes back at 80% strength) |
+<!-- /gen -->
 
 ### Censer Pilgrim: stops harm before it lands (ranks 2-3)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Cross-Staff | 1-3 › 1-2 | x0.95 damage · pushes 1 rank back · a moved foe stands open |
-| L1 | Censer Smoke | 2-4 › party | heals 8% of max HP · cures bleeding and blight · 2 times per fight |
-| L1 | Relic Ward | 2-4 › ally | cures bleeding and blight · halves the next 2 blows taken · +30 dmg for 2 rounds · rests 1 round |
-| L3 | Wayside Blessing | 2-4 › ally | heals 20% of max HP · −12 stress · 2 times per fight |
-| L3 | Incense in the Eyes | 2-4 › 1-2 | x0.4 damage · hits every rank it reaches at once · −20 ACC for 2 rounds · rests 2 rounds |
-| **L5** | The Last Shrine | 2-4 › party | cures bleeding and blight · halves the next blow taken · cannot be killed for 2 rounds · once per fight |
+<!-- gen:skills pilgrim -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Cross-Staff ⇄ | 1-3 › 1-2 | x0.95 damage · pushes 1 rank back · a moved foe stands open |
+| 1 | Censer Smoke | 2-4 › party | heals 8% of max HP · cures bleeding and blight · 2 times per fight |
+| 1 | Relic Ward ★ | 2-4 › ally | cures bleeding and blight · halves the next 2 blows taken · +30% damage for 2 rounds · rests 1 round |
+| 3 | Wayside Blessing | 2-4 › ally | heals 20% of max HP · −12 stress · 2 times per fight |
+| 3 | Incense in the Eyes | 2-4 › 1-2 | x0.4 damage · hits every rank it reaches at once · −20 accuracy for 2 rounds · rests 2 rounds |
+| 5 | The Last Shrine | 2-4 › party | cures bleeding and blight · halves the next blow taken · cannot be killed for 2 rounds · once per fight |
+<!-- /gen -->
 
 ### Hourglass Nun: takes time from foes, gives it to friends (ranks 2-4)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Bloodglass | 2-4 › 1-4 | x0.6 damage · 90% bleed 4×3 |
-| L1 | Stolen Minute | 2-4 › 1-3 | x0.75 damage · +50% damage to a bleeding foe · 60% of damage heals the most hurt ally · rests 1 round |
-| L1 | Turn the Glass | 2-4 › ally | the ally acts again at once · rests 3 rounds |
-| L3 | Stopped Clock | 2-4 › 1-4 | x0.65 damage · 70% stun · rests 2 rounds |
-| L3 | The Last Hour | 2-4 › all foes | x0.35 damage · 80% bleed 2×3 · rests 2 rounds |
-| **L5** | Borrowed Hour | 2-4 › ally | heals 10% of max HP · the ally acts again at once · all their resting skills are ready · once per fight |
+<!-- gen:skills nun -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Bloodglass ⇄ | 2-4 › 1-4 | x0.6 damage · 90% bleed: 4 HP a round, 3 rounds |
+| 1 | Stolen Minute | 2-4 › 1-3 | x0.75 damage · +50% damage to a bleeding foe · 60% of damage heals the most hurt ally · rests 1 round |
+| 1 | Turn the Glass ★ | 2-4 › ally | the ally acts again at once · rests 3 rounds |
+| 3 | Stopped Clock | 2-4 › 1-4 | x0.65 damage · 70% stun · rests 2 rounds |
+| 3 | The Last Hour | 2-4 › all foes | x0.35 damage · 80% bleed: 2 HP a round, 3 rounds · rests 2 rounds |
+| 5 | Borrowed Hour | 2-4 › ally | heals 10% of max HP · the ally acts again at once · all their resting skills are ready · once per fight |
+<!-- /gen -->
 
 ### Ember Zealot: pays blood for fire (ranks 3-4)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Blind Fire | 2-4 › 1-3 | x1.2 damage |
-| L1 | Crown of Thorns | 3-4 › 1-4 | x1.75 damage · costs 5% of own max HP · rests 1 round |
-| L1 | Pyre Psalm | 2-4 › all foes | x0.55 damage · −10 PROT for 2 rounds · rests 2 rounds |
-| L3 | Brand of Thorns | 2-4 › 1-4 | x0.85 damage · marks target (+25% dmg taken) |
-| L3 | Cinder Rain | 3-4 › 3-4 | x0.8 damage · hits every rank it reaches at once · 80% bleed 4×3 · rests 1 round |
-| **L5** | Martyr’s Pyre | 2-4 › all foes | x1.1 damage · costs 15% of own max HP · once per fight |
+<!-- gen:skills zealot -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Blind Fire | 2-4 › 1-3 | x1.2 damage |
+| 1 | Crown of Thorns ★ | 3-4 › 1-4 | x1.75 damage · costs 5% of own max HP · rests 1 round |
+| 1 | Pyre Psalm ⇄ | 2-4 › all foes | x0.55 damage · −10% protection for 2 rounds · rests 2 rounds |
+| 3 | Brand of Thorns | 2-4 › 1-4 | x0.85 damage · marks the target: it takes +25% damage for 3 rounds |
+| 3 | Cinder Rain | 3-4 › 3-4 | x0.8 damage · hits every rank it reaches at once · 80% bleed: 4 HP a round, 3 rounds · rests 1 round |
+| 5 | Martyr’s Pyre | 2-4 › all foes | x1.1 damage · costs 15% of own max HP · once per fight |
+<!-- /gen -->
 
 ### Chain Harpooner: drags the back row into the light (ranks 2-3)
-| | Skill | Ranks | What it does |
-|---|---|---|---|
-| L1 | Harpoon Throw | 2-4 › 2-4 | x0.8 damage · 90% bleed 4×3 |
-| L1 | Reel In | 2-4 › 1-4 | x0.75 damage · +60% damage to a bleeding foe · pulls 2 ranks forward · a moved foe stands open · rests 1 round |
-| L1 | Gaff Spike | 1-3 › 1-2 | x0.8 damage · 80% bleed 3×3 |
-| L3 | Chain Bind | 1-3 › 1-3 | x0.6 damage · 65% stun · rests 2 rounds |
-| L3 | Lantern Glare | 2-4 › 1-4 | x0.3 damage · −25 ACC, −15 dodge for 2 rounds |
-| **L5** | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · a moved foe stands open · once per fight |
-
-**The starting skill that may be left at home** from Level 3 (`swap`): Knight Lantern Bash, Warden Hook & Drag, Witch Winter's Grasp, Alchemist Noxious Cloud, Hunter Snare Shot, Cantor Bell of Dawn,
-Reaver Splitting Chop, Hussite Over the Shield, Pilgrim Cross-Staff, Nun Bloodglass, Zealot Pyre Psalm, Harpooner Gaff Spike.
+<!-- gen:skills harpooner -->
+| Level | Skill | Ranks | What it does |
+| --- | --- | --- | --- |
+| 1 | Harpoon Throw | 2-4 › 2-4 | x0.8 damage · 90% bleed: 4 HP a round, 3 rounds |
+| 1 | Reel In ★ | 2-4 › 1-4 | x0.75 damage · +60% damage to a bleeding foe · pulls 2 ranks forward · a moved foe stands open · rests 1 round |
+| 1 | Gaff Spike ⇄ | 1-3 › 1-2 | x0.8 damage · 80% bleed: 3 HP a round, 3 rounds |
+| 3 | Chain Bind | 1-3 › 1-3 | x0.6 damage · 65% stun · rests 2 rounds |
+| 3 | Lantern Glare | 2-4 › 1-4 | x0.3 damage · −25 accuracy, −15 dodge for 2 rounds |
+| 5 | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · a moved foe stands open · once per fight |
+<!-- /gen -->
 
 **Reworked 2026-12-28** (Knight, Harpooner, Witch, Cantor, Pilgrim, Reaver, and every skill that moves a foe): a hero who pressed one skill on more than half of his turns got a second
 step that answers the first (light up, then strike; make it bleed, then haul; freeze, then shatter). Measure a hero with every fourth skill before changing one: numbers in `docs/BALANCE-DATA.md`.
