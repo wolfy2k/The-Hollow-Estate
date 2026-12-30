@@ -23,8 +23,8 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **Phones** (shorter side < `VSTYLE.compactBelow`, 560 px): the snow margin round the grid is cropped from `VMARGIN` to `VSTYLE.compactMargin` cells,
   so the cells (and the grid) are bigger. Only the view changes: the world and its coordinates stay the same, `#vworld` is shifted by
   `--vcrop` (`geo.crop`) and the outer edge is clipped. Portrait cells are fractional so the world fills the width exactly.
-- **Name plates:** on desktop a plate sits on the foot of its house; in portrait it hangs below the picture (houses are small there),
-  above every house (`--z` layers only the picture, `.vha`), and is tappable itself.
+- **Name plates:** on desktop a plate sits on the foot of its house; in portrait it hangs on the foot of the picture, half off the lane below it (houses are small there), and is tappable itself.
+  Plates let 40 % of the map through (owner 2026-12-29), and **people walk in front of them**: in portrait the plate lies on its house's own layer (`--z`), over everything only where a house stands right below (`.vlow`, `villageLow`).
 - **Road Gate** is not a building. It has its own strip beside the grid (1x2 on desktop, east; 2x1 in portrait, below), with its own
   painted high-angle gatehouse art (`v-gate`, `v-gate-port`). No house can cover it; it cannot be moved or demolished. Click = embark.
 - **Road:** leaves the gate in one direction. Camps 1..N are laid out without compression (`VSTYLE.campGap` cells apart). Camps beyond the furthest
@@ -41,7 +41,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   of its own: it is in the bar right below.
 - **House pages** (owner 2026-12-26): the house's upgrade stands under the facts, above the heroes (the ◆ on the map leads to it). On a phone a hero's name and the button
   share a line. Blacksmith and Guild Hall list heroes in the Roster's order and, from five heroes on, offer the same sorting. Fill says what it costs.
-- The plates on the map (names, counts, their sizes) stay as they are (owner 2026-12-26).
+- The plates on the map: names, counts and their sizes stay as they are (owner 2026-12-26); lighter, higher and with people in front of them since 2026-12-29 ("Name plates" above).
 - **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; large text and small sideways phones show the arrows alone. While a window is open their place belongs to Close.
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
@@ -228,6 +228,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, dismiss) |
 | `js/village-skills.js` | the four places of skills on the hero page and what the open one can hold |
 | `js/skill-show.js` | the Preview arrow of a skill: the skill played on the small stage in place of the hero page (`docs/SUBSYSTEMS.md`, "Recorded fights") |
+| `js/village-coach.js` | the Stagecoach page: the arrivals, the whole hero page of the chosen one before hiring, Recruit at the foot, Shuffle |
 | `js/village-trinkets.js` | trinkets on the hero page: two worn slots that stay in view, tiles of the spare ones, the swap; `TRINKET_ART` = their pictures |
 | `js/archive.js` | the archivist's records (`G.book`): notes of the village, expeditions, foes met; what a page or a foe costs (rules only, loaded by the simulator) |
 | `js/record.js`, `js/record-store.js`, `js/replay.js` | fights written down, kept in the browser's IndexedDB and played again from the page of their week: `docs/SUBSYSTEMS.md`, "Recorded fights" |
@@ -259,7 +260,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 
 | House | Page in the modal (`js/village-pages.js`) |
 |---|---|
-| Stagecoach | arrival cards with Recruit (`pageCoach`), then the classes still missing (by coach / by quest) and Shuffle; a full roster links to the Roster |
+| Stagecoach | under the upgrade the arrivals (`pageCoach`, `js/village-coach.js`: class, how many you have, quirks, price), the classes still missing and Shuffle; beside them the hero page of the chosen one (figure, stats, skills with Preview; no gear, trinkets, Dismiss), Recruit at the foot of the window; phones: list and hero in turn; a full roster links to the Roster |
 | Tavern, Abbey | who rests here (Abbey) or had a drink (Tavern); every hero with stress to ease, now → after, one button each (`pageRelief`); heroes resting elsewhere or at work dimmed with the reason |
 | Sanitarium | who rests here until next week; every hero with something to treat; one line per affliction or bad quirk with what it does (`pageSanitarium`); heroes resting elsewhere dimmed |
 | Blacksmith, Guild Hall | every hero with level pips, price and next-level preview per upgrade (`pageForge`) |

@@ -41,7 +41,7 @@ Three players: **first button** (first usable skill, first foe), **sensible** (w
 
 | Rule | What it does | Where it shows |
 |---|---|---|
-| **The special** | One of the first three skills is what the hero does best (`CLASSES[cls].special`) | The hero's own emblem in a medallion of solid gold and an inner frame on the card, always there; first on the hero page and on the Stagecoach card, with one sentence |
+| **The special** | One of the first three skills is what the hero does best (`CLASSES[cls].special`) | The hero's own emblem in a medallion of solid gold and an inner frame on the card, always there; first on the hero page, also for an arrival at the Stagecoach, with one sentence |
 | **Uses per fight** | Healing and calming skills run out | ◆◇ on the card, "Spent this fight" |
 | **Rest** | Stuns, area attacks and big blows rest 1-3 rounds. The first skill is always ready | The number of rounds in the card's medallion, "Ready in 2 rounds" |
 | **Combos** | A skill hits harder on a foe that is marked, stunned, bleeding, blighted or under half HP | The card's background pulses when such a foe is in reach (a frame round the card means "selected"); "+80%" stands over that foe; the preview counts it in |

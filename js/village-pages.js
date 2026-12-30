@@ -145,34 +145,6 @@ function pageForge(keys,up){ const max=heroUpMax(keys[0]);
   +pgWhy(why)+(G.roster.length>4?heroSortHTML():'')+pgList(rosterSorted().map(h=>
    `<div class="pg-row pg-forge">${pgWho(h)}${keys.map(k=>pgUpCell(h,k)).join('')}</div>`),
    Tx('No heroes. The stagecoach brings more.')); }
-/* ---- Stagecoach: arrivals ---- */
-function pageCoach(up){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),names=new Set(G.roster.map(h=>h.cls));
- const missing=Object.keys(CLASSES).filter(c=>!names.has(c)),come=missing.filter(classAvailable).map(c=>CLASSES[c].name);
- const bound=missing.length-come.length;
- const card=(h,i)=>`<div class="pg-card"><div class="pg-card-head">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p></div>
-  <div class="pg-card-tags">${heroTags(h)}</div>${h.stress>0?pgStress(h):''}${specialLine(h.cls)}
-  <p class="small pg-desc">${CLASSES[h.cls].desc}</p>
-  ${uiBtn({label:Tx('Recruit {h}{cost}',{...heroT(h),cost:recruitCost(h)?` · ${recruitCost(h)}g`:''}),act:'recruit',a1:i,
-   disabled:full||G.gold<recruitCost(h),cls:'btn-block',aria:
-     Tx('Recruit {h}, {name}, {cost} gold',{...heroTF(h),name:CLASSES[h.cls].name,cost:recruitCost(h)})})}
-  ${full?'':pgPoor(false,recruitCost(h))}</div>`;
- return pgChips([Tx('Roster {length}/{rosterCap}',{length:G.roster.length,rosterCap:rosterCap()}),
-   {t:Tx('{x} arrivals a week, one always Level 1',{x:3+G.upgrades.coach}),
-    tip:Tx('With fewer than four ready heroes, a new volunteer comes as soon as you hire one.')},
-   Tx('Level 1 is free, +{recruitPerLevel}g per level above',{recruitPerLevel:TUNE.shop.recruitPerLevel})])+up
-  +(full?`<div class="pg-full">${pgWhy(Tx('The roster is full. Dismiss a hero or upgrade the Stagecoach to make room.'))}${
-   uiBtn({size:'sm',label:Tx('Open the Roster'),act:'villageRoster'})}</div>`:'')
-  +(G.coach.length?`<div class="pg-cards">${G.coach.map(card).join('')}</div>`
-   :`<p class="small pg-empty">${Tx('No arrivals this week. The coach comes again next week.')}</p>`)
-  +(missing.length?`<p class="small pg-note">${[
-   come.length?Tx('The coach can still bring you: {x}.',{x:come.join(', ')}):'',
-   bound?Txn(bound,'{n} more class must be freed on a quest.','{n} more classes must be freed on quests.'):'']
-   .filter(Boolean).join(' ')}</p>`:'')
-  +`<div class="pg-up pg-tool"><div class="pg-up-txt"><b>${Tx('Shuffle the arrivals')}</b>
-   <span class="small">${Tx('Send this week’s coach away and meet a fresh set. Each shuffle in a week costs {shuffleStep}g '
-     +'more.',{shuffleStep:TUNE.shop.shuffleStep})}</span></div>
-   <div class="act">${uiBtn({size:'sm',label:`${Tx('Shuffle')} · ${sh}g`,act:'shuffleCoach',disabled:G.gold<sh})}${
-    pgPoor(false,sh)}</div></div>`; }
 /* ---- Graveyard: the fallen ---- */
 const EPITAPHS=[Tx('The lantern is lit for them still.'),Tx('Snow covers all debts.'),Tx('They held the line. The line remembers.'),
  Tx('Gone to keep the winter company.'),Tx('No bell tolls louder than memory.')];

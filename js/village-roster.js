@@ -73,10 +73,12 @@ function rosterBack(){ SFX.click(); UI.rosOpen=false; UI.heroAsk=UI.trkPick=null
 /** The previous (-1) or next (+1) hero in the list's order, wrapping around. */
 function heroStep(d){ const s=rosterSorted(),i=s.findIndex(h=>h.id===UI.selHero); if(s.length<2)return;
  heroDetail(s[(i+(+d||1)+s.length)%s.length].id,'step'); }
-/* Left / right arrow keys step through the heroes while the roster dialog is open (or the pages of the Archive, the same frame). */
-document.addEventListener('keydown',e=>{ if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||!$('#modal-root .ros .ros-detail'))return;
+/* Left / right arrow keys step through the heroes while the Roster is open (or the pages of the Archive,
+   the arrivals of the Stagecoach). */
+document.addEventListener('keydown',e=>{ if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||!$('#modal-root .ros-detail'))return;
  const t=/** @type {any} */(e.target); if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
- e.preventDefault(); const d=e.key==='ArrowLeft'?-1:1; if($('#modal-root .arch'))archiveStep(d); else heroStep(d); });
+ e.preventDefault(); const d=e.key==='ArrowLeft'?-1:1;
+ ($('#modal-root .arch')?archiveStep:$('#modal-root .coach')?coachStep:heroStep)(d); });
 /** The level block: XP towards the next level and what it gives; once enough XP is in, the Level up button. */
 function heroLevelHTML(h){ const p=xpProgress(h);
  if(!p)return `<div class="hp-lvl max"><div class="hp-lvl-top"><b>★ ${
@@ -94,15 +96,18 @@ function heroLevelHTML(h){ const p=xpProgress(h);
     Tx('{have} of {need} XP',{have:p.have,need:p.need})}"><i style="width:${Math.round(p.have/p.need*100)}%"></i></span>
   <span class="small">${Tx('{have}/{need} XP',{have:p.have,need:p.need})}</span>${btn}</div>
   <span class="small hp-lvl-next">${note}${ready&&why?` · ${why}`:''}</span></div>`; }
-function heroPageHTML(h,s){ const c=CLASSES[h.cls];
- const nav=s.length>1?rosArrows('heroStep',heroSays()):'';
- return `<div class="hp-head">${uiBtn({label:`‹ ${Tx('All heroes')}`,act:'rosterBack',flat:true,cls:'ros-back',
+/** The head of a hero's page: the figure, the name and the state. n: how many there are to step through (`step`); `back`, `all`: the way
+ *  back to their list on a phone; `more`: lines under the class. */
+function heroHeadHTML(h,n,{step='heroStep',back='rosterBack',all=Tx('All heroes'),more=''}={}){ const c=CLASSES[h.cls];
+ const nav=n>1?rosArrows(step,heroSays()):'';
+ return `<div class="hp-head">${uiBtn({label:`‹ ${all}`,act:back,flat:true,cls:'ros-back',
    aria:Tx('Back to the list')})}${nav}
    ${heroFigHTML(h)}<div class="hp-name"><h3>${esc(h.name)}</h3>
    <span class="hp-cls">${c.name} · <span class="hp-lv">${
      Tx('Level {level} {levelBars}',{level:shownLevel(h),levelBars:levelBars(shownLevel(h),maxHeroLevel()+1)})}</span></span></div>
-   <div class="hp-sum"><p class="small">${c.desc}</p><div class="pg-tags">${heroTags(h)}</div>
-    <div class="hp-bars">${pgHp(h)}${pgStress(h,null,false,stressSay())}</div></div></div>
+   <div class="hp-sum">${more}<p class="small">${c.desc}</p><div class="pg-tags">${heroTags(h)}</div>
+    <div class="hp-bars">${pgHp(h)}${pgStress(h,null,false,stressSay())}</div></div></div>`; }
+function heroPageHTML(h,s){ return `${heroHeadHTML(h,s.length)}
   ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroWorkHTML(h)}${heroDismissHTML(h)}`; }
 /** What stress does to a hero, for the word on the hero page. */
 const stressSay=()=>Tx('At {resolve} a hero breaks: most gain an affliction, a few a virtue. At {max} the heart gives out: Death’s Door',

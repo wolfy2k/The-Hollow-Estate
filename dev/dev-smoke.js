@@ -152,25 +152,59 @@
       $('[data-act="pickDest"][data-a1="estate"]').click();
       return (curDest() === 'estate' && UI.mission !== 'exterior') || 'estate destination not picked';
     });
+    await step('stagecoach: the upgrade first, then the arrivals beside the whole page of one; nothing of theirs can be changed; Recruit at the foot', async () => {
+      await toHub({}); G.gold = 1000; G.roster = G.roster.slice(0, 4); G.coach = [newHero('cantor', 0), newHero('witch', 2), newHero('knight', 0)]; villageHouse('coach');
+      const box = q => $('#modal-root .coach ' + q), who = () => box('.ros-detail').dataset.is, l = G.coach.slice(), foot = () => box('.foot [data-act="recruit"]');
+      if (!(box('.pg-up').compareDocumentPosition(box('.coach-split')) & 4)) return 'the upgrade does not come first';
+      if ($$('#modal-root .coach .ros-row').length !== 3 || who() !== l[0].id || HFIG.id !== l[0].id) return 'not three arrivals and the first of them';
+      box(`.ros-row[data-a1="${l[1].id}"]`).click(); if (who() !== l[1].id || !box('.ros-row.sel').textContent.includes(l[1].name)) return 'a pick does not open the page';
+      if ($$('#modal-root .coach .hp-tile').length < 8 || !box('.hp-fig') || box('.hp-lvl') || box('.hp-gear') || box('[data-act="dismissHero"]')) return 'not the page of an arrival';
+      box('[data-act="skillPlace"][data-a2="3"]').click(); const k = [l[1].third, l[1].pick].join();
+      if ($$('#modal-root .coach .sk-row').length !== 4 || box('[data-act="pickSkill"]')) return 'the skills of an arrival can be changed';
+      pickSkill(l[1].id, 4); if ([l[1].third, l[1].pick].join() !== k) return 'a skill was changed before hiring';
+      if (!foot().textContent.includes(recruitCost(l[1]) + 'g')) return 'no price at the foot'; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); if (who() !== l[2].id) return 'the arrow keys do not step';
+      const n = G.roster.length; foot().click(); if (G.roster.length !== n + 1 || !heroById(l[2].id) || who() !== l[1].id) return 'the wrong one was hired: ' + who();
+      G.gold = 0; villageModal('coach'); if (!foot().disabled || !/Need/.test(box('.foot-info .warn').textContent)) return 'a veteran without the gold';
+      G.roster = Array.from({ length: rosterCap() }, () => newHero('knight')); villageModal('coach'); if (!foot().disabled || !/full/.test(box('.foot-info .warn').textContent)) return 'a full roster can hire';
+      G.coach = []; villageModal('coach'); const none = !!box('.foot') || !box('[data-act="shuffleCoach"]'); closeModal(); return !none || 'an empty coach'; });
+    await step('stagecoach, upright phone: the arrows, the way back and Recruit stand in one row at the foot, as in the Roster', async () => {
+      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      await toHub({}); G.gold = 0; G.coach = [newHero('cantor', 0), newHero('witch', 2)]; villageHouse('coach'); const box = q => $('#modal-root .coach ' + q), seen = e => !!e && e.getClientRects().length > 0;
+      if (seen(box('.foot')) || seen(box('.ros-detail'))) return 'it does not start with the list'; const l = G.coach; box(`.ros-row[data-a1="${l[0].id}"]`).click();
+      if ($$('#modal-root .hp-head :is(.ros-nav,.ros-back)').some(seen)) return 'arrows above the hero too';
+      const b = $$('#modal-root .coach .foot .btn').filter(seen), r = b.map(e => e.getBoundingClientRect()), f = box('.foot').getBoundingClientRect();
+      if (b.map(e => e.dataset.act).join() !== 'coachStep,coachStep,coachBack,recruit') return 'the foot has ' + b.map(e => e.dataset.act);
+      if (r.some((x, i) => x.left < f.left || x.right > f.right + 1 || i && x.left < r[i - 1].right - 1) || b.some(e => e.scrollWidth > e.clientWidth + 1)) return 'the buttons do not fit';
+      b[1].click(); if (box('.ros-detail').dataset.is !== l[1].id || !/Need 200g/.test(box('.foot [data-act="recruit"]').innerText)) return 'the arrow does not step, or the reason is missing';
+      box('.foot [data-act="coachBack"]').click(); const back = seen(box('.ros-list')) && !seen(box('.foot')); closeModal(); return back || 'no way back to the list'; });
+    await step('stagecoach: the preview of a skill plays on the page of an arrival and leads back to it', async () => {
+      await toHub({}); villageHouse('coach'); const h = G.coach[0], g = JSON.stringify(G), b = $('#modal-root .coach [data-act="skillShow"]'), i = +b.dataset.a2; b.click();
+      if (!await waitFor(() => RP && RP.show && RP.show.i === i && EXP && EXP.combat && $('.coach .rp-show #game'), 8000)) return 'it does not play';
+      const c = $('#game').getBoundingClientRect(), m = $('#modal-root .modal').getBoundingClientRect(); if (c.top < m.top || c.bottom > m.bottom) return 'the stage is out of view';
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(150); if (RP || UI.screen !== 'hub' || !$(`#modal-root .coach .ros-detail[data-is="${h.id}"] .hp-fig`)) return 'not back on the page';
+      closeModal(); return JSON.stringify(G) === g || 'the campaign has changed'; });
     await step('roster: list beside the hero page; pick, step, keep scroll, dismiss in place', async () => {
       await toHub({}); villageRoster(); const one = () => $('#modal-root .ros');
       if (!one() || !$('#modal-root .ros-list') || !$('#modal-root .ros-detail')) return 'no list + page';
       const b = rosterSorted()[1]; $(`#modal-root .ros-row[data-a1="${b.id}"]`).click();
       if (one().dataset.hero !== b.id || !$('#modal-root .ros-row.sel[data-a1="' + b.id + '"]')) return 'pick did not select';
       if ($('#modal-root [data-act="upWeapon"], #modal-root [data-act="upArmor"], #modal-root [data-act="upSkill"]')) return 'hero page sells upgrades';
-      if ($$('#modal-root .hp-tile').length < 9) return 'hero stats missing';
+      if ($$('#modal-root .hp-tile').length < 8) return 'hero stats missing';
       for (const t of $$('#modal-root .hp-tile')) { t.click(); if (!t.title || $('#toast').textContent !== `${t.dataset.a1}: ${t.title}`) return 'a tap on a stat says nothing: ' + t.textContent; }
       $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
       b.level = 4; heroDetail(b.id, 'again'); const place = p => $(`#modal-root [data-act="skillPlace"][data-a2="${p}"]`).click();
       const can = i => $(`#modal-root [data-act="pickSkill"][data-a2="${i}"]`); place(3); can(4).click();
       if (b.pick !== 4 || heroSkills(b).length !== 4) return 'the fourth skill was not chosen';
       if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
-      if ($$('#modal-root .sk-row').length !== 3) return 'the open place does not offer three skills';
-      place(2); if (can(4)) return 'a skill of the other place is offered';
+      const list = () => $$('#modal-root .sk-row [data-act="skillShow"]').map(x => x.dataset.a2).join(), four = list(), sw = CLASSES[b.cls].swap;
+      if (four !== [sw, 3, 4, 5].join()) return 'the open place does not offer the four skills: ' + four;
+      place(2); if (list() !== four || !/in the other place/.test($('#modal-root .sk-row.other').textContent)) return 'the two places show different lists';
+      can(4).click(); if (heroPlaces(b).slice(2).join() !== '4,' + sw) return 'the two carried skills did not change places: ' + heroPlaces(b);
+      can(sw).click();
       can(5).click(); if (heroPlaces(b).slice(2).join() !== '5,4') return 'the third place did not change: ' + heroPlaces(b);
       place(0); if ($('#modal-root [data-act="pickSkill"]')) return 'the special can be changed';
       const cls = b.cls; Object.assign(b, { cls: 'pilgrim', pick: 3, third: 4 }); place(2); pickSkill(b.id, 5);
-      if (b.third !== 4 || can(5) || !/no attack/.test($$('#modal-root .sk-row')[2].textContent)) return 'the Pilgrim can leave without an attack';
+      if (b.third !== 4 || can(5) || !/no attack/.test($$('#modal-root .sk-row')[3].textContent)) return 'the Pilgrim can leave without an attack';
       Object.assign(b, { cls, third: undefined });
       b.level = 1; b.pick = 3; b.xp = xpForLevel(2); heroDetail(b.id, 'again'); if (!/Gear and training cost 20% more/.test($('#modal-root .hp-lvl').textContent)) return 'dearer gear is not told';
       const det = $('#modal-root .ros-detail'); levelUpHero(b.id); const row = $('#modal-root .sk-open').getBoundingClientRect(), box = $('#modal-root .ros-detail').getBoundingClientRect();
@@ -1158,7 +1192,7 @@
               for (const p of [[a, b], [b, a]]) { if (over(geo, p)) raw++; villageWalkOne(W, geo, p, { kind: 'wife', sz: 1, sp: 1 }, 0, gen); } }
             const bad = ways.find(p => over(geo, p)); if (bad) return tag + 'through the wall: ' + JSON.stringify(bad.map(p => p.map(n => +n.toFixed(1))));
             const z = sel => +getComputedStyle($(sel)).zIndex, at = vPt(geo, VE + .9, VMID), rows = villageWalkFrames(geo, [at, [at[0] + .1, at[1]]], 1, [0, 0]).rows[0][1];
-            if (!(z('.vgate-art:not(.vgate-front)') < rows && rows < z('.vgate-front') && z('.vgate-front') < z('.vgate .vl'))) return tag + 'the layers of the gate: ' + rows;
+            if (!(z('.vgate-art:not(.vgate-front)') < rows && rows < z('.vgate-front') && (geo.portrait ? z('.vgate .vl') <= rows : z('.vgate-front') < z('.vgate .vl')))) return tag + 'the layers of the gate: ' + rows;
             for (let x = 1; x < VGRID; x++) for (let y = 1; y < VGRID; y++) if (over(geo, vWeekTracks([x, y], geo.portrait).map(p => [p[0] + VMARGIN, p[1] + VMARGIN]))) return tag + 'tracks through the wall'; } }
       } finally { w.villageWalkFrames = real; UI.vBox = null; UI.visitGo = null; _vPage = null; }
       return raw > 50 || 'the guard was not put to the test: ' + raw;
@@ -1796,9 +1830,12 @@
           if (hit(labels[i].getBoundingClientRect(), labels[j].getBoundingClientRect(), 1))
             return `${tag}: overlapping labels "${labels[i].textContent}" & "${labels[j].textContent}"`;
         }
-        if (tag === 'portrait') for (const el of $$('#vworld .vh')) { // the plate hangs below the picture, not over it
-          const a = el.querySelector('img').getBoundingClientRect(), l = el.querySelector('.vl').getBoundingClientRect();
-          if (a.bottom - l.top > a.height * .15) return `${tag}: plate covers the picture of ${el.dataset.house}`;
+        if (tag === 'portrait') for (const el of $$('#vworld .vh')) { // the plate hangs on the foot of the picture; people in the lane pass in front of it
+          const a = el.querySelector('img').getBoundingClientRect(), lb = el.querySelector('.vl'), l = lb.getBoundingClientRect(), id = el.dataset.house;
+          if (a.bottom - l.top > a.height * .3) return `${tag}: plate covers the picture of ${id}`;
+          const at = [villageHouses()[id][0] + 1 + VMARGIN, villageHouses()[id][1] + vSize(id)[1] + .5 + VMARGIN], z = +getComputedStyle(lb).zIndex;
+          const low = el.matches('.vlow'), walk = villageWalkFrames(villageGeo(), [at, [at[0] + .1, at[1]]], 1, [0, 0]).rows[0][1];
+          if (low ? z !== 40 : z > walk) return `${tag}: the plate of ${id} on layer ${z}, people on ${walk}${low ? ', a house right below' : ''}`;
         }
         const st = $('#vstage').getBoundingClientRect();
         const dock = $('#vdock').getBoundingClientRect(), cells = $$('#vdock .pouch').filter(el => el.offsetWidth > 0 && getComputedStyle(el).visibility !== 'hidden').map(el => el.getBoundingClientRect());

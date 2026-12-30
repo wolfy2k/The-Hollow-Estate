@@ -1,6 +1,7 @@
 /* The Hollow Estate · js/village-hero.js
-   The hero of the hero page (js/village-roster.js), whole and breathing: one small canvas beside the words. The figure press
-   (scene-press.js) poses the figure as it does on the road and in a fight; this file only asks for it about 20 times a second.
+   The hero of the hero page (js/village-roster.js, js/village-coach.js), whole and breathing: one small canvas beside the words.
+   The figure press (scene-press.js) poses the figure as it does on the road and in a fight;
+   this file only asks for it about 20 times a second.
    The loop runs while the canvas can be seen, and only then: an IntersectionObserver starts it, and ends it when the window is
    closed, the list is shown instead or the figure is scrolled away. With reduced motion, or without WebGL2, the hero is drawn
    once and stands still. Until his parts are ready (they are lined up when the Roster opens) his painting stands there.
@@ -27,7 +28,7 @@ const heroFigAhead=h=>pressAhead(CLASSES[h.cls].img,()=>pressFH(heroFigAsk(),tru
 function heroFigReady(src){ const P=PAINTERS[src]; if(!P||!PGL.gl)return false; const J=PATLAS.get(pressName(src));
  return !!J&&!!J.t&&J.k>=Math.min(1,pressFH(heroFigAsk(),true)*1.1/P.F.h)*.85; }
 /** Draw the hero as he stands now. False: this is how he stays (nothing moves here, or he is gone). */
-function heroFigDraw(){ const {cv,id,an}=HFIG,h=heroById(id); if(!cv||!cv.isConnected||!h||UI.screen!=='hub')return false;
+function heroFigDraw(){ const {cv,id,an}=HFIG,h=anyHero(id); if(!cv||!cv.isConnected||!h||UI.screen!=='hub')return false;
  const B=heroFigBox(),k=cv.width/B.w,src=CLASSES[h.cls].img,ready=heroFigReady(src),g=cv.getContext('2d'); let more=true;
  const o=/** @type {any} */({slot:'page:'+src,rimDX:7,rimDY:0,grounded:true});
  if(ready){ o.pose=heroPose(an,h.cls,performance.now()/1000,{dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction}); more=!!o.pose;
@@ -43,7 +44,7 @@ function heroFigStop(){ clearTimeout(HFIG.t); cancelAnimationFrame(HFIG.raf); HF
 function heroFigGo(){ heroFigStop(); if(!heroFigDraw()||!HFIG.seen)return;
  HFIG.t=setTimeout(()=>{ HFIG.t=0; HFIG.raf=requestAnimationFrame(heroFigGo); },PRESS_BREATH); } // check-ok: a picture, not game flow
 const _heroEye=new IntersectionObserver(l=>{ HFIG.seen=l[l.length-1].isIntersecting; if(HFIG.seen)heroFigGo(); else heroFigStop(); });
-/** The Roster was drawn: see to the figure on it. near: the heroes one step away, whose parts are lined up too. */
+/** The Roster or the Stagecoach was drawn: see to the figure on it. near: the heroes one step away, whose parts are lined up too. */
 function heroFigure(h,near=[]){ const cv=/** @type {HTMLCanvasElement|null} */($('#modal-root .hp-fig')); if(!cv||!h)return;
  if(HFIG.id!==h.id)HFIG.an={}; HFIG.id=h.id;
  if(!_layoutKey)setLayout(innerWidth,innerHeight); // before the first expedition: the press's canvas is made for the stage (pressRoom)

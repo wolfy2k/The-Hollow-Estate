@@ -40,10 +40,11 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vgate .vgate-front{filter:none}
 .village:not(.vport) .vgate-front{clip-path:polygon(33.2% 52.3%,34.1% 47.1%,35.9% 48.1%,37.6% 44.6%,38.2% 40.4%,39.4% 35.6%,40.6% 30.8%,42.6% 28.5%,48.5% 25%,52.9% 26.3%,52.9% 30.8%,51.8% 34.6%,49.4% 36.5%,47.9% 40.4%,46.8% 45.2%,46.2% 49.2%,47.4% 50.4%,47.1% 54.4%,47.9% 62.5%,54.4% 66.3%,55.9% 71.2%,55.9% 100%,17.6% 100%,17.6% 70.2%,25% 66.3%,34.7% 62.5%,34.7% 54.4%)}
 .village.vport .vgate-front{clip-path:polygon(0 0,100% 0,100% 100%,67.7% 100%,67.7% 44.1%,66.3% 37.4%,63.5% 31.6%,58.7% 28.1%,54.8% 26.5%,51.5% 25.9%,50.4% 27.5%,49.2% 27.5%,48.1% 25.9%,45.2% 26.5%,41% 28.1%,36.5% 31.6%,33.7% 37.4%,32.3% 44.1%,32.3% 100%,0 100%)}
-/* the gate has no layer of its own: its ground lies under the people (.vwk: z from 10 on), its arch and towers over them, its plate over all */
+/* the gate has no layer of its own: its ground lies under the people (.vwk: z from 10 on), its arch and towers over them; upright its
+   plate hangs clear below it and people walk in front of that too */
 .vgate-art{z-index:9}
 .vgate :is(.vgate-front,.vgate-dress){z-index:15}.vport .vgate :is(.vgate-front,.vgate-dress){z-index:20}
-.vgate .vl{z-index:20}.vport .vgate .vl{z-index:40}
+.vgate .vl{z-index:20}.vport .vgate .vl{z-index:10}
 .vcamp-art{left:50%;bottom:0;transform:translateX(-50%);width:100%;height:100%;object-fit:contain}
 .vloc img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;
  filter:drop-shadow(0 calc(var(--cs)*.08) calc(var(--cs)*.14) rgba(2,5,12,.78));transition:filter .18s}
@@ -79,7 +80,7 @@ body.reduce-motion .vplot{animation:none}
 .vcamp.dim .vcamp-art{filter:brightness(.74) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
 .vl{position:absolute;left:50%;bottom:calc(var(--cs)*-.02);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;
  white-space:nowrap;pointer-events:none;font-family:Cinzel,serif;font-weight:700;font-size:max(var(--vl-min,8.6px),calc(clamp(8px,var(--cs)*.17,13px)*var(--ts,1)));letter-spacing:.05em;line-height:1.15;
- color:#f4e6c8;background:rgba(14,13,12,.86);border:1px solid transparent;border-radius:3px;
+ color:#f4e6c8;background:rgba(14,13,12,.6);border:1px solid transparent;border-radius:3px;
  padding:2px clamp(4px,calc(var(--cs)*.16),10px);text-shadow:0 1px 3px #000;
  transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
 .vl small{font-family:'Crimson Pro',Georgia,serif;font-size:max(var(--vl-sub,8px),calc(clamp(7.5px,var(--cs)*.14,11px)*var(--ts,1)));letter-spacing:.09em;text-transform:uppercase;color:var(--amber)}
@@ -93,11 +94,13 @@ body.reduce-motion .vplot{animation:none}
 .vcamp .vl{bottom:auto;top:calc(100% - var(--cs)*.06)}
 .village:not(.vport) .vgate .vl{bottom:auto;top:calc(100% + var(--cs)*.2)}
 .village.vport .vgate .vl{bottom:auto;top:calc(100% + 4px)}
-/* portrait: houses are small, so the plate hangs below the picture instead of covering it. Only the picture (.vha) is layered by row;
-   the plate stays above every house (one may stand right below) and takes taps itself, being outside the house's own box */
+/* portrait: houses are small, so the plate hangs on the foot of the picture, half off the lane below it. Picture and plate are layered by
+   row, so people in the lane walk in front of the plate; it stays over everything where a house stands right below (.vlow: its roof
+   would cover the letters) and where it is pointed out. It takes taps itself, being outside the house's own box */
 .vport .vh{z-index:auto}
 .vport .vha{z-index:var(--z)}
-.vport .vh .vl{bottom:auto;top:calc(100% - var(--cs)*.12);z-index:40}
+.vport .vh .vl{bottom:auto;top:calc(100% - var(--cs)*.38);z-index:var(--z)}
+.vport .vh:is(.vlow,.sel,.vg-hi) .vl{z-index:40}
 .vport:not(.vbuild) .vh .vl{pointer-events:auto}
 .vport .vh.sel::before{z-index:39}
 .vport .vh.vg-hi::after,.village .vgate.vg-hi::after{z-index:41}
@@ -400,16 +403,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pg-row.pg-forge{grid-template-columns:minmax(170px,240px) repeat(auto-fit,minmax(150px,1fr))}
 .pg-cell{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 8px}
 .pg-cell .pg-prev{grid-column:1/-1;color:#b9ad94}
-.pg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 24px}
-.pg-card{display:flex;flex-direction:column;gap:8px;padding:14px 0}
-.pg-card-head{display:flex;flex-direction:column;gap:8px}
-.pg-card .portrait.pg-pt{width:56px;height:72px}
-.pg-card .pg-who{gap:12px}
-.pg-card .role-line{margin:0}
-.pg-card-tags{display:flex;flex-wrap:wrap;gap:4px}
-.pg-card-tags:empty{display:none}
-.pg-card .pg-desc{color:#cdbd93;font-style:italic;line-height:1.4}
-.pg-card .btn-block{margin-top:auto}
 .pg-tool{margin:10px 0 0}
 .pg-tool .pg-up-txt b{font-size:var(--fs-meta)}
 .pg-up{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:14px;padding:12px 0}
@@ -796,6 +789,25 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.ros-anim .ros-detail{animation:none}}
+/* the Stagecoach (js/village-coach.js): a house page like the others that scrolls as a whole; under its upgrade the arrivals and, beside
+   them, the hero page of the chosen one. The list stays in view, Recruit stands at the foot of the window */
+.coach-split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;border-top:1px solid var(--bar-rule)}
+.coach-split :is(.ros-list,.ros-detail){overflow:visible;scrollbar-gutter:auto}
+.coach-split .ros-list{position:sticky;top:calc(53px - var(--mp));align-self:start;padding-bottom:4px}
+.coach-split .ros-detail{padding-right:0;animation:rosFade .18s ease-out}
+.coach .role-line{margin:0}.coach .foot-info .warn{cursor:default}
+@media (max-width:760px){
+ .coach:not(.open) :is(.ros-detail,.foot),.coach.open .ros-list,.coach.open>:not(.win-head,.coach-split,.foot){display:none}
+ .coach-split{grid-template-columns:minmax(0,1fr)}.coach.open .coach-split{border-top:0}
+ .coach-split .ros-list{position:static;padding:0}.coach-split .ros-detail{padding:0 0 0 var(--mp);animation-name:rosSlide}
+}
+.coach .foot .ph{display:none}
+@media (max-width:620px) and (orientation:portrait){ /* arrows, the way back and Recruit in one row at the foot */
+ .coach .foot .pc,.coach .foot.solo .foot-info{display:none}.coach .foot .ph{display:block}
+ .coach .foot-info{flex:none}.coach .foot .foot-cells{flex:1;max-width:none}.coach .foot .foot-cells>.btn{flex:1 1 0;padding:4px 6px}
+}
+body.reduce-motion .coach .ros-detail{animation:none}
+@media (prefers-reduced-motion:reduce){.coach .ros-detail{animation:none}}
 /* the four skills of the hero page (js/village-skills.js): the places as in a fight, the open one runs into the panel under it */
 .sk-kit{container-type:inline-size;scroll-margin:12px}
 .sk-belt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--bar-line)}
@@ -812,12 +824,13 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .sk-open{padding:10px 12px 12px}.sk-say{color:#cdbf9f;font-size:var(--fs-meta)}
 .sk-row{display:flex;margin-top:6px;border-radius:3px;background:rgba(10,9,8,.55)}
 .sk-row.on{background:rgba(232,163,61,.17);box-shadow:inset 3px 0 0 var(--amber)}
+.sk-row.other{background:rgba(232,163,61,.07);box-shadow:inset 3px 0 0 rgba(232,163,61,.38)}
 .sk-pick{display:flex;flex:1;align-items:center;gap:12px;min-width:0;padding:9px 10px 9px 13px;text-align:left;letter-spacing:0}
 .sk-pick.btn[aria-pressed="true"]{background:none;box-shadow:none}
 .sk-pick .sk-coin{width:36px;height:36px}
 .sk-txt{min-width:0;font-family:'Crimson Pro',Georgia,serif}
 .sk-head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}.sk-head b{color:#fff;font:700 var(--fs-meta)/1.25 Cinzel,serif}
-.sk-tag{color:#cdbf9f;font-size:var(--fs-meta)}.sk-tag .bi{width:1.1em;height:1.1em;vertical-align:-.15em}
+.sk-tag{color:#cdbf9f;font-size:var(--fs-meta)}.sk-row.on .sk-tag{color:var(--gold2)}.sk-tag .bi{width:1.1em;height:1.1em;vertical-align:-.15em}
 .sk-row.shut :is(.sk-coin,b,.rk-line,.hs-rules){opacity:.62}
 .sk-play.btn{display:grid;flex:none;place-items:center;width:48px;padding:0;border-left:1px solid var(--bar-rule);color:var(--gold2)}
 .sk-play .bi{width:20px;height:20px}
@@ -835,8 +848,6 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .sp-med{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#2a1a08;
  background:radial-gradient(circle at 38% 28%,#fff0c0,#e3b95c 45%,#9a6b22 100%);box-shadow:0 0 0 1px #2a1a08,0 0 0 2px #d9b365}
 .sp-med .bi{width:68%;height:68%;stroke:#2a1a08;stroke-width:1.9}
-.sp-line{display:flex;align-items:center;gap:10px;margin:2px 0 4px;font-size:var(--fs-meta);line-height:1.3;color:#f0e4c6}
-.sp-line b{display:block;font-family:Cinzel,serif;color:var(--gold2)}
 .hp-skill .small{color:#cdbd93}
 body.reduce-motion .hp-skill{transition:none}
 /* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows ===== */

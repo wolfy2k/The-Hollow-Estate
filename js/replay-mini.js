@@ -23,7 +23,8 @@ function miniMount(){ const box=RP.show?showBox(RP.show.id):$('#modal-root .arch
     cls:'ros-nav',
     aria:Tx('Back to the page')})}</span></div>
   <canvas id="game" role="img"></canvas><div id="msg"></div><div id="rp-bar"></div></div>`;
- box.scrollTop=0; $('#game').addEventListener('pointerdown',replayTap); _layoutKey=''; UI.screen='expedition'; msgReset(); startLoop();
+ if(RP.show)showSee(box); else box.scrollTop=0;
+ $('#game').addEventListener('pointerdown',replayTap); _layoutKey=''; UI.screen='expedition'; msgReset(); startLoop();
   return true; }
 /** The HUD of the small view: the round and the bar. */
 function miniHUD(){ if(RP.show){ setHTML($('#rp-bar'),skillShowBar()); sceneLabel(); return; }

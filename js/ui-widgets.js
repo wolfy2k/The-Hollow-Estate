@@ -128,9 +128,6 @@ const EMBLEM={
  harpooner:'<circle cx="15" cy="4.5" r="2"/><path d="M15 6.5V15a4.7 4.7 0 0 1-9.4 0v-3.5M2.8 14.3l2.8-3.3 3 3"/>'};
 /** The gold medallion of a class's special. */
 const emblem=cls=>`<span class="sp-med" aria-hidden="true"><svg class="bi" viewBox="0 0 24 24">${EMBLEM[cls]}</svg></span>`;
-/** One line for a class: its emblem, the special's name and what it does (Stagecoach cards). */
-function specialLine(cls){ const c=CLASSES[cls]; return `<div class="sp-line">${emblem(cls)}<span><b>${c.skills[c.special.i].n}</b> ${
- c.special.say}</span></div>`; }
 /** The line icon of a provision (PROVISIONS): the same drawing in the storehouse, the pack, the supply belt and in a fight.
  *  @param {string} k */
 function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg>`; }
