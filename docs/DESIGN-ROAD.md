@@ -64,19 +64,19 @@
   says what is safe and the top bar what the next camp pays. With nothing carried (a fresh start from
   a camp) Ride Home says so and offers Stay / "Ride home anyway".
 - No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle; so is a Signal Flare
-  fired at the first crossroads with nothing gained (`flareIsIdle`; the flare is spent). An idle trip is
-  (`tripWasIdle` / `finishIdleTrip`): "Turned back", the pack returns, and NO week passes (relief beds, resting heroes, coach,
+  fired at the first crossroads with nothing gained (`flareIsIdle`; the flare is spent). An idle trip (`tripWasIdle` / `finishIdleTrip`)
+  reads "Turned back", the pack returns, and NO week passes (relief beds, resting heroes, coach,
   shop, return heal and quirk rolls all untouched). The start map of each departure camp is kept in `G.path.depart[N]`
   (`departureMap`) until a party marches out of it (`leaveDeparture`), so setting out again shows the same signpost. A WIPE, on the road or in the estate, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
 - Signpost hints: a Curio shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound ominous); a stash or a lean-to says that it is a turning.
 - Food and Rest by the Fire work only at camps on the road; oil can be poured anywhere (`TUNE.torch.oilOnRoad`, 2026-12-22). Each road step costs
   stress by light (`torch.walkStress` [10,5,2,0,0]: Pitch Black, Flickering, Dim; the same per room inside locations), so the lantern is managed the whole way; random stress was cut to match
-  (crit +6/+1, `stress.enemyMult` 1.15). The lantern burns `exterior.torchStep` 10–12 per crossroads (2026-12-25, was 6–8).
+  (crit +6/+1, `stress.enemyMult` 1.15). All stress of an expedition is then multiplied by `stress.roadMult` 1.3 (owner 2026-12-30, so that heroes take turns); the
+  numbers here are before it, those on screen after it (`stressRoad`). The lantern burns `exterior.torchStep` 10–12 per crossroads (2026-12-25, was 6–8).
 - **The light is knowledge** (owner 2026-12-22, `js/expedition-dark.js`): light no longer changes damage, accuracy, crits or loot.
   On the road Radiant and Bright show the way ahead (above); Bright reads every signpost; Dim drops Fit and gold; Flickering shows only foes / a find / a track
   and foes' intents only whom they mean; Pitch Black reads nothing, hides intents, and a will-o'-wisp leads the party to another board
-  (`torch.strayChance` .25). Inside locations the dark cuts scouting (`darkScout`). Not knowing costs nerve: `torch.walkStress`
-  [10,5,2,0,0] per step. The Summit's clearings read like the doors below (its cross and a scouted boss in any light) and have the wisps too.
+  (`torch.strayChance` .25). Inside locations the dark cuts scouting (`darkScout`). The Summit's clearings read like the doors below (its cross and a scouted boss in any light) and have the wisps too.
   Inside the Estate and the Mine the doors read by the light (`doorSight`): Radiant reads every door, Bright and Dim the scouted
   ones, Flickering only the kind (foes / something glints / a room), Pitch Black none but rooms walked; an unscouted one stays Unexplored; no room is scouted for free
   at the start any more (the full lantern shows them). The lantern burns 8–11 a room inside (`torch.walkStep`, was 6–9).
@@ -101,17 +101,15 @@
 - Light on the road: the calm way drains ~66, the short one ~35; resting by the camp fire sets light to `max(light + restTorchGain, restTorchFloor)`,
   so the lantern is never permanently dead even with no oil. Oil (+25, anywhere on the road, in fights too) keeps the party Bright and shows the way ahead. Steps below Bright: 54 % for
   who always walks calm, 28 % for a mixed way, 15 % for the short one (oil poured under 50).
-- Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 6, internal id `estate`), the Drowned Mine (camp 14) and the Summit (camp 22) are discovered
-  automatically when the party stands at their camp (arriving or setting out). Their sign then stands at that camp only, for good, and is
+- Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 6, internal id `estate`), the Drowned Mine (camp 14), the Summit (camp 22) and three small prisons
+  (camps 3, 10, 18) are discovered automatically when the party stands at their camp (arriving or setting out). Their sign then stands at that camp only, for good, and is
   their door (owner rule 2026-12, `js/expedition-gate.js`): it lists the place's posted quests; going in banks the road run like Ride Home
   (its summary, a week passes; an idle trip skips both), then the same party goes in with the pack it carries. The village Road Gate stays a way in too.
   Its quests post over time (`QUEST_SCHEDULE`, `TUNE.quests`): 2 at discovery, +1 per 2 finished expeditions, boss once all are posted
-  and 3 estate missions are done. The second location is the **Drowned Mine** (`mineCamp` 14, owner's go-ahead 2026-12; see
-  `docs/DESIGN-LOCATIONS.md`); the third, out of doors, is the **Summit** (`summitCamp` 22, with new quest kinds:
-  ascent, kindle, hunt, race). Further locations: no new content without the owner.
+  and 3 estate missions are done. Further locations: no new content without the owner.
   The framework (difficulty fixed by the location's own camp, first-clear heirlooms, boss trinket, advised levels) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission is as hard as the road at its *effective camp* = `unlock camp + offset` (`TUNE.locations.share` 0: it never follows the best camp)
-  (offsets short +1, gather +1, medium +3, long +5, captive +2, boss +4), so a location is always harder than the road (in gold a road week earns more: measured 3,190g vs 2,170g a won mission in weeks 11–20, as before the camp pay). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed one at a time by a "free the prisoner" quest (`captive`). At most ONE such quest is open (`G.quests.heroQuest`); it is posted in a random discovered location that has a captive mission (`postHeroQuest`), every `perReveal` expeditions after the previous hero is freed. Beating the captors recruits the hero and adds his class to the stagecoach pool (`G.quests.freed`).
+  (offsets short +1, gather +1, medium +3, long +5, captive +2, boss +4), so a location is always harder than the road (in gold a road week earns more: measured 3,190g vs 2,170g a won mission in weeks 11–20, as before the camp pay). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed by "free the prisoner" quests (`captive`). There are six, one in every place, each won once; who sits where is drawn (`G.quests.captives`). Beating the captors recruits the hero and adds the class to the stagecoach pool (`G.quests.freed`).
 - Balance numbers were tuned on the simulator on 2026-12-21/22: what they give is measured in `docs/BALANCE-DATA.md`. Not yet confirmed by people playing; try camps 1, 5, 10, 20 via
   `?fixture=exterior&start=N`.
 - Hero XP (owner decision, 2026-12-21; was 3 per trip): XP comes mostly from fights, paid on return. Each battle won adds

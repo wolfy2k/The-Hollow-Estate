@@ -92,4 +92,4 @@ Rules: DESIGN-LOCATIONS. Found at their camp; quests are posted over time; the s
 - All numbers: `data-tuning`.
 
 ## Not in the game
-Turned down, only proposed or not built yet, so nobody adds or promises it by accident (`TODO.md`): the final boss, the travelling lantern with warmth and frost, house specialisations; the campaign pace plan (PLAN-PACE), what was tried in balance (end of BALANCE-DATA), ideas not done in VILLAGE, open tasks in `TODO.md`.
+Turned down, only proposed or not built yet, so nobody adds or promises it by accident: the final boss, the travelling lantern with warmth and frost, house specialisations; the campaign pace plan (PLAN-PACE), what was tried in balance (end of BALANCE-DATA), ideas not done in VILLAGE, open tasks in `TODO.md`.

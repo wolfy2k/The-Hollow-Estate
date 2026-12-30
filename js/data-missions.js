@@ -46,8 +46,8 @@ const MISSIONS=[
  {id:'exterior',n:'The Mountain Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
   d:'An endless winter road up the mountain. Forward only: every camp pays more, and its carriage takes you safely home.'
   +' Retreat is always possible, at a price.'}];
-/** Hero classes the stagecoach does NOT bring at the start: each is freed by a 'captive' quest (max one posted at a time, in a
-    random discovered location that has one; see postHeroQuest). The other six classes are available from the beginning. */
+/** Hero classes the stagecoach does NOT bring at the start: each is freed by one of the six 'captive' quests (one in every place,
+    who sits where is drawn: G.quests.captives, docs/DESIGN-LOCATIONS.md). The other six classes are available from the beginning. */
 const HERO_QUEST_CLASSES=['reaver','hussite','pilgrim','nun','zealot','harpooner'];
 /** Curios of the Drowned Mine (props: js/scene-props-mine.js). */
 /** @type {Curio[]} */

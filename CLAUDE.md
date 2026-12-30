@@ -12,11 +12,11 @@ the endless Mountain Road (camps, two ways, 10 people with offers, wager, finds,
 (or "What is not modelled" in `docs/BALANCE-TOOLS.md`) if it moves gold, stress, XP or fights. The owner should never have to remind you that something exists.
 
 ## Token-cheap workflow (read this first)
-1. **Do not read whole files unnecessarily.** `docs/CODEMAP.md` is the file index (~8k tokens; `grep` it for a word instead of reading it whole), then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
+1. **Do not read whole files unnecessarily.** `docs/CODEMAP.md` is the file index (~10k tokens; `grep` it for a word instead of reading it whole), then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
 2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's or constant's body too (one call, no extra Read).
 3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, RoadLeg, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
 4. Verify with **`npm run verify`** once per logical change (not after every edit). It reads `git diff`, runs `check` (+ `tsc` if code changed) and only the smoke suites that cover the changed files, in parallel (a few seconds to ~50 s; docs/art/audio-only changes run `check` alone). `npm run verify -- --dry` shows the plan.
-   **`-- --full` runs every suite (just under 2 min in a 4-core cloud container): at most once, right before a push**, and only if code changed since the last run of every suite or foreign commits were merged in. Never for docs-only changes, never on top of a `verify` that already ran every suite. The file-to-suite map is `RULES` in `tools/verify.mjs`: add new `js/` files there.
+   **`-- --full` runs every suite (2 to 3 min in a 4-core cloud container): at most once, right before a push**, and only if code changed since the last run of every suite or foreign commits were merged in. Never for docs-only changes, never on top of a `verify` that already ran every suite. The file-to-suite map is `RULES` in `tools/verify.mjs`: add new `js/` files there.
    Underlying tools, for targeted use: `npm run check` (~5 s), `npm run smoke -- <suite>` (~2-30 s; suites: campaign road village location control errand mine summit save economy visit perf). Never run the unfiltered `npm run smoke` (every suite one after another) during iteration, and never hand-drive an interactive browser subagent for routine checks (~150k tokens).
    **Visual / styling-only changes** (CSS, terrain, art): skip smoke; capture a single downscaled screenshot or contact sheet via **`npm run shot`** (`npm run shot -- village` or `npm run shot -- "?fixture=..."`) and read that one image (~1.5k tokens).
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
@@ -25,7 +25,7 @@ the endless Mountain Road (camps, two ways, 10 people with offers, wager, finds,
 ## Commands
 | Command | What it does |
 |---|---|
-| `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets). Must print `check: OK`. |
+| `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets, features missing from `docs/FEATURES.md`). Must print `check: OK`. |
 | `npm run css -- <selector>` | Every CSS rule for a class/id (`.torch-line`, `#loot-tray`) in cascade order with `file:start-end` and its `@media`. |
 | `npm run texts` | Player-facing texts: count, `-- --list`, `-- --todo=cs` (missing translations). `check` runs its rules. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md` + `docs/codemap/*.md`. |
@@ -99,9 +99,9 @@ review every walk frame with `node dev/fig_walk.cjs <cls>` + `python dev/fig_rev
 Heroes and their skills (each hero's one job, limits, combos, who sets up whom): **`docs/DESIGN-SKILLS.md`**, read it before touching `js/data-classes.js` or `js/skills.js`.
 Foes' big attacks (shadows, the four kinds, what the player sees): **`docs/DESIGN-FOES.md`**, read it before touching `js/combat-foes.js` or `js/scene-omens.js`.
 Owner decisions for the Mountain Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
+Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.
 The village economy (empty start, building prices and charters, the 10 houses' roles, relief, Supplies shop, provision prices/caps,
 trinket drop rates, loot scaling) is locked in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
-Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.
 Why things are as they are, and what was tried and turned down: `docs/PLAN-ROAD.md` (the road), `docs/PLAN-FUN.md` (big attacks), `docs/PLAN-REPLAY.md` (recorded fights). These are history, not rules.
 Not built, only proposed: `docs/PLAN-PACE.md`. Open tasks: `TODO.md`. A finished plan does not stay a plan: move its rules into the `DESIGN-*` / subsystem file and delete it (git keeps it).
 Prompts for paintings: `docs/ART-PROMPTS-*.md`. The access key of the public web build: `docs/GATE.md`. Trees, clouds, doors from Blender: `docs/LAND-ART.md`.

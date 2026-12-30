@@ -53,9 +53,9 @@ function continueGame(){ G=load(); if(!G){newGame();return;}
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
  else { if(G.expedition&&G.expedition.over){G.expedition=null;save();} UI.screen='hub'; }
  render(); }
-/** Village action used by buttons outside the map (Journal checklist, Recruit): opens the house that owns that page. */
+/** Village action used by buttons outside the map (Notice Board, Recruit): opens the house that owns that page. */
 function hubTab(t,place){ villageTab(t,place); }
-/** The narrator's line in the village Journal. */
+/** The narrator's line on the Notice Board. */
 /** The village narrator speaks of the place that still has something to tell. */
 function hubNarratorLine(){ const ls=questLocations().filter(l=>!l.prison||!prisonEmpty(l)),boss=openBoss();
  if(!ls.length)return Tx('The Mountain Road is the only way out of the village. See how far it carries you.');
@@ -66,7 +66,7 @@ function hubNarratorLine(){ const ls=questLocations().filter(l=>!l.prison||!pris
 function exitToTitle(){ SFX.click(); closeModal(); saveAside(); EXP=null; stageCut();
  resetSceneAfterRun(); // left in the middle of a walk: Continue finds a stage at rest
  UI.vBoardOpen=false; UI.screen='title'; render(); }
-/** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
+/** Build mode with the plan tray open (Notice Board rows for buildings not raised yet). */
 function hubBuild(){ SFX.click(); villageBuildOn(true); }
 /** One line for the board's "What you can do" tiles. `k` groups lines into one tile (a house id, or 'h'+hero id);
     the first line of a group gives its title `t`, art (`img` asset, or `hero` for a portrait), action and `a1`.

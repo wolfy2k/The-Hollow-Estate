@@ -9,7 +9,7 @@ Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → str
 
 ## 1. Příjem
 
-Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po týdnech“. (Původní popis stavu před přestavbou ekonomiky je v historii gitu.)
+Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po týdnech“.
 
 ---
 
@@ -27,9 +27,9 @@ Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po 
 1. **Atmosféra i onboarding v jednom:** Hráč vidí prázdnou vesnici jen s Bránou cesty a bez rizika si vyzkouší `Build` mód (`＋ Add building`), když umisťuje `Stagecoach` a `Supplies`.
 2. **Žádný ekonomický posun proti `450g`:** Oba startovní domy jsou zdarma, rozpočet na první výbavu zůstává celý a první placený dům (`Graveyard 150g` nebo `Tavern 300g`) si hráč musí vydělat na cestě.
 3. **Hraniční stavy (povinná pravidla pro kód):**
-   - **První spuštění (`newGame`):** Úvodní okno (`narratorModal`) a checklist v `Journal` navedou hráče: *„Vesnice leží v troskách. Otevři Build a postav zdarma Dostavník (`Stagecoach`) a Zásoby (`Supplies`), než vyrazíš na cestu.“*
+   - **První spuštění (`newGame`):** Úvodní okno (`narratorModal`) a rady na Nástěnce (dokud nestojí, první kroky: `js/village-guide.js`) navedou hráče: *„Vesnice leží v troskách. Otevři Build a postav zdarma Dostavník (`Stagecoach`) a Zásoby (`Supplies`), než vyrazíš na cestu.“*
    - **Embark s prázdným skladištěm:** Krok `4 · Pack` místo mřížky ukáže výzvu s tlačítkem do `Supplies`. **Vyrazit lze i tak, bez zásob.** Platí i pro `embarkAgain` (balí plný balík z toho, co skladiště má). Dřívější pravidlo „bez domu Supplies prázdný balík“ nahradilo skladiště (5.1).
-   - **Bez `Stagecoach` nepřijíždějí rekruti:** `refreshCoach()` (týdenní obměna ve `finishExpedition` i doplnění v `gotoEmbark`) nechá `G.coach` prázdné, dokud Dostavník nestojí. Hráč může vyrazit se 4 startovními hrdiny; checklist upozorní, že Dostavník je potřeba postavit (`0g`).
+   - **Bez `Stagecoach` nepřijíždějí rekruti:** `refreshCoach()` (týdenní obměna ve `finishExpedition` i doplnění v `gotoEmbark`) nechá `G.coach` prázdné, dokud Dostavník nestojí. Hráč může vyrazit se 4 startovními hrdiny; hra upozorní, že Dostavník je potřeba postavit (`0g`).
    - **Příjezd hned po stavbě (změna 2026-12-17):** Postavení Dostavníku přivolá rekruty tohoto týdne okamžitě (`refreshCoach()`), jednou za týden: `G.coachWeek` si pamatuje týden posledního losu, takže zbourání a znovupostavení ve stejném týdnu rekruty nepřelosuje. Proti zaseknutí chrání sedadlo dobrovolníka (5b).
    - **Zbourání (`Demolish`):** Protože `Stagecoach` i `Supplies` stojí `0g`, jejich zbourání a přestavba nikdy nic nestojí.
 
@@ -75,20 +75,20 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 
 ### Přesná mechanická pravidla jednotlivých budov
 
-0. **Přelosování rekrutů stojí zlato:** `shuffleCoach()` (stránka Dostavníku) zahodí tohle týdenní příchozí a vylosuje nové; cena `100g × (počet shuffle tento týden + 1)`, s novým týdnem zpět na `100g` (`TUNE.shop.shuffleStep`). Propuštění hrdiny stojí `50g × (úroveň + 1)` (`TUNE.shop.dismissPerLevel`, `dismissCost`).
-0. **Nábor veteránů a výbava podle úrovně hrdiny:** příchozí Level 1 je zdarma (po wipe se vždy dá obnovit), vyšší úroveň stojí `100g × úroveň` (`TUNE.shop.recruitPerLevel`, `recruitCost`). Upgrad výbavy stojí `225 + 225 × již koupená úroveň`, krát podíl podle úrovně hrdiny `[0.6, 0.75, 0.9, 1]` (`TUNE.shop.gearLevelMult`, `heroUpCost`), zaokrouhleno na 5g.
-0. **Týden prochází jen výpravě s bojem nebo kořistí:** návrat bez jediného boje (vyhraného, prohraného či uprchlého, `EXP.fought`) a bez zlata, ◆, ♟ či trofeje je „Turned back“ (`tripWasIdle`): týden se neposune, Dostavník, obchod i lůžka se nepřelosují a utracená vývěsní cedule se vrací (`EXP.keptMap`).
-0. **Strop výbavy 7** (owner 2026-12-22, `TUNE.shop.gearCap`): zbraň, zbroj i dovednost končí na 7, Blacksmith a Guild Hall na Lv 5; ceny výbavy beze změny. Ceny upgradů: `4, 8, 13, 26, 43 ◆` (Guild `4, 9, 13, 26, 41 ♟`, `openCost`); limit vylepšení hrdinů je `2 + úroveň domu`. Ostatní domy končí na Lv 3.
-0. **Skill trénink** (`+10 %` na úroveň, `TUNE.combat.skillPct`) zvyšuje přímé poškození i poškození bleed a blight; léčení o `+5 %` (`skillHealPct`: dřív hra psala 10 % a dávala polovinu).
+- **Přelosování rekrutů stojí zlato:** `shuffleCoach()` (stránka Dostavníku) zahodí tohle týdenní příchozí a vylosuje nové; cena `100g × (počet shuffle tento týden + 1)`, s novým týdnem zpět na `100g` (`TUNE.shop.shuffleStep`). Propuštění hrdiny stojí `50g × (úroveň + 1)` (`TUNE.shop.dismissPerLevel`, `dismissCost`).
+- **Nábor veteránů a výbava podle úrovně hrdiny:** příchozí Level 1 je zdarma (po wipe se vždy dá obnovit), vyšší úroveň stojí `100g × úroveň` (`TUNE.shop.recruitPerLevel`, `recruitCost`). Upgrad výbavy stojí `225 + 225 × již koupená úroveň`, krát podíl podle úrovně hrdiny `[0.6, 0.75, 0.9, 1]` (`TUNE.shop.gearLevelMult`, `heroUpCost`), zaokrouhleno na 5g.
+- **Týden prochází jen výpravě s bojem nebo kořistí:** návrat bez jediného boje (vyhraného, prohraného či uprchlého, `EXP.fought`) a bez zlata, ◆, ♟ či trofeje je „Turned back“ (`tripWasIdle`): týden se neposune, Dostavník, obchod i lůžka se nepřelosují a utracená vývěsní cedule se vrací (`EXP.keptMap`).
+- **Strop výbavy 7** (owner 2026-12-22, `TUNE.shop.gearCap`): zbraň, zbroj i dovednost končí na 7, Blacksmith a Guild Hall na Lv 5; ceny výbavy beze změny. Ceny upgradů: `4, 8, 13, 26, 43 ◆` (Guild `4, 9, 13, 26, 41 ♟`, `openCost`); limit vylepšení hrdinů je `2 + úroveň domu`. Ostatní domy končí na Lv 3.
+- **Skill trénink** (`+10 %` na úroveň, `TUNE.combat.skillPct`) zvyšuje přímé poškození i poškození bleed a blight; léčení o `+5 %` (`skillHealPct`: dřív hra psala 10 % a dávala polovinu).
 
-0. **Pojistka proti zablokování party (Abbey, Sanitarium):** hrdina smí jít odpočívat (`resting`) jen tehdy, když po tom zůstane aspoň 4 připravených hrdinů — počítají se i volná místa v rosteru, dokud stojí Dostavník, protože dobrovolník (5b) přijede vždy (`restLeavesShort`, `js/hub-town.js`). Jinak je tlačítko vypnuté s důvodem „Needs four ready heroes to march“. Tavern nic nezamyká (hrdina zůstává připravený).
+- **Pojistka proti zablokování party (Abbey, Sanitarium):** hrdina smí jít odpočívat (`resting`) jen tehdy, když po tom zůstane aspoň 4 připravených hrdinů — počítají se i volná místa v rosteru, dokud stojí Dostavník, protože dobrovolník (5b) přijede vždy (`restLeavesShort`, `js/hub-town.js`). Jinak je tlačítko vypnuté s důvodem „Needs four ready heroes to march“. Tavern nic nezamyká (hrdina zůstává připravený).
 
 1. **`Supplies` (`shop`) — Zásoby, Trinkety a směna dědictví:**
    - **Zásoby:** Nákup proviantu do skladiště `G.store` (viz 5.1); Embark jen balí ze skladiště. Bez domu se nedá nakupovat, uložené zásoby lze dál balit.
    - **Rotující Trinkety (`G.shopStock`):**
      - Na startu kampaně a po každém návratu (`finishExpedition`) se vylosují **2 trinkety, které hráč ještě nevlastní** (`!G.trinkets.includes(id)`; nasazené trinkety jsou v `G.trinkets` také).
      - Cena **`700g` pevně** (2026-12-22, bylo 450g; zhruba jako 3. úroveň zbraně; síla trinketu ≈ jedna úroveň zbraně či tréninku). Po koupi se trinket přidá do `G.trinkets` a zmizí z nabídky.
-     - Trinket, který mezitím padl na cestě, se z nabídky při vykreslení vyřadí. Když zbývá méně než 2 nevlastněné, nabídka ukáže jen zbytek; při 0 ukáže *„Nic nového — všechny trinkety už máš“*.
+     - Trinket, který mezitím padl na cestě, se z nabídky při vykreslení vyřadí. Když zbývá méně než 2 nevlastněné, nabídka ukáže jen zbytek; při 0 ukáže *„Nothing new — you own every trinket already.“*.
    - **Směna `Zlato → Dědictví`:** Stálá nabídka v okně `Supplies`:
      - **`170g → +1 ◆ Crest`**
      - **`170g → +1 ♟ Bust`**
@@ -119,10 +119,10 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
    - **Kombinace:** Jeden hrdina smí v jednom týdnu nejdřív do Taverny a pak do Opatství (`280g` za `−125`). Opačně to nejde, protože odpočívající hrdina už další služby nevidí.
 
 4. **`Blacksmith` (`smith`) & `Guild Hall` (`guild`) — skutečné odemčení:**
-   - **Zámek v detailu hrdiny (`heroDetail`):** Řádky *Weapon* a *Armour* jsou aktivní jen se stojící Kovárnou, řádek *Skill training* jen se stojícím Cechem. Jinak je tlačítko zamčené s textem *„Postav Kovárnu (500g)“* / *„Postav Cech (600g)“*. Platí pro všechny cesty do detailu hrdiny (Roster i klepnutí na hrdinu ve vesnici).
+   - **Zámek v detailu hrdiny (`heroDetail`):** Řádky *Weapon* a *Armour* jsou aktivní jen se stojící Kovárnou, řádek *Skill training* jen se stojícím Cechem. Jinak je tlačítko zamčené s textem *„Build the Blacksmith (500g)“* / *„Build the Guild Hall (600g)“*. Platí pro všechny cesty do detailu hrdiny (Roster i klepnutí na hrdinu ve vesnici).
    - **Stránka budovy:** Kromě karty upgradu budovy ukáže seznam hrdinů s tlačítky vylepšení (cena `heroUpCost`, limit `heroUpMax` = `2 +` úroveň domu, nejvýš 7).
    - **Zbourání:** Dosažené úrovně hrdinům zůstanou, další vylepšení jsou zamčená, dokud budova znovu nestojí.
-   - **Upgrady nepostavených budov:** Řádek checklistu *„You can afford an upgrade“* a štítek `N ready` na domě počítají jen upgrady **stojících** budov.
+   - **Upgrady nepostavených budov:** Řádek Nástěnky *„Upgrades you can afford“* a značka ◆ na domě počítají jen upgrady **stojících** budov.
 
 5. **`Sanitarium` (`sanitarium`) — klinika (`850g`):**
    - Má **vlastní stránku** oddělenou od Taverny a Opatství.
@@ -146,7 +146,7 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
   Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Tábor veteránů `1200g`**, **Zlatý důl `1500g`**, vše od začátku hry, ale cena z nich dělá **střední hru** (všech 8 placených domů stojí dohromady `3450g`, výprava vynese `850–1800g`). Stavba trvá týden ve společné frontě s domy (sekce 3, 2026-12-24). Les se vykácí kolem budovy, až když se začne stavět (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
 - **Dvě parcely, tři pracoviště** (owner 2026-12-22): hráč si vybírá dvě ze tří: důl dává zlato, chata zásoby, tábor zkušené hrdiny. Výměna = zbourat a zaplatit
   nové. Zamítnuté varianty třetí stavby (měřeno): dvůr na ◆/♟ (vesnice hotová moc brzy), hlídka na cestě (−0,4 boje na výpravu), světlejší ohně (pomáhají jen silným).
-- **Pracovní plán** (Work / For / Stress limit): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Provision the road* `8` zásob + stres `8`,
+- **Pracovní plán** (Work / For / Stress limit): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Supply the road* `8` zásob + stres `8`,
   *Trap for pelts* `160g` + stres `8`; tábor *Drill* `+2 XP` + stres `8`, *Hard drill* `+3 XP` + stres `16` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
   Nasazené trinkety a vlastnosti (quirks) se *stress taken* platí i při práci (owner 2026-12-23): −25 % dělá z `+8` stresu `+6`.
 - **Chata zásobuje celou výpravu** (owner 2026-12-22; jen maso nedávalo smysl, výprava sní 1–2 dávky): jídlo, obvazy, protijed a olej, každý kus do nejprázdnější
@@ -230,7 +230,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - **Embark (krok `4 · Pack`):** balík se předvyplní **plný** (`max` každé položky, kolik skladiště má; světlice jen na Cestu). Tlačítka *All that fits* a *Suggested* (upozornění na málo zásob se měří proti `suggestedProv`, ne proti `max`) (`suggestedProv` = `TUNE.shop.restock`, na Cestu i na questy stejně, na quest bez světlice; owner 2026-12-26, dřív chtěly questy víc). Žádná cena ani kontrola zlata. Prázdné skladiště: výzva s tlačítkem do Supplies, vyrazit lze i bez balíku. Odjezdem balík opouští skladiště.
 - **Návrat:** úspěch, ústup, Ride Home i světlice vrátí nevyužitý balík do skladiště (nad limit se neukládá) a shrnutí ukáže *„Returned to the Supplies house: …“* a co se nevešlo (*„No room left for: …“*). **Wipe balík ztratí** spolu s ostatní kořistí (`forfeitSpoils`); skladiště doma se nikdy nedotkne.
 - **Boj:** příděly se v boji nepoužívají (jsou to jídla: v Panství kdykoli mimo boj, na Cestě v táboře). V nabídce předmětů v boji zůstávají obvazy, protijed a olej.
-- **Upozornění:** checklist Nástěnky ukáže *„The Supplies house is nearly out of rations or oil“*, když ve skladišti zbývá méně než `TUNE.shop.low` (`2` příděly nebo `3` oleje).
+- **Upozornění:** Nástěnka ukáže *„The Supplies house is nearly out of …“*, když ve skladišti zbývá méně než `TUNE.shop.low` (`2` příděly nebo `3` oleje).
 
 ### 5.2 Ceny podle nejdále dosaženého tábora (`provPrice`, `TUNE.supplyScale`)
 - `price = round(base × min(1.5, 1 + 0.05 × G.path.best))` — stejný princip jako Taverna a Opatství. Camp `0` = `1.00×`, Camp `6` = `1.30×`, Camp `10+` = strop `1.50×`.

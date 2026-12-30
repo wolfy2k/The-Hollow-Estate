@@ -210,10 +210,6 @@ const TUNE={
   goodsKinds:['food','bandage','antivenom','oil'], peltGold:20, packBonus:{bandage:2,antivenom:2}, xpCap:.8,
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = ongoing); Stress limit
  },
- // the gambler's wager (js/expedition-wager.js): stake = this share of what the last camp paid, per kind; a won one gives it back twice
- // and an heirloom. from: the first camp behind which he may stand (a new player learns the road first)
- // weight: how much oftener than anybody else he is met (1): about once a trip
- // rounds: the limit of "win the next fight", +1 for every campsPerRound camps, + hardMore against Hard foes; hp: % every hero must keep
  // people on the road (js/expedition-people.js): chance of one on a stretch, from the stretch behind Camp `from` on; gold x the
  // road's loot scale
  people:{from:1, chance:.7, where:{calm:.4,turning:.3,foes:.3}, // where: how often each kind of place is tried first
@@ -223,6 +219,10 @@ const TUNE={
   surgeon:{gold:60,stress:12,under:.8,practice:.5,practiceStress:20,bandage:25}, soldier:{food:2,oil:1,light:20,ease:.8}},
   // soldier.ease: he takes a road fight's Fit ratio x ease, and always as far as the next easier word (foesEase)
   // second offers, only for who cannot pay (alt): stress, hurt (share of the fittest hero's HP), practice (share healed), light
+ // the gambler's wager (js/expedition-wager.js): stake = this share of what the last camp paid, per kind; a won one gives it back twice
+ // and an heirloom. from: the first camp behind which he may stand (a new player learns the road first)
+ // weight: how much oftener than anybody else he is met (1): about once a trip
+ // rounds: the limit of "win the next fight", +1 for every campsPerRound camps, + hardMore against Hard foes; hp: % every hero must keep
  wager:{from:3, weight:14, share:{quick:1,hard:1,whole:1}, rounds:3, campsPerRound:10, hardMore:2, hp:65},
  exterior:{
   // THE STRETCH between two camps (owner 2026-12-25, js/expedition-paths.js): a long calm way (campGap minus one stops) without foes on a
