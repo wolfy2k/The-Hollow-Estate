@@ -51,7 +51,9 @@ function modal(html,bar='',ask=false){ const hub=UI.screen==='hub',frame=hub&&!a
   if(had){ m.scrollTop=keep; let t=null;
    if(fk)t=[...m.querySelectorAll('[data-act]')].find(b=>b.dataset.act===fk[0]&&b.dataset.a1===fk[1]&&b.dataset.a2===fk[2]);
    if(!t&&inM)t=first();
-   if(t)t.focus({preventScroll:true}); }
+   if(t)t.focus({preventScroll:true});
+   const at=/** @type {any} */(document.activeElement); // that button is off or out of sight now: the browser would drop the focus
+   if(inM&&(at.disabled||!m.contains(at)||!at.getClientRects().length))m.focus({preventScroll:true}); }
   else{ const b=first(); if(b)b.focus({preventScroll:true}); } } }
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!$('#modal-root').innerHTML)return;
  e.preventDefault(); e.stopImmediatePropagation(); closeWindow(); });
@@ -96,9 +98,9 @@ function showExpeditionMenu(){ SFX.click();
   ${uiBtn({label:Tx('Settings'),act:'showSettings',flat:true})}
   ${uiBtn({label:Tx('Sound: {x}',{x:muted?Tx('off'):Tx('on')}),act:'toggleMuteScene',flat:true})}${fsBtn({flat:true},true)}</div>
  ${uiFoot([{label:Tx('Back to expedition'),act:'closeModal',tone:'primary',attrs:'data-focus'}])}`); }
-/** One On/Off setting; `props(on)` = the uiBtn action of each side. */
+/** One Off/On setting (from less to more, like every other choice here); `props(on)` = the uiBtn action of each side. */
 function setRowHTML(label,isOn,props,note=''){ const b=(on,t)=>({label:t,pressed:isOn===on,...props(on)});
- return `<div class="set-row"><span class="set-lab">${label}</span>${uiPick([b(true,Tx('On')),b(false,Tx('Off'))],label)}${
+ return `<div class="set-row"><span class="set-lab">${label}</span>${uiPick([b(false,Tx('Off')),b(true,Tx('On'))],label)}${
   note?`<span class="small set-note">${note}</span>`:''}</div>`; }
 /** The right end of the version row: the Update button only when there is something newer (or nothing to compare: 'dev'). */
 function updateHTML(){ if(!updateAvailable())return '';

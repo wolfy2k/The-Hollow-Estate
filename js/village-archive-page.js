@@ -52,9 +52,9 @@ const archTiles=(list,cls='')=>`<div class="hp-tiles arch-tiles ${cls}">${list.f
  `<div class="hp-tile"><b>${v}</b><span>${k}</span></div>`).join('')}</div>`;
 const archPart=(title,html)=>html?`<h4 class="arch-h">${title}</h4>${html}`:'';
 /** A page that is not paid for: what stands in it, what it costs now (and next week), one button. */
-function archShut(id,lines){ const price=archPrice(id),poor=G.gold<price;
+function archShut(id,lines){ const price=archPrice(id);
  return `<div class="arch-shut"><p class="small">${Tx('What you will read:')}</p><ul>${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
-  ${uiBtn({label:`${Tx('Buy and read')} · ${gFmt(price)}`,act:'archiveBuy',a1:id,tone:'primary',disabled:poor})}${pgPoor(false,price)}
+  ${pgBuy({size:'',label:`${Tx('Buy and read')} · ${gFmt(price)}`,act:'archiveBuy',a1:id,tone:'primary'},price)}
   <p class="small">${archFoes()?Tx('You pay once. The notes stay yours.')
    :Tx('You pay once. Next week this page costs {n}g.',{n:price+TUNE.archive.pageStep})}</p></div>`; }
 /** Who marched: faces and names, the fallen in grey. */

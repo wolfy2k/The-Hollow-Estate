@@ -62,8 +62,7 @@ function worksPlot(plot){ plot=+plot; const id=UI.vPlace;
   UI.vPlace=null; SFX.coin(); save(); popRes('gold'); const now=villageDoneNow(); render();
   if(now)villageHouseView(id); else villageJobShow(id);
   toast(now||villageStartText(id,cost)); return; }
- if(worksIsSite(UI.vSel)&&worksMove(UI.vSel,plot)){ SFX.click(); save(); renderVillage(); toast(
-   Tx('The {workName} is moved.',{workName:workName(UI.vSel)})); } }
+ if(worksIsSite(UI.vSel)&&worksMove(UI.vSel,plot)){ SFX.click(); save(); renderVillage(); } }
 /** A tap on a worksite: select it in Build mode (so Demolish and the move work), else open its page (or the building site's). */
 function villageWorksite(id){ const site=villageSiteId()===id; if(_vSwallow||!site&&!worksData().sites[id])return; SFX.click();
  if(UI.vBuild){ if(!UI.vPlace){ UI.vSel=UI.vSel===id?null:id; renderVillage(); } return; }

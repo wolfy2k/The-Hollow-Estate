@@ -12,7 +12,9 @@ const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road
 const VBUILD=[
  {id:'coach',img:'v-coach',n:Tx('Stagecoach'),tab:'coach',up:'coach',cost:0,d:Tx('New recruits every week'),
   about:Tx('Recruits arrive here by coach, new ones each week.')},
- {id:'shop',img:'v-shop',n:Tx('Supplies'),tab:'shop',cost:0,d:Tx('Food, oil and gear for the road')},
+ {id:'shop',img:'v-shop',n:Tx('Supplies'),tab:'shop',cost:0,d:Tx('Food, oil and gear for the road'),
+  about:Tx('Bought here, packed at the Road Gate. What the party brings home goes back on the shelves; a party that falls loses its '
+   +'pack.')},
  {id:'graveyard',img:'v-graveyard',n:Tx('Graveyard'),tab:'graveyard',cost:150,d:Tx('New recruits arrive calm, with no bad quirks'),
   about:Tx('Where fallen heroes are remembered. Recruits who arrive while it stands come calm, with no stress and no bad quirks.')},
  {id:'board',img:'v-board',n:Tx('Notice Board'),tab:'board',cost:150,sz:[1,1],d:Tx('Advice and quests')},

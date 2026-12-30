@@ -98,7 +98,67 @@
     return ['moveActive', 'passTurn'].every(on) || 'the moves are gone while it says why';
   }
 
+  /** A price button that is off only for lack of gold says how much is missing ("Need 130g more"), under it or in it, on every page. */
+  async function shortCheck() {
+    await rich(); G.gold = 5; G.shopStock = ['t5', 't9']; Object.assign(G.roster[1], { stress: 120, affliction: 'Hopeless', quirks: ['Clumsy'] });
+    G.coach.forEach(h => { h.level = 2; }); render(); const seen = new Set();
+    const look = at => {
+      for (const b of $$('#modal-root .btn[disabled]')) {
+        const p = b.textContent.match(/([\d,]+)g/); if (!p || !b.getClientRects().length || b.closest('.sr-btns,.pg-off') || b.dataset.act === 'recruit') continue;
+        const need = `Need ${+p[1].replace(/,/g, '') - 5}g more`, box = b.closest('.act') || b.parentElement; seen.add(at);
+        if (!box.textContent.includes(need)) return `${at}, ${b.textContent.trim()}: "${need}" is missing`; }
+      return ''; };
+    for (const id of ['coach', 'shop', 'tavern', 'smith', 'guild', 'abbey', 'sanitarium']) { villageModal(id); const bad = look(id); if (bad) return bad; }
+    const h = G.coach[0]; if (!coachFoot(h).includes(`Need ${recruitCost(h) - 5}g more`)) return 'Recruit does not say what is missing';
+    return seen.size === 7 || 'pages with a price: ' + [...seen];
+  }
+  /** Nothing sends you to do what cannot be done: upgrade a house at its last level; and a stressed hero at work is not "nobody". */
+  async function limitCheck() {
+    await rich(); const tops = UPGRADES.filter(u => isFinite(upMax(u))); if (!tops.length) return 'no house has a last level';
+    for (const u of tops) G.upgrades[u.id] = upMax(u);
+    G.roster.forEach(h => { for (const k in HERO_UP) h[k] = heroUpMax(k); }); while (G.roster.length < rosterCap()) G.roster.push(newHero('nun')); render();
+    for (const u of tops) { villageModal(u.id); if (/upgrade the/i.test($('#modal-root').textContent)) return u.id + ' still asks for an upgrade'; }
+    G.roster = G.roster.slice(0, 5); G.roster.forEach(h => { h.stress = 0; h.work = null; }); Object.assign(G.roster[0], { stress: 80, work: 'mine' }); villageModal('abbey');
+    return !/Nobody needs/.test($('#modal-root').textContent) || 'the Abbey does not see the stressed hero at work';
+  }
+  /** One quest, one description: advised level and reward on the Notice Board and on its card at the Road Gate.
+      A hero's training: the hero page and the Guild Hall. */
+  async function oneThingCheck() {
+    await rich(); if (!UI.vBoardOpen) villageToggleBoard(); const cards = $$('#vboard-panel .nb-card'); if (cards.length < 3) return 'quests: ' + cards.length;
+    for (const c of cards) { const m = MISSIONS.find(x => x.id === c.querySelector('[data-act="embarkQuest"]').dataset.a1), gate = missionCardHTML(m, true, 'x', null);
+      for (const t of [missionRecText(m), gFmt(missionReward(m))]) if (!c.textContent.includes(t) || !gate.includes(t)) return `${m.n}: "${t}" is not in both places`; }
+    villageToggleBoard(); const h = G.roster[0]; h.skill = 1; const next = heroUpPreview(h, 'skill').match(/\+(\d+)% →.*\+(\d+)% →/);
+    heroDetail(h.id); const now = $('.hp-gear').textContent;
+    return (next && now.includes(`+${next[1]}% damage`) && now.includes(`+${next[2]}% healing`)) || `the Guild Hall: ${next && next.slice(1)}, the hero page: ${now}`;
+  }
+  /** The keys never lose their place: a button that is off once it is used (Fill, Restock) hands the focus to the window. */
+  async function focusCheck() {
+    await rich();
+    for (const [act, a2] of [['buyProv', 'fill'], ['restockProv', null]]) {
+      G.gold = 9000; G.store.food = 1; G.store.oil = 1; villageModal('shop');
+      const b = $$(`#modal-root [data-act="${act}"]:not([disabled])`).find(e => !a2 || e.dataset.a2 === a2); if (!b) return act + ' is not there';
+      b.focus(); b.click(); await sleep(60); if (!$('#modal-root .modal').contains(document.activeElement)) return act + ' drops the focus out of the window'; }
+    return true;
+  }
+  /** Choices run from less to more, and in every question the way back stands left of the deed. */
+  async function orderCheck() {
+    await rich(); showSettings();
+    const rows = $$('#modal-root .set-row').map(r => [...r.querySelectorAll('.btn')].map(b => b.textContent.trim())).filter(l => l.includes('Off')); closeModal();
+    if (rows.length < 4 || rows.some(l => l[0] !== 'Off')) return 'Settings: ' + rows.map(l => l.join(' | ')).join('; ');
+    const h = G.roster[1]; heroDetail(h.id); dismissHero(h.id); const b = $$('#modal-root .hp-dismiss .btn').map(e => e.dataset.act).join(); closeModal();
+    if (b !== 'dismissNo,dismissYes') return 'Dismiss: ' + b;
+    G.campaignWon = true; G.seenVictory = false; villageVictoryCheck(); const v = $$('#modal-root .foot .btn'), last = v[v.length - 1]; closeModal();
+    if (!last || last.dataset.act !== 'closeModal') return 'the end of the campaign offers to forget the village first';
+    toastHide(); villageBuild(); if (!UI.vBuild) return 'Build did not open'; const t = $('#toast'), strip = !!t && t.classList.contains('show'); villageBuild();
+    return !strip || 'Build says the same thing in the dock and in a strip';
+  }
+
   async function villageSame(step) {
+    await step('same: what you cannot pay says how much gold is missing, on every page', shortCheck);
+    await step('same: nothing sends you to upgrade a house at its last level', limitCheck);
+    await step('same: a quest and a hero’s training read alike wherever they are shown', oneThingCheck);
+    await step('same: choices run from off to on, and the way back stands before the deed', orderCheck);
+    await step('same: the keys keep their place in a window whose button has just gone off', focusCheck);
     await step('same: a number is written one way on every page (12,840 and −5)', numbersCheck);
     await step('same: a message ends like a sentence', messagesCheck);
     await step('same: titles have one face and gold one colour in every window', looksCheck);

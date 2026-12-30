@@ -23,7 +23,8 @@ function flareState(room){
  return {atMs,n:Tx('{fl} left',{fl}),off:!(fl>0&&!onRoad&&!atStart&&!atMs&&!atAmbush),
   tip:fl<=0?Tx('No Signal Flares left'):onRoad?Tx('Finish the roadside encounter before firing a Signal Flare')
    :atAmbush?Tx('Defeat the foes before firing a Signal Flare')
-   :atStart?Tx('Already at the village edge — march deeper before firing a flare'):atMs?Tx('The camp offers free safe extraction here')
+   :atStart?Tx('Already at the village edge — march deeper before firing a flare')
+   :atMs?Tx('No flare needed here: the camp’s carriage takes you home for free')
    :flareIsIdle()?Tx('Fire a Signal Flare to turn back (nothing gained yet, so no week passes)')
    :Tx('Fire a Signal Flare: the carriage comes now and you keep everything you carry')};
 }

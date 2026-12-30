@@ -58,8 +58,14 @@ Rules texts, buttons and labels use only the left column; narration may vary.
   Only the purse on an expedition shortens (12.8k from 10,000 on). Counts of a whole are `4/6`.
 - **Messages** (`toast`, `msgNote`) end with a full stop: `endStop` adds it. A prompt (`hint`) and the reason under a button have none.
 - **Questions**: `confirmModal(question, act, 'Flee')`: the button names what it does, never "Yes"; the way back stands first and holds the focus.
+  The same order everywhere: way back left, deed right (also Dismiss on the hero page and the end of the campaign).
+- **What you cannot pay**: the button is off and under it stands what is missing, "Need 130g more" (`pgBuy`, `goldShort`), never the whole
+  price again; when nothing on the page can be paid, one amber line on top says so (`pgWhy`). Nothing may send the player to upgrade a house
+  at its last level (`houseAtTop`).
+- **What a payment did**: `−100g · New recruits step off the coach.`: the price, then a sentence with a capital.
 - **Closing**: whatever is open goes by its cross, Esc and the phone's Back alike.
-- `dev/dev-same.js` (smoke steps "same: ...") checks numbers, messages, title faces, the colour of gold and closing on the real screens.
+- `dev/dev-same.js` (smoke steps "same: ...") checks numbers, messages, title faces, the colour of gold, closing, missing gold,
+  the order of choices and one thing shown in two places on the real screens.
 
 ## How a text reaches the screen (`js/i18n.js`)
 English in the code is the key; a pack maps it to another language, and anything missing falls back to English.

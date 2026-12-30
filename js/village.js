@@ -257,8 +257,8 @@ function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-
   <p class="narrator" style="margin:8px 0">${
     Tx('“The village, for the first time in thirty winters, sleeps with both eyes shut.”')}</p>${campaignRecapHTML()}
 </div>
-  ${uiFoot([{label:Tx('Continue in the village'),act:'closeModal'},
-   {label:Tx('Begin a new campaign'),act:'confirmNewCampaign',tone:'primary'}])}</div>`,'',true); }
+  ${uiFoot([{label:Tx('Begin a new campaign'),act:'newGame'},
+   {label:Tx('Continue in the village'),act:'closeModal',tone:'primary'}])}</div>`,'',true); }
 /** A seal the player was not told of (the summary says it, returnToVillage marks it; the game was closed on it): one modal per seal. */
 function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
  const n=sealsHeld(),seen=G.sealsSeen||0; if(n<=seen)return;

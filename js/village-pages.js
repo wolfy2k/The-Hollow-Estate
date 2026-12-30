@@ -22,6 +22,9 @@ function pgRow(h,mid,acts,off){ return `<div class="pg-row${off?' pg-off':''}">$
  <div class="pg-acts">${acts}</div></div>`; }
 /** A disabled action with its one-word reason under it (a hero the house cannot help now). */
 function pgOffBtn(label,why){ return `<div class="act">${uiBtn({size:'sm',label,disabled:true})}${needText(why)}</div>`; }
+/** A button that costs gold, and under it what is missing. `off` = off for another reason, which the page has said already. */
+function pgBuy(o,cost,off=false){ return `<div class="act">${uiBtn({size:'sm',...o,disabled:off||G.gold<cost})}${
+ off?'':needText(goldShort(cost))}</div>`; }
 /** A small stress bar with the number, and where an action would take it (`deal`: a visitor's, in colour, see fromTo). */
 function pgStress(h,after,deal=false,say=''){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
@@ -46,7 +49,9 @@ function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lv
     act:'buyUpgrade',a1:u.id,disabled:!!busy||!canAfford(cost)})
    +needText(busy||(miss.length?`<span class="tell" ${tellAttrs(HEIRLOOM_SAY)}>${
     Tx('Need {x}',{x:listAnd(miss)})}</span>`:''))
-   :uiBtn({size:'sm',label:Tx('Max level'),disabled:true})}</div></div>`; }
+   :`<span class="small">${Tx('Max level')}</span>`}</div></div>`; }
+/** Has this house its last level? Then nothing on its page may send the player to upgrade it. */
+const houseAtTop=id=>{ const u=UPGRADES.find(x=>x.id===id); return !!u&&G.upgrades[id]>=upMax(u); };
 /** Heroes in page order: those the house can help first (most stressed first), then the others. */
 const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.stress);
 /** The heroes this house has nothing to do for, as one line that opens on a tap (UI.pgIdle = the house whose line is open). */
@@ -79,22 +84,23 @@ function pageRelief(kind,up){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=
  const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),verb=tav?Tx('Drink'):Tx('Meditate');
  const here=tav?G.roster.filter(h=>h.tavernUsed):restingAt(kind),others=G.roster.filter(h=>!here.includes(h));
  const calm=others.filter(h=>h.stress<15),rest=others.filter(h=>h.stress>=15);
- const why=!need.length?here.length?Tx('Nobody else needs it now.'):Tx('Nobody needs it now.')
+ const cheap=Math.min(...need.map(price)),why=!need.length?rest.length?Tx('Nobody who needs it can come now.')
+   :here.length?Tx('Nobody else needs it now.'):Tx('Nobody needs it now.')
   :!s.left?Tx('No slots left this week. They are free again next week.'):'';
- const row=h=>{ const no=pgReliefWhy(kind,h),cost=price(h),label=`${verb} · ${gFmt(cost)}`,poor=!why&&G.gold<cost;
+ const broke=!why&&G.gold<cheap?(tav?Tx('The cheapest drink costs {cheap}g; you have {gold}g.',{cheap,gold:G.gold})
+  :Tx('The cheapest meditation costs {cheap}g; you have {gold}g.',{cheap,gold:G.gold})):'';
+ const row=h=>{ const no=pgReliefWhy(kind,h),cost=price(h),label=`${verb} · ${gFmt(cost)}`;
   return pgRow(h,pgStress(h,no?null:Math.max(0,h.stress-R.heal))+pgAffNote(h),no?pgOffBtn(label,no)
-   :uiBtn({size:'sm',label,act:'relief',a1:h.id,a2:kind,disabled:!!why||poor,
+   :pgBuy({label,act:'relief',a1:h.id,a2:kind,
     aria:tav?Tx('A drink for {h}, {cost} gold',{...heroTF(h),cost})
-    :Tx('Meditation for {h}, {cost} gold',{...heroTF(h),cost})})+pgPoor(!!why,cost),!!no); };
+    :Tx('Meditation for {h}, {cost} gold',{...heroTF(h),cost})},cost,!!why),!!no); };
  return pgChips([Tx('{left}/{s} slots left this week',{left:s.left,s:s.n}),Tx('−{heal} stress',{heal:R.heal}),
    tav?Tx('Once a week per hero'):{t:Tx('Hero rests until next week'),warn:1}])
-  +up+pgWhy(why)+(here.length||rest.length||!calm.length?pgList(
+  +up+pgWhy(why||broke)+(here.length||rest.length||!calm.length?pgList(
    [...here.map(tav?pgDrankRow:pgRestRow),...pgOrder(rest,h=>!pgReliefWhy(kind,h)).map(row)],
    Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle(kind,Txn(calm.length,'{n} hero is calm (under 15 stress)','{n} heroes are calm (under 15 stress)'),calm.map(row)); }
 /* ---- Sanitarium: afflictions and flaws ---- */
-/** "Need Ng more" under a button that is off only for lack of gold (not for a full house or a resting hero). */
-const pgPoor=(off,price)=>!off&&G.gold<price?needText(Tx('Need {x}g more',{x:price-G.gold})):'';
 /** One treatable problem: its tag, what it does to the hero, and the button. */
 function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="tag ${cls}">${tag}</span>
  <span class="small">${what}</span>${btn}</div>`; }
@@ -104,21 +110,21 @@ function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.s
  const neg=h=>h.quirks.filter(k=>byKey(QUIRKS_NEG,k)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
  const here=restingAt('sanitarium'),others=G.roster.filter(h=>!here.includes(h));
- const why=!ill.length?here.length?Tx('Nobody else needs the doctors now.'):Tx('Nobody needs the doctors now.')
+ const why=!ill.length?others.some(sick)?Tx('Nobody who needs the doctors can come now.')
+   :here.length?Tx('Nobody else needs the doctors now.'):Tx('Nobody needs the doctors now.')
   :!s.left?Tx('No beds left this week. They are free again next week.')
   :G.gold<cheap?Tx('The cheapest treatment costs {cheap}g; you have {gold}g.',{cheap,gold:G.gold}):'';
  const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
   off=!s.left||!heroReady(h)||short;
   const probs=(h.affliction?pgProblem(moodName(h.affliction),'aff',(byKey(AFFLICTIONS,h.affliction)||{d:''}).d,
-   uiBtn({size:'sm',label:`${Tx('Cure')} · ${gFmt(a)}`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a))
+   pgBuy({label:`${Tx('Cure')} · ${gFmt(a)}`,act:'treatAffliction',a1:h.id},a,off))
    +(h.stress>cap?`<i class="small">${Tx('Cure also lowers stress to {cap}',{cap})}</i>`:''):'')
    +neg(h).map(n=>pgProblem(quirkName(n),'neg',(quirkObj(n)||{d:''}).d,
-    uiBtn({size:'sm',label:`${Tx('Remove')} · ${gFmt(q)}`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
+    pgBuy({label:`${Tx('Remove')} · ${gFmt(q)}`,act:'treatQuirk',a1:h.id,a2:n},q,off))).join('');
   const note=h.work?`<span class="small">${WORK_AWAY}.</span>`
    :h.resting?`<span class="small">${Tx('{x}: back next week.',{x:restWord(h)})}</span>`
    :!sick(h)?`<span class="small">${Tx('No affliction or bad quirk to treat.')}</span>`
-   :short?`<span class="small">${Tx('{why}: treatment would leave the party short.',{why:SHORT_WHY})}</span>`
-   :!s.left?`<span class="small">${Tx('No beds left this week.')}</span>`:'';
+   :short?`<span class="small">${Tx('{why}: treatment would leave the party short.',{why:SHORT_WHY})}</span>`:'';
   return `<div class="pg-row pg-row-wide${ok(h)?'':' pg-off'}">${pgWho(h)}<div class="pg-mid">${pgStress(h)}${probs}${note}</div></div>`; };
  const well=others.filter(h=>!sick(h)),rest=others.filter(sick);
  return pgChips([Tx('{left}/{s} beds left this week',{left:s.left,s:s.n}),{t:Tx('Every patient rests until next week'),warn:1}])
@@ -129,7 +135,7 @@ function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.s
 /** One upgrade cell: level bars, the button (price), and what the next level gives. */
 function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,key),maxed=lvl>=max;
  return `<div class="pg-cell"><span class="pg-cell-k">${heroUpName(key,lvl)}</span>${levelBars(lvl,max,HERO_UP[key].label)}
-  ${maxed?`<span class="small">${Tx('Max')}</span>`:uiBtn({size:'sm',
+  ${maxed?`<span class="small">${Tx('Max level')}</span>`:uiBtn({size:'sm',
    label:wasNow(gFmt(heroUpCost(h,key,true)),gFmt(heroUpCost(h,key))),act:HERO_UP[key].act,a1:h.id,disabled:!!why,
    aria:Tx('Upgrade {h}’s {x}, {cost} gold',{...heroTF(h),x:HERO_UP[key].label.toLowerCase(),cost:heroUpCost(h,key)})})+needText(why)}
   ${maxed?'':`<span class="small pg-prev">${heroUpPreview(h,key)}</span>`}</div>`; }
@@ -138,7 +144,8 @@ function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,ke
 function pageForge(keys,up){ const max=heroUpMax(keys[0]);
  const open=G.roster.flatMap(h=>keys.filter(k=>h[k]<heroUpMax(k)).map(k=>heroUpCost(h,k)));
  const cheap=open.length?Math.min(...open):0;
- const why=G.roster.length&&!open.length?Tx('Everyone is at the limit. Upgrade the house to raise it.')
+ const why=G.roster.length&&!open.length?houseAtTop(HERO_UP[keys[0]].b)?Tx('Everyone is at the limit. There is nothing left to buy here.')
+   :Tx('Everyone is at the limit. Upgrade the house to raise it.')
   :open.length&&G.gold<cheap?Tx('The cheapest upgrade costs {cheap}g; you have {gold}g.',{cheap,gold:G.gold}):'';
  return pgChips([Tx(keys[0]==='skill'?'Skill training up to +{max}':'Weapon & armour up to +{max}',{max}),
   Tx('Lower-level heroes pay less')])+up
@@ -173,27 +180,24 @@ function storeRowHTML(k,p){ const have=G.store[k]||0,cap=storeCap(k),pr=provPric
 function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G.path.best)||0,keys=Object.keys(PROVISIONS);
  const open=keys.filter(k=>(G.store[k]||0)<storeCap(k)),cheap=Math.min(...open.map(provPrice));
  const why=!open.length?Tx('Every shelf is full.'):G.gold<cheap?
-   Tx('You have {gold}g, not enough for anything on the shelves. The road pays; you can still march without a pack.',{gold:G.gold}):'';
- return `<div class="store-head"><h3 class="cz">${Tx('On the shelves')}</h3>
+   Tx('The cheapest thing here costs {cheap}g; you have {gold}g. You can still march without a pack.',{cheap,gold:G.gold}):'';
+ return `${pgWhy(why)}<div class="store-head"><h3 class="cz">${Tx('On the shelves')}</h3>
    ${mult>1?`<span class="small sr-freight" title="${Tx('Prices grow with the furthest camp reached')}">${
      Tx('Road freight from camp {best}: ×{x}',{best,x:+mult.toFixed(2)})}</span>`:''}<span class="spacer"></span>
    ${uiBtn({size:'sm',label:r.full?`${Tx('Usual pack in stock')} ✓`:
      r.cost&&!r.enough?Tx('Buy what you can · {cost}g',{cost:r.cost}):
      Tx('Restock the usual pack{cost}',{cost:r.cost?' · '+gFmt(r.cost):''}),act:'restockProv',
     tone:r.full?'':'primary',disabled:r.full||!r.cost,title:Tx('Top the shelves up to what an expedition usually takes')})}</div>
-  <div class="store-list">${Object.entries(PROVISIONS).map(([k,p])=>storeRowHTML(k,p)).join('')}</div>
-  <p class="small store-note">${why||
-    Tx('Bought here, packed at the Road Gate. What the party brings home goes back on the shelves; a party that falls loses its '
-    +'pack.')}</p>`; }
+  <div class="store-list">${Object.entries(PROVISIONS).map(([k,p])=>storeRowHTML(k,p)).join('')}</div>`; }
 /** Supplies page: the storehouse (provisions), then this week's trinkets beside the gold → heirloom exchange. */
 function pageShop(){ const S=TUNE.shop,offer=shopOffer();
  const curio=id=>{ const t=TRINKETS.find(x=>x.id===id);
   return `<div class="shop-item"><div><b>${t.n}</b><span class="small">${t.d}</span></div>
-   ${uiBtn({size:'sm',label:gFmt(S.trinketPrice),act:'buyShopTrinket',a1:id,disabled:G.gold<S.trinketPrice,
-    aria:Tx('Buy {target}, {trinketPrice} gold',{target:t.n,trinketPrice:S.trinketPrice})})}</div>`; };
+   ${pgBuy({label:gFmt(S.trinketPrice),act:'buyShopTrinket',a1:id,
+    aria:Tx('Buy {target}, {trinketPrice} gold',{target:t.n,trinketPrice:S.trinketPrice})},S.trinketPrice)}</div>`; };
  const ex=(k,n)=>`<div class="shop-item"><div><b>+1 ${n}</b><span class="small">${Tx('for building upgrades')}</span></div>
-  ${uiBtn({size:'sm',label:gFmt(S.heirloomPrice),act:'buyHeirloom',a1:k,disabled:G.gold<S.heirloomPrice,
-   aria:Tx('Buy one {n}, {heirloomPrice} gold',{n,heirloomPrice:S.heirloomPrice})})}</div>`;
+  ${pgBuy({label:gFmt(S.heirloomPrice),act:'buyHeirloom',a1:k,
+   aria:Tx('Buy one {n}, {heirloomPrice} gold',{n,heirloomPrice:S.heirloomPrice})},S.heirloomPrice)}</div>`;
  return `${storehouseHTML()}
   <div class="shop-split"><section><h3 class="cz">${Tx('Trinkets under the counter')}</h3>
    ${offer.length?offer.map(curio).join('')

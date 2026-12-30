@@ -90,7 +90,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 Toggled by Build in the bottom bar, whose cells then become Build mode's tools. Outside it, clicking empty ground does nothing, and clicking a house opens its page.
 
 - **Tools** (`villageToolsHTML`): `Done | Add | Demolish` in the bottom bar, with a one-line status
-  (`villageStatusHTML`: left of them, the same hairline as in `uiFoot` between) ("Tap ＋ Add to raise a house" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
+  (`villageStatusHTML`: left of them, the same hairline as in `uiFoot` between) ("Tap ＋ Add to raise a house" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house, or tap one to select it", "Tavern selected…"; nothing else repeats it). Demolish is always shown, disabled until a house is selected.
 - **Add:** `＋ Add` opens the plan tray, a sheet standing on the bar (opaque, drawn over the houses; one grid of flat cells: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (bright), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
   Pick one: its plan stands on the first free spot. Click a free spot (mouse); on touch a tap on the plan builds, a tap elsewhere moves the plan there; a drag (finger or mouse) only moves it, so a stray swipe never pays. The gold is paid only when the house is built (`villageRaise`), and the builders start. While placing, Cancel takes the place of Add and there is no Done (owner 2026-12-26: Done threw the plan away without a word). Esc closes the tray first.
 - **The builders** (`js/village-job.js`, owner 2026-12-24): a paid house, the next level of a standing one or a worksite takes **one week, one job at a time**. It is paid at once
@@ -265,7 +265,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 | Tavern, Abbey | who rests here (Abbey) or had a drink (Tavern); every hero with stress to ease, now → after, one button each (`pageRelief`); heroes resting elsewhere or at work dimmed with the reason |
 | Sanitarium | who rests here until next week; every hero with something to treat; one line per affliction or bad quirk with what it does (`pageSanitarium`); heroes resting elsewhere dimmed |
 | Blacksmith, Guild Hall | every hero with level pips, price and next-level preview per upgrade (`pageForge`) |
-| Supplies | storehouse list, Restock the usual pack, curios beside the heirloom broker (`pageShop`) |
+| Supplies | what the house is for and, in amber like on every page, why nothing can be bought; storehouse list, Restock the usual pack, curios beside the heirloom broker (`pageShop`) |
 | Graveyard | the fallen as a list with epitaphs (`pageGraveyard`) |
 | Archive | two books, Chronicle and Foes (`archiveDialog`, `js/village-archive-page.js`): below |
 

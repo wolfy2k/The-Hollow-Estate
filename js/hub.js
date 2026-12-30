@@ -38,7 +38,8 @@ function titleParallax(e,el){ if(reducedMotion())return;
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
 function newGame(){ audio(); SFX.bell();
  if(load()){ confirmModal(
-   Tx('Begin a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); },
+   Tx('Begin a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{
+    localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); G=null; EXP=null; closeModal(); newGame(); },
    Tx('Begin a new campaign')); return; }
  G=freshGame(); recClear(); G.stageSeen=0; G.salt=villageHash(G.roster.map(h=>h.name).join());
  applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
@@ -192,12 +193,13 @@ function questNextLine(){ const q=G.quests,next=nextTimedQuest();
  const n=Math.max(0,questTune(l).bossEstateDone-questDoneAt(l));
  return n?Txn(n,'One last notice waits: {n} more quest at {place}.','One last notice waits: {n} more quests at {place}.',{place:l.n.replace(/^The /,'the ')}):
    Tx('One last notice will be pinned soon.'); }
-/** One pinned quest: name, NEW, danger bars, text, goal and reward, Embark (opens the Road Gate with it chosen). */
+/** One pinned quest: name, NEW, text, goal, advised level (the same words as on its card at the Road Gate) and reward, Embark (opens
+ *  the Road Gate with it chosen). */
 function questCardHTML(m,fresh){
  return `<div class="nb-card${fresh?' fresh':''}"><div class="nb-top"><b class="nb-n">${m.n}</b>
-   ${fresh?`<span class="nb-new">${Tx('NEW')}</span>`:''}<span class="spacer"></span>${levelBars(m.tier,3,Tx('Danger'))}</div>
+   ${fresh?`<span class="nb-new">${Tx('NEW')}</span>`:''}</div>
   <p class="small nb-d">${m.d}</p>
-  <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${gFmt(missionReward(m))}</span></span>
+  <div class="nb-foot"><span class="small">${[questGoal(m),missionRecText(m)].filter(Boolean).join(' · ')} · <span class="gold">${gFmt(missionReward(m))}</span></span>
    ${uiBtn({size:'sm',label:Tx('Embark'),act:'embarkQuest',a1:m.id,aria:Tx('Embark on {x}',{x:esc(m.n)})})}</div></div>`; }
 /** The notices: posted quests still to be won, by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the
  *  first find. Won quests are repeated from the Road Gate only (owner 2026-12-26). */

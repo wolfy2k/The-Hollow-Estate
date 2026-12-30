@@ -245,7 +245,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .nb-top{display:flex;align-items:center;gap:8px}
 .nb-n{color:var(--gold2);font-family:Cinzel,serif;font-size:var(--fs-body)}
 .nb-d{margin:4px 0 8px}
-.nb-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+.nb-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.nb-foot>.small{min-width:0;text-wrap:balance}.nb-foot>.btn{flex:none}
 .nb-rumour .nb-d{font-style:italic}
 .nb-more{text-align:center;margin:8px 0 0;color:var(--dim)}
 .vb-sec{margin:14px 0 6px;color:var(--gold2);font:700 var(--fs-meta)/1.3 Cinzel,serif;letter-spacing:.04em}
@@ -349,11 +349,11 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .sr-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a2c,var(--gold2))}
 .sr-price{text-align:right;font-size:var(--fs-meta)}
 .sr-btns{display:flex;gap:6px}.sr-fill{min-width:calc(112px*var(--ts,1))} /* one width: the +1 beside it stays in line */
-.store-note{margin:6px 0 0}
+.pg-why+.store-head{margin-top:14px}
 .shop-split{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:16px}
 .shop-split section{display:flex;flex-direction:column;gap:6px}
 .shop-item{display:flex;align-items:center;gap:12px;padding:7px 0}
-.shop-item>div{display:flex;flex-direction:column;flex:1;min-width:0}
+.shop-item>div:first-child{display:flex;flex-direction:column;flex:1;min-width:0}
 @media (max-width:620px){
  .store-row{grid-template-columns:26px minmax(0,1fr) auto auto;grid-template-areas:"ic nm nm pr" "ic st bt bt"}
  .store-row svg{grid-area:ic}.sr-name{grid-area:nm}.sr-price{grid-area:pr}.sr-stock{grid-area:st}.sr-btns{grid-area:bt}
@@ -399,7 +399,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pg-prob{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* what can be pressed in a row stands at its right end, also when it wraps under the words */
 :is(.pg-prob,.pg-up,.store-head)>:is(.act,.btn):last-child{margin-left:auto}
-:is(.pg-prob,.pg-up,.pg-acts) .act{align-items:flex-end;text-align:right}
+:is(.pg-prob,.pg-up,.pg-acts,.shop-item) .act{align-items:flex-end;text-align:right}
 .pg-prob .small{flex:1;min-width:104px;color:#cdbd93}
 .pg-epitaph{font-style:italic;color:#cdbd93}
 .pg-row.pg-forge{grid-template-columns:minmax(170px,240px) repeat(auto-fit,minmax(150px,1fr))}

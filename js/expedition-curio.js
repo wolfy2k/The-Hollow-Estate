@@ -50,7 +50,7 @@ function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isE
   return Tx('+{g} gold.',{g}); }
  if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*lm*share); EXP.gold+=g; SFX.coin();
   gainAdd('gold',g); return Tx('+{g} gold.',{g}); }
- if(kind==='heirloom'){ SFX.find(); tut('heirloom',Tx('Crests ◆ and busts ♟ are the old lord’s family things. In the village they pay for '
+ if(kind==='heirloom'){ SFX.find(); tut('heirloom',Tx('◆ Crests and ♟ busts are the old lord’s family things. In the village they pay for '
    +'improving the houses that already stand.'));
   if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
    gainAdd('crest',n); return GAIN_TEXT.crest(n)+'.'; }
