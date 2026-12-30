@@ -17,25 +17,27 @@ function vEyesRate(u){ const k=(u-vCampU(1))/V_CAMPGAP; return k<.25?0:Math.min(
 function vRoadView(geo){ const V=vMapView(); if(!V)return [0,0];
  const a=(geo.portrait?V.t:V.l)+geo.crop,n=geo.portrait?V.h:V.w;
  return [a/geo.cs,Math.min((a+n)/geo.cs,geo.uEnd-1)]; }
-let _vCrown=/** @type {{T:any,m:Map<any,{w:number,h:number,d:Uint8ClampedArray}>}|null} */(null);
-/** Is (x, y), 0..1 of a tree's picture, on the painted tree? Read off a small copy of the picture, once per baking. */
-function vOnCrown(T,sp,x,y){ if(!_vCrown||_vCrown.T!==T)_vCrown={T,m:new Map()}; let q=_vCrown.m.get(sp);
- if(!q){ const h=48,w=Math.max(8,Math.round(h*sp.width/sp.height)),cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+/** The outlines of the trees by id, small. The timers of the wilds look at these, and never hold on to a picture. */
+const _vCrown=/** @type {Map<string,{w:number,h:number,a:Uint8Array}>} */(new Map());
+/** Is (x, y), 0..1 of a tree's picture, on the painted tree `id`? Read off a small copy of the picture, once per tree. */
+function vOnCrown(id,x,y){ let q=_vCrown.get(id);
+ if(!q){ const sp=vTreePic(id).cv,h=48,w=Math.max(8,Math.round(h*sp.width/sp.height)),a=new Uint8Array(w*h);
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
   const c=cv.getContext('2d',{willReadFrequently:true}); c.drawImage(sp,0,0,w,h);
-  try{ q={w,h,d:c.getImageData(0,0,w,h).data}; }catch(e){ q={w:0,h:0,d:new Uint8ClampedArray(0)}; } _vCrown.m.set(sp,q); }
- return !q.w||q.d[((y*q.h|0)*q.w+(x*q.w|0))*4+3]>60; }
+  const d=c.getImageData(0,0,w,h).data; for(let i=0;i<a.length;i++)a[i]=d[i*4+3]; _vCrown.set(id,q={w,h,a}); }
+ return q.a[(y*q.h|0)*q.w+(x*q.w|0)]>60; }
 /** Tells what lies at a point of the forest: 'tree' on a painted tree (vDrawTree), 'gap' the black ground between them, '' open
  *  snow. The trees never move, so they are sorted into cells once. */
-function vGaps(geo){ const clear=vClearing(geo),T=vTreeCache(),cells=/** @type {Map<string,any[]>} */(new Map());
+function vGaps(geo){ const clear=vClearing(geo),cells=/** @type {Map<string,any[]>} */(new Map());
  const put=box=>{ for(let i=Math.floor(box[0]);i<=Math.floor(box[0]+box[2]);i++)for(let j=Math.floor(box[1]);j<=Math.floor(box[1]+box[3]);
    j++){
    const k=i+','+j; if(!cells.has(k))cells.set(k,[]); cells.get(k).push(box); } };
  for(const d of vLandItems(geo))put([d.x-d.w/2,d.y-d.w*1.4,d.w,d.w*1.4,null]); // no eyes on a rock face or a chapel either
- for(const t of [...vForestTrees(geo),...vRoadSideItems(geo).filter(d=>d.t==='tree')]){ const sp=t.k>=6?T.birch[t.k%3]:T.pines[t.k%6];
-  const h=1.38*t.s,w=h*sp.width/sp.height; put([t.x-w/2,t.y-h*.9,w,h,sp]); }
- return (x,y)=>{ for(const [x0,y0,w,h,sp] of cells.get(Math.floor(x)+','+Math.floor(y))||[]){ const p=(x-x0)/w,q=(y-y0)/h;
-   if(p>=0&&p<1&&q>=0&&q<1&&(!sp||vOnCrown(T,sp,p,q)))return 'tree'; }
-  return clear(x,y)<.09?'gap':''; }; }
+ for(const t of [...vForestTrees(geo),...vRoadSideItems(geo).filter(d=>d.t==='tree')])
+  put([...vTreeBox(t.x,t.y,t.s,t.k),t.k]);
+ return (x,y)=>{ for(const [x0,y0,w,h,id] of cells.get(Math.floor(x)+','+Math.floor(y))||[]){ const p=(x-x0)/w,q=(y-y0)/h;
+   if(p>=0&&p<1&&q>=0&&q<1&&(!id||vOnCrown(id,p,q)))return 'tree'; }
+  return clear(x,y)<-.2?'gap':''; }; }
 /** A black gap between the trees in view (world cells), near the edge of the wood; null when this look finds none. */
 function vEyesSpot(geo,dark){ const [a,b]=vRoadView(geo); if(b<=vCampU(1))return null;
  const u=FR(a,b); if(FR(0,1)>vEyesRate(u))return null; // drawn from all that is in view: a sliver of the road gets a sliver of the looks

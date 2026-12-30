@@ -141,6 +141,16 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
   discovery). Spruces and winter birches frame all four corners and borders of the rounded village valley and flare open around the Road
   Gate. Building, moving or demolishing houses and reaching new camps never move, add or remove any of them; the world only grows along
   the road. Only village things change: lanes, lamps, yard walls, yard trees and set-piece props around the houses (`villageDecor`).
+- **The forest** (`js/village-trees.js`, owner 2026-12-30: "upgrade the original trees, make more varieties"): one drawing hand (dark blue tiers, ink line, pillows of snow), twelve
+  kinds of spruce and pine instead of one spruce six times. New trees made with Blender were turned down three times for this map (too dense, too restless): keep the hand, vary the shape.
+  - *Kinds*: `VSPRUCE` (height, width, tiers, outline, unevenness, droop, a snapped top ...), and `vBakeSnag` (dead), `vBakeTwin`, `vBakeDwarf` (dwarf pine), `vBakeBirch`. A tree is an id,
+    `kind-look-variant`; `vTreePic(id)` bakes it once, `vDrawTree` / `vTreeBox` place it. A new kind: a line in `VSPRUCE` and its share in `VSTAND`.
+  - *What grows where* (`VSTAND`, `vForestTrees`): young growth, dwarf pine and birches at the rim, then parts of the wood that are slender, mixed or old (`vStandAt`, slow noise), dead trees only inside.
+  - *Snow* (`VTREE_LOOK`): thick at the rim, thin deep in, more on the windward (left) side; now and then a bough has shaken it off.
+  - *The dark* under the trees begins a step inside the wood (`VSTYLE.forestDark`), so the first trees stand on snow and no black smudge lies before them; eyes glint only where it is dark.
+  - *Memory*: one set of pictures (about 65, 6 MB), kept from ground to ground until the browser drops them (`vTreesLost`). Nothing that waits (timers of the wilds) may hold a tree's
+    picture: `vOnCrown` reads a small outline by id. Holding them cost over 200 MB in the `perf` suite.
+  - Clearing a plot only takes trees away; the kind of every other tree goes by the land without plots (`vClearing(geo,true)`). The road maps use the same trees (`landForest`, `VSTAND.map`).
 - **Paths** (`villagePaths`, `vLaneTo`): one lane tree rooted at the gate. Houses nearest the gate are joined first; each lane leaves
   from the house's painted doorway (`VDOOR_X`, over a stone courtyard apron; a side or the back only when the front is blocked) and runs
   to the nearest point of the lanes already laid, so far houses branch off shared trunks instead of running parallel lanes. The route is a
@@ -206,7 +216,8 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 |---|---|
 | `js/village-state.js` | `VGRID`, `VBUILD` (houses), `VSTYLE` (visual/layout tuning), `VDEFAULT` layout, `villageData` (repairs saves, keeps charters), place/raise (paid)/demolish, plans, richness, signature, house subtitles |
 | `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
-| `js/village-art.js` | gate/camp/rumour piece markup, pre-baked offscreen spruces & winter birches, inked lamps, 3/4 fences/walls and map props |
+| `js/village-trees.js` | the kinds of trees, baked once, and the rules of the forest: what grows where, how much snow |
+| `js/village-art.js` | gate/camp/rumour piece markup, inked lamps, 3/4 fences/walls and map props |
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
 | `js/village-ready.js` | arrival: which files the map needs, the order pictures are fetched in, the lantern until all are there |
 | `js/village-ground.js` | the ground as a row of sheets: when each is painted, kept, painted anew |

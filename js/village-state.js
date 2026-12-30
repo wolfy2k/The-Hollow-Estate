@@ -48,7 +48,7 @@ const VSTYLE={
  laneHW:.245, spurHW:.245, roadHW:.345,
  snowBase:'#9db0c4', roadBed:'#5d6b7d', roadInner:'#6b7686', cobbles:['#8797a9','#718296','#9aaaba','#657588'],
  houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
- forestStep:.56, maxFences:4, torchGlow:.4,
+ forestStep:.56, forestDark:[-.52,.14], maxFences:4, torchGlow:.4, // forestDark: openness (vClearing) where the ground is black, and snow
  // per village stage (0 Hamlet, 1 Village = the look before stages, 2 Town): caps and kinds only; fences: 0 stone, 1 iron, 2 split-rail
  stage:[{lamps:4,props:1,walkers:5,fences:[2],lane:'mud'},{lamps:7,props:2,walkers:8,fences:[0,1,2],lane:'cobble'},
   {lamps:10,props:3,walkers:10,fences:[0,1],lane:'paved'}],

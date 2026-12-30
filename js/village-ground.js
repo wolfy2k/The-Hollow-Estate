@@ -27,8 +27,9 @@ function* vGroundPlan(key,geo,houses){ const cv=document.createElement('div'); c
  deco.items.push(...villageWeekItems(houses,deco,geo.portrait)); yield;
  const items=deco.items.map(d=>({...d,x:d.x+VMARGIN,y:d.y+VMARGIN,sortY:d.t==='fence'?d.y+VMARGIN+.55:d.y+VMARGIN}));
  const trees=vForestTrees(geo),lands=vLandItems(geo); yield;
- _vTrees=null; vTreeCache(); yield; // baked again with every ground: the browser may have dropped their pixels too
- const all=[...trees,...vRoadSideItems(geo),...lands,...vWallItems(geo),...villageFell(geo),...items.filter(d=>!d.flat)];
+ const side=vRoadSideItems(geo);
+ yield* vTreesAhead([...trees,...side,...lands,...items].filter(d=>d.t==='tree').map(d=>d.k));
+ const all=[...trees,...side,...lands,...vWallItems(geo),...villageFell(geo),...items.filter(d=>!d.flat)];
  const len=geo.portrait?geo.H:geo.W,sheets=/** @type {any[]} */([]);
  for(let a=0;a<len;a+=VGROUND.sheet)sheets.push({a,b:Math.min(len,a+VGROUND.sheet+VGROUND.over),done:false});
  const lamps=items.filter(d=>d.t==='lamp').map(d=>[d.x,d.y,!!d.torch]),well=items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x,d.y])[0];
@@ -85,7 +86,7 @@ function villageAhead(){ AHEAD.q.length=0; aheadJob('village',ms=>{ const end=pe
  *  (Reading a pixel to check is no option: on file:// the snow tile taints the canvas.) */
 const VTER_AWAY=60000;
 let _vHidAt=0;
-function villageTerrainLost(){ if(_vTer)_vTer.lost=true; _vTerJob=null; }
+function villageTerrainLost(){ if(_vTer)_vTer.lost=true; _vTerJob=null; vTreesLost(); _vCrown.clear(); }
 /** Swap a lost ground for a fresh one, leaving the rest of the map alone. */
 function villageTerrainRevive(){ const old=$('.vterrain');
  if(UI.screen==='hub'&&!document.hidden&&old&&_vTer&&_vTer.lost)old.replaceWith(villageTerrain(villageGeo(),villageSites())); }

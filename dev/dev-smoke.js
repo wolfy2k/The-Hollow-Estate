@@ -1167,6 +1167,22 @@
       _vHidAt = Date.now() - VTER_AWAY - 1; back();
       return $('.vterrain') !== fresh || 'ground not repainted after a long absence';
     });
+    await step('map village: the forest is a mix of kinds (young ones at the rim, dead ones inside), the same however the village grows', async () => {
+      await DEV.toVillage({ best: '12', estate: '1' }); const all = new Set();
+      for (const portrait of [false, true]) {
+        const geo = { ...villageGeo(), portrait }, land = vClearing(geo, true), tag = portrait ? 'portrait: ' : 'desktop: ', n = /** @type {Record<string, number>} */ ({});
+        const kindOf = t => t.k.split('-')[0], trees = vForestTrees(geo); for (const t of trees) { n[kindOf(t)] = (n[kindOf(t)] || 0) + 1; all.add(t.k); }
+        const few = [...Object.keys(VSPRUCE), 'twin', 'snag', 'dwarf', 'birch'].filter(k => !n[k]); if (few.length) return tag + 'no ' + few.join(', ');
+        const most = Math.max(...Object.values(n)); if (most > trees.length * .4) return `${tag}one kind is ${most} of ${trees.length} trees`;
+        if (trees.some(t => kindOf(t) === 'snag' && land(t.x, t.y) > -.6)) return tag + 'a dead tree at the rim';
+        const rim = trees.filter(t => land(t.x, t.y) > .10), small = rim.filter(t => /young|sapling|dwarf/.test(t.k)); if (small.length < rim.length * .3) return tag + 'no young growth at the rim';
+        const id = t => [t.x, t.y, t.s, t.k].join(), was = new Set(trees.map(id)), plots = G.works.cleared; G.works.cleared = [0, 1]; const left = vForestTrees(geo); G.works.cleared = plots;
+        if (left.length >= trees.length || left.some(t => !was.has(id(t)))) return tag + 'clearing a plot changed other trees';
+      }
+      const set = _vTrees; _vTer = null; render(); if (_vTrees !== set) return 'the trees are baked again with every ground';
+      const px = [...all].reduce((a, k) => a + vTreePic(k).cv.width * vTreePic(k).cv.height, 0) * 4 / 1e6;
+      return px < 8 || `the baked trees take ${px.toFixed(1)} MB`;
+    });
     await step('village wall: a ruin with gaps in the Hamlet, whole in the Village, high with two towers in the Town; the road stays free, the forest the same', async () => {
       await DEV.toVillage({}); const was = _vStageForce, woods = new Set();
       try {
