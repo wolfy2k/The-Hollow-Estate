@@ -83,8 +83,8 @@ function pickTrinket(id,tid){ const h=heroById(id); if(!h||h.trinkets.includes(t
  SFX.click(); trinketRedraw(id,()=>{ UI.trkPick=UI.trkPick===tid?null:tid; }); }
 /** The picked trinket takes the slot of `old`, which becomes a spare one. */
 function swapTrinket(id,old){ const h=heroById(id),t=trinketOf(UI.trkPick); if(!h||!t||!h.trinkets.includes(old))return;
- trinketRedraw(id,()=>{ UI.trkPick=null; h.trinkets=h.trinkets.map(x=>x===old?t.id:x);
-  h.hp=Math.min(h.hp,maxHp(h)); SFX.sparkle(); save(); });
+ trinketRedraw(id,()=>{ UI.trkPick=null; keepWounds(h,()=>{ h.trinkets=h.trinkets.map(x=>x===old?t.id:x); });
+  SFX.sparkle(); save(); });
  toast(Tx('{h} equips {x}',{...heroT(h),x:t.n})); }
 function foldTrinkets(id){ SFX.click(); UI.trkAway=!UI.trkAway; heroDetail(id,'again'); }
 registerFns({pickTrinket, swapTrinket, foldTrinkets});

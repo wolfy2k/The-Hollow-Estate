@@ -126,7 +126,7 @@ function treatAffliction(id){ const h=heroById(id); if(!h||!h.affliction)return;
 function treatQuirk(id,quirk){ const h=heroById(id);
  if(!h||!h.quirks.includes(quirk)||!byKey(QUIRKS_NEG,quirk))return; const cost=sanCost('quirk',h);
  if(!sanPay(h,cost))return;
- h.quirks=h.quirks.filter(n=>n!==quirk); SFX.heal(); save(); popRes('gold'); render();
+ keepWounds(h,()=>{ h.quirks=h.quirks.filter(n=>n!==quirk); }); SFX.heal(); save(); popRes('gold'); render();
  toast(`−${cost}g · ${Tx('{h} is rid of {quirkName}',{...heroT(h),quirkName:quirkName(quirk)})}`); }
 /** Trinkets on sale this week that are still not owned (one found on the road drops out). */
 function shopOffer(){ return (G.shopStock||[]).filter(id=>!G.trinkets.includes(id)&&TRINKETS.some(t=>t.id===id)); }

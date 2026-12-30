@@ -153,7 +153,7 @@ function anyHero(id,g=G){ return g.roster.concat(g.coach||[]).find(h=>h.id===id)
 /** Gives hero h the quirk q (an entry of QUIRKS_POS / QUIRKS_NEG) unless they have it or are full on that side. True when added. */
 function addQuirk(h,q){ const side=QUIRKS_POS.includes(q)?QUIRKS_POS:QUIRKS_NEG;
  if(h.quirks.includes(q.key)||h.quirks.filter(k=>byKey(side,k)).length>=TUNE.expedition.quirkCap)return false;
- h.quirks.push(q.key); h.hp=Math.min(h.hp,maxHp(h)); return true; } // a flaw may lower the most HP they can have
+ keepWounds(h,()=>h.quirks.push(q.key)); return true; }
 function quirkObj(k){ return byKey(QUIRKS_POS,k)||byKey(QUIRKS_NEG,k); }
 /** On-screen names of what a save holds by key: a quirk, an affliction or virtue, a trinket found on this run (EXP.loot). */
 const quirkName=k=>(quirkObj(k)||{n:k}).n, moodName=k=>(byKey(AFFLICTIONS,k)||byKey(VIRTUES,k)||{n:k}).n;
@@ -189,6 +189,10 @@ function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
   bleedRes:Math.min(TUNE.combat.dotResMax,20+m.bleedRes),
   blightRes:Math.min(TUNE.combat.dotResMax,20+m.blightRes),healPct:m.healPct+h.skill*TUNE.combat.skillHealPct}; }
 function rosterCap(){ return 10+G.upgrades.coach*2; }
+/** A change to the most HP a hero can have (a trinket, armour, a quirk): the wounds stay as they are, so who was whole stays whole. */
+function keepWounds(h,change){ const miss=Math.max(0,maxHp(h)-h.hp),down=h.hp<=0; change(); h.hp=down?0:clamp(maxHp(h)-miss,1,maxHp(h)); }
+/** Harm outside a fight never kills, and does not lift a hero who is already down either. */
+function hurtHero(h,n){ h.hp=Math.max(Math.min(1,h.hp),h.hp-n); }
 /** Is a Stagecoach standing? (read straight from G: state.js sits below village-state.js) */
 function coachStands(){ return !!(G.village&&G.village.houses&&G.village.houses.coach); }
 /** A Stagecoach arrival of `level` (0-based), of any class it may bring now. */

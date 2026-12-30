@@ -33,8 +33,9 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  const mood=fate('mood',u,()=>{ const v=Math.random()<TUNE.stress.virtueChance; return [v,pick(v?VIRTUES:AFFLICTIONS).key]; });
  if(!mood)return; const virtue=mood[0],obj=byKey(virtue?VIRTUES:AFFLICTIONS,mood[1]); if(!obj)return;
  h.resolved=true; h.breaking=false;
- if(virtue){h.virtue=obj.key;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
- else{h.affliction=obj.key;h.virtue=null;}
+ const top=maxHp(h); keepWounds(h,()=>{ if(virtue){h.virtue=obj.key;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
+  else{h.affliction=obj.key;h.virtue=null;} });
+ if(maxHp(h)!==top){ u.maxHp+=maxHp(h)-top; u.hp=h.hp; } // Vigorous: from now on, not from the next fight
  clog(Tx(virtue?'{h} is {mood}! {d}.':'{h} becomes {mood}! {d}.',{...heroTF(h),mood:obj.n,d:obj.d}));
  // the panel and the party's flinch carry it — the camera does not move
  showEvent(Tx(virtue?'{h} rises: {mood}':'{h} breaks: {mood}',{...heroT(h),mood:obj.n}),obj.d,{icon:virtue?'sup':'skull',bad:!virtue});

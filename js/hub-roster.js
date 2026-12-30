@@ -30,7 +30,7 @@ function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[k
     Tx('Healing +{pc}% → +{pc2}%',{pc:s*C.skillHealPct,pc2:(s+1)*C.skillHealPct})}`}[key]; }
 /** Buy the next level of `key` for a hero; refreshes the open page (a village page redraws itself on render). */
 function heroUp(id,key,say=null){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h,key);
- G.gold-=cost; h[key]++; if(key==='armor')h.hp=Math.min(maxHp(h),h.hp+3); SFX.coin(); save();
+ G.gold-=cost; keepWounds(h,()=>{ h[key]++; }); SFX.coin(); save();
  SFX[key==='skill'?'slash':'anvil']();
  const page=!!$('#modal-root .vmodal'); spentGold(); if(!page)heroDetail(id);
  toast(`−${cost}g · ${say?say({...heroT(h),lvl:h[key]}):''}`); }
@@ -51,7 +51,7 @@ function levelUpDearer(h){ const m=TUNE.shop.gearLevelMult,at=l=>m[clamp(l,0,m.l
  return Math.round((at(h.level+1)/at(h.level)-1)*100); }
 /** The Level up button: raise one level (the new HP comes filled), then a short flourish on the hero page. */
 function levelUpHero(id){ const h=heroById(id); if(!h||levelUpWhy(h))return;
- const hp0=maxHp(h); h.level++; h.hp=Math.min(maxHp(h),h.hp+maxHp(h)-hp0);
+ keepWounds(h,()=>{ h.level++; });
  if(h.level===maxHeroLevel())bookNote('top',{n:h.name,l:shownLevel(h)});
  SFX.fanfare(); save(); render(); heroDetail(id,'again');
  const head=$('#modal-root .hp-head'); if(head){ void head.offsetWidth; head.classList.add('lvl-flash'); } // again, also twice in a row
@@ -72,8 +72,8 @@ function spentGold(){ popRes('gold'); render(); }
 function upWeapon(id){ heroUp(id,'weapon',p=>Tx('{h}’s weapon is now +{lvl}',p)); }
 function upArmor(id){ heroUp(id,'armor',p=>Tx('{h}’s armour is now +{lvl}',p)); }
 function upSkill(id){ heroUp(id,'skill',p=>Tx('{h}’s skill training is now +{lvl}',p)); }
-function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();h.trinkets.push(tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');const t=TRINKETS.find(x=>x.id===tid);toast(Tx('{h} equips {x}',{...heroT(h),x:t?t.n:Tx('a trinket')}));}
-function unequipTrinket(id,tid){const h=heroById(id);SFX.click();h.trinkets=h.trinkets.filter(x=>x!==tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');}
+function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();keepWounds(h,()=>h.trinkets.push(tid));save();heroDetail(id,'again');const t=TRINKETS.find(x=>x.id===tid);toast(Tx('{h} equips {x}',{...heroT(h),x:t?t.n:Tx('a trinket')}));}
+function unequipTrinket(id,tid){const h=heroById(id);SFX.click();keepWounds(h,()=>{h.trinkets=h.trinkets.filter(x=>x!==tid);});save();heroDetail(id,'again');}
 /** Dismiss is confirmed on the hero page itself (no dialog over the dialog): ask, then Yes or Keep. */
 function dismissHero(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.heroAsk=id; heroDetail(id,'again');
  const q=$('.hp-dismiss'); if(q)q.scrollIntoView({block:'nearest'}); } // the question is taller than the button it replaces

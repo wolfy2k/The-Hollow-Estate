@@ -100,7 +100,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   SFX.creak(); await gsleep(620);
   const tp=partyPos(idx); s.trapX=tp.x; s.trapY=tp.y; s.trapOnErrand=false; s.trapT=.9; s.recoilHero=h.id; s.recoilT=.7;
   SFX.trap(); flash('255,60,40',.3); shake(3.6);
-  h.hp=Math.max(1,h.hp-dmg); addStress(h,6,'a trap');
+  hurtHero(h,dmg); addStress(h,6,'a trap');
   s.floaters=s.floaters.filter(f=>f!==hint); // the warning has come true: its words make way
   floater(s.trapX,s.trapY-L.sprite-42,Tx('TRAP! −{dmg} HP',{dmg}),'#ff8a7a',30);
   burst(s.trapX,s.trapY-22,26,'255,120,90',220,.6,3.4);
@@ -110,7 +110,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   if(EXP.prov.food>=1){ EXP.prov.food--;
    msgNote(Tx('The party eats. −1 ration'));
    partyHeroes().forEach((h,i)=>{const pp=partyPos(i);motes(pp.x,pp.y-L.sprite*.55,8,'255,220,160');});
-  } else { partyHeroes().forEach(h=>{h.hp=Math.max(1,h.hp-3);addStress(h,8,'hunger');});
+  } else { partyHeroes().forEach(h=>{hurtHero(h,3);addStress(h,8,'hunger');});
    SFX.stress(); flash('120,90,200',.22);
    msgNote(Tx('No food: −3 HP and more stress for all')); }
  } else if(!wasVisited&&roll<TUNE.expedition.scoutMax){ // scout

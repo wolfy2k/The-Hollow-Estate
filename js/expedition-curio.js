@@ -173,7 +173,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  if(LOOT_KINDS.includes(kind)){ const had=EXP.loot.length; extra=gainLoot(kind);
   if(kind==='trinket'&&EXP.loot.length===had)text=Tx('Another keepsake you have no use for. It will sell.');
   if(kind==='heirloom'&&EXP.crests===crests)text=outcome[3]; } // [2] tells of a crest, [3] of a bust
- else if(kind==='trap'||kind==='hurt'){ const d=RI(4,9); h.hp=Math.max(1,h.hp-d); const s8=Math.round(addStress(h,8,'a trap'));
+ else if(kind==='trap'||kind==='hurt'){ const d=RI(4,9); hurtHero(h,d); const s8=Math.round(addStress(h,8,'a trap'));
   s.trapOnErrand=true;s.trapT=.9; // the spikes rise under the hero who triggered them
   s.recoilHero=h.id;s.recoilT=.7;
   SFX.trap();flash('255,60,40',.3);shake(3.6);
@@ -237,11 +237,12 @@ async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD(); room.cleared=true; routeNote('rest');
  partyHeroes().forEach((h,i,all)=>{ const was=h.hp,m=maxHp(h); h.hp=Math.min(m,h.hp+RI(...TUNE.expedition.restHp));
   h.hp+=Math.round((m-h.hp)*share);
-  h.stress=Math.max(0,h.stress-n);
+  const sh=Math.round(Math.min(h.stress,n)); h.stress=Math.max(0,h.stress-n);
   const pp=campHeroPos(i,all.length);
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
   const hp=h.hp-was;
-  floater(pp.x,pp.y-L.sprite*pp.scale-42,hp>0?Tx('+{hp} HP −{n} stress',{hp,n}):Tx('−{n} stress',{n}),'#ffe9b8',21); });
+  const said=hp>0?sh?Tx('+{hp} HP −{n} stress',{hp,n:sh}):Tx('+{a} HP',{a:hp}):sh?Tx('−{sh} stress',{sh}):'';
+  if(said)floater(pp.x,pp.y-L.sprite*pp.scale-42,said,'#ffe9b8',21); });
  const lean=isExterior()&&room.type==='rest',lit=lean?0:restLightGain(); // a lean-to gives no light: that is what it costs
  if(!lean)EXP.torch=restLightAfter();
  if(lit>0){ const fp=partyPos(0),la=isExterior()&&s.lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; motes(la.x,la.y,22,'255,190,90');

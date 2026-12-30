@@ -12,7 +12,7 @@ function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; /
  finishExpedition(false,true); }
 /** A trip with no battle (won, lost or fled) and nothing brought home does not count, however far it walked: turning
     back from it passes no week, so a one-step march cannot farm the coach, the shop and the relief beds. */
-function tripWasIdle(){ return !EXP.fought&&!EXP.combat&&!EXP.gold&&!EXP.crests&&!EXP.busts&&!EXP.loot.length; }
+function tripWasIdle(){ return !EXP.fought&&!EXP.combat&&!EXP.gold&&!EXP.crests&&!EXP.busts&&!EXP.loot.length&&!EXP.winXp; }
 /** Turned back before setting out: the pack goes back to the storehouse and the campaign is untouched (no week passes,
     resting heroes stay resting, no return heal or quirk rolls, no new coach or shop stock). Stops ride-home rerolls. */
 function finishIdleTrip(quiet=false){ EXP.over=true;
@@ -20,6 +20,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
  const s=scene(); s.ended=true; s.busy=false; hint(''); EXP.combatState=null; EXP.roadLeg=null;
  const backHome=packText(returnPack()),from=isExterior()?(EXP.startCamp>0?Tx('Camp {startCamp}',{startCamp:EXP.startCamp}):
    Tx('the village edge')):place().gate;
+ partyHeroes().forEach(h=>keepWounds(h,()=>{ h.virtue=null; })); // a mood does not outlast the way home
  save(); if(quiet)return; SFX.click();
  const sum=$('#summary'); if(!sum)return;
  sum.hidden=false;
