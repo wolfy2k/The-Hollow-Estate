@@ -156,12 +156,12 @@
       const marks = sel => $$(sel).map(b => b.querySelector('s') ? `${b.querySelector('s').textContent}>${b.querySelector('ins').textContent}` : '-');
       const forge = () => { villageHouse('smith'); const m = marks('#modal-root [data-act="upWeapon"]'); closeModal(); return m; };
       await meet('carpenter'); G.roster[0].weapon = 0; G.roster[0].level = 0; if (forge().some(m => m !== '-')) return 'crossed out without a discount: ' + forge();
-      const h = G.roster[0], full = heroUpCost(h, 'weapon'); visitData().smith = G.week; const want = `${full}g>${heroUpCost(h, 'weapon')}g`;
+      const h = G.roster[0], full = heroUpCost(h, 'weapon'); visitData().smith = G.week; const want = `${gFmt(full)}>${gFmt(heroUpCost(h, 'weapon'))}`;
       if (heroUpCost(h, 'weapon', true) !== full || !forge().includes(want)) return `smith: ${forge()}, want ${want}`;
       visitData().job = 'cheap'; G.crests = G.busts = 50; villageHouse('smith'); const up = marks('#modal-root [data-act="buyUpgrade"]')[0], was = vUpOf('smith').cost(G.upgrades.smith).crests; closeModal();
       if (up !== `${was}>${upCost(vUpOf('smith')).crests}`) return 'upgrade: ' + up;
       villageBuildOn(true); const m = marks('#vpop .vplan[data-a1="mine"] .vplan-t')[0], T = TUNE.works.sites.mine.cost; villageBuildOff(); render();
-      return m === `${T}g>${T * .75}g` || 'tray: ' + m;
+      return m === `${gFmt(T)}>${gFmt(T * .75)}` || 'tray: ' + m;
     });
     await step('visits board and gate: first tile of the Notice Board, counted beside Notices, not repeated at the Road Gate; the favours are listed', async () => {
       await meet('widow'); const n = unseenQuests().length; if (!new RegExp(String(n + 1)).test($('#vdock [data-act="villageToggleBoard"] .dock-n').textContent)) return 'Notices count';
