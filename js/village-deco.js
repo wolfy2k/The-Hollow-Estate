@@ -93,7 +93,7 @@ function villageDecor(houses,portrait,rich,seed){
   c=>{ const l={t:'lamp',x:c.x+.5,y:c.y+.62,torch:villageStage()===0,v:lamps.length%2}; lamps.push(l); return l; });
  take(1,c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3&&near(c,P.cells),c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
  take(Math.min(3,1+(rich/7|0)),c=>c.x>0&&c.x<VGRID-1&&!P.occ.has(c.x+','+(c.y-1))&&!P.occ.has(c.x+','+(c.y-2))&&near8(c,P.occ),
-  (c,rnd)=>({t:'tree',x:c.x+.35+rnd()*.3,y:c.y+.52+rnd()*.24,s:.52+rnd()*.16,k:rnd()<.68?6+((rnd()*3)|0):(rnd()*6)|0}));
+  (c,rnd)=>({t:'tree',x:c.x+.35+rnd()*.3,y:c.y+.52+rnd()*.24,s:.52+rnd()*.16,k:vLoneTree(rnd()<.68?6+((rnd()*3)|0):(rnd()*6)|0)}));
  take(Math.min(VSTYLE.maxFences,2+(rich/8|0)),c=>c.y>0&&c.y<VGRID-1&&!P.occ.has(c.x+','+(c.y+1))&&near8(c,P.occ) // not behind a roof
   &&out.every(f=>f.t!=='fence'||Math.hypot(f.x-c.x,f.y-c.y)>=3.5),
  
@@ -103,11 +103,12 @@ function villageDecor(houses,portrait,rich,seed){
  return {items:out,paths:P}; }
 /** Tells how much open ground (1 = clearing, 0 = forest) a world point has. STATIC: depends only on position and orientation
     (rounded village valley, gate amphitheatre, road corridor, camp & location clearings), never on houses or progress.
-    A painting asks about tens of thousands of points, so the open places are looked up once, here, and only the near ones measured. */
-function vClearing(geo){ const at=(u,v,r)=>[...vPt(geo,u,v),r],camps=/** @type {number[][]} */([]);
+    A painting asks about tens of thousands of points, so the open places are looked up once, here, and only the near ones measured.
+    `wild`: the land as it always was, without the plots that were cleared. */
+function vClearing(geo,wild=false){ const at=(u,v,r)=>[...vPt(geo,u,v),r],camps=/** @type {number[][]} */([]);
  const spots=[at(VE+.5,VMID,2.05),at(V_FIRE[0],V_FIRE[1],1.35),...vLocClear(geo.portrait),
   // cleared plots: the one place the forest changes (with the neck, or a sliver of treeless wood stays beside the road)
-  ...vPlotSpots(geo).filter(p=>p.cleared).flatMap(p=>[[p.x,p.y,VSTYLE.plotClearR],[...p.neck,VSTYLE.plotNeckR]])];
+  ...vPlotSpots(geo).filter(p=>p.cleared&&!wild).flatMap(p=>[[p.x,p.y,VSTYLE.plotClearR],[...p.neck,VSTYLE.plotNeckR]])];
  const lands=[],land=k=>lands[k]===undefined?lands[k]=vLandSpot(geo.portrait,k)||0:lands[k];
  const camp=k=>camps[k]||(camps[k]=at(vCampU(k),VMID+vRoadWave(vCampU(k)),VSTYLE.campClearR));
  // the open ground of a round place with a wavy rim, if there is more of it than c
@@ -243,7 +244,7 @@ function vRoadSideItems(geo){ const out=[]; let n=0;
    if(m==='wall'||m==='rail')out.push({t:'fence',x:x-.5,y:y-.5,h:true,k:m==='wall'?0:2,sortY:y});
    else if(m==='boulder'||m==='post')out.push({t:'prop',x,y,s:.17+b*.06,k:m==='post'?3:0,sortY:y});
    else if(m==='bush'||m==='grass')out.push({t:'bush',x,y,s:.26+b*.08,k:m==='grass'?1:0,sortY:y});
-   else out.push({t:'tree',x,y,s:.44+b*.22,k:m==='bare'?6+((k*3)|0):(k*6)|0,sortY:y}); } }
+   else out.push({t:'tree',x,y,s:.44+b*.22,k:vLoneTree(m==='bare'?6+((k*3)|0):(k*6)|0),sortY:y}); } }
  return out; }
 /** Is a point inside a camp or location clearing (static, independent of progress and discovery)? */
 function vNearSpot(geo,x,y,u){ const fp=vPt(geo,V_FIRE[0],V_FIRE[1]); if(Math.hypot(x-fp[0],y-fp[1])<1.3)return true;
@@ -251,15 +252,6 @@ function vNearSpot(geo,x,y,u){ const fp=vPt(geo,V_FIRE[0],V_FIRE[1]); if(Math.hy
  for(let k=Math.max(1,kc-1);k<=kc+1;k++){ const cu=vCampU(k),p=vPt(geo,cu,VMID+vRoadWave(cu));
   if(Math.hypot(x-p[0],y-p[1])<1.5)return true; }
  return vNearWay(geo.portrait,x,y,.75)||vLocSpots(geo.portrait).some(p=>Math.hypot(x-p[0],y-p[1])<2.5); }
-/** The forest: a fixed lattice of trees whose every property is hashed from its lattice cell and the static clearing,
-    so no tree is ever added, removed or moved by building, progress or discovery (the world only grows). */
-function vForestTrees(geo){ const out=[],p=geo.portrait?1:0,fs=VSTYLE.forestStep,clear=vClearing(geo);
- for(let i=-1;i*fs<geo.WC+.5;i++)for(let j=-1;j*fs<geo.HC+.5;j++){
-  const r=villageRng(villageHash('f'+p+','+i+','+j)),px=i*fs+.18+r()*.48,py=j*fs+.18+r()*.48,cl=clear(px,py);
-  const a=r(),b=r(),k=r(),bi=r();
-  if(cl<.14||(cl<.36&&a<.52)){ const bir=cl>.15&&bi<.24;
-   out.push({t:'tree',x:px,y:py,sortY:py,s:(cl<.1?.92:.6)+b*.48,k:bir?6+((k*3)|0):(k*6)|0}); } }
- return out; }
 /** Seamless watercolor snow sheet + crisp scalloped drift shelves + house snow-skirt grounding. */
 function vPaintSnow(c,geo,houses){ const clear=vClearing(geo);
  c.fillStyle=VSTYLE.snowBase; c.fillRect(0,0,geo.WC,geo.HC);
@@ -281,17 +273,18 @@ function vPaintSnow(c,geo,houses){ const clear=vClearing(geo);
   c.fillStyle='rgba(196,216,238,.42)'; c.beginPath(); c.ellipse(hx,hy+.26*sx,1.18*sx,.56*sx,0,0,6.283); c.fill();
   c.fillStyle='rgba(22,36,54,.34)'; c.beginPath(); c.ellipse(hx+.04*sx,hy+.24*sx,.98*sx,.46*sx,0,0,6.283); c.fill(); } }
 /** Smooth bilinear forest-canopy shadow mask: darkens strictly beneath the perimeter spruce woods (zero halo on open snow).
+ *  The dark begins a step inside the wood (VSTYLE.forestDark): the first trees stand on snow.
  *  Only from a to b along the road (cells), and two points more on either side, so that two sheets meet without a line. */
-function* vPaintForestMask(c,geo,a,b){ const clear=vClearing(geo),p=geo.portrait;
+function* vPaintForestMask(c,geo,a,b){ const clear=vClearing(geo),p=geo.portrait,[deep,open]=VSTYLE.forestDark;
  const res=8,mw=Math.max(16,Math.round(geo.WC*res)),mh=Math.max(16,Math.round(geo.HC*res));
  const lo=Math.max(0,Math.floor(a*res)-2),hi=Math.min(p?mh:mw,Math.ceil(b*res)+2),x0=p?0:lo,y0=p?lo:0,w=p?mw:hi-lo,h=p?hi-lo:mh;
  const mc=document.createElement('canvas'); mc.width=w; mc.height=h;
  const mg=mc.getContext('2d'),id=mg.createImageData(w,h),d=id.data;
  for(let py=y0;py<y0+h;py++,yield)for(let px=x0;px<x0+w;px++){
   const x=(px+.5)/res,y=(py+.5)/res,wob=Math.sin(x*2.7+y*2.1)*.055+Math.cos(x*4.9-y*3.7)*.04;
-  const cl=clamp((clear(x,y)+wob)/.4,0,1),s=cl*cl*(3-2*cl),sh=1-s;
+  const cl=clamp((clear(x,y)+wob*1.6-deep)/(open-deep),0,1),s=cl*cl*(3-2*cl),sh=1-s;
   const k=((py-y0)*w+px-x0)*4;
-  d[k]=Math.round(7+16*s); d[k+1]=Math.round(13+24*s); d[k+2]=Math.round(23+38*s);
+  d[k]=Math.round(9+20*s); d[k+1]=Math.round(18+32*s); d[k+2]=Math.round(32+48*s);
   d[k+3]=Math.round(246*Math.pow(sh,1.2)); }
  mg.putImageData(id,0,0);
  const kx=geo.WC/mw,ky=geo.HC/mh; c.drawImage(mc,x0*kx,y0*ky,w*kx,h*ky); }

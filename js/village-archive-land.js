@@ -34,7 +34,7 @@ function wayOutdoor(c,way,V){ const S=ROADMAP.cell,cells=p=>p.map(([x,y])=>[x/S,
   else if(r.type==='entrance'&&way.d){ const [x,y]=V.at[r.no]; pic('assets/v-gate.webp',x,y,44,44*wayRatio('assets/v-gate.webp')); } }
 const wayRatio=src=>{ const im=picOf(src,wayPicCame); return im?im.height/im.width:.7; };
 function wayPicCame(){ _way.key=''; if($('#modal-root .way-land'))wayPaint(); }
-function wayLandNew(way,V){ const land=planCanvas(V),c=land.c,out=wayOutside(way); vTreeCache();
+function wayLandNew(way,V){ const land=planCanvas(V),c=land.c,out=wayOutside(way);
  if(way.d)wayOutdoor(c,way,V); else if(out)runSteps(planRidge(c,V,way.rooms.filter(r=>r.on),V.pairs.map(([a,b])=>wayPoints(way,V,a,b))));
  else runSteps(planHouse(c,V,way.rooms,V.doors.map(([a,b])=>planHall(V.at[a],V.at[b],V)),planFloor(place(missionById(way.m)).narr)));
  Object.assign(_way,{land:land.cv,dusk:planDusk(land.cv,V,out),lit:planCanvas(V).cv,mask:planCanvas(V).cv,maskAt:-1}); }

@@ -49,7 +49,7 @@ function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id];
  const cost=upCost(u); if(!canAfford(cost))return;
  Object.entries(cost).forEach(([k,v])=>G[k]-=v); villageJobStart({id,up:true}); SFX.coin(); save();
  popRes(...Object.keys(cost)); const now=villageDoneNow(); closeModal(); render(); if(now)villageHouseView(id); else villageJobShow(id);
- toast(now||`−${costStr(cost)} · ${Tx('The builders start on the {house}: Level {x} next week',
+ toast(now||`−${costStr(cost).replace(' + ',', −')} · ${Tx('The builders start on the {house}: Level {x} next week',
   {house:vBuildOf(id).n,x:shownHouseLevel(id)+1})}`); }
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label).
     None while the builders are busy. */
@@ -108,7 +108,7 @@ function reliefSlots(kind){ const n=(kind==='sanitarium'?1:2)+(G.upgrades[kind]|
 function reliefWhy(kind,h){ const cost=reliefCost(kind,h);
  return h.resting?restWord(h):kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?Tx('Stress too low (<15)'):kind==='tavern'&&h.tavernUsed?
    Tx('Already drank this week')
-  :!reliefSlots(kind).left?Tx('No slots this week'):kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:G.gold<cost?Tx('Need {cost}g',{cost}):''; }
+  :!reliefSlots(kind).left?Tx('No slots this week'):kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:goldShort(cost); }
 function relief(id,kind){ const h=heroById(id); if(!h||(kind!=='tavern'&&kind!=='abbey')||reliefWhy(kind,h))return;
  const cost=reliefCost(kind,h),was=Math.round(h.stress); G.gold-=cost; G.reliefUsed[kind]++;
  h.stress=Math.max(0,h.stress-TUNE.relief[kind].heal);
@@ -160,8 +160,8 @@ function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); 
  Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
  SFX.coin(); save(); popRes('gold'); render(); 
  const got=Object.entries(r.plan).map(([k,c])=>provCount(k,c)).join(', ');
- toast(`−${gFmt(r.cost)} · ${!r.enough?Tx('bought {x}: still less than the usual pack',{x:got})
-  :r.flare?Tx('the Supplies house is stocked for the road'):Tx('stocked for the road, but for a Signal Flare')}`); }
+ toast(`−${gFmt(r.cost)} · ${!r.enough?Tx('Bought {x}: still less than the usual pack',{x:got})
+  :r.flare?Tx('The Supplies house is stocked for the road'):Tx('Stocked for the road, but for a Signal Flare')}`); }
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);
  if(!t||!shopOffer().includes(id)||G.gold<price)return;
  G.gold-=price; G.trinkets.push(id); G.shopStock=(G.shopStock||[]).filter(x=>x!==id);

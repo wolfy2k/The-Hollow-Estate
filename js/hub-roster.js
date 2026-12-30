@@ -16,11 +16,13 @@ const heroUpCost=(h,key,full=false)=>Math.round(heroUpBase(h[key])
 function heroUpMax(key){ const c=TUNE.shop.gearCap; return Math.min(2+G.upgrades[HERO_UP[key].b],c>0?c:Infinity); }
 /** "Weapon +2": the name of an upgrade with how far this hero has it (never "level", that is for heroes and houses). */
 const heroUpName=(key,n)=>HERO_UP[key].label+(n?` +${n}`:'');
+/** The reason under a button that is off only for lack of gold: always what is missing, never the whole price ('' = enough). */
+const goldShort=cost=>G.gold<cost?Tx('Need {x}g more',{x:cost-G.gold}):'';
 /** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */
 function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(h,key);
  return villageSiteId()===U.b?Tx('The {house} stands next week',{house:b.n})
   :!villageHouses()[U.b]?Tx('Build the {house} ({cost}g)',{house:b.n,cost:villageCost(U.b)}):h[key]>=heroUpMax(key)?Tx('Max level')
-  :G.gold<cost?Tx('Need {cost}g',{cost}):''; }
+  :goldShort(cost); }
 /** What the next level of `key` gives a hero: the same heroStats, one level higher. */
 function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),d=hitRange(st),d2=hitRange(n),C=TUNE.combat,s=h.skill;
  return {weapon:Tx('Damage {x}–{x2} → {x3}–{x4}',{x:d[0],x2:d[1],x3:d2[0],x4:d2[1]}),
@@ -73,7 +75,8 @@ function upWeapon(id){ heroUp(id,'weapon',p=>Tx('{h}’s weapon is now +{lvl}',p
 function upArmor(id){ heroUp(id,'armor',p=>Tx('{h}’s armour is now +{lvl}',p)); }
 function upSkill(id){ heroUp(id,'skill',p=>Tx('{h}’s skill training is now +{lvl}',p)); }
 function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();keepWounds(h,()=>h.trinkets.push(tid));save();heroDetail(id,'again');const t=TRINKETS.find(x=>x.id===tid);toast(Tx('{h} equips {x}',{...heroT(h),x:t?t.n:Tx('a trinket')}));}
-function unequipTrinket(id,tid){const h=heroById(id);SFX.click();keepWounds(h,()=>{h.trinkets=h.trinkets.filter(x=>x!==tid);});save();heroDetail(id,'again');}
+function unequipTrinket(id,tid){const h=heroById(id);SFX.click();keepWounds(h,()=>{h.trinkets=h.trinkets.filter(x=>x!==tid);});save();heroDetail(id,'again');
+ const t=TRINKETS.find(x=>x.id===tid);toast(Tx('{h} takes off {x}',{...heroT(h),x:t?t.n:Tx('a trinket')}));}
 /** Dismiss is confirmed on the hero page itself (no dialog over the dialog): ask, then Yes or Keep. */
 function dismissHero(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.heroAsk=id; heroDetail(id,'again');
  const q=$('.hp-dismiss'); if(q)q.scrollIntoView({block:'nearest'}); } // the question is taller than the button it replaces
@@ -89,7 +92,7 @@ const shuffleCost=()=>TUNE.shop.shuffleStep*((G.coachRolls||0)+1);
 /** Pay to send the coach away and have a fresh set of arrivals roll at once. */
 function shuffleCoach(){ const cost=shuffleCost(); if(!(G.village&&G.village.houses&&G.village.houses.coach)||G.gold<cost)return;
  G.gold-=cost; G.coachRolls=(G.coachRolls||0)+1; G.coach=[]; refreshCoach(); SFX.bell(); save(); popRes('gold'); render();
- toast(`−${gFmt(cost)} · ${Tx('new recruits step off the coach')}`); }
+ toast(`−${gFmt(cost)} · ${Tx('New recruits step off the coach')}`); }
 function rosterLine(){ const names={};
  G.roster.forEach(h=>{ const n=CLASSES[h.cls].name; names[n]=(names[n]||0)+1; });
  const have=Object.entries(names).map(([n,c])=>n+(c>1?' ×'+c:'')).join(', ');
@@ -103,7 +106,7 @@ function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.
  G.gold-=cost; G.roster.push(h); bookNote('hire',{n:h.name,c:h.cls});
  const gift=visitGift(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
  toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${gFmt(cost)} · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
-  +(gift?' · '+Tx('the widow’s gift: a +{n} weapon',{n:gift}):'')); }
+  +(gift?' · '+Tx('The widow’s gift: a +{n} weapon',{n:gift}):'')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, pickSkill, shuffleCoach,
   unequipTrinket, upArmor, upSkill, upWeapon});

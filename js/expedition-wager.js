@@ -12,8 +12,8 @@ function wagerRoll(room,c){ const T=TUNE.wager,kind=pick(Object.keys(T.share));
   n:kind==='whole'?T.hp:T.rounds+Math.floor(c/T.campsPerRound)+(kind==='hard'?T.hardMore:0)}; }
 /** His offer as a choice of the window. */
 function wagerChoice(){ const w=EXP.map.rooms[EXP.room].wager;
- const x=gFmt(2*w.stake),win=w.prize==='crest'?Tx('{x}: your stake twice over, and a crest ◆',{x})
-  :Tx('{x}: your stake twice over, and a bust ♟',{x});
+ const x=gFmt(2*w.stake),win=w.prize==='crest'?Tx('{x}: your stake twice over, and a ◆ crest',{x})
+  :Tx('{x}: your stake twice over, and a ♟ bust',{x});
  return {t:Tx('Take the wager'),
   fx:[['+',win],['-',Tx('{x} now, gone if you lose',{x:gFmt(w.stake)}),Tx('you carry {x}g',{x:EXP.gold})],['',wagerRule(w)]],
   why:peopleShort(w.stake),run:()=>{ takeWager(); return Tx('The wager stands'); }}; }

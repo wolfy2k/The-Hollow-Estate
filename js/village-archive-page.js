@@ -38,7 +38,7 @@ function archList(sel){ const tab=(id,label)=>({label,act:'archiveTab',a1:id,pre
  const gs=archGroups();
  return `<aside class="ros-list" aria-label="${archFoes()?Tx('Foes'):Tx('Weeks')}">
   ${uiPick([tab('weeks',Tx('Chronicle')),tab('foes',Tx('Foes'))],Tx('What to read'),'ros-sort')}
-  ${gs.map(g=>(g.t?`<h4 class="arch-h">${g.t}</h4>`:'')+g.ids.map(id=>archRow(id,sel)).join('')).join('')}</aside>`; }
+  ${gs.map(g=>(g.t?`<h4 class="arch-dec">${g.t}</h4>`:'')+g.ids.map(id=>archRow(id,sel)).join('')).join('')}</aside>`; }
 
 /* ---- the open page ---- */
 const archSays=()=>[Tx('Previous page'),Tx('Next page')];
@@ -52,9 +52,9 @@ const archTiles=(list,cls='')=>`<div class="hp-tiles arch-tiles ${cls}">${list.f
  `<div class="hp-tile"><b>${v}</b><span>${k}</span></div>`).join('')}</div>`;
 const archPart=(title,html)=>html?`<h4 class="arch-h">${title}</h4>${html}`:'';
 /** A page that is not paid for: what stands in it, what it costs now (and next week), one button. */
-function archShut(id,lines){ const price=archPrice(id),poor=G.gold<price;
+function archShut(id,lines){ const price=archPrice(id);
  return `<div class="arch-shut"><p class="small">${Tx('What you will read:')}</p><ul>${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
-  ${uiBtn({label:`${Tx('Buy and read')} · ${gFmt(price)}`,act:'archiveBuy',a1:id,tone:'primary',disabled:poor})}${pgPoor(false,price)}
+  ${pgBuy({size:'',label:`${Tx('Buy and read')} · ${gFmt(price)}`,act:'archiveBuy',a1:id,tone:'primary'},price)}
   <p class="small">${archFoes()?Tx('You pay once. The notes stay yours.')
    :Tx('You pay once. Next week this page costs {n}g.',{n:price+TUNE.archive.pageStep})}</p></div>`; }
 /** Who marched: faces and names, the fallen in grey. */
@@ -158,7 +158,8 @@ function archiveDialog(){ const b=bookData(),sel=archSel(),ids=archIds();
  const anim=!same||old.classList.contains('open')!==!!UI.archOpen,read=ids.filter(id=>bookHas(archWhat(),id)).length;
  const cls=(UI.archOpen?' open':'')+(sel===undefined?' none':'')+(anim?' ros-anim':'');
  modal(`<div class="vmodal ros arch${cls}" data-vh="archive" data-page="${key}">
-  ${uiHead(vBuildOf('archive').n,{art:vHouseImg('archive'),more:pgChips([ids.length?Tx('{n}/{all} read',{n:read,all:ids.length}):''])})}
+  ${uiHead(vBuildOf('archive').n,{art:vHouseImg('archive')})}
+  <div class="ros-facts">${pgChips([ids.length?Tx('{n}/{all} read',{n:read,all:ids.length}):''])}</div>
   <div class="ros-split">${archList(sel)}<section class="ros-detail">${sel===undefined?`<p class="narrator pg-empty">${archFoes()
     ?Tx('“No party has met a foe yet. I have sharpened the quill.”'):Tx('“The first page is still wet. Come back next week.”')}</p>`
    :archFoes()?archFoeHTML(sel):archWeekHTML(sel)}</section></div>${archFoot()}</div>`);

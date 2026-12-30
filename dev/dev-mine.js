@@ -24,7 +24,7 @@
       const cards = [...document.querySelectorAll('#modal-root [data-act="pickGate"]')].map(e => /** @type {HTMLElement} */ (e).dataset.a1);
       if (cards.join() !== gateQuests(locationById('mine')).map(m => m.id).join() || !cards.length) return 'chooser lists ' + cards;
       pickGate('votive'); $('#modal-root [data-act="enterGate"]').click(); await sleep(250);
-      if (!/SPOILS SENT HOME/.test($('#summary').innerHTML) || G.gold < g0 + 120 || G.week !== w0 + 1) return 'road not banked: ' + (G.gold - g0);
+      if (!/Spoils sent home/.test($('#summary').innerHTML) || G.gold < g0 + 120 || G.week !== w0 + 1) return 'road not banked: ' + (G.gold - g0);
       $('#summary [data-act="goThroughGate"]').click();
       if (!await waitFor(() => EXP && EXP.missionId === 'votive' && !scene().busy, 10000)) return 'did not go in';
       return (EXP.mode === 'interior' && EXP.party.join() === party.join()) || 'wrong run: ' + EXP.mode + ' ' + EXP.party;

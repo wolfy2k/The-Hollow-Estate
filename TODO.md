@@ -89,6 +89,8 @@ První návrh (čísla a účinky určí až ladění):
 # TODO — Vesnice: co zbývá
 
 - [ ] **Animace týdne doma** (owner 2026-12-22): když parta zůstane týden doma (`stayHome`, `js/village-works.js`), přehrát ve vesnici pěknou animaci; dnes jen potvrzení, zvuk a toast. Podoba zatím neurčená. Musí jít přeskočit a respektovat `reduce-motion`.
+- [ ] **Hradba** (owner 2026-12-30, "keep wall on the list"): na počítači a na telefonu naležato vypadá koruna zdi jako řada plochých bílých kostek (`vWallAlong`, `js/village-wall.js`).
+  Zeď z Blenderu owner odmítl: nechat dnešní kresbu a jen ji zlepšit (jako stromy), nejdřív obrázek vedle dnešní.
 - **Později, jen nápady:** další parcely dál po cestě; svíčkař, kameník, strážní věž (nejvýš tři pracoviště); plány s trvalým účinkem (železo pro Kovárnu, kůže pro Tavernu); nestvůry občas obsadí pracoviště (vesnice se nikdy nenapadá).
 
 ---

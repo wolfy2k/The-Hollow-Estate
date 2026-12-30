@@ -34,7 +34,7 @@ function villageStatusHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel
   :sel?Tx('{sel} selected: drag it, or tap a free spot',{sel:sel.n})
   :UI.vTray?villageTrayStatus()
   :any&&_vBy==='key'?Tx('Enter on a house takes it in hand')
-  :any?Tx('Drag a house to move it'):Tx('Tap ＋ Add to raise a house')); }
+  :any?Tx('Drag a house, or tap one to select it'):Tx('Tap ＋ Add to raise a house')); }
 /** The same line for somebody who plays with the keys. */
 function villageKeyStatus(b){ return _vAt&&!_vAt[2]?Tx('No room here: move the {house} on with the arrows',{house:b.n})
  :UI.vPlace?Tx('Arrows move the {house}, Enter builds it, Esc cancels',{house:b.n})
@@ -90,10 +90,8 @@ function villageBuildOn(tray){ closeModal(); villageBoardAside(); villageBuildOf
 /** One step back in Build mode (Esc, the phone's Back): the plan in hand, the list, the selection, then Build itself. */
 function villageBuildBack(){ if(UI.vPlace)villageCancelPlace(); else if(UI.vTray){ UI.vTray=false; villageBarRefresh(); }
  else if(UI.vSel){ UI.vSel=null; vHideGhost(); villageBarRefresh(); } else villageBuild(); }
-function villageBuild(){ SFX.click(); toastHide(); if(villageBuildOff())render(); else villageBuildOn(false);
- if(UI.vBuild&&!villageGuideStep())toast(Object.keys(villageHouses()).length
-  ?Tx('Build: drag a house to move it, or tap one to select it.')
-  :Tx('Build: tap ＋ Add to raise your first house.')); }
+/** In and out of Build mode. What to do there stands in the dock (villageStatusHTML) and is not said twice. */
+function villageBuild(){ SFX.click(); toastHide(); if(villageBuildOff())render(); else villageBuildOn(false); }
 function villagePlanList(){ SFX.click(); toastHide(); UI.vTray=!UI.vTray; UI.vSel=null; vHideGhost(); villageBarRefresh();
  if(UI.vTray)vKeyFocus('.vplan:not([disabled])'); }
 function villagePick(id){ if(worksIsSite(id)){ worksPick(id); vKeyFocus('.vplot'); return; }

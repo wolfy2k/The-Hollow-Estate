@@ -119,9 +119,9 @@
     await step('locations: the first clear pays heirlooms once; repeats pay gold only; the boss adds its trinket', async () => {
       await toHub({ estate: 1 }); gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
-      if (!/First clear: \+2 ◆/.test(questClearHTML(MISSIONS[0]).replace(/<[^>]+>/g, ''))) return 'no first-clear line';
+      if (!/First clear: <span class="crest">\+2 <span class="gem crest"/.test(questClearHTML(MISSIONS[0]))) return 'no first-clear line';
       const c0 = G.crests; finishExpedition(true); await sleep(150);
-      if (G.crests !== c0 + 2 || !G.quests.cleared.includes('short') || !/First clear: \+2 ◆/.test($('#summary').textContent)) return 'first clear missing';
+      if (G.crests !== c0 + 2 || !G.quests.cleared.includes('short') || !/First clear: \+2/.test($('#summary').textContent) || !$('#summary .sum-details .gem.crest')) return 'first clear missing';
       gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       const c1 = G.crests; finishExpedition(true); await sleep(150);
@@ -323,7 +323,7 @@
       if (!EXP.map.rooms.some(r => r.type === 'boss')) return 'no set-piece room';
       const n0 = G.roster.length; finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== cls || !classAvailable(cls)) return 'the hero did not join';
-      if (!/THE PRISONER IS FREE/.test($('#summary').innerHTML) || !/Joins your heroes/.test($('#summary .sum-freed')?.innerHTML || '')) return 'summary lacks the rescue';
+      if (!/The prisoner is free/.test($('#summary').innerHTML) || !/Joins your heroes/.test($('#summary .sum-freed')?.innerHTML || '')) return 'summary lacks the rescue';
       if (questRevealed('captive') || !questCleared('captive')) return 'the rescue stayed open';
       for (let i = 0; i < 9; i++) questExpeditionDone('estate'); if (questRevealed('captive')) return 'The Chained Guest came back';
       await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
@@ -346,7 +346,7 @@
       const camp = { type: 'milestone', camp: at }, cls = G.quests.captives.tollgaol; if (!cls || !locationBoardOf(camp)) return 'no sign to a prison with a prisoner';
       EXP = null; await toExplore({ mission: 'tollgaol' }); if (EXP.map.rooms.length !== 5 || !prisonOn()) return 'not a small prison';
       const n0 = G.roster.length, who = G.quests.captives.tollgaol; finishExpedition(true); await sleep(150);
-      if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== who || !/THE PRISONER IS FREE/.test($('#summary').innerHTML)) return 'the hero did not join';
+      if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== who || !/The prisoner is free/.test($('#summary').innerHTML)) return 'the hero did not join';
       if (!$('#summary .ending-art') || !$('#summary .fr-fig')) return 'the rescue shows no picture';
       returnToVillage(); await sleep(150); const l = locationById('toll');
       if (!prisonEmpty(l) || locationBoardOf(camp) || destinations().includes('toll')) return 'an empty prison is still offered';

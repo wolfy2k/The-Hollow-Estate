@@ -41,11 +41,12 @@ function landWays(c,ways){ const main=ways.filter(w=>!w.turn).map(w=>w.cells),ri
     its own tree: the forest stands still as the map is uncovered. lit(x,y): is it light enough there to paint any? */
 function* landForest(c,W,H,ways,stops,lit){ const pts=ways.flatMap(w=>w.cells);
  const near=(list,x,y)=>{ let m=9; for(const p of list){ const d=Math.hypot(p[0]-x,p[1]-y); if(d<m)m=d; } return m; };
- for(let j=0;j*.3<H+1;j++){ const row=[];
+ for(let j=0;j*.3<H+1;j++){ const row=/** @type {[number,number,number,string][]} */([]);
   for(let i=0;i*.36<W+.5;i++){ const r=villageRng(i*7919+j*104729+5);
-   const x=i*.36-.2+(r()-.5)*.26,y=j*.3-.1+(r()-.5)*.2,s=.62+r()*.26,k=r()<.05?6+(r()*3|0):(r()*6)|0;
+   const x=i*.36-.2+(r()-.5)*.26,y=j*.3-.1+(r()-.5)*.2,s=.62+r()*.26,kind=r()<.05?'':vStandPick(VSTAND.map,r());
+   const k=kind?kind+'-1-'+(i+j)%2:vLoneTree(6+i%3),up=kind?Math.max(1,VSPRUCE[kind].h/150):1; // how much taller than a plain one
    if(lit&&!lit(x,y,near))continue;
-   if(near(pts,x,y)<.36||near(pts,x,y-.42)<.34||near(pts,x,y-.75*s)<.24||near(stops,x,y-.35)<.85)continue; row.push([x,y,s,k]); }
+   if(near(pts,x,y)<.36||near(pts,x,y-.42)<.34||near(pts,x,y-.75*s*up)<.24||near(stops,x,y-.35)<.85)continue; row.push([x,y,s,k]); }
   row.sort((a,b)=>a[1]-b[1]).forEach(t=>vDrawTree(c,t[0],t[1],t[2],t[3])); yield; } }
 /** The country in full light, with the ways and camps the party knows of. */
 function* landPaint(V){ const {cv,c}=roadMapCanvas(),S=ROADMAP.cell,W=ROADMAP.w/S,H=ROADMAP.h/S;
@@ -86,7 +87,7 @@ function* landNight(){ const L=_roadLand,S=ROADMAP.cell,W=ROADMAP.w/S,H=ROADMAP.
 function roadLandKey(V){ return [EXP.map.campSeed,EXP.room,V.on,Math.round(EXP.torch),!!vSnowReady(),V.trail.length,
  V.seen.map(r=>r.id+':'+(r.known||0)).join()].join('|'); }
 /** The whole picture, step by step. */
-function* roadLandSteps(V,key){ const lay=(c,cv)=>c.drawImage(cv,0,0,ROADMAP.w,ROADMAP.h); vTreeCache(); yield;
+function* roadLandSteps(V,key){ const lay=(c,cv)=>c.drawImage(cv,0,0,ROADMAP.w,ROADMAP.h);
  const night=yield* landNight(),land=yield* landPaint(V),lit=roadMapCanvas(),out=roadMapCanvas(); landLight(lit.c,V); yield;
  lit.c.globalCompositeOperation='source-in'; lay(lit.c,land.cv); lit.c.globalCompositeOperation='source-over';
  landWarmth(lit.c,V); lay(out.c,night); lay(out.c,lit.cv); drawMapPath(out.c,V); drawMapLantern(out.c,V);
@@ -106,4 +107,4 @@ function roadMapAhead(){ let it=/** @type {any} */(null),at='';
   roadLook(); const V=roadMapView(),key=roadLandKey(V),end=performance.now()+ms; if(_roadLand.key===key)return true;
   if(at!==key){ at=key; it=roadLandSteps(V,key); }
   do{ if(it.next().done)return true; }while(performance.now()<end); return false; }); }
-onCanvasesLost(()=>{ Object.assign(_roadLand,{key:'',cv:null,night:null}); _vTrees=null; });
+onCanvasesLost(()=>{ Object.assign(_roadLand,{key:'',cv:null,night:null}); vTreesLost(); });

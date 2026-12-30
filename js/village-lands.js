@@ -40,7 +40,7 @@ function vLandItems(geo){ const out=[];
  for(let k=1;k<geo.best;k++){ const at=vLandSpot(geo.portrait,k); if(!at)continue;
   const r=villageRng(villageHash('lands'+k)),[px,py]=vPt(geo,at[0],at[1]),mir=r()<.5?-1:1;
   for(const [n,du,dv,w] of VLANDS[vLandOf(k)].set){ const x=px+du*mir,y=py-dv*.8;
-   out.push({t:n==='dead'?'tree':'land',n,x,y,w,s:w,k:6+((r()*3)|0),flip:r()<.5,flat:n==='pool',sortY:y}); } }
+   out.push({t:n==='dead'?'tree':'land',n,x,y,w,s:w,k:vLoneTree(6+((r()*3)|0)),flip:r()<.5,flat:n==='pool',sortY:y}); } }
  return out; }
 /** A place on the map: a big one, a prison (its twin picture once it is empty), or only a rumour. */
 function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,open=disc&&prisonEmpty(l);

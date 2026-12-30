@@ -38,16 +38,15 @@ function coachShuffleHTML(){ const sh=shuffleCost();
  return `<div class="pg-up pg-tool"><div class="pg-up-txt"><b>${Tx('Shuffle the recruits')}</b>
    <span class="small">${Tx('Send this week’s coach away and meet a fresh set. Each shuffle in a week costs {shuffleStep}g '
      +'more.',{shuffleStep:TUNE.shop.shuffleStep})}</span></div>
-   <div class="act">${uiBtn({size:'sm',label:`${Tx('Shuffle')} · ${gFmt(sh)}`,act:'shuffleCoach',disabled:G.gold<sh})}${
-    pgPoor(false,sh)}</div></div>`; }
+   ${pgBuy({label:`${Tx('Shuffle')} · ${gFmt(sh)}`,act:'shuffleCoach'},sh)}</div>`; }
 /** The page of an arrival: the hero page without what only your own heroes have (XP, gear, trinkets, Dismiss). */
 function coachHeroHTML(h){ return `<section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${
  heroHeadHTML(h,G.coach.length,{step:'coachStep',back:'coachBack',all:Tx('All recruits'),
   more:`<p class="role-line">${roleLine(h.cls)}</p>${coachHaveHTML(h)}`})}${heroStatsHTML(h)}${heroKitHTML(h)}</section>`; }
 /** The foot: who it is about, or why it cannot be, and the button that hires. Upright phones (.ph; the rest is .pc): the arrows and the
     way back to the list stand there as in the Roster (rosFoot), and Recruit says the price or the reason itself. */
-function coachFoot(h){ const cost=recruitCost(h),full=G.roster.length>=rosterCap(),poor=G.gold<cost,many=G.coach.length>1;
- const why=full?Tx('The roster is full'):poor?Tx('Need {cost}g',{cost}):'';
+function coachFoot(h){ const cost=recruitCost(h),full=G.roster.length>=rosterCap(),many=G.coach.length>1;
+ const why=full?Tx('The roster is full'):goldShort(cost);
  const say=Tx('Recruit {h}{cost}',{...heroT(h),cost:cost?` · ${gFmt(cost)}`:''});
  return uiFoot([{label:Tx('All recruits'),act:'coachBack',cls:'ph'},
   {label:`<span class="pc">${say}</span><span class="ph">${Tx('Recruit')}<small>${why||(cost?gFmt(cost):Tx('Free'))}</small></span>`,
@@ -60,7 +59,8 @@ function pageCoach(up){ const h=coachSel(),full=G.roster.length>=rosterCap();
    {t:Tx('{x} recruits a week, one always Level 1',{x:3+G.upgrades.coach}),
     tip:Tx('With fewer than four ready heroes, a new recruit comes as soon as you take one on.')},
    Tx('Level 1 is free, +{recruitPerLevel}g per level above',{recruitPerLevel:TUNE.shop.recruitPerLevel})])+up
-  +(full?`<div class="pg-full">${pgWhy(Tx('The roster is full. Dismiss a hero or upgrade the Stagecoach to make room.'))}${
+  +(full?`<div class="pg-full">${pgWhy(houseAtTop('coach')?Tx('The roster is full. Dismiss a hero to make room.')
+   :Tx('The roster is full. Dismiss a hero or upgrade the Stagecoach to make room.'))}${
    uiBtn({size:'sm',label:Tx('Open the Roster'),act:'villageRoster'})}</div>`:'')
   +(h?`<div class="coach-split"><aside class="ros-list" aria-label="${Tx('Recruits')}">${G.coach.map(coachRow).join('')}${
     coachMissingHTML()}${coachShuffleHTML()}</aside>${coachHeroHTML(h)}</div>${coachFoot(h)}`

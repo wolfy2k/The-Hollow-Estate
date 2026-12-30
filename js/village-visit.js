@@ -27,7 +27,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
       ['+',Tx('Your builders stay free for one more job this week')],
       ['',Tx('You still pay the price of that job')]]),
      visitPays({gold:x})],
-    why:visitShort(x),run:()=>{ G.gold-=x; if(villageJob()){ villageJobWeek(); return ''; } visitData().job='now';
+    why:goldShort(x),run:()=>{ G.gold-=x; if(villageJob()){ villageJobWeek(); return ''; } visitData().job='now';
      return `−${gFmt(x)} · ${Tx('The crew is ready: the next thing you build or upgrade stands at once')}`; }},
    {id:'advice',t:Tx('Ask for advice'),fx:[['+',Tx('The next thing you build or upgrade costs {n}% less',{n:visitPct(T.cut)})],
      ['',Tx('It still takes a week')],visitFree()],
@@ -97,11 +97,11 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   opts:()=>{ const T=TUNE.visits.who.dice,x=visitGold(T.bet),w=visitGold(T.win),d=visitGold(T.debts),n=T.stress; return [
    {id:'bet',t:Tx('Play for it'),fx:[['+',Tx('{p}% chance: you win {x}g',{p:visitPct(T.chance),x:w-x})],
      ['-',Tx('{p}% chance: you lose {x}g',{p:visitPct(1-T.chance),x}),Tx('you have {x}',{x:costStr({gold:G.gold})})]],
-    why:visitShort(x),
+    why:goldShort(x),
     run:()=>{ const won=Math.random()<T.chance; G.gold+=won?w-x:-x;
      return won?`+${gFmt(w-x)} · ${Tx('The dice are kind, which is suspicious')}`:`−${gFmt(x)} · ${Tx('The dice are not kind')}`; }},
    {id:'play',t:Tx('Let the heroes play'),fx:[visitCalm(n),visitPays({gold:d})],
-    why:visitShort(d),run:()=>{ G.gold-=d; visitStress(-n); return `−${gFmt(d)} · ${Tx('All heroes: −{n} stress',{n})}`; }}]; }},
+    why:goldShort(d),run:()=>{ G.gold-=d; visitStress(-n); return `−${gFmt(d)} · ${Tx('All heroes: −{n} stress',{n})}`; }}]; }},
  soldier:{n:Tx('Old soldier'),came:at=>Tx('An old soldier waits {at}.',{at}),
   ok:()=>!!villageHouses().smith&&visitPupils().some(r=>!r.why),
   say:()=>Tx('“I was the best blade of a regiment that no longer exists. Draw your own conclusions.”'),
@@ -121,7 +121,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   say:now=>Tx('“{name} was mine. The letter said snow. It is always snow.”',{name:esc(now.fallen)}),
   opts:now=>{ const T=TUNE.visits.who.widow,x=visitGold(T.gold),name=esc(now.fallen.split(' ')[0]); return [
    {id:'pay',t:Tx('Pay what is owed'),fx:[visitCalm(T.stress),['+',costStr({busts:T.busts})],visitPays({gold:x})],
-    why:visitShort(x),
+    why:goldShort(x),
     run:()=>{ G.gold-=x; G.busts+=T.busts; visitStress(-T.stress);
      return `−${gFmt(x)} · +${T.busts} ♟ · ${Tx('All heroes: −{n} stress',{n:T.stress})}`; }},
    {id:'refuse',t:Tx('Turn her away'),fx:[['+',Tx('The next hero you recruit gets {name}’s +{l} weapon',{name,l:now.weapon})],
@@ -202,7 +202,6 @@ function visitFallen(){ const d=G.graveyard[G.graveyard.length-1]; return d&&d.w
 function visitWorkLeft(){ const h=villageHouses(),W=worksData().sites;
  return villagePlans().some(b=>!villageOwned(b.id)&&b.cost>0)||UPGRADES.some(u=>h[u.id]&&G.upgrades[u.id]<upMax(u))
   ||Object.keys(TUNE.works.sites).some(id=>!W[id])&&worksFreePlots().length>0; }
-const visitShort=n=>G.gold<n?Tx('Need {x}g more',{x:n-G.gold}):'';
 /** The level the family's eldest would come with (0-based): one below your best hero. */
 const visitHeirLevel=()=>Math.max(0,G.roster.reduce((a,h)=>Math.max(a,h.level),0)-1);
 

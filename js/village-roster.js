@@ -54,10 +54,11 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
  const rest=G.roster.filter(x=>x.resting).length,aff=G.roster.filter(x=>x.affliction).length;
  const spare=G.trinkets.filter(t=>!G.roster.some(x=>x.trinkets.includes(t))).length;
  modal(`<div class="vmodal ros${UI.rosOpen?' open':''}${anim?' ros-anim':''}" data-vh="roster" data-hero="${h?h.id:''}">
-  ${uiHead(Tx('Roster'),{more:pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
+  ${uiHead(Tx('Roster'))}
+  <div class="ros-facts">${pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
     Tx('{rest} resting',{rest}):'',
    aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',
-   spare?Txn(spare,'{n} spare trinket','{n} spare trinkets'):''])})}
+   spare?Txn(spare,'{n} spare trinket','{n} spare trinkets'):''])}</div>
   ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${heroSortHTML()}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :`<div class="ros-none">${pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))}
@@ -151,7 +152,8 @@ function heroGearHTML(h){ const st=heroStats(h);
  const adds={weapon:z=>{ const d=hitRange(st),d0=hitRange(z); return Tx('+{x}–{x2} damage',{x:d[0]-d0[0],x2:d[1]-d0[1]}); },
   armor:z=>`${Tx('+{x} HP',{x:st.maxHp-z.maxHp})} · ${Tx('+{x} dodge',{x:st.dodge-z.dodge})} · ${
     Tx('+{x}% protection',{x:st.prot-z.prot})}`,
-  skill:z=>Tx('+{x}% damage, healing, bleed and blight',{x:st.dmgPct-z.dmgPct})};
+  skill:()=>`${Tx('+{x}% damage, bleed and blight',{x:h.skill*TUNE.combat.skillPct})} · ${
+   Tx('+{x}% healing',{x:h.skill*TUNE.combat.skillHealPct})}`};
  const row=k=>{ const lvl=h[k],max=Math.max(lvl,heroUpMax(k));
   return `<div class="hp-gear-t"><span class="pg-cell-k">${heroUpName(k,lvl)}</span>${levelBars(lvl,max,HERO_UP[k].label)}
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):Tx('Not upgraded yet')}</span></div>`; };
@@ -164,7 +166,7 @@ function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${
    Tx('Dismiss {h}? They leave the village for good, and you pay them {c}g of severance.{x}',{...heroTF(h),c,x:G.gold<c?` ${
    Tx('You need {x}g more.',{x:c-G.gold})}`:''})}</span><span class="spacer"></span>
-  ${uiBtn({label:`${Tx('Dismiss')} · ${gFmt(c)}`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}
-  ${uiBtn({size:'sm',label:Tx('Keep'),act:'dismissNo',a1:h.id})}</div>`
+  ${uiBtn({size:'sm',label:Tx('Keep'),act:'dismissNo',a1:h.id})}
+  ${uiBtn({label:`${Tx('Dismiss')} · ${gFmt(c)}`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}</div>`
   :`<div class="hp-foot">${uiBtn({label:Tx('Dismiss hero'),act:'dismissHero',a1:h.id,size:'sm',tone:'danger',disabled:!!h.work})}</div>`; }
 registerFns({heroDetail, heroStep, rosterBack});

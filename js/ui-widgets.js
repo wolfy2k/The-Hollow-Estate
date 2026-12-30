@@ -73,10 +73,10 @@ let _toastT=0;
 const endStop=s=>/[\p{L}\p{N}%)]$/u.test(String(s).replace(/(<[^>]+>|\s)+$/,''))?s+'.':s;
 function toast(msg){ let el=$('#toast'); msg=endStop(msg);
  // an expedition has its own panel for this
- if(UI.screen==='expedition'&&$('#msg')&&!scene().ended&&!$('#modal-root .modal')){ msgNote(esc(msg)); return; }
+ if(UI.screen==='expedition'&&$('#msg')&&!scene().ended&&!$('#modal-root .modal')){ msgNote(gems(esc(msg))); return; }
  if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
   el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
- el.classList.remove('show'); el.textContent=msg;
+ el.classList.remove('show'); el.innerHTML=gems(esc(msg));
  // where the strip belongs: under the top bar; in a window between the village's bars at its lower edge (on its foot, if it has
  // one), where it does not hide the facts it has just changed (a visitor's low sheet: under its header); while building on a
  // phone, on the dock
@@ -156,14 +156,19 @@ function wasNow(a,b,worse=false){ return String(a)===String(b)?String(b):`<s>${a
 /** What the party or the village has, before and after a deal: "8 → 2", the new amount green, or red when there is less of a good thing
  *  (`worse`). An amount you own is not a price that no longer counts, so nothing is crossed out: docs/DESIGN-SYSTEM.md. */
 function fromTo(a,b,worse=false){ return String(a)===String(b)?String(b):`${a} → <ins${worse?' class="worse"':''}>${b}</ins>`; }
+/** Crests ◆ and busts ♟ named in a text are drawn like the ones in the purse, in their own colours; a screen reader still gets
+ *  the sign. For HTML on screen, never for a title or an aria. */
+function gems(t){ return t.replace(/[◆♟]/g,c=>{ const k=c==='◆'?'crest':'bust';
+ return `<span class="gem ${k}" role="img" aria-label="${c}">${resIcon(k)}</span>`; }); }
 /** An offer that is its own button: its name over what it gives and costs. t: what the party does; fx: [kind '+' (gain) | '-' (cost) |
  *  '' (a note), words, how much of it the party has]; why: the reason it cannot be taken, under the button and never dimmed;
  *  brief: it cannot be taken and another one can: only its name, its price and the reason, on a quiet line, no button. */
 function uiOffer({t,fx,why='',act,a1,brief=false}){
- if(brief)return `<p class="offer-off"><b>${t}</b> <span>${fx.filter(f=>f[0]==='-').map(f=>f[1]).join(' · ')}</span> ${needText(why)}</p>`;
+ if(brief)return `<p class="offer-off"><b>${t}</b> <span>${
+  gems(fx.filter(f=>f[0]==='-').map(f=>f[1]).join(' · '))}</span> ${needText(why)}</p>`;
  const kind={'+':['pos','+',Tx('Gain')],'-':['neg','−',Tx('Cost')],'':['inf','','']};
  const line=([k,x,own])=>{ const [cls,mark,word]=kind[k]; return `<span class="${cls}"><i aria-hidden="true">${mark}</i><span>${
-  word?`<span class="sr-only">${word}: </span>`:''}${x}${own&&!why?` <small>${k?'':'· '}${own}</small>`:''}</span></span>`; };
+  word?`<span class="sr-only">${word}: </span>`:''}${gems(x)}${own&&!why?` <small>${k?'':'· '}${gems(own)}</small>`:''}</span></span>`; };
  const label=`<b>${t}</b>${fx.map(line).join('')}`;
  return `<div class="offer-row">${uiBtn({size:'offer',act,a1,disabled:!!why,label})}${needText(why)}</div>`; }
 /** Somebody with a deal (a traveller on the road, a visitor of the village): one low sheet for both, so they always look the same.
@@ -207,15 +212,16 @@ function uiPick(btns,label='',cls=''){ return `<div class="btn-group${cls?' '+cl
 function uiX(act,cls='',tip=Tx('Close')){
  return uiBtn({act,flat:true,cls:`x-btn${cls?' '+cls:''}`,aria:Tx('Close'),title:tip,label:barIcon('close')}); }
 /** THE header of every window and panel: an optional picture, the title, the close cross; it stays put while the page scrolls.
- *  o: art (asset name), more (HTML beside the title, under it on phones), x (action of the cross, '' = none: the title is centred), tip.
- *  @param {string} title @param {{art?:string,more?:string,x?:string,tip?:string}} [o] */
+ *  o: art (asset name), x (action of the cross, '' = none: the title is centred), tip.
+ *  @param {string} title @param {{art?:string,x?:string,tip?:string}} [o] */
 function uiHead(title,o={}){ const x=o.x===undefined?'closeModal':o.x;
  return `<header class="win-head${x?'':' plain'}">${o.art?`<img
   decoding="sync" class="vm-art" src="assets/${o.art}.webp" alt="">`:''}<h2>${title}</h2>${
-  o.more?`<div class="win-more">${o.more}</div>`:''}${x?uiX(x,x==='closeModal'?'modal-x':'',o.tip):''}</header>`; }
+  x?uiX(x,x==='closeModal'?'modal-x':'',o.tip):''}</header>`; }
 function topbar(){ const pp=UI.pop||{}; UI.pop={};
  // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)
- const wide=(settings().text||1)>1.15||`${G.week}${numT(G.gold)}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;
+ const T=settings().text||1,room=(UI.vBox?UI.vBox[0]:innerWidth)-186;
+ const wide=T>1.15||(92+6.5*`${G.week}${numT(G.gold)}${G.crests}${G.busts}`.length)*T>room;
  return `<div class="topbar${wide?' tb-wide':''}"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
  <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
  ${resHTML(pp)}</div>

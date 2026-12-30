@@ -159,7 +159,7 @@ interface RoadLeg {
 /** One message of the panel (scene-message.js). ms: how long it is read once shown; until: when that ends (set on first show). */
 interface Msg { kind: 'line'|'event'|'gain'|'tip'; tone: string; ms: number; html: string; until?: number; at?: number; note?: boolean; here?: boolean | 'pick'; /** a tip that stood on the panel long enough */ read?: boolean }
 /** One thing won or found: k its kind, n how many, t the words on its chip. */
-interface GainChip { k: 'gold'|'crest'|'bust'|'trinket'|'relic'; n: number; t: string }
+interface GainChip { k: 'gold'|'crest'|'bust'|'trinket'|'relic'; n: number; t: string; id?: string }
 
 /** A shadow: cast by foe `by` for hero `to` (null = whoever stands in reach), dest = rank a dragged hero lands on; acts = hero turns since
     it fell; age = seconds it has been drawn (scene-omens.js), fast = not the first of the fight. */

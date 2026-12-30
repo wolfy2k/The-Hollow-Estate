@@ -722,7 +722,7 @@
       const trip = async (steps, gold) => { await toExterior({ depth: String(steps) }); EXP.fought = false; EXP.gold = gold; EXP.crests = EXP.busts = 0; EXP.loot = [];
         const r = EXP.map.rooms[EXP.room]; r.type = 'rest'; r.cleared = true; EXP.prov.flare = 1; EXP.keptMap = EXP.keptMap || EXP.map; EXP.departed = true;
         const was = [G.week, G.missionsDone, G.stats ? G.stats.expeditions : 0], said = provState(r).flare.tip, flares = G.store.flare || 0; await useFlare();
-        return { back: /TURNED BACK/.test($('#summary').innerHTML), same: String([G.week, G.missionsDone, G.stats ? G.stats.expeditions : 0]) === String(was),
+        return { back: /Turned back/.test($('#summary').innerHTML), same: String([G.week, G.missionsDone, G.stats ? G.stats.expeditions : 0]) === String(was),
           said: /no week passes/.test(said), spent: (G.store.flare || 0) === flares }; };
       const a = await trip(1, 0), b = await trip(1, 50), c = await trip(2, 0);
       if (!a.back || !a.same || !a.said || !a.spent) return 'one empty step: ' + JSON.stringify(a);
@@ -836,7 +836,7 @@
       await toExterior({ start: '1' }); const boards = () => EXP.map.adj[0].map(i => EXP.map.rooms[i]).map(r => r.type + '/' + r.roadName + '/' + (r.threat || 0)).join();
       const first = boards(), week = G.week, h = heroById(EXP.party[0]); h.resting = true;
       await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
-      if (!/TURNED BACK/.test($('#summary').innerHTML)) return 'idle trip did not end as Turned Back';
+      if (!/Turned back/.test($('#summary').innerHTML)) return 'idle trip did not end as Turned Back';
       if (G.week !== week || !h.resting) return 'idle trip passed a week (' + week + ' -> ' + G.week + ', resting ' + h.resting + ')';
       returnToVillage(); await sleep(100); h.resting = false;
       gotoEmbark(); await sleep(60); UI.startCamp = 1; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
@@ -852,7 +852,7 @@
       const chance = TUNE.exterior.roadCurioChance; TUNE.exterior.roadCurioChance = 0; // no hidden find mid-leg either
       try { await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000); } finally { TUNE.exterior.roadCurioChance = chance; }
       retreat(); await waitFor(() => EXP.over, 6000);
-      if (!/TURNED BACK/.test($('#summary').innerHTML) || G.week !== week) return 'one-step retreat passed a week ' + week + ' -> ' + G.week;
+      if (!/Turned back/.test($('#summary').innerHTML) || G.week !== week) return 'one-step retreat passed a week ' + week + ' -> ' + G.week;
       const back = (G.path.depart || {})[1];
       return (back && JSON.stringify(back.rooms.map(r => r.type + r.roadName)) === key) || 'the spent signpost was not handed back';
     });
@@ -1166,6 +1166,22 @@
       const fresh = $('.vterrain'); if (fresh === old || $$('.vterrain').length !== 1) return 'ground not repainted after a lost context';
       _vHidAt = Date.now() - VTER_AWAY - 1; back();
       return $('.vterrain') !== fresh || 'ground not repainted after a long absence';
+    });
+    await step('map village: the forest is a mix of kinds (young ones at the rim, dead ones inside), the same however the village grows', async () => {
+      await DEV.toVillage({ best: '12', estate: '1' }); const all = new Set();
+      for (const portrait of [false, true]) {
+        const geo = { ...villageGeo(), portrait }, land = vClearing(geo, true), tag = portrait ? 'portrait: ' : 'desktop: ', n = /** @type {Record<string, number>} */ ({});
+        const kindOf = t => t.k.split('-')[0], trees = vForestTrees(geo); for (const t of trees) { n[kindOf(t)] = (n[kindOf(t)] || 0) + 1; all.add(t.k); }
+        const few = [...Object.keys(VSPRUCE), 'twin', 'snag', 'dwarf', 'birch'].filter(k => !n[k]); if (few.length) return tag + 'no ' + few.join(', ');
+        const most = Math.max(...Object.values(n)); if (most > trees.length * .4) return `${tag}one kind is ${most} of ${trees.length} trees`;
+        if (trees.some(t => kindOf(t) === 'snag' && land(t.x, t.y) > -.6)) return tag + 'a dead tree at the rim';
+        const rim = trees.filter(t => land(t.x, t.y) > .10), small = rim.filter(t => /young|sapling|dwarf/.test(t.k)); if (small.length < rim.length * .3) return tag + 'no young growth at the rim';
+        const id = t => [t.x, t.y, t.s, t.k].join(), was = new Set(trees.map(id)), plots = G.works.cleared; G.works.cleared = [0, 1]; const left = vForestTrees(geo); G.works.cleared = plots;
+        if (left.length >= trees.length || left.some(t => !was.has(id(t)))) return tag + 'clearing a plot changed other trees';
+      }
+      const set = _vTrees; _vTer = null; render(); if (_vTrees !== set) return 'the trees are baked again with every ground';
+      const px = [...all].reduce((a, k) => a + vTreePic(k).cv.width * vTreePic(k).cv.height, 0) * 4 / 1e6;
+      return px < 8 || `the baked trees take ${px.toFixed(1)} MB`;
     });
     await step('village wall: a ruin with gaps in the Hamlet, whole in the Village, high with two towers in the Town; the road stays free, the forest the same', async () => {
       await DEV.toVillage({}); const was = _vStageForce, woods = new Set();

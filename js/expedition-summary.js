@@ -32,7 +32,7 @@ function summaryHTML(t){ const dropped=t.ext&&t.retreated&&t.gold?Tx('{pct}% gol
    ${t.wonAll?`<p class="small">${
      Tx('The village is yours to keep — or to be elected to all over again, with fresh hopefuls and the same old road.')}</p>`:''}
    ${sumDetailsHTML(t)}</div></div>
-  ${uiFoot([t.wonAll&&{label:Tx('Begin a new campaign'),act:'confirmNewCampaign'},
+  ${uiFoot([t.wonAll&&{label:Tx('Begin a new campaign'),act:'newGame'},
    {label:t.wonAll?Tx('Continue in the village'):Tx('Return to the village'),act:'returnToVillage',tone:UI.gateGo?'':'primary'},
    gateSumBtn()],{info:gateSumWarn()})}</div>`; }
 /** The picture: a beaten boss's place, else everybody who came home, the front rank on the right as on the stage. A lost party
@@ -58,8 +58,8 @@ function freedHTML(h){ const c=CLASSES[h.cls]; return `<div class="sum-freed">
 /** What it paid, one column a kind. */
 function sumPayHTML(gold){ const one=(cls,n,word)=>n?`<div><b class="${cls}">${n}</b><span>${word}</span></div>`:'';
  return `<div class="sum-pay">${one('gold','+'+numT(gold),Tx('gold'))}${
-  one('crest',EXP.crests&&'◆ +'+EXP.crests,Txn(EXP.crests,'crest','crests'))}${
-  one('bust',EXP.busts&&'♟ +'+EXP.busts,Txn(EXP.busts,'bust','busts'))}${
+  one('crest',EXP.crests&&gems('◆')+' +'+EXP.crests,Txn(EXP.crests,'crest','crests'))}${
+  one('bust',EXP.busts&&gems('♟')+' +'+EXP.busts,Txn(EXP.busts,'bust','busts'))}${
   one('',EXP.relics&&'✦ +'+EXP.relics,Txn(EXP.relics,'relic','relics'))}</div>`; }
 /** The small print, folded: where the pay is from, the way walked, what went back on the shelves, the graves so far. */
 function sumDetailsHTML(t){ const f=t.first&&firstClearText({...t.first,hero:'',trinket:''});
