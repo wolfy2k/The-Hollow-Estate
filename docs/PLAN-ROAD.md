@@ -1,7 +1,7 @@
-# Plan: a better Mountain Road
+# How the Mountain Road came to be: why and what was measured
 
-Status: **built on `claude/fun-factor`** (2026-12-25, owner: "Ok, pojďme to zkusit"), not in main. The rules as built: `docs/DESIGN-ROAD.md`, "The stretch". This file keeps why, and
-what was measured on the way there; its prototype is in `docs/proto-road/`.
+**Built and in the game** (2026-12-25; `js/expedition-paths.js`, `TUNE.exterior.paths`). The rules as they are: `docs/DESIGN-ROAD.md`, "The stretch". This file is history:
+the owner's wishes, what was tried and the numbers behind the choices. "Today" in it means the game before 2026-12-25. The prototype is in `docs/proto-road/`.
 
 ## As built, measured in the game itself (40 campaigns each, 60 weeks, wagers on; per road trip in weeks 1–25)
 | | camps | gold a week | trips cut short | Krakonoš by week 60 | median week | dead |
@@ -47,10 +47,9 @@ Uncharted boards stay removed (owner).
 
 Ideas that fit in: fewer, bigger stashes (small finds are picked up while walking); **"dig deeper"** (the top is always yours, each further dig is better and
 riskier, a shovel or key makes one dig safe, nothing already taken is lost); a sure prize on ⚔⚔⚔ boards; each further camp of a trip pays more.
-Points 2–4 and these ideas are **proposed, not approved one by one**. It changes two older owner rules: only the next step is visible, and the camp is hidden
-until the junction before it.
+Of these only the map, the short cut through a fight and the sure prize on ⚔⚔⚔ were built; the shadow that follows, the guard of the fire and digging deeper were not.
 
-## Today's road, measured (up to Krakonoš; careless and strong player, 20 campaigns each unless said)
+## The road before, measured (up to Krakonoš; careless and strong player, 20 campaigns each unless said)
 - **Avoiding fights is the best way to play** (strong player, 30 campaigns each, weeks 1–25, per trip):
 
 | Boards | camps | gold | crests + busts | trips cut short | heroes lost per campaign |
@@ -96,7 +95,7 @@ Shape: 4–5 stops, then the camp; 2–3 stops side by side; 3–8 different rou
 
 The simulated planner is simple (it adds up what each stop is worth on average), so a person may gain more or less from the map than it does.
 
-## The owner's version: a long calm way or a short way with foes (2026-12-25, replaces "stops cost light")
+## The owner's version: a long calm way or a short way with foes (2026-12-25, replaced "stops cost light"; built)
 Owner: "The light should not work differently than now. Only the lantern would burn down faster." From camp to camp there is a way of about 5 fairly safe stops,
 still dangerous because it eats the light, **or a shorter way with a fight that spares it**. No separate price of a stop: the length of the way is the price.
 
@@ -129,7 +128,7 @@ Prize on ⚔⚔⚔ (2 crests or busts), a stash on ~60 % of the calm ways, a 20 
 3. **Milder foes on the short way are needed** (⚔ 65 %, ⚔⚔ 27 %, ⚔⚔⚔ 8 %, instead of 45/33/22): then both players end close to today (differences within chance).
 4. Not modelled: how a person feels the dark and reads the map; wagers on such paths.
 
-## Side turnings (owner 2026-12-25: "two ways as you say, but let's add some turnings"; **proposed, waiting for the owner**)
+## Side turnings (owner 2026-12-25: "two ways as you say, but let's add some turnings"; **built**)
 - **A turning is one stop off the way: it costs one more leg of light and comes back at the way's next stop.** Never a dead end, no walking back.
 - Per stretch one off the calm way and one off the short way (behind its first fight). Dotted on the map. Stashes lie **only** at turnings, none on the ways.
 - Proposed: at its end a stash ◆ or a lean-to ☾ (rest; both are already in the game). By light: you see what is there, or only that something turns off.
@@ -158,7 +157,7 @@ different shapes, 3-8 routes mostly, the short way 2-3 legs, the longest 5-8, ne
 
 **Lean-to**: 4-8 HP and -8 stress to each hero, no light, no food, no ride home (the rest room of the estate; today never on the road). The "bigger" one adds 35 % of what is missing.
 
-**The lantern and the map: proposed**, by the light bands there are now:
+**The lantern and the map** (built so, `roadLook`), by the light bands:
 
 | Radiant | Bright | Dim | Flickering | Pitch Black |
 |---|---|---|---|---|

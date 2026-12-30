@@ -32,7 +32,7 @@ const TUNE={
   dazedRounds:2,           // after a lost turn: no new stun this round and the next, but stun combos still count
   lowHp:.5, blockMult:.5,  // "badly hurt" = under this share of max HP; a blocked blow does this share of its damage
   // foes answer the skills heroes gain on the way: from camp `from` on, +hp / +dmg per camp up to `cap` camps later (inside a fight only:
-  // Fit reckons without it, because the party's new skills outweigh it; docs/PLAN-SKILLS.md)
+  // Fit reckons without it, because the party's new skills outweigh it; docs/DESIGN-SKILLS.md)
   foeSkill:{from:4,hp:.018,dmg:.0135,cap:21}
  },
  // big attacks announced by a shadow (js/combat-foes.js, docs/DESIGN-FOES.md): chance per foe turn when it has somebody to threaten;
@@ -194,7 +194,7 @@ const TUNE={
   pilgrims:{weeks:3,heirlooms:2,gold:100,calm:25}, deserter:{weeks:2,gold:150,calm:10}, // the lesson itself: as the soldier's
   hunter:{trips:3,wait:8,gold:300,weeks:3,crests:3,goods:2}, // `trips` road expeditions without a new camp bring the hunter
   tax:{from:15000,share:.2,wait:15,soon:5,stress:15}}},
- // worksites outside the village (docs/PLAN-WORKSITES.md): build price (includes clearing the plot; gold is the only requirement, and
+ // worksites outside the village (docs/DESIGN-ECONOMY.md 4a): build price (includes clearing the plot; gold is the only requirement, and
  // the price makes them a MID-GAME purchase, after the core houses),
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)
  works:{

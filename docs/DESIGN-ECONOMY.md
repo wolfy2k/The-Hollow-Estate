@@ -1,7 +1,7 @@
 # Finální specifikace ekonomiky, stavby vesnice a zásob — *The Hollow Estate*
 
 Tento dokument drží **platná pravidla a rozhodnutí vlastníka** o ekonomice: prázdná startovní vesnice, stavba za zlato, role všech 10 domů, úleva stresu, trinkety a zásoby (*Provisions*). Všechno je ve hře. Čísla žijí v kódu
-(`js/data-tuning.js`, `UPGRADES` v `js/hub-town.js`, `PROVISIONS` v `js/data.js`): když se liší, platí kód a tady je potřeba oprava. **Co hra skutečně dělá (příjmy, tempo, ztráty), je změřené v `docs/BALANCE-DATA.md`.** Kontrola proti kódu: 2026-12-22.
+(`js/data-tuning.js`, `UPGRADES` v `js/hub-town.js`, `PROVISIONS` v `js/data.js`): když se liší, platí kód a tady je potřeba oprava. **Co hra skutečně dělá (příjmy, tempo, ztráty), je změřené v `docs/BALANCE-DATA.md`.** Kontrola proti kódu: 2026-12-30.
 
 Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → stres 45, jinak Affliction), při **200** infarkt (0 HP, Death's Door, stres 170). Zkratka **g/bod** = zlato za 1 odebraný bod stresu.
 
@@ -38,7 +38,7 @@ Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po 
 ## 3. Ekonomický model staveb & pravidlo bourání
 
 - **Stavba nových budov:** Platí se výhradně ve **zlatě (`G.gold`)**. Všechny nepostavené budovy jsou od 1. týdne vidět v Build liště (`.vtray`) se svou cenou (`Zdarma` / `300g`) a krátkým popisem přínosu; při nedostatku zlata je položka zamčená, cena zůstává vidět a vedle ní `Ng short`. Postavené budovy jsou na konci lišty (`✓ Built`).
-- **Upgrady stojících budov (`Lv 1–3`):** Platí se výhradně v **dědictví (`crests ◆`, `busts ♟`)** přes stávající `UPGRADES`.
+- **Upgrady stojících budov (`Lv 1–3`, Blacksmith a Guild Hall do `Lv 5`):** Platí se výhradně v **dědictví (`crests ◆`, `busts ♟`)** přes stávající `UPGRADES`.
 - **Moment platby:** Zlato se odečte až při reálném umístění budovy na volné pole (`villageBuildAt`); tažení plánu ho jen přesune a nic nestojí; zrušení výběru (`Cancel`/`Esc`) nic nestrhne.
 - **Stavba trvá týden, vždy jen jedna** (vlastník 2026-12-24, `js/village-job.js`): placený dům, každý upgrade i pracoviště za vesnicí (4a) se zaplatí hned a hotové jsou po návratu z výpravy (nebo po týdnu doma). Dokud stavitelé pracují, nejde začít nic dalšího placeného.
   - **Hned a mimo pořadí** stojí Stagecoach, Supplies a znovupostavení domu s listinou (`0g`).
@@ -57,7 +57,7 @@ Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po 
 
 Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí mimo stavební mřížku). Jediná výjimka vlastníka je **Archive** (2026-12-27). Každý z 10 domů má čistou, nepřekrývající se roli. Celková cena placených staveb je **`3,450g`** (včetně Notice Boardu a Archivu, každý za `150g`).
 
-| Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`, `Lv 1–3`) |
+| Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`) |
 |---|---|---:|---|---|
 | **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `3◆+1♟`, `6◆+3♟`, `21◆+9♟` (+2 kapacita, +1 rekrut) |
 | **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `700g`** + **směna `170g → ◆/♟`** | Žádné |
@@ -65,13 +65,13 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 | **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, estate questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
 | **1. vlna** | **Archive** (`archive`) | **150g** | Písař prodává čtení: **kroniku** po týdnech a **poznámky o nepřátelích**, které už parta potkala. **Do hry nic nedává** (viz níže) | Žádné |
 | **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `21◆` (+1 slot, −10g) |
-| **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆`, `26◆`, `43◆` (max úroveň výbavy 3–7) |
-| **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟`, `26♟`, `41♟` (max úroveň tréninku 3–7) |
+| **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (do +2; +3 až +7 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆`, `26◆`, `43◆` (max úroveň výbavy 3–7) |
+| **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (do +2; +3 až +7 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟`, `26♟`, `41♟` (max úroveň tréninku 3–7) |
 | **2. vlna** | **Abbey** (`abbey`) | **750g** | Vlastní stránka: **hluboký klid `−100`**, hrdina **vynechá 1 výpravu** | `3♟`, `6♟`, `22♟` (+1 slot, −30g) |
 | **3. vlna** | **Sanitarium** (`sanitarium`) | **850g** | Vlastní stránka: léčba Afflictions a **vybraného** negativního quirku, `1 + lvl` lůžek | `1◆+1♟`, `3◆+3♟`, `22◆+22♟` (+1 lůžko, sleva) |
 
 **Poslední úrovně jsou drahé schválně** (owner 2026-12-22): domy stojí asi v týdnu 8 (do 2026-12-24 v týdnu 4–5, viz „Stavba trvá týden“ v sekci 3), ale vše hotové je až v poslední čtvrtině kampaně
-(sim: medián týden 51–59, dřív 35–38); Město (`TUNE.growth.stages`) přijde až s 18 úrovněmi (Lv 3 všude), asi v týdnu 45.
+(sim 2026-12-30: medián týden 45–56, u slabšího hráče 70); Město (`TUNE.growth.stages`) přijde až s 18 úrovněmi (Lv 3 všude), asi v týdnu 45.
 
 ### Přesná mechanická pravidla jednotlivých budov
 
@@ -139,11 +139,11 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 
 ## 4a. Pracoviště za vesnicí (Lovecká chata, Zlatý důl a Tábor veteránů)
 
-Plán, rozhodnutí vlastníka a pravidla: `docs/PLAN-WORKSITES.md`. Čísla jsou na jednom místě, v `TUNE.works` (`js/data-tuning.js`); tabulku výnosů a
+Pravidla a rozhodnutí vlastníka jsou tady, mapa v `docs/VILLAGE.md` (Worksites), pravidla v kódu `js/hub-works.js`. Čísla jsou na jednom místě, v `TUNE.works` (`js/data-tuning.js`); tabulku výnosů a
 zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypíše `npm run balance -- --works`.
 
 - **Stavba z menu Build, jen za zlato (změna 2026-12-21).** Za vesnicí, kousek od Road Gate, jsou v lese dvě čtvercové parcely 2×2 (sever a jih od cesty), jediná místa, kde se dá postavit; hráč si vybere, kam.
-  Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Tábor veteránů `1200g`**, **Zlatý důl `1500g`**, vše od začátku hry, ale cena z nich dělá **střední hru** (všech 7 placených domů stojí dohromady `3300g`, výprava vynese `850–1800g`). Stavba trvá týden ve společné frontě s domy (sekce 3, 2026-12-24). Les se vykácí kolem budovy, až když se začne stavět (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
+  Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Tábor veteránů `1200g`**, **Zlatý důl `1500g`**, vše od začátku hry, ale cena z nich dělá **střední hru** (všech 8 placených domů stojí dohromady `3450g`, výprava vynese `850–1800g`). Stavba trvá týden ve společné frontě s domy (sekce 3, 2026-12-24). Les se vykácí kolem budovy, až když se začne stavět (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
 - **Dvě parcely, tři pracoviště** (owner 2026-12-22): hráč si vybírá dvě ze tří: důl dává zlato, chata zásoby, tábor zkušené hrdiny. Výměna = zbourat a zaplatit
   nové. Zamítnuté varianty třetí stavby (měřeno): dvůr na ◆/♟ (vesnice hotová moc brzy), hlídka na cestě (−0,4 boje na výpravu), světlejší ohně (pomáhají jen silným).
 - **Pracovní plán** (Work / For / Stress limit): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Provision the road* `8` zásob + stres `8`,
@@ -163,6 +163,8 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
 - **Týden doma** (`homeWeek`, `stayHome`): se stojícím pracovištěm nemusí nikdo pochodovat; pracoviště doručí, odpočívající se vrátí, Taverna, Opatství
   a Sanatorium mají volno, Dostavník a obchod nové zboží (`passWeek`, stejné jako po výpravě). Nikdy dvakrát po sobě (`G.homeWeek`). Tlačítko je na Embarku a na stránkách pracovišť.
 - Dělník se nepočítá mezi hrdiny připravené k výpravě (`heroReady`), nesmí do Opatství ani Sanatoria a nejde propustit; do Taverny smí. Při přidělení musí zůstat čtyři připravení hrdinové.
+  Pracovat může každý od Level 1, jen ne odpočívající nebo s Affliction (`workWhy`). Domů ho lze zavolat kdykoli a zdarma (Call home) a ještě ten týden může pochodovat.
+- **Na mapě není vidět výnos** (žádné mince ani pytle; rozhodnutí vlastníka): zprávy jsou jen na Nástěnce a v knize pracoviště. Tlačítko „vyzvednout“ neexistuje.
 
 ## 4b. Návštěvy (vlastník 2026-12-24)
 
@@ -283,14 +285,12 @@ Dokud jsou připravení méně než 4 hrdinové, po najmutí hned přijede dalš
 Partu čtyř tak jde sestavit vždy, i s 0 zlata po úplném wipe (dřív mohli po upgradu Dostavníku všichni příchozí stát zlato a kampaň skončila ve slepé uličce).
 
 ### 5c. Boj vs. vyhýbání se boji (vlastník 2026-12-21)
-**Od 2026-12-25 platí nová cesta** (`docs/DESIGN-ROAD.md`, „The stretch“): cenou za vyhýbání je délka cesty a spálené světlo; čísla níže (`fight*Chance`, `treasureHeirloomChance` na Cestě) už neplatí.
-Cesta platila za vzdálenost, takže kdo se boji vyhýbal, došel dál a vydělal 2–3× víc. Od té doby:
-- **Méně bojů, víc bez cesty kolem:** ~1,8 boje na tábor (`fightSecondChance` .3, `fightLongChance` .2, `ambushChance` .2);
-  `fightWalledChance` .5 = polovina naplánovaných bojů má jen dvě tabule nepřátel (vybíráš velikost, ne zda).
+**Od 2026-12-25 platí nová cesta** (`docs/DESIGN-ROAD.md`, „The stretch“): cenou za vyhýbání je délka cesty a spálené světlo. Počet bojů na úsek určuje `TUNE.exterior.paths`, dědictví ze skrýší `stashHeirlooms`.
+Předtím Cesta platila za vzdálenost, takže kdo se boji vyhýbal, došel dál a vydělal 2–3× víc. Z té změny dál platí:
 - **Nálezy = dědictví a cetky, boje = zlato:** `findGoldMult` 1,1 → .5 (stash, curio), výhra platí celý hod (násobek 1,7 zrušen 2026-12-23, viz 5a);
-  `treasureHeirloomChance` .35 → .6, `victoryHeirloomChance` .2 → .1 (trinkety: 5.3).
+  `victoryHeirloomChance` .2 → .1 (trinkety: 5.3).
 - **XP hlavně z bojů:** `xpPerWin` .4 × `fightLesson`, `xpWin` 3 → 1 za návrat s výsledkem.
-Oba styly vycházejí stejně (příjem i tempo bossů): boj = zlato a XP, opatrnost = vzdálenost a erby. Měření: `docs/BALANCE-DATA.md`.
+Boj = zlato a XP, opatrnost = vzdálenost. Měření: `docs/BALANCE-DATA.md`.
 
 ## 6. Průběh kampaně a pojistka proti spirále smrti
 

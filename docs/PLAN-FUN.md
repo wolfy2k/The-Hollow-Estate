@@ -1,6 +1,8 @@
-# Plan: fun factor (less repetition, more challenge)
+# How the fights got their shadows: less repetition, more challenge
 
-Status: **design agreed, tested in the simulator only, nothing in the game yet** (2026-12-24; see "The final plan" at the end). Owner's wish: not repetitive, challenging, fun. A strong player may finish early;
+**Built and in the game** (all six steps, 2026-12-24). The rules as they are: `docs/DESIGN-FOES.md` (big attacks, kinds, regions, the open foe), `docs/DESIGN-ROAD.md` (wager; since
+2026-12-25 it is the gambler's, met on the road, not at the fire). This file is history: why, what was tried and what was turned down. "Today" in it means the game before 2026-12-24;
+the numbers actually in the game are in the last table. Owner's wish: not repetitive, challenging, fun. A strong player may finish early;
 a weak one must get through without much frustration. The owner does not want to play-test: simulate, read play logs, judge.
 
 ## How it was measured
@@ -8,7 +10,7 @@ a weak one must get through without much frustration. The owner does not want to
 curio, plus parts of one campaign read event by event. Not in the repo; to rebuild it: hook the start and end of `playFight` (`tools/sim/fight.mjs`)
 and `pickBoard` (`tools/sim/road.mjs`), and replace the stubs `showEvent` / `expLog` with a printer.
 - **careless** = `--can=player`, no worksites, start at Fit ratio <= .55, 30 % of moves random (any usable skill, any valid target).
-  Use it as the weak player: the report's "slabý" never wears a trinket and is weaker than anybody (see `PLAN-PACE.md`, option D).
+  Use it as the weak player: the report's "slabý" never wears a trinket and is weaker than anybody (see `docs/PLAN-PACE.md`, option D).
 - **strong** = `--can=player`, worksites, start at Fit ratio <= .6.
 - *trivial* = the fight cost under 10 % of the party's HP (net of healing in the fight); *tense* = a hero at Death's Door or over 45 % lost.
 - Limit: the bots flee when a hero is at Death's Door, so a narrow win is rarer here than for a person. Bots cannot feel fun.
@@ -30,7 +32,7 @@ and `pickBoard` (`tools/sim/road.mjs`), and replace the stubs `showEvent` / `exp
 - **Foes do not work together:** each has 2-3 skills and `nextSkillOf` picks one at random; none protects, heals or calls another.
 - **Numbers alone do not help.** Tried: camps every 3-4 crossroads, one fight per stretch, tougher and more foes, more loot, camp rest 12-18 HP,
   with riskier starts (ratio .75): still 45-52 % trivial, while fights lost or fled rose from 17-32 % to 23-48 %. Regional pools: no better.
-- **The honest start** (`PLAN-PACE.md`, option D, change 1) helps weak players but makes fights easier still: 74-83 % trivial against
+- **The honest start** (`docs/PLAN-PACE.md`, option D, change 1) helps weak players but makes fights easier still: 74-83 % trivial against
   60-73 % for a player who starts from the best camp and steps back after a bad run. Not built; add it only together with better foes.
 - Boss fights are good already (the Perkmistr: 12 rounds, a hero at Death's Door), but there are 3 in about 330 fights.
 
@@ -63,7 +65,6 @@ The Hollow Servant has no kind. Bosses, boss rooms and the alpha stay as they ar
   (Drags). The shadow never slides or grows. When it is broken the lantern swells once. The hero who is meant has a dull red plate edge and a small red icon: hammer, claws, eye, hook.
   Bright light shows shadow and icon; dim light only that something is coming; in the dark there is no warning.
 - **Smarter foes:** no attack that would do nothing new, no skill twice in a row when there is a choice, targets by kind, never idle (a weak blow instead), never a hero at Death's Door on purpose.
-- **Open:** the phone layout (shadows hardly show between plates and text; icon and status marks share a row), shadows for the other foes, frame rate on a phone.
 
 ## Test (new campaigns, seeds 4001+, 60 weeks; careless 16 / strong 12 campaigns each)
 The players now flee only when a fight is really going badly (before: at the first hero at Death's Door), so today's column differs a little from "Findings".
@@ -86,7 +87,7 @@ The players now flee only when a fight is really going badly (before: at the fir
 - Settings: `docs/proto-fun/rules-omens.js`, windFront 1.6, windAll .95, hunt 2.6, dread 34, drag 1.3, chance .4, hp 1.5, locHp 1.2, recover .7.
 
 # More ideas, tested on top of the agreed design (2026-12-24)
-Scope set by the owner: only the game **up to Krakonoš's fall**; what comes after him is another topic. Nothing below is decided or built.
+Scope set by the owner: only the game **up to Krakonoš's fall**; what comes after him is another topic. What was taken from it: "The final plan" below.
 
 **Where it is still flat** (20 campaigns with the agreed design): up to Perkmistr nearly every week brings something new (1-9 % do not). Between Perkmistr and Krakonoš (12-15 weeks,
 about 45 % of all fights) 70-73 % of weeks are road weeks and 16-25 % bring nothing new. About half of the fights stay easy, 29 % of crossroads are empty.
@@ -139,7 +140,6 @@ The owner chose **the camp fire instead of the breather**. All parts together, m
 kinds of big attacks from Camp 1 (winds up), 3 (hunts), 6 (drags), 12 (frightens); regions; an open foe; one wager a trip (noOil pays half). Big attacks as in "Agreed design".
 - With the breather easy fights were rarer still (50-56 %); the owner knows and prefers the fire.
 - The careless player earns about a quarter less a week and makes 3 camps a trip instead of 4, without being slowed at the bosses by more than the noise.
-- Still open: the Knight's kit, the phone layout, shadows for the other foes.
 
 **Order of building:** 1. rules, icons and the four finished shadows; 2. smarter foes, kinds one after another, regions; 3. the open foe; 4. sturdier foes and the fire together;
 5. phone layout and the other shadows; 6. wagers at the fire (a sketch first).

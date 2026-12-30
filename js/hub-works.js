@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/hub-works.js
-   Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
+   Rules of the worksites outside the village (docs/DESIGN-ECONOMY.md 4a): the Hunter's lodge, the Gold mine and the Veterans'
    camp (three sites, two plots), building and moving them, who may work there, and what a week that advances delivers.
    No drawing here (see village-works.js).
    Classic script (not a module): all js/ files share one global scope

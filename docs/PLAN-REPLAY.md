@@ -1,10 +1,10 @@
-# Plan: recorded fights and the expedition's route, replayed in the Archive
+# Recorded fights and the route: why they are made so
 
-Status: **built** (2026-12-28). Agreed by the owner: every fight and the route are recorded; a
+**Built and in the game** (2026-12-28). This file keeps the reasons, the answers to edge cases and the owner's decisions. Agreed by the owner: every fight and the route are recorded; a
 fight is replayed on the real stage from the week's page in the Archive (included in the page's price). How the code works:
 `docs/SUBSYSTEMS.md`, "Recorded fights"; the proof: `npm run sim -- replays` and the smoke suite `replay`.
 
-## Measured before planning
+## Measured before building
 150 fights a row in the simulator (`playFight`, smart bot), the size of a draft record as JSON with its start state:
 
 | Fight | Rounds (median / 95 %) | Skills used | Size | Length at normal speed, without the event pauses |
@@ -18,7 +18,7 @@ fight is replayed on the real stage from the week's page in the Archive (include
 - IndexedDB in Chromium on `file://`: works, .25 ms per 8 kB write. WebKit (the engine of Safari, WebKitGTK 2.52 on Linux): works. Firefox is not tested.
 - Tried in Chromium: from the village, `G` and `EXP` swapped for copies with a one-room map, `save` switched off, a road fight and the Steward's
   opened on the real stage and left after 5 s. No page errors, `G` and localStorage identical afterwards. The fight had tried to save 5-6 times
-  and showed a tutorial tip, so both need the switch below.
+  and showed a tutorial tip, hence the switch `replaying()`.
 
 ## What is recorded
 **Outcomes, not dice.** Recording the random numbers would be smaller, but after any balance change the old fight would end differently.
@@ -30,8 +30,8 @@ fight is replayed on the real stage from the week's page in the Archive (include
 - **Check state** at the start of every round (the shape of `snapshotCombat`), used to correct drift and to jump.
 - Names, moods and causes as keys; a hero's name as text. No sentence is stored: they are made again, in the language of the day.
 
-**One seam.** `fate(kind,unit,fn)`: in play it runs `fn` and writes the result down, in replay it returns what is written. About 20 places
-in `combat-flow / effects / rules / foes / actions / combat / expedition-summit` that today call `Math.random`, `R`, `RI` or `pick`. So the
+**One seam.** `fate(kind,unit,fn)`: in play it runs `fn` and writes the result down, in replay it returns what is written. Every
+place in the fight that needs chance goes through it. So the
 same code draws the fight both times, and no second "player" has to be kept in step with it. The order of draws must not change: the same
 `npm run sim` command prints the same table before and after.
 
@@ -72,16 +72,11 @@ fights there. Plus the shape of the map walked. A few kB per expedition.
 - **Keys:** Space, ←/→, Esc. On a phone the bar is one row of the size of today's dock buttons. Reduced motion as set in the game.
 - Closing returns to the same page of the Archive.
 
-## Steps
-1. **Seam:** `fate` in place, nothing recorded. Proof: simulator tables identical, all combat suites pass.
-2. **Recorder:** `js/record.js` (rules, no drawing) + `js/record-store.js` (IndexedDB). Fights and route. Short list of fights in `G.book` (about 80 B each).
-3. **Replay:** `js/replay.js` (copies, switch, playing, jumping) and its bar.
-4. **Week page:** the list and the button; texts; `docs/SUBSYSTEMS.md`, `types.d.ts`, `RULES` in `tools/verify.mjs`.
-5. **Release 1-4 together.** Recording alone would come sooner, but a mistake in the format only shows once something plays it.
-6. Built: the expedition map on the week page (`js/village-archive-way.js`).
-7. Built, the owner's idea: the fight plays small on the page itself, without the place around it (`js/replay-mini.js`); the whole screen is behind Enlarge.
+## Where it is
+`js/record.js` (rules), `js/record-store.js` (IndexedDB), `js/replay.js` (the whole stage), `js/replay-mini.js` (the owner's idea: the fight plays small on the week's page, the whole
+screen is behind Enlarge), `js/village-archive-way.js` (the map of the expedition on that page).
 
-## Tests that decide it is done
+## What the tests must hold
 - Many random fights, each class, foe and boss: recorded, replayed, and the state after **every round** equals the record.
 - The same with changed balance numbers and with a removed skill: the end is still the recorded one.
 - `G` and localStorage identical before and after a replay: left at once, mid-blow, mid-death, at the end; ten replays in a row.

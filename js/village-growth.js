@@ -1,4 +1,4 @@
-// Village growth: the Hamlet -> Village -> Town stage is visual only (docs/PLAN-VILLAGE-GROWTH.md).
+// Village growth: the Hamlet -> Village -> Town stage is visual only (docs/VILLAGE.md).
 /** The stage as a heading word (Notice Board). */
 const VSTAGE_LABEL=[Tx('Hamlet'),Tx('Village'),Tx('Town')];
 /** Announce a stage reached since the last check (once per stage, never on load: an old save takes its stage silently). */

@@ -40,7 +40,7 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 | +5 accuracy, −20% protection, +15% damage, +2 speed | ACC, PROT, dmg, SPD, a bare −20 | every number that changes a figure, from `modWords` (js/data.js); a skill that costs its user something says "self:" |
 | trinket | find, named find | what a hero wears; "finds" = curios and stashes together |
 | +1, +2 (weapon, armour, skill training) | level 1 weapon | how far a hero's gear or training is improved |
-| wager, stake | bet | the offer by the camp fire, and the gold put down for it |
+| wager, stake | bet | the gambler's offer on the road, and the gold put down for it |
 | recruit | arrival, volunteer, hero for hire | whoever steps off the coach (`newArrival`, `seatVolunteer` in the code) |
 | spoils | loot (as a noun) | what an expedition brings home: gold, crests, busts, trinkets (the stash is still "looted") |
 | quest | mission | `MISSIONS` in the code |

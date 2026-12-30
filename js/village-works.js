@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/village-works.js
-   Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
+   Worksites on the map village (docs/DESIGN-ECONOMY.md 4a): the plots outside the village (where they are,
    the clearing round a built one) and the sites themselves, their page and their Notice Board tiles.
    Rules live in hub-works.js. Cosmetic only: the village RNG (villageRng), never the game RNG.
    Classic script (not a module): all js/ files share one global scope

@@ -5,7 +5,7 @@ Otevřené úkoly. Pravidla, která už platí, jsou v `docs/DESIGN-*.md`, namě
 1. **Konec hry a otevřené vyvážení** (dole): finální lokace, pozdní zlato. Hlavní směr.
 2. **Specializace domů:** nápad, zatím nerozhodnuto.
 3. **Putující Lucerna, Teplo / Mráz:** starší námět, z větší části překonaný.
-4. **Nová Cesta (pevné cesty mezi campy, světlo ukazuje, kam vidíš):** směr dohodnutý s vlastníkem, zatím jen analýza: `docs/PLAN-ROAD.md`.
+4. **Tempo kampaně:** čtyři návrhy, žádný nepostavený: `docs/PLAN-PACE.md`. Nová čísla (2026-12-30): `docs/BALANCE-DATA.md`.
 
 ---
 
@@ -16,10 +16,10 @@ Nahrazení klasického 4-rankového omezení schopností (styl *Darkest Dungeon*
 > **Pozn. 2026-12-22:** lucerna byla mezitím přestavěná jinak: **„světlo je informace“** (tma skrývá rozcestníky, dveře a úmysly nepřátel,
 > zvedá stres za krok, bludičky; žádné násobiče poškození ani kořisti), viz `docs/DESIGN-ROAD.md`. Tento starší návrh Tepla/Mrazu je proto jen námět.
 
-> **Pozn. ke stavu hry (2026-12-13):** hrdina má v boji **nejvýš 4 dovednosti**: tři od Levelu 1, čtvrtou si volí od Levelu 3, od Levelu 5 i mistrovskou (`h.pick`, `docs/PLAN-SKILLS.md`, od 2026-12-23) — bod „všech 5 dovedností z jakékoli pozice“ v sekci 1 s tím počítej. Olej jde použít kdekoli, jídlo na Cestě jen v táboře; přístřešky *Hunter’s Lean-To* se už negenerují (staré savy je ještě načtou). Útěk na cestě stojí zlato a světlo (`fleeGoldDrop`, `fleeTorch`) a vrací družinu k předchozímu rozcestníku (nepřátelé zůstávají na svém rozcestí). Lucerna už ve hře existuje jako **ukazatel světla**: sklo o 4 tabulkách = 4 pásma světla (`lanternGlass`, `torchEffects(band)`), tlačítko Light vedle Map otevírá panel lucerny (`js/scene-lantern.js`, klávesa L); v táboře se lucerna postaví na zem (`lanternBody`). Na to Putující Lucerna v sekci 2 navazuje.
+> **Pozn. ke stavu hry (2026-12-13):** hrdina má v boji **nejvýš 4 dovednosti**: tři od Levelu 1, čtyři od Levelu 3, z toho dvě si vybírá (`h.third`, `h.pick`), od Levelu 5 i mistrovskou (`docs/DESIGN-SKILLS.md`, od 2026-12-28) — bod „všechny dovednosti z jakékoli pozice“ v sekci 1 s tím počítej. Olej jde použít kdekoli, jídlo na Cestě jen v táboře; přístřešky *Hunter’s Lean-To* se už negenerují (staré savy je ještě načtou). Útěk na cestě stojí zlato a světlo (`fleeGoldDrop`, `fleeTorch`) a vrací družinu k předchozímu rozcestníku (nepřátelé zůstávají na svém rozcestí). Lucerna už ve hře existuje jako **ukazatel světla**: sklo o 4 tabulkách = 4 pásma světla (`lanternGlass`, `torchEffects(band)`), tlačítko Light vedle Map otevírá panel lucerny (`js/scene-lantern.js`, klávesa L); v táboře se lucerna postaví na zem (`lanternBody`). Na to Putující Lucerna v sekci 2 navazuje.
 
 ## 1. Zrušení rank-locku schopností
-- [ ] Odstranit `from` omezení schopností (všech 5 dovedností hrdiny lze použít z jakékoli pozice v družině).
+- [ ] Odstranit `from` omezení schopností (všechny dovednosti hrdiny lze použít z jakékoli pozice v družině).
 - [ ] Zjednodušit nebo odstranit `to` omezení cílení (každý může mířit na kohokoli, případně zachovat jen jednoduché rozlišení blízko/kdokoli u nepřátel).
 - [ ] Odstranit 4-tečkové ukazatele ranků ze skill karet (`pips()` v `js/scene-skillbar.js`) a číselné rank diamanty z podlahy bojiště (`js/scene-passes.js`).
 - [ ] Upravit `usableSkills()` a `validTargets()` v `js/combat.js` tak, aby schopnosti nebyly blokovány pořadím v řadě.
@@ -63,7 +63,7 @@ Nahrazení klasického 4-rankového omezení schopností (styl *Darkest Dungeon*
 > **malá stavení** na 1 políčko místo upgradů (studna, stáj…; přidají úroveň každému vhodnému domu, kterého se dotýkají; cena o 25 % nižší než
 > součet obou upgradů, jinak kampaň zpomalí) a **plány z cesty** (některá stavení jen za první splnění questu nebo za bosse).
 
-**Proč:** stavba dnes nenutí k volbě. Všech 9 domů zabere 33 ze 100 polí, přesun je zdarma, každý dům má jednu cestu vylepšení a hráč nakonec vlastní všechno.
+**Proč:** stavba dnes nenutí k volbě. Všech 10 domů zabere 37 ze 100 polí, přesun je zdarma, každý dům má jednu cestu vylepšení a hráč nakonec vlastní všechno.
 
 **Nápad:** na úrovni 2 si hráč u každého ze 6 vylepšitelných domů vybere **jednu ze dvou verzí**. Vzniká tak plán kampaně: pár elitních hrdinů, nebo velký a nahraditelný roster. Žádná nová měna, obrazovka ani týdenní povinnost.
 

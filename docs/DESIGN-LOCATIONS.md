@@ -1,11 +1,11 @@
 # Locations framework
 
-A *location* is a side destination reached from the village (the Hollow Estate at camp 6, id `estate`, the Drowned Mine at camp 14, the Summit at camp 22; spread from 5/10/15 on 2026-12-21 together with a slower road curve). Everything below is data in
+A *location* is a side destination reached from the village. There are six: three big ones with a boss, the Hollow Estate (camp 6, id `estate`), the Drowned Mine (14) and the Summit (22), and three small prisons between them, the Toll Gaol (3), the Bridewell (10) and the Cold Keep (18). Everything below is data in
 `LOCATIONS` (`js/data-missions.js`) and `TUNE.locations` / `TUNE.quests` (`js/data-tuning.js`); the logic is in `js/locations.js`,
 `js/expedition-camp.js` (scale), `js/combat.js` (foes), `js/expedition-finish.js` (rewards), `js/embark.js` and `js/hub.js` (UI).
 
 ## Difficulty is fixed by the location's own camp
-`missionScale(m)` returns `{camp,hp,dmg,loot}` for a location mission (null for the Endless Path, which keeps its own depth scale):
+`missionScale(m)` returns `{camp,hp,dmg,loot}` for a location mission (null for the Mountain Road, which keeps its own depth scale):
 
     effective camp = max(unlock camp, round(G.path.best * share)) + offset[mission id]
     {hp,dmg,loot}  = extScaleAt(effective camp)        // the same curve as the road (TUNE.exterior.scale, with its knee)
@@ -16,7 +16,7 @@ The scale is fixed at departure into `EXP.locScale`. **One rule for all foes (ow
 The numbers were set so that the fights stayed as they were under the older special shares (`bossOwn`): Steward 106 HP, Krakonoš 219; the Perkmistr (224) was then made a little weaker,
 205 HP and 22 damage, so that the bosses rise in order on paper too (owner, 2026-12-27). When the heroes were reworked, Krakonoš went from 219 to 280 HP and from 24 to 27 damage, so that the game did not get easier (owner, 2026-12-28). A stronger Steward was tried and only wiped young parties.
 Only the captors of a rescue, who are ordinary foes, take a share of it: `TUNE.locations.bossShare` (0.5), the later prisons `captorsOwn`. `loot` is divided by the loot factor of `estateCamp` (6) for EVERY location, so authored rewards are "pay at camp 6" and a location found later pays more by itself; a boss takes only `bossShare` of that growth. Mission gold = authored reward x `loot` (`missionReward`); room loot = `loot` x (1 + (tier-1) x `tierLoot` 0.5).
-Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extScaleAt`): the estate's short foes are x2.2 HP (camp 6; the road at camp 5: x2.0) and its long ones x3.0 (camp 10), at any best camp; the mine's long is camp 15, the summit's camp 20.
+Example (`extScaleAt`, foes' HP, at any best camp): the estate's short is camp 7 (x1.98; the road at camp 5: x1.70) and its long camp 11 (x2.54); the mine's long is camp 19 (x3.46), the summit's camp 27 (x4.36).
 
 ## First clear, boss trinket, advised level
 - `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only, except the two biggest missions: `TUNE.quests.repeatClear` (medium 1 ◆, long 1 ♟).
@@ -71,7 +71,7 @@ stagecoach (`classAvailable`) until they are freed; there are six rescues, each 
 
 ## Notice Board
 Optional: it gives advice, estate notices and the village needs list. Location missions never require it (the gate was removed).
-The Endless Path never needs it either.
+The Mountain Road never needs it either.
 It lists only quests still to be won (owner 2026-12-26): a won quest leaves the board and is repeated from the Road Gate, where its card says
 "Cleared". A place with nothing left to win has no heading.
 

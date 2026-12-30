@@ -123,8 +123,8 @@
   −`TUNE.stress.levelRes`% (5) stress taken.
 
 ## Status
-The game is feature-complete for the owner's scope (the Road, locations and quests, camps, village economy, 12 heroes); the work now is polish
-(graphics, UX, balance). What was done when lives in `git log`, not here.
+Everything up to Krakonoš is built (the Road, six locations and their quests, camps, village economy, 12 heroes); the work now is polish (graphics, UX, balance).
+The one big thing missing is the final level at the end of the Road: `TODO.md`. What was done when lives in `git log`, not here.
 
 Size budgets are a ratchet (`tools/size-baseline.json`): they may shrink but never grow (`node tools/check.mjs --sizes` lists the files over budget;
-after wrapping some run `node tools/check.mjs --update-baseline`). `check` also fails if `docs/CODEMAP.md` is stale.
+after wrapping some run `node tools/check.mjs --update-baseline`). `check` also writes the code map anew when it is stale.

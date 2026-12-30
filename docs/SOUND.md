@@ -2,7 +2,9 @@
 
 Everything is made by the browser (WebAudio): no audio files, nothing to load, works from `file://`. Read this before touching `js/audio*.js`.
 
-It is being made again from the ground up, step by step: `docs/SOUND-PLAN.md`.
+The sound was made again from the ground up in December 2026 (owner: everything synthesized, no audio files, as good as it can get). The way: numbers are
+measured on real players and the game builds the sound from them. Still open: lute, harpsichord, cimbalom, gurdy, music box and bell are drawn from theory.
+What a real device makes of it: the last section.
 
 | File | What is in it |
 |---|---|
@@ -85,6 +87,13 @@ The choir is a model (published formants), lute, harpsichord, cimbalom, gurdy, m
 Struck instruments have two takes and two strengths (`!` = struck hard); a held one plays its hard version when its chair says `hard:true`.
 `steady` takes the slow ups and downs out of a held note: players close in tune cancel each other for moments, and so does the seam of the loop
 (it swam by up to 12 dB). A drum follows the measured boom of its skin (`plBody`): modes alone fade too early and leave a smack without a body.
+
+**Why measured** (the old instruments, a saw wave and a filter, against recordings; loudness per band, dB): cello section at 2-4 kHz -39 against -21, the breath
+between a horn's harmonics -73 against -26, a big drum at 250-500 Hz -44 against -18 and .7 s long instead of 5.4. No bow, no breath, no body. The other faults
+of the old sound, to keep out: every note repeated exactly, a harder stroke only louder and not brighter, notes that do not know of each other, one noise
+tail for every room. Limits: a fight starts within 1 s, the numbers of all instruments stay under 200 kB. Numbers show that a sound is *like* the real one,
+never that music is good: that is decided by listening.
+
 Another recorded player: a line in `PLAN` of the script, a line in `PLAYER`, an entry in `INST`.
 
 ## How they play
