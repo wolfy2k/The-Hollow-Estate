@@ -54,12 +54,15 @@ function pkStrikeAct(a,G,V0,R,S){ const t=a.strike*3,n=Math.floor(a.part||0),M=S
  const lift=t>1&&t<2?Math.sin(Math.PI*(t-1)):t>2?Math.sin(Math.PI*(t-2))*.5:0; // the leading foot leaves the ground as he steps
  const lead=g=>({ax:g.ax+step*62,ay:0,fa:-.25*lift*Math.abs(step),up:26*lift*Math.abs(step)});
  const trail=g=>({ax:g.ax-step*58,ay:0,fa:Math.max(0,step)*.42,up:Math.max(0,step)*10});
- const near=nearLeads?lead(G.near):trail(G.near),far=nearLeads?trail(G.far):lead(G.far);
+ const near=nearLeads?lead(G.near):trail(G.near),far=nearLeads?trail(G.far):lead(G.far),on=a.on&&a.on.w>0?a.on:null;
  const reach=Math.max(Math.abs(near.ax),Math.abs(far.ax)),hip=Math.min(V0-m('drop'),Math.sqrt(Math.max(1,(L*.985)**2-reach*reach)));
- near.ay=hip-near.up; far.ay=hip-far.up;
+ near.ay=hip-near.up; far.ay=hip-far.up; let legs=/** @type {any} */({near,far,hip,walk:0,p:0});
+ if(on){ const r=on.run!=null?pkRunAct(on,R):pkGo(on.part,on.go,R),w=on.w; // he strikes on the run (scene-footwork.js)
+  legs={near:pkLegMix(near,r.near,w,0,L),far:pkLegMix(far,r.far,w,0,L),hip:pkLerp(hip,r.hip,w),walk:w*r.walk,p:r.p};
+  x.lean+=(on.run!=null?.1:.02)*w; x.head-=(on.run!=null?.07:0)*w; x.flap+=(on.run!=null?2:.5)*w; }
  x.lean+=m('lean'); x.head+=m('head'); x.flap+=m('flap'); x.pend+=m('pend'); x.swing+=c('swing'); x.farUp=c('far');
  x.held={a:c('a'),up:c('up'),dx:c('dx'),share:K.share,of:K.of};
  if(K.grip){ const h=S.hold.hands[0].ha,[u,v]=S.hold.along,up=c('up')+K.arc*lift; // the weapon goes where the front hand goes
   const g=t>1&&t<2?Math.sqrt(t-1):t>2?1-pkSmooth(t-2):0,s=[K.h.near*g,K.h.far*g]; // the hands close up early in the swing
   Object.assign(x.held,{roll:c('roll'),slip:s,at:[h[0]+u*s[0],h[1]+v*s[0]],to:[h[0]+c('dx')+K.out*lift,h[1]-up]}); }
- return {...G,near,far,hip,x}; }
+ return {...G,...legs,x}; }

@@ -14,7 +14,7 @@ function heroPose(an,cls,t,st){ if(!PK_RIGGED.has(cls)||reducedMotion())return n
  if(won>0&&won<1){ an.winQ=an.winQ??Math.round((an.poseQ||0)*90)/90; an.poseQ=0; an.poseT=t; // from this breath into a new one
   return st.spent?{spent:won,part:an.winQ}:{win:won,part:an.winQ}; }
  an.winQ=undefined;
- if(st.act){ an.poseQ=0; an.poseT=t; return {strike:st.act.at/3,part:st.act.part}; }
+ if(st.act){ an.poseQ=0; an.poseT=t; return {strike:st.act.at/3,part:st.act.part,on:st.act.on}; }
  const dt=clamp(t-(an.poseT??t),0,.1),rate=(IDLE_POSE[cls.replace(PK_NL_SUF,'')]||{rate:1.95}).rate; an.poseT=t;
  an.poseQ=((an.poseQ??(an.phase||0)/6.283)+dt*rate*(st.stun?0:st.dd?1.55:st.afflicted?1.25:1)/6.283)%1;
  return st.hurt>0?{hit:1-st.hurt}:{idle:an.poseQ}; }

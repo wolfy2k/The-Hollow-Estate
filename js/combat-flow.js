@@ -15,18 +15,19 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  const dir=actor.side==='hero'?1:-1;
  // windup: a hero winds up with what he holds, a foe leans back and crouches
  const posed=strikeBegin(actor,kind,hostile?targets[0]:null),quick=posed&&kind==='projectile'?TUNE.ms.letFly:0; // the shot leaves as he lets fly
- const flourishCol=classFlourish(actor,kind);
+ const flourishCol=classFlourish(actor,kind),reach=strikeReach(actor,kind,targets.filter(t=>!t.dead),dir);
+ const early=reach?reach.ms-reach.lunge:0; // a foe out of reach: he winds up on the run
  if(posed)strikeTo(actor,1,TUNE.ms.windup-quick); else{ actor.lean=PORTRAIT?0:-dir*.06; actor.crouch=1; }
  if(kind==='support'||kind==='projectile'){ SFX.cast();
   motes(actor.x,cy(actor),20,actor.side==='hero'?'255,215,140':'190,140,255'); }
- await gsleep(TUNE.ms.windup-quick);
+ await gsleep(TUNE.ms.windup-quick-early);
  actor.lean=PORTRAIT||posed?0:dir*.05; actor.crouch=0;
  const ast=unitStats(actor),fx=skill.fx||{};
  const live=targets.filter(t=>!t.dead);
  // no camera lean: the lunge, recoil and floaters are the motion
  skillOwn(actor,skill,fx); if(fx.hpCost)await gsleep(420); // the price is seen before the blow
  if(quick)await strikeTo(actor,2,quick);
- await skillApproach(actor,skill,live,kind,dir,flourishCol,s);
+ await skillApproach(actor,skill,live,kind,dir,flourishCol,s,reach);
  strikeTo(actor,2.25,900); // he follows through
  for(const [i,t] of live.entries()){ if(t.dead||actor.dead)continue;
   actor.lastBlow=hostile&&!live.slice(i+1).some(x=>!x.dead); // blowOver
@@ -42,11 +43,12 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  endTurn(); }
 /** The blow is struck: he takes his weapon down and goes back to his place. Asked for twice (blowOver), he goes once. */
 function strikeHome(actor){ return actor.homing||(actor.homing=(async()=>{ const posed=!!actor.act;
- strikeTo(actor,3,actor.lunging?TUNE.ms.lungeReturn:TUNE.ms.turnEnd);
- if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
+ if(!actor.lunging)strikeTo(actor,3,TUNE.ms.turnEnd);
+ else if(posed){ actor.lunging=false; await runHome(actor); }
+ else{ const x0=actor.x,y0=actor.y; actor.lunging=false;
   await tween(TUNE.ms.lungeReturn,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
    actor.x=x0+(actor.homeX-x0)*ov;
-   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*(posed?0:14);}); }
+   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*14;}); }
  actor.lean=0; })()); }
 /* Resolve one target hit, miss, damage, stress and status. */
 async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
@@ -92,26 +94,25 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   await strikeBack(t,actor,dmg);
   updateHUD(); await gsleep(TUNE.ms.windup);
 }
+/** Where he goes to strike and how long it takes him ({x, y, lunge, ms}); null: he strikes from where he stands. */
+function strikeReach(actor,kind,live,dir){ const t=live[0],one=kind==='melee'&&live.length===1; if(!t||!one&&kind!=='aoe')return null;
+ const lunge=one?TUNE.ms.lunge:TUNE.ms.aoeLunge,face=actor.act&&actor.act.flip?-dir:dir,by=t.x-dir*clamp(L.spacing*.92,64,118);
+ let x,y;
+ if(one){ x=PORTRAIT?t.x+(actor.x<t.x?-52:52):by;
+  y=PORTRAIT?(actor.act?t.y+UH(actor)*.24:(actor.homeY+t.y)/2+(actor.side==='hero'?18:-18)):t.y; } // a posed hero goes right up to it
+ else if(actor.act){ x=PORTRAIT?live.reduce((n,f)=>n+f.x,0)/live.length-face*26:by; // up to them, past his own front rank
+  y=t.y+(PORTRAIT?UH(actor)*.24:0); }
+ else{ x=actor.x+(PORTRAIT?0:dir*clamp(L.spacing*.8,52,104)); y=actor.y+(PORTRAIT?(actor.side==='hero'?-52:52):0); }
+ return {x,y,lunge,ms:runMs(actor,x,y,lunge)}; }
 /* Lunge, projectile flight, or support bell animation. */
-async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
+async function skillApproach(actor,skill,live,kind,dir,flourishCol,s,reach){
  const face=actor.act&&actor.act.flip?-dir:dir; // the way he cuts
  if(actor.side==='enemy'&&kind!=='support')SFX.foe(actor.key,panAt(actor.x));
- if(kind==='melee'&&live.length===1){ const t=live[0];
-  actor.lunging=true; const x0=actor.x,y0=actor.y;
-  const x1=PORTRAIT?t.x+(actor.x<t.x?-52:52):t.x-dir*clamp(L.spacing*.92,64,118);
-  const y1=PORTRAIT?(actor.act?t.y+UH(actor)*.24:(actor.homeY+t.y)/2+(actor.side==='hero'?18:-18)):t.y; // a posed hero goes right up to it
-  SFX.whoosh(panAt(actor.x)); strikeTo(actor,2,TUNE.ms.lunge);
-  await tween(TUNE.ms.lunge,e=>{actor.x=x0+(x1-x0)*e;
-   actor.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*(PORTRAIT?26:actor.act?0:10);});
+ if(kind==='melee'&&reach){ const t=live[0];
+  await runUp(actor,reach.x,reach.y,reach.ms,reach.lunge,PORTRAIT?26:actor.act?0:10);
   (s.slashes=s.slashes||[]).push({x:t.x-face*26,y:cy(t),t:0,dir:face,col:flourishCol});
   SFX.slash(panAt(t.x));
- } else if(kind==='aoe'){ actor.lunging=true; const x0=actor.x,y0=actor.y;
-  SFX.whoosh(panAt(actor.x)); strikeTo(actor,2,TUNE.ms.aoeLunge);
-  let dx=PORTRAIT?0:dir*clamp(L.spacing*.8,52,104),dy=PORTRAIT?(actor.side==='hero'?-52:52):0;
-  if(actor.act&&live.length){ const t=live[0]; // a posed hero goes right up to them, past his own front rank
-   dx=(PORTRAIT?live.reduce((n,f)=>n+f.x,0)/live.length-face*26:t.x-dir*clamp(L.spacing*.92,64,118))-x0;
-   dy=t.y+(PORTRAIT?UH(actor)*.24:0)-y0; }
-  await tween(TUNE.ms.aoeLunge,e=>{actor.x=x0+dx*e; actor.y=y0+dy*e;});
+ } else if(kind==='aoe'){ if(reach)await runUp(actor,reach.x,reach.y,reach.ms,reach.lunge,0);
   live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-face*26,y:cy(t),t:0,dir:face,col:flourishCol});});
   SFX.slash(panAt(live.length?live[0].x:actor.x));
  } else if(kind==='projectile'&&live.length){
@@ -190,6 +191,7 @@ function skillStatus(skill,t,tst,fx,ast){
 /** Drag (n < 0) or shove a unit along its line (the word stands where it is going). A foe a hero has moved is off its feet and
     stands open (combat-foes.js omenOpen). */
 function shoveUnit(t,n,open){ const r0=rankOf(t); shiftUnit(t,n); if(rankOf(t)===r0)return;
+ t.dragged=true; // he does not walk there (rankStep)
  SFX.drag(panAt(t.x)); floater(t.homeX,fy(t,75),n<0?Tx('DRAGGED'):Tx('SHOVED'),'#bfe3ff',22);
  if(open&&t.side==='enemy')omenOpen(t,true); }
 async function nextRound(){ const C=EXP.combat; if(!C)return;

@@ -66,7 +66,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
   h.breaking=!!h.breaking&&h.stress>=TUNE.stress.resolve;}); // broke on the way home: relief in the village settles it
  const s=scene(); s.errand=null; s.narrSeen={};
  s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.transit=null;
- s.flight=0;s.winded=false;
+ s.flight=0;s.winded=false;s.boarding=false;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
  s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  const te=$('#toast'); if(te)te.className='toast';

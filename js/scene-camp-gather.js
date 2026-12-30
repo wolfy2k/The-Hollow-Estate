@@ -4,6 +4,7 @@
    in rank and file first. The two who go round it walk a step too far, turn and step back up to it; the first of them sets his lantern
    down. Setting out: lantern up, round to the road, and they walk; the land only follows and brings them into line. A turn is always the
    first moment of a step the other way (owner: a painted figure must never be squeezed or spun to turn it).
+   Riding home (campBoard) they leave the fire the same way and make for the carriage while the summary comes up.
    Each hero is held by the ground he stands on (u: px he is ahead of his place in the row, v: his own speed over the ground), so
    his legs (walkPose, by the ground he has walked: campGait) never slide, whatever the land does behind him.
    Classic script (not a module): all js/ files share one global scope
@@ -36,20 +37,23 @@ function campPlace(i,n){
   past:t>0?clamp(VW-L.sprite*.24-x,step*.3,step*(CAMP_ROUND[i]||.5)):0,
   dy:14*(1-inner)-9*inner,k:1+.05*(1-inner)-.04*inner,turned:t>0};
 }
+/** px the whole row stands ahead of its place on the screen. */
+const campOff=s=>s.partyOff*(PORTRAIT?.22:1);
 /** The gathering the party is in now, or null: it marches, fights or stands where no fire burns. */
 function campGathered(){ const g=scene().gather; return g&&g.exp===EXP&&EXP&&!EXP.combat?g:null; }
 /** Hero i of n where he stands now: his place in the row, or on his way to or from the fire. */
 function campHeroPos(i,n){
  const p=partyPos(i),out={x:p.x,y:p.y,scale:p.scale,flip:false},g=campGathered(),m=g&&g.men[i]; if(!m)return out;
  const c=campPlace(i,n); out.x+=m.u; out.y+=c.dy*m.near; out.scale*=1+(c.k-1)*m.near;
- out.flip=m.turned;
+ out.flip=m.turned; if(g.way==='at'&&m.turned)out.x+=Math.max(0,-campOff(scene())); // campGait
  return out;
 }
 /** The walk hero i is on by himself, as walkPose wants it ({d, D} px; alone: he sets off without waiting for those before him), or null:
  *  he stands. */
 function campGait(g,i,n){ const s=scene(),m=g.men[i];
  if(g.way==='out'){ const d=g.trav+m.u-m.from; return s.gait&&d>.01?{d,D:s.gait.D-m.from,run:s.run,alone:true}:null; }
- if(g.way==='at')return s.gait||null; // they come running back to a fire (flightEnds)
+ if(g.way==='at'){ const w=s.gait; if(!w||!m.turned)return w||null; // they come running back to a fire (flightEnds)
+  return s.facing<0&&w.d<w.D-(w.past||0)?{...w,D:w.D-(w.past||0)}:null; } // who looks back at it has no need to turn: he stops there
  if(m.stage===2){ const D=campPlace(i,n).past; return {d:D-m.back,D,alone:true}; }
  if(m.stage)return null; const c=campPlace(i,n); return {d:g.trav+m.u,D:g.dist+c.dx+c.past,run:g.run};
 }
@@ -59,11 +63,12 @@ function campGather(s,dt){ const tr=s.transit,n=partyHeroes().length,coming=tr&&
  let g=campGathered();
  if(g&&g.men.length!==n)g=null;
  if(coming){ if(!g||g.way!=='in'||g.id!==tr.to)g=campParty('in',tr.to,n); g.dist=tr.dist; g.run=!!s.run; } // who ran, runs up to the fire
+ else if(s.boarding&&!tr){ if(g&&g.way!=='out')campSetOut(g,null); }
  else if(!tr&&campOf(EXP.room)&&!EXP.roadLeg){ if(!g||g.way==='out'||g.id!==EXP.room)g=campParty('at',EXP.room,n); }
  else if(g&&tr&&g.way!=='out')campSetOut(g,tr);
  else if(g&&g.tr!==tr)g=null; // that walk is over: the row marches on
  s.gather=g; if(!g||!(dt>0))return;
- const trav=tr?tr.travelled:g.way==='in'?g.dist:0,by=trav-g.trav; g.trav=trav;
+ const trav=tr?tr.travelled:s.boarding?campOff(s):g.way==='in'?g.dist:0,by=trav-g.trav; g.trav=trav;
  const T=dt*s.speed*(s.run?1/TUNE.expedition.runHurry:1);
  g.men.forEach((m,i)=>{ if(g.way==='out')campLeave(g,m,by,dt,T); else campCome(s,g,m,campPlace(i,n),CAMP_WAY[i]||CAMP_WAY[3],by,dt,T); });
  const f=g.men[0]; if(!f)return;
@@ -76,6 +81,12 @@ function campParty(way,id,n){ const at=way==='at',men=[];
   men.push({u:at?c.dx:0,v:0,stage:at?3:0,back:0,near:at?1:0,turned:at&&c.turned,rest:at?1:0,wait:0,from:0,near0:0}); }
  return {exp:EXP,way,id,tr:null,men,trav:0,dist:0,pace:0,run:false,lamp:at?1:0};
 }
+/** Riding home: they take up the lantern, leave the fire as on any other morning and make for the carriage. The land lies still, and the
+ *  summary comes up while they are on their way. */
+function campBoard(){ const s=scene(),exp=EXP; if(reducedMotion())return;
+ const D=PORTRAIT?VW*.9:VW*.5,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)}; s.boarding=true; s.walking=1; s.facing=1;
+ gaitTween(D,e=>{ if(EXP!==exp)return; s.partyOff=s.partyOffT=D*e/(PORTRAIT?.22:1); s.walkPhase=ph0+gaitPhase(D*e);
+  if(!s.ended)stepTick(s,last); },undefined,TUNE.expedition.campSettle).then(()=>{ if(EXP===exp)s.walking=0; }); }
 function campSetOut(g,tr){ g.way='out'; g.tr=tr; g.trav=0;
  g.men.forEach((m,i)=>{ m.from=m.u; m.near0=m.near; m.v=m.stage=0;
   m.wait=(CAMP_WAY[i]||CAMP_WAY[3]).linger; }); }
@@ -99,10 +110,12 @@ function campStep(s,m,go,rem,dt){ const brake=go*2*s.speed; rem=Math.max(0,rem);
  return Math.max(0,rem-m.v*dt); }
 /** One frame of falling back into line: he lingers, turns to the road and catches up with his place in the row. */
 function campLeave(g,m,by,dt,T){ const v0=Math.max(by/dt,0),cruise=gaitSpeed()*T/dt;
- m.rest=Math.max(0,m.rest-T*6); m.wait-=T; if(m.stage===3)return; // in line again
+ m.rest=Math.max(0,m.rest-T*6); m.wait-=T;
+ const near=()=>{ m.near=m.near0*(1-pkSmooth((g.trav+m.u-m.from)/(gaitStepPx()*CAMP_BLEND))); };
+ if(m.stage===3){ near(); return; } // in line again
  if(m.wait>0)m.v=0; // his feet stay where they are, the row moves on
  else{ m.turned=false; // he walks off at a stroll at least, whether the row has caught up with him or not
   m.v+=clamp(clamp(v0-m.u*2.2*T/dt,cruise*.6,cruise*1.25)-m.v,-cruise*T*4,cruise*T*4);
-  if(Math.abs(m.u)<.5&&Math.abs(m.v-v0)<cruise*.1){ m.u=m.near=0; m.stage=3; return; } }
- m.u+=m.v*dt-by; m.near=m.near0*(1-pkSmooth((g.trav+m.u-m.from)/(gaitStepPx()*CAMP_BLEND)));
+  if(Math.abs(m.u)<.5&&Math.abs(m.v-v0)<cruise*.1){ m.u=0; m.stage=3; near(); return; } }
+ m.u+=m.v*dt-by; near();
 }

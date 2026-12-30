@@ -1,4 +1,4 @@
-# js/scene-camp-gather.js · 109 lines
+# js/scene-camp-gather.js · 122 lines
 The party comes to a camp fire and leaves it again. The march breaks up a few steps before the camp: the land eases to rest while
-Consts: CAMP_WAY:13 CAMP_NEAR:15 CAMP_BLEND:15 CAMP_ROUND:16 CAMP_LIFT:17 CAMP_LAMP:17 CAMP_LAMP_AT:18
-Functions: campOf:21 campFireX:23 campPlace:30 campGathered:40 campHeroPos:42 campGait:50 campGather:58 campParty:74 campSetOut:79 campCome:83 campStep:97 campLeave:101
+Consts: CAMP_WAY:14 CAMP_NEAR:16 CAMP_BLEND:16 CAMP_ROUND:17 CAMP_LIFT:18 CAMP_LAMP:18 CAMP_LAMP_AT:19
+Functions: campOf:22 campFireX:24 campPlace:31 campOff:41 campGathered:43 campHeroPos:45 campGait:53 campGather:62 campParty:79 campBoard:86 campSetOut:90 campCome:94 campStep:108 campLeave:112
