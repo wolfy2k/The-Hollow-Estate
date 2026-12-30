@@ -26,6 +26,10 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2026-12-30 · **Tábor veteránů má druhou úroveň** (`2000g`, +5 XP týdně) **a po katastrofě přijde Quartermaster** (3 a víc padlých na jedné výpravě; 6 týdnů vše o 50 % levnější, nebo hned jeden hrdina; `TUNE.visits.who.quarter`).
+  Vynucená porážka u Krakonoše, 80 kampaní (neopatrný a silný hráč po 40), ušetřené týdny do jeho poražení (průměr, 95 %): 4 týdny slev 6,3 [1,3; 11,2], **6 týdnů 10,0 [5,1; 14,5]**, 8 týdnů 10,9, 12 týdnů 11,5; 8 týdnů jen na výbavu 8,9; hrdina z doprovodu 6,3 [1,7; 11,1]; samotný tábor 0.
+  Silný hráč získá víc (14,5), u neopatrného (5,6) to může být náhoda. Celé kampaně od 1. týdne (40 na políčko, 80 týdnů), dnes → obojí: neopatrný mrtvých 3,9 → 3,8, porážek celé party 9 → 9, Krakonoš 35 → 37 ze 40; silný 3,2 → 2,2, 9 → 7, 37 → 40.
+  Hazardér: porážek 54 → 66, Krakonoš 2 → 5 ze 40 (rozdíl v porážkách v mezích náhody). Zkušených v záloze v 30. týdnu 1 → 2. Cena druhé úrovně 1200 / 2000 / 3000 nehraje měřitelnou roli (koupí se kolem 11. týdne).
 - 2026-12-29 · **Z místnosti vedou nejvýš troje dveře dál** a jedny zpět, u věci (nález, poklad, lůžko, boss) nejvýš dvoje (`expedition.maxDoors`, `genMap`; dřív bez omezení, až šestery). Troje mají jen vstup a nejvýš dvě místnosti s nepřáteli. 21 misí × 400 map: 4 a víc dveří
   mělo 11,6 % map, teď žádná; k nejvzdálenější místnosti 4,46 místo 4,39, k prozkoumání 80 % domu 8,09 místo 8,04 kroku, okruhů 2,32 místo 2,56. Kampaně 8 × 60 týdnů: milníky stejné do tří týdnů (důl 16 místo 19, vrchol 27 místo 30), úroveň party na konci 5,0 místo 5,8, padlých 3 místo 2: při 8 bězích v mezích náhody. Mez 2 všude: 4,72 / 8,22 / 1,59. Tabulky níže se nepřeměřovaly.
 - 2026-12-28 · **Místnosti s nepřáteli 36 → 45 %** (`expedition.foeRooms`, v misích od 8 místností většinou o jednu víc; The Pilgrim Steps a The Weather Crosses zůstávají na třech, jinak by přišly o poklad nebo kříž). Proti hře z prvního testu (`0b2cd2a`), stejný bot, 80 kampaní × 60 týdnů na políčko,
