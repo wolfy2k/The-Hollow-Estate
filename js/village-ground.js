@@ -29,7 +29,7 @@ function* vGroundPlan(key,geo,houses){ const cv=document.createElement('div'); c
  const trees=vForestTrees(geo),lands=vLandItems(geo); yield;
  const side=vRoadSideItems(geo);
  yield* vTreesAhead([...trees,...side,...lands,...items].filter(d=>d.t==='tree').map(d=>d.k));
- const all=[...trees,...side,...lands,...vWallItems(geo),...villageFell(geo),...items.filter(d=>!d.flat)];
+ const all=[...trees,...side,...lands,...vWallItems(geo,items),...villageFell(geo),...items.filter(d=>!d.flat)];
  const len=geo.portrait?geo.H:geo.W,sheets=/** @type {any[]} */([]);
  for(let a=0;a<len;a+=VGROUND.sheet)sheets.push({a,b:Math.min(len,a+VGROUND.sheet+VGROUND.over),done:false});
  const lamps=items.filter(d=>d.t==='lamp').map(d=>[d.x,d.y,!!d.torch]),well=items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x,d.y])[0];

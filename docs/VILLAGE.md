@@ -196,9 +196,16 @@ Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, nu
 Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of
 `TUNE.growth.stages` whose charters (`G.village.owned`) and upgrade levels (each house counts at most 3) are both reached; it never goes back.
 `villageGrowthCheck()` (`js/village-growth.js`) toasts a new stage once (`G.stageSeen`; old saves take their stage silently).
-- `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail), lane surface (mud / cobble / paved).
+- `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail).
   The Hamlet's lamps are torches (`vTorch`, `.vlamp-glow.torch`). `villageSig()` ends in `#g<stage>`, so the decor and terrain re-roll on a change.
   Stage 1 is the look the village had before stages. Dev: `?fixture=village&stage=0|1|2` forces a stage (all houses stay standing).
+- **Between the stages** (owner 2026-12-30: the village grows a little with every house and upgrade, not in two jumps). `villageGrowth()` runs 0 to 2
+  (1 = just a Village, 2 = the Town) from `villageBuilt()`: charters and capped upgrade levels, never weeks. It drives the **lamps** (one by one up to the next cap) and the
+  **lanes** (`js/village-streets.js`): mud, cobbles that spread from the Road Gate from .3 on, whole at 1, then setts with a kerb the same way until every street is
+  paved at 2; trodden snow beside them; the **square at the well** at 1.5 (11 levels). Every stone draws its random numbers whether it is laid or not, so stones are added and none moves.
+  The **wall** follows `villageWallWork()`: **the start keeps its ruin, no builders there** (owner: "starting point wall should be really as it was ... construction should be added
+  later"); the mending starts with the 4th charter and the 1st level, done at the Village; then the battlements, done at the Town, which brings the towers and their flags. A scaffold (`vWallSite`) stands
+  where the work is. A forced stage (`&stage=`) shows a stage with nothing in between; `&levels=N` hands out N upgrade levels one by one (`?fixture=village&levels=11`).
 - **The wall** (`js/village-wall.js`, owner 2026-12-27) joins the Road Gate and runs into the woods on both sides: Hamlet = what time left of it (`VRUIN`: gaps, fallen
   stones), Village = mended, low, with piers, Town = higher, battlements and two towers (cut at runtime out of the gate's own picture, `VTOWER`). Painted into the terrain, no rule reads it,
   nothing to tap. Upright it is seen from the front (`vWallAcross`), sideways from above and outside (`vWallAlong`). The open ground along it (`VSTYLE.wallClear`) is the same at every
@@ -224,6 +231,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-trees.js` | the kinds of trees, baked once, and the rules of the forest: what grows where, how much snow |
 | `js/village-art.js` | gate/camp/rumour piece markup, the shadow under things (`vFoot`), bushes, lit windows (`VWIN`) |
 | `js/village-craft.js` | the hand the small things are drawn with: ink, wood, stone, iron, snow, fire (`vk*`) |
+| `js/village-streets.js` | what the lanes are made of (mud, cobbles, setts), trodden snow, the square at the well |
 | `js/village-items.js` | what always stands there: lamps, torches, fire baskets, walls and fences, well, props, crosses by the road |
 | `js/village-week-art.js` | the pictures of what comes and goes (`VWEEK_ART`) |
 | `js/village-horse.js` | the draft horse at the Stagecoach |

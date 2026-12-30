@@ -52,8 +52,8 @@ const VSTYLE={
  houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
  forestStep:.56, forestDark:[-.52,.14], maxFences:4, torchGlow:.4, // forestDark: openness (vClearing) where the ground is black, and snow
  // per village stage (0 Hamlet, 1 Village = the look before stages, 2 Town): caps and kinds only; fences: 0 stone, 1 iron, 2 split-rail
- stage:[{lamps:4,props:1,walkers:5,fences:[2],lane:'mud'},{lamps:7,props:2,walkers:8,fences:[0,1,2],lane:'cobble'},
-  {lamps:10,props:3,walkers:10,fences:[0,1],lane:'paved'}],
+ // (the lamps in between come one by one: villageGrowth; the lanes: village-streets.js; the wall: village-wall.js)
+ stage:[{lamps:4,props:1,walkers:5,fences:[2]},{lamps:7,props:2,walkers:8,fences:[0,1,2]},{lamps:10,props:3,walkers:10,fences:[0,1]}],
  // worksite plots (docs/PLAN-WORKSITES.md): two 2x2 squares in the forest; u = a camp's road position + du, v = across the road
  // (+ south/right, - north/left); an unbuilt plot is plain forest; a built one gets a small
  // clearing, plotClearR, so the site stays among the trees
@@ -90,12 +90,22 @@ function villageData(){
  for(const id in houses)if(!own.includes(id))own.push(id);
  const job=vJobClean(gv&&gv.job,houses,sh),done=gv&&gv.done&&(houses[gv.done.id]||worksData().sites[gv.done.id])?gv.done:null;
  G.village={houses,grid:VGRID,owned:own,...(job?{job}:{}),...(done?{done}:{})}; return G.village; }
+/** What the stages count: charters ever paid (`own`) and upgrade levels of all houses together (`lv`, at most 3 of each house). */
+const villageBuilt=()=>({own:villageData().owned.length,lv:Object.values(G.upgrades).reduce((a,n)=>a+Math.min(n,3),0)});
 /** Village stage 0 Hamlet / 1 Village / 2 Town: the highest whose charters and (capped) upgrade levels are reached. Never goes back. */
 /** Dev fixtures only (?fixture=village&stage=N): show a stage whatever the campaign has built. */
 let _vStageForce=null;
 function villageStage(){ if(_vStageForce!==null)return _vStageForce;
- const own=villageData().owned.length,lv=Object.values(G.upgrades).reduce((a,n)=>a+Math.min(n,3),0);
- let s=0; TUNE.growth.stages.forEach((st,i)=>{ if(own>=st.charters&&lv>=st.levels)s=i; }); return s; }
+ const {own,lv}=villageBuilt(); let s=0; TUNE.growth.stages.forEach((st,i)=>{ if(own>=st.charters&&lv>=st.levels)s=i; }); return s; }
+/** How far the village has come without jumps, 0 to 2 (1 = just a Village, 2 = the Town): every house and level moves it on.
+ *  The lamps and the lanes follow it. */
+function villageGrowth(){ const s=villageStage(); if(_vStageForce!==null||s>1)return s;
+ const {own,lv}=villageBuilt(),[,V,T]=TUNE.growth.stages;
+ return s+Math.min(.99,s?(lv-V.levels)/(T.levels-V.levels):(Math.min(1,own/V.charters)+Math.min(1,lv/V.levels))/2); }
+/** How much of the next wall stands, 0 to 1, from the Road Gate outwards. The Hamlet leaves its ruin alone at first (owner 2026-12-30):
+ *  the builders start only with the fourth charter and the first upgrade. In the Village they raise the mended wall to the Town's. */
+function villageWallWork(){ const s=villageStage(); if(_vStageForce!==null||s>1)return 0; if(s)return villageGrowth()-1;
+ const {own,lv}=villageBuilt(),V=TUNE.growth.stages[1]; return clamp(Math.min((own-3)/(V.charters-3),lv/V.levels),0,1); }
 /** Has this building been paid for once (its charter survives demolition)? */
 function villageOwned(id){ return villageData().owned.includes(id); }
 /** Gold to raise a building now: free once owned, else its VBUILD cost. */
@@ -128,7 +138,8 @@ function vFirstSpot(id){ const h=villageSites(),[sw,sh]=id?vSize(id):[2,2]; let 
 function villageRichness(){ return Object.keys(villageHouses()).length+Object.values(G.upgrades).reduce((a,b)=>a+b,0); }
 /** Layout signature: the decoration seed (same layout and richness = same decoration). */
 function villageSig(){ const h=villageSites();
- return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')+'#'+villageRichness()+'#g'+villageStage(); }
+ const {own,lv}=villageBuilt(),at=Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';');
+ return `${at}#${villageRichness()}#g${villageStage()}.${own}.${lv}`; }
 /** Small text on a map label: one count of what can be done in THAT house now (t '' = nothing); `warn` = urgent (red).
     The Road Gate uses id 'gate'. Affordable house upgrades are a separate ◆ mark (villageUpMark). */
 function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t:'');
