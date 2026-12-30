@@ -104,7 +104,7 @@ function heroHeadHTML(h,n,{step='heroStep',back='rosterBack',all=Tx('All heroes'
  return `<div class="hp-head">${uiBtn({label:`‹ ${all}`,act:back,flat:true,cls:'ros-back',
    aria:Tx('Back to the list')})}${nav}
    ${heroFigHTML(h)}<div class="hp-name"><h3>${esc(h.name)}</h3>
-   <span class="hp-cls">${c.name} · <span class="hp-lv">${
+   <span class="hp-cls">${c.name}<span class="hp-dot"> · </span><span class="hp-lv">${
      Tx('Level {level} {levelBars}',{level:shownLevel(h),levelBars:levelBars(shownLevel(h),maxHeroLevel()+1)})}</span></span></div>
    <div class="hp-sum">${more}<p class="small">${c.desc}</p><div class="pg-tags">${heroTags(h)}</div>
     <div class="hp-bars">${pgHp(h)}${pgStress(h,null,false,stressSay())}</div></div></div>`; }

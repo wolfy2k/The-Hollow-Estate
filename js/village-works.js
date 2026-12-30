@@ -5,11 +5,11 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** Plot centres in world cells, per orientation (static: they never depend on progress). */
+/** Plot centres in world cells, per orientation (static: they never depend on progress), and the neck of open ground towards the road. */
 const _vPB=new Map();
 function vPlotBase(portrait){ if(_vPB.has(portrait))return _vPB.get(portrait);
  const g={portrait},out=VSTYLE.plots.map(p=>{ const u=vCampU(p.camp)+p.du,rw=VMID+vRoadWave(u);
-  const [x,y]=vPt(g,u,rw+p.v); return {x,y}; });
+  const [x,y]=vPt(g,u,rw+p.v),neck=vPt(g,u+.5,rw+p.v*.58); return {x,y,neck}; });
  _vPB.set(portrait,out); return out; }
 /** The plots of this layout: position, and whether the forest there has been cleared (worksCleared). */
 function vPlotSpots(geo){ const cl=G?worksCleared():[];

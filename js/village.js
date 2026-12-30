@@ -36,21 +36,23 @@ function villageGeo(){
 // a level picture may override (key '<id>-<n>'); 0 = none: guild levels 0, 1, 3 draw no chimney,
 // sanitarium-3 has painted smoke
 const VSMOKE={smith:30,tavern:46,sanitarium:66,archive:42,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
-/** Sideways the plates are wider than the houses: slide a house's plate the shortest way that clears the gate, camps and neighbours. */
-function villageLabelsApart(){ const w=$('#vworld'); if(!w||w.closest('.vport'))return;
+/** Plates are wider than the houses (sideways, or with large text): slide a house's plate the shortest way that clears the gate, camps
+ *  and neighbours and stays on the map. */
+function villageLabelsApart(){ const w=$('#vworld'); if(!w)return;
  const cs=+w.dataset.cs,wr=w.getBoundingClientRect(),z=UI.vZoom||1;
- const min=villageGeo().crop+3,els=$$('#vworld :is(.vh,.vws) .vl');
+ const min=villageGeo().crop+3,max=wr.width/z-3,els=$$('#vworld :is(.vh,.vws) .vl');
  const box=e=>{ const b=e.getBoundingClientRect(); return [b.left-wr.left,b.top-wr.top,b.right-wr.left,b.bottom-wr.top].map(v=>v/z); };
  els.forEach(e=>{ e.style.translate=''; }); const put=$$('#vworld :is(.vgate,.vcamp,.vloc) .vl').map(box),tries=[];
  for(let x=-1.1;x<=1.101;x+=.1)for(const y of [0,.12,.24,-.12,-.24])tries.push([x*cs,y*cs]);
  tries.sort((a,b)=>Math.hypot(a[0],a[1]*1.6)-Math.hypot(b[0],b[1]*1.6));
  els.map(e=>[e,box(e)]).sort((a,b)=>a[1][0]-b[1][0]).forEach(([e,b])=>{
   const at=([x,y])=>[b[0]+x,b[1]+y,b[2]+x,b[3]+y],ok=t=>{ const q=at(t);
-   return q[0]>=min&&!put.some(o=>q[0]<o[2]+3&&q[2]>o[0]-3&&q[1]<o[3]+1&&q[3]>o[1]-1); };
+   return q[0]>=min&&q[2]<=max&&!put.some(o=>q[0]<o[2]+3&&q[2]>o[0]-3&&q[1]<o[3]+1&&q[3]>o[1]-1); };
   const t=tries.find(ok)||[0,0]; put.push(at(t)); if(t[0]||t[1])e.style.translate=`${t[0].toFixed(1)}px ${t[1].toFixed(1)}px`; }); }
 /** A house stands right below this one (no lane between): the label stays over its roof. */
-function villageLow(id,pos){ const w=vSize(id)[0],y=pos[1]+vSize(id)[1]; return Object.entries(villageHouses()).some(([o,q])=>o!==id
- &&q[1]>pos[1]&&q[1]<=y&&q[0]<pos[0]+w+1&&q[0]+vSize(o)[0]>pos[0]-1); }
+function villageLow(id,pos){ const w=vSize(id)[0],y=pos[1]+vSize(id)[1],at=villageHouses();
+ if((villageWaiting(at)[id]||[]).length)return true;
+ return Object.entries(at).some(([o,q])=>o!==id&&q[1]>pos[1]&&q[1]<=y&&q[0]<pos[0]+w+1&&q[0]+vSize(o)[0]>pos[0]-1); }
 function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageJobSub(id,villageSub(id)),up=villageUpMark(id);
  const rest=villageRestLine(id),job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
  const sx=site?0:vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';

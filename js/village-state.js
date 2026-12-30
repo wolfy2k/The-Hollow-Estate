@@ -55,7 +55,7 @@ const VSTYLE={
  // worksite plots (docs/PLAN-WORKSITES.md): two 2x2 squares in the forest; u = a camp's road position + du, v = across the road
  // (+ south/right, - north/left); an unbuilt plot is plain forest; a built one gets a small
  // clearing, plotClearR, so the site stays among the trees
- plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotClearR:1.15,
+ plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotClearR:1.15, plotNeckR:.45,
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
  // open ground along the wall beside the Road Gate (village-wall.js), sideways / upright: middle and depth along the road, half length
  wallClear:[{u:VE+.6,deep:.45,half:3.1},{u:VE+1.2,deep:.75,half:3.2}],

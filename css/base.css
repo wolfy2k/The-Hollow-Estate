@@ -97,7 +97,7 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 .btn-tile.trk-worn{background:var(--cell-hi);border-color:var(--bar-line)}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}
-.btn-group>.btn{flex:1 1 auto;min-width:0;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
+.btn-group>.btn{flex:1 1 auto;min-width:min-content;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
 .btn-group>.btn+.btn{border-left-color:var(--bar-rule)}
 /* .btn-list: a menu, one full-width cell under another */
 .btn-list{display:flex;flex-direction:column;margin:10px calc(-1*var(--mp)) 0;border-top:1px solid var(--bar-rule)}

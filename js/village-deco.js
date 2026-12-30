@@ -106,7 +106,8 @@ function villageDecor(houses,portrait,rich,seed){
     A painting asks about tens of thousands of points, so the open places are looked up once, here, and only the near ones measured. */
 function vClearing(geo){ const at=(u,v,r)=>[...vPt(geo,u,v),r],camps=/** @type {number[][]} */([]);
  const spots=[at(VE+.5,VMID,2.05),at(V_FIRE[0],V_FIRE[1],1.35),...vLocClear(geo.portrait),
-  ...vPlotSpots(geo).filter(p=>p.cleared).map(p=>[p.x,p.y,VSTYLE.plotClearR])]; // cleared plots: the one place the forest changes
+  // cleared plots: the one place the forest changes (with the neck, or a sliver of treeless wood stays beside the road)
+  ...vPlotSpots(geo).filter(p=>p.cleared).flatMap(p=>[[p.x,p.y,VSTYLE.plotClearR],[...p.neck,VSTYLE.plotNeckR]])];
  const lands=[],land=k=>lands[k]===undefined?lands[k]=vLandSpot(geo.portrait,k)||0:lands[k];
  const camp=k=>camps[k]||(camps[k]=at(vCampU(k),VMID+vRoadWave(vCampU(k)),VSTYLE.campClearR));
  // the open ground of a round place with a wavy rim, if there is more of it than c
