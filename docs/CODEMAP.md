@@ -54,7 +54,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-construct.js (60) // scaffolding, the new one rising out of it, then the scaffolding drops away (CSS in css/village.css, "Construction").
 - js/village-figures.js (349) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
 - js/village-stride.js (54) How the map village's little people move without costing a repaint: the breath of a figure (js/village-figures.js) is a layer over
-- js/village-life.js (265) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
+- js/village-fire.js (81) The fire outside the Road Gate, where the heroes gather. It grows with the village (owner 2026-12-30): a few sticks in the snow, a
+- js/village-life.js (242) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 - js/village-horse.js (108) The draft horse that waits at the Stagecoach: standing, facing right, 120 x 104, its hooves at 96. Mane, blanket and harness, snow on
 - js/village-folk.js (66) (tap = hero page), resting heroes wait by the house they rest in, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-doings.js (130) What people in the map village stop to do on their way: two meet and talk, somebody draws water at the well, reads the Notice Board,
@@ -207,7 +208,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-road.js (80) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (205) "skills"): numbers, messages, headings, names, gold, choices, rows and portraits, the ways to close a window. The words themselves: tools/texts.mjs.
 - dev/dev-skills.js (156) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1966) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1969) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (291) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (295) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
@@ -221,4 +222,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/DESIGN-ECONOMY.md 4a): the Work / For / Stress limit rows:858 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:868 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 28165 lines in 183 files.
+Total JS: 28223 lines in 184 files.

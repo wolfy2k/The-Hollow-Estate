@@ -455,10 +455,10 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 .vcamp-watch.flip{left:62%;transform:translateX(-50%) scaleX(-1)}
 .vcamp-watch svg{display:block;width:100%;height:100%;overflow:visible}
 @keyframes vfire{0%,100%{opacity:.78;transform:translate(-50%,-50%) scale(.96)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}72%{opacity:.68;transform:translate(-50%,-50%) scale(.93)}}
-/* the campfire beside the Road Gate (js/village-life.js villageFireHTML): anchored at its ground centre */
+/* the campfire beside the Road Gate (js/village-fire.js villageFireHTML): anchored at its ground centre, --fk its light, larger as the village grows */
 .vgfire{position:absolute;width:0;height:0;pointer-events:none}
 .vgfire svg{position:absolute;left:calc(var(--cs)*-.31);top:calc(var(--cs)*-.381);width:calc(var(--cs)*.62);height:calc(var(--cs)*.465);overflow:visible}
-.vgfire-glow{position:absolute;left:0;top:calc(var(--cs)*-.12);width:calc(var(--cs)*1.5);height:calc(var(--cs)*.95);transform:translate(-50%,-50%);
+.vgfire-glow{position:absolute;left:0;top:calc(var(--cs)*-.12);width:calc(var(--cs)*1.5*var(--fk,1));height:calc(var(--cs)*.95*var(--fk,1));transform:translate(-50%,-50%);
  border-radius:50%;
  background:radial-gradient(circle,rgba(255,186,90,.62),rgba(255,120,40,.2) 50%,transparent 74%);animation:vfire 2.3s ease-in-out infinite}
 /* a boss is beaten (js/village-mood.js): the same fire, built high */

@@ -1235,6 +1235,9 @@
             const well = all.filter(o => o.t === 'prop' && o.k === 4).map(o => o.x + ',' + o.y).join(); if (was && well !== was.well) return `${n} houses, ${lv} upgrades: the well moved`;
             if ((n < 6 || lv < 2) && (new1 || sites || w.some(o => o.stage))) return `${n} houses, ${lv} upgrades: the masons are at the ruin already`;
             if (n === 6 && lv === 2 && (!new1 || sites !== 2)) return `the work on the wall does not start: ${new1} pieces, ${sites} scaffolds`;
+            const fire = villageFireStep(); // sticks, stones, kettle, hearth, great fire
+            if (fire !== (villageStage() ? villageStage() + 2 : n > 6 ? 2 : n > 3 ? 1 : 0)) return `${n} houses, ${lv} upgrades: fire ${fire}`;
+            if (!villageFireHTML(villageGeo()).includes(`data-step="${fire}"`)) return `fire ${fire} is not drawn`;
             const stakes = w.filter(o => o.stakes).length, heap = w.filter(o => o.heap).length; // the third house: the stones; then a gap with each
             if (lv < 2 && stakes !== clamp(n - 3, 0, VGAPS.length)) return `${n} houses: ${stakes} gaps are staked`;
             if (heap !== (n > 2 && !villageStage() ? 1 : 0) || (villageStage() && stakes)) return `${n} houses, ${lv} upgrades: ${heap} heaps, ${stakes} stakes`;

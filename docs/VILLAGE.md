@@ -208,6 +208,8 @@ Today: Village = 6 charters and 4 levels, Town = 9 and 18. Supplies, Graveyard, 
   `villageStakes()`: with the 3rd charter the fallen stones are gathered in a heap by the gate, the 4th to 7th each close one gap of the ruin with stakes (`VGAPS`); the growth itself is .6 buildings (3rd to 9th),
   .4 upgrades. Stone starts with the 2nd level (6 charters), done at the Village; then the battlements, done at the Town, which brings the towers and their flags. A scaffold (`vWallSite`) stands
   where the work is. A forced stage (`&stage=`) shows a stage with nothing in between; `&levels=N` hands out N upgrade levels one by one, `&houses=N` keeps the first N houses (`?fixture=village&houses=5&levels=1`).
+  **The fire outside the gate** (`villageFireStep`): sticks at the start, a ring of stones with 4 charters, a kettle on a tripod with 7, a walled hearth in the Village, a great fire in an iron basket in the Town;
+  its pool of light grows along (`--fk`). After a boss each of them burns high (`.feast`).
 - **The wall** (`js/village-wall.js`, owner 2026-12-27) joins the Road Gate and runs into the woods on both sides: Hamlet = what time left of it (`VRUIN`: gaps, fallen
   stones), Village = mended, low, with piers, Town = higher, battlements and two towers (cut at runtime out of the gate's own picture, `VTOWER`). Painted into the terrain, no rule reads it,
   nothing to tap. Upright it is seen from the front (`vWallAcross`), sideways from above and outside (`vWallAlong`). The open ground along it (`VSTYLE.wallClear`) is the same at every
@@ -242,6 +244,7 @@ Today: Village = 6 charters and 4 levels, Town = 9 and 18. Supplies, Graveyard, 
 | `js/village-ground.js` | the ground as a row of sheets: when each is painted, kept, painted anew |
 | `js/village-lands.js` | the land of each region by the road, the camps |
 | `js/village-weekly.js` | what differs from one week to the next, the cloth or wreath on the Road Gate |
+| `js/village-fire.js` | the heroes' fire outside the gate, in five steps (`VFIRE`, `villageFireStep`) |
 | `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
 | `js/village-stride.js` | walk strips (16 poses) and breath layers of the figures |
 | `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |
