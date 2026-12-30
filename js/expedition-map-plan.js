@@ -118,7 +118,7 @@ function planView(){ const out=summitOn(),rooms=EXP.map.rooms.map(r=>({no:r.id,x
  return {...V,out,rooms,ways:EXP.map.edges.map(/** @param {number[]} e */([a,b])=>out?planTrail(V.at[a],V.at[b],a+b):planHall(V.at[a],
   V.at[b],V))}; }
 const planKey=()=>[EXP.missionId,EXP.lookSeed,EXP.map.rooms.map(r=>r.x.toFixed(2)).join(),summitOn()&&!!vSnowReady()].join('|');
-function* planSteps(V,key){ if(V.out){ vTreeCache(); yield; } const land=planCanvas(V);
+function* planSteps(V,key){ const land=planCanvas(V);
  yield* V.out?planRidge(land.c,V,V.rooms,V.ways):planHouse(land.c,V,V.rooms,V.ways,planFloor(place().narr)); yield;
  return Object.assign(_plan,{key,land:land.cv,dusk:planDusk(land.cv,V,V.out),lit:planCanvas(V).cv,mask:planCanvas(V).cv,cv:null,
   lightKey:''}); }

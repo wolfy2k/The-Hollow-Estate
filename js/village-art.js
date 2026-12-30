@@ -1,11 +1,10 @@
 /* The Hollow Estate · js/village-art.js
    Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
-   pre-baked nocturnal Bohemian spruces & winter birches, and hand-inked high-angle village props
+   and hand-inked high-angle village props
    (wrought-iron street lanterns, 3/4 horizontal & vertical fences/walls, rock outcrops, woodpiles, barrels, mileposts).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-let _vTrees=null;
 function vSnowCame(){ if(typeof _vTer!=='undefined')_vTer=null;
  if(typeof UI!=='undefined'&&UI.screen==='hub'&&$('#vworld'))renderVillage(); }
 /** The snow sheet of the village ground and the road map; null while it is still coming. */
@@ -23,68 +22,6 @@ function villageRumourArt(){
 function vFoot(c,x,y,rx,ry,a=.5,rgb='3,7,14'){ c.save(); c.translate(x,y); c.scale(1,ry/rx); const g=c.createRadialGradient(0,0,0,0,0,rx);
  g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(.45,`rgba(${rgb},${a*.62})`); g.addColorStop(1,`rgba(${rgb},0)`);
  c.fillStyle=g; c.fillRect(-rx,-rx,2*rx,2*rx); c.restore(); }
-/** Bake one high-angle snow-laden Bohemian spruce onto an offscreen canvas (inked dark boughs + moonlit snow pillows). */
-function vBakePine(v){
- const W=156,H=214,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
- const g=cv.getContext('2d'),rnd=villageRng(villageHash('vpine'+v)),cx=78,by=190,lean=(rnd()-.5)*9;
- vFoot(g,cx+8,by+3,60,19,.6);
- const tg=g.createLinearGradient(cx-6,0,cx+6,0); tg.addColorStop(0,'#2e221c'); tg.addColorStop(1,'#080b13');
- g.fillStyle=tg; g.beginPath(); g.moveTo(cx-6.5,by+2); g.lineTo(cx-1.5+lean,28); g.lineTo(cx+1.5+lean,28); g.lineTo(cx+6.5,by+2); g.fill();
- const rows=9+(v%2),asL=.85+rnd()*.3,asR=.85+rnd()*.3;
- for(let i=0;i<rows;i++){
-  const f=i/(rows-1),ty=by-8-f*150+(rnd()-.5)*4,bx=cx+lean*f;
-  const sL=(57-f*44)*asL*(.82+rnd()*.28),sR=(57-f*44)*asR*(.82+rnd()*.28),dr=17+(1-f)*18;
-  const fg=g.createLinearGradient(bx-sL,ty-dr*.6,bx+sR,ty+dr*.85);
-  fg.addColorStop(0,'#21415a'); fg.addColorStop(.46,'#0d2236'); fg.addColorStop(1,'#040913');
-  g.fillStyle=fg; g.strokeStyle='rgba(4,8,15,.88)'; g.lineWidth=1.6; g.lineJoin='round';
-  g.beginPath(); g.moveTo(bx,ty-dr*.78);
-  for(let j=1;j<=4;j++){ const k=j/4,px=bx-sL*k,py=ty-dr*.45+dr*1.05*Math.pow(k,1.2)+(rnd()-.5)*4;
-   g.lineTo(px+4*(1-k),py-3.5); g.lineTo(px,py); }
-  for(let j=3;j>=-3;j--){ const k=j/4,px=bx-k*(k>0?sL:sR)*.9,py=ty+dr*(.48+.24*Math.cos(k*1.5))+(rnd()-.5)*4;
-   g.lineTo(px,py+3.2); g.lineTo(px+2.5,py-2); }
-  for(let j=4;j>=1;j--){ const k=j/4,px=bx+sR*k,py=ty-dr*.45+dr*1.05*Math.pow(k,1.2)+(rnd()-.5)*4;
-   g.lineTo(px,py); g.lineTo(px-4*(1-k),py-3.5); }
-  g.closePath(); g.fill(); g.stroke();
-  if(i===0&&rnd()<.3)continue;
-  const pL=sL*(.58+rnd()*.26),pR=sR*(.36+rnd()*.28),sg=g.createLinearGradient(bx-pL,ty-dr*.72,bx+pR,ty+dr*.32);
-  sg.addColorStop(0,'rgba(232,244,255,.92)'); sg.addColorStop(.56,'rgba(154,186,220,.62)'); sg.addColorStop(1,'rgba(82,112,148,0)');
-  g.fillStyle=sg; g.beginPath(); g.moveTo(bx-1,ty-dr*.75);
-  g.quadraticCurveTo(bx-pL*.58,ty-dr*.3,bx-pL,ty+dr*.22); g.quadraticCurveTo(bx-pL*.42,ty+dr*.06,bx-2,ty+dr*.13);
-  g.quadraticCurveTo(bx+pR*.42,ty+dr*.05,bx+pR,ty+dr*.17); g.quadraticCurveTo(bx+pR*.45,ty-dr*.32,bx-1,ty-dr*.75);
-  g.closePath(); g.fill();
- }
- return cv; }
-/** Bake a gnarled bare winter birch sprite for clearing fringes and village corners. */
-function vBakeBirch(v){
- const W=128,H=178,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
- const g=cv.getContext('2d'),rnd=villageRng(villageHash('vbirch'+v)),cx=64,by=161,bend=(v%2?-1:1)*(9+v*3);
- vFoot(g,cx+6,by+1,27,8,.5);
- const tx=f=>cx+bend*Math.pow(f,1.35)+Math.sin(f*4+v)*3.5;
- const tg=g.createLinearGradient(cx-8,0,cx+8,0);
- tg.addColorStop(0,'#d4e4f4'); tg.addColorStop(.48,'#7089a4'); tg.addColorStop(1,'#172335');
- g.fillStyle=tg; g.strokeStyle='rgba(5,9,16,.86)'; g.lineWidth=1.4; g.beginPath(); g.moveTo(cx-5.5,by);
- for(let s=1;s<=12;s++){ const f=s/12,r=5.2*(1-f*.75); g.lineTo(tx(f)-r,by-f*126); }
- for(let s=12;s>=0;s--){ const f=s/12,r=5.2*(1-f*.75); g.lineTo(tx(f)+r,by-f*126); }
- g.closePath(); g.fill(); g.stroke();
- g.fillStyle='rgba(8,14,24,.74)';
- for(let s=1;s<18;s++){ const f=s/21,bw=2.2+rnd()*3.2; g.fillRect(tx(f)-bw*.5,by-f*126,bw,1.4); }
- const br=(x0,y0,a,l,lw,d)=>{ if(!d||l<7)return;
-  const mx=x0+Math.cos(a)*l*.5,my=y0+Math.sin(a)*l*.5-2.5,x1=x0+Math.cos(a)*l,y1=y0+Math.sin(a)*l;
-  g.strokeStyle=d>1?'rgba(16,26,40,.9)':'rgba(44,62,86,.74)'; g.lineWidth=lw; g.lineCap='round';
-  g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo(mx,my,x1,y1); g.stroke();
-  if(d>2){ g.strokeStyle='rgba(222,238,254,.62)'; g.lineWidth=lw*.46;
-   g.beginPath(); g.moveTo(x0,y0-1); g.quadraticCurveTo(mx,my-1,x1,y1-1); g.stroke(); }
-  br(x1,y1,a-.44-(rnd()-.5)*.2,l*.7,lw*.66,d-1); br(x1,y1,a+.42+(rnd()-.5)*.2,l*.66,lw*.64,d-1); };
- for(const [f,a,l] of [[.45,-2.35,28],[.58,-.75,30],[.74,-2.15,26],[.88,-1.05,24],[.98,-1.6,20]])
-  br(tx(f),by-f*126,a,l,2.4,4);
- return cv; }
-function vTreeCache(){
- if(_vTrees)return _vTrees;
- _vTrees={pines:[0,1,2,3,4,5].map(vBakePine),birch:[0,1,2].map(vBakeBirch)};
- return _vTrees; }
-function vDrawTree(c,x,y,s,k){
- const T=vTreeCache(),bir=k>=6,sp=bir?T.birch[k%3]:T.pines[k%6],h=1.38*s,w=h*(sp.width/sp.height);
- c.drawImage(sp,x-w*.5,y-h*.9,w,h); }
 /** Wrought-iron Bohemian street lantern on a snow-dusted stone plinth with scroll bracket and warm four-pane glass. */
 function vLamp(c,x,y){
  vFoot(c,x+.05,y+.015,.27,.09,.6);
