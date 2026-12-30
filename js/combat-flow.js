@@ -9,7 +9,7 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  C.phase='anim'; C.selSkill=null; s.selTargetUid=null; hint(''); updateHUD();
  if(skill.sweep)targets=validTargets(actor,skill); // whichever foe was tapped
  targets=recSkill(skill,targets);
- spendSkill(actor,skill);
+ spendSkill(actor,skill); actor.homing=null;
  const hostile=skill.to!=='ally'&&skill.to!=='self'&&skill.to!=='allA';
  const kind=skillKind(actor,skill);
  const dir=actor.side==='hero'?1:-1;
@@ -28,22 +28,26 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  if(quick)await strikeTo(actor,2,quick);
  await skillApproach(actor,skill,live,kind,dir,flourishCol,s);
  strikeTo(actor,2.25,900); // he follows through
- for(const t of live){ if(t.dead||actor.dead)continue;
+ for(const [i,t] of live.entries()){ if(t.dead||actor.dead)continue;
+  actor.lastBlow=hostile&&!live.slice(i+1).some(x=>!x.dead); // blowOver
   await skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir);
  }
+ actor.lastBlow=false;
  if(fx.moveSelf)shiftUnit(actor,fx.moveSelf);
  if(fx.killCalm&&live.some(t=>t.dead)){ C.heroes.forEach(h=>{ if(!h.dead)h.hero.stress=Math.max(0,h.hero.stress-fx.killCalm); });
   sayOver(actor,Tx('−{sh} stress',{sh:fx.killCalm}),'#bfe3ff',26); }
  if(!hostile&&!fx.heal&&!fx.healP)clog(Tx('{who} uses {skill}.',{...unitT(actor),skill:skill.n}));
- // return from lunge
+ await strikeHome(actor);
+ updateHUD(); await gsleep(TUNE.ms.turnEnd);
+ endTurn(); }
+/** The blow is struck: he takes his weapon down and goes back to his place. Asked for twice (blowOver), he goes once. */
+function strikeHome(actor){ return actor.homing||(actor.homing=(async()=>{ const posed=!!actor.act;
  strikeTo(actor,3,actor.lunging?TUNE.ms.lungeReturn:TUNE.ms.turnEnd);
  if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
   await tween(TUNE.ms.lungeReturn,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
    actor.x=x0+(actor.homeX-x0)*ov;
    actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*(posed?0:14);}); }
- actor.lean=0;
- updateHUD(); await gsleep(TUNE.ms.turnEnd);
- endTurn(); }
+ actor.lean=0; })()); }
 /* Resolve one target hit, miss, damage, stress and status. */
 async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   const tst=unitStats(t);
@@ -111,7 +115,7 @@ async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
   live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-face*26,y:cy(t),t:0,dir:face,col:flourishCol});});
   SFX.slash(panAt(live.length?live[0].x:actor.x));
  } else if(kind==='projectile'&&live.length){
-  for(const t of live){ if(!t.dead)await flyProjectile(actor,t,skill); }
+  await flyVolley(actor,live,skill);
  } else if(kind==='support'){
   strikeTo(actor,2,TUNE.ms.letFly*2); groundRing(actor,'255,215,140');
   SFX.cast(panAt(actor.x));
@@ -147,7 +151,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    // flash the whole screen (only a crit keeps its brief gold flash)
    if(t.side==='hero')vignette(crit?.85:(heavy||lethal)?.65:.5);
    if(crit){ flash('255,200,120',t.side==='hero'?.12:.18,{x:t.x,y:cy(t)}); s.critT=reducedMotion()?0:1; }
-   t.recoil=PORTRAIT?0:dir*(16+dmg*1.5);
+   t.recoil=PORTRAIT?0:dir*Math.min(L.spacing*.36,16+dmg*1.5); // a jolt, not a place in the line
    fxImpact(t,skill,PORTRAIT?(actor.x<=t.x?1:-1):dir,crit||heavy||lethal);
    if(crit)burst(t.x,cy(t),18,'255,215,106',300,.75,3.2);
    if(crit||heavy){ groundRing(t,crit?'255,215,106':'255,170,120');
@@ -164,7 +168,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
      C.heroes.forEach(x=>{if(x!==t&&!x.dead)applyStress(x,TUNE.combat.critPartyStress);});}
     else C.heroes.forEach(x=>{if(!x.dead)x.hero.stress=Math.max(0,x.hero.stress-TUNE.combat.critKillStressHeal);}); }
    await gsleep(crit?TUNE.ms.hitStopCrit:TUNE.ms.hitStopHit); // hit-stop feel
-  } else { fxImpact(t,skill,dir,false); await gsleep(380); }
+  } else { fxImpact(t,skill,dir,false); if(!(skill.stress&&t.side==='hero'))await gsleep(380); } // else the stress is what lands
 }
 /* Apply bleed, blight, stun, mark, debuff and pull/push. */
 function skillStatus(skill,t,tst,fx,ast){

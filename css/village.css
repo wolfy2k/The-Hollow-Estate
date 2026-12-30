@@ -492,7 +492,8 @@ body.reduce-motion .vgfire *{animation:none}
 /* candle-lit windows: small warm glows on the painted panes; steady light with only a faint, slow candle waver */
 .vwins{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);pointer-events:none;z-index:1;
  animation:vwin 6.6s ease-in-out infinite} /* one layer a house, not one a pane */
-:is(.vh,.vcamp):nth-child(3n) .vwins{animation:vwin 7.9s ease-in-out -2.3s infinite}:is(.vh,.vcamp):nth-child(3n+1) .vwins{animation:vwin 9.1s ease-in-out -5.2s infinite}
+:where(.vh,.vcamp):where(:nth-child(3n)) .vwins{animation:vwin 7.9s ease-in-out -2.3s infinite} /* :where: a house being built has none yet, reduced motion stills them */
+:where(.vh,.vcamp):where(:nth-child(3n+1)) .vwins{animation:vwin 9.1s ease-in-out -5.2s infinite}
 .vwins-loc{left:0;bottom:0;width:100%;height:100%;transform:none}
 .vwins-ws{left:0;top:50%;bottom:auto;width:100%;transform:translateY(-50%)} /* follows .vws img's object-position */
 .vwins i{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
@@ -572,7 +573,7 @@ body.reduce-motion .vwk,body.reduce-motion .vsmoke{display:none}
  filter:saturate(.7) brightness(.86)}
 body.reduce-motion .vjob :is(.vscaf,.vc-arm){animation:none}
 @keyframes vcRise{from{--vcp:-16%}to{--vcp:100%}}
-@keyframes vcEdge{from{top:100%}to{top:-6%}}
+@keyframes vcEdge{0%{top:100%}82%{opacity:.8}100%{top:-6%;opacity:0}} /* gone when the roof is on */
 @keyframes vcHit{0%{transform:rotate(-48deg)}62%{transform:rotate(26deg)}72%{transform:rotate(30deg)}100%{transform:rotate(-48deg)}}
 @keyframes vcBurst{0%{opacity:.9;transform:translateX(-50%) scale(.4)}100%{opacity:0;transform:translateX(-50%) scale(1.5)}}
 @keyframes vcOld{from{opacity:1}to{opacity:0}}

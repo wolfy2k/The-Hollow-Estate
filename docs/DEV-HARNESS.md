@@ -13,7 +13,7 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 - Flags: `npm run smoke -- --steps` lists every step with its seconds (look here first when a suite gets slow); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
 - `--slow=6` gives the page a sixth of the processor. A step that fails only then would fail now and then on a busy computer: run it so before trusting a new one.
 - A run has no time limit as a whole; it fails when one step gets nowhere for two minutes, and names that step.
-- Long suites run in parts side by side: `hub` + `combat` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` (control), `ahead` + `frames` (both `--gl`) + `finds` (perf). Every part must set out by itself.
+- Long suites run in parts side by side: `hub` + `combat` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` (control), `ahead` + `frames` (both `--gl`) + `finds` (perf). Every part must set out by itself.
 - Time runs up to four times as fast as on the wall (`--rate=4`, `dev/dev-clock.js`), but never more than 34 ms a frame, and Chrome draws frames as
   fast as it can: the game sees the frames of a busy computer, only sooner. CSS animations are sped up by as much through the DevTools protocol.
   `--show` runs at the pace of the wall. A page opened by hand with `?smoke=` does too.

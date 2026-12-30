@@ -153,9 +153,15 @@ function unitSmoothState(u,dt){
  u.recoil=(u.recoil||0)*Math.pow(.0001,dt*2.4);
  u.flash=Math.max(0,(u.flash||0)-dt*5);
  u.hurt=Math.max(0,(u.hurt||0)-dt*2); // the flinch: half a second
- if(u.homeX!=null&&!u.lunging){u.x+=(u.homeX-u.x)*Math.min(1,dt*5.5);
-  u.y+=(u.homeY-u.y)*Math.min(1,dt*5.5);}
+ if(u.homeX==null||ranksWait(u))return; const k=Math.min(1,dt*5.5); // his plate and his size go to a new rank with him
+ u.plateX=(u.plateX==null?u.homeX:u.plateX)+(u.homeX-(u.plateX==null?u.homeX:u.plateX))*k;
+ if(u.homeScale!=null)u.scale+=(u.homeScale-u.scale)*k;
+ if(!u.lunging){ u.x+=(u.homeX-u.x)*k; u.y+=(u.homeY-u.y)*k; }
 }
+/** Somebody fell: the others close the gap once whoever struck is on his way back. Until then they would walk into the blow. */
+function ranksWait(u){ const C=EXP.combat; if(!C||C.closing!==u.side)return false;
+ if((u.side==='hero'?C.enemies:C.heroes).some(x=>x.lunging))return true;
+ C.closing=null; return false; }
 /* Idle and crouch upper-body sway angle. */
 function unitPoseSway(u,t,dt,isActive,isTarget,ph){
  const pose=u.dead?{rot:0,sway:0,bodyX:0,bodyY:0}
@@ -225,7 +231,7 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
  // Compact plate entirely above the sprite, anchored to the rank (home)
  // position: it never covers the body, and it stays put — fading back —
  // while the combatant lunges, instead of travelling as an overlay.
- const plateX=u.homeX!=null?u.homeX:u.x;
+ const plateX=u.plateX!=null?u.plateX:u.x;
  const plateHeadY=(u.homeY!=null?u.homeY:u.y)
   -(u.side==='enemy'?Math.max(h,L.sprite*.9):PORTRAIT?L.sprite:h);
  const distHome=Math.hypot(u.x-plateX,u.y-(u.homeY!=null?u.homeY:u.y));

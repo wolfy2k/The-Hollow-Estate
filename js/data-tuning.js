@@ -113,7 +113,8 @@ const TUNE={
   recede:.85, recedeStep:24
  },
  ms:{
-  windup:300, lunge:270, aoeLunge:250, lungeReturn:380, proj:430,
+  windup:300, lunge:270, aoeLunge:250, lungeReturn:380, proj:430, volley:70, // one throw at several: this far apart
+  blowOver:360, // the last blow has told: he steps back while the one he struck falls
   letFly:100, // the end of the windup, in which a hero's shot leaves his hands
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
   roundBanner:450, win:2300, winSpoils:800, // the party takes in a won fight; its spoils are told as the weapons go up

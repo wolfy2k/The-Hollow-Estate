@@ -32,7 +32,7 @@ const rate = +(process.argv.find(a => a.startsWith('--rate=')) || (show ? '--rat
 /* Suites that ask what happens, not how it looks: the stage is painted at half its sharpness, which saves a quarter of their time. The
    perf and phone runs, single steps and --show stay sharp (--sharp: all do). */
 const PLAIN = ['campaign', 'hub', 'combat', 'road', 'exterior', 'camp', 'ways', 'people', 'wager', 'village', 'location', 'control', 'keyboard', 'skills',
-  'foes', 'errand', 'mine', 'summit', 'save', 'economy', 'visit'];
+  'foes', 'motion', 'errand', 'mine', 'summit', 'save', 'economy', 'visit'];
 const px = PLAIN.includes(filter) && !['--show', '--phone', '--gl', '--sharp'].some(a => process.argv.includes(a)) ? '&px=.5' : '';
 /* No WebGL without --gl: some machines (cloud containers) emulate it even with --disable-gpu, and copying figures out of it cost 40 % of every suite. */
 const url = pathToFileURL(join(ROOT, 'index.html')).href + `?${(process.argv.find(a => a.startsWith('--lang=')) || '').slice(2)}&dev=1&speed=${speed}&seed=1&rate=${rate}${px}&smoke=${encodeURIComponent(filter)}`;

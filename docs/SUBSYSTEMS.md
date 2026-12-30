@@ -55,6 +55,9 @@
   coords while drawing; figures call `sceneFigureLight` (one pool per side). The lantern (`js/scene-lantern-art.js`: chain, brass, flame) and its glass (`lanternGlass`, four panes = light bands) is
   the light gauge, carried or set down at camp (`lanternBody`); the Light button beside Map (4-pane gauge = band +
   what the light does now, `torchEffects(band)`) opens the lantern panel, which shares the map's `#minimap` panel (`s.lightOpen`, key L).
+- **Who stands where in a blow**: whoever struck goes home while the last one he struck falls or a boss rises (`blowOver` -> `strikeHome`), not after the words on
+  the screen; the ranks close only when no attacker stands in the way (`ranksWait`). A new rank is `homeX/homeY/homeScale`: figure, size and plate (`plateX`) go
+  there together (`unitSmoothState`). A hit's `recoil` stays under a third of a rank. Checks: `npm run smoke -- motion`.
 - **Combat effects as light** (`js/scene-fx-aura.js`): `skillElem` says what a skill is made of; `fxImpact` calls `fxAura(el,unit,dir,k)`, which holds the
   unit for about a second (`FXAURA`: flames, crystals, fumes, a shaft, shades, a cut; `FXAURA_BACK`: its half behind the figure) and leaves a mark on the floor (`fxStain`).
   Auras and flying flasks, orbs and shards are lights (`FX_LIT`: colour, strength, reach): `fxBack` lays them on wall and floor behind the figures and opens the dark (`sceneLight`),

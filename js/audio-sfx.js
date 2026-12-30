@@ -285,12 +285,15 @@ const FOE_VOICE=/** @type {Record<string,string>} */({hound:'growl',wolf:'growl'
  peddler:'clack',leech:'gurgle',vodnik:'gurgle',mold:'gurgle',hulk:'gurgle'});
 /** @type {Record<string,(...a:any[])=>void>} */
 const SFX={};
+/** How each `look` of a throw (FXSHOT) sounds. */
+const SHOT_SND=/** @type {Record<string,string>} */({bolt:'bolt',flask:'flask',ice:'ice',wave:'wave',orb:'orb',stone:'whoosh',net:'cloth',
+ thread:'whoosh',glob:'gurgle',cloud:'whoosh'});
 for(const n in SND)SFX[n]=(pan=0)=>sfxPlay(n,{pan:+pan||0});
 Object.assign(SFX,{
  step:(alt,pan=-.25)=>sfxPlay(sndGround,{pan:pan+(alt?.07:-.07),rate:alt?1.06:.97}),
  /** A wolf far away: v = how near, k = the voice. */ howl:(v=1,k=1)=>sfxPlay('howl',{v,rate:k,pan:FR(-.7,.7)}),
- /** Something leaves the hand: 'bolt','flask','ice','wave','orb' (projKind). */
- shoot:(kind='orb',pan=0)=>sfxPlay(SND[kind]?kind:'orb',{pan}),
+ /** Something leaves the hand: a skill's `look`. */
+ shoot:(look='orb',pan=0)=>sfxPlay(SHOT_SND[look]||'orb',{pan}),
  /** The party sets out: through a door of the manor, else a lantern swings on its handle. */
  leave:()=>sfxPlay(sndGround==='board'?'door':'creak',{v:sndGround==='board'?.8:.5}),
  /** The voice of a foe as it strikes. */
