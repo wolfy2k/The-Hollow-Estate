@@ -65,7 +65,19 @@ function devNextWeek(){
  passWeek();
  devDone('week '+G.week+': relief, recruits, shop and worksites rolled'); }
 /** This visitor waits in the village ('' = the next one who has a reason to come); what his choice needs may be missing. */
-function devVisit(who=''){ const k=who||visitTurn(); if(k)visitCome(k);
+/** What brings a visitor with a reason (from week 4 on, so that there are weeks to look back at): a fallen veteran and the gold for them,
+    a boss beaten, a quest given up, the same road for weeks. */
+function devVisitCause(k){ if(VISITORS[k].sure||VISITORS[k].cause)G.week=Math.max(G.week,4); const w=G.week-1,W=bookData().weeks;
+ const trip=t=>({ev:[],trip:{m:'exterior',how:'camp',who:G.roster.slice(0,4).map(h=>({n:h.name,c:h.cls})),...t}});
+ if(k==='death'){ const h=newHero('knight',4); Object.assign(h,{name:'Matěj Kovář',weapon:4,armor:3,skill:3});
+  G.gold=Math.max(G.gold,6400,visitDeathMin());
+  G.graveyard=G.graveyard.filter(d=>d.week!==w); digGrave(h,'Struck down by the developer.');
+  G.graveyard[G.graveyard.length-1].week=w; }
+ if(k==='pilgrims')W[w]=trip({m:'boss',at:'estate',how:'boss',seal:true});
+ if(k==='deserter'){ W[w]=trip({m:'long',at:'estate',how:'back'}); delete visitData().failed; }
+ if(k==='hunter')for(let i=0;i<3;i++)W[w-i]=trip({from:0,camp:1});
+ if(k==='tax')G.gold=Math.max(G.gold,18000); }
+function devVisit(who=''){ const k=who||visitTurn(); if(k){ devVisitCause(k); visitCome(k); }
  devDone(k?'visitor: '+VISITORS[k].n:'nobody has a reason to come'); }
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }

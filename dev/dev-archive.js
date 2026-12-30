@@ -5,7 +5,7 @@
   const text = () => ($('#modal-root .ros-detail') || { textContent: '' }).textContent;
   const press = (act, a1) => { const b = $(`#modal-root [data-act="${act}"]` + (a1 == null ? '' : `[data-a1="${a1}"]`)); if (b) b.click(); return !!b; };
   /** Every choice a visitor offers, as the archivist would note it. */
-  const choices = who => { visitCome(who); return visitOpts().map(o => o.id); };
+  const choices = who => { devVisitCause(who); visitCome(who); return visitOpts().map(o => o.id); };
 
   async function smokeArchive(step) {
     await step('archive: weeks and foes are written down without the house, from a real expedition', async () => {
