@@ -38,9 +38,10 @@ function setLayout(w,h){
  const combat=!!(EXP&&EXP.combat),shell=$('.game-shell');
  const key=[w+'x'+h,top,combat,!!shell&&shell.classList.contains('in-combat'),(G&&G.settings&&G.settings.text)||1].join('|');
  if(key===_layoutKey){ if(dock!==L.dock)layoutDock(dock); return; } // the stage does not follow the dock
- // a window resize or rotation never re-stages mid-animation: it waits for the next turn (text size and dock changes do apply)
- if(_layoutKey&&EXP&&EXP.combat&&EXP.combat.phase==='anim'&&_layoutWH!==w+'x'+h)return;
- _layoutKey=key; _layoutWH=w+'x'+h;
+ // a phone's address bar that comes or goes never re-stages mid-animation: it waits for the next turn (text size and dock changes
+ // do apply). A phone turned, or a window made wider, does at once: until then half the screen would be black (combatTurned)
+ if(_layoutKey&&EXP&&EXP.combat&&EXP.combat.phase==='anim'&&_layoutWH!==w+'x'+h&&w===VW)return;
+ const turned=!!_layoutKey&&w!==VW&&!mini; _layoutKey=key; _layoutWH=w+'x'+h;
  const wasPortrait=PORTRAIT,oldW=VW;
  VW=w;VH=h;PORTRAIT=portrait;SHORT=short;
  L.top=top; L.dock=dock; barSizes();
@@ -50,7 +51,7 @@ function setLayout(w,h){
  L.stageTop=bars?bars.top:L.top; L.stageBot=h-L.dockRef; L.centerX=w/2;
  layoutStage(w); if(shell)shell.style.setProperty('--msg-y',L.msgY+'px');
  if(fighting)Object.assign(FIGHT_BARS,{key:barsKey(),top,ref:L.dockRef});
- layoutCamera(w,wasPortrait,oldW);
+ layoutCamera(w,wasPortrait,oldW,turned);
  msgPlace(true);
 }
 /** Room kept for the dock below the stage. */
@@ -122,7 +123,7 @@ const BADGE_DY=20; // a rank badge's centre below the feet
 function compactCombatRanks(){ return PORTRAIT&&L.stageBot-L.stageTop<412; }
 function combatBadgeY(u){ return compactCombatRanks()?u.homeY-4:Math.min(L.stageBot-11,u.homeY+BADGE_DY); }
 /* Keep camera centred across orientation or initial resize. */
-function layoutCamera(w,wasPortrait,oldW){
+function layoutCamera(w,wasPortrait,oldW,turned){
  const sc=scene();
  // a centred camera stays centred across first layout/resize (the scene
  // is born at a default 1280 wide; without this desktop staging sat
@@ -134,8 +135,16 @@ function layoutCamera(w,wasPortrait,oldW){
  // camera always centres on the current staging band so nothing drifts
  // under the top bar or dock
  if(PORTRAIT)sc.focusYT=(L.stageTop+L.stageBot)/2;
- if(EXP&&EXP.combat){ layoutCombat(); if(wasPortrait!==PORTRAIT&&typeof updateHUD==='function')updateHUD(); }
+ if(EXP&&EXP.combat){ if(turned)combatTurned(sc); else layoutCombat();
+  if(wasPortrait!==PORTRAIT&&typeof updateHUD==='function')updateHUD(); }
 }
+/** The phone was turned in a fight: everybody stands in the new place at once, with the numbers over them. A blow that is under way
+ *  was aimed at the old places, so it is hurried to its end, as with a tap. */
+function combatTurned(s){ const C=EXP.combat,all=[...C.heroes,...C.enemies],was=all.map(u=>[u.homeX,u.homeY]); layoutCombat();
+ for(const f of s.floaters){ let k=0,near=Infinity; was.forEach(([x,y],i)=>{ const d=Math.hypot(f.x-x,f.y-y); if(d<near){ near=d; k=i; } });
+  f.x+=all[k].homeX-was[k][0]; f.y+=all[k].homeY-was[k][1]; }
+ for(const u of all)if(!u.lunging){ u.x=u.homeX; u.y=u.homeY; }
+ if(C.phase==='anim'){ s.skip=true; setTimeout(()=>{ s.skip=false; },420); } } // check-ok: the same hurry as a tap (onCanvasTap)
 /* One level ground line per side: every rank's feet and shadow sit on the
    same baseline; only horizontal position (and ≤3% scale) separates ranks. */
 /** The path out of doors (the road, the summit's trail, on an upright screen also the foes' row): how far it reaches behind the line
