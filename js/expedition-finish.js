@@ -154,6 +154,6 @@ function returnToVillage(){ if(EXP&&EXP.over)G.sealsSeen=sealsHeld(); // the sum
 /** The scene as no run left it. */
 function resetSceneAfterRun(){ const s=scene();
  s.errand=null; s.freed=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null;
- s.flight=0; s.winded=false; s.celebrate=0; s.lidU=0; s.rankGap=0; s.gait=null; s.sizing=null; s.run=false; s.skip=false; s.curioChoice=false; }
+ s.flight=0; s.winded=false; s.boarding=false; s.celebrate=0; s.lidU=0; s.rankGap=0; s.gait=null; s.sizing=null; s.run=false; s.skip=false; s.curioChoice=false; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({finishExpedition, returnToVillage});

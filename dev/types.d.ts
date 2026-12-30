@@ -27,6 +27,8 @@ interface Scene {
   /** just out of a fight: the figures' height there (px of rank 1) and how far they are to the height they walk at, 0..1 */ sizing?: { h: number; u: number } | null;
   /** the party on its way to ('in'), round ('at') or away from ('out') the fire of camp room id (js/scene-camp-gather.js) */
   gather?: CampGathering | null;
+  /** riding home: they are walking to the carriage (campBoard) */
+  boarding?: boolean;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
   /** a rescue won: the hero who walks out of the last cell of `room` (js/scene-freed.js), each 0..1: hide (the one at the bars steps back),
       gate (it is open), out (he is out of the dark), u (his way), plate (its strength); gait: his walk */
@@ -40,7 +42,7 @@ interface Scene {
   errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
-  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
+  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number, /** px of it past their place (returnWalk) */ past?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
   // --- flow flags
   busy: boolean; skip: boolean; run?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
@@ -117,7 +119,7 @@ interface Unit {
   /** 1..0 after a blow: the flinch pose. poseQ / poseT: breath 0..1 and its last scene time (scene-poses.js). */
   hurt?: number; poseQ?: number; poseT?: number; /** the breath he was at when the fight was won */ winQ?: number;
   /** the strike he is at: how far, 0..3 (scene-paint-strike.js), its style + his breath as it began, and which strikeTo moves it */
-  act?: { at: number; part: number; flip: boolean; turn?: number } | null;
+  act?: { at: number; part: number; flip: boolean; turn?: number; /** legs under the strike: a walkPose and its weight */ on?: any } | null;
   /** he runs from the fight (fleeStep, scene-poses.js): his legs, and whether his back is to the foes */
   flee?: { flip: boolean; pose: any; lastStep?: number | null; puff?: boolean } | null;
   /** how far he has stepped out of the line because it is his turn, px */ stepD?: number;
@@ -136,6 +138,10 @@ interface Unit {
   homeScale?: number; plateX?: number;
   /** It is on the last target of its skill; its way back into line, once it has set out (strikeHome). */
   lastBlow?: boolean; homing?: Promise<void> | null;
+  /** js/scene-footwork.js. going: on his way to a new place in the row; coming: on his way home from a blow; dragged: he does not
+   *  walk there; foot: his footfalls */
+  going?: { from: number; to: number; y: number; D: number; p: number; ms: number; pose: any; scale: number; plate: number } | null;
+  coming?: boolean; dragged?: boolean; foot?: { lastStep?: number | null; puff?: boolean };
   _hpPrev?: number; _leanD?: number; _crouchD?: number; _dAcc?: number;
   _pred?: any; _plate?: any; _intent?: any; _intentKey?: string;
 }

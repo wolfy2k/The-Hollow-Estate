@@ -19,9 +19,9 @@ import { cpus } from 'node:os';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
 /* The tags of a suite's parts (dev/dev-smoke.js, `suites`). */
-const FILTER = { campaign: ['hub', 'combat', 'replay'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes', 'motion'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
+const FILTER = { campaign: ['hub', 'combat', 'replay'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes', 'motion', 'legs'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
 /* The longest first, so that none of them is left running alone at the end (seconds: `npm run smoke -- <suite> --steps`). */
-const LONG = ['ahead', 'village', 'combat', 'phone', 'frames', 'summit', 'camp', 'economy', 'finds', 'mine', 'people', 'location', 'exterior', 'wager', 'motion', 'foes'];
+const LONG = ['ahead', 'village', 'combat', 'phone', 'frames', 'summit', 'camp', 'economy', 'finds', 'mine', 'people', 'location', 'exterior', 'wager', 'motion', 'legs', 'foes'];
 const partsOf = s => FILTER[s] || [s], PARTS = ALL.flatMap(partsOf);
 /* The files that hold several suites: only the parts whose functions were edited run (testParts below). An edit anywhere else in them
    (the runner, a shared helper) falls through to RULES. */
@@ -62,14 +62,14 @@ const RULES = [
   [/^js\/zoom\.js$/, ['village', 'exterior', 'combat', 'keyboard', 'economy']],
   [/^js\/embark(-drag|-party)?\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
-  [/^js\/(expedition-(exterior|camp|paths|people|map-land|dark|gate|curio|walk|finish|map|map-plan|wager)|locations|scene-exterior[\w-]*|scene-land|scene-camp-gather)\.js$/, ['road', 'location', 'mine', 'summit', 'perf']],
+  [/^js\/(expedition-(exterior|camp|paths|people|map-land|dark|gate|curio|walk|finish|map|map-plan|wager)|locations|scene-exterior[\w-]*|scene-land|scene-camp-gather)\.js$/, ['road', 'location', 'mine', 'summit', 'perf', 'legs']],
   [/^js\/expedition-summit\.js$/, ['summit', 'campaign', 'location']],
   [/^js\/(combat[\w-]*|scene-omens|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine', 'summit', 'perf']],
   [/^js\/scene-fx-(draw|shots|aura)\.js$/, ['perf', 'campaign', 'mine', 'summit']],
-  [/^js\/scene-(press|paint|poses|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand']],
+  [/^js\/scene-(press|paint|poses|footwork|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand', 'control']],
   [/^js\/(pictures|scene-(still|sheet|ahead|bg|bg-fx|quality|render|plates|passes|fx|lantern-art))\.js$/,
-    ['perf', 'campaign', 'road', 'errand', 'mine']],
+    ['perf', 'campaign', 'road', 'errand', 'mine', 'legs']],
   [/^js\/scene-ways\.js$/, ['campaign', 'road', 'location', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],

@@ -35,10 +35,11 @@ function errandLength(i){ const g=errandGeom(i);
  *  there are two parts (half leaving, half arriving), so he is never fully hidden and never pops. The route runs on
  *  until the front-row figure is fully out, even if the upper-row figure has already reached its spot, so at rest
  *  there is exactly one part.
+ *  u<0: past his slot, before he turns and steps up into it.
  *  @returns {{parts:{x:number,y:number,sc:number,flip:boolean,front:boolean}[],moving:boolean}} */
-function errandPose(i,u,dir){ const g=errandGeom(i),q=clamp(u,0,1),flip=dir<0,moving=dir!==0;
- if(!PORTRAIT){ const l=(a,b)=>a+(b-a)*q;
-  return{parts:[{x:l(g.home.x,g.stop.x),y:l(g.home.y,g.stop.y),sc:l(g.home.sc,g.stop.sc),flip,front:true}],moving}; }
+function errandPose(i,u,dir){ const g=errandGeom(i),q=clamp(u,-.5,1),h=Math.max(q,0),flip=dir<0,moving=dir!==0;
+ if(!PORTRAIT){ const l=(a,b,n)=>a+(b-a)*n;
+  return{parts:[{x:l(g.home.x,g.stop.x,q),y:l(g.home.y,g.stop.y,h),sc:l(g.home.sc,g.stop.sc,h),flip,front:true}],moving}; }
  const X=g.home.x+(VW+Math.max(g.stop.x,g.hf+2)-g.home.x)*q,parts=[];
  if(X-g.hf<VW)parts.push({x:X,y:g.home.y,sc:g.home.sc,flip,front:true});
  if(X-VW+g.ht>0)parts.push({x:Math.min(X-VW,g.stop.x),y:g.stop.y,sc:g.stop.sc,flip,front:false});

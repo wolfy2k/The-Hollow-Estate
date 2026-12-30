@@ -1,5 +1,5 @@
 /* The Hollow Estate: checks of how things move: what a foe's attack looks like, who stands where while a blow is told, the way to a new
-   rank, the walk from the fire (run inside smoke(), suite tag "control" / "motion"). */
+   rank, on whose legs, how they turn, the walk from the fire (run inside smoke(), suite tag "control" / "motion"). */
 'use strict';
 (function (DEV) {
   const { toCombat, waitFor } = DEV;
@@ -100,6 +100,63 @@
       return !parseFloat(css(bar.firstElementChild).transitionDuration) || 'a meter slides under Reduced motion';
     } finally { document.body.classList.toggle('reduce-motion', rm); render(); } }
 
+  /** What legs the heroes are drawn on, frame by frame: fn(id, x, pose, flip) for every hero figure while `run` lasts. */
+  async function watchLegs(run, fn) {
+    const W = /** @type {any} */ (window), one = W.drawSprite, many = W.drawSprites;
+    const see = (x, y, o) => { if (o && /^h/.test(o.slot || '')) fn(o.slot.slice(1), x, y, o.pose || {}, !!o.flip); };
+    W.drawSprite = function (c, i, x, y, h, o) { see(x, y, o); return one.apply(this, arguments); };
+    W.drawSprites = function (c, list) { for (const a of list) see(a[0], a[1], a[4]); return many.apply(this, arguments); };
+    try { return await run(); } finally { W.drawSprite = one; W.drawSprites = many; } }
+  /** Ground a figure covers while it stands (px), by hero. */
+  function glides() {
+    const at = {}, sum = {};
+    return { sum, see(id, x, y, pose) { const a = at[id], legs = pose.go != null || pose.run != null || !!pose.on || pose.strike != null;
+      if (a && !legs && !a.legs) sum[id] = (sum[id] || 0) + Math.min(60, Math.hypot(x - a.x, y - a.y)); at[id] = { x, y, legs }; } }; }
+  const most = o => Math.max(0, ...Object.values(o));
+
+  /** A hero who changes his rank, or steps up into a gap, walks there. */
+  const stepsCheck = () => alone('servant,hound', async C => {
+    if (!pressOn()) return true;
+    await waitFor(() => C.heroes.every(h => Math.abs(h.x - h.homeX) < 1), 4000); await DEV.sleep(300);
+    const g = glides(), h = C.heroes[0]; let walked = false;
+    const ended = await watchLegs(async () => { shiftUnit(h, 1); return waitFor(() => Math.abs(h.x - h.homeX) < 1 && !h.going, 4000); },
+      (id, x, y, pose) => { g.see(id, x, y, pose); if (id === String(h.hero.id) && pose.go != null) walked = true; });
+    return !ended ? 'he does not arrive' : !walked ? 'he is pushed over the floor, his legs stand still'
+      : most(g.sum) < 8 || `${Math.round(most(g.sum))} px over the floor without a step`; });
+
+  /** A foe out of a lunge's reach: he runs up to it and home again, and does not face it as he runs away from it. */
+  const runCheck = () => alone('servant,hound', async (C, over) => {
+    if (!pressOn()) return true; if (PORTRAIT) return 'this check needs a wide screen';
+    const u = C.heroes[3], t = C.enemies[1], blow = CLASSES.knight.skills.find(x => skillKind(u, x) === 'melee' && x.mult > 0);
+    if (Math.abs(t.homeX - u.homeX) < UH(u) * 1.5) return 'the foe is within reach';
+    let up = 0, home = 0, wrong = 0, was = u.x;
+    const ended = await watchLegs(async () => { executeSkill(u, sure(blow), [t]); return waitFor(over, 20000); },
+      (id, x, y, pose, flip) => { if (id !== String(u.hero.id)) return; const dx = x - was; was = x;
+        if (!pose.on || pose.on.run == null || Math.abs(dx) < 1) return; if (dx > 0) up++; else home++; if (flip !== dx < 0) wrong++; });
+    await waitFor(() => Math.abs(u.x - u.homeX) < 1, 4000);
+    return !ended ? 'the turn did not end' : up && home && !wrong && Math.abs(u.x - u.homeX) < 1
+      || `runs up ${up}, home ${home} frames, ${wrong} the wrong way round, ${Math.round(u.x - u.homeX)} px off his place`; });
+
+  /** Those behind set off a little later and stand on the ground until then; who goes back turns with a step, never on the spot. */
+  async function rowCheck() {
+    if (!pressOn()) return true;
+    await DEV.toExplore({ mission: 'captive' }); const s = scene(), g = glides(), spot = [], last = {}; let turns = 0;
+    await watchLegs(async () => { s.partyOff = s.partyOffT = 120; await DEV.sleep(150); s.busy = true; await returnWalk(); s.busy = false; await DEV.sleep(150); },
+      (id, x, y, pose, flip) => { if (s.walking || s.gait) g.see(id, x, y, pose);
+        if (last[id] !== undefined && last[id] !== flip) { turns++; if (pose.go == null && pose.run == null) spot.push(id); } last[id] = flip; });
+    return !turns ? 'nobody turns round' : spot.length ? spot.length + ' turn round on the spot'
+      : most(g.sum) < 8 || `${Math.round(most(g.sum))} px over the ground before the first step`; }
+
+  /** Riding home the party leaves the fire: it does not stand there until the summary covers it. */
+  async function boardCheck() {
+    if (!pressOn()) return true;
+    await DEV.toExterior({ start: 4, camp: 5 }); const s = scene(); await waitFor(() => !s.busy && !!s.gather, 6000); await DEV.sleep(200);
+    const at = {}, from = {}; let steps = 0;
+    const ended = await watchLegs(async () => { extractAtMilestone(); return waitFor(() => !$('#summary').hidden, 8000); },
+      (id, x, y, pose) => { from[id] = from[id] ?? x; at[id] = x - from[id]; if (pose.go != null) steps++; });
+    const far = Math.max(...Object.values(at)); returnToVillage();
+    return ended && steps && far > gaitStepPx() || `the summary: ${ended}, ${steps} steps, ${Math.round(far)} px on their way`; }
+
   async function motionChecks(step) {
     await step('motion: every throw, cry and spell has its picture and sound; what strikes nobody stays where it stands', lookCheck);
     await step('motion: what is meant for everybody flies at everybody at once', volleyCheck);
@@ -109,5 +166,12 @@
     await step('motion: heroes leave the fire one behind the other', fireCheck);
     await step('motion: a house being built is dark, and reduced motion stills windows and meters', stillCheck);
   }
-  Object.assign(DEV, { motionChecks });
+  /** Whose legs move with him: only where the figures are posed (tools/smoke.mjs gives this group an emulated GPU). */
+  async function legChecks(step) {
+    await step('legs: a hero goes to a new rank on his legs', stepsCheck);
+    await step('legs: he runs up to a foe out of reach and home again', runCheck);
+    await step('legs: nobody slides before his first step or turns round on the spot', rowCheck);
+    await step('legs: riding home they leave the fire', boardCheck);
+  }
+  Object.assign(DEV, { motionChecks, legChecks });
 })(window.DEV);

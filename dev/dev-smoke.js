@@ -57,6 +57,7 @@
       [['control', 'skills'], async () => { await DEV.skillChecks(step); await DEV.fightSame(step); }],
       [['control', 'foes'], () => DEV.foeChecks(step)],
       [['control', 'motion'], () => DEV.motionChecks(step)],
+      [['control', 'legs'], () => DEV.legChecks(step)],
       [['road', 'ways'], () => DEV.roadChecks(step)],
       [['road', 'people'], () => DEV.peopleChecks(step)],
       [['road', 'wager'], () => DEV.wagerChecks(step)],

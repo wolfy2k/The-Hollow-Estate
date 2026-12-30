@@ -33,11 +33,12 @@ const rate = +(process.argv.find(a => a.startsWith('--rate=')) || (show ? '--rat
    perf and phone runs, single steps and --show stay sharp (--sharp: all do). */
 const PLAIN = ['campaign', 'hub', 'combat', 'road', 'exterior', 'camp', 'ways', 'people', 'wager', 'village', 'location', 'control', 'keyboard', 'skills',
   'foes', 'motion', 'errand', 'mine', 'summit', 'save', 'economy', 'visit'];
+const gl = process.argv.includes('--gl') || filter === 'legs'; // the legs of posed figures: nothing to see without it
 const px = PLAIN.includes(filter) && !['--show', '--phone', '--gl', '--sharp'].some(a => process.argv.includes(a)) ? '&px=.5' : '';
 /* No WebGL without --gl: some machines (cloud containers) emulate it even with --disable-gpu, and copying figures out of it cost 40 % of every suite. */
 const url = pathToFileURL(join(ROOT, 'index.html')).href + `?${(process.argv.find(a => a.startsWith('--lang=')) || '').slice(2)}&dev=1&speed=${speed}&seed=1&rate=${rate}${px}&smoke=${encodeURIComponent(filter)}`;
 const prof = mkdtempSync(join(tmpdir(), 'hollow-smoke-'));
-const chrome = spawn(exe, [...(show ? ['--window-size=1280,860'] : ['--headless=new', '--disable-frame-rate-limit', '--disable-gpu-vsync', ...(process.argv.includes('--gl') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis']), ...(process.argv.includes('--phone') ? ['--window-size=500,1050'] : [])]), '--no-first-run', '--js-flags=--expose-gc', '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(exe, [...(show ? ['--window-size=1280,860'] : ['--headless=new', '--disable-frame-rate-limit', '--disable-gpu-vsync', ...(gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis']), ...(process.argv.includes('--phone') ? ['--window-size=500,1050'] : [])]), '--no-first-run', '--js-flags=--expose-gc', '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
 const done = (code, msg) => { if (msg) console.log(msg); setTimeout(() => { try { chrome.kill(); } catch {}
   setTimeout(() => { try { rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(code); }, 300); }, show && code < 2 ? 5000 : 0); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));

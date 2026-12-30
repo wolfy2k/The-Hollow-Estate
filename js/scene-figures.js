@@ -153,7 +153,8 @@ function unitSmoothState(u,dt){
  u.recoil=(u.recoil||0)*Math.pow(.0001,dt*2.4);
  u.flash=Math.max(0,(u.flash||0)-dt*5);
  u.hurt=Math.max(0,(u.hurt||0)-dt*2); // the flinch: half a second
- if(u.homeX==null||ranksWait(u))return; const k=Math.min(1,dt*5.5); // his plate and his size go to a new rank with him
+ if(u.homeX==null||ranksWait(u)||!u.lunging&&u.side==='hero'&&rankStep(u,dt))return;
+ const k=Math.min(1,dt*5.5); // his plate and his size go to a new rank with him
  u.plateX=(u.plateX==null?u.homeX:u.plateX)+(u.homeX-(u.plateX==null?u.homeX:u.plateX))*k;
  if(u.homeScale!=null)u.scale+=(u.homeScale-u.scale)*k;
  if(!u.lunging){ u.x+=(u.homeX-u.x)*k; u.y+=(u.homeY-u.y)*k; }
@@ -179,7 +180,7 @@ function unitPoseSway(u,t,dt,isActive,isTarget,ph){
  return sway;
 }
 /** Phones: how far a hero in an outer rank steps in while he strikes, so that a raised staff stays on the screen. */
-function strikeRoom(u,h){ if(!PORTRAIT||!u.act||u.side!=='hero'||u.lunging)return 0; const im=IMG[u.img];
+function strikeRoom(u,h){ if(!PORTRAIT||!u.act||u.side!=='hero'||u.lunging||u.coming)return 0; const im=IMG[u.img];
  const half=h*(im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:.5)*.68+4;
  return clamp(half-u.x,0,26)-clamp(u.x+half-VW,0,26); }
 /* Ring, aura, heal glow and sprite draw for a combatant. */
@@ -215,7 +216,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   spot:death?null:fxSpot(u.x,y,h,!!(u.act&&u.act.flip||u.flee&&u.flee.flip)), // a spell or a flying flask lights whoever is near
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
  // a hero breathes and flinches part by part; the fallen keep the still figure
- const pose=u.dead||u.side!=='hero'?null:u.flee&&u.flee.pose||heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction,
+ const pose=u.dead||u.side!=='hero'?null:u.flee&&u.flee.pose||!u.act&&u.going&&u.going.pose||heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction,
   act:u.act,rank:C.heroes.indexOf(u),spent:!!C.lost||heroSpent(u.hero,u.hp)});
  const out=isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:strikeRoom(u,h);
  const step=u.stepD=(u.stepD||0)+(out-(u.stepD||0))*Math.min(1,dt*14);

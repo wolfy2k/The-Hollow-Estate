@@ -115,7 +115,9 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
  items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
   const rim=figureRim(i),ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length),mine=!!p;
-  const man=!mine&&camp?camp.men[i]:null,cw=man?campGait(camp,i,heroes.length):null; // his own way to / from the camp fire
+  const man=!mine&&camp?camp.men[i]:null,cw=man?rankGait(campGait(camp,i,heroes.length),i):null; // his own way to / from the camp fire
+  const g=mine?(er&&er.gait)||null:man?cw:s.walking!==0?rankGait(s.gait,i):null; // the walk he is on: {d, D} px
+  if(g&&g.by)pos.x-=s.facing*g.by;
   if(p){ pos.x=p.x; pos.y=p.y; pos.scale=p.sc; pos.flip=p.flip; }
   const walking=man?!!cw:s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in an estate doorway
   let sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
@@ -140,12 +142,13 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
    facing:PORTRAIT?0:s.facing});
   const b=mine?(moving?0:1):man?man.rest:s.standBlend, mix=(g,v)=>g+(v-g)*b;
   const sway=mix(gaitLean,idle.sway);
-  const g=mine?(er&&er.gait)||null:man?cw:s.walking!==0?rankGait(s.gait,i):null; // the walk he is on: {d, D} px
-  const cx=PK_NL[h.cls]||h.cls,pose=standPose(an,h,t,s,g,cx)||(g&&A?walkPose(an,A,g,mine||g.alone?0:i):null);
+  const cx=PK_NL[h.cls]||h.cls,turned=heroBack(an,s,!!man||mine||!!g&&g.d>0);
+  const legs=g&&!turned&&!man&&!mine&&s.facing<0?{...g,d:g.D-g.d}:g; // facing on, he steps backwards
+  const pose=standPose(an,h,t,s,g,cx)||(legs&&A?walkPose(an,A,legs,mine||g.alone?0:i):null);
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   show.push([x,pos.y,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
-   {flip:heroBack(an,s,!!man||mine||!!g&&g.d>i*.15*gaitStepPx())||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
+   {flip:turned||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
@@ -158,8 +161,10 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
  // equals together: the ground under all, the figures, the plates
  drawSprites(ctx,show); for(const p of plates)drawPlate(ctx,p);
 }
-/** The walk of the hero of rank i: after a fight the ranks close up, so those behind have a little further to go. */
-function rankGait(g,i){ if(!g||!g.gap)return g||null; const D=g.D+g.gap*i; return {...g,d:g.d/g.D*D,D}; }
+/** The walk of the hero of rank i: those behind set off a little later (.15 of a step each) and stand still until then: by is how far
+ *  each stays behind the row (px), made up for on the way. After a fight the ranks close up, so they have a little further to go. */
+function rankGait(g,i){ if(!g||g.alone)return g||null; const D=g.D+(g.gap||0)*i,off=Math.min(i*.15*gaitStepPx(),D*.4),at=g.d/g.D*D;
+ const d=Math.max(0,at-off)*D/(D-off); return {...g,d,D,by:reducedMotion()?0:at-d}; }
 /* The hand lantern: halo, and the lamp hanging on its chain from the lead hero's belt, swinging with the walk. At a camp fire he sets
    it down on the snow before him (camp.lamp 0..1), and takes it up again to leave. */
 function exploreLantern(ctx,t,s){

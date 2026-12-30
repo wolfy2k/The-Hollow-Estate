@@ -97,6 +97,8 @@ swing: a shoulder off its place does not show in a small contact sheet.
 **A flight** (`partyFlees`, `flightEnds` in `scene-poses.js`, called from `fleeCombat`): they turn their backs and run (`u.flee`, the `{run}` below), the rear rank first, into
 the dark (`s.dark`); they come running to the last signpost or into the room before from the side of the foes, turn round and get their breath back (`s.winded`: `{spent}` for all). A flight that fails
 has no animation, only its message (owner). Nobody ever slides or sinks away facing the foe.
+**Legs under a strike** (`{strike, part, on:{go|run, part, w}}`): the walk's or the run's legs take over from the strike's by w (0..1), so a hero can wind up on the run and take his weapon down on the way home
+(`js/scene-footwork.js`, `docs/SUBSYSTEMS.md`: a hero's feet in a fight).
 With reduced motion, or without WebGL2, the hero keeps his still figure. A new pose: a branch in `pkAct` and its choice in `heroPose`; no frames, no counts, nothing to
 bake. Little may move above the painted height (a raised staff or blade: up to ~30 figure px, inside the halo's room) and nothing past the side pad (`pad` in the spec), or it is cut off.
 

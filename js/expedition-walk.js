@@ -55,23 +55,26 @@ function partyRuns(){ const can=h=>!!/** @type {any} */(WALK_ANIM[h.cls]||{}).ru
 function startRun(s){ if(s.walking||s.gait||(s.errand&&s.errand.gait))s.run=partyRuns(); }
 function stepTick(s,last){ const si=Math.floor(s.walkPhase/Math.PI);
  if(si!==last.v){last.v=si;s.stepAlt=!s.stepAlt;SFX.step(s.stepAlt);} }
+const TURN_PAST=.6; // steps they walk past their place before they turn round and step up to it
 /* Walk back to staging after investigating an object: a deliberate leg
    facing the way they walk, world streaming the other way — never a
-   silent slide backward. */
-async function returnWalk(){ const s=scene();
+   silent slide backward. They walk a little past their place, turn with the first step the other way and step up to it (as everywhere);
+   onward: they walk on ahead right after, so that is where they turn. On a phone the single step back is taken facing on (heroBack). */
+async function returnWalk(onward=false){ const s=scene(),k=PORTRAIT?.22:1;
  if(s.partyOff===0&&s.doorOff===0)return;
  const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,camDelta=s.approachCam||0;
  const ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
- const dist=Math.abs(off0)*(PORTRAIT?.22:1)+Math.abs(camDelta)+gaitStepPx()*.5; // the ground walked, plus the turn
+ const past=onward||PORTRAIT&&!s.flight?0:gaitStepPx()*TURN_PAST;
+ const dist=Math.abs(off0)*k+Math.abs(camDelta)+past; // the ground walked: the turn is the first step of it
  s.walking=-1; s.facing=-1;
  await gaitTween(dist,e=>{
-  s.partyOff=off0*(1-e); s.partyOffT=s.partyOff;
+  s.partyOff=off0*(1-e)-past/k*e; s.partyOffT=s.partyOff; if(s.gait)s.gait.past=past;
   s.doorOff=door0*(1-e);
   s.camX=cam0-camDelta*e;
   s.walkPhase=ph0+gaitPhase(dist*e);
   stepTick(s,last);
  });
- s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; }
+ s.partyOff=s.partyOffT=-past/k; s.doorOff=0; s.approachCam=0; s.walking=0; if(past)await walkIn(); }
 /* Enter staging from off to the left (after a fight): walk in facing
    forward, plates hidden until they stand still. to: where they stop, px left (-) of their place. */
 async function walkIn(to=0){ const s=scene(),off0=s.partyOff,gap0=s.rankGap||0; // gap0: px each rank stands further back (leaveFight)
@@ -173,7 +176,7 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; lookWhole(); hint(howTo(Tx('Walking on… tap to hurry'))); narrRelease();
  // if they were up at a curio, they first walk back to staging facing
  // that way — the forward leg then starts clean, never drifting back
- if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
+ if(s.partyOff!==0||s.doorOff!==0)await returnWalk(true);
  const to=EXP.map.rooms[id];
  const wasVisited=to.visited; stageAhead('',id);
  s.zoomT=1; s.focusXT=VW/2; // camera holds still; the world does the moving

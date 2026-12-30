@@ -143,8 +143,9 @@ function pressFigure(src,o,h){ if(!pressOn())return null; const P=PAINTERS[src]|
  const down=o.down&&!(o.flash>0),look=[src,fh,o.rimWarm,o.rimCool,o.rimDX,o.rimDY,o.glow,o.tint?Math.round(o.tint/7):0,o.dim,down,
   o.flash>0?Math.ceil(o.flash*12):0].join('|');
  const lit=o.spot?o.spot.c.join()+o.spot.at.join():''; // a passing light waits for the figure's turn: it changes every frame
- s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0)+'|'+lit,calm:kind==='idle'&&lit===(s.lit||''),lit,
-  pose:pose?{[kind]:at,part:pose.part,deep:pose.deep}:0,
+ const on=pose&&pose.on||null,legs=on?[on.run,on.go,on.part,on.w].map(v=>v==null?'':Math.round(v*64)).join():''; // legs under a strike
+ s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0)+'|'+legs+'|'+lit,calm:kind==='idle'&&lit===(s.lit||''),lit,
+  pose:pose?{[kind]:at,part:pose.part,deep:pose.deep,on}:0,
   o:{...o,down}};
  s.at=PRESS.frame;
  if(!s.fig){ o.waits=true; return null; } // another picture of him (without his lantern): the old one stays until it is pressed

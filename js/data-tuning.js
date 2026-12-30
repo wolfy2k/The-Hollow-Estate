@@ -92,6 +92,7 @@ const TUNE={
   maxDoors:3, // ways on from a room of a location, besides the one back; one less beside a curio, stash, bed or boss (genMap)
   campSettle:950, // ms the land takes to come to rest at a camp, while the party gathers round the fire, and to begin to pass as it leaves
   // (scene-camp-gather.js)
+  board:1250, // ms the party is seen setting off for the carriage before the summary comes up (campBoard)
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // XP on return: each battle won this run adds xpPerWin x its lesson (fightLesson: an easy fight for the party teaches little),

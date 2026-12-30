@@ -151,7 +151,7 @@ async function moveExteriorTo(nextId){
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;
  hint(howTo(Tx('Marching up the mountain road… tap to hurry')));
  narrRelease(); // the previous place's line is done
- if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
+ if(s.partyOff!==0||s.doorOff!==0)await returnWalk(true);
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
  s.zoomT=1; s.focusXT=VW/2; SFX.leave(); updateHUD();
  // optional hidden roadside find or ambush (the other fights stand on the signposts)
@@ -233,8 +233,8 @@ async function extractAtMilestone(){
  const room=EXP.map.rooms[EXP.room];
  if(!room||room.type!=='milestone')return;
  s.busy=true; EXP.extractedBy='milestone'; updateHUD();
- SFX.bell(); SFX.coach(.3);
- await gsleep(750);
+ SFX.bell(); SFX.coach(.3); campBoard();
+ await gsleep(TUNE.expedition.board);
  finishExpedition(true);
 }
 /* Safe extraction from any quiet crossroads at depth >= 1 using a Signal Flare provision. */

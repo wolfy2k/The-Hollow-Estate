@@ -215,16 +215,16 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
    loop (phase locked to the ground, so a planted foot never slides, whether the world scrolls past or the hero crosses a still screen),
    and he comes to rest over the last ~0.6 step, exactly as the ground stops. A walk too short for both squeezes them. */
 /** Pose at g.d px of a walk g.D px long: {go: 0..1 through stretch part} or, hurrying, {run: phase}; null: he stands. rank:
- *  ranks step off a little later (0.15 step each), so the four never step in unison; all of them stop together. Sets an.puff
+ *  ranks step off a little later (rankGait), so the four never step in unison; all of them stop together. Sets an.puff
  *  on each footfall of the loop. */
-function walkPose(an,A,g,rank){ const step=Math.max(8,A.step*L.sprite),off=rank*.15*step,len=g.D-off,x=g.d-off;
+function walkPose(an,A,g,rank){ const step=Math.max(8,A.step*L.sprite),len=g.D,x=g.d;
  if(len<=1||x<=0||x>=len){ an.lastStep=null; return null; }
  let e=step*.6; if(e*2>len)e=len/2;
  if(x<e)return {go:x/e,part:0};
  const run=g.run&&A.run,rs=run?Math.max(8,run.step*L.sprite):0;
- if(x>len-e){ const q=(run?Math.max(0,g.D-e-rank*.15*rs)/rs:(len-2*e)/step)/2; // to rest from the very step he is in
+ if(x>len-e){ const q=(run?Math.max(0,g.D-e+rank*.15*(step-rs))/rs:(len-2*e)/step)/2; // to rest from the very step he is in
   return {go:(x-(len-e))/e,part:2+q%1}; }
- const lp=run?Math.max(0,g.d-rank*.15*rs)/rs:(x-e)/step,st=Math.floor(lp);
+ const lp=run?Math.max(0,g.d+rank*.15*(step-rs))/rs:(x-e)/step,st=Math.floor(lp);
  if(an.lastStep!=null&&st!==an.lastStep)an.puff=true; an.lastStep=st;
  return run?{run:(lp/2)%1}:{go:(lp/2)%1,part:1}; }
 onCanvasesLost(()=>{ for(const k of Object.keys(FIGCACHE))delete FIGCACHE[k];

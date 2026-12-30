@@ -12,10 +12,11 @@ function errandProfile(p){ const T=TUNE.errand,a=T.rampIn,b=T.rampOut,v=1/(1-(a+
  return 1-v*(1-p)*(1-p)/(2*b); }
 /** The errand hero and his slot (null when nobody is out). */
 function errandHero(){ const i=errandIndex(); return i<0?null:{h:partyHeroes()[i],i}; }
-/** Walk the hero along his route to the object (dir 1) or home (dir -1). Resolves when he arrives; home also ends the errand. */
+/** Walk the hero along his route to the object (dir 1) or home (dir -1). Resolves when he arrives; home also ends the errand: he walks
+ *  a little past his place, turns with the first step the other way and steps up into the row (errandStepUp). */
 async function errandMove(dir){ const s=scene(),e=s.errand; if(!e)return;
  const i=errandIndex(); if(i<0){ s.errand=null; return; }
- const T=TUNE.errand,len=errandLength(i),u0=e.u,target=dir>0?1:0;
+ const T=TUNE.errand,len=errandLength(i),u0=e.u,past=dir<0&&!reducedMotion()?gaitStepPx()*TURN_PAST/len:0,target=dir>0?1:-past;
  // his cruise is the party's walking pace (errandProfile's middle runs 1/(1-(rampIn+rampOut)/2) above the average)
  const vMax=1/(1-(T.rampIn+T.rampOut)/2);
  const dur=clamp(len*Math.abs(target-u0)*vMax/gaitSpeed()*1000,T.minDur,T.maxDur)*(reducedMotion()?.55:1);
@@ -30,7 +31,12 @@ async function errandMove(dir){ const s=scene(),e=s.errand; if(!e)return;
   if(s.walking===0){ s.walkPhase+=gaitPhase(Math.abs(e.u-pu)*len); stepTick(s,last); }
   pu=e.u; },T.runHurry);
  if(s.errand!==e)return;
- e.u=target; e.dir=0; e.gait=null; if(dir<0)s.errand=null; }
+ if(past)await errandStepUp(s,e,past,len); if(s.errand!==e)return;
+ e.u=dir>0?1:0; e.dir=0; e.gait=null; if(dir<0)s.errand=null; }
+/** The last step up into his place in the row, facing the way on again. past: share of his route of len px he is behind it. */
+function errandStepUp(s,e,past,len){ const D=past*len,ms=gaitDur(D,140,140),last={v:Math.floor(s.walkPhase/Math.PI)}; let was=0; e.dir=1;
+ return tween(ms,(_e,p)=>{ if(s.errand!==e)return; const d=D*gaitEase(p,ms,140,140); e.u=-past+d/len; e.gait={d,D,run:false};
+  if(s.walking===0){ s.walkPhase+=gaitPhase(d-was); stepTick(s,last); } was=d; },TUNE.errand.runHurry); }
 /** Pick a random hero and start him walking to the object NOW (call it together with the party's step, so he never halts
  *  and restarts). Resolves when he stands beside the object. */
 function errandOut(){ const hs=partyHeroes(); if(!hs.length)return Promise.resolve();
