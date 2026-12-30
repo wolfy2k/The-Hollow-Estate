@@ -19,9 +19,9 @@ import { cpus } from 'node:os';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
 /* The tags of a suite's parts (dev/dev-smoke.js, `suites`). */
-const FILTER = { campaign: ['hub', 'combat', 'replay'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
+const FILTER = { campaign: ['hub', 'combat', 'replay'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes', 'motion'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
 /* The longest first, so that none of them is left running alone at the end (seconds: `npm run smoke -- <suite> --steps`). */
-const LONG = ['ahead', 'village', 'combat', 'phone', 'frames', 'summit', 'camp', 'economy', 'finds', 'mine', 'people', 'location', 'exterior', 'wager', 'foes'];
+const LONG = ['ahead', 'village', 'combat', 'phone', 'frames', 'summit', 'camp', 'economy', 'finds', 'mine', 'people', 'location', 'exterior', 'wager', 'motion', 'foes'];
 const partsOf = s => FILTER[s] || [s], PARTS = ALL.flatMap(partsOf);
 /* The files that hold several suites: only the parts whose functions were edited run (testParts below). An edit anywhere else in them
    (the runner, a shared helper) falls through to RULES. */
@@ -38,6 +38,7 @@ const RULES = [
   [/^dev\/dev-checks\.js$/, ['location', 'control', 'save', 'economy']],
   [/^dev\/dev-skills\.js$/, ['skills']],
   [/^dev\/dev-foes\.js$/, ['foes']],
+  [/^dev\/dev-motion\.js$/, ['motion']],
   [/^dev\/dev-errand\.js$/, ['errand']],
   [/^dev\/dev-wager\.js$/, ['wager']],
   [/^dev\/dev-keeps\.js$/, ['save']],
@@ -65,7 +66,7 @@ const RULES = [
   [/^js\/expedition-summit\.js$/, ['summit', 'campaign', 'location']],
   [/^js\/(combat[\w-]*|scene-omens|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine', 'summit', 'perf']],
-  [/^js\/scene-fx-(draw|aura)\.js$/, ['perf', 'campaign', 'mine', 'summit']],
+  [/^js\/scene-fx-(draw|shots|aura)\.js$/, ['perf', 'campaign', 'mine', 'summit']],
   [/^js\/scene-(press|paint|poses|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand']],
   [/^js\/(pictures|scene-(still|sheet|ahead|bg|bg-fx|quality|render|plates|passes|fx|lantern-art))\.js$/,
     ['perf', 'campaign', 'road', 'errand', 'mine']],

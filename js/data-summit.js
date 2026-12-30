@@ -100,13 +100,13 @@ Object.assign(ENEMIES,{
   dodge:16,prot:5,crit:14,small:1,
   skills:[{n:'Pack Leader’s Bite',from:[1,2,3],to:[1,2],acc:92,crit:16,mult:1.1,fx:{bleed:[3,3,75]}},
           {n:'Hamstring',from:[1,2],to:[1,2,3],acc:88,crit:10,mult:.7,fx:{debuff:{spd:-3,dodge:-6},rounds:2}},
-          {n:'The Pack Answers',from:[1,2,3,4],to:'allE',acc:85,crit:0,mult:0,stress:8}]},
+          {n:'The Pack Answers',look:'wave',from:[1,2,3,4],to:'allE',acc:85,crit:0,mult:0,stress:8}]},
  krakonos:{name:'Krakonoš',gloss:'old lord of the mountains',img:'assets/e-krakonos.webp',maxW:1.1,tall:1.4,back:1,hp:280,
   dmg:[19.6,33.9],spd:5,dodge:6,prot:25,crit:8,big:1,boss:1,stunRes:60,
   skills:[{n:'Staff of the Ridge',from:[1,2,3],to:[1,2],acc:88,crit:14,mult:1.1,fx:{stun:30}},
           {n:'Avalanche',from:[1,2,3,4],to:'allE',acc:82,crit:4,mult:.5,fx:{debuff:{spd:-3},rounds:2}},
-          {n:'Whiteout',from:[1,2,3,4],to:[2,3,4],acc:90,crit:0,mult:.3,stress:9,fx:{debuff:{acc:-12},rounds:2}},
-          {n:'The Mountain Calls Your Name',from:[1,2,3,4],to:[3,4],acc:90,crit:4,mult:.5,stress:14,fx:{pull:2}}]}});
+          {n:'Whiteout',look:'ice',from:[1,2,3,4],to:[2,3,4],acc:90,crit:0,mult:.3,stress:9,fx:{debuff:{acc:-12},rounds:2}},
+          {n:'The Mountain Calls Your Name',look:'wave',from:[1,2,3,4],to:[3,4],acc:90,crit:4,mult:.5,stress:14,fx:{pull:2}}]}});
 stableKeys(SUMMIT_CURIOS,ENEMIES.alpha.skills,ENEMIES.krakonos.skills);
 /* Krakonoš at half HP: the ridge heaves and the party lands in another order (`shuffle`, js/combat-effects.js bossTurn). */
 BOSS_ACTS.krakonos={col:'200,225,255',flash:'170,200,255',turn:'The mountain turns',line:'“You climbed in the wrong order.”',

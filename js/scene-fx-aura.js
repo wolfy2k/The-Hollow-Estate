@@ -29,7 +29,7 @@ function fxAuraGlow(m){ const p=m.t/m.max,a=Math.min(1,m.t*16)*Math.pow(1-p,m.el
 /** This frame's lights, strongest first, three at most. In a bright room a spell shows less than in the dark. */
 function fxLights(s){ const out=/** @type {{x:number,y:number,c:string,a:number,r:number}[]} */([]),H=L.sprite;
  const lit=.62+.38*(1-clamp(EXP.torch/100,0,1));
- for(const p of s.projectiles){ const q=FX_LIT[p.el]; if(p.done||!q||p.kind==='bolt')continue;
+ for(const p of s.projectiles){ const q=FX_LIT[p.el]; if(p.done||!q||SHOT_PLAIN.includes(p.kind))continue;
   out.push({x:p.x,y:p.y,c:q.c,a:q.a*lit*.72,r:q.r*H*.8}); }
  for(const m of s.auras||[]){ const q=FX_LIT[m.el]; if(!q||m.t>=m.max)continue;
   out.push({x:m.u.x,y:m.y-m.h*.45,c:q.c,a:q.a*lit*fxAuraGlow(m)*Math.min(1,.4+m.k*.6),r:q.r*H}); }

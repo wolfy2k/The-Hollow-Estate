@@ -234,6 +234,13 @@ function villageHideWaiting(ids){ ids.forEach(id=>{ const e=/** @type {HTMLEleme
 /** Build mode is over: whoever waited at the fire for its end sets off. */
 function villageFireRelease(geo){ const P=_vTer&&_vTer.paths; if(!_vFireHeld||UI.vBuild)return; _vFireHeld=false;
  if(P&&P.chains&&P.chains.length){ _vAfterLeft=null; villageDepart(geo,_vWalkGen,P); } }
+const V_DEPART=.5; // cells a second, from the fire to the gate
+/** When each of n heroes leaves the fire, ms: whoever stands nearest to the road goes first, and they reach it a good step apart. (By
+ *  their seats' numbers one caught up with another there, and the two walked on through the village inside one another.) */
+function villageFireStarts(geo,n){ const [gx,gy]=vPt(geo,V_FIRE[0]-.3,VMID),out=Array(n).fill(0); let road=0;
+ Array.from({length:n},(_,i)=>{ const [x,y]=villageFireSeat(geo,i).to; return {i,ms:Math.hypot(x-gx,y-gy)/V_DEPART*1000}; })
+  .sort((a,b)=>a.ms-b.ms).forEach(({i,ms})=>{ road=Math.max(road?road+FR(1500,2100):0,600+ms); out[i]=road-ms; });
+ return out; }
 /** Houses standing: the heroes at the fire set off one after another through the gate, each to its own house if it waits
  *  by one (resting, afflicted), else to a random door, and vanish there. */
 function villageDepart(geo,gen,P){
@@ -244,14 +251,14 @@ function villageDepart(geo,gen,P){
  if(villageStill()){ _vAtFire.clear(); return 0; }
  const pt=k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; };
  const at=villageWaiting(villageHouses()),own=id=>Object.keys(at).find(k=>at[k].some(h=>h.id===id));
- const ids=[..._vAtFire]; villageHideWaiting(ids); let n=0;
+ const ids=[..._vAtFire]; villageHideWaiting(ids); let n=0; const at0=villageFireStarts(geo,ids.length);
  ids.forEach((id,i)=>{ const h=G.roster.find(x=>x.id===id); if(!h){ _vAtFire.delete(id); return; }
   const S=villageFireSeat(geo,i),el=$(`.vfire-hero[data-a1="${id}"]`)||villageFireEl(w,geo,h,i);
   const j=P.owners?P.owners.indexOf(own(id)):-1,c=ch[j>=0?j:FRI(0,ch.length-1)];
   const go=()=>{ if(gen!==_vWalkGen)return; el.remove(); _vAtFire.delete(id);
    const pts=vSmoothLine([S.to,vPt(geo,V_FIRE[0]-.3,VMID),vPt(geo,V_U0+.2,VMID),vPt(geo,VE-.1,VMID),...[...c].reverse().map(pt)]);
-   _vHeroOut.add(id); villageWalkOne(w,geo,pts,{hero:h,sz:1.03,sp:.5,fade:[1,0],done:()=>{
+   _vHeroOut.add(id); villageWalkOne(w,geo,pts,{hero:h,sz:1.03,sp:V_DEPART,fade:[1,0],done:()=>{
     const e=/** @type {HTMLElement|null} */($(`.vidle:not(.vfire-hero)[data-a1="${id}"]`)); if(e)e.style.opacity='1';
     if(--n===0&&gen===_vWalkGen&&_vAfterLeft)_vAfterLeft(); }},0,gen); };
-  n++; setTimeout(go,i?FR(1100,1700)*i:600); }); // check-ok: real-time ambience, not game flow
+  n++; setTimeout(go,at0[i]); }); // check-ok: real-time ambience, not game flow
  return n; }

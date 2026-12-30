@@ -266,7 +266,7 @@ button[data-act]:disabled{cursor:not-allowed}
 .tag.pos{color:var(--good)}.tag.neg{color:var(--bad)}.tag.aff{color:var(--bad);font-weight:700}.tag.vir{color:var(--crest);font-weight:700}
 .small{font-size:var(--fs-meta);color:var(--dim)}
 body.reduce-motion .title-art i,body.reduce-motion .unit img,body.reduce-motion .stage .lantern{animation:none!important}
-body.reduce-motion #midstrip,body.reduce-motion #skill-bar{transition:none}
+body.reduce-motion :is(#midstrip,#skill-bar,.bar i,.obj-prog i){transition:none}
 .obj-prog{margin-top:3px;max-width:230px}
 .obj-prog i{display:block;height:100%;background:linear-gradient(90deg,#b3541e,#ffd76a);transition:width .5s}
 .obj-prog.done i{background:linear-gradient(90deg,#2f6b3a,#8affb0)}

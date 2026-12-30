@@ -98,7 +98,7 @@ interface LangPack { plurals: string[]; words: Record<string, string | string[]>
 interface Named { key?: string; n: string; d: string; mod: Record<string, number>; refuse?: number; barks?: string[] }
 /** A skill of a hero class or an enemy (`key` as in Named). */
 interface Skill { key?: string; n: string; from: number[]; to: any; acc: number; crit?: number; mult?: number; fx?: any; desc?: string; stress?: number;
-  /** rounds of rest after use; times per fight; hits every rank in `to`; [state, bonus] combos; projectile look (js/combat-rules.js) */
+  /** rounds of rest after use; times per fight; hits every rank in `to`; [state, bonus] combos; what flies: a key of FXSHOT (none: he goes up to them) */
   cd?: number; uses?: number; sweep?: number; vs?: [string, number][]; look?: string }
 interface HeroClass { name: string; img: string; hp: number; dmg: number[]; spd: number; dodge: number; prot: number; crit: number;
   desc: string; skills: Skill[];
@@ -131,6 +131,10 @@ interface Unit {
   big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; lastSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;
   deathT?: number | null; plateA?: number;
+  /** The size of its rank (layoutCombat); `scale` and `plateX`, where its plate hangs, go there with the figure (unitSmoothState). */
+  homeScale?: number; plateX?: number;
+  /** It is on the last target of its skill; its way back into line, once it has set out (strikeHome). */
+  lastBlow?: boolean; homing?: Promise<void> | null;
   _hpPrev?: number; _leanD?: number; _crouchD?: number; _dAcc?: number;
   _pred?: any; _plate?: any; _intent?: any; _intentKey?: string;
 }
@@ -170,6 +174,7 @@ interface Combat {
   provUsed: boolean; ending: boolean; /** a hero fell in this fight */ lost?: boolean; hoverSkill?: number | null; threat?: any; roadAmbush?: boolean;
   /** The announced big attack (js/combat-foes.js), what is left of the last one while it fades, and whether this fight has shown one. */
   omen?: Omen | null; omenGone?: (Omen & { how: string; off: number }) | null; omenSeen?: boolean; omenF?: Unit;
+  /** The side that has just lost somebody and has yet to close its ranks (ranksWait). */ closing?: string | null;
   /** The unit whose borrowed (extra) turn comes next (grantTurn). */
   extra?: string | null;
 }

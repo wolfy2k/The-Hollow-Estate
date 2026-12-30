@@ -47,6 +47,11 @@ frequent in the quarries and on the steps, rarer elsewhere (`heavy`). Nothing an
   shoulders over the row of plates, kept on the screen, in moonlight.
 - The one who is meant: a dull red edge and a small sign on the plate (hammer, claws, eye, hook), one red for all.
 
+## How an attack moves
+Never guessed from its name: a skill with a `look` (`js/data-enemies.js`) stays where the foe stands and something flies (`FXSHOT`, `js/scene-fx-shots.js`;
+its sound `SHOT_SND`): wave = a cry or bell, orb = a stare or a spell, ice, flask, stone, net, thread, glob = spit, stew, mud, cloud = spores, firedamp, incense.
+Without a `look` the foe goes up to whom it strikes. What is meant for several flies at all of them together (`flyVolley`).
+
 ## A new foe
 `FOE_KINDS` (+ `WIND_ALL`), `python dev/make_shades.py <key>`, its line in `SHADES` (`js/scene-omens.js`). `npm run smoke -- foes` says what is missing.
 To look at one: `?fixture=combat&mission=adit&enemies=hulk,leech&omen=0` (`omen=F,H`: foe F, for hero H; `open=F`: foe F stands open).
