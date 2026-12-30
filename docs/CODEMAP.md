@@ -14,8 +14,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
 - js/data-narration.js (213) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (63) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (288) Central balance, threshold, chance and combat-timing constants.
-- js/data-tuning.js (297) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (298) Central balance, threshold, chance and combat-timing constants.
 - js/data-prisons.js (102) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares
 - js/data-summit.js (175) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that
@@ -167,9 +166,6 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-map-plan.js (184) The map of a house, a prison, a mine and the summit. Inside it is a floor plan, on the summit the ridge itself: forest at its foot, bare
 - js/expedition-walk.js (213) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (51) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
-- js/expedition-curio.js (259) Expedition rooms: stress, loot, curios, treasure, resting.
-- js/expedition-walk.js (210) Expedition movement: provisions use, walking between rooms, corridor events.
-- js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (260) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (110) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
 - js/expedition-finish.js (160) Expedition end: retreat, finish and summary, campaign recap, return to village.
@@ -215,8 +211,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-visits.js (295) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (391) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:71 WorkSite:90 LangPack:98 Named:100 Skill:102 HeroClass:105 Curio:110 Unit:113 Provision:148 Mission:152 Place:161 RoadLeg:163 Msg:169 GainChip:171 Omen:175 Combat:177 Room:188 Wager:213 PersonChoice:217 Person:218 Expedition:220 Game:260 Book:307 BookWeek:308 BookTrip:310 FightLine:315 RouteStop:317 WayRecord:319 FightAct:324 FightRecord:327 Replay:333 BuildJob:340 VisitState:346 VisitRow:350 VisitOpt:351 Visitor:352 UIState:358
-- dev/types.d.ts (390) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:69 WorkSite:89 LangPack:97 Named:99 Skill:101 HeroClass:104 Curio:109 Unit:112 Provision:143 Mission:147 Place:156 RoadLeg:158 Msg:164 GainChip:166 Omen:170 Combat:172 Room:183 Wager:208 PersonChoice:212 Person:213 Expedition:215 Game:255 Book:302 BookWeek:303 BookTrip:305 FightLine:310 RouteStop:312 WayRecord:314 FightAct:319 FightRecord:322 Replay:328 BuildJob:335 VisitState:341 VisitRow:349 VisitOpt:350 Visitor:351 UIState:357
+- dev/types.d.ts (396) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:71 WorkSite:91 LangPack:99 Named:101 Skill:103 HeroClass:106 Curio:111 Unit:114 Provision:149 Mission:153 Place:162 RoadLeg:164 Msg:170 GainChip:172 Omen:176 Combat:178 Room:189 Wager:214 PersonChoice:218 Person:219 Expedition:221 Game:261 Book:308 BookWeek:309 BookTrip:311 FightLine:316 RouteStop:318 WayRecord:320 FightAct:325 FightRecord:328 Replay:334 BuildJob:341 VisitState:347 VisitRow:355 VisitOpt:356 Visitor:357 UIState:363
 
 ## css/
 - css/base.css (617) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -225,5 +220,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:858 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:868 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 27453 lines in 177 files.
-Total JS: 27918 lines in 181 files.
+Total JS: 28012 lines in 182 files.
