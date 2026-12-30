@@ -156,7 +156,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-map-land.js (110) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern. What the
 - js/expedition-map.js (61) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
 - js/expedition-map-plan.js (184) The map of a house, a prison, a mine and the summit. Inside it is a floor plan, on the summit the ridge itself: forest at its foot, bare
-- js/expedition-walk.js (209) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-walk.js (210) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (258) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (110) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
@@ -189,7 +189,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-fixtures.js (296) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-foes.js (147) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-keeps.js (79) death, in the middle of a turn or as foes appear, left for the title in a foe's turn; and wounds, moods and healing that are what the game says.
-- dev/dev-looks.js (154) messages that cover something, words cut short, and what happens on stage before it can be seen. Each was once a bug.
+- dev/dev-looks.js (162) messages that cover something, words cut short, and what happens on stage before it can be seen. Each was once a bug.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-people.js (160) ; run inside smoke(), suite "road" / "people").
 - dev/dev-perf.js (417) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
@@ -210,4 +210,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:333 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:362 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:857 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:867 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 27166 lines in 174 files.
+Total JS: 27167 lines in 174 files.

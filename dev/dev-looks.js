@@ -81,6 +81,13 @@
     await waitFor(() => !s.busy, 8000); return seen === 'ok' || (seen ? 'the party eats ' + seen : 'the party never ate');
   }
 
+  /** The wait for the party to be in sight ends with the walk, also where a hero never quite is (a very narrow screen). */
+  async function narrowWalkCheck() {
+    await inEstate(); EXP.map.rooms.forEach(r => { if (r.id !== EXP.room) r.type = 'empty'; }); const real = W.partyPos, to = EXP.map.adj[EXP.room][0];
+    W.partyPos = (...a) => ({ ...real(...a), x: 5 });
+    try { moveToRoom(to); return await waitFor(() => EXP.room === to && !scene().busy, 12000) || 'the walk never ends'; } finally { W.partyPos = real; }
+  }
+
   /** The first turn of a fight waits until the foes are painted. */
   async function unseenCheck() {
     await inEstate(); const here = W.pressHere; if (!here) return 'nobody asks whether the foes are painted'; let painted = false;
@@ -141,6 +148,7 @@
   async function stageLooks(step) {
     await step('looks: a frame that comes too early does not run the stage backwards', clockCheck);
     await step('looks: what befalls the party on the way into a room is seen', doorwayCheck);
+    await step('looks: a walk ends also where a hero is never quite in sight', narrowWalkCheck);
     await step('looks: no foe acts before it is painted', unseenCheck);
     await step('looks: the name of a thing does not hang on a door', doorNameCheck);
     await step('looks, upright phone: larger text cuts neither the place nor the task in the bar', barWordsCheck);

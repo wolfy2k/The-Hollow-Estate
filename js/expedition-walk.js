@@ -85,9 +85,10 @@ async function walkIn(to=0){ const s=scene(),off0=s.partyOff,gap0=s.rankGap||0; 
   stepTick(s,last);
  });
  s.rankGap=0; s.partyOff=to; s.partyOffT=to; s.walking=0; }
-/** Until the whole party is seen in the room it is coming into: what befalls it on the way must not play out in a dark doorway. */
+/** Until the whole party is seen in the room it is coming into (at the latest until the walk ends): what befalls it on the way must
+ *  not play out in a dark doorway. */
 async function partyInSight(){ const s=scene(),seen=()=>partyHeroes().every((_h,i)=>{ const x=partyPos(i).x; return x>18&&x<VW-18; });
- while(s.transit&&(s.transit.dark>.3||!seen()))await gsleep(30); }
+ while(s.transit&&s.transit.p<1&&(s.transit.dark>.3||!seen()))await gsleep(30); }
 async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
