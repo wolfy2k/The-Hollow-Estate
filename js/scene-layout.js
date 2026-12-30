@@ -143,7 +143,7 @@ function layoutCamera(w,wasPortrait,oldW,turned){
 function combatTurned(s){ const C=EXP.combat,all=[...C.heroes,...C.enemies],was=all.map(u=>[u.homeX,u.homeY]); layoutCombat();
  for(const f of s.floaters){ let k=0,near=Infinity; was.forEach(([x,y],i)=>{ const d=Math.hypot(f.x-x,f.y-y); if(d<near){ near=d; k=i; } });
   f.x+=all[k].homeX-was[k][0]; f.y+=all[k].homeY-was[k][1]; }
- for(const u of all)if(!u.lunging){ u.x=u.homeX; u.y=u.homeY; }
+ for(const u of all){ u.plateX=u.homeX; u.scale=u.homeScale; if(!u.lunging){ u.x=u.homeX; u.y=u.homeY; } }
  if(C.phase==='anim'){ s.skip=true; setTimeout(()=>{ s.skip=false; },420); } } // check-ok: the same hurry as a tap (onCanvasTap)
 /* One level ground line per side: every rank's feet and shadow sit on the
    same baseline; only horizontal position (and ≤3% scale) separates ranks. */

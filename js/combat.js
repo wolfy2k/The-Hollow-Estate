@@ -127,10 +127,12 @@ function enemyComposition(room){ const t=EXP.tier;
  comp.sort((a,b)=>backOf(a)-backOf(b));
  return comp; }
 function layoutCombat(){ const C=EXP.combat; if(!C)return;
- C.heroes.forEach((u,i)=>{const p=heroPos(i);u.homeX=p.x;u.homeY=p.y;u.scale=p.scale;});
- C.enemies.forEach((u,i)=>{const p=enemyPos(i);u.homeX=p.x;u.homeY=p.y;u.scale=p.scale;});
- // spread wide figures by drawn width (needs homeY/scale set above)
- const xs=enemyXs(C.enemies); C.enemies.forEach((u,i)=>{u.homeX=xs[i];}); }
+ // a new rank is a new size too: he grows into it on the way (unitSmoothState), only the first time he simply has it
+ const put=(u,p)=>{ u.homeX=p.x; u.homeY=p.y; if(u.homeScale==null)u.scale=p.scale; u.homeScale=p.scale; };
+ C.heroes.forEach((u,i)=>put(u,heroPos(i))); C.enemies.forEach((u,i)=>put(u,enemyPos(i)));
+ // spread wide figures by the width they will be drawn at there
+ const was=C.enemies.map(u=>u.scale); C.enemies.forEach(u=>{ u.scale=u.homeScale; });
+ const xs=enemyXs(C.enemies); C.enemies.forEach((u,i)=>{ u.homeX=xs[i]; u.scale=was[i]; }); }
 /** Who stands there, front to back: "Frost Ghoul ×2, Snow Hound". */
 function foeNames(units){ /** @type {Map<string,number>} */ const n=new Map(); units.forEach(u=>n.set(u.name,(n.get(u.name)||0)+1));
  return [...n].map(([k,v])=>esc(k)+(v>1?' ×'+v:'')).join(', '); }

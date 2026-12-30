@@ -116,7 +116,7 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - Esc cancels placing, then deselects, then leaves Build mode. A tap off the grid leaves it only with nothing in hand: while a house is
   placed or selected it stays, and says where houses can stand.
 - **People stay** (owner, 2026-12-26): Build goes on on the same page, so everybody goes on with what they do; taps and drags pass
-  through them. When a house moves, the lanes do too: people fade in on the new ones (`.vcame`). Heroes at the gate fire wait there
+  through them. When a house moves, the lanes do too: people fade in on the new ones (`.vcame`). Heroes at the gate fire leave it a good step apart (`villageFireStarts`), so nobody walks inside another. They wait there
   until Build ends (`_vFireHeld`, `villageFireRelease`).
 - **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
   (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; raising it brings this week's arrivals at once (once a week, `G.coachWeek`); provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).

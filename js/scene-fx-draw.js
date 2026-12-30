@@ -1,6 +1,6 @@
 /* The Hollow Estate · js/scene-fx-draw.js
    How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
-   element (skillElem) and projectiles with their trails. Glows are small baked sprites added with 'lighter' (no shadowBlur per frame).
+   element (skillElem); what flies is js/scene-fx-shots.js. Glows are small baked sprites added with 'lighter' (no shadowBlur per frame).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -166,46 +166,3 @@ function fxImpacts(ctx,s,dt){ const K=clamp(L.sprite/262,.55,1.15);
    ctx.beginPath(); ctx.moveTo(6*z,-w); ctx.lineTo(l,0); ctx.lineTo(6*z,w); ctx.closePath(); ctx.fill(); ctx.restore(); }
   ctx.restore(); }
  s.impacts=(s.impacts||[]).filter(m=>m.t<1); }
-
-/* Projectiles, drawn pointing right at 0,0 (rotated along the flight). t: seconds. */
-const FXSHOT=/** @type {Record<string,(ctx:CanvasRenderingContext2D,p:any,t:number)=>void>} */({
- bolt(ctx){ ctx.fillStyle='#3a2716'; ctx.fillRect(-26,-1.9,40,3.8); ctx.fillStyle='#8a6238'; ctx.fillRect(-26,-1.9,40,1.5);
-  for(const k of [-1,1]){ ctx.fillStyle=k<0?'#d9d2c0':'#8f8878'; ctx.beginPath(); ctx.moveTo(-27,k); ctx.lineTo(-33,k*6);
-   ctx.lineTo(-21,k*6); ctx.lineTo(-14,k); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle='#e9eef4'; ctx.beginPath(); ctx.moveTo(12,-2); ctx.lineTo(17,-5); ctx.lineTo(30,0); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#7d8894'; ctx.beginPath(); ctx.moveTo(12,2); ctx.lineTo(17,5); ctx.lineTo(30,0); ctx.closePath(); ctx.fill(); },
- ice(ctx,p,t){ ctx.globalCompositeOperation='lighter'; fxStamp(ctx,'120,200,255',0,0,34,.6); ctx.globalCompositeOperation='source-over';
-  ctx.globalAlpha=1;
-  for(const [x,y,z,c1,c2] of [[-12,-8,.45,'#cfeeff','#6fb4dc'],[-14,8,.4,'#cfeeff','#5fa2cc'],[0,0,1,'#f4fcff','#7cc0e6']]){ ctx.save();
-   ctx.translate(+x,+y); ctx.scale(+z,+z);
-   ctx.fillStyle=String(c2); ctx.beginPath(); ctx.moveTo(32,0); ctx.lineTo(2,8); ctx.lineTo(-22,2); ctx.lineTo(-10,0); ctx.closePath();
-    ctx.fill();
-   ctx.fillStyle=String(c1); ctx.beginPath(); ctx.moveTo(32,0); ctx.lineTo(0,-8); ctx.lineTo(-22,2); ctx.lineTo(-10,0); ctx.closePath();
-    ctx.fill(); ctx.restore(); }
-  ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(30,0); ctx.lineTo(-10,0); ctx.stroke(); void t; },
- flask(ctx,p,t){ const fire=p.el==='fire',c=fire?['#ffcf72','#d8641c','255,150,60']:['#d6ff94','#5f9e2c','140,220,90'];
-  ctx.globalCompositeOperation='lighter'; fxStamp(ctx,c[2],0,0,34,.65); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
-   ctx.rotate(t*11);
-  ctx.fillStyle='rgba(200,225,220,.35)'; ctx.fillRect(-4,-19,8,11); ctx.fillStyle='#7a5530'; ctx.fillRect(-4.5,-23,9,6); // neck, cork
-  ctx.beginPath(); ctx.arc(0,0,12,0,6.283); ctx.fillStyle='rgba(190,220,215,.32)'; ctx.fill(); ctx.save(); ctx.clip(); ctx.rotate(-t*11);
-  const g=ctx.createLinearGradient(0,-3,0,12); g.addColorStop(0,c[0]); g.addColorStop(1,c[1]); ctx.fillStyle=g;
-   ctx.fillRect(-13,-2+Math.sin(t*20)*2,26,16); ctx.restore();
-  ctx.strokeStyle='rgba(235,250,245,.75)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(0,0,11.6,0,6.283); ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,8,3.5,4.5); ctx.stroke(); },
- wave(ctx,p){ ctx.globalCompositeOperation='lighter'; for(let i=0;i<4;i++){ ctx.strokeStyle=`rgba(${p.c},${.85-i*.2})`;
-  ctx.lineWidth=4-i*.8; // a cry or a toll, seen
-   ctx.beginPath(); ctx.arc(-26-i*12,0,30-i*3,-.75+i*.08,.75-i*.08); ctx.stroke(); } fxStamp(ctx,p.c,0,0,24,.45); },
- orb(ctx,p,t){ ctx.globalCompositeOperation='lighter'; fxStamp(ctx,p.c,0,0,32,.85); fxStamp(ctx,'255,250,240',0,0,13,1);
-  for(let i=0;i<3;i++){ const q=t*9+i*2.09; fxStamp(ctx,p.c,Math.cos(q)*12-6,Math.sin(q)*9,8,.9); } }});
-function fxProjectiles(ctx,s,t,dt){ const K=clamp(L.sprite/262,.6,1.15); s.projectiles=s.projectiles.filter(p=>!p.done);
- for(const p of s.projectiles){ const tr=p.tr||(p.tr=[]); p.c=p.c||(FX_COL[p.el]||p.col||'255,215,106'); if(dt>0)tr.push(p.x,p.y);
-  if(tr.length>24)tr.splice(0,2);
-  const n=tr.length/2,air=p.kind==='bolt'; ctx.save(); ctx.lineCap='round'; ctx.globalCompositeOperation='lighter';
-   // the wake thins out behind it
-  for(let i=1;i<n;i++){ const u=i/n; ctx.strokeStyle=`rgba(${air?'225,232,240':p.c},${u*u*(air?.3:.5)})`; ctx.lineWidth=(air?4:13)*u*K;
-   ctx.beginPath(); ctx.moveTo(tr[i*2-2],tr[i*2-1]); ctx.lineTo(tr[i*2],tr[i*2+1]); ctx.stroke(); }
-  if(dt>0&&!air&&fxRandom()<.7)s.particles.push({k:p.kind==='ice'?'ice':p.kind==='flask'?p.el==='fire'?'spark':'smoke':'mote',x:p.x,
-   y:p.y,vx:FR(-26,26),vy:FR(-12,34),
-   life:.5,max:.5,col:p.c,size:p.kind==='flask'&&p.el!=='fire'?7:2.6,grav:30,rot:FR(0,6),vr:4});
-  ctx.globalCompositeOperation='source-over'; ctx.translate(p.x,p.y); ctx.rotate(p.ang||0); ctx.scale(K,K);
-  (FXSHOT[p.kind]||FXSHOT.orb)(ctx,p,t); ctx.restore(); } }

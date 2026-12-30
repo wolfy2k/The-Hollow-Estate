@@ -64,7 +64,7 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
  else if(u.hp<=0)await killEnemy(u);
  if(BOSS_ACTS[u.key]&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2)await bossTurn(u); }
 /** A location boss at half HP: event, story line, bell, burst; the Perkmistr also blows the lantern down. */
-async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
+async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key],back=blowOver(); u.phase2=true;
  const dims=!!A.torch&&EXP.torch>A.torch,throws=!!A.shuffle&&EXP.combat.heroes.length>1; // what he does goes before what he says
  showEvent(A.turn,dims?Tx('Light falls to {n}.',{n:A.torch})+(EXP.prov.oil>0?' '+Tx('Oil relights it.'):'')
   :throws?Tx('Your party is thrown out of order.'):A.line,{icon:'skull',bad:true}); narrate(A.say,0,true);
@@ -72,13 +72,17 @@ async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
  burst(u.x,cy(u),40,A.col,230,.9,3.4); groundRing(u,A.col);
  if(dims){ EXP.torch=A.torch; updateHUD(); }
  if(A.shuffle)await shuffleParty();
- await msgHold(); }
+ await Promise.all([back,msgHold()]); }
+/** The last target of a blow falls, or a boss rises to his second half: whoever struck steps back meanwhile. He used to stand frozen in
+ *  mid-blow for as long as the words on the screen were read. */
+function blowOver(){ const C=EXP.combat,a=C&&[...C.heroes,...C.enemies].find(x=>x.lastBlow&&!x.dead);
+ return a?gsleep(TUNE.ms.blowOver).then(()=>strikeHome(a)):Promise.resolve(); }
 async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0; bookKill(u.key); omenBreak(u);
  clog(Tx('{who} is destroyed.',unitT(u)));
  const boss=BOSS_ACTS[u.key]; if(boss)showEvent(Tx('{who} falls',unitT(u)),boss.dies,{icon:'skull'});
  if(boss)SFX.death(panAt(u.x)); else SFX.fall(panAt(u.x)); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
- await Promise.all([tween(900,(e,p)=>{u.deathP=e;u.deathT=p;}),boss&&msgHold()]);
- const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
+ await Promise.all([tween(900,(e,p)=>{u.deathP=e;u.deathT=p;}),blowOver(),boss&&msgHold()]);
+ const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);C.closing=u.side;layoutCombat();}
  updateHUD(); }
 async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero; if(EXP.combat)EXP.combat.lost=true;
  clog(Tx('{h} has died.',heroTF(h)));
@@ -89,8 +93,8 @@ async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero; if(EXP.comb
  G.roster=G.roster.filter(x=>x.id!==h.id);
  const C=EXP.combat;
  if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.heroDeathParty);});
- await Promise.all([tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;}),msgHold()]);
- if(C){C.heroes=C.heroes.filter(x=>x!==u);layoutCombat();omenLost(u);}
+ await Promise.all([tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;}),blowOver(),msgHold()]);
+ if(C){C.heroes=C.heroes.filter(x=>x!==u);C.closing=u.side;layoutCombat();omenLost(u);}
  // the grave is dug: closing the game now takes back nothing, and the others fight on from here
  if(C&&C.heroes.length){ recKeep(); snapshotCombat([...C.queue]); }
  save(); updateHUD(); }
@@ -99,28 +103,25 @@ function shiftUnit(u,delta){ const C=EXP.combat;
  const i=arr.indexOf(u); if(i<0)return;
  const j=clamp(i+delta,0,arr.length-1); if(i===j)return;
  arr.splice(i,1);arr.splice(j,0,u); layoutCombat(); }
+/* The data says it: a skill with a `look` (FXSHOT) is thrown, called or stared from where the figure stands; any other blow is
+   struck on the spot, so whoever strikes it goes up to them. */
 function skillKind(actor,skill){ const fx=skill.fx||{};
  if(fx.heal||['ally','allA','self'].includes(skill.to))return 'support';
- if(skill.look)return 'projectile'; // hero skills say it in the data; foes' by name
- if(skill.sweep)return 'aoe';
- const n=skill.key;
- if(/Bolt|Shard|Flask|Incendiary|Cloud|Snare|Spit|Stare|Wail|Howl|Gaze|Scream|Bell|Hymn|Dirge|Chastise|Grasp|Whiteout|Heartfreeze|Rules|Service|Chill/.test(n))return 'projectile';
- if(skill.to==='allE')return 'aoe';
- return 'melee'; }
-function projKind(skill){ const n=skill.key; if(skill.look)return skill.look;
- if(/Bolt|Snare/.test(n))return 'bolt';
- if(/Shard|Grasp|Whiteout|Heartfreeze|Chill/.test(n))return 'ice';
- if(/Flask|Incendiary|Cloud|Spit/.test(n))return 'flask';
- if(/Wail|Howl|Scream|Bell|Hymn|Dirge/.test(n))return 'wave';
- return 'orb'; }
-async function flyProjectile(actor,target,skill){ const s=scene();
+ if(skill.look)return 'projectile';
+ return skill.sweep||skill.to==='allE'?'aoe':'melee'; }
+/** One throw, cry or cloud at everybody it is meant for: they fly together, a breath apart (one after another each blow landed and
+ *  nothing came of it until the last had flown). What sounds as one is heard once. */
+async function flyVolley(actor,targets,skill){ const once=['wave','cloud','orb'].includes(skill.look);
+ await Promise.all(targets.filter(t=>!t.dead).map(async(t,i)=>{ if(i)await gsleep(TUNE.ms.volley*i);
+  await flyProjectile(actor,t,skill,once&&i>0); })); }
+async function flyProjectile(actor,target,skill,quiet=false){ const s=scene();
  const dir=actor.side==='hero'?1:-1;
- const tip=strikeTip(actor),p={x:tip?tip.x:actor.x+dir*40,y:tip?tip.y:cy(actor)-UH(actor)*.18,kind:projKind(skill),el:skillElem(skill),
-  col:actor.side==='hero'?'255,215,106':'200,140,255',ang:0,done:false};
+ const tip=strikeTip(actor),p={x:tip?tip.x:actor.x+dir*40,y:tip?tip.y:cy(actor)-UH(actor)*.18,kind:skill.look||'orb',
+  el:skillElem(skill),x0:0,y0:0,e:0,col:actor.side==='hero'?'255,215,106':'200,140,255',ang:0,done:false};
  s.projectiles.push(p);
- const x0=p.x,y0=p.y,x1=target.x,y1=cy(target),arc=clamp(Math.hypot(x1-x0,y1-y0)*.22,36,120);
- SFX.shoot(p.kind,panAt(x0));
- await tween(TUNE.ms.proj,(e)=>{ p.x=x0+(x1-x0)*e;
+ const x0=p.x0=p.x,y0=p.y0=p.y,x1=target.x,y1=cy(target),arc=clamp(Math.hypot(x1-x0,y1-y0)*.22,36,120)*(p.kind==='thread'?.3:1);
+ if(!quiet)SFX.shoot(p.kind,panAt(x0));
+ await tween(TUNE.ms.proj,(e)=>{ p.e=e; p.x=x0+(x1-x0)*e;
   p.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*arc;
   p.ang=Math.atan2((y1-y0)-Math.cos(e*Math.PI)*arc*Math.PI,x1-x0); }); // its trail: fxProjectiles
  p.done=true; }
