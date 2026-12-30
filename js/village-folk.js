@@ -55,31 +55,10 @@ function villageGravesHTML(){ const fallen=G.graveyard.slice(-VGRAVE_SLOTS.lengt
 
 /** Draft horse tied by the stable fence + waiting recruits on the snowy apron beside the stagecoach (clear of the nameplate). */
 function villageCoachHTML(){ const n=Math.min(3,G.coach.length); if(!n)return '';
- const horse='<span class="vhorse">'+vfAlive('<svg viewBox="0 0 68 54" aria-hidden="true">'
-  +'<ellipse cx="34" cy="47.5" rx="22" ry="4.6" fill="rgba(8,15,26,.46)"/>'
-  +'<path d="M13 24C7 25 4.5 33 7 40" fill="none" stroke="#1e1510" stroke-width="3.6" stroke-linecap="round"/>'
-  +'<path d="M18 32L16.5 46M23.5 33L23 47.5M41 33L41.5 47.5M46 31.5L48.5 46" stroke="#121824" stroke-width="4.4" stroke-linecap="round"/>'
-  +'<path d="M18 32L16.5 46M23.5 33L23 47.5M41 33L41.5 47.5M46 31.5L48.5 46" stroke="#3c2618" stroke-width="2.6" stroke-linecap="round"/>'
-  +'<path d="M15.2 46h3.2M21.6 47.5h3.2M40.2 47.5h3.2M47.2 46h3.2" stroke="#0d121a" stroke-width="2.2" stroke-linecap="round"/>'
-  +'<path d="M14 23C19 18 36 18.2 44 21.6C49 23.8 50 30.8 46 34.4C39 37.4 22 37.2 15.6 34.6C10.4 32.4 9.8 25.8 14 23Z"'
-  +' fill="#6b442b" stroke="#121824" stroke-width="1.3"/>'
-  +'<path d="M15 31.5C22 36.2 38 36.2 45.4 32.6C38 34.4 23 34.4 15 31.5Z" fill="rgba(6,10,18,.34)"/>'
-  +'<path d="M21 19.6Q30 18.4 37.4 20.4L36.2 29.8Q28.6 31 20.4 29.2Z" fill="#6d2928" stroke="#121824" stroke-width="1"/>'
-  +'<path d="M21.4 27.8Q28.6 29.4 35.8 28.2" fill="none" stroke="#c8a258" stroke-width="1.1"/>'
-  +'<path d="M41.6 22.4C44.4 15.4 48.6 10.6 53.2 9.2C56.8 8.2 61.2 11.2 63.6 16.4C64.4 18.4 62.6 20.4 60.4 19.8'
-  +'C58.2 19 56.2 18.8 54.8 20.4C52.4 24.4 49.8 28.8 45.4 31.6Z" fill="#754b30" stroke="#121824" stroke-width="1.3"/>'
-  +'<path d="M43 20C45.4 14 49.4 10.4 53.4 9.2" fill="none" stroke="#1f1611" stroke-width="3" stroke-linecap="round"/>'
-  +'<path d="M53.4 9.4l1.2-4.2 2.4 4.4ZM55.8 9.8l1.6-3.6 1.4 4Z" fill="#5a3822" stroke="#121824" stroke-width="1"/>'
-  +'<path d="M41.8 20.8Q46.4 26.4 44.8 32.4" fill="none" stroke="#2c1d13" stroke-width="2.8" stroke-linecap="round"/>'
-  +'<circle cx="44.2" cy="26.6" r="1.3" fill="#c8a258"/><path d="M8 27L43.6 27.4" stroke="#3a2718" stroke-width="1.4"/>'
-  +'<path d="M54.2 11.4L61.8 17.6M57.6 10.8L56.4 18.8" stroke="#2b1d13" stroke-width="1"/>'
-  +'<circle cx="58.2" cy="13.4" r="1" fill="#090d14"/>'
-  +'<path d="M16 20.4q8-1.4 16-.4" fill="none" stroke="#eef5fd" stroke-width="1" opacity=".65"/>'
-  +'<circle class="vbreath" cx="65" cy="19.4" r="2.2" fill="#e8f1fb"/></svg>',68,54)+'</span>';
  const folk=[...Array(n)].map((_,i)=>{ const c=VWALK_CLOAKS[(i*2+G.week)%VWALK_CLOAKS.length];
   return `<i class="vrecruit" style="left:${3+i*9.5}%;top:${86+(i%2)*4}%;--wk:.9">`
    +`<i class="vwk-flip" style="transform:scaleX(${i===2?-1:1})">${villageWalkerSVG(i%2?'wife':'traveller',c,i*2)}</i></i>`; }).join('');
- return `<span class="vcoachx">${horse}${folk}<i class="vcoach-lamp"></i><i class="vcoach-lamp vcl2"></i></span>`; }
+ return `<span class="vcoachx">${villageHorseHTML()}${folk}<i class="vcoach-lamp"></i><i class="vcoach-lamp vcl2"></i></span>`; }
 /** What a house shows of the campaign (inside its button, over the art). */
 function villageHouseFolkHTML(id){ return id==='graveyard'?villageGravesHTML():id==='coach'?villageCoachHTML():''; }
 /* controls reachable via data-act (see core.js registerFns) */
