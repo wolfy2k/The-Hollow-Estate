@@ -1210,6 +1210,17 @@
       G.upgrades.sanitarium = 3; if (villageStage() !== 2) return 'town not reached: ' + villageStage();
       delete G.stageSeen; villageGrowthCheck(); if (G.stageSeen !== 2) return 'an old save did not take its stage'; return true;
     });
+    await step('village on arrival: the lantern until every picture is there, then the whole map at once', async () => {
+      await toHub({}); const need = villagePictures(villageMeasure()), files = $$('#vworld img').map(i => i.getAttribute('src'));
+      const lost = files.filter(src => !IMG[src] || !need.includes(src)); if (lost.length) return 'on the map but not waited for: ' + lost.join();
+      let left = 1, told = 0; $('#app').innerHTML = ''; villageWait(villageMeasure(), 2, () => left);
+      whenVillage(() => { told = $('#vworld') ? 1 : -1; });
+      await sleep(150); if (!$('#boot') || $('#vworld') || told) return 'the map did not wait for its pictures';
+      left = 0; for (let i = 0; i < 100 && $('#boot'); i++) await sleep(50);
+      if ($('#boot') || $('#app').inert || VREADY.on) return 'the lantern stayed';
+      if (told !== 1) return 'what waited for the village came at the wrong time: ' + told;
+      return $$('#vworld .vh').length === VBUILD.length || 'the map is not whole';
+    });
     await step('village house levels: a missing level picture falls back to the highest delivered one below it', async () => {
       await toHub({}); settings().village = 'map'; render(); const up0 = G.upgrades.tavern, art0 = VLEVEL_ART.tavern;
       try {

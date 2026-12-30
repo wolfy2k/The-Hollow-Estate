@@ -93,7 +93,8 @@ function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</spa
 /* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. Both are small copies (dev/make_portraits.py): a
    phone unpacks a picture whole, and four portraits of the full size kept it busy for 100 ms whenever a window opened. */
 function portraitHTML(cls,extra='',style=''){ const c=CLASSES[cls];
- return `<span class="portrait ${extra}"${style?` style="${style}"`:''}><img src="assets/pt-${cls}.webp" alt="${c.name}"></span>`; }
+ return `<span class="portrait ${extra}"${style?` style="${style}"`:''}><img
+  decoding="sync" src="assets/pt-${cls}.webp" alt="${c.name}"></span>`; }
 /* One-line role from the ranks each skill can be used from; `short` = only the ranks. */
 function roleLine(cls,short=false){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
  sk.forEach(s=>s.from.forEach(r=>cnt[r-1]++));
@@ -207,7 +208,8 @@ function uiX(act,cls='',tip=Tx('Close')){
  *  o: art (asset name), more (HTML beside the title, under it on phones), x (action of the cross, '' = none: the title is centred), tip.
  *  @param {string} title @param {{art?:string,more?:string,x?:string,tip?:string}} [o] */
 function uiHead(title,o={}){ const x=o.x===undefined?'closeModal':o.x;
- return `<header class="win-head${x?'':' plain'}">${o.art?`<img class="vm-art" src="assets/${o.art}.webp" alt="">`:''}<h2>${title}</h2>${
+ return `<header class="win-head${x?'':' plain'}">${o.art?`<img
+  decoding="sync" class="vm-art" src="assets/${o.art}.webp" alt="">`:''}<h2>${title}</h2>${
   o.more?`<div class="win-more">${o.more}</div>`:''}${x?uiX(x,x==='closeModal'?'modal-x':'',o.tip):''}</header>`; }
 function topbar(){ const pp=UI.pop||{}; UI.pop={};
  // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)

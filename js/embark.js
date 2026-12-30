@@ -53,7 +53,7 @@ function destInfo(dest){
 function destTabHTML(dest){ const i=destInfo(dest),sel=curDest()===dest,n=destMissions(dest).length;
  return `<div class="dest-tab ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
   data-act="pickDest" data-a1="${dest}" aria-label="${Tx('Choose {i}',{i:i.n})}">
-  <img class="dt-art" src="assets/${i.art}.webp" alt="">
+  <img decoding="sync" class="dt-art" src="assets/${i.art}.webp" alt="">
   <span class="dt-txt"><b>${i.n}</b><small>${dest==='road'?
     pathBest()?Tx('Camp {pathBest} reached',{pathBest:pathBest()}):Tx('No camp reached yet'):
     Txn(n,'{n} quest','{n} quests')}</small></span></div>`; }

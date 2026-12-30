@@ -37,11 +37,13 @@ function summaryHTML(t){ const dropped=t.ext&&t.retreated&&t.gold?Tx('{pct}% gol
    gateSumBtn()],{info:gateSumWarn()})}</div>`; }
 /** The picture: a beaten boss's place, else everybody who came home, the front rank on the right as on the stage. A lost party
  *  leaves the place empty. */
-function sumPictureHTML(t){ if(t.wasBoss)return `<div class="sum-party boss"><img class="ending-art" src="assets/${place().endArt}.webp"
+function sumPictureHTML(t){ if(t.wasBoss)return `<div class="sum-party boss"><img
+  decoding="sync" class="ending-art" src="assets/${place().endArt}.webp"
   alt="${place().endAlt}"></div>`;
  const n=t.party.length;
- return `<div class="sum-party${n?'':' none'}"><img class="ending-art" src="${sumArt()}" alt="">${[...t.party].reverse().map((h,i)=>
-  `<img class="sp-fig" style="left:${Math.round(50+(i-(n-1)/2)*23)}%"
+ return `<div class="sum-party${n?'':' none'}"><img
+  decoding="sync" class="ending-art" src="${sumArt()}" alt="">${[...t.party].reverse().map((h,i)=>
+  `<img decoding="sync" class="sp-fig" style="left:${Math.round(50+(i-(n-1)/2)*23)}%"
    src="${CLASSES[h.cls].img}" alt="${esc(h.name)}">`).join('')}</div>`; }
 /** The line under the picture: what the trip was about. */
 function sumHeadline(t){ if(t.wasBoss){ const n=sealsHeld(),all=sealBosses().length; return `✠ ${Tx('Seal {n} of {all}',{n,all})}${
@@ -49,7 +51,8 @@ function sumHeadline(t){ if(t.wasBoss){ const n=sealsHeld(),all=sealBosses().len
  return t.ext?campSummaryLine():mission().n; }
 /** The hero a rescue has freed, in front of the open cell: who it is and what they do best. */
 function freedHTML(h){ const c=CLASSES[h.cls]; return `<div class="sum-freed">
-  <img class="ending-art" src="assets/${place().endArt}.webp" alt=""><img class="fr-fig" src="${c.img}" alt="${c.name}">
+  <img decoding="sync" class="ending-art" src="assets/${place().endArt}.webp" alt=""><img
+   decoding="sync" class="fr-fig" src="${c.img}" alt="${c.name}">
   <div class="fr-who"><b class="gold">${Tx('Joins your heroes')}</b><b class="hname">${esc(h.name)}</b>
    <span>${c.name} · ${Tx('Level {level}',{level:shownLevel(h)})}</span><p>${c.special.say}</p></div></div>`; }
 /** What it paid, one column a kind. */

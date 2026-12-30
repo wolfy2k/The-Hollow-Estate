@@ -13,6 +13,7 @@ maybeAskMotion();
 updateNote();
 offlineCopy();
 savedAhead();
+picturesAhead();
 /* Back button / swipe: close what is open first (a window, the board, Build mode step by step, a road panel or question);
    only then ask before leaving the page. */
 try{ history.pushState({he:1},''); }catch(e){}

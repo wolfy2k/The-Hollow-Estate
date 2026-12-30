@@ -149,7 +149,7 @@ function gameFiles(doc=document){ const page=location.origin+location.pathname; 
  const own=/** @type {any[]} */([...doc.querySelectorAll('script[src],link[href]')]).map(e=>e.src||e.href);
  const app=k?[`${page}?k=${encodeURIComponent(k)}`]:[]; // the address the Android app opens (docs/GATE.md)
  return [...new Set([page+location.search,...app,
-  ...own,...Object.keys(IMG).filter(k=>!PAINTERS[k]).map(k=>IMG[k].src), // drawn figures are no files, and reading one draws it
+  ...own,...Object.keys(IMG).filter(k=>!PAINTERS[k]).map(k=>new URL(k,page).href), // drawn figures are no files
   ...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>!/[?&]v=/.test(u))])]
   .filter(u=>u&&u.startsWith(location.origin+'/')); }
 /** Ask the server about one file, past the browser's copy; `gone`: the file may no longer exist there. */
@@ -179,12 +179,12 @@ function updateNote(){ try{ if(!sessionStorage.getItem(UPDATED_KEY))return; sess
  const version=esc(gameVersion()),when=gameBuilt();
  toast(when?Tx('You have the newest version: {version} ({when}).',{version,when}):Tx('You have the newest version.')); }
 /* ============================== OFFLINE ============================== */
-/** Boot of a deployed game: let sw.js keep a whole copy on the device, once the title has its own files (it wants the connection first).
+/** Boot of a deployed game: let sw.js keep a whole copy on the device, once the game has its own pictures (they want the connection first).
     A failure only means no offline play. */
 function offlineCopy(){ if(!('serviceWorker' in navigator)||!updateAvailable()||gameVersion()==='dev')return;
  const keep=async()=>{ try{ await (await navigator.serviceWorker.register('sw.js')).update(); } // update: a new version is kept at once
   catch(e){ if(navigator.onLine)console.warn('Hollow Estate: no offline copy',e); } };
- const go=()=>setTimeout(keep,4000); // check-ok
+ const go=()=>void imgQuiet.then(()=>setTimeout(keep,4000)); // check-ok
  if(document.readyState==='complete')go(); else window.addEventListener('load',go,{once:true}); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({toggleFullscreen, updateGame});

@@ -11,8 +11,8 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
  if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player out of the village
  snowWake(); if(scr!=='hub')villageWalksEnd();
  if(UI.screen==='title')renderTitle();
- else if(UI.screen==='hub')renderVillage();
- else if(UI.screen==='expedition')renderExpedition();
+ else if(UI.screen==='hub')villageArrive();
+ else if(UI.screen==='expedition'){ void imgAll(); renderExpedition(); }
  if(fa&&scr!=='expedition'&&scr!=='title'){ const n=$$('#app [data-act]').find(e=>e.dataset.act===fa[0]&&e.dataset.a1===fa[1]&&e.dataset.a2===fa[2]);
   if(n&&n.focus)n.focus({preventScroll:true}); } }
 function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;applySettings();G=null;}
@@ -43,9 +43,10 @@ function newGame(){ audio(); SFX.bell();
  G=freshGame(); recClear(); G.stageSeen=0; G.salt=villageHash(G.roster.map(h=>h.name).join());
  applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
-   narratorModal(Tx('You have been elected reeve of a ruined village, chiefly because nobody else raised a hand. It has stood empty '
+   whenVillage(()=>narratorModal(
+     Tx('You have been elected reeve of a ruined village, chiefly because nobody else raised a hand. It has stood empty '
      +'for thirty winters. Four heroes are stamping their feet at the gate, only one road leads out, and somewhere along it waits a '
-     +'problem with excellent posture.'),Tx('To the Village')); } }
+     +'problem with excellent posture.'),Tx('To the Village'))); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
  muted=!!G.muted; applySettings(); audio();
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
@@ -130,14 +131,16 @@ function needsSpend(hs,ready){ const r=[];
    Tx('{price}g each',{price})}`));
  return r; }
 /** One tile: art, title, its lines, a chevron; the whole tile is the button. */
-function needTileHTML(g){ const ic=g.fig||(g.hero?portraitHTML(g.hero.cls):`<img class="need-art" src="assets/${g.img}.webp" alt="">`);
+function needTileHTML(g){ const ic=g.fig||(g.hero?portraitHTML(g.hero.cls):`<img
+  decoding="sync" class="need-art" src="assets/${g.img}.webp" alt="">`);
  const aria=esc((g.t+': '+g.lines.join('; ')).replace(/<[^>]+>/g,''));
  return `<div class="need${g.hot?' hot':g.lvl?' lvl':''}" role="button" tabindex="0" data-act="${g.a}"${g.a1!=null?` data-a1="${g.a1}"`:''}
   aria-label="${aria}"><span class="need-ic">${ic}</span><span class="need-txt"><b>${g.t}</b>
   ${g.lines.map(l=>`<span class="small">${l}</span>`).join('')}</span><span class="need-go" aria-hidden="true">›</span></div>`; }
 /** Houses whose only offer is an upgrade share one tile of chips (one per house). */
 function needUpsHTML(ups){ if(!ups.length)return '';
- return `<div class="need need-ups"><span class="need-ic"><img class="need-art" src="assets/${ups[0].img}.webp" alt=""></span>
+ return `<div class="need need-ups"><span class="need-ic"><img
+  decoding="sync" class="need-art" src="assets/${ups[0].img}.webp" alt=""></span>
   <span class="need-txt"><b>${Tx('Upgrades you can afford')}</b><span class="need-chips">${ups.map(u=>`<span class="need-chip" role="button"
    tabindex="0" data-act="hubTab" data-a1="${u.a1}">${u.t} <span class="small">${u.cost}</span></span>`).join('')}</span></span></div>`; }
 /** Compute grouped village action tiles, upgrade-only houses, ready count, and urgency. */

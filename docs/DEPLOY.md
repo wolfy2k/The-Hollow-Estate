@@ -7,7 +7,7 @@ Repository setting it needs, once: **Settings → Pages → Build and deployment
 2. `node tools/site.mjs <version>` copies the tracked files to `.tmp/site` and changes only that copy. No commit is made, `main` stays as it is.
    - `<meta name="game-version">` in `index.html` gets the number (in the repository it says `dev`), `game-built` the time of the deploy in UTC.
    - Every `<script src>` and `<link rel="stylesheet">` gets `?v=<print of its content>`: a new page never runs an old script, and only changed files
-     download again. Pictures and fonts have no print; they follow the host's 10 minutes, or Settings → Update.
+     download again. Pictures and fonts have no print; they follow the host's 10 minutes, or Settings → Update (with the kept copy: below).
    - `sw.js` gets the list of every file of the game with its print (`const FILES`).
 3. The copy is published. GitHub sometimes lists the uploaded package only after some seconds, and `deploy-pages` looks once and gives up ("No artifacts named ...", every
    push of the evening of 2026-12-28), so the workflow waits until it is listed and tries twice. Each attempt gives its package its own name: **Re-run** works.
@@ -16,7 +16,9 @@ Repository setting it needs, once: **Settings → Pages → Build and deployment
 `manifest.webmanifest` (name, icons `assets/app/`, fullscreen) makes the page installable. `sw.js`, registered by `offlineCopy` (`js/ui.js`) on a
 deployed page only, downloads the whole game (~16 MB) in the background after the first start and keeps it by print, so a new version downloads
 only what changed.
-- Online the server comes first, as without it: a deploy shows at the next start. No connection, or no answer within 3 s: the kept copy.
+- The page always comes from the server first: a deploy shows at the next start. No connection, or no answer within 3 s: the kept copy.
+- Is the page the very one kept here (its print tells, `openedOurs`), all its pictures and fonts come from the device and the server is not asked. Is it a newer one, they
+  come from the server until the new copy is complete.
 - The kept copy is always one complete version: a new one replaces it only when every file has arrived and its print is right.
 - Update (`askFile`) goes past it to the server.
 - Android sometimes leaves an empty band beside the camera over the installed app: `fsCloseBand` (`js/ui.js`) asks for real fullscreen at the next tap.

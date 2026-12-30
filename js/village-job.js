@@ -66,7 +66,8 @@ function villageJobSub(id,sub){ const j=villageJobAt(id); return j&&(!j.up||!sub
 function villageJobMs(){ return UI.vJobT?Math.min(9999,Math.round(performance.now()-UI.vJobT)):9999; }
 /** The house in the builders' week: a new one is the first courses of its walls, a standing one is itself, both behind the scaffold. */
 function villageJobArtHTML(id,job){ const cls=job.up?'':' class="vj-base"';
- return `<img${cls} src="assets/${vHouseImg(id)}.webp" alt="" draggable="false">`+(job.up?villageWindowsHTML(vPicKey(id)):'')
+ return `<img${cls} src="assets/${vHouseImg(id)}.webp" alt="" decoding="sync" draggable="false">`
+  +(job.up?villageWindowsHTML(vPicKey(id)):'')
   +`<span class="vc-fx" aria-hidden="true" style="aspect-ratio:${vcRatio(id)}">${vcScaffoldSVG()}${vcMenHTML(id)}</span>`; }
 /** The page of a building site: what it will be, when, and the way back. */
 function villageJobPage(id){ const b=vWordsOf(id);
