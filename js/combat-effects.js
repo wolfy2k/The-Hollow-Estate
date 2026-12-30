@@ -91,6 +91,8 @@ async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero; if(EXP.comb
  if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.heroDeathParty);});
  await Promise.all([tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;}),msgHold()]);
  if(C){C.heroes=C.heroes.filter(x=>x!==u);layoutCombat();omenLost(u);}
+ // the grave is dug: closing the game now takes back nothing, and the others fight on from here
+ if(C&&C.heroes.length){ recKeep(); snapshotCombat([...C.queue]); }
  save(); updateHUD(); }
 function shiftUnit(u,delta){ const C=EXP.combat;
  const arr=u.side==='hero'?C.heroes:C.enemies;

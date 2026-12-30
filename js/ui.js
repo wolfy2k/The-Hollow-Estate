@@ -172,7 +172,7 @@ async function updateGame(){ if(updating)return; updating=true; showSettings();
   await Promise.all(gameFiles(page).slice(1).map(async u=>(await askFile(u,true)).arrayBuffer()));
  }catch(e){ updating=false; if($('.set-list'))showSettings();
   toast(Tx('The server does not answer. Try again when you are online.')); return; }
- save(); try{ sessionStorage.setItem(UPDATED_KEY,'1'); }catch(e){}
+ saveAside(); try{ sessionStorage.setItem(UPDATED_KEY,'1'); }catch(e){}
  location.reload(); }
 /** Boot, after an update: say which version runs now and when it was released. */
 function updateNote(){ try{ if(!sessionStorage.getItem(UPDATED_KEY))return; sessionStorage.removeItem(UPDATED_KEY); }catch(e){ return; }

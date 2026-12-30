@@ -40,6 +40,7 @@ const RULES = [
   [/^dev\/dev-foes\.js$/, ['foes']],
   [/^dev\/dev-errand\.js$/, ['errand']],
   [/^dev\/dev-wager\.js$/, ['wager']],
+  [/^dev\/dev-keeps\.js$/, ['save']],
   [/^dev\/dev-road\.js$/, ['ways']],
   [/^dev\/dev-people\.js$/, ['people']],
   [/^dev\/dev-(works|archive)\.js$/, ['economy']],

@@ -99,7 +99,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   const actTxt=useItem?PROVISIONS[curio.item].n:'bare-handed';
   hint(G.seenCurio?Tx('Tap {curio} ({actTxt}) or choose below',{curio:curio.n,actTxt}):
     Tx('Curios reward the prepared — tap the object or choose below'));
-  if(!G.seenCurio){G.seenCurio=true;save();}
+  if(!G.seenCurio){G.seenCurio=true;saveAside();}
   tut('curio',Tx('Curios are gambles with the odds written plainly. The right supplies — a key, a shovel — turn most of them safe. '
     +'Leaving one be is also a choice, and often a wise one.'),true);
   return; }

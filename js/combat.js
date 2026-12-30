@@ -157,7 +157,7 @@ async function enterRoomCombat(opts){ const s=scene();
  bookMeet(comp); EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
   selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
- recStart(EXP.combat); layoutCombat(); omenWarm(enemies); // spread wide enemies before they walk in
+ recStart(EXP.combat); layoutCombat(); omenWarm(enemies); snapshotCombat([]); save(); // closed right here, the same foes wait
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.run=false;
  s.suppressAuto=-1; s.transit=null;
  SFX.fight(!roadAmbush&&room.type==='boss'); shake(1.8);
@@ -191,7 +191,7 @@ async function enterRoomCombat(opts){ const s=scene();
    burst(st.x,cy(st),42,act.col,230,.9,3.4);
    updateHUD(); await gsleep(1050); } } // event, ring and burst carry it — camera holds
  s.busy=false; updateHUD();
- if(!G.seenCombat){G.seenCombat=true;save();}
+ if(!G.seenCombat){G.seenCombat=true;saveAside();}
  tut('combat',Tx('The dots on a skill are ranks: gold where it works from, red where it hits.{kbd}',
    {kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
  await msgHold(); if(EXP&&EXP.combat)nextRound(); } // no EXP: the player left for the title meanwhile

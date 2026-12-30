@@ -62,7 +62,7 @@
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],
       [['summit'], () => DEV.smokeSummit(step)],
-      [['save'], () => DEV.smokeSaves(step)],
+      [['save'], async () => { await DEV.smokeSaves(step); await DEV.keepChecks(step); }],
       [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); await DEV.smokeArchive(step); }],
       [['visit'], () => DEV.smokeVisits(step)],
       [['perf', 'ahead'], () => DEV.perfChecks(step)],

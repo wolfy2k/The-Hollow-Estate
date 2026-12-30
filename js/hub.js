@@ -61,7 +61,7 @@ function hubNarratorLine(){ const ls=questLocations().filter(l=>!l.prison||!pris
  const won=l=>{ const b=MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss'); return !!b&&bossWon(b); };
  const l=ls.find(x=>!x.prison&&!won(x))||ls.find(x=>x.prison),words=x=>PLACES[x.prison?'prison':x.id];
  return l?words(l).hubRead:words(ls[ls.length-1]).hubWon; }
-function exitToTitle(){ SFX.click(); closeModal(); save(); EXP=null;
+function exitToTitle(){ SFX.click(); closeModal(); saveAside(); EXP=null; stageCut();
  resetSceneAfterRun(); // left in the middle of a walk: Continue finds a stage at rest
  UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */

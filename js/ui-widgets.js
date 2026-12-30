@@ -221,7 +221,7 @@ function topbar(){ const pp=UI.pop||{}; UI.pop={};
   aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
  ${uiBtn({size:'bar',flat:true,icon:'flee',act:'exitToTitle',aria:Tx('Exit to title'),title:Tx('Exit to title'),label:Tx('Exit')})}
  ${fsBtn({size:'bar',flat:true},false)}</div></div>`; }
-function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
+function applyMute(v){ muted=v; if(G){G.muted=muted;saveAside();}
  settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(muted)soundSleep(); else { soundWake(); soundStart(); }
  const b=$('#btn-mute'); if(b)b.textContent=muted?'♪̸':'♪';

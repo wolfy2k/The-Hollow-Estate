@@ -141,12 +141,12 @@ function setSoundLevel(k,v){ if(k!=='music'&&k!=='sfx')return; settings()[k]=+v;
 function langRowHTML(){ const all=Object.entries(LANGS); if(all.length<2)return '';
  return `<div class="set-row"><span class="set-lab">${Tx('Language')}</span>${
   uiPick(all.map(([k,n])=>({label:n,act:'setLang',a1:k,pressed:k===LANG,attrs:`lang="${k}"`})),Tx('Language'),'set-wide')}</div>`; }
-function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); save(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
+function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); saveAside(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(k==='text'&&UI.screen==='hub')render(); // the top bar picks its rows by text size
  showSettings(); }
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
- if(G){G.tutDone=!on; if(on)G.tut={}; save();} if(!on)guideReset(); if(UI.screen==='hub')render(); showSettings(); }
+ if(G){G.tutDone=!on; if(on)G.tut={}; saveAside();} if(!on)guideReset(); if(UI.screen==='hub')render(); showSettings(); }
 function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags
@@ -158,7 +158,7 @@ function tut(key,text,here=false){ if(!G||G.tutDone||replaying()||settings().tut
  if(G.tut[key])return false;
  if(key==='combat'&&G.seenCombat)return false;
  if(key==='curio'&&G.seenCurio)return false;
- G.tut[key]=true; save(); guide(text,here); return true; }
+ G.tut[key]=true; saveAside(); guide(text,here); return true; }
 /** Help: where it all begins, the week, the controls. */
 function helpStart(){ return [
    Tx('You are the reeve of a ruined village beneath the mountain, elected because nobody else raised a hand. Start with '
@@ -261,7 +261,7 @@ function maybeAskMotion(){ const st=settings();
  el.innerHTML=`<p>${Tx('Your system asks for less motion. Calm the snow, screen shake and drifting art?')}</p>
   ${uiFoot([{label:Tx('Keep motion'),act:'answerMotion',a1:false},{label:Tx('Reduce motion'),act:'answerMotion',a1:true,tone:'primary'}])}`;
  document.body.appendChild(el); }
-function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=true; st.motionAsked=true; applySettings(); save();
+function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=true; st.motionAsked=true; applySettings(); saveAside();
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(st))}catch(e){}
  const el=$('.motion-ask'); if(el)el.remove(); toast(on?Tx('Reduced motion is on — change it any time in Settings.'):
    Tx('Motion kept — Settings can calm it any time.')); }

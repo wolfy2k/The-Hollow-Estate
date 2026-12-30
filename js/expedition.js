@@ -89,7 +89,8 @@ function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
    additive save-v1 field. Reloading resumes that exact turn: enemy HP,
    statuses, buffs, ranks and turn order intact, instead of refighting the
    room against fresh horrors. A reload mid-animation rolls back only to the
-   current turn's start, provisions included, so nothing is duplicated. */
+   current turn's start, provisions included, so nothing is duplicated. What is saved in the middle of a turn goes
+   through saveAside (state.js); a hero's death is kept at once (killHero). */
 function snapshotCombat(queueIds,extra=false){ const C=EXP&&EXP.combat; if(!C)return;
  EXP.combatState={...combatState(C,queueIds,extra),rec:recMark()};
  EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
@@ -126,7 +127,7 @@ function combatFrom(cs,roadAmbush){
   activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush,
   omen:omenLoad(cs.omen,heroes,enemies),omenSeen:true};
  layoutCombat(); omenWarm(enemies); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
- if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
+ if(!cs.queue||cs.queue.length&&!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
  if(cs.extra)EXP.combat.extra=EXP.combat.queue[0];
  resolveQueue.length=0; heroes.forEach(u=>{ if((cs.heroes.find(s2=>s2.id===u.hero.id)||{}).breaks)resolveQueue.push(u); });
