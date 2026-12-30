@@ -30,17 +30,16 @@ function applySettings(){ const st=settings(); document.documentElement.style.se
  document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};
-['assets/hall.webp','assets/title.webp',
- // the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
+[// the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
  ...[...VBUILD.map(b=>b.img),...Object.entries(VLEVEL_ART).flatMap(([id,ls])=>ls.map(n=>`v-${id}-${n}`)),
   ...Object.values(VLOC_ART),...Object.values(WORKSITES).map(w=>w.img),
-  'v-toll-empty','v-bridewell-empty','v-keep-empty','v-gate','v-gate-port','v-camp','v-camp-fire',...['chest','sacks','tents','coach'].flatMap(n=>['v-camp-'+n,`v-camp-${n}-cold`]),'v-lands','v-wolf','v-rumour'].map(n=>`assets/${n}.webp`),
- 'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
- 'assets/place-smith.webp','assets/place-guild.webp','assets/place-graveyard.webp',
- 'assets/hall-s.webp',...Object.keys(CLASSES).map(c=>`assets/pt-${c}.webp`),...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
+  'v-toll-empty','v-bridewell-empty','v-keep-empty','v-gate','v-gate-port','v-camp','v-camp-fire',
+  ...['chest','sacks','tents','coach'].flatMap(n=>['v-camp-'+n,`v-camp-${n}-cold`]),'v-lands','v-wolf','v-rumour',
+  ...UPGRADES.map(u=>u.img),'place-graveyard','hall-s',...Object.keys(CLASSES).map(c=>'pt-'+c),
+  ...LOCATIONS.map(l=>l.art).filter(a=>a!=='title')].map(n=>`assets/${n}.webp`), // the title's painting is the loading screen's business
+ ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
  .filter(src=>!PAINTERS[src]).forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;
-  console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
- if(im.decode)im.decode().catch(()=>{});});
+  console.warn('Hollow Estate: missing asset',src);};IMG[src]=im;IMG_LEFT.add(src);}); // fetched by picturesAhead (js/village-ready.js)
 pkInstall(IMG); // runtime-drawn figures (scene-paint.js) answer for their old asset keys
 /** @returns {Scene} */
 function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,

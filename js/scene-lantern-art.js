@@ -97,3 +97,9 @@ function lanternBody(ctx,lx,ly,torchL,t,rmL){
 function lanternShine(ctx){ const g=ctx.createRadialGradient(0,4,1,0,4,15); g.addColorStop(0,'rgba(255,190,90,1)');
  g.addColorStop(1,'rgba(255,160,60,0)'); ctx.fillStyle=g; ctx.fillRect(-15,-11,30,30); }
 
+/** The lantern of the loading screens (index.html, js/village-ready.js) on a canvas of 280 px at D px each; lit 0..1: how much is here. */
+function lanternWait(cv,D,lit,t,still){ const c=cv.getContext('2d'),a=.1+.32*lit,g=c.createRadialGradient(140,150,6,140,150,130);
+ c.setTransform(D,0,0,D,0,0); c.clearRect(0,0,280,280);
+ g.addColorStop(0,'rgba(255,200,100,'+a+')'); g.addColorStop(.35,'rgba(255,160,60,'+a*.38+')'); g.addColorStop(1,'rgba(255,140,40,0)');
+ c.fillStyle=g; c.fillRect(0,0,280,280);
+ c.translate(140,40); c.rotate(still?0:Math.sin(t*1.5)*.06); c.scale(3,3); lanternHang(c,lit,t,still); }

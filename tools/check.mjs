@@ -20,6 +20,12 @@ const css = existsSync(join(ROOT, 'css')) ? readdirSync(join(ROOT, 'css')).filte
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a);
 
+/* 0. The heads of the traced figures (generated). */
+try { execFileSync(process.execPath, [join(ROOT, 'tools/figheads.mjs'), '--check'], { stdio: 'pipe' }); }
+catch { execFileSync(process.execPath, [join(ROOT, 'tools/figheads.mjs')], { stdio: 'pipe' }); console.log('NOTE  assets/fig/heads.js was stale: written anew'); }
+for (const f of readdirSync(join(ROOT, 'assets/fig'))) if (f !== 'heads.js' && !html.includes(`<script src="assets/fig/${f}" type="figure">`))
+  err(`assets/fig/${f} has no <script type="figure"> in index.html`);
+
 /* 1. Script wiring: every js/*.js is loaded by index.html, in the order listed, and nothing missing. */
 const loaded = [...html.matchAll(/<script src="js\/([\w.-]+)"/g)].map(m => m[1]);
 for (const f of new Set(loaded.filter((x, i) => loaded.indexOf(x) !== i))) err(`index.html loads js/${f} more than once`);

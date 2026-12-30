@@ -45,9 +45,9 @@ function aheadPart(){ const s=scene(),leg=EXP&&EXP.roadLeg,T=/** @type {any} */(
  return to&&/battle|boss/.test(to.type)||!/^(figure:assets\/e-|map|mountains|burn)/.test(AHEAD.q[0].key)?.25:0; }
 let _aheadMsg=/** @type {MessageChannel|null} */(null);
 function aheadWork(ms){ const end=performance.now()+ms; while(AHEAD.q.length&&performance.now()<end&&aheadStep(end-performance.now())); }
-/** No stage yet, so nothing moves: work off the line in the pauses of the page. */
+/** No stage yet, so nothing moves: work off the line in the pauses of the page (not while the player waits for the village). */
 function aheadGo(){ if(AHEAD.on||!AHEAD.q.length||scene().raf)return; AHEAD.on=true; const w=/** @type {any} */(window);
- const go=idle=>{ AHEAD.on=false; if(!scene().raf)aheadWork(idle?clamp(idle.timeRemaining(),4,16):8); aheadGo(); };
+ const go=idle=>{ AHEAD.on=false; if(!scene().raf&&!VREADY.on)aheadWork(idle?clamp(idle.timeRemaining(),4,16):8); aheadGo(); };
  if(w.requestIdleCallback)w.requestIdleCallback(go,{timeout:80}); else setTimeout(go,16); } // check-ok: not game flow
 /** One step of the first job; false: it has to wait. */
 function aheadStep(ms){ const j=AHEAD.q[0]; let r=/** @type {any} */(true);
@@ -100,9 +100,10 @@ function aheadBehind(as,there,on,line){ const inside=f=>{ const g=G,exp=EXP,scr=
  finally{ AHEAD.q=[...now,...AHEAD.q.map(behind).filter(j=>!now.some(k=>k.key===j.key))]; } aheadGo(); }
 /** While the title shows: get the saved game ready behind it, so Continue opens on a finished picture. Once the title is gone,
  *  startLoop and renderVillage line up their own, and take over what is done. */
-function savedAhead(){ const g=load(); aheadJob('press',pressWarm); if(!g)return;
- const exp=g.expedition&&!g.expedition.over?g.expedition:null;
- aheadBehind('',[g,exp,exp?'expedition':'summary'],()=>UI.screen==='title',()=>exp?stageAhead():villageAhead()); }
+function savedAhead(){ const g=load(),exp=g&&g.expedition&&!g.expedition.over?g.expedition:null,press=()=>aheadJob('press',pressWarm);
+ if(!g||exp)press(); if(!g)return;
+ aheadBehind('',[g,exp,exp?'expedition':'summary'],()=>UI.screen==='title',()=>exp?stageAhead():villageAhead());
+ if(!exp)press(); } // Continue opens the village: its ground first, the figures of the road after it
 let _departAt='';
 /** While the party packs for the road: the camp (0 = the village edge) it sets out from, so the first step finds it painted.
  *  Its map is only drawn when it leaves, so an unknown one is stood in for: the place itself does not hang on it. */

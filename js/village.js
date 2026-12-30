@@ -142,7 +142,8 @@ function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*
   ...Object.keys(sites).map(id=>['house '+id,villageHouseHTML(id,sites[id],cs)]),['gate',villageGateHTML(geo)],
   ...geo.camps.map(c=>['camp '+c.k,villageCampHTML(c,geo)]),...geo.locs.map(o=>['place '+o.l.id,villageLocHTML(o,geo)]),
   ...worksPieces(geo)]; }
-/** Draw the village. What is on screen already and has not changed stays as it is, people on their way included. */
+/** Draw the village (on arrival: villageArrive, js/village-ready.js). What is on screen already and has not changed stays as it is,
+ *  people on their way included. */
 function renderVillage(){
  if(seatVolunteer())save();
  document.body.classList.add('bg-village');
@@ -234,7 +235,7 @@ function villageBoardBack(at){ if(UI.screen!=='hub'||UI.vBuild||boardBeside()||$
  UI.vBoardOpen=true; villageBoardRender(); const p=$('#vboard-panel'); p.scrollTop=at.top;
  const b=[...p.querySelectorAll('[data-act]')].find(x=>x.dataset.act===at.act&&x.dataset.a1===at.a1); if(b)b.focus({preventScroll:true}); }
 /** Room for the Notice Board beside a window or Build mode (a computer): it then stays open until the player closes it. */
-function boardBeside(){ return innerWidth>=1200&&innerWidth>innerHeight; }
+function boardBeside(){ return PAGE.w>=1200&&PAGE.w>PAGE.h; }
 /** One thing at a time in the village: a window (modal), the Notice Board or Build mode. Called by modal() for every window,
     so the board never stays under one (only beside it, boardBeside) and Build never goes on behind it. */
 function villageAlone(ask){ villageBoardAside(); if(!ask&&villageBuildOff())render(); }
@@ -250,7 +251,7 @@ function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=fal
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();
  modal(`<div class="vmodal" data-vh="victory">${uiHead(Tx('The Village Sleeps'))}<div class="tale">
-  <img class="ending-art" src="assets/title.webp" alt="${Tx('The Hollow Estate beneath the mountain, quiet at last')}">
+  <img decoding="sync" class="ending-art" src="assets/title.webp" alt="${Tx('The Hollow Estate beneath the mountain, quiet at last')}">
   <p class="narrator" style="margin:8px 0">${
     Tx('“The village, for the first time in thirty winters, sleeps with both eyes shut.”')}</p>${campaignRecapHTML()}
 </div>
@@ -262,7 +263,7 @@ function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
  G.sealsSeen=seen+1; save(); const bosses=sealBosses(),all=bosses.length;
  const m=G.quests.cleared.map(id=>bosses.find(x=>x.id===id)).filter(Boolean)[seen],P=place(m); // in the order they were beaten
  modal(`<div class="vmodal" data-vh="seal">${uiHead(P.endTitle)}<div class="tale">
-  <img class="ending-art" src="assets/${P.endArt}.webp" alt="${P.endAlt}">
+  <img decoding="sync" class="ending-art" src="assets/${P.endArt}.webp" alt="${P.endAlt}">
   <p class="narrator" style="margin:8px 0">“${P.hubWon}”</p>
   <p class="gold">✠ ${Tx('Seal {x} of {all}',{x:seen+1,all})}</p><p class="small">${seen+1<all?
     Tx('{x} still to win, further up the Mountain Road.',{x:all-seen-1})

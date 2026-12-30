@@ -14,10 +14,10 @@ vSnowReady();
 /** The gate twice, in one place: whole under the people, and over them what they pass below and behind (the arch and the towers, cut
  *  out by `.vgate-front` in css/village.css). */
 function villageGateArt(portrait){ const src=`assets/v-gate${portrait?'-port':''}.webp`;
- const img=cls=>`<img class="vgate-art${cls}" src="${src}" alt="" draggable="false">`;
+ const img=cls=>`<img class="vgate-art${cls}" src="${src}" alt="" decoding="sync" draggable="false">`;
  return img('')+img(' vgate-front'); }
 function villageRumourArt(){
- return '<img class="vrumour-art" src="assets/v-rumour.webp" alt="" draggable="false">'; }
+ return '<img class="vrumour-art" src="assets/v-rumour.webp" alt="" decoding="sync" draggable="false">'; }
 /** Where something stands in the snow: a soft shadow that thins out to nothing (never a hard oval: owner), or with `rgb` a soft
  *  drift of snow over its foot. */
 function vFoot(c,x,y,rx,ry,a=.5,rgb='3,7,14'){ c.save(); c.translate(x,y); c.scale(1,ry/rx); const g=c.createRadialGradient(0,0,0,0,0,rx);

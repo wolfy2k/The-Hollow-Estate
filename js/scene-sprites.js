@@ -46,6 +46,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
     used. While its parts are still being drawn (the first moments on stage) it simply is not there yet. */
  if(o.death)o.flash=0;
  const press=o.fig||pressFigure(src,o,h); if(!press&&o.waits)return;
+ if(!press&&img.paint&&!figHere(img.paint.F)){ void figFetch(img.paint.F); return; }
  const fig=press||figureSprite(img,{...o,fh:pressFH(h)});
  ctx.save(); ctx.translate(x,y);
  ctx.globalAlpha=alpha;

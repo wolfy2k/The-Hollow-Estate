@@ -208,6 +208,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
 | `js/village-art.js` | gate/camp/rumour piece markup, pre-baked offscreen spruces & winter birches, inked lamps, 3/4 fences/walls and map props |
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
+| `js/village-ready.js` | arrival: which files the map needs, the order pictures are fetched in, the lantern until all are there |
 | `js/village-ground.js` | the ground as a row of sheets: when each is painted, kept, painted anew |
 | `js/village-lands.js` | the land of each region by the road, the camps |
 | `js/village-weekly.js` | what differs from one week to the next, the cloth or wreath on the Road Gate |

@@ -53,6 +53,8 @@ const RULES = [
   [/^dev\/dev-summit\.js$|^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['summit', 'errand']],
   [/^js\/(record|record-store|replay|replay-mini)\.js$/, ['campaign', 'control', 'economy', 'save']],
   [/^js\/skill-show\.js$/, ['replay']],
+  [/^(assets\/fig\/|tools\/figheads)/, ['village', 'ahead', 'combat']],
+  [/^js\/village-ready\.js$/, ['village', 'campaign', 'perf']],
   [/^js\/(archive|village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit', 'perf']],
   [/^js\/zoom\.js$/, ['village', 'exterior', 'combat', 'keyboard', 'economy']],
   [/^js\/embark(-drag|-party)?\.js$/, ['campaign', 'road']],
