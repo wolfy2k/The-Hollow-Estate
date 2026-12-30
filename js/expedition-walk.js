@@ -85,7 +85,10 @@ async function walkIn(to=0){ const s=scene(),off0=s.partyOff,gap0=s.rankGap||0; 
   stepTick(s,last);
  });
  s.rankGap=0; s.partyOff=to; s.partyOffT=to; s.walking=0; }
-async function corridorEvent(id,wasVisited){ const s=scene();
+/** Until the whole party is seen in the room it is coming into: what befalls it on the way must not play out in a dark doorway. */
+async function partyInSight(){ const s=scene(),seen=()=>partyHeroes().every((_h,i)=>{ const x=partyPos(i).x; return x>18&&x<VW-18; });
+ while(s.transit&&(s.transit.dark>.3||!seen()))await gsleep(30); }
+async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
    Tx('The lantern is fading. The darker it burns, the less you see ahead and the more stress the party gathers on the way. '
@@ -177,7 +180,8 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  // walkSteps steps at a human cadence (up the summit more: summitLeg); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
  const behind=intBackAfter(id)??-1; // going back, the room they return to keeps the way back it had
- await walkRooms(id,id===intBackId(EXP.room),()=>{ corridorEvent(id,wasVisited); });
+ let met=Promise.resolve(); await walkRooms(id,id===intBackId(EXP.room),()=>{ met=corridorEvent(id,wasVisited); });
+ await met; // a trap has sprung before anybody meets them there
  to.parent=EXP.prevRoom=behind; EXP.room=id; EXP.turns++;
  s.transit=null; stageAhead();
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;
