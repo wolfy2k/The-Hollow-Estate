@@ -41,7 +41,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-visit.js (249) Visits (owner 2026-12-24): after about every other return somebody waits in the village with a choice of two. Rules and words only;
 - js/village-visit-cause.js (193) Visitors with a reason (owner 2026-12-30): they come because of what happened on the road, not by turn. Added to VISITORS, whose
 - js/village-ways.js (45) Map village: how the places lie off the Mountain Road. Each has its own way in (short, winding, a switchback), its own
-- js/village-deco.js (330) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
+- js/village-deco.js (332) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
 - js/village-art.js (110) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour), the soft shadow and the
 - js/village-craft.js (123) The hand that draws the small things of the village (js/village-items.js, js/village-week-art.js): hewn wood, single stones, wrought
 - js/village-items.js (192) The small things that always stand in the village and by its road, painted into the ground: street lamps and the torches and fire
@@ -61,7 +61,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-mood.js (56) How the map village takes your last expedition, until the next week: after a good one people wait at the gate for the party and
 - js/village-wilds.js (115) The danger past the Road Gate, felt and never told: eyes glint in the dark between the trees (none by the gate, more with every
 - js/village-lands.js (99) How the Mountain Road looks on the village map as it goes on: the land of each region (TUNE.exterior.regions) between two camps,
-- js/village-weekly.js (135) What is different in the village from one week to the next (owner: lamps, walls and trees are static, a few things come and go):
+- js/village-weekly.js (136) What is different in the village from one week to the next (owner: lamps, walls and trees are static, a few things come and go):
 - js/village-sound.js (41) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village-keep.js (40) The village page stays on screen: a render asks what each piece of it is made of and draws anew only what is another now.
 - js/village-ground.js (97) The painted ground of the map village: snow, road, forest, walls, dusk. It gets longer with every camp, so it is a row of sheets
@@ -207,7 +207,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-road.js (80) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (205) "skills"): numbers, messages, headings, names, gold, choices, rows and portraits, the ways to close a window. The words themselves: tools/texts.mjs.
 - dev/dev-skills.js (156) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1962) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1963) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (291) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (295) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
@@ -221,4 +221,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:858 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:868 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 28121 lines in 183 files.
+Total JS: 28124 lines in 183 files.

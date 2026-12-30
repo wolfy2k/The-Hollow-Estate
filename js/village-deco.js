@@ -90,9 +90,11 @@ function villageDecor(houses,portrait,rich,seed){
  const near8=(c,set)=>V_NB8.some(([dx,dy])=>set.has((c.x+dx)+','+(c.y+dy)));
  const take=(n,ok,mk)=>{ let m=0; for(const c of cand){ if(m>=n)break; if(used.has(c.k)||!ok(c))continue;
   used.add(c.k); out.push(mk(c,c.rnd)); m++; } };
- take(Math.min(most,2+(rich/3|0)),c=>near(c,P.cells)&&lamps.every(l=>Math.hypot(l.x-c.x,l.y-c.y)>=2.2),
+ const apart=(c,L)=>near(c,P.cells)&&L.every(l=>Math.hypot(l[0]-c.x,l[1]-c.y)>=2.2),later=/** @type {number[][]} */([]),spots=new Set();
+ for(const c of cand)if(later.length<VSTYLE.stage[2].lamps&&apart(c,later)){ later.push([c.x+.5,c.y+.62]); spots.add(c.k); } // a Town's
+ take(Math.min(most,2+(rich/3|0)),c=>spots.has(c.k), // they come one by one, and the well leaves room for all, so it never has to move
   c=>{ const l={t:'lamp',x:c.x+.5,y:c.y+.62,torch:villageStage()===0,v:lamps.length%2}; lamps.push(l); return l; });
- take(1,c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3&&near(c,P.cells),c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
+ take(1,c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3&&near(c,P.cells)&&!spots.has(c.k),c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
  take(Math.min(3,1+(rich/7|0)),c=>c.x>0&&c.x<VGRID-1&&!P.occ.has(c.x+','+(c.y-1))&&!P.occ.has(c.x+','+(c.y-2))&&near8(c,P.occ),
   (c,rnd)=>({t:'tree',x:c.x+.35+rnd()*.3,y:c.y+.52+rnd()*.24,s:.52+rnd()*.16,k:vLoneTree(rnd()<.68?6+((rnd()*3)|0):(rnd()*6)|0)}));
  take(Math.min(VSTYLE.maxFences,2+(rich/8|0)),c=>c.y>0&&c.y<VGRID-1&&!P.occ.has(c.x+','+(c.y+1))&&near8(c,P.occ) // not behind a roof

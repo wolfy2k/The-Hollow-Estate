@@ -1231,13 +1231,14 @@
           for (const [n, lv] of [[2, 0], [3, 3], [9, 0], [4, 1], [6, 2], [6, 4], [8, 7], [9, 11], [10, 16], [10, 18]]) {
             for (const id of ids) delete houses[id]; at(n, lv); G.village.houses = {};
             const w = vWallItems(geo), new1 = w.filter(o => o.d != null && o.stage > villageStage()).length, sites = w.filter(o => o.works).length;
-            const lamps = villageDecor(has, portrait, 30, 'x').items.filter(o => o.t === 'lamp').map(o => o.x + ',' + o.y), g = villageGrowth();
+            const all = villageDecor(has, portrait, n + lv, 'x').items, lamps = all.filter(o => o.t === 'lamp').map(o => o.x + ',' + o.y), g = villageGrowth();
+            const well = all.filter(o => o.t === 'prop' && o.k === 4).map(o => o.x + ',' + o.y).join(); if (was && well !== was.well) return `${n} houses, ${lv} upgrades: the well moved`;
             if ((n < 4 || !lv) && (new1 || sites || w.some(o => o.stage))) return `${n} houses, ${lv} upgrades: the builders are at the ruin already`;
             if (n === 4 && (!new1 || sites !== 2)) return `the work on the wall does not start: ${new1} pieces, ${sites} scaffolds`;
             if ((villageStage() === 2 || lv === 4) && sites) return 'a scaffold at a finished wall';
             if (w.some(o => o.d && o.stage > w.find(q => q.s === o.s && q.d != null && Math.abs(q.d - o.d + VWALL.chunk) < .01).stage)) return 'the wall does not grow from the gate';
             if (was && n >= was.n && lv >= was.lv && (g < was.g || was.lamps.some(l => !lamps.includes(l)))) return `${n} houses, ${lv} upgrades: the village went back`;
-            was = { n, lv, g, lamps }; }
+            was = { n, lv, g, lamps, well }; }
           if (was.g !== 2) return 'the last upgrade does not make a Town'; }
       } finally { _vStageForce = force; G.village.houses = has; G.village.owned = own; Object.assign(G.upgrades, ups); render(); }
       return true;
