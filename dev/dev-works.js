@@ -140,16 +140,6 @@
       a.xp = 15; a.stress = 0; week(); if (a.xp !== 16 || a.work || s.last.home.why !== 'taught') return 'limit: ' + a.xp + ' ' + JSON.stringify(s.last);
       b.xp = 16; return /Too close/.test(workWhy(b, 'veterans')) || 'a hero at the limit may train';
     });
-    await step('works: the camp has a second level: a builders’ week, then more XP on both plans; Stop pays back; a save keeps it; the others have none', async () => {
-      const [a, , b] = await setup(2, 9000), U = TUNE.works.sites.veterans.up; b.level = 5; b.xp = 200; if (worksUpWhy('veterans') === '') return 'before it stands';
-      put('veterans', a, 0, 'drill', 0, 'steady'); worksRaise('lodge', 1); if (!worksUpWhy('lodge')) return 'the lodge has one too'; const gold = G.gold;
-      if (!worksUpBuy('veterans') || Number(G.gold) !== gold - U.cost) return 'price: ' + (gold - G.gold); if (!worksUpWhy('veterans')) return 'bought twice';
-      if (weekYield(a, workPlan('veterans')).xp !== 2) return 'better before the week is over'; villageJobStop(); if (Number(G.gold) !== gold) return 'not paid back: ' + G.gold;
-      worksUpBuy('veterans'); G = normalizeSave(JSON.parse(JSON.stringify(G))); if (!villageJob() || !villageJob().up) return 'the job is lost in a save'; const xp = () => G.roster.find(h => h.id === a.id).xp, was = xp(); passWeek();
-      if (!worksData().sites.veterans.up || villageJob()) return 'not up after a week'; const w1 = xp() - was; worksWeek(); const w2 = xp() - was - w1; if (w2 !== 2 + U.xp) return `a week teaches ${w2}`;
-      const h = G.roster.find(x => x.id === a.id); if (weekYield(h, TUNE.works.sites.veterans.plans.hard).xp !== 3 + U.xp || weekYield(h, TUNE.works.sites.lodge.plans[Object.keys(TUNE.works.sites.lodge.plans)[0]]).xp) return 'the hard plan or the lodge';
-      G = normalizeSave(JSON.parse(JSON.stringify(G))); if (!worksData().sites.veterans.up) return 'lost in a save'; worksDemolish('veterans'); worksRaise('veterans', 0); return !worksData().sites.veterans.up || 'kept after demolition';
-    });
     await step('works: 6 bandages and 6 antivenom fit the pack while a hunter works, 4 again once they come home', async () => {
       const [a] = await setup(5, 5000); for (const k in PROVISIONS) G.store[k] = storeCap(k);
       const pack = () => { const p = fullPack(); return [p.food, p.oil, p.bandage, p.antivenom].join(); };

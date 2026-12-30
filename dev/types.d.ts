@@ -86,7 +86,7 @@ interface Hero {
 
 /** A worksite beside the road (docs/PLAN-WORKSITES.md). */
 interface WorkSite {
-  plot: number; plan: string; weeks: number; stop: string; left: number | null; /** The second level is built (TUNE.works.sites[id].up). */ up?: number;
+  plot: number; plan: string; weeks: number; stop: string; left: number | null;
   total: { gold: number; goods: number; xp: number }; worked: number;
   last?: { week: number; gold?: number; goods?: Record<string, number>; xp?: number; who?: string; idle?: boolean;
     home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' | 'taught' } };

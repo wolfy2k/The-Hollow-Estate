@@ -51,10 +51,7 @@ function weekStress(h,plan){ const T=TUNE.works,base=plan.stress*T.stressMult[cl
  return Math.max(1,Math.round(base*(1-workStressRes(h)/100))); }
 /** What a week of `plan` brings when hero `h` works it: gold, a number of supplies, XP for the hero. */
 function weekYield(h,plan){ const T=TUNE.works,lv=clamp(h.level,0,T.yieldMult.length-1);
- return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,goods:plan.goods?T.goods[lv]:0,xp:planXp(plan)}; }
-/** XP a week of `plan` teaches: the camp's second level adds to both its plans. */
-function planXp(plan){ const s=worksData().sites.veterans,V=TUNE.works.sites.veterans;
- return plan.xp?plan.xp+(s&&s.up?V.up.xp:0):0; }
+ return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,goods:plan.goods?T.goods[lv]:0,xp:plan.xp||0}; }
 /** XP hero `h` can still gain at the camp: nobody trains past TUNE.works.xpCap of the roster's best. */
 function trainRoom(h){ return Math.max(0,Math.floor(Math.max(...G.roster.map(x=>x.xp))*TUNE.works.xpCap-h.xp)); }
 /** `n` supplies shared out over the storehouse, each to the emptiest shelf: what goes where, and how many found no room. */
@@ -73,13 +70,6 @@ function worksBuildWhy(id){ const T=TUNE.works.sites[id];
  return !T?Tx('Unknown site'):worksData().sites[id]?Tx('Built'):villageSiteId()===id?Tx('Ready next week')
   :!worksFreePlots().length?Tx('No free plot'):villageBusyWhy()
   ||(G.gold<workCost(id)?Tx('Need {cost}g more',{cost:workCost(id)-G.gold}):''); }
-/** Why a worksite cannot get its second level now ('' = it can). Only sites with TUNE.works.sites[id].up have one. */
-function worksUpWhy(id){ const T=TUNE.works.sites[id],s=worksData().sites[id];
- return !T||!T.up||!s||s.up?Tx('Max level'):villageBusyWhy()
-  ||(G.gold<workUpCost(id)?Tx('Need {cost}g more',{cost:workUpCost(id)-G.gold}):''); }
-function workUpCost(id){ return jobPrice(TUNE.works.sites[id].up.cost); }
-/** Pay for the second level: the builders finish it when the week turns; work there goes on meanwhile. False if refused. */
-function worksUpBuy(id){ if(worksUpWhy(id))return false; G.gold-=workUpCost(id); villageJobStart({id,up:true}); return true; }
 /** Worksites the builders could start on now. */
 function worksReady(){ return Object.keys(TUNE.works.sites).filter(id=>!worksBuildWhy(id)); }
 /** Pay for a worksite on a free plot (the clearing is in the price) and give it to the builders: it stands next week. False if refused. */
@@ -98,7 +88,7 @@ function worksMove(id,plot){ if(!worksCanMove(id,plot))return false; const W=wor
 /** Ask the village map for a walk: `out` = the hero walks from the Road Gate to the site, else from the site back to the gate. */
 function workWalk(h,plot,out){ UI.vWork=(UI.vWork||[]).filter(r=>r.id!==h.id).concat({id:h.id,plot,out,t0:Date.now()}); }
 /** Pull a worksite down: the worker comes home, the site and its ledger go, no refund; the plot stays cleared. */
-function worksDemolish(id){ const W=worksData(); if(!W.sites[id])return false; if(villageJobAt(id))villageJobRefund();
+function worksDemolish(id){ const W=worksData(); if(!W.sites[id])return false;
  G.roster.forEach(h=>{ if(h.work===id){ h.work=null; workWalk(h,W.sites[id].plot,false); } }); delete W.sites[id]; return true; }
 /** Why `h` cannot work at site `id` now ('' = can): the first reason that applies. */
 function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return Tx('No such site');
@@ -127,8 +117,7 @@ function workSet(id,field,value){ const s=worksData().sites[id],T=TUNE.works; if
 /** How many weeks hero `h` will work at site `id` as it is set now (`left` = weeks of the plan, null = ongoing), and what sends them
  *  home: weeks (plan finished), taught (nothing left to learn) or stop (stress limit). The same rules as worksSiteWeek. */
 function workStay(h,id,left){ const s=worksData().sites[id],p=workPlan(id),plan=left||Infinity;
- const taught=p.xp?Math.ceil(trainRoom(h)/planXp(p)):Infinity;
- const stress=Math.max(0,Math.floor((TUNE.works.stops[s.stop]-h.stress)/weekStress(h,p)));
+ const taught=p.xp?Math.ceil(trainRoom(h)/p.xp):Infinity,stress=Math.max(0,Math.floor((TUNE.works.stops[s.stop]-h.stress)/weekStress(h,p)));
  const n=Math.min(plan,taught,stress); return {n,why:n===plan?'weeks':n===taught?'taught':'stop'}; }
 /** The hero the page shows its numbers for while nobody works at `id`: the one who brings most of those who can go (else of all). */
 function worksBest(id){ const can=G.roster.filter(h=>!workWhy(h,id)),list=can.length?can:G.roster;
@@ -137,7 +126,7 @@ function worksBest(id){ const can=G.roster.filter(h=>!workWhy(h,id)),list=can.le
  *  What the storehouse has no room for comes as pelts, so a full larder never ends the hunt.
  *  Null too when a trainee has nothing left to learn. */
 function workWeek(id){ const s=worksData().sites[id],h=workerAt(id); if(!s||!h)return null;
- const p=workPlan(id),st=weekStress(h,p),y=weekYield(h,p),xp=Math.min(y.xp,trainRoom(h));
+ const p=workPlan(id),st=weekStress(h,p),y=weekYield(h,p),xp=p.xp?Math.min(p.xp,trainRoom(h)):0;
  if(h.stress+st>TUNE.works.stops[s.stop]||p.xp&&!xp)return null;
  const {goods,left}=shareGoods(y.goods);
  return {stress:st,gold:y.gold+left*TUNE.works.peltGold,goods,xp}; }

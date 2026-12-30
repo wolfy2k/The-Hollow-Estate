@@ -220,7 +220,7 @@ const visitManLevel=now=>Math.max(0,now.level-1),visitManGear=now=>Math.max(0,no
 /** Is there any paid work left for the builders? */
 function visitWorkLeft(){ const h=villageHouses(),W=worksData().sites;
  return villagePlans().some(b=>!villageOwned(b.id)&&b.cost>0)||UPGRADES.some(u=>h[u.id]&&G.upgrades[u.id]<upMax(u))
-  ||Object.keys(TUNE.works.sites).some(id=>W[id]?!W[id].up&&!!TUNE.works.sites[id].up:worksFreePlots().length>0); }
+  ||Object.keys(TUNE.works.sites).some(id=>!W[id])&&worksFreePlots().length>0; }
 const visitShort=n=>G.gold<n?Tx('Need {x}g more',{x:n-G.gold}):'';
 /** The level the family's eldest would come with (0-based): one below your best hero. */
 const visitHeirLevel=()=>Math.max(0,G.roster.reduce((a,h)=>Math.max(a,h.level),0)-1);

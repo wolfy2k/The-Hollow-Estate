@@ -7,8 +7,6 @@
 'use strict';
 /** The job of a save if it still makes sense: a site that fits, or an upgrade of a standing house below its limit. */
 function vJobClean(j,houses,sh){ const b=j&&vBuildOf(j.id),cut=j&&j.cut?{cut:true}:{};
- if(j&&j.up&&WORKSITES[j.id]){ const s=worksData().sites[j.id];
-  return s&&!s.up&&TUNE.works.sites[j.id].up?{id:j.id,up:true,...cut}:null; }
  if(j&&WORKSITES[j.id])return worksAllPlots().includes(j.plot)&&!worksOnPlot(j.plot)&&!worksData().sites[j.id]?
   {id:j.id,plot:j.plot,...cut}:null;
  if(!b)return null;
@@ -33,7 +31,6 @@ function villageJobStart(job){ const by=visitJobTake(); villageData().job=by==='
  UI.vJobT=performance.now(); if(by==='now')villageJobWeek(true); }
 /** What the running job cost: gold for a house or a worksite, heirlooms for a level. */
 function villageJobCost(j){ const cut=!!j.cut;
- if(j.up&&WORKSITES[j.id])return {gold:jobPrice(TUNE.works.sites[j.id].up.cost,true,cut)};
  return j.up?upCost(vUpOf(j.id),cut):{gold:jobPrice((TUNE.works.sites[j.id]||vBuildOf(j.id)).cost,true,cut)}; }
 /** Words of a house or a worksite: n name, d what it gives, about. */
 const vWordsOf=id=>WORKSITES[id]||vBuildOf(id);
@@ -43,8 +40,7 @@ function villageJobRefund(){ const j=villageJob(); if(!j)return; const c=village
 /** The week turns: the house (its charter is kept) or the worksite stands, or the level goes up.
  *  `done` waits until the village has shown it (`now` = the master carpenter's crew: no week, no scaffold before). */
 function villageJobWeek(now=false){ const v=villageData(),j=v.job; if(!j)return; delete v.job;
- if(j.up){ if(WORKSITES[j.id])worksData().sites[j.id].up=1; else G.upgrades[j.id]++;
-  bookNote('level',{id:j.id,n:shownHouseLevel(j.id)}); }
+ if(j.up){ G.upgrades[j.id]++; bookNote('level',{id:j.id,n:G.upgrades[j.id]+1}); }
  else if(j.plot!=null){ worksRaise(j.id,j.plot); bookNote('site',{id:j.id}); }
  else { v.houses[j.id]=[j.x,j.y]; if(!v.owned.includes(j.id))v.owned.push(j.id); bookNote('house',{id:j.id}); }
  v.done={id:j.id,...(j.up?{up:true}:{}),...(now?{now}:{})}; }

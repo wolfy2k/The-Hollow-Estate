@@ -63,7 +63,6 @@ function buildWorks(ctx, P, log) {
   for (const id of P.works) { if (ctx.worksData().sites[id]) continue;
     if (ctx.G.gold - ctx.TUNE.works.sites[id].cost < P.reserve || !ctx.worksBuild(id, ctx.worksFreePlots()[0])) break;
     log.push('+' + id); }
-  for (const id of P.works) { if (ctx.worksUpWhy(id) || ctx.G.gold - ctx.workUpCost(id) < P.reserve) continue; ctx.worksUpBuy(id); log.push('^' + id); }
 }
 /** Bench heroes go to work (the most experienced first, never one of the marching four); a stressed one drinks first. The mine digs
  *  deep from Level 3; the lodge always provisions (what finds no room is sold); the camp drills the least experienced. */

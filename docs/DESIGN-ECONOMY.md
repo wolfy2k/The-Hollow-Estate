@@ -154,8 +154,6 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
   unese výprava **6 obvazů a 6 protijedů** místo 4 (`packMax`, `packBonus`); jídlo ani olej ne (12 oleje dalo silné partě +30 % zlata).
 - **Tábor veteránů učí jen ty, kdo zaostávají:** nikdo se tu nedostane nad `80 %` XP nejlepšího hrdiny (`trainRoom`, `xpCap`); kdo tam dojde, vrátí se domů sám.
   XP nezávisí na úrovni, stres ano. Silného hráče tak nezrychluje, pomáhá po ztrátě hrdiny.
-- **Tábor má druhou úroveň** (vlastník 2026-12-30): `2000g`, týden stavitelů, potom oba plány učí o `5 XP` týdně víc (`TUNE.works.sites.veterans.up`, `planXp`).
-  Kdo tam cvičí, cvičí i během stavby. Bez listiny: zbouráním se úroveň ztratí. Ostatní pracoviště druhou úroveň nemají.
 - **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, zásoby 4 / 8 / 10 / 12. Dělník nikdy nedosáhne stresu 100
   (plán skončí PŘED týdnem, který by překročil zvolenou hranici, nejvýš 90), neztrácí HP a kromě tábora nedostává XP.
 - **Výnos se doručí sám** při každém týdnu, který posune výprava (`worksWeek()` po `G.week++`); „Turned back“ týden neposouvá. Plné skladiště plán chaty neukončí:

@@ -30,7 +30,7 @@ const UPGRADES=[
   d:Tx('+1 bed per week, cures −{affDiscount}g, quirks −{quirkDiscount}g.',{affDiscount:TUNE.relief.sanitarium.affDiscount,quirkDiscount:TUNE.relief.sanitarium.quirkDiscount}),
   cost:l=>({crests:[1,3,22][l],busts:[1,3,22][l]})}];
 /** House levels as players see them: a new house is level 1 (G.upgrades counts from 0). */
-const shownHouseLevel=id=>((WORKSITES[id]?(worksData().sites[id]||{up:0}).up:G.upgrades[id])||0)+1;
+const shownHouseLevel=id=>(G.upgrades[id]||0)+1;
 /** A price in words; with the `full` one beside a lower one, each part that has come down shows both. */
 function costStr(c,full=c){ return Object.entries(c)
  .map(([k,v])=>k==='gold'?wasNow(full[k]+'g',v+'g'):wasNow(full[k],v)+' '

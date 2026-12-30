@@ -67,7 +67,6 @@ function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]}
   s.weeks=T.weeks.includes(+s.weeks)?+s.weeks:0; s.left=s.left==null?null:Math.max(0,Math.floor(+s.left)||0);
   const t=s.total||{},l=s.last; s.total={gold:+t.gold||0,goods:(+t.goods||0)+(+t.food||0),xp:+t.xp||0}; // food: saves before 2026-12-22
   if(l&&l.food){ l.goods={food:+l.food||0}; delete l.food; }
-  if(s.up&&T.sites[id].up)s.up=1; else delete s.up;
   s.worked=Math.max(0,Math.floor(+s.worked)||0); out.sites[id]=s; }
  return out; }
 /** Visits (js/village-visit.js): who waits, whose turn it was, and the favours still open. */
