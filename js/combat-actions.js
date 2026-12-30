@@ -7,17 +7,14 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
  if(!u||C.phase!=='player')return;
  const sk=skillsOf(u)[i]; if(!sk)return;
  const reason=skillDisabledReason(u,sk);
- if(reason){ C.selSkill=null; C.hoverSkill=null; s.selTargetUid=null; s.hoverUid=null;
-  SFX.miss(); updateHUD(); srSay(reason);
-  setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line pv-why">${reason}</span>
-   ${uiBtn({label:Tx('Close'),act:'closePreview',flat:true})}`);
-  return; }
+ // said over the stage, not in the strip: Back, Fwd and Pass, often the way out, stay in reach
+ if(reason){ C.selSkill=null; C.hoverSkill=null; s.selTargetUid=null; s.hoverUid=null; SFX.miss(); updateHUD(); msgNote(reason); return; }
  SFX.click(); tipDone();
  C.selSkill=C.selSkill===i?null:i; s.hoverUid=null;
  if(C.selSkill!=null){ const tg=validTargets(u,sk);
   const pref=sk.to==='ally'?[...tg].sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0]:tg[0];
   s.selTargetUid=pref?pref.uid:null; } else s.selTargetUid=null;
- if(C.selSkill!=null)tut('preview',
+ if(C.selSkill!=null&&skillRole(sk)!=='sup')tut('preview',
    Tx('The strip below foretells the blow. Tap a glowing target to strike.'),'pick');
  updateHUD(); }
 function unitInfo(u){ const st=unitStats(u);
@@ -37,7 +34,7 @@ function unitInfo(u){ const st=unitStats(u);
  if(u.block>0)sts.push(`½ ${Txn(u.block,'The next blow is halved','The next {n} blows are halved')}`);
  if(u.ward>0)sts.push(`∞ ${Txn(u.ward,'Cannot be killed for {n} round','Cannot be killed for {n} rounds')}`);
  if(u.riposte)sts.push(`⚔ ${Txn(u.riposte.r,'Strikes back for {n} round','Strikes back for {n} rounds')}`);
- u.buffs.forEach(b=>sts.push(Txn(b.rounds,'{x} for {n} round','{x} for {n} rounds',
+ u.buffs.forEach(b=>sts.push(Txn(roundsLeft(u,b),'{x} for {n} round','{x} for {n} rounds',
   {x:Object.entries(b.mod).map(([k,v])=>`${v>0?'▲':'▼'} ${modWords(k,v)}`).join(' ')})));
  if(u.side==='hero'&&u.hero.affliction){const a=byKey(AFFLICTIONS,u.hero.affliction);
   sts.push('✶ '+moodName(u.hero.affliction)+(a?' — '+a.d:''));}

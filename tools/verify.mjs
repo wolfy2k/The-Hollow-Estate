@@ -42,7 +42,7 @@ const RULES = [
   [/^dev\/dev-wager\.js$/, ['wager']],
   [/^dev\/dev-keeps\.js$/, ['save']],
   [/^dev\/dev-looks\.js$/, ['village', 'location', 'exterior', 'phone']],
-  [/^dev\/dev-same\.js$/, ['village', 'exterior']],
+  [/^dev\/dev-same\.js$/, ['village', 'exterior', 'skills']],
   [/^dev\/dev-road\.js$/, ['ways']],
   [/^dev\/dev-people\.js$/, ['people']],
   [/^dev\/dev-(works|archive)\.js$/, ['economy']],

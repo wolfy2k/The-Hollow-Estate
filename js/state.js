@@ -13,9 +13,8 @@ let UI={screen:'title',vBoardOpen:false,selHero:null,party:[],mission:'short',so
 const skillIndex=v=>[0,1,2,3,4,5].includes(v)?v:undefined;
 function newHero(cls,level=0){ const female=['warden','witch','pilgrim','nun'].includes(cls)||Math.random()<.4;
  const taken=new Set(G?G.roster.concat(G.coach||[]).map(h=>h.name.split(' ')[0]):[]);
- let first=female?pick(NAMES_F):pick(NAMES_M);
- for(let i=0;i<12&&taken.has(first);i++)first=female?pick(NAMES_F):pick(NAMES_M);
- const name=first+' '+pick(SURNAMES)[female?1:0];
+ const names=female?NAMES_F:NAMES_M,free=names.filter(n=>!taken.has(n));
+ const name=pick(free.length?free:names)+' '+pick(SURNAMES)[female?1:0];
  // a standing Graveyard (read straight from G: state.js sits below village-state.js) sends recruits in calm and unflawed
  const graves=!!(G&&G.village&&G.village.houses&&G.village.houses.graveyard);
  const h={id:uid(),name,cls,level,xp:xpForLevel(level),hp:0,stress:graves?0:RI(0,15),quirks:[],affliction:null,virtue:null,

@@ -54,7 +54,7 @@
       [['village', 'vworld'], async () => { await smokeVillage(step); await DEV.villageLooks(step); await DEV.villageSame(step); }],
       [['location', 'quest', 'estate'], async () => { await DEV.smokeLocationsAndQuests(step, embarkOffer); await DEV.stageLooks(step); }],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
-      [['control', 'skills'], () => DEV.skillChecks(step)],
+      [['control', 'skills'], async () => { await DEV.skillChecks(step); await DEV.fightSame(step); }],
       [['control', 'foes'], () => DEV.foeChecks(step)],
       [['road', 'ways'], () => DEV.roadChecks(step)],
       [['road', 'people'], () => DEV.peopleChecks(step)],

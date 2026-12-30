@@ -5,10 +5,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## js/ (load order)
 - js/scene-lantern-art.js (106) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
-- js/core.js (97) Helpers, dev-speed flag, and the delegated data-act input dispatch.
+- js/core.js (96) Helpers, dev-speed flag, and the delegated data-act input dispatch.
 - js/pictures.js (53) Picture files that are painted onto a canvas (the snow of the road map, the people of the road, the shades of the foes): each
 - js/i18n.js (73) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
-- js/data.js (97) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
+- js/data.js (100) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
 - js/data-classes.js (218) Hero classes and their combat skills.
 - js/data-enemies.js (148) Enemy definitions and skill sets.
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
@@ -22,7 +22,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/audio-players.js (168) Builds the notes of real players from numbers (assets/snd/players.js, measured by dev/measure_sound.py): several players at once, each
 - js/audio-score.js (294) The music, written down: one waltz (D F A | Bb A | G E C# | D) that every place plays in its own way. Data only, played by
 - js/audio-music.js (193) The band: the instruments (INST, each note rendered once by the bakery of audio.js) and the player that reads the score
-- js/state.js (224) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
+- js/state.js (223) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/skills.js (133) Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
 - js/locations.js (240) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/archive.js (57) The archivist's records (G.book): what happened in the village and on the road, week by week, and the foes the parties have met.
@@ -163,8 +163,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-finish.js (165) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/expedition-summary.js (112) The summary of an expedition, one window for every end: who came home (or whom they freed, or the beaten boss's place) as the
 - js/combat.js (210) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
-- js/combat-rules.js (129) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
-- js/combat-actions.js (159) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
+- js/combat-rules.js (132) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
+- js/combat-actions.js (156) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (149) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-foes.js (148) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
 - js/combat-flow.js (341) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
@@ -195,7 +195,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-perf.js (417) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-replay.js (172) A real fight is written down (js/record.js, js/record-store.js: the browser's store of tests), read back after a reload in the middle of it,
 - dev/dev-road.js (80) , js/expedition-map.js; run inside smoke(), suite "road").
-- dev/dev-same.js (83) "combat"): numbers, messages, the colour of gold, section titles, the ways to close a window. The words themselves: tools/texts.mjs.
+- dev/dev-same.js (117) "skills"): numbers, messages, the colour of gold, section titles, the ways to close a window. The words themselves: tools/texts.mjs.
 - dev/dev-skills.js (156) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1924) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (291) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
@@ -207,8 +207,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## css/
 - css/base.css (605) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:37 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
    cells (things to press). One rule each; a page may lay them out, never repaint them.:131 · Backdrops & Title Screen:161 · Shell, Topbar, Tabs & Hero Cards:215 · Place Banners:268 · Modals & Map Nodes:269 · Embark, Destinations & Party Slots:373 · Short Landscape & Portrait Overrides:455 · Checklist, Toast, Spend Feedback & Mobile Topbar:479
-- css/expedition.css (836) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:66 · Message Panel:130 · Bottom Dock & Action Bar:165 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):209 · Skill Cards, Minimap, Lantern & Spoils Panels:243 · Expedition Summary Overlay:332 · Short Landscape Variant:405 · Portrait Variant:464 · Fullscreen, Turn Status & Very Short Landscape:585 · Combat Supplies:652 · Portrait Combat & 2x2 Skill Grid:655 · Fight Belt (combatBelt):746 · Card of a Tapped Figure (unitInfo):759 · Somebody on the road (js/expedition-people.js): a low sheet, the person stays in sight above it, or beside it on a wide screen.:812 · A fight played again (js/replay.js): only the stage, the turn order and one bar.:833
+- css/expedition.css (835) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:66 · Message Panel:130 · Bottom Dock & Action Bar:165 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):208 · Skill Cards, Minimap, Lantern & Spoils Panels:242 · Expedition Summary Overlay:331 · Short Landscape Variant:404 · Portrait Variant:463 · Fullscreen, Turn Status & Very Short Landscape:584 · Combat Supplies:651 · Portrait Combat & 2x2 Skill Grid:654 · Fight Belt (combatBelt):745 · Card of a Tapped Figure (unitInfo):758 · Somebody on the road (js/expedition-people.js): a low sheet, the person stays in sight above it, or beside it on a wide screen.:811 · A fight played again (js/replay.js): only the stage, the turn order and one bar.:832
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:333 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:362 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:857 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:867 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 27176 lines in 174 files.
+Total JS: 27177 lines in 174 files.

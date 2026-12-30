@@ -191,7 +191,6 @@ body.reduce-motion #action-bar.on>*{animation:none}
 #preview .pv-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:calc(15px*var(--ts,1));white-space:nowrap}
 #preview .pv-line{font-size:calc(14.5px*var(--ts,1));color:#e6dcc2;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #preview .pv-line b{color:#ffd76a}
-#preview .pv-why{color:#ffab9e;white-space:normal} /* why a skill cannot be used: read whole, on two lines if need be */
 #preview .pv-desc{color:#b9c4d6}
 #preview .pv-kill{color:#8affb0;font-weight:700}
 #preview:not(.retreat) button{padding:5px 16px;min-height:34px;flex:none}

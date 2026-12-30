@@ -3,8 +3,11 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const NAMES_F=['Anežka','Eliška','Marta','Božena','Ludmila','Růžena','Vlasta','Milada','Zdenka','Jarmila'];
-const NAMES_M=['Oldřich','Prokop','Václav','Bedřich','Ctibor','Havel','Jaroslav','Klement','Mojmír','Radek'];
+// enough for a full roster and a full Stagecoach: the plates show the first name alone, so no two living heroes should share one (newHero)
+const NAMES_F=['Anežka','Eliška','Marta','Božena','Ludmila','Růžena','Vlasta','Milada','Zdenka','Jarmila',
+ 'Dorota','Johana','Barbora','Libuše','Hedvika','Markéta','Kateřina','Apolena','Rozálie','Magda'];
+const NAMES_M=['Oldřich','Prokop','Václav','Bedřich','Ctibor','Havel','Jaroslav','Klement','Mojmír','Radek',
+ 'Matěj','Ondřej','Šimon','Jakub','Tomáš','Vojtěch','Kryštof','Hynek','Vavřinec','Čeněk'];
 const SURNAMES=[
  ['Dlouhý','Dlouhá'],['Novák','Nováková'],['Svoboda','Svobodová'],['Krejčí','Krejčí'],
  ['Malý','Malá'],['Pokorný','Pokorná'],['Havelka','Havelková'],['Zeman','Zemanová'],

@@ -1,8 +1,8 @@
 /* The Hollow Estate: checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior",
-   "combat"): numbers, messages, the colour of gold, section titles, the ways to close a window. The words themselves: tools/texts.mjs. */
+   "skills"): numbers, messages, the colour of gold, section titles, the ways to close a window. The words themselves: tools/texts.mjs. */
 'use strict';
 (function (DEV) {
-  const { toVillage, toExterior, waitFor, sleep } = DEV;
+  const { toVillage, toExterior, toCombat, waitFor, sleep } = DEV;
   const HOUSES = ['coach', 'shop', 'tavern', 'smith', 'guild', 'abbey', 'sanitarium', 'graveyard', 'archive'];
   const PAGES = /** @type {Record<string, () => void>} */ ({ ...Object.fromEntries(HOUSES.map(id => [id, () => villageModal(id)])), roster: () => villageRoster(),
     embark: () => gotoEmbark(), settings: () => showSettings(), help: () => showHelp() });
@@ -69,14 +69,48 @@
     return b === 'closeModal,confirmYes' || 'the answers of a question: ' + b;
   }
 
+  /** The plates and the messages know a hero by the first name alone: no two of the living share one, however full the village is. */
+  async function namesCheck() {
+    await rich(); G.roster = []; G.coach = []; const cls = Object.keys(CLASSES);
+    for (let i = 0; i < 22; i++) (i < 16 ? G.roster : G.coach).push(newHero(cls[i % cls.length]));
+    const first = [...G.roster, ...G.coach].map(h => h.name.split(' ')[0]), twice = first.find((n, i) => first.indexOf(n) !== i);
+    return !twice || 'two living heroes are called ' + twice;
+  }
+  /** "+20% protection for 3 rounds" on the skill is 3 rounds on the hero's card and plate too, whether they have acted this round or not. */
+  async function roundsCheck() {
+    const C = await toCombat({ cls: 'knight,witch,cantor,nun', level: '5' }), w = C.heroes.find(u => u.hero.cls === 'witch');
+    const sk = CLASSES.witch.skills.find(x => x.key === 'Rime Armour'), n = sk.fx.rounds;
+    C.phase = 'anim'; C.activeUid = w.uid; C.queue = C.heroes.slice(2).map(u => u.uid); // the first two have acted this round, the others have not
+    for (const t of C.heroes) { t.buffs = []; addMod(t, sk.fx.buff, fxRounds(t, n), sk.key); }
+    for (const t of C.heroes) {
+      unitInfo(t); const card = $('#preview').textContent, plate = statusChips(t).map(c => c[0]).join(' ');
+      if (!card.includes(`for ${n} rounds`)) return `${t.name}: the skill says ${n} rounds, the card: ${card.slice(0, 200)}`;
+      if (!plate.includes('▲' + n)) return `${t.name}: the skill says ${n} rounds, the plate: ${plate}`; }
+    return true;
+  }
+  /** A skill out of its rank says why and leaves Back, Fwd and Pass where they were: moving is what it advises. */
+  async function wrongRankCheck() {
+    const C = await toCombat({ cls: 'hunter,knight,cantor,nun', level: '5' }), u = C.heroes.find(x => x.hero.cls === 'hunter'); hideGuide();
+    C.queue = C.queue.filter(id => id !== u.uid); C.activeUid = u.uid; C.phase = 'player'; C.selSkill = null; updateHUD();
+    const i = skillsOf(u).findIndex(sk => !sk.from.includes(1)); if (i < 0) return 'every skill works from the front';
+    selectSkill(i); const on = act => $$(`[data-act="${act}"]`).some(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+    if (!/needs rank/.test($('#msg').textContent)) return 'it does not say why: ' + $('#msg').textContent;
+    return ['moveActive', 'passTurn'].every(on) || 'the moves are gone while it says why';
+  }
+
   async function villageSame(step) {
     await step('same: a number is written one way on every page (12,840 and −5)', numbersCheck);
     await step('same: a message ends like a sentence', messagesCheck);
     await step('same: titles have one face and gold one colour in every window', looksCheck);
     await step('same: every page of the village closes by its cross, Esc, Back and Close', pagesCloseCheck);
+    await step('same: no two living heroes share a first name', namesCheck);
   }
   async function roadSame(step) {
     await step('same: Esc and Back close the same things on an expedition', roadCloseCheck);
   }
-  Object.assign(DEV, { villageSame, roadSame });
+  async function fightSame(step) {
+    await step('same: a bonus lasts as many rounds on the card and the plate as its skill says', roundsCheck);
+    await step('same: a skill out of its rank says why and leaves the moves in reach', wrongRankCheck);
+  }
+  Object.assign(DEV, { villageSame, roadSame, fightSame });
 })(window.DEV);

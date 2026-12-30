@@ -139,8 +139,8 @@ function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.mark>0)chips.push(['◎'+u.mark,'#ff9ecf']);
  const buffR=(u.buffs||[]).filter(b=>Object.values(b.mod).some(v=>v>0));
  const debuffR=(u.buffs||[]).filter(b=>Object.values(b.mod).some(v=>v<0));
- if(debuffR.length)chips.push(['▼'+Math.max(...debuffR.map(b=>b.rounds)),'#c9a7e8']);
- if(buffR.length)chips.push(['▲'+Math.max(...buffR.map(b=>b.rounds)),'#ffe9b8']);
+ if(debuffR.length)chips.push(['▼'+Math.max(...debuffR.map(b=>roundsLeft(u,b))),'#c9a7e8']);
+ if(buffR.length)chips.push(['▲'+Math.max(...buffR.map(b=>roundsLeft(u,b))),'#ffe9b8']);
  if(u.side==='hero'&&u.hero.affliction)chips.push(['✶','#ffab9e']);
  if(u.side==='hero'&&u.hero.virtue)chips.push(['✦','#7fd4c9']);
  return chips; }

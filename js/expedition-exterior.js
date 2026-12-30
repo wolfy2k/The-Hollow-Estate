@@ -214,7 +214,7 @@ async function arriveExterior(nextId){
  wagerWarn();
  if(EXP.explored>1)tut('campGap',
    Tx('Every way ends at the next camp: the long one is calm but burns the lantern down, the short one leads past foes. '
-     +'Only at a camp can you eat and rest.'));
+     +'You can eat only at a camp, and you rest best there.'));
 }
 /** After a flight from a Foes crossroads: back to the signpost before it (the foes keep the road ahead). */
 function fallBackToSignpost(parentId){
