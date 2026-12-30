@@ -53,6 +53,10 @@ function aheadGo(){ if(AHEAD.on||!AHEAD.q.length||scene().raf)return; AHEAD.on=t
 function aheadStep(ms){ const j=AHEAD.q[0]; let r=/** @type {any} */(true);
  try{ r=j.step(ms); }catch(e){ console.warn('Hollow Estate:',e); }
  if(r){ AHEAD.q.shift(); if(Array.isArray(r))AHEAD.q.unshift(...r); } return r!==null; }
+/** Work off a line of jobs for ms; true: nothing is left of it. */
+function lineDone(jobs,ms){ for(const end=performance.now()+ms;jobs.length&&performance.now()<end;){
+ const r=jobs[0].step(end-performance.now()); if(r)jobs.shift(); if(Array.isArray(r))jobs.unshift(...r); if(r===null)break; }
+ return !jobs.length; }
 /** Do all steps of a piece of work (a generator) at once; its result. */
 function runSteps(it){ let r; do r=it.next(); while(!r.done); return r.value; }
 let _aheadG=/** @type {any} */(null);

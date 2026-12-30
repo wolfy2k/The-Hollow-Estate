@@ -96,7 +96,7 @@ fight), the mountains of the next region and all foes `foePool` names.
 - **The village is shown whole.** `villageArrive` shows it when every file its map names is there (`villagePictures` reads them from the pieces themselves), else the
   lantern of the loading screen until then (`villageWait`), at most 8 s without a new file. What must come after the village is on screen: `whenVillage(f)`.
 - **The outlines of the figures** (half of what a first visit downloads) come after the title, in the same waves: `lookFetch(src)` fetches a look, picture or
-  outlines, `lookHere(src)` says whether it is here. Continue on the road or in a fight waits for the party and its foes behind the same lantern (`roadWait`).
+  outlines, `lookHere(src)` says whether it is here. Continue on the road or in a fight waits behind the same lantern until the party and its foes are here and painted (`roadWait`).
 - An `<img>` of the map or a window carries `decoding="sync"`: without it the browser may show the page first and the picture some frames later. It is unpacked
   beside the game before (`villageUnpack`), so this holds nothing up.
 - What the ground is painted with (`vGroundComing`) is waited for before a stroke is painted: a picture that came later threw the finished ground away.

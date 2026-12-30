@@ -32,13 +32,14 @@ function villageArrive(){ if(VREADY.on)return;
  if(left())villageWait(geo,need.length+1,left); else renderVillage(); }
 /** Do this once the village is on screen. */
 function whenVillage(f){ if(VREADY.on)VREADY.then.push(f); else f(); }
-/** The party on the road and the foes it stands before must be there when the road opens. True: the lantern is up, `then` is called
- *  once they are here (or do not come). */
+/** The party on the road and the foes it stands before must be there when the road opens, painted too: on a slow phone a foe struck
+ *  before it could be seen. True: the lantern is up, `then` is called once they are here (or do not come). */
 function roadWait(then){ const X=G.expedition; if(VREADY_DEV||!X||X.over||VREADY.tried)return false;
  const need=[...X.party.map(heroById).filter(Boolean).map(h=>CLASSES[h.cls].img),
   ...(X.combatState?X.combatState.enemies:[]).map(e=>`assets/e-${e.key}.webp`)];
- const left=()=>need.filter(src=>!lookHere(src)).length; if(!left())return false; need.forEach(lookFetch);
- waitLit(need.length,left,()=>true,()=>{ VREADY.tried=true; then(); }); return true; }
+ const paint=AHEAD.q.filter(j=>j.key==='press'||need.includes(j.key.slice(7))); // what savedAhead has not come to yet
+ const left=()=>need.filter(src=>!lookHere(src)).length; if(!left()&&!paint.length)return false; need.forEach(lookFetch);
+ waitLit(need.length+1,left,()=>lineDone(paint,VREADY.slice),()=>{ VREADY.tried=true; then(); }); return true; }
 /** The lantern until the pictures of the map are here; then its ground is painted behind it. */
 function villageWait(geo,all,left){ let ground=/** @type {any} */(null),unpacked=false; void villageUnpack(geo);
  waitLit(all,left,()=>{ if(UI.screen!=='hub')return true;

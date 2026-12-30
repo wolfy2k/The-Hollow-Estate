@@ -36,6 +36,12 @@ function pressWarm(){ if(PGL.off||PSLOT.size)return true;
  if(!PGL.gl){ const r=(PGL.making||(PGL.making=pglMake())).next(false); if(r.done)PGL.making=null; return r.value===false?null:false; }
  if(!_pressSeen){ _pressSeen=pglRehearse(); pressCopy([{x:0,y:0,rw:64,rh:64}]); return null; }
  return _pressSeen()||null; }
+/** Is this figure painted, ready to stand on stage? (One the press cannot take is drawn the other way, at once.) */
+function pressHere(src){ const P=PAINTERS[src]; if(!pressOn()||!P&&!pressPicture(src))return true;
+ const J=PATLAS.get(P?pressName(src):src); return !!(J&&J.t); }
+/** Until these foes are painted, five seconds at most: on a slow phone nobody strikes before he is seen. */
+async function pressWait(foes){ const t0=performance.now(),here=u=>pressHere(`assets/e-${u.key}.webp`);
+ while(EXP&&!foes.every(here)&&performance.now()-t0<5000)await gsleep(40); }
 /** The GPU context or the browser's canvases were lost: everything is drawn again on next use. */
 function pressLost(){ PATLAS.clear(); PRESS.lay++; _pressSeen=null; }
 onCanvasesLost(()=>{ for(const s of PSLOT.values())s.sig=''; });
