@@ -99,9 +99,12 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
  if(e.key==='m'||e.key==='M'){toggleMap();return;}
  if(e.key==='l'||e.key==='L'){toggleLight();return;}
  if(e.key==='i'||e.key==='I'){toggleLoot();return;}
+ // what is open or asks goes first, as with the phone's Back (onBackButton)
+ if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;} if(s.lightOpen){toggleLight();return;} if(s.lootOpen){toggleLoot();return;}
+  if(s.retreatConfirm){cancelRetreat();return;} }
  // an event is read; on the player's turn Space and Enter belong to the chosen skill
  if((e.key==='Escape'||((e.key===' '||e.key==='Enter')&&!(C&&C.phase==='player')))&&msgSkip()){ e.preventDefault(); return; }
- if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;} if(s.lightOpen){toggleLight();return;} if(s.lootOpen){toggleLoot();return;}
+ if(e.key==='Escape'){
   if(C&&C.selSkill!=null){C.selSkill=null;hint('');updateHUD();return;}
   if(!msgTap())hideGuide(); return; } // then the panel: a gain or a tip
  if(C&&C.phase==='player'){
