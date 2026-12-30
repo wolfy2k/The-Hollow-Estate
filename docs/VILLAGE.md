@@ -71,7 +71,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **Camps** (`villageCampArt`, same file): four kinds (chest, goods, second tent, coach), some mirrored, in the order of `VCAMP_LOOK`, so neighbours never look alike; made from the one painted camp by
   `dev/make_camps.py`, each also cold. The flames are their own picture (`v-camp-fire`): the furthest camp has a tall fire, a banner and a watchman, the one behind it a normal fire and smoke; older ones are dimmer,
   with a low fire and half the light on the snow. Look at both: `?fixture=village&best=13&estate=1&scroll=far`.
-- **The small things** (`js/village-craft.js`, `village-items.js`, `village-horse.js`, owner 2026-12-30: "I like A"): the owner's designs, drawn with more care.
+- **The small things** (`js/village-craft.js`, `village-items.js`, `village-week-art.js`, `village-horse.js`, owner 2026-12-30: "I like A"): the owner's designs, drawn with more care.
   All of them come from one hand: 100 units = one cell, foot at (0, 0), light from the left, dark ink outside, wood with grain, stones one by one, iron with a cold edge, soft snow on
   every top (`vkSnow`, `vkCap`) and a little blown against the foot (`vkDrift`). Each looks the same every time (`vkRng` of its spot). A new thing: build it from the `vk*` parts, never from an own palette.
 - **By the walls, fences and boulders** (`vBush`, `vFenceBush`, `js/village-art.js`): a bare winter bush at one end or behind, a tuft of dry grass, or nothing (most often); fixed by the spot on the map.
@@ -166,7 +166,7 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
   - *Weekly* (`js/village-weekly.js`, `villageWeekPlan(week)`): a **tale** over some weeks (`VWEEK_TALES`: snowman, fallen tree, a scarecrow that comes nearer, broken cart), a thing **for one week** (`VWEEK_ONCE`: wolf
     tracks, crows on a wall, snow fort, linen, deep snow, a ring of candles), and what the **last expedition** left (`villageMood`: fresh earth and black cloth on the gate after a death, a wreath for a boss and ash the week
     after, stakes after a retreat). Usually one or two at a time, never the same two weeks running, the order differs per campaign (`G.salt`). Nothing looks like it could be tapped (no merchants, no chests), nothing explains it.
-    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: a picture in `VWEEK_ART` / `VWEEK_MORE` (foot at 0,0, in cells), its place in `villageWeekItems`.
+    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: a picture in `VWEEK_ART` (`js/village-week-art.js`, foot at 0,0, 100 units = one cell), its place in `villageWeekItems`.
 - **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
   edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
@@ -223,6 +223,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-art.js` | gate/camp/rumour piece markup, the shadow under things (`vFoot`), bushes, lit windows (`VWIN`) |
 | `js/village-craft.js` | the hand the small things are drawn with: ink, wood, stone, iron, snow, fire (`vk*`) |
 | `js/village-items.js` | what always stands there: lamps, torches, fire baskets, walls and fences, well, props, crosses by the road |
+| `js/village-week-art.js` | the pictures of what comes and goes (`VWEEK_ART`) |
 | `js/village-horse.js` | the draft horse at the Stagecoach |
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
 | `js/village-ready.js` | arrival: which files the map needs, the order pictures are fetched in, the lantern until all are there |
