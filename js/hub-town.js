@@ -62,7 +62,7 @@ function restLeavesShort(h){ if(!heroReady(h))return false;
 const SHORT_WHY=Tx('Needs four ready heroes to march'),WORK_AWAY=Tx('At work: call them home first');
 /** Where a resting hero is, in words, by h.restAt (old saves do not know: plain "Resting"). */
 const REST_AT=/** @type {Record<string,string>} */({abbey:Tx('At the Abbey'),sanitarium:Tx('At the Sanitarium'),
- chase:Tx('Resting after the chase')});
+ chase:Tx('Resting after the chase'),grave:Tx('Back from the dead, resting')});
 const restWord=h=>REST_AT[h.restAt||'']||Tx('Resting');
 /** The tag of a hero who is away resting, like workTag. */
 const restTag=h=>`<span class="tag">☾ ${restWord(h)}</span>`;

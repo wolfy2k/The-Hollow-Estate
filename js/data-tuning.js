@@ -184,7 +184,12 @@ const TUNE={
   merchant:{max:6,wares:2}, dice:{bet:200,win:500,chance:.5,debts:120,stress:10}, soldier:{xp:3,stress:15,cut:.2},
   widow:{weeks:4,gold:200,stress:10,busts:2,refuse:5},
   // comes for sure the week after an expedition that lost `fell` heroes or more; cut = share off for `weeks` weeks
-  quarter:{fell:3,weeks:6,cut:.5}}},
+  quarter:{fell:3,weeks:6,cut:.5},
+  // fewer fell: Death sells the best of them back for all the gold there is, never for less than `min` (doubled after each return)
+  death:{min:5000,level:3,stress:60,calm:10}, // level: 0-based, the least they come for
+  pilgrims:{weeks:3,heirlooms:2,gold:100,calm:25}, deserter:{weeks:2,gold:150,calm:10}, // the lesson itself: as the soldier's
+  hunter:{trips:3,wait:8,gold:300,weeks:3,crests:3,goods:2}, // `trips` road expeditions without a new camp bring the hunter
+  tax:{from:15000,share:.2,wait:15,soon:5,stress:15}}},
  // worksites outside the village (docs/PLAN-WORKSITES.md): build price (includes clearing the plot; gold is the only requirement, and
  // the price makes them a MID-GAME purchase, after the core houses),
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)

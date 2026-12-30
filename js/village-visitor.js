@@ -7,7 +7,20 @@
 /** How each visitor looks: [villager kind ('builder' = one of the builders), cloak, variant]; of two, the last one leads. */
 const VISIT_LOOK={carpenter:[['builder','',2]],monk:[['monk','#3c2c20',1]],thief:[['elder','#3c4858',1]],
  family:[['child','#682c32',1],['wife','#543e2c',2]],merchant:[['sledge','',0],['traveller','#7a4a1e',0]],dice:[['traveller','#4c3952',1]],
- soldier:[['watch','#682c32',0]],widow:[['wife','#1b1a22',0]],quarter:[['sledge','',0],['watch','#3c4858',1]]};
+ soldier:[['watch','#682c32',0]],widow:[['wife','#1b1a22',0]],quarter:[['sledge','',0],['watch','#3c4858',1]],
+ death:[['death','#15151b',0]],pilgrims:[['child','#5a4a34',2],['monk','#4a3a2a',0]],deserter:[['traveller','#5b5f45',2]],
+ hunter:[['woodman','#4a5a3a',0]],tax:[['elder','#5a1f2a',0]]};
+/** Death: a hood with a skull in its shadow and a scythe, long black cloth, no breath in the cold. */
+VF_KIND.death=(c,v,s)=>{
+  const scythe='<path d="M29.6 1L26.6 52" stroke="#3b2d20" stroke-width="2.2" stroke-linecap="round"/>'
+   +`<path d="M30.2 1.6C22 -3.2 11 -1.6 4.6 5.2C12 2.4 21.6 2.6 29.8 5.6Z" fill="url(#vsteel)" ${vfInk(1)}/>`;
+  const hood=`<path d="M10.2 17.6C9 9.4 11.6 2.8 17.4 1.6C23.2 2.6 25.6 8.6 24.6 17.2Z" fill="${c}" ${vfInk(1.1)}/>`
+   +'<path d="M14.6 15.4C14 9.8 16 6.4 19.4 6.4C22.8 6.6 24 10.6 23.2 15.4Q19 18.4 14.6 15.4Z" fill="#05070b"/>'
+   +'<path d="M17 9.4Q20 7.4 22.4 9.8L21.8 13.2L20.6 15H18.4L17.2 13Z" fill="#d9d8cc"/>'
+   +'<circle cx="18.6" cy="11.2" r=".95" fill="#05070b"/><circle cx="21.2" cy="11.2" r=".95" fill="#05070b"/>';
+  return vfFig({back:scythe,legs:'',cloak:vfCoat(c,{long:1,wide:1.6,belt:false})
+   +'<path d="M13.4 22L11 47M18 21l.4 27M22.6 23l2.6 23" stroke="rgba(150,170,200,.16)" stroke-width="1" fill="none"/>',
+   head:hood,arm:vfArm(c,'#d9d8cc',[28,26]),breath:false}); };
 /** The merchant's sledge: two runners, a few boards, sacks under a rope. */
 const visitSledge=()=>`<svg viewBox="0 0 56 56" aria-hidden="true"><ellipse cx="27" cy="52.6" rx="24" ry="2.8" fill="rgba(8,15,26,.46)"/>`
  +'<path d="M4 51.5H46C51 51.5 53.5 48 52 43.5M12 51V43M38 51V43" fill="none" stroke="#1a120c" stroke-width="3.6" stroke-linecap="round"/>'
@@ -61,10 +74,11 @@ function visitLeaves(geo,gen){ const g=UI.visitGo,w=$('#vworld'); UI.visitGo=nul
 let _vvT=0;
 /** Say once who waits (and that the family's eldest has come), after the builders' news and once no window is open. */
 function visitNews(wait=0){ clearTimeout(_vvT); const v=visitData(),h=v.came?heroById(v.came):null,now=v.now;
- if(!v.came&&(!now||now.told)||UI.vBuild||!$('#vworld'))return;
+ if(!v.came&&!v.bet&&(!now||now.told)||UI.vBuild||!$('#vworld'))return;
  if(wait||$('#modal-root .modal')){ _vvT=setTimeout(visitNews,wait||700); return; } // check-ok: UI, waits for the window to close
  if(v.came){ delete v.came; save(); if(h){ SFX.bell(); toast(Tx('The family kept its word: {h}, Level {l}, joins your heroes',
   {...heroT(h),l:shownLevel(h)})); } visitNews(4200); return; }
+ if(v.bet){ const b=v.bet; delete v.bet; save(); if(b.won)SFX.sparkle(); else SFX.bell(); toast(visitBetText(b)); visitNews(4200); return; }
  now.told=true; save(); SFX.bell(); toast(VISITORS[now.k].came(visitAt())); villageShow($('.vvisit')); }
 /** A favour still open, said on the page where it counts (visitNote). */
 function visitNoteHTML(at){ const t=visitNote(at); return t?`<span class="small visit-note">${t}</span>`:''; }
@@ -91,7 +105,8 @@ const visitFx=fx=>['+','-',''].flatMap(k=>fx.filter(f=>f[0]===k));
 /** The same sheet as for people on the road (uiPerson), with the visitor's figure beside their words: on the map they are tiny.
  *  An offer that needs a hero, a trinket or a number asks for it on a second page. */
 function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),step=opts.find(o=>o.id===UI.visitStep&&o.rows&&!o.why);
- const none=now.k==='thief'?Tx('No answer: the supplies stay lost.'):Tx('No answer: nothing changes.');
+ const none=now.k==='thief'?Tx('No answer: the supplies stay lost.')
+  :now.k==='tax'?Tx('No answer is a refusal.'):Tx('No answer: nothing changes.');
  modal(step?uiPerson({n:step.t,vh:'visit',body:visitPickHTML(step),
    foot:uiFoot([{label:Tx('Back'),act:'visitPick',a1:'',flat:true}])})
   :uiPerson({n:V.n,vh:'visit',pic:visitFigures(now.k),say:V.say(now),about:V.about?V.about(now):'',

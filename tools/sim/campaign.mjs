@@ -5,7 +5,7 @@
      1b answer the visitor (--visits=0: never answer): the crew when gold allows, else advice; a mass for busts while the builders have work,
        else for all; a bench hero after the thief; food for the family; heirlooms towards the scarcer kind; the bet, or the heroes' game above
        30 stress; the drill for the main party's least experienced; the widow is paid when gold allows, else sent away;
-       after a disaster the quartermaster's stores (P.quarter: or 'man')
+       after a disaster the quartermaster's stores (P.quarter: or 'man'); Death is always paid, the hunter's bet taken, the tax paid (P.tax: or 'refuse')
      2 raise houses in --build order (default coach, shop, smith, tavern, guild, board, graveyard, abbey, sanitarium) when the gold
        is there; strictly in order (a dear house is saved for, not skipped)
      3 recruit arrivals until the roster holds --roster heroes (default 8), the most seasoned first: a paid veteran while the gold
@@ -94,6 +94,11 @@ function answerVisit(ctx, P, log) {
       return n >= 2 && open('swap') ? ['swap', (d > 0 ? 'c' : 'b') + n] : null; },
     dice: () => avg >= 30 && open('play') ? ['play'] : rich(T.dice.bet) && open('bet') ? ['bet'] : null,
     soldier: () => { const a = open('train') ? hs.filter(h => rows('train').includes(h.id)).sort((x, y) => x.xp - y.xp)[0] : null; return a ? ['train', a.id] : ['smith']; },
+    death: () => [open('back') ? 'back' : 'rest'],
+    pilgrims: () => [avg >= 30 && open('feast') ? 'feast' : 'gifts'],
+    deserter: () => { const a = open('lesson') && rich(T.deserter.gold) ? rows('lesson')[0] : null; return a ? ['lesson', a] : ['talk']; },
+    hunter: () => [rich(T.hunter.gold) && open('bet') ? 'bet' : 'game'],
+    tax: () => [P.tax === 'refuse' || !open('pay') ? 'refuse' : 'pay'],
     quarter: () => open(P.quarter) ? [P.quarter] : ['stores'],
     widow: () => [rich(T.widow.gold) && open('pay') ? 'pay' : 'refuse'] }[now.k]();
   if (pick && ctx.visitDo(...pick) !== null) log.push('v:' + now.k + '/' + pick[0]);

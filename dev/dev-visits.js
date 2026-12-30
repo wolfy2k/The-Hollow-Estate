@@ -25,7 +25,7 @@
         if (last) gaps.push(G.week - last); last = G.week; came.push(v.k);
       }
       if (gaps.some(g => g < 2)) return 'two weeks in a row'; const avg = gaps.reduce((a, g) => a + g, 0) / gaps.length;
-      if (avg < 2 || avg > 3) return 'one visit in ' + avg.toFixed(2) + ' weeks'; const all = Object.keys(VISITORS).filter(k => !VISITORS[k].sure).length;
+      if (avg < 2 || avg > 3) return 'one visit in ' + avg.toFixed(2) + ' weeks'; const all = Object.keys(VISITORS).filter(k => !VISITORS[k].sure && !VISITORS[k].cause).length;
       if (came.some((k, i) => came.slice(Math.max(0, i - 3), i).includes(k))) return 'the same one again after fewer than three others: ' + came;
       return new Set(came.slice(0, all)).size === all || 'somebody came twice in the first round: ' + came.slice(0, all);
     });
@@ -143,6 +143,62 @@
     });
   }
 
+  /** The week behind us as the archivist wrote it; then the week turns. */
+  const trip = t => { bookWeek().trip = /** @type {any} */ ({ m: 'exterior', how: 'camp', who: G.roster.map(h => ({ n: h.name, c: h.cls })), ...t }); passWeek(); return visitNow() && visitNow().k; };
+  const road = (camp = 1, o = {}) => trip({ from: 0, camp, ...o });
+  /** A hero of level `lv` (0-based) falls the way they fall in a fight; the week turns. */
+  function fall(lv, o = {}) { const h = newHero('knight', lv); Object.assign(h, { weapon: 4, armor: 3, skill: 2, ...o }); G.roster.push(h); digGrave(h, 'a test'); passWeek(); return h; }
+  /** A quiet village: nobody comes by turn. */
+  async function quiet(run) { await DEV.toVillage({ best: '5', freeze: '1' }); G.graveyard = []; G.gold = 9000; G.crests = 12; G.busts = 5; const chance = TUNE.visits.chance; TUNE.visits.chance = 0; delete visitData().now; G.week = 9;
+    try { return await run(); } finally { TUNE.visits.chance = chance; } }
+
+  async function smokeVisitCause(step) {
+    await step('visits death: comes when a veteran really fell and the gold is there, never for a recruit, a dismissed hero, three at once or too little gold', () => quiet(() => {
+      const k = () => visitNow() && visitNow().k; G.gold = T().death.min - 1; fall(4); if (k()) return 'came for too little gold'; G.gold = 9000; fall(1); if (k()) return 'came for a recruit';
+      const d = newHero('knight', 4); G.roster.push(d); UI.heroAsk = d.id; dismissYes(d.id); passWeek(); if (k()) return 'came for the dismissed'; if (disaster(3, 4) !== 'quarter') return 'three fell: ' + k();
+      fall(4); if (k() !== 'death') return 'did not come, two weeks running: ' + k(); passWeek(); return !k() && !G.graveyard.some(x => x.hero) || 'the offer or its hero stays for good';
+    }));
+    await step('visits death: takes all the gold named on arrival; the hero is back with level and gear, 60 stress, a new bad quirk, resting; once each; dearer next time; a save keeps it', () => quiet(() => {
+      const n = G.roster.length, h = fall(4, { quirks: [] }); if (visitNow().k !== 'death' || visitNow().price !== 9000) return 'price ' + JSON.stringify(visitNow());
+      G.gold = 8000; if (!opt('back').why || visitDo('back') !== null) return 'spending first makes it cheaper'; G.gold = 9000; const s = normalizeSave(JSON.parse(JSON.stringify(G))); if (s.visit.now.price !== 9000 || !s.graveyard.some(d => d.hero)) return 'lost in a save';
+      visitDo('back'); const b = G.roster[n]; if (!b || b.id !== h.id || Number(G.gold) !== 0 || G.graveyard.length) return 'not back: ' + G.gold + ' ' + G.graveyard.length;
+      if (b.level !== 4 || b.weapon !== 4 || b.stress !== T().death.stress || b.quirks.length !== 1 || !b.resting || b.hp !== maxHp(b) || b.trinkets.length) return 'comes back as ' + JSON.stringify(b);
+      G.gold = 90000; G.roster.pop(); G.roster.push(b); digGrave(b, 'a test'); passWeek(); if (visitNow() && visitNow().k === 'death') return 'sold the same hero twice';
+      delete visitData().now; visitData().tax = 999; G.gold = T().death.min * 2 - 1; fall(4); if (visitNow()) return 'the second costs no more'; G.gold++; fall(4); return visitNow() && visitNow().k === 'death' || 'does not come for the second';
+    }));
+    await step('visits death: refusing costs nothing and calms all; a full roster says so', () => quiet(() => {
+      fall(4); while (G.roster.length < rosterCap()) G.roster.push(newHero('knight')); if (!opt('back').why) return 'a hero too many'; calm(30); visitDo('rest'); return stress() === '20' && Number(G.gold) === 9000 || purse() + ' ' + stress();
+    }));
+    await step('visits pilgrims: once after the first win over a boss; gifts or a feast', () => quiet(() => {
+      if (trip({ m: 'boss', at: 'estate', how: 'boss' })) return 'came for a boss beaten before'; if (trip({ m: 'boss', at: 'estate', how: 'boss', seal: true }) !== 'pilgrims') return 'did not come';
+      visitDo('gifts'); if (purse() !== '9000/14/7') return 'gifts: ' + purse(); passWeek(); passWeek(); if (visitNow()) return 'thank twice'; visitCome('pilgrims'); calm(30); visitDo('feast'); return stress() === '5' && G.gold < 9000 || 'feast: ' + purse() + ' ' + stress();
+    }));
+    await step('visits deserter: once for each quest given up, never for the road; the lesson is for those who were there', () => quiet(() => {
+      G.roster.push(newHero('witch', 0)); const away = G.roster[G.roster.length - 1], who = G.roster.slice(0, -1).map(h => ({ n: h.name, c: h.cls }));
+      if (trip({ from: 0, how: 'lost' })) return 'came for the road'; if (trip({ m: 'long', at: 'estate', how: 'back', who }) !== 'deserter') return 'did not come'; calm(20);
+      const rows = opt('lesson').rows(); if (!rows.length || rows.some(r => r.arg === away.id)) return 'who learns: ' + rows.length; const h = rows[0].hero, xp = h.xp; visitDo('lesson', h.id); if (h.xp !== xp + 3 || h.stress !== 35 || G.gold >= 9000) return 'lesson: ' + h.xp + '/' + h.stress;
+      passWeek(); if (trip({ m: 'long', at: 'estate', how: 'back' })) return 'came twice for one quest'; passWeek(); return trip({ m: 'medium', at: 'estate', how: 'back' }) === 'deserter' || 'does not come for another quest';
+    }));
+    await step('visits hunter: after three expeditions on the road without a new camp; the bet needs a new camp and nobody lost, in time; not again for weeks', () => quiet(() => {
+      road(); road(5, { best: true }); road(); if (road()) return 'came too early'; if (road() !== 'hunter') return 'did not come'; const best = pathBest(), n = G.trinkets.length; visitDo('bet');
+      if (G.gold >= 9000 || visitData().hunt.camp !== best + 1) return 'bet: ' + JSON.stringify(visitData().hunt); if (!visitNote('bet').includes(String(best + 1))) return 'no word on the board';
+      road(best); if (!visitData().hunt) return 'an old camp ends it'; const c = G.crests; road(best + 1, { best: true }); if (visitData().hunt || !visitData().bet.won || G.trinkets.length !== n + 1 || G.crests <= c) return 'not paid: ' + JSON.stringify(visitData().bet);
+      for (let i = 0; i < 3; i++) if (road() === 'hunter') return 'back at once'; G.week += 9; if (road() !== 'hunter') return 'never again'; visitDo('bet'); road(best + 9, { best: true }); return visitData().bet.won === true || 'second bet';
+    }));
+    await step('visits hunter: the bet is lost when somebody falls on the way or the time is up', () => quiet(() => {
+      visitCome('hunter'); visitDo('bet'); const t = G.trinkets.length, b = visitData().hunt; G.gold = 100; const h = newHero('knight', 0); G.roster.push(h); digGrave(h, 'a test'); road(b.camp, { best: true }); if (!visitData().hunt) return 'over too soon or won with a grave';
+      while (visitData().hunt && G.week < 30) road(1); return G.week === b.until + 1 && visitData().bet.won === false && G.trinkets.length === t || 'ended in week ' + G.week + ': ' + JSON.stringify(visitData().bet);
+    }));
+    await step('visits tax collector: only above 15,000g; a fifth named on arrival; paying buys peace, refusing or no answer upsets all', () => quiet(() => {
+      G.gold = T().tax.from; passWeek(); if (visitNow()) return 'came too early'; G.gold = 20000; passWeek(); if (visitNow().k !== 'tax') return 'did not come'; visitDo('pay'); if (Number(G.gold) !== 16000) return 'paid ' + (20000 - G.gold);
+      let n = 0; while (!visitNow() && n < 40) { passWeek(); n++; } if (n !== T().tax.wait) return 'back after ' + n; calm(20); visitDo('refuse'); if (stress() !== '35') return 'refuse: ' + stress();
+      n = 0; while (!visitNow() && n < 40) { passWeek(); n++; } calm(20); passWeek(); return n === T().tax.soon && stress() === '35' || 'no answer: ' + stress() + ' after ' + n;
+    }));
+    await step('visits with a reason go before the turn, but never two weeks running; the turn-takers still come without one', () => quiet(() => {
+      G.gold = 20000; calm(30); TUNE.visits.chance = 1; passWeek(); if (visitNow().k !== 'tax') return 'first: ' + visitNow().k; G.gold = 2000; passWeek(); if (visitNow()) return 'two weeks running'; passWeek(); const k = visitNow() && visitNow().k; return !!k && !VISITORS[k].cause && !VISITORS[k].sure || 'then: ' + k;
+    }));
+  }
+
   async function smokeVisitMap(step) {
     const near = (el, x, y, r) => { const a = el.getBoundingClientRect(), cs = +$('#vworld').dataset.cs; return Math.hypot(a.x + a.width / 2 - x, a.bottom - y) < r * cs; };
     const fig = () => /** @type {HTMLElement} */ ($('.vvisit'));
@@ -177,7 +233,7 @@
     });
     await step('visits window: every choice says what it gives and what it costs, with what you have; who trains shows the way to the next level', async () => {
       for (const k in VISITORS) {
-        await meet(k); fig().click(); const cards = $$('#modal-root .btn-offer'); if (cards.length !== visitOpts().length || cards.length < 2) return k + ': choices ' + cards.length;
+        await meet(k); G.gold = Math.max(G.gold, visitNow().price || 0); fig().click(); const cards = $$('#modal-root .btn-offer'); if (cards.length !== visitOpts().length || cards.length < 2) return k + ': choices ' + cards.length;
         for (const c of cards) {
           const t = c.textContent, gain = c.querySelector('.pos'), cost = c.querySelector('.neg') || /costs you nothing/.test(t);
           if (!gain || !cost && !/^Swap/.test(t)) return `${k}: no gain or no cost in ${t}`; if (/undefined|NaN|null/.test(t)) return k + ': ' + t;
@@ -218,6 +274,6 @@
     });
   }
 
-  async function smokeVisits(step) { await smokeVisitWeeks(step); await smokeVisitBuilders(step); await smokeVisitPeople(step); await smokeVisitQuarter(step); await smokeVisitMap(step); }
+  async function smokeVisits(step) { await smokeVisitWeeks(step); await smokeVisitBuilders(step); await smokeVisitPeople(step); await smokeVisitQuarter(step); await smokeVisitCause(step); await smokeVisitMap(step); }
   Object.assign(DEV, { smokeVisits });
 })(window.DEV);

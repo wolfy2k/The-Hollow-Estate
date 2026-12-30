@@ -53,7 +53,17 @@
     for (const g of ['food', 'oil', 'bandage']) G.store[g] = storeCap(g);
     G.trinkets = [...new Set([...G.trinkets, 't3', 't4'])];
     if (!G.graveyard.length) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
-    visitCome(k);
+    visitCause(k); visitCome(k);
+  }
+  /** What brings a visitor with a reason: a fallen veteran and the gold for them, a boss beaten, a quest given up, the same road for weeks. */
+  function visitCause(k) {
+    const w = G.week - 1, W = bookData().weeks, trip = t => ({ ev: [], trip: { m: 'exterior', how: 'camp', who: G.roster.slice(0, 4).map(h => ({ n: h.name, c: h.cls })), ...t } });
+    if (k === 'death') { const h = newHero('knight', 4); Object.assign(h, { name: 'Matěj Kovář', weapon: 4, armor: 3, skill: 3 }); G.gold = Math.max(G.gold, 6400);
+      G.graveyard = [{ name: h.name, cls: h.cls, level: 4, weapon: 4, armor: 3, skill: 3, week: w, cause: 'a fixture', hero: h }]; }
+    if (k === 'pilgrims') W[w] = trip({ m: 'boss', at: 'estate', how: 'boss', seal: true });
+    if (k === 'deserter') W[w] = trip({ m: 'long', at: 'estate', how: 'back' });
+    if (k === 'hunter') for (let i = 0; i < 3; i++) W[w - i] = trip({ from: 0, camp: 1 });
+    if (k === 'tax') G.gold = Math.max(G.gold, 18000);
   }
   /** &book=N: the archivist has N weeks written down (every way a week can end) and has met a dozen foes; &read=1: half of it is paid for. */
   function bookFixture(n, read) {

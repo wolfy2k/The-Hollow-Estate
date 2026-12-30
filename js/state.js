@@ -83,11 +83,15 @@ function normalizeVisit(v){ const who=TUNE.visits.who,o=v&&typeof v==='object'?v
  out.seen=Array.isArray(o.seen)?o.seen.filter(k=>who[k]):[]; const n=o.now;
  if(n&&who[n.k])out.now={k:n.k,...(n.told?{told:true}:{}),fallen:String(n.fallen||''),weapon:Math.max(1,Math.floor(+n.weapon)||1),
   gear:Math.max(1,Math.floor(+n.gear)||1),level:clamp(Math.floor(+n.level)||0,0,maxHeroLevel()),
+  price:Math.max(0,Math.floor(+n.price)||0),quest:String(n.quest||''),
   goods:Object.fromEntries(Object.entries(n.goods||{}).filter(([k,x])=>PROVISIONS[k]&&+x>0)),
   wares:Array.isArray(n.wares)?n.wares.filter(id=>TRINKETS.some(t=>t.id===id)):[]};
  if(o.job==='now'||o.job==='cheap')out.job=o.job; if(o.came)out.came=String(o.came);
  if(o.help&&+o.help.until>0&&+o.help.gear>0)out.help={until:Math.floor(+o.help.until),gear:Math.floor(+o.help.gear)};
- for(const k of ['mass','smith','heir','gift'])if(+o[k]>0)out[k]=Math.floor(+o[k]);
+ if(o.hunt&&+o.hunt.until>0&&+o.hunt.camp>0)out.hunt={until:Math.floor(+o.hunt.until),camp:Math.floor(+o.hunt.camp)};
+ if(o.bet&&typeof o.bet==='object')out.bet={won:!!o.bet.won,...(o.bet.trinket?{trinket:String(o.bet.trinket)}:{})};
+ if(Array.isArray(o.failed)&&o.failed.length)out.failed=o.failed.filter(id=>MISSIONS.some(m=>m.id===id));
+ for(const k of ['mass','smith','heir','gift','back','thanked','hunter','tax'])if(+o[k]>0)out[k]=Math.floor(+o[k]);
  return out; }
 function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.gold=Math.max(0,+g.gold||0); g.crests=Math.max(0,+g.crests||0); g.busts=Math.max(0,+g.busts||0); g.week=Math.max(1,+g.week||1);

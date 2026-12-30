@@ -165,9 +165,7 @@ async function devKillOne(){ const C=devCombatReady(); if(!C)return;
 function devLose(){ const C=devCombatReady(); if(!C)return;
  confirmModal('DEV: the whole party dies (they go to the graveyard). Lose the fight?',()=>{
   C.heroes.filter(u=>!u.dead).forEach(u=>{ const h=u.hero; u.dead=true; u.hp=0;
-   G.graveyard.push({name:h.name,cls:h.cls,level:h.level,weapon:h.weapon,armor:h.armor,skill:h.skill,week:G.week,
-    cause:'Struck down by the developer.'});
-   G.roster=G.roster.filter(x=>x.id!==h.id); });
+   digGrave(h,'Struck down by the developer.'); });
   EXP.party=[]; devMenuClose(); combatWipe(); },'Lose the fight'); }
 function devFoes1(){ const C=devCombatReady(); if(!C)return;
  C.enemies.forEach(u=>{ if(!u.dead){ u.hp=1; u.dispHp=1; u.trailHp=1; } }); devDone('every foe at 1 HP'); }

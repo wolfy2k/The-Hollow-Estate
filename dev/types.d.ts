@@ -76,7 +76,8 @@ interface Hero {
   pick: number;
   /** The skill in the third place (unset = the class's own, HeroClass.swap); heroPlaces puts right what does not fit. */
   third?: number;
-  /** Where a resting hero is: 'abbey', 'sanitarium' or 'chase' (after the thief, js/village-visit.js); absent in old saves. */
+  /** Bought back from Death once (js/village-visit-cause.js): never again. */ back?: boolean;
+  /** Where a resting hero is: 'abbey', 'sanitarium', 'chase' (after the thief, js/village-visit.js) or 'grave' (back from Death); absent in old saves. */
   restAt?: string | null;
   /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */
   tavernUsed?: boolean;
@@ -333,14 +334,17 @@ interface BuildJob { id: string; up?: boolean; x?: number; y?: number; plot?: nu
     mass, smith = the week they count in, heir = the week the family's eldest arrives, gift = weapon level for the next recruit,
     came = id of the eldest who has just joined, until the village has said so. */
 interface VisitState {
-  now?: { k: string; told?: boolean; goods?: Record<string, number>; wares?: string[]; fallen?: string; weapon?: number; gear?: number; level?: number };
+  now?: { k: string; told?: boolean; goods?: Record<string, number>; wares?: string[]; fallen?: string; weapon?: number; gear?: number; level?: number; /** Death's or the tax collector's price, named as they came */ price?: number; quest?: string };
+  /** Heroes Death has sold back. */ back?: number; /** The week of the last boss the pilgrims gave thanks for. */ thanked?: number; /** Quests a deserter came for. */ failed?: string[];
+  /** The first week the hunter / the tax collector may come again. */ hunter?: number; tax?: number;
+  /** The hunter's bet: a new camp by this week. */ hunt?: { until: number; camp: number }; /** A bet that is over, until the village has told it. */ bet?: { won: boolean; trinket?: string };
   /** The quartermaster's stores: the last week they are open, and up to which +level gear is cheaper. */ help?: { until: number; gear: number };
   seen: string[]; last: number; job?: 'now' | 'cheap'; mass?: number; smith?: number; heir?: number; gift?: number; came?: string;
 }
 interface VisitRow { arg: string; hero?: Hero; t?: string; d?: string; after?: number; xp?: number; btn: string; why?: string }
 interface VisitOpt { id: string; t: string; fx: string[][]; why?: string; run: (arg?: any) => string; ask?: string; rows?: () => VisitRow[] }
 interface Visitor {
-  n: string; s?: string; sure?: boolean; came: (at: string) => string; ok: () => boolean; come?: () => Record<string, any>;
+  n: string; s?: string; sure?: boolean; cause?: boolean; gone?: (now: any) => void; came: (at: string) => string; ok: () => boolean; come?: () => Record<string, any>;
   say: (now: any) => string; about?: (now: any) => string; opts: (now: any) => VisitOpt[];
 }
 
