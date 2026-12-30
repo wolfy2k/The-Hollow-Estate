@@ -103,8 +103,8 @@ function heroOf(m){ return m.objective==='captive'&&G.quests.captives[m.id]||nul
 function freedHero(cls){ if(!EXP.freed||EXP.freed.cls!==cls){ EXP.freed=newHero(cls,1); EXP.freed.stress=0; } return EXP.freed; }
 /** "+1 ◆ +2 ♟" for a first-clear reward (HTML: crests and busts in the colours of the top bar). */
 function firstClearText(f){
- return [f.crests?`<span class="crest">+${f.crests} ◆</span>`:'',
-  f.busts?`<span class="bust">+${f.busts} ♟</span>`:'',f.trinket?'✦ '+f.trinket:'',
+ return [f.crests?`<span class="crest">+${f.crests} ${gems('◆')}</span>`:'',
+  f.busts?`<span class="bust">+${f.busts} ${gems('♟')}</span>`:'',f.trinket?'✦ '+f.trinket:'',
   f.hero?'✦ '+f.hero:''].filter(Boolean).join(' '); }
 /** A location mission was completed: pay its first clear (once) into the run's spoils and remember it. Returns the reward or null. */
 function claimFirstClear(m){ const f=firstClearOf(m),r=repeatClearOf(m),l=missionLocation(m); if(!l)return null;

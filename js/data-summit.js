@@ -139,7 +139,7 @@ PLACES.summit={
  hunger:'Hunger. The party eats with their backs to the wind, and the food freezes between bites.',collects:'The mountain collects.',
  stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',
  gate:'the pilgrim way',from:'from the summit',
- endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit-end',
+ endTitle:'The mountain is bare',endArt:'loc-summit-end',
  endAlt:'An empty stone seat on the summit, a staff leaning on it, a hat in the snow',
  endLine:'The clouds lift from the summit for the first time in thirty winters. The weather crosses stand black against the stars,'
   +' and the ridge is only a ridge again, cold and honest and nobody’s.'};

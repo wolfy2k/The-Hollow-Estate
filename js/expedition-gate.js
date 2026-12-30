@@ -35,7 +35,7 @@ function enterGate(){ const l=gateLocation(),m=MISSIONS.find(x=>x.id===UI.gateMi
  if(tripWasIdle()){ finishIdleTrip(true); goThroughGate(); return; }
  EXP.extractedBy='milestone'; finishExpedition(true); }
 /** The road summary when the party is about to go in: title, line and the way in ('' = an ordinary summary). */
-function gateSumTitle(){ return UI.gateGo?Tx('SPOILS SENT HOME'):''; }
+function gateSumTitle(){ return UI.gateGo?Tx('Spoils sent home'):''; }
 function gateSumLine(){ const m=UI.gateGo&&MISSIONS.find(x=>x.id===UI.gateGo.mission);
  return m?Tx('The carriage rattles down to the village with the spoils. The party turns off the road toward {n}.',
   {n:missionLocation(m).n}):''; }

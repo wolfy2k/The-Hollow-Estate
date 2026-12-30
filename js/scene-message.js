@@ -96,7 +96,7 @@ function showGain(title,chips,o={}){ if(EXP&&chips.length)EXP.lastGain={title,ch
  MSG.gain={kind:'gain',tone:o.bad?'bad':'',ms:o.story?5200:4200,html:msgCard(o.icon||'chest',title,body)};
  msgSync(); }
 function gainRow(chips){ return chips.length?`<div class="m-chips">${chips.map(gainChipHTML).join('')}</div>`:''; }
-function gainChipHTML(c){ const ic=c.k==='trinket'?'✦':c.k==='relic'?'◈':resIcon(c.k);
+function gainChipHTML(c){ const ic=c.k==='trinket'?c.id?trinketPic(c.id):'✦':c.k==='relic'?'◈':resIcon(c.k);
  return `<span class="m-chip ${c.k}"><i aria-hidden="true">${ic}</i>${c.t}</span>`; }
 /** A quiet line of story. In a fight only when `fight` says it matters (its start, a boss): the rest is in the numbers and the log.
     dur is the least it stays; 0 keeps it until the party moves on. */
@@ -128,7 +128,7 @@ function msgSkip(){ return MSG.events.includes(/** @type {Msg} */(MSG.cur))&&msg
 function guide(text,here=false){ if(!$('#msg')||MSG.tips.length>3)return; srSay(text);
  const ok=uiBtn({label:Tx('Got it'),act:'hideGuide',size:'sm'});
  MSG.tips[here==='pick'?'unshift':'push']({kind:'tip',tone:'',ms:0,here,html:`<span class="m-med">${barIcon('tip')}</span>
-  <div class="m-body"><div class="m-sub">${text}</div></div>${ok}`}); msgSync(); }
+  <div class="m-body"><div class="m-sub">${gems(text)}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }
 /** The tip on the panel counts as seen once it has stood there a moment, also when something covers it afterwards. */
 function tipRead(now){ const c=MSG.cur; if(c&&c.kind==='tip'&&now-(c.at||0)>1200/scene().speed)c.read=true; }

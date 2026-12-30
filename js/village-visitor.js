@@ -79,7 +79,7 @@ function visitXpHTML(h,n){ const p=xpProgress(h),to=Math.min(p.need,p.have+n);
  const x=fromTo(p.have,to),c=p.need;
  return `<span class="small">${to>=c?Tx('XP {x} of {c}: Level {l}',{x,c,l:h.level+2}):Tx('XP {x} of {c}',{x,c})}</span>`; }
 /** One row to pick from: what it is, what it means, its button. */
-const visitRowHTML=(t,d,btn,why)=>`<div class="pg-up"><div class="pg-up-txt"><b>${t}</b><span class="small">${d}</span></div>
+const visitRowHTML=(t,d,btn,why)=>`<div class="pg-up"><div class="pg-up-txt"><b>${gems(t)}</b><span class="small">${gems(d)}</span></div>
   <div class="act">${uiBtn({size:'sm',...btn,disabled:!!why})}${needText(why)}</div></div>`;
 function visitPickHTML(o){ return `<h3 class="cz visit-ask">${o.ask}</h3><div class="pg-list">${o.rows().map(r=>{
  const btn={label:r.btn,act:'visitTake',a1:o.id,a2:r.arg};

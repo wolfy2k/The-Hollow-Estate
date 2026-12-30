@@ -50,7 +50,7 @@ const PEOPLE=/** @type {Record<string,Person>} */({
       return Tx('He does not even hold on to it. Nobody speaks for a while.'); }}]; }},
  messenger:{n:Tx('Old messenger'),say:Tx('“The next camp, that is all I ask. I would go alone. My legs have asked me not to.”'),
   opts:()=>{ const T=TUNE.people.messenger,x=peoplePrice(T.gold); return [{t:Tx('Take him along'),
-   fx:[['+',Tx('{x}g and a crest ◆ when you reach the next camp',{x})],
+   fx:[['+',Tx('{x}g and a ◆ crest when you reach the next camp',{x})],
     ['-',Tx('He is slow: every crossroads until then burns {n} more light',{n:T.light})]],
    run:()=>{ EXP.escort={gold:x,light:T.light};
     return Tx('He shoulders his bag and falls in behind the last hero.'); }}]; }},
@@ -187,7 +187,7 @@ function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who
  if(r.who!=='gambler')showEvent(P.n,news,{icon:'traveller',chips:gainTake(),now:true});
  save(); updateHUD(); hint(walkOnHint()); }
 /** What the people met still do for the party, for the Pack. */
-function peoplePackHTML(){ const e=EXP.escort,ls=[]; if(e)ls.push(Tx('The old messenger walks with you: {x}g and a crest ◆ at the next '
+function peoplePackHTML(){ const e=EXP.escort,ls=[]; if(e)ls.push(Tx('The old messenger walks with you: {x}g and a ◆ crest at the next '
   +'camp, {n} more light burnt at every crossroads.',{x:e.gold,n:e.light}));
  if(EXP.vanguard)ls.push(Tx('A soldier walks ahead and weakens the foes: your next fight on a signpost is one step easier. '
   +'The signposts already reckon with him.'));

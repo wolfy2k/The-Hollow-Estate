@@ -102,11 +102,11 @@ for (const [f, text] of css) {
 
 /* 5. One design system (docs/DESIGN-SYSTEM.md): buttons come from the builders in js/ui-widgets.js and are painted only in css/base.css.
    Pieces of the map and the scene (houses, camps, plots, room discs, skill cards) are not buttons in that sense. */
-const PIECE = /class="(?:room-btn|vh|vvisit|vgate|vcamp|vloc|vws|vplot|btn-flat vplan|btn-flat skill-card|lt-switch)[ $"]/;
+const PIECE = /class="(?:room-btn|vh|vvisit|vgate|vcamp|vloc|vws|vplot|btn-flat vplan|btn-flat skill-card)[ $"]/;
 for (const [f, text] of Object.entries(src)) stripComments(text).split('\n').forEach((l, i) => {
   if (f !== 'ui-widgets.js') for (const m of l.matchAll(/<button\b[^>]{0,60}/g)) if (!PIECE.test(m[0]))
     err(`js/${f}:${i + 1}  hand-made <button>: use uiBtn / uiFoot / uiPick / uiX / pouchBtn (js/ui-widgets.js)`); });
-const PAINT = /(?:^|;)\s*(?:background|border(?!-(?:left|top)-color)|box-shadow|font-family)[\w-]*\s*:/, PIECE_SEL = /\.(?:vh|vgate|vcamp|vloc|vws|vplot|vg-hi|room-btn|skill-card|lt-switch|arm)\b/;
+const PAINT = /(?:^|;)\s*(?:background|border(?!-(?:left|top)-color)|box-shadow|font-family)[\w-]*\s*:/, PIECE_SEL = /\.(?:vh|vgate|vcamp|vloc|vws|vplot|vg-hi|room-btn|skill-card|arm)\b/;
 for (const [f, text] of css) if (f !== 'base.css') {
   const t = text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
   for (const m of t.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/(?:^|[\s>+,(])(?:button\b|[\w-]*\.btn\b|\.btn-[\w-]+)[^\s,]*\s*(?:,|$)/.test(m[1].trim()) && !PIECE_SEL.test(m[1]) && PAINT.test(m[2]))
@@ -176,6 +176,15 @@ for (const [f, text] of css) {
   for (const m of t.matchAll(/font-size:\s*(?!calc|var|clamp|inherit|min|max)[^;}]*\d(?:px|rem)\b/g))
     err(`css/${f}:${lineOf(t, m.index)}  font-size must be calc(Npx*var(--ts,1)) or a token: ${m[0].trim()}`);
 }
+/* One shade per kind of text: a colour of letters that is all but one of the tokens (:root in css/base.css) must be that token. */
+{ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), base = (css.find(([f]) => f === 'base.css') || ['', ''])[1];
+  const tokens = [...base.matchAll(/(--(?:gold2?|parch|amber|light|soft|dim|good|warn|hard|bad|crest|bust)):(#[0-9a-f]{6})/g)].map(m => [m[1], rgb(m[2])]);
+  if (tokens.length !== 13) err(`css/base.css  ${tokens.length} of the 13 text colours found in :root`);
+  for (const [f, text] of css) {
+    const t = text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
+    for (const m of t.matchAll(/(?<![-\w])color:\s*(#[0-9a-fA-F]{6})\b/g)) {
+      const c = rgb(m[1]), near = tokens.find(([, v]) => Math.hypot(...v.map((x, i) => x - c[i])) <= 20);
+      if (near) err(`css/${f}:${lineOf(t, m.index)}  ${m[1]} is all but var(${near[0]}): use the token, so the same kind of text has the same colour`); } } }
 try { execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' }); }
 catch { /* generated files: only AI edits this repo, so refresh instead of failing */
   execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs')], { stdio: 'pipe' }); console.log('NOTE  code map was stale: regenerated docs/CODEMAP.md + docs/codemap/'); }

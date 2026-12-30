@@ -24,7 +24,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
  save(); if(quiet)return; SFX.click();
  const sum=$('#summary'); if(!sum)return;
  sum.hidden=false;
- sum.innerHTML=`<div class="sum-box">${uiHead(Tx('TURNED BACK'),{x:''})}
+ sum.innerHTML=`<div class="sum-box">${uiHead(Tx('Turned back'),{x:''})}
   <p class="narrator" style="margin:14px 0">${
     Tx('“The party found neither a fight nor a farthing beyond {from}. The village barely noticed they were gone.”',{from})}</p>
   <p class="small">${Tx('No week passes: resting heroes still rest, and the Stagecoach and Supplies keep what they have.')}</p>
@@ -57,9 +57,9 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  G.homecoming={week:G.week,won:success,boss:wasBoss,ash:!!H&&H.boss&&H.week===G.week-1}; save(); // how the village receives them
  const sum=$('#summary');
  const title=gateSumTitle()||(wasBoss?place().endTitle:freed?place().freedTitle
-  :ext&&EXP.extractedBy==='flare'?Tx('SIGNAL FLARE EXTRACTION')
-  :ext&&EXP.extractedBy==='milestone'?Tx('SAFE RETURN FROM CAMP'):ext&&retreated?Tx('EMERGENCY RETREAT')
-  :success?Tx('EXPEDITION COMPLETE'):retreated?Tx('A PRUDENT RETREAT'):Tx('THE PARTY IS LOST'));
+  :ext&&EXP.extractedBy==='flare'?Tx('Home by signal flare')
+  :ext&&EXP.extractedBy==='milestone'?Tx('Safe return from camp'):ext&&retreated?Tx('Emergency retreat')
+  :success?Tx('Expedition complete'):retreated?Tx('A prudent retreat'):Tx('The party is lost'));
  const line=gateSumLine()||(freed?m.freed||place().freed
   :wasBoss?place().endLine
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlareHome')
@@ -147,11 +147,6 @@ function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retr
   ${fallen.length?`<p class="small" style="margin-top:12px">${Tx('Remembered in the churchyard:')}</p>
    <div class="fallen-list">${fallen.map(d=>`<div class="row"><span>† <b style="color:#fff">${esc(d.name)}</b> <span class="small">${CLASSES[d.cls].name}</span></span><span class="small">${Tx('week {week}',{week:d.week})}</span></div>`).join('')}</div>`
    :`<p class="small" style="margin-top:12px">${Tx('Not one grave dug. The sexton is furious, and quietly proud.')}</p>`}`; }
-function confirmNewCampaign(){ confirmModal(
-  Tx('Begin a new campaign? This village, its heroes and its graves will be forgotten — the mountain, however, will remember '
-    +'everything.'),()=>{
- localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
- G=null; EXP=null; closeModal(); newGame(); },Tx('Begin a new campaign')); }
 function returnToVillage(){ if(EXP&&EXP.over)G.sealsSeen=sealsHeld(); // the summary told of it: the village does not say it again
  UI.vReturn=EXP?[...partyHeroes(),EXP.freed].filter(Boolean).map(h=>h.id):null; // a freed hero comes home with them
  UI.gateGo=null; EXP=null; resetSceneAfterRun();
@@ -161,4 +156,4 @@ function resetSceneAfterRun(){ const s=scene();
  s.errand=null; s.freed=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null;
  s.flight=0; s.winded=false; s.celebrate=0; s.lidU=0; s.rankGap=0; s.gait=null; s.sizing=null; s.run=false; s.skip=false; s.curioChoice=false; }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({confirmNewCampaign, finishExpedition, returnToVillage});
+registerFns({finishExpedition, returnToVillage});

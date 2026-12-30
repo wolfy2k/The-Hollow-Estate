@@ -210,7 +210,7 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  if(!UI.vBoardOpen){ el.hidden=true; el.innerHTML=''; return; }
  el.hidden=false;
  const done=G.missionsDone;
- el.innerHTML=`${uiHead(Tx('Notice Board'),{x:'villageToggleBoard'})}<p class="small">${VSTAGE_LABEL[villageStage()]} · ${
+ el.innerHTML=`${uiHead(Tx('Notice Board'),{art:'v-board',x:'villageToggleBoard'})}<p class="small">${VSTAGE_LABEL[villageStage()]} · ${
    Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</p>
   ${[villageJob()?villageJobText():visitMass()?villageBusyWhy()+'.':'',visitNote('build'),visitNote('smith'),
    visitNote('coach'),visitNote('heir')]
@@ -252,13 +252,13 @@ function villageShutBoard(){ if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoar
 function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } else villageOpenBoard(); }
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();
- modal(`<div class="vmodal" data-vh="victory">${uiHead(Tx('The Village Sleeps'))}<div class="tale">
+ modal(`<div class="vmodal" data-vh="victory">${uiHead(Tx('The village sleeps'))}<div class="tale">
   <img decoding="sync" class="ending-art" src="assets/title.webp" alt="${Tx('The Hollow Estate beneath the mountain, quiet at last')}">
   <p class="narrator" style="margin:8px 0">${
     Tx('“The village, for the first time in thirty winters, sleeps with both eyes shut.”')}</p>${campaignRecapHTML()}
 </div>
-  ${uiFoot([{label:Tx('Continue in the village'),act:'closeModal'},
-   {label:Tx('Begin a new campaign'),act:'confirmNewCampaign',tone:'primary'}])}</div>`,'',true); }
+  ${uiFoot([{label:Tx('Begin a new campaign'),act:'newGame'},
+   {label:Tx('Continue in the village'),act:'closeModal',tone:'primary'}])}</div>`,'',true); }
 /** A seal the player was not told of (the summary says it, returnToVillage marks it; the game was closed on it): one modal per seal. */
 function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
  const n=sealsHeld(),seen=G.sealsSeen||0; if(n<=seen)return;

@@ -50,7 +50,7 @@ function unitInfo(u){ const st=unitStats(u);
     Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`})} · ${
     Tx('Damage {x}–{x2}',{x:hit[0],x2:hit[1]})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
     Tx('Protection {prot}%',{prot:st.prot})}`)}</div>
-  ${uiBtn({label:Tx('Close'),act:'setPreview',a1:'',flat:true})}`); }
+  ${uiBtn({label:Tx('Close'),act:'setPreview',a1:''})}`); }
 /** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
  *  Antivenom also heals a little, so it stands in for a bandage when none is left.
  *  Oil feeds the lantern anywhere (TUNE.torch.oilOnRoad). */

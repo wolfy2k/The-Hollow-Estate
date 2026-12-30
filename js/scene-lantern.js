@@ -62,13 +62,12 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
   <div class="lt-ladder">${rows}</div>
   <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
   <p class="small lt-oil">${esc(fire)}</p>
-  <button class="lt-switch" role="switch" aria-checked="${lightAlertsOn()}" data-act="toggleLightAlerts">
-   <i class="lt-knob"></i><span>${Tx('Light alerts')}</span></button>`; }
+  ${setRowHTML(Tx('Light alerts'),lightAlertsOn(),on=>({act:'setLightAlerts',a1:on}))}`; }
 /** Notifications (an event) when the lantern drops a level; on unless the player switched them off. */
 function lightAlertsOn(){ return settings().lightAlerts!==false; }
-function toggleLightAlerts(){ SFX.click(); settings().lightAlerts=!lightAlertsOn();
+function setLightAlerts(on){ SFX.click(); settings().lightAlerts=!!on;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(settings())); }catch(e){}
  saveAside(); updateHUD(); }
 /** Open/close the lantern panel; it shares the map's panel, so opening one closes the other. */
 function toggleLight(){ roadPanel('lightOpen'); }
-registerFns({toggleLight,toggleLightAlerts});
+registerFns({toggleLight,setLightAlerts});

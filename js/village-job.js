@@ -76,7 +76,7 @@ function villageJobPage(id){ const b=vWordsOf(id);
   ${uiFoot([{label:Tx('Stop the work'),act:'villageJobStop'}],
    {info:`<span>${villageBackText(villageJob())}</span>`})}</div>`); }
 /** What comes back if the builders are called off now. */
-function villageBackText(j){ return Tx('You get back {x}',{x:costStr(villageJobCost(j))}); }
+function villageBackText(j){ return Tx('You get back {x}',{x:gems(costStr(villageJobCost(j)))}); }
 /** "Stop the work" (the site's page, the house's upgrade bar, Build mode). */
 function villageJobStop(){ const j=villageJob(); if(!j)return; const c=villageJobCost(j),site=!j.up; villageJobRefund();
  if(site){ closeModal(); UI.vSel=null; } SFX.coin(); save(); popRes(...Object.keys(c)); render();

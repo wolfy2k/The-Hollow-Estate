@@ -52,7 +52,7 @@
     if (G.roster.length < 5) G.roster.push(newHero('witch', 1));
     for (const g of ['food', 'oil', 'bandage']) G.store[g] = storeCap(g);
     G.trinkets = [...new Set([...G.trinkets, 't3', 't4'])];
-    if (!G.graveyard.length) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
+    if (!visitFallen()) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
     visitCome(k);
   }
   /** &book=N: the archivist has N weeks written down (every way a week can end) and has met a dozen foes; &read=1: half of it is paid for. */

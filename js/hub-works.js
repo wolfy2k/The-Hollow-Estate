@@ -69,7 +69,7 @@ function workCost(id){ return jobPrice(TUNE.works.sites[id].cost); }
 function worksBuildWhy(id){ const T=TUNE.works.sites[id];
  return !T?Tx('Unknown site'):worksData().sites[id]?Tx('Built'):villageSiteId()===id?Tx('Ready next week')
   :!worksFreePlots().length?Tx('No free plot'):villageBusyWhy()
-  ||(G.gold<workCost(id)?Tx('Need {cost}g more',{cost:workCost(id)-G.gold}):''); }
+  ||goldShort(workCost(id)); }
 /** Worksites the builders could start on now. */
 function worksReady(){ return Object.keys(TUNE.works.sites).filter(id=>!worksBuildWhy(id)); }
 /** Pay for a worksite on a free plot (the clearing is in the price) and give it to the builders: it stands next week. False if refused. */

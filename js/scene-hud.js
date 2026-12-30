@@ -169,12 +169,13 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const g=EXP.lastGain,last=g?`<div class="lt-head">${Tx('Last gain')}</div><div class="lt-last"><b>${g.title}</b>${
    g.chips.map(gainChipHTML).join('')}</div>`:'';
  const finds=EXP.loot.length?`<div class="lt-head">${
-   Tx('Trinkets')}</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(lootName(l))}</div>`).join('')
+   Tx('Trinkets')}</div>`+EXP.loot.map(l=>`<div class="lt-find">${trinketPic((byKey(TRINKETS,l)||{id:''}).id)}${
+    esc(lootName(l))}</div>`).join('')
   :`<p class="small lt-empty">${Tx('No trinkets yet. Curios, stashes and won fights may hold one.')}</p>`;
  mm.innerHTML=`${uiHead(Tx('What you carry'),{x:'toggleLoot',tip:Tx('Close (I)')})}
   <p class="small map-intro">${Tx('Your spoils and what is left of your supplies.')}</p>
   <div class="lt-gold"><span aria-hidden="true">●</span>${numT(EXP.gold)}<small>${Tx('gold')}</small></div>
-  <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${
+  <div class="lt-meds">${med(gems('◆'),EXP.crests||0,Tx('Crests'))}${med(gems('♟'),EXP.busts||0,Tx('Busts'))}${
    mission().objective==='gather'?med('✦',EXP.relics||0,Tx('Relics')):''}</div>
   ${last}
   ${wagerPackHTML()}${peoplePackHTML()}${packListHTML()}
