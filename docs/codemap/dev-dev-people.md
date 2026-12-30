@@ -1,2 +1,2 @@
 # dev/dev-people.js · 160 lines
-; run inside smoke(), suite "road" / "people").
+checks of the people met on the road (js/expedition-people.js; run inside smoke(), suite "road" / "people").

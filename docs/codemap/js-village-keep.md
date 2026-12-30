@@ -1,3 +1,3 @@
 # js/village-keep.js · 40 lines
-The village page stays on screen: a render asks what each piece of it is made of and draws anew only what is another now.
+The village page stays on screen: a render asks what each piece of it is made of and draws anew only what is another now. (Before, every tap in a window over the map threw the whole village …
 Functions: vNodes:13 vKeepBars:15 vKeepPieces:24 vKeepRedo:32 vLifeKey:35 vLifeOff:39

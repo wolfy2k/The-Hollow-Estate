@@ -1,2 +1,2 @@
 # dev/dev-looks.js · 162 lines
-messages that cover something, words cut short, and what happens on stage before it can be seen. Each was once a bug.
+checks of what the player sees (run inside smoke(), suite tags "village", "location", "exterior"): signs, names and messages that cover something, words cut short, and what happens on stage …

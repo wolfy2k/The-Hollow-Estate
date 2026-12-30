@@ -189,6 +189,23 @@ try { execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs'), '--check'
 catch { /* generated files: only AI edits this repo, so refresh instead of failing */
   execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs')], { stdio: 'pipe' }); console.log('NOTE  code map was stale: regenerated docs/CODEMAP.md + docs/codemap/'); }
 
+/* 5a. docs/FEATURES.md lists everything the game has: every js/ file and every named thing must be in it, so whoever comes next knows it exists. */
+{ const md = read('docs/FEATURES.md'), marks = [...md.matchAll(/`([a-z][\w-]*\*?)`/g)].map(m => m[1]);
+  /* `audio*` covers a family; the big families are too wide to say anything about a new file, so these need its own name */
+  const wide = /^(?:village|scene|expedition|combat|hub|ui|data|embark|dev)-?\*$/;
+  const known = stem => marks.some(m => m === stem || (m.endsWith('*') && !wide.test(m) && stem.startsWith(m.slice(0, -1))));
+  for (const f of jsFiles) if (!known(f.replace(/\.js$/, ''))) err(`docs/FEATURES.md  does not say what js/${f} is part of: add the feature (or the file to its line)`);
+  const from = (file, a, b) => { const s = src[file] || '', i = s.indexOf(a); return i < 0 ? '' : s.slice(i, s.indexOf(b, i)); };
+  const lists = { house: from('village-state.js', 'const VBUILD=', '}];'), worksite: from('hub-works.js', 'const WORKSITES=', '\n}'),
+    visitor: src['village-visit.js'] + src['village-visit-cause.js'], person: src['expedition-people.js'],
+    place: from('data-missions.js', 'const LOCATIONS=', '}];') + src['data-prisons.js'] + src['data-summit.js'] };
+  for (const [kind, text] of Object.entries(lists)) {
+    const names = [...text.matchAll(/^(?: |LOCATIONS\.push\()(?:\{id:'\w+',(?:img:'[\w-]+',)?(?=n:.*(?:tab|tune):)|\w+:\{)n:(?:Tx\()?'([^']+)'/gm)].map(m => m[1]);
+    if (!names.length) err(`tools/check.mjs  found no ${kind} names for docs/FEATURES.md: its table moved`);
+    for (const n of names) if (!md.includes(n)) err(`docs/FEATURES.md  lacks the ${kind} "${n}"`); }
+  const keys = new Set(Object.values(src).flatMap(s => [...stripComments(s).matchAll(/settings\(\)\.(\w+)|act:'setSetting',a1:'(\w+)'/g)].map(m => m[1] || m[2])));
+  for (const k of keys) if (k !== 'muted' && !marks.includes(k)) err(`docs/FEATURES.md  lacks the setting \`${k}\``); }
+
 /* 5b. Errand footprints: every outdoor / room object kind that can be drawn must have a left-edge entry in FOOT_EXT /
    FOOT_ROOM (scene-errand.js), or the errand hero would not know where to stand beside it. */
 {

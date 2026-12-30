@@ -1,0 +1,95 @@
+# Everything the game has
+
+One line per feature: what it is, then **where its rules are** and `the files`. Read this before you plan or add anything: it tells you what already exists,
+so nothing is built twice and nothing is forgotten when a rule changes. Numbers are not repeated here; they live in `js/data-tuning.js` (`TUNE`) and the linked docs.
+`npm run check` fails when a file in `js/` or a named thing of the game (house, visitor, person, place, worksite, setting) is missing here.
+
+## The campaign
+- **Week**: every expedition (or a week spent at home) turns the week: builders finish, resting heroes return, new recruits and shop trinkets, visitors. DESIGN-ECONOMY · `state` `hub`
+- **Money**: gold, crests ◆ and busts ♟ (house upgrades). DESIGN-ECONOMY · `hub-town`
+- **Goal**: three bosses (Steward, Perkmistr, Krakonoš), each a **seal** told once in its own window; the village goes on after the third. The **final boss is not built**: his ending window with the recap exists
+  (`villageVictoryCheck`), but nothing sets `G.campaignWon` yet, and no text may promise him. DESIGN-LOCATIONS, TODO · `locations` `village` `expedition-finish`
+- **Save**: after every step, in the browser, with a backup copy that is read when the save is damaged; a game closed in a fight neither loses nor doubles anything. SUBSYSTEMS "Saving", README · `state`
+- **Title screen**, loading screen (the lantern as the gauge), new campaign / continue, version and date. CLAUDE, DEPLOY · `hub` `init` `scene-lantern-art`
+
+## Heroes
+- **12 classes**, six from the start (knight, warden, witch, alchemist, hunter, cantor), six freed from prisons and places (reaver, hussite, pilgrim, nun, zealot, harpooner). DESIGN-SKILLS, DESIGN-LOCATIONS · `data-classes`
+- **Skills**: six per class opened by level, four carried, two of them chosen from Level 3, a master skill once a fight at Level 5; combos, rest, uses, guard, taunt, block, ward, strike back, extra turn. DESIGN-SKILLS · `skills` `village-skills` `combat-rules`
+- **Skill preview**: on the hero page every skill is played on a small stage. DESIGN-SKILLS, SUBSYSTEMS "Recorded fights" · `skill-show`
+- **Level, weapon, armour, training**: XP comes from fights; levelling is free, on the hero page; gear (Blacksmith) and training (Guild Hall) cost gold. DESIGN-ECONOMY, DESIGN-ROAD · `hub-roster`
+- **Quirks** (good and bad), **afflictions** and **virtues** (at 100 stress, once per expedition), heart attack at the maximum, Death's Door, permanent death. SUBSYSTEMS "Combat" and "Quirks and moods", tables in `data`
+- **Trinkets**: two worn per hero; found, bought in Supplies, one from each boss. DESIGN-ECONOMY · `village-trinkets`, table `TRINKETS` in `data`
+- **Roster and hero page**: sorting, stats, skills, gear, trinkets, dismissing (severance pay); room for 10 heroes, more with the Stagecoach. VILLAGE · `village-roster` `village-hero`
+
+## The village (map)
+- **The map** itself: one world from the village to the last camp reached, build mode by drag, tap or keyboard, moving and demolishing. VILLAGE · `village-state` `village-build` `village-keys` `village-keep` `village-ready` `village-ground` `village-deco` `village-art`
+- **Ten houses**. DESIGN-ECONOMY 4, VILLAGE · `village-pages`
+  - Stagecoach (recruits, veterans for gold) `village-coach` · Supplies (provisions, trinkets) · Graveyard (names, epitaphs; recruits come calm) · Notice Board (advice, "Needs you now", quests, what you can do) `hub`
+  - Archive (below) · Tavern (a little stress off, still ready) · Abbey (a lot off, rests a week) · Sanitarium (afflictions, bad quirks) · Blacksmith · Guild Hall
+- **Builders**: one job a week (house, upgrade or worksite), shown with scaffolding and a build when done. DESIGN-ECONOMY, VILLAGE · `village-job` `village-scaffold` `village-construct`
+- **Worksites** outside the village, two of three: Hunter’s Lodge, Gold Mine, Veterans’ Camp; heroes work there, and one may spend a week at home. DESIGN-ECONOMY 4a · `hub-works` `village-works`
+- **Visitors** with a choice of two. DESIGN-ECONOMY 4b · `village-visit` `village-visit-cause` `village-visitor`
+  - in turn: Master carpenter, Monk, Storekeeper, Family on the run (their eldest joins later), Merchant, Dice player, Old soldier, Widow
+  - for a reason: Death (gives a fallen hero back for a price), Quartermaster (after three or more died), Pilgrims, Deserter, Hunter, Tax collector
+- **Archive**: the chronicle week by week, notes on foes, both bought by the page; **recorded fights** to watch again and the **map of the way walked**. DESIGN-ECONOMY, SUBSYSTEMS "Recorded fights", PLAN-REPLAY (why)
+  · `archive` `record` `record-store` `replay` `replay-mini` `village-archive` `village-archive-page` `village-archive-way` `village-archive-land`
+- **First steps**: four guided steps in a new village. VILLAGE · `village-guide`
+- **Growth**: Hamlet, Village, Town; the wall, lamps and house pictures follow. Looks only. VILLAGE · `village-growth` `village-wall` `village-items` `village-craft`
+- **Life** (looks only). VILLAGE · villagers and your own heroes walking `village-life` `village-figures` `village-stride` `village-folk` · what they stop to do `village-doings` · draft horse `village-horse`
+  · mood after the last expedition `village-mood` · weekly tales (snowman, fallen spruce, scarecrow, cart) `village-weekly` `village-week-art` · eyes and wolves past the gate `village-wilds`
+  · lands of the road `village-lands` · ways to the places `village-ways` · trees `village-trees` · sounds of the houses in view `village-sound`
+
+## Setting out
+- **Road Gate**: where to (the road from any camp reached, or a quest), provisions with pack limits, the party of four by drag or tap. DESIGN-ROAD, VILLAGE · `embark` `embark-party` `embark-drag`
+- **Ready parties**: Last, Strongest, Rested; best ranks. · `embark-party`
+- **Fit word** (Comfortable, Fair, Hard, Brutal): how hard it is for this very party; it also counts wounds, stress and the length of a quest. DESIGN-LOCATIONS · `locations`
+- **Provisions**: food, oil, bandage, antivenom, key, shovel, Signal Flare. DESIGN-ECONOMY 5 · `PROVISIONS` in `data`, `scene-supplies`
+
+## The Mountain Road
+Rules of all of it: DESIGN-ROAD.
+- **Stretches between numbered camps**: a long calm way and a short one with foes that cross, turnings with a stash or a lean-to. · `expedition` `expedition-exterior` `expedition-paths` `expedition-walk`
+- **Camps**: pay that grows, rest by the fire, a start for the next trip, Ride home. · `expedition-camp` `scene-camp-gather` `scene-camp-art`
+- **Ways home**: Ride home, Signal Flare, Retreat (costs gold), a wipe (all lost); a trip that turned back at once costs no week. · `expedition-camp` `expedition-finish`
+- **People** with one offer each: Gambler (the **wager**), Charcoal burner, Wounded traveller, Old messenger, Smuggler, Scribe, Hurdy-gurdy man, Woman with a hook, Barber-surgeon, Stray soldier. · `expedition-people` `expedition-wager` `scene-exterior-people`
+- **Finds**: 13 roadside curios, some gambles no item makes safe, and stashes; **ambushes**. · `expedition-curio` `expedition-errand` (one hero walks up to it), table `EXT_CURIOS` in `data-missions`
+- **Regions**: from Camp 3 each stretch has its own foes. DESIGN-FOES
+- **Light is knowledge**: five bands decide what signposts, doors, maps and foes' shadows tell; walking in the dark costs stress; a will-o'-the-wisp in Pitch Black. The Light panel (L) with **light alerts**. SUBSYSTEMS · `expedition-dark` `scene-lantern`
+- **Maps** (M): uncovered by the lantern on the road, floor plans in houses, prisons and the mine, the ridge on the Summit. · `expedition-map` `expedition-map-land` `expedition-map-plan`
+
+## Places off the road
+Rules: DESIGN-LOCATIONS. Found at their camp; quests are posted over time; the sign at the camp is a door too (`expedition-gate`). Words: `data-places` `data-prisons` `data-summit`, quests `data-missions`.
+- **The Hollow Estate** (Steward), **The Drowned Mine** (Perkmistr), **The Summit** (Krakonoš; clearings out of doors).
+- **Three prisons**: The Toll Gaol, The Bridewell, The Cold Keep: one short rescue each; the freed hero is seen walking out. · `scene-freed`
+- **Kinds of quests**: explore, gather, rescue, boss; on the Summit also reach the cross, light the weather crosses, hunt the White Alpha, a race with the storm. · `expedition-summit`
+- **Summary**: one window for every end of an expedition. SUBSYSTEMS · `expedition-summary`
+
+## Fights
+- **Turns and ranks**, aim preview, move, pass, flee (never from a boss), provisions in a fight. SUBSYSTEMS "Combat" · `combat` `combat-actions` `combat-effects` `combat-flow`
+- **Foes**: 32 kinds, how they choose, and **big attacks told by a shadow** a round ahead (blow, hunt, dread, drag; stun, guard, step away). A foe stands **open** after a drag, a stun in time or a guard. DESIGN-FOES · `data-enemies` `combat-foes` `scene-omens`
+- **Barks and narrator**. TEXTS · `data-narration`
+
+## Screens, comfort, sound
+- **Settings**: `lang` (Language, shown once there is a second one), `text` (Text size), `motion` (Reduced motion, asked once when the system wants it), `tutOff` (First-time guidance), `narration`, sound on/off, `music` and `sfx` levels, Fullscreen,
+  version and **Update**; in the Light panel `lightAlerts`. `vHint`, `motionSet`, `motionAsked`: asked or shown already. · `ui-modal` `ui`
+- **First-time guidance**: one tip at a time, once each (`tut`), besides the village's first steps. · `ui-modal` `scene-message`
+- **How to play**: five chapters (Start, Road, Fights, Stress, Light): **change them when a rule changes**. · `ui-modal`
+- **One message panel** on expeditions: line, event, gain, tip. SUBSYSTEMS "Messages" · `scene-message`
+- **One look**: buttons, windows, tags, icons. DESIGN-SYSTEM · `ui-widgets`
+- **Controls**: mouse, touch, all keys (README); pinch enlarges stage or map; phones upright and on their side; screen readers. SUBSYSTEMS · `core` `zoom` `expedition-input` `scene-ways` `scene-skillbar` `scene-hud`
+- **Languages**: only English is built in; everything is ready for more. TEXTS · `i18n`
+- **Installable, plays offline**, own version number per deploy, access key of the web copy. DEPLOY, GATE · `ui`
+- **Sound**: music per place, ambience, effects, all made in code. SOUND · `audio*`
+
+## How it is drawn
+- **Figures**: heroes and foes posed live on the GPU, walking, running, striking, winning. FIGURES, PARTS-SHEET · `scene-paint*` `scene-press*` `scene-figures` `scene-sprites` `scene-poses` `scene-footwork` `scene-errand` `scene-plates`
+- **Places**: estate, prisons, mine, Summit `scene-interior*` `scene-props*` `scene-doors`; road `scene-exterior*` `scene-bg*`; trees and clouds `scene-land` (LAND-ART). SUBSYSTEMS
+- **Effects and light**: `scene-fx*`. SUBSYSTEMS
+- **Frame and speed**: `scene-layout` `scene-render` `scene-passes` `scene-still` `scene-sheet` `scene-ahead` `scene-quality` `pictures`. PERFORMANCE
+
+## Tools for whoever works on it
+- **Dev menu** in the game (any quest, camp, visitor, person, foe, light): DEV-HARNESS · `dev-menu` `dev-levels` `dev-stage` `dev-stats` `dev-sound`
+- **Checks, smoke tests, screenshots, fixtures**: DEV-HARNESS. **Balance simulator**: BALANCE-TOOLS, what it measured: BALANCE-DATA. **Sound without ears**: SOUND. **Deploy**: DEPLOY.
+- All numbers: `data-tuning`.
+
+## Not in the game
+Turned down, only proposed or not built yet, so nobody adds or promises it by accident (`TODO.md`): the final boss, the travelling lantern with warmth and frost, house specialisations; the campaign pace plan (PLAN-PACE), what was tried in balance (end of BALANCE-DATA), ideas not done in VILLAGE, open tasks in `TODO.md`.

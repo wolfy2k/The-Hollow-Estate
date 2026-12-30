@@ -4,6 +4,13 @@ Gothic party RPG (Darkest-Dungeon style). Vanilla HTML/CSS/JS, **no build step, 
 Canvas 2D expedition scene + DOM HUD. Art in `assets/*.webp`, audio is procedural WebAudio.
 Owner's rule: **polish the core, graphics and UX; do not add game systems or levels** unless asked.
 
+## What the game already has (know this before you plan, answer or add anything)
+**`docs/FEATURES.md`** lists every feature in one line with its rule doc and files (~3k tokens). Read it at the start of any task that adds, changes, balances or explains something in the game; never tell the owner
+that something is missing, or build it, before looking there. In short: week-based village of 10 houses on a map (builders, 3 worksites, 14 visitors, Archive with recorded fights, moods and weekly tales), 12 heroes with chosen skills, quirks and trinkets,
+the endless Mountain Road (camps, two ways, 10 people with offers, wager, finds, regions, light as knowledge), 3 great places and 3 prisons with quests and bosses, rank fights with shadow-told big attacks, guidance, settings, sound, dev menu, simulator.
+**A feature is done when the docs know it**, in the same commit: its line in `docs/FEATURES.md` (`check` fails without it), its rules in the doc named there, the How to play text (`HELP` in `js/ui-modal.js`) if a rule the player must know changed, and the simulator
+(or "What is not modelled" in `docs/BALANCE-TOOLS.md`) if it moves gold, stress, XP or fights. The owner should never have to remind you that something exists.
+
 ## Token-cheap workflow (read this first)
 1. **Do not read whole files unnecessarily.** `docs/CODEMAP.md` is the file index (~8k tokens; `grep` it for a word instead of reading it whole), then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
 2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's or constant's body too (one call, no extra Read).
@@ -76,6 +83,7 @@ expedition*, combat*, replay*, skill-show, audio-scene, the dev menu (`js/dev-*.
 - **Tune balance**: read **`docs/BALANCE-DATA.md`** first (measured tables of the whole game, what each lever does, what was tried and failed); do **not** regenerate its tables after every change: log a small change in its list, run `npm run sim -- report` only in the cases under "Kdy přeměřit" there. Numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Answer balance questions with `npm run sim` (try a change first with `--set=path=value`), not by guessing; then fight via a fixture.
 - **Edit map village** (`js/village-*.js`, `css/village.css`): read `docs/VILLAGE.md` first; palette, road/lane widths, clearings, glows and density budgets live in `VSTYLE` / `VGRID` (`js/village-state.js` — check with `npm run where -- -b VSTYLE`). Verify layout/overlap invariants with `npm run smoke -- village` (0 image tokens), visuals with `npm run shot -- village` (`.tmp/shot-village.webp`), and sprite cutouts with `npm run shot -- sprites` (or `python tools/cutout.py --sheet`).
 - **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`; a skill that is thrown, called or stared (not struck) needs a `look` (`FXSHOT`); its big attack and shadow: end of `docs/DESIGN-FOES.md`.
+- **Anything new**: also its line in `docs/FEATURES.md` (see the top of this file).
 - **Add a village page**: a house in `VBUILD` (`js/village-state.js`) + its page in `villagePage` (`js/village.js`), or a cell of the bottom bar (`villageBarHTML`); smoke list in `dev/dev-smoke.js`.
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
 - **Add a location** (missions, words, rooms, boss, art, **its own music and sound**): the checklist in `docs/DESIGN-LOCATIONS.md`.
