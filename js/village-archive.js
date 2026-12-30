@@ -34,7 +34,7 @@ const BOOK_STAGES=['',Tx('People have begun to call this place a village again.'
 const BOOK_NOTES=/** @type {Record<string,(n:any,w:number)=>string>} */({
  house:(n,w)=>bookSay(w,[Tx('A new house stands: {house}.',{house:bookHouse(n.id)}),
   Tx('The builders drove in the last nail of a new house: {house}.',{house:bookHouse(n.id)})]),
- level:n=>Tx('The builders came down from the scaffold: {house}, level {n}.',{house:bookHouse(n.id),n:n.n}),
+ level:n=>Tx('The builders came down from the scaffold: {house}, Level {n}.',{house:bookHouse(n.id),n:n.n}),
  site:n=>Tx('Work has begun beyond the gate: {site}.',{site:bookHouse(n.id)}),
  heir:n=>Tx('The eldest of the family we once took in has come to carry a lantern: {h}.',{h:esc(n.n)}),
  left:n=>Tx('{h} was paid off and left without looking back.',{h:esc(n.n)}),

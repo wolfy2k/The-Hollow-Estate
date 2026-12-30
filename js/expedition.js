@@ -148,7 +148,7 @@ function objectiveText(){ const m=mission();
  if(isExterior())return `${crossroadsText()} · ${
    Tx('{n} camps ahead, up to {sum}. Ride home from any of them.',
     {n:runLastCamp()-(EXP.camp||0),sum:gFmt(runPay(EXP.camp||0,runLastCamp()))})}`;
- if(EXP.objectiveDone)return Tx('Objective complete — return in triumph, or push deeper for loot.');
+ if(EXP.objectiveDone)return Tx('Objective complete — return in triumph, or push deeper for more spoils.');
  const sp=summitProgress(m); if(sp)return sp.long;
  if(m.objective==='explore')return Tx('Explore rooms: {explored}/{need}',{explored:EXP.explored,need:m.need});
  if(m.objective==='gather')return Tx('Relics recovered: {relics}/{need}',{relics:EXP.relics,need:m.need});
@@ -160,7 +160,7 @@ function checkObjective(fought=false){ const m=mission(); if(EXP.objectiveDone||
  if(summitDone(m))EXP.objectiveDone=true;
  if(EXP.objectiveDone){ SFX.fanfare(); if(!fought)partyWins();
   showEvent(Tx('Objective complete'),Tx('Return in triumph — or let greed decide.'),{icon:'sign'}); narrate(place().doneLine);
-  tut('objective',Tx('Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
+  tut('objective',Tx('<b>Return in triumph</b> banks the reward; pushing deeper risks it all for more spoils. Wounded or '
     +'rattled parties should return while they can.'));
   updateHUD(); } }
 /** Light band 4 radiant … 0 pitch black (thresholds: TUNE.torch). */

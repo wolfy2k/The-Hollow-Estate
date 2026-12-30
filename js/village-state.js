@@ -10,8 +10,8 @@ const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road
 /** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id;
     `cost` = gold to raise it the first time (DESIGN-ECONOMY.md); `d` = what it gives, shown in the Build tray. */
 const VBUILD=[
- {id:'coach',img:'v-coach',n:Tx('Stagecoach'),tab:'coach',up:'coach',cost:0,d:Tx('New heroes for hire every week'),
-  about:Tx('Heroes for hire arrive here by coach, new ones each week.')},
+ {id:'coach',img:'v-coach',n:Tx('Stagecoach'),tab:'coach',up:'coach',cost:0,d:Tx('New recruits every week'),
+  about:Tx('Recruits arrive here by coach, new ones each week.')},
  {id:'shop',img:'v-shop',n:Tx('Supplies'),tab:'shop',cost:0,d:Tx('Food, oil and gear for the road')},
  {id:'graveyard',img:'v-graveyard',n:Tx('Graveyard'),tab:'graveyard',cost:150,d:Tx('New recruits arrive calm, with no bad quirks'),
   about:Tx('Where fallen heroes are remembered. Recruits who arrive while it stands come calm, with no stress and no bad quirks.')},
@@ -134,7 +134,7 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
  const aff=ready.filter(h=>h.affliction).length;
  switch(id){
   case 'coach': return !G.coach.length?S(''):G.roster.length>=rosterCap()?S(Tx('roster full'),true)
-   :S(Txn(G.coach.length,'{n} arrival','{n} arrivals'),ready.length<4); // no party without them: said over the builders' label too
+   :S(Txn(G.coach.length,'{n} recruit','{n} recruits'),ready.length<4); // no party without them: said over the builders' label too
   case 'shop': return storeLow()?S(Tx('low stock'),true):S('');
   case 'smith': return f(forgeCan('smith').length,Tx('can upgrade'));
   case 'guild': return f(forgeCan('guild').length,Tx('can train'));

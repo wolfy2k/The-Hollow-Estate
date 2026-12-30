@@ -37,7 +37,7 @@ const UPGRADES=[
 const shownHouseLevel=id=>(G.upgrades[id]||0)+1;
 /** A price in words; with the `full` one beside a lower one, each part that has come down shows both. */
 function costStr(c,full=c){ return Object.entries(c)
- .map(([k,v])=>k==='gold'?wasNow(full[k]+'g',v+'g'):wasNow(full[k],v)+' '
+ .map(([k,v])=>k==='gold'?wasNow(gFmt(full[k]),gFmt(v)):wasNow(full[k],v)+' '
   +(k==='crests'?`◆ ${Txn(v,'crest','crests')}`:`♟ ${Txn(v,'bust','busts')}`)).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
 /** Price of a house's next level now (the master carpenter's advice counts, js/village-visit.js). */
@@ -49,7 +49,7 @@ function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id];
  const cost=upCost(u); if(!canAfford(cost))return;
  Object.entries(cost).forEach(([k,v])=>G[k]-=v); villageJobStart({id,up:true}); SFX.coin(); save();
  popRes(...Object.keys(cost)); const now=villageDoneNow(); closeModal(); render(); if(now)villageHouseView(id); else villageJobShow(id);
- toast(now||`−${costStr(cost)} · ${Tx('The builders start on the {house}: level {x} next week',
+ toast(now||`−${costStr(cost)} · ${Tx('The builders start on the {house}: Level {x} next week',
   {house:vBuildOf(id).n,x:shownHouseLevel(id)+1})}`); }
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label).
     None while the builders are busy. */
@@ -115,19 +115,19 @@ function relief(id,kind){ const h=heroById(id); if(!h||(kind!=='tavern'&&kind!==
  if(kind==='tavern')h.tavernUsed=true; else restStart(h,'abbey');
  SFX.heal(); save(); popRes('gold'); render();
  const at=kind==='tavern'?Tx('Tavern'):Tx('Abbey');
- toast(`−${cost}g · ${Tx('{h} eases at the {at} (stress {was} → {x})',{...heroT(h),at,was,x:Math.round(h.stress)})}`); }
+ toast(`−${gFmt(cost)} · ${Tx('{h} eases at the {at} (stress {was} → {x})',{...heroT(h),at,was,x:Math.round(h.stress)})}`); }
 /** Pay for a Sanitarium bed; false if the hero cannot be treated now. */
 function sanPay(h,cost){ if(!h||!heroReady(h)||!reliefSlots('sanitarium').left||G.gold<cost||restLeavesShort(h))return false;
  G.gold-=cost; G.reliefUsed.sanitarium++; restStart(h,'sanitarium'); return true; }
 function treatAffliction(id){ const h=heroById(id); if(!h||!h.affliction)return; const cost=sanCost('aff',h);
  if(!sanPay(h,cost))return; const aff=h.affliction;
  h.affliction=null; h.stress=Math.min(h.stress,TUNE.relief.sanitarium.affStressCap); SFX.bell(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${Tx('{h} is cured of {moodName}',{...heroT(h),moodName:moodName(aff)})}`); }
+ toast(`−${gFmt(cost)} · ${Tx('{h} is cured of {moodName}',{...heroT(h),moodName:moodName(aff)})}`); }
 function treatQuirk(id,quirk){ const h=heroById(id);
  if(!h||!h.quirks.includes(quirk)||!byKey(QUIRKS_NEG,quirk))return; const cost=sanCost('quirk',h);
  if(!sanPay(h,cost))return;
  keepWounds(h,()=>{ h.quirks=h.quirks.filter(n=>n!==quirk); }); SFX.heal(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${Tx('{h} is rid of {quirkName}',{...heroT(h),quirkName:quirkName(quirk)})}`); }
+ toast(`−${gFmt(cost)} · ${Tx('{h} is rid of {quirkName}',{...heroT(h),quirkName:quirkName(quirk)})}`); }
 /** Trinkets on sale this week that are still not owned (one found on the road drops out). */
 function shopOffer(){ return (G.shopStock||[]).filter(id=>!G.trinkets.includes(id)&&TRINKETS.some(t=>t.id===id)); }
 /* ---- Storehouse: provisions are bought here and packed from G.store on the embark screen ---- */
@@ -155,19 +155,19 @@ function restockPlan(){ let gold=G.gold; const plan={},want=Object.entries(TUNE.
   flare:has('flare',TUNE.shop.restock.flare)}; }
 function buyProv(k,n){ if(!PROVISIONS[k]||!villageHouses().shop)return; const c=provBuyable(k,n==='fill'?Infinity:+n||1);
  if(!c)return; const cost=c*provPrice(k); G.gold-=cost; G.store[k]=(G.store[k]||0)+c;
- SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · ${Tx('+{x} in the Supplies house',{x:provCount(k,c)})}`); }
+ SFX.coin(); save(); popRes('gold'); render(); toast(`−${gFmt(cost)} · ${Tx('+{x} in the Supplies house',{x:provCount(k,c)})}`); }
 function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); if(!r.cost)return;
  Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
  SFX.coin(); save(); popRes('gold'); render(); 
  const got=Object.entries(r.plan).map(([k,c])=>provCount(k,c)).join(', ');
- toast(`−${r.cost}g · ${!r.enough?Tx('bought {x}: still less than the usual pack',{x:got})
+ toast(`−${gFmt(r.cost)} · ${!r.enough?Tx('bought {x}: still less than the usual pack',{x:got})
   :r.flare?Tx('the Supplies house is stocked for the road'):Tx('stocked for the road, but for a Signal Flare')}`); }
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);
  if(!t||!shopOffer().includes(id)||G.gold<price)return;
  G.gold-=price; G.trinkets.push(id); G.shopStock=(G.shopStock||[]).filter(x=>x!==id);
- SFX.sparkle(); save(); popRes('gold'); render(); toast(`−${price}g · ${Tx('{target} is yours; a hero can wear it',{target:t.n})}`); }
+ SFX.sparkle(); save(); popRes('gold'); render(); toast(`−${gFmt(price)} · ${Tx('{target} is yours; a hero can wear it',{target:t.n})}`); }
 function buyHeirloom(kind){ const price=TUNE.shop.heirloomPrice; if((kind!=='crests'&&kind!=='busts')||G.gold<price)return;
  G.gold-=price; G[kind]++; SFX.coin(); save(); popRes('gold',kind); render();
- toast(`−${price}g · +1 ${kind==='crests'?`◆ ${Tx('crest')}`:`♟ ${Tx('bust')}`}`); }
+ toast(`−${gFmt(price)} · +1 ${kind==='crests'?`◆ ${Tx('crest')}`:`♟ ${Tx('bust')}`}`); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({buyHeirloom, buyProv, buyShopTrinket, buyUpgrade, relief, restockProv, treatAffliction, treatQuirk});

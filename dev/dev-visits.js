@@ -143,7 +143,7 @@
         for (const c of cards) {
           const t = c.textContent, gain = c.querySelector('.pos'), cost = c.querySelector('.neg') || /costs you nothing/.test(t);
           if (!gain || !cost && !/^Swap/.test(t)) return `${k}: no gain or no cost in ${t}`; if (/undefined|NaN|null/.test(t)) return k + ': ' + t;
-          const pay = [...c.querySelectorAll('.neg')].find(x => /Cost: \d+g/.test(x.textContent)); if (pay && !/you have \d+g/.test(pay.textContent)) return k + ' does not say what you have: ' + t;
+          const pay = [...c.querySelectorAll('.neg')].find(x => /Cost: [\d,]+g/.test(x.textContent)); if (pay && !/you have [\d,]+g/.test(pay.textContent)) return k + ' does not say what you have: ' + t;
         }
         const sheet = $('#modal-root .modal').getBoundingClientRect(), pic = $('#modal-root .person-pic').getBoundingClientRect();
         if (pic.height < 30 || pic.top < sheet.top || pic.right > sheet.right || pic.left < sheet.left) return k + ': the picture of the visitor is not in the window';
@@ -175,7 +175,7 @@
     await step('visits leaving: after an answer they walk off; the crew’s house is built before your eyes, in Build mode too', async () => {
       await meet('family'); document.body.classList.remove('reduce-motion'); fig().click(); $('#modal-root [data-act="visitTake"][data-a1="guide"]').click();
       const walk = $$('#vworld .vwk').length; if (fig() || walk < 2) return 'nobody walks off'; visitCome('carpenter'); visitDo('crew');
-      buyUpgrade('tavern'); const h = $('.vh[data-house="tavern"]'); if (!h.matches('.vc') || !/now level 2/.test($('#toast').textContent)) return 'no build shown: ' + h.className + ' / ' + $('#toast').textContent;
+      buyUpgrade('tavern'); const h = $('.vh[data-house="tavern"]'); if (!h.matches('.vc') || !/now Level 2/.test($('#toast').textContent)) return 'no build shown: ' + h.className + ' / ' + $('#toast').textContent;
       villageConstructStop(); document.body.classList.add('reduce-motion'); return true;
     });
   }

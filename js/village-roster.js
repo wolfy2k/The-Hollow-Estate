@@ -126,19 +126,19 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
   tile(Tx('Speed'),st.spd,Tx('Decides who acts first. Every round each fighter gets speed + a random 0 to {n}, '
    +'and the highest goes first',
    {n:C.initRollMax})),
-  tile(Tx('Dodge'),st.dodge,Tx('Each point is 1% less chance to be hit: a foe’s {from}% attack hits this hero {to}% of the time',
+  tile(Tx('Dodge'),numT(st.dodge),Tx('Each point is 1% less chance to be hit: a foe’s {from}% attack hits this hero {to}% of the time',
    {from:foe,to:clamp(foe-st.dodge,C.hitMin,C.hitMax)})),
-  tile(Tx('Protection'),`${st.prot}%`,Tx('Hits do {n}% less damage to this hero. Bleeding and blight ignore it',{n:st.prot})),
+  tile(Tx('Protection'),`${numT(st.prot)}%`,Tx('Hits do {n}% less damage to this hero. Bleeding and blight ignore it',{n:st.prot})),
   tile(Tx('Crit'),`${sg(st.crit)}%`,Tx('Every attack skill has its own crit chance, and this is added to it. '
    +'A crit does {pct}% more damage and takes {calm} stress off every hero',
    {pct:Math.round((C.critMult-1)*100),calm:C.critKillStressHeal})),
-  tile(Tx('Bleed resist'),`${st.bleedRes}%`,Tx('Lowers the chance to start bleeding: {from}% becomes {to}%. '
+  tile(Tx('Bleed resist'),`${numT(st.bleedRes)}%`,Tx('Lowers the chance to start bleeding: {from}% becomes {to}%. '
    +'Bleeding costs HP every turn',
    res(st.bleedRes))),
-  tile(Tx('Blight resist'),`${st.blightRes}%`,Tx('Lowers the chance to be blighted: {from}% becomes {to}%. '
+  tile(Tx('Blight resist'),`${numT(st.blightRes)}%`,Tx('Lowers the chance to be blighted: {from}% becomes {to}%. '
    +'Blight costs HP every turn',
    res(st.blightRes)))];
- if(st.acc)t.push(tile(Tx('Accuracy'),`${sg(st.acc)}%`,Tx('Changes the chance to hit of every attack by {x}%. '
+ if(st.acc)t.push(tile(Tx('Accuracy'),sg(st.acc),Tx('Changes the chance to hit of every attack by {x}%. '
   +'The foe’s dodge lowers it further',
   {x:sg(st.acc)})));
  if(st.stressRes)t.push(tile(Tx('Stress taken'),`${sg(-st.stressRes)}%`,
@@ -164,7 +164,7 @@ function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${
    Tx('Dismiss {h}? They leave the village for good, and you pay them {c}g of severance.{x}',{...heroTF(h),c,x:G.gold<c?` ${
    Tx('You need {x}g more.',{x:c-G.gold})}`:''})}</span><span class="spacer"></span>
-  ${uiBtn({label:`${Tx('Yes, dismiss')} · ${c}g`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}
+  ${uiBtn({label:`${Tx('Dismiss')} · ${gFmt(c)}`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}
   ${uiBtn({size:'sm',label:Tx('Keep'),act:'dismissNo',a1:h.id})}</div>`
   :`<div class="hp-foot">${uiBtn({label:Tx('Dismiss hero'),act:'dismissHero',a1:h.id,size:'sm',tone:'danger',disabled:!!h.work})}</div>`; }
 registerFns({heroDetail, heroStep, rosterBack});

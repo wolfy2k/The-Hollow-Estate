@@ -93,7 +93,7 @@ async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
    Tx('The lantern is fading. The darker it burns, the less you see ahead and the more stress the party gathers on the way. '
-     +'Burn Oil any time; in combat it is free once per turn.'));
+     +'Burn oil any time; in a fight it is free once per turn.'));
  summitStormStep();
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  const roll=Math.random();

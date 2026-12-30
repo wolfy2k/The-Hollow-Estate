@@ -69,7 +69,7 @@ function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.m
 function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFit(mm,ids):null,fi=f?FIT_LABELS.indexOf(f.label):-1;
  return `<div class="panel mission-card ${picked?'picked':''}" tabindex="0" role="button"
    aria-pressed="${picked}" data-act="${act}" data-a1="${mm.id}">
-  <div class="mc-top"><h3>${mm.n}</h3><b class="gold" title="${Tx('Reward')}">${missionReward(mm)}g</b></div>
+  <div class="mc-top"><h3>${mm.n}</h3><b class="gold" title="${Tx('Reward')}">${gFmt(missionReward(mm))}</b></div>
   <p class="small mc-desc">${mm.d}</p>
   <p class="small mc-meta"><span>${
     place(mm).narr==='summit'?Txn(mm.rooms,'{n} clearing in all','{n} clearings in all')
@@ -187,7 +187,7 @@ function embarkModal(){ villageShutBoard(); // it shows the same quests and need
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
  const extMode=m.mode==='exterior';
  const camp=startCampChoice(),goLbl=!extMode?`${Tx('Embark')}<small>${m.n}</small>`
-  :Tx('Take the Road')+(camp>0?`<small>${Tx('from Camp {k}',{k:camp})}</small>`:'');
+  :Tx('Take the road')+(camp>0?`<small>${Tx('from Camp {k}',{k:camp})}</small>`:'');
  modal(`<div class="vmodal vembark" data-vh="embark">
   ${uiHead(Tx('Road Gate'),{art:'v-gate'})}
   ${homeStripHTML()}

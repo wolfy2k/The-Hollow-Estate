@@ -37,18 +37,18 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
  const go=(art,label,sub)=>out.push(actCard({art,main:true,act:'approachObject',label,sub}));
  if(extAtCamp()){ const gl=restLightGain();
   out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,
-   label:room.rested?Tx('Rested'):Tx('Rest by the Fire'),
+   label:room.rested?Tx('Rested'):Tx('Rest by the fire'),
    sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')}${gl>0?` · ${Tx('+{gl} light',{gl})}`:''}`,
    title:Tx('Once per camp: heal and calm the party, and bring the light up a little (to at least {restTorchFloor}, still Dim)',
     {restTorchFloor:TUNE.exterior.restTorchFloor})})); }
  if(open&&room.type==='person')out.push(actCard({art:'traveller',main:true,act:'speakPerson',label:Tx('Speak'),sub:PEOPLE[room.who].n}));
  if(open&&room.type==='curio')go('search',Tx('Investigate'),esc(findCurio(room.curio).n));
- if(open&&room.type==='treasure')go('chest',ext?Tx('Loot the Stash'):
+ if(open&&room.type==='treasure')go('chest',ext?Tx('Loot the stash'):
    Tx('Loot the {strong}',{strong:place().strong}),ext?Tx('snowbound'):place().loot);
- if(open&&room.type==='rest')go('fire',ext?Tx('Rest at Lean-To'):Tx('Rest Here'),ext?Tx('heals a little, gives no light'):Tx('once'));
+ if(open&&room.type==='rest')go('fire',ext?Tx('Rest at the lean-to'):Tx('Rest here'),ext?Tx('heals a little, gives no light'):Tx('once'));
  if(open&&(room.type==='battle'||room.type==='boss'))out.push(actCard({art:'swords',main:true,act:'enterRoomCombat',
-  label:room.type==='boss'?Tx('Face {x}',{x:(mission().foeShort||place().bossFace)}):Tx('Face Them')}));
- if(EXP.objectiveDone)out.push(actCard({art:'coach',main:true,act:'finishExpedition',a1:'true',label:Tx('Return in Triumph'),sub:
+  label:room.type==='boss'?Tx('Face {x}',{x:(mission().foeShort||place().bossFace)}):Tx('Face them')}));
+ if(EXP.objectiveDone)out.push(actCard({art:'coach',main:true,act:'finishExpedition',a1:'true',label:Tx('Return in triumph'),sub:
    Tx('objective done')}));
  const home=rideHomeCard(room); if(home)out.push(home);
  return out; }

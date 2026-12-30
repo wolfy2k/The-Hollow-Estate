@@ -29,7 +29,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
     Tx('“The party found neither a fight nor a farthing beyond {from}. The village barely noticed they were gone.”',{from})}</p>
   <p class="small">${Tx('No week passes: resting heroes still rest, and the Stagecoach and Supplies keep what they have.')}</p>
   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
-  ${uiFoot([{label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'}])}</div>`;
+  ${uiFoot([{label:Tx('Return to the village'),act:'returnToVillage',tone:'primary'}])}</div>`;
  updateHUD(); villageAhead(); }
 /** A Signal Flare fired at the first crossroads with nothing gained: turned back too. */
 function flareIsIdle(){ return tripWasIdle()&&extStepsWalked()<=1; }
@@ -75,7 +75,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  updateHUD(); villageAhead(); }
 /** A wipe (on the road or in the estate): carried gold, crests, busts, named finds and the pack are all lost. Returns the summary note. */
 function forfeitSpoils(){
- const p=[]; if(EXP.gold)p.push(EXP.gold+'g'); if(EXP.crests)p.push(Txn(EXP.crests,'{n} crest','{n} crests')); if(EXP.busts)p.push(
+ const p=[]; if(EXP.gold)p.push(gFmt(EXP.gold)); if(EXP.crests)p.push(Txn(EXP.crests,'{n} crest','{n} crests')); if(EXP.busts)p.push(
    Txn(EXP.busts,'{n} bust','{n} busts'));
  if(EXP.loot.length)p.push(Txn(EXP.loot.length,'{n} trinket','{n} trinkets'));
  if(Object.values(EXP.prov).some(v=>v>0))p.push(Tx('the pack'));
@@ -127,8 +127,8 @@ function finishHeroRows(survivors,success,seal=false){
     Tx('{h} shakes off {moodName}.',{...heroTF(h),moodName:moodName(h.affliction)}));h.affliction=null;}
   h.virtue=null; h.hp=maxHp(h); // after the new quirk: it may change the most HP they can have
   heroRows.push(sumMateHTML({h,st0,xp:xpGain?xpGain+cu:0,wasMax,gained})); });
- if(survivors.length&&!xpGain)notes.unshift(isExterior()?Tx('No XP: heroes learn from battles won, and from riding home from a camp.')
-  :Tx('No XP: heroes learn from battles won, and from a quest completed.'));
+ if(survivors.length&&!xpGain)notes.unshift(isExterior()?Tx('No XP: heroes learn from fights won, and from riding home from a camp.')
+  :Tx('No XP: heroes learn from fights won, and from a quest completed.'));
  if(ups.length)notes.push(Tx('Ready for a new level: {x}. Raise it on the hero’s page in the Roster.',{x:ups.join(', ')}));
  return {notes,learned,heroRows:[...heroRows,...fallenRows()]};
 }
@@ -140,7 +140,7 @@ function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retr
    <div class="stat"><b>${G.missionsDone}</b><span>${Tx('expeditions completed')}</span></div>
    <div class="stat"><b>${Math.max(st.expeditions||0,G.missionsDone)}</b><span>${Tx('expeditions undertaken')}</span></div>
    <div class="stat"><b>${G.week-1}</b><span>${Tx('weeks of winter')}</span></div>
-   ${st.goldEarned?`<div class="stat"><b>${st.goldEarned.toLocaleString('en-GB')}</b><span>${Tx('gold brought home')}</span></div>`:''}
+   ${st.goldEarned?`<div class="stat"><b>${numT(st.goldEarned)}</b><span>${Tx('gold brought home')}</span></div>`:''}
    <div class="stat"><b>${fallen.length}</b><span>${Tx('heroes lost')}</span></div>
    <div class="stat"><b>${G.roster.length}</b><span>${Tx('heroes standing')}</span></div>
   </div>

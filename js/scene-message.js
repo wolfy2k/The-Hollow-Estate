@@ -84,7 +84,7 @@ function msgHold(){ const e=MSG.events.filter(m=>m.kind==='event').pop(),t0=perf
  return new Promise(r=>{ (function chk(){ if(on!==stageNow())return; if(!MSG.events.includes(e)||!$('#msg')||performance.now()-t0>12000)r();
   else setTimeout(chk,24); })(); }); } // check-ok: waits for reading time, already speed-scaled
 /** A short answer to a tap that did nothing ("The lantern is full"): a quiet line that comes at once. */
-function msgNote(text){ const M=MSG,html=`<p>${text}</p>`,was=M.events.find(m=>m.html===html); srSay(text);
+function msgNote(say){ const M=MSG,text=endStop(say),html=`<p>${text}</p>`,was=M.events.find(m=>m.html===html); srSay(text);
  if(was){ was.until=performance.now()+was.ms; msgSync(); return; }
  M.events=M.events.filter(m=>!m.note); M.events.push({kind:'line',tone:'',note:true,ms:msgRead(text)*.8,html}); msgSync(); }
 /** What was won or found. chips: gainTake() (expedition-curio.js); story: one line of prose; note: a plain line when there are no chips. */

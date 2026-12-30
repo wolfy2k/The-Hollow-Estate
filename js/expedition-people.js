@@ -14,7 +14,7 @@ const peopleNeeds=(kind,n)=>(EXP.prov[kind]||0)<n?Tx('Not enough in the pack'):'
 /* What an offer costs, and how much of it there is: gold, rations, bandages. */
 const peopleHave=kind=>Tx('you have {n}',{n:EXP.prov[kind]||0});
 const peopleStress=n=>['-',Tx('Every hero takes {n} stress',{n})];
-const peopleGold=x=>['-',`${x}g`,Tx('you carry {x}g',{x:EXP.gold})];
+const peopleGold=x=>['-',gFmt(x),Tx('you carry {x}g',{x:EXP.gold})];
 const peopleFood=n=>['-',Txn(n,'{n} ration','{n} rations'),peopleHave('food')];
 /* ---- Who ----
    n: name · say: their words · about(): what they ask, in plain words · weight: how often against the others (1)

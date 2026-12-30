@@ -23,7 +23,7 @@ function flareState(room){
  return {atMs,n:Tx('{fl} left',{fl}),off:!(fl>0&&!onRoad&&!atStart&&!atMs&&!atAmbush),
   tip:fl<=0?Tx('No Signal Flares left'):onRoad?Tx('Finish the roadside encounter before firing a Signal Flare')
    :atAmbush?Tx('Defeat the foes before firing a Signal Flare')
-   :atStart?Tx('Already at Village Edge — march deeper before firing a flare'):atMs?Tx('The camp offers free safe extraction here')
+   :atStart?Tx('Already at the village edge — march deeper before firing a flare'):atMs?Tx('The camp offers free safe extraction here')
    :flareIsIdle()?Tx('Fire a Signal Flare to turn back (nothing gained yet, so no week passes)')
    :Tx('Fire a Signal Flare: the carriage comes now and you keep everything you carry')};
 }
@@ -60,8 +60,8 @@ function packListHTML(){ return `<div class="lt-head">${
 function rideHomeCard(room){ const P=provState(room);
  if(!P.flare||!P.flare.atMs)return '';
  const k=campStakes();
- return actCard({art:'coach',main:k.last,act:'askRideHome',label:Tx('Ride Home'),
-  sub:campEmptyHanded(k)?Tx('nothing gathered yet'):`${Tx('safe')} · ${(k.total>0?'+'+gFmt(k.total):Tx('all finds'))}`,
+ return actCard({art:'coach',main:k.last,act:'askRideHome',label:Tx('Ride home'),
+  sub:campEmptyHanded(k)?Tx('nothing gathered yet'):`${Tx('safe')} · ${(k.total>0?'+'+gFmt(k.total):Tx('all spoils'))}`,
   title:Tx('Return to the village with all your spoils')}); }
 /** Tap on a belt pouch: use it, or say why it cannot be used now. The flare ends the expedition, so it asks first. */
 function useSupply(kind){ if(!EXP||EXP.combat||scene().busy)return;
@@ -72,6 +72,6 @@ function useSupply(kind){ if(!EXP||EXP.combat||scene().busy)return;
    Tx('Fire the Signal Flare? You have gained nothing yet, so this only turns the party back: no week passes, but the flare is spent.'):
    Tx('Fire the Signal Flare? The carriage comes and the expedition ends here. You keep everything you carry, but not the {pay} '
      +'waiting at Camp {x}, nor the XP for riding home from a camp.',{pay:gFmt(campPay(stretchPos().st+1)),x:stretchPos().st+1})
-     +(EXP.wager?' '+Tx('The wager is lost too.'):''),useFlare); }
+     +(EXP.wager?' '+Tx('The wager is lost too.'):''),useFlare,Tx('Fire the flare')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({useSupply});

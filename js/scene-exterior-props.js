@@ -7,10 +7,10 @@ const EXT_SIGN_META={
  battle:{ic:'⚔',lbl:Tx('Foes'),col:'#ff9d8c'},
  curio:{ic:'✦',lbl:Tx('Curio'),col:'#8ce4d8'},
  treasure:{ic:'◆',lbl:Tx('Stash'),col:'#ffd76a'},
- rest:{ic:'☾',lbl:Tx('Lean-To'),col:'#ffc98c'},
+ rest:{ic:'☾',lbl:Tx('Lean-to'),col:'#ffc98c'},
  person:{ic:'♙',lbl:Tx('Somebody'),col:'#f0cfa0'},
  milestone:{ic:'⛺',lbl:Tx('Camp'),col:'#fff1bc'},
- empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('calm')}`,col:'#c6d6e6'}
+ empty:{ic:'·',lbl:`${Tx('Quiet track')} · ${Tx('calm')}`,col:'#c6d6e6'}
 };
 /** The one road board of a run's last camp: no way on, the carriage goes home (a tap asks, like the carriage). */
 const ROAD_END_BOARD=/** @type {any} */({id:'end',type:'end',roadName:'Old Village Post-Road'});
@@ -27,7 +27,7 @@ function extSignInfo(r,at=EXP.room){ // at: the crossroads the board stands at
 function extSignFull(r){
  if(r.type==='battle'){ const th=r.threat||2,w=wagerPays(r),x=w?2*w.stake:0;
   // everything a win pays (loot + bonus purses)
-  const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10),pay=n=>`+${r10(g[0]+n)}–${r10(g[1]+n)}g`;
+  const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10),pay=n=>`+${numT(r10(g[0]+n))}–${gFmt(r10(g[1]+n))}`;
   const fit=roadBoardFit(r),old=roadBoardFit(r,true); // the party as it is now: the word and colour of the embark Fit chip
   return {short:fit?Tx('{label} fight',{label:fit.label}):'',
    was:old&&fit&&old.label!==fit.label?old.label:'',wasPay:w?pay(0):'',bet:!!w,ic:'⚔'.repeat(th),
@@ -270,8 +270,8 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  }else if(room){
   if(room.type==='milestone'){ kind='milestone'; active=true;
    // portrait: a longer plate runs under the boards; the flag there names the camp
-   label=PORTRAIT||SHORT?Tx('Ride Home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride Home')}`:` · ${
-     Tx('Ride Home (safe return)')}`)}); }
+   label=PORTRAIT||SHORT?Tx('Ride home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride home')}`:` · ${
+     Tx('Ride home (safe return)')}`)}); }
   else if(room.type==='person'){ spent=!!room.cleared; kind='person'; label=PEOPLE[room.who].n; active=!spent; }
   else if(roomHasThing(room)){
    spent=!!room.cleared; kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');

@@ -33,7 +33,7 @@ function heroUp(id,key,say=null){ const h=heroById(id); if(!h||heroUpWhy(h,key))
  G.gold-=cost; keepWounds(h,()=>{ h[key]++; }); SFX.coin(); save();
  SFX[key==='skill'?'slash':'anvil']();
  const page=!!$('#modal-root .vmodal'); spentGold(); if(!page)heroDetail(id);
- toast(`−${cost}g · ${say?say({...heroT(h),lvl:h[key]}):''}`); }
+ toast(`−${gFmt(cost)} · ${say?say({...heroT(h),lvl:h[key]}):''}`); }
 /** Why a hero cannot level up now ('' = can): not enough XP, max level, or away on the road. */
 function levelUpWhy(h){ return !xpProgress(h)?Tx('Max level'):!levelReady(h)?Tx('Not enough XP yet')
  :G.expedition&&G.expedition.party.includes(h.id)?Tx('Away on the road'):''; }
@@ -83,13 +83,13 @@ const dismissCost=h=>TUNE.shop.dismissPerLevel*(h.level+1);
 function dismissYes(id){ const h=heroById(id); if(!h||h.work||UI.heroAsk!==id||G.gold<dismissCost(h))return; UI.heroAsk=null;
  const cost=dismissCost(h); G.gold-=cost; G.roster=G.roster.filter(x=>x.id!==id); bookNote('left',{n:h.name});
  SFX.creak(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${Tx('{h} leaves the village',heroT(h))}`); }
+ toast(`−${gFmt(cost)} · ${Tx('{h} leaves the village',heroT(h))}`); }
 /** Price of shuffling this week's arrivals: rises with every shuffle in the week, resets with the week. */
 const shuffleCost=()=>TUNE.shop.shuffleStep*((G.coachRolls||0)+1);
 /** Pay to send the coach away and have a fresh set of arrivals roll at once. */
 function shuffleCoach(){ const cost=shuffleCost(); if(!(G.village&&G.village.houses&&G.village.houses.coach)||G.gold<cost)return;
  G.gold-=cost; G.coachRolls=(G.coachRolls||0)+1; G.coach=[]; refreshCoach(); SFX.bell(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${Tx('new arrivals step off the coach')}`); }
+ toast(`−${gFmt(cost)} · ${Tx('new recruits step off the coach')}`); }
 function rosterLine(){ const names={};
  G.roster.forEach(h=>{ const n=CLASSES[h.cls].name; names[n]=(names[n]||0)+1; });
  const have=Object.entries(names).map(([n,c])=>n+(c>1?' ×'+c:'')).join(', ');
@@ -102,7 +102,7 @@ function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.
  G.coach.splice(i,1); UI.coachHero=(G.coach[i]||G.coach[i-1]||{}).id; UI.coachOpen=false; // the next one off the coach; a phone: the list
  G.gold-=cost; G.roster.push(h); bookNote('hire',{n:h.name,c:h.cls});
  const gift=visitGift(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
- toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
+ toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${gFmt(cost)} · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
   +(gift?' · '+Tx('the widow’s gift: a +{n} weapon',{n:gift}):'')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, pickSkill, shuffleCoach,

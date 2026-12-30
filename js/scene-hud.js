@@ -158,7 +158,7 @@ function countTo(el,to,fmt){ if(!el)return;
   set(Math.round(from+(to-from)*k)); COUNTERS.set(el,requestAnimationFrame(tick)); };
  COUNTERS.set(el,requestAnimationFrame(tick)); }
 /** Gold in the bar stays short: 12.3k from 10000. */
-function fmtGold(n){ return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n); }
+function fmtGold(n){ return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':numT(n); }
 function toggleLoot(){ roadPanel('lootOpen'); }
 /** Spoils panel: the map dialog's frame (title, intro, picture, the cost of leaving last). */
 function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
@@ -173,7 +173,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
   :`<p class="small lt-empty">${Tx('No trinkets yet. Curios, stashes and won fights may hold one.')}</p>`;
  mm.innerHTML=`${uiHead(Tx('What you carry'),{x:'toggleLoot',tip:Tx('Close (I)')})}
   <p class="small map-intro">${Tx('Your spoils and what is left of your supplies.')}</p>
-  <div class="lt-gold"><span aria-hidden="true">●</span>${EXP.gold.toLocaleString('en-US')}<small>${Tx('gold')}</small></div>
+  <div class="lt-gold"><span aria-hidden="true">●</span>${numT(EXP.gold)}<small>${Tx('gold')}</small></div>
   <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${
    mission().objective==='gather'?med('✦',EXP.relics||0,Tx('Relics')):''}</div>
   ${last}

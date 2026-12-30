@@ -69,7 +69,9 @@ const BAR_ICONS={
    status line (aria-live) that never takes focus. */
 function popRes(...keys){ UI.pop=UI.pop||{}; keys.forEach(k=>UI.pop[k]=1); }
 let _toastT=0;
-function toast(msg){ let el=$('#toast');
+/** What the message strip says ends like a sentence, whoever wrote it: a full stop where there is no mark yet. */
+const endStop=s=>/[\p{L}\p{N}%)]$/u.test(String(s).replace(/(<[^>]+>|\s)+$/,''))?s+'.':s;
+function toast(msg){ let el=$('#toast'); msg=endStop(msg);
  // an expedition has its own panel for this
  if(UI.screen==='expedition'&&$('#msg')&&!scene().ended&&!$('#modal-root .modal')){ msgNote(esc(msg)); return; }
  if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
@@ -178,7 +180,7 @@ const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5
 const resIcon=k=>`<svg class="res-i" viewBox="0 0 10 10" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="${RES_ICON[k]}"/></svg>`;
 /** Gold, crests and busts as the top bar shows them; `pp` = the ones that just changed (they pop). */
 function resHTML(pp){ const one=(cls,k,pop,n,word)=>
-  `<span class="${cls}${pop?' pop':''}">${resIcon(k)}<b>${n}</b><span class="rl"> ${word}</span></span>`;
+  `<span class="${cls}${pop?' pop':''}">${resIcon(k)}<b>${numT(n)}</b><span class="rl"> ${word}</span></span>`;
  return `<div class="res">${one('coin','gold',pp.gold,G.gold,Tx('gold'))}
  ${one('crest','crest',pp.crests,G.crests,Txn(G.crests,'crest','crests'))}${
    one('bust','bust',pp.busts,G.busts,Txn(G.busts,'bust','busts'))}</div>`; }
@@ -213,7 +215,7 @@ function uiHead(title,o={}){ const x=o.x===undefined?'closeModal':o.x;
   o.more?`<div class="win-more">${o.more}</div>`:''}${x?uiX(x,x==='closeModal'?'modal-x':'',o.tip):''}</header>`; }
 function topbar(){ const pp=UI.pop||{}; UI.pop={};
  // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)
- const wide=(settings().text||1)>1.15||`${G.week}${G.gold}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;
+ const wide=(settings().text||1)>1.15||`${G.week}${numT(G.gold)}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;
  return `<div class="topbar${wide?' tb-wide':''}"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
  <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
  ${resHTML(pp)}</div>

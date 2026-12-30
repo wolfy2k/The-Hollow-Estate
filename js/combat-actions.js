@@ -99,7 +99,7 @@ function fleeGoldLoss(gold){ const T=TUNE.exterior,have=Math.max(0,Math.round(go
  *  returns the message suffix. */
 function fleeCost(){ const T=TUNE.exterior,g=fleeGoldLoss(EXP.gold),l=Math.min(Math.round(EXP.torch),T.fleeTorch);
  EXP.gold-=g; EXP.torch=clamp(EXP.torch-l,0,100);
- return g||l?` ${Tx('Dropped {x} on the run.',{x:listAnd([g?g+'g':'',l?Tx('{l} light',{l}):''].filter(Boolean))})}`:''; }
+ return g||l?` ${Tx('Dropped {x} on the run.',{x:listAnd([g?gFmt(g):'',l?Tx('{l} light',{l}):''].filter(Boolean))})}`:''; }
 /** The room the party falls back to from fight C: the one it came from (on the road the last signpost); null: there is none. */
 function fleeBack(C){ const r=EXP.map.rooms[C.roomId]; if(isExterior())return r.parent>=0?r.parent:null;
  return EXP.map.adj[r.id].includes(EXP.prevRoom)?EXP.prevRoom:null; }
@@ -127,7 +127,7 @@ function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
   Tx('You drop {pct2}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light, and every hero takes +{stress} stress.',
    {pct2:pct(T.fleeGoldDrop),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,stress:B.fleeStressOk}),
   C.roadAmbush?'':Tx('The foes hold their ground and heal {pct}% of their HP.',{pct:pct(B.fledHeal)}),
-  Tx('A failed try costs the turn and +{stress} stress.',{stress:B.fleeStressFail})].filter(Boolean).join(' '),fleeCombat); }
+  Tx('A failed try costs the turn and +{stress} stress.',{stress:B.fleeStressFail})].filter(Boolean).join(' '),fleeCombat,Tx('Flee')); }
 async function fleeCombat(){ const C=EXP.combat,s=scene(),exp=EXP;
  if(!C||C.phase!=='player'||isBossFight())return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD(); recDeed('x',1);

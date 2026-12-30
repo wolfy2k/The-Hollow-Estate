@@ -82,7 +82,7 @@ function exteriorRoomFlavor(r){
 function extStepTorch(){
  EXP.torch=clamp(EXP.torch-RI(...TUNE.exterior.torchStep)-(EXP.escort?EXP.escort.light:0),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
-   Tx('The lantern is fading. In the dark, signposts tell less and stress gathers on the way. Burn Oil any time.'));
+   Tx('The lantern is fading. In the dark, signposts tell less and stress gathers on the way. Burn oil any time.'));
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  updateHUD();
 }
