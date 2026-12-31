@@ -99,7 +99,10 @@
     await meet('surgeon'); EXP.gold = peoplePrice(TUNE.people.surgeon.bandage); if (personOpts('surgeon').filter(o => !o.why).length !== 2) return 'a bandage one can pay hides the free cure';
     await meet('charcoal'); EXP.prov.oil = PROVISIONS.oil.max; if (personOpts('charcoal').some(o => !o.why)) return 'she sells oil into a full pack';
     await meet('surgeon'); partyHeroes()[2].hp = maxHp(partyHeroes()[2]); const n = EXP.prov.bandage; personTake(0);
-    return EXP.prov.bandage === n + 1 || 'with nobody hurt he sells no bandage';
+    if (EXP.prov.bandage !== n + 1) return 'with nobody hurt he sells no bandage';
+    const sells = have => { EXP.prov.bandage = have; return !surgeonSale(1).why; }, max = PROVISIONS.bandage.max, h = G.roster.find(x => !EXP.party.includes(x.id)) || G.roster[G.roster.push(newHero('knight')) - 1], was = h.work;
+    h.work = null; if (sells(max) || !sells(max - 1)) return 'the surgeon does not keep to the pack limit';
+    h.work = 'lodge'; const ok = sells(max) && !sells(packMax('bandage')); h.work = was; return ok || 'with a hunter at the lodge the surgeon does not fill the bigger pack';
   }
 
   /** What they leave behind: the messenger costs light and pays at the camp, the soldier weakens the foes, the map holds for the next

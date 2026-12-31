@@ -214,11 +214,15 @@
     finally { [T.trapChance, T.hungerMax] = was; }
     return true;
   }
-  /** A bandage heals what it says, whoever ties it. */
+  /** A bandage heals what it says in the fight and in the shop, whoever ties it, and never over the full HP. */
   async function bandageCheck() {
     await toCombat({ cls: 'nun,cantor,witch,knight' }); await waitFor(() => { const u = activeUnit(); return EXP.combat && EXP.combat.phase === 'player' && !!u && u.side === 'hero'; }, 8000);
-    const u = activeUnit(); u.hero.skill = 7; for (let i = 0; i < 60; i++) for (const k of ['bandage', 'antivenom']) { EXP.combat.provUsed = false; EXP.prov[k] = 1; EXP.prov[k === 'bandage' ? 'antivenom' : 'bandage'] = 0; u.hp = 5; combatProv(k);
-      if (u.hp < 7 || u.hp > 9) return `${k}: says 2–4 HP, heals ${u.hp - 5}`; }
+    const u = activeUnit(); u.hero.skill = 7; const top = u.maxHp;
+    for (const max of [25, 38, 74]) for (const k of ['bandage', 'antivenom']) { const use = hp => { EXP.combat.provUsed = false; EXP.prov[k] = 1; EXP.prov[k === 'bandage' ? 'antivenom' : 'bandage'] = 0; u.maxHp = max; u.hp = hp;
+      const it = combatProvs(u, EXP.combat).find(x => x[0] === k), n = +/(\d+) HP/.exec(it[2])[1]; combatProv(k); return n; };
+      const n = use(5), pct = +/(\d+)% of max HP/.exec(PROVISIONS[k].d)[1]; if (u.hp !== 5 + n) return `${k}: says ${n} HP, heals ${u.hp - 5}`;
+      if (n !== Math.round(max * pct / 100)) return `${k}: the shop says ${pct}% of ${max}, the fight ${n}`; use(max - 1); if (u.hp !== max) return `${k}: ${u.hp} of ${max} HP`; }
+    u.maxHp = top; u.hp = Math.min(u.hp, top);
     return true;
   }
 
