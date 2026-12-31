@@ -211,11 +211,15 @@ function fitLesson(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.gea
 /** How much a won fight in room r teaches this party (easy fights little, hard ones more). */
 function fightLesson(r){ const hs=(EXP&&EXP.party||[]).map(id=>heroById(id)).filter(Boolean); if(!hs.length)return 1;
  return fitLesson(isExterior()?fitAgainst(extScale(r.depth||0),hs,roadBoardWeight(r))
-  :r.type==='boss'?partyFit(mission(),EXP.party):EXP.locScale?fitAgainst(EXP.locScale,hs):null); }
+  :r.type==='boss'?partyFit(mission(),EXP.party):EXP.locScale?fitAgainst(roomScale(),hs):null); }
 /** How much harder a boss or captors room is than a normal room: its foes' HP x mean damage (mean of each foeMix pool). */
 function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);
  return Math.pow(raw/F.setRef,F.setExp); }
+/** The scale of the foes in the place the party is in (EXP.locScale); in a rescue every room takes the captors'
+    shares of it (bossShares). The fight (foeScaleFor) and its XP (fightLesson) both read it here. */
+function roomScale(){ const s=EXP.locScale; if(!s||mission().objective!=='captive')return s;
+ const b=bossShares(mission()); return {...s,hp:1+(s.hp-1)*b.hp,dmg:1+(s.dmg-1)*b.dmg}; }
 /** The shares of its location's scale a set piece takes (a boss: all of it): {hp,dmg} in the fight, `fit` in the Fit word. */
 function bossShares(m){ const T=TUNE.locations,b=m.objective==='boss'?1:T.bossShare;
  return T.captorsOwn[m.id]||{hp:b,dmg:b,fit:b}; }

@@ -26,6 +26,8 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2026-12-31 · **XP v běžných místnostech záchran podle skutečné síly nepřátel** (`roomScale`; dřív podle celé síly questu). Za výhru a hrdinu nejvýš o 0,35 XP jinak: The Chained Guest, The Last Shift a The Hermit’s Cell učí méně, Bridewell a Cold Keep víc, Toll Gaol stejně.
+  Kampaně 80 týdnů, stejné seedy, bez opravy → s ní: Hráč (39 dvojic) Krakonoš medián 46 → 46, první Level 6 29 → 29; Slabší (321 dvojic) Krakonoš padl v 132 → 146 kampaních, týden o 0,7 dřív [−1,8; 0,5], padlých o 0,4 méně [−0,7; −0,1]: v mezích náhody nebo zanedbatelné.
 - 2026-12-31 · **Obvaz a protijed léčí přesně 2–4 HP**, jak se o nich píše (dřív k tomu připočítaly výcvik a trinkety hrdiny, nejvýš o 1–2 HP víc). Neměřeno, dopad zanedbatelný.
 - 2026-12-30 · **Superiorové a o 15 % silnější strašící nepřátelé** (`TUNE.superior`, `SUPERIORS`, `docs/DESIGN-FOES.md`). `npm run sim -- fun`, 120 nových kampaní na hráče (seedy od 7101, 7301, 7501), dnešní hra → se superiory:
   lehké souboje mezi Perkmistrem a Krakonošem neopatrný 59 % → 53 %, silný 61 % → 54 %; na začátku 57 → 55 a 59 → 56. Krakonoš padl neopatrnému v 75 → 72 kampaních ze 120, silnému v 109 → 113; mediány týdne podle seedů 49–51 → 47–49 a 42–43 → 41–43.

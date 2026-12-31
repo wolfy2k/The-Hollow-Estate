@@ -59,13 +59,10 @@ function unitStats(u){ let base;
  return base; }
 /** What a soldier left of the damage of the foes in this fight (Room.eased; an ambush on the way is none of his). */
 function foesEased(){ const C=EXP.combat; return C&&!C.roadAmbush&&EXP.map.rooms[C.roomId].eased||1; }
-/** Foe scale ({hp,dmg}) for one enemy kind: the road's depth scale, a location mission's scale (EXP.locScale, the captors
-    of a rescue take bossShares of it), or null = the mission-tier rules. */
+/** Foe scale ({hp,dmg}) for one enemy kind: the road's depth scale, a location mission's scale (roomScale), or null = the mission-tier rules. */
 function foeScaleFor(e){
  if(isExterior())return e.boss?null:foeSkilled(extFoeScale(),extLevel(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth));
- const s=EXP.locScale; if(!s)return null;
- if(mission().objective!=='captive')return foeSkilled(s,s.camp); // a boss like his escort: what makes him one are his own HP and damage
- const b=bossShares(mission()); return foeSkilled({hp:1+(s.hp-1)*b.hp,dmg:1+(s.dmg-1)*b.dmg},s.camp); }
+ const s=roomScale(); return s?foeSkilled(s,s.camp):null; } // a boss like his escort: what makes him one are his own HP and damage
 /** How much longer ordinary foes last (TUNE.combat.sturdy). */
 function foeSturdy(){ const r=EXP.map.rooms[EXP.room],T=TUNE.combat.sturdy; if(r&&r.type==='boss')return 1;
  return 1+((isExterior()?T.road:T.location)-1)*clamp(foeLevel()/T.fullCamp,0,1); }

@@ -186,7 +186,7 @@ Raising the Stagecoach brings the first ones at once; rebuilding it does not bri
 
 ## 8. Levels and gear
 **XP comes home with the hero**: it is counted when an expedition ends, the same for every survivor (`expeditionXp`):
-- each won fight: `expedition.xpPerWin` × its lesson. The lesson is how hard the fight was for this party by gear and level alone (`fightLesson`, `fitLesson`: (Fit ÷ `locations.fit.xpAt`) to the power `locations.fit.xpExp`, from `locations.fit.xpMin` to `locations.fit.xpMax`). In the ordinary rooms of a rescue it is measured at the quest's whole scale, though the foes there have another (chapter 21). Easy fights teach almost nothing;
+- each won fight: `expedition.xpPerWin` × its lesson. The lesson is how hard the fight was for this party by gear and level alone (`fightLesson`, `fitLesson`: (Fit ÷ `locations.fit.xpAt`) to the power `locations.fit.xpExp`, from `locations.fit.xpMin` to `locations.fit.xpMax`). It is measured at the scale the foes of that room have, in a rescue too (`roomScale`, chapter 21). Easy fights teach almost nothing;
 - a trip that ends well: `expedition.xpWin`: a quest completed, or Ride home from a camp after at least one crossroads. Not with the flare, not on a retreat (the XP of the fights stays);
 - a boss beaten for the first time: `expedition.xpBoss`;
 - the sum of the fights is rounded, then these are added.
@@ -551,7 +551,7 @@ Where none of its skills reaches, a foe strikes a Weak Blow at one of the front 
 
 **Bosses:** never fled from, no big attacks, no sturdiness. Each does one thing when at half HP (`bossTurn`, `BOSS_ACTS`): the **Steward** only speaks; the **Perkmistr** puts out the lamps: light falls to 24, oil relights it; **Krakonoš** throws your party into another order.
 
-**Code:** `makeEnemyUnit` `foeScaleFor` `foeSkilled` `foeSturdy` `bossShares` `enemyComposition` `locationComposition` `bossComposition` `foeChoice` `foeAim` `foeWaste` `foeWeakBlow` `foeTarget` `plainIntent` `intentOf` `omenPlan` `omenTurn` `omenSkill` `omenStrike` `omenBreak` `omenOpen` `omenLost` `omenFair` `supRise` `supMake` `supBeaten` `bossTurn` `shuffleParty`
+**Code:** `makeEnemyUnit` `foeScaleFor` `foeSkilled` `foeSturdy` `roomScale` `bossShares` `enemyComposition` `locationComposition` `bossComposition` `foeChoice` `foeAim` `foeWaste` `foeWeakBlow` `foeTarget` `plainIntent` `intentOf` `omenPlan` `omenTurn` `omenSkill` `omenStrike` `omenBreak` `omenOpen` `omenLost` `omenFair` `supRise` `supMake` `supBeaten` `bossTurn` `shuffleParty`
 
 ## 22. Death
 **Death's Door** (`damageUnit`): at 0 HP a hero does not die but stands at Death's Door, `stress.ddEntry` stress, and fights on as before. From then on every blow that hurts kills with `stress.ddDeathHit` %, each tick of bleeding or blight with `stress.ddDeathDot` %. A `ward` cannot die.
