@@ -67,13 +67,13 @@ Gate, Notices, Settings, help) fills the height between them, on every device. O
 **One thing at a time.** `modal()` itself puts away whatever else is open (`villageAlone`: the board, Build mode; `roadPanelsOff`: map, lantern,
 pack, "Retreat?"), so an opener never closes anything by hand; a small question (`confirmModal`) keeps Build mode under it. A panel of the road
 opens through `roadPanel(k)`. The phone's Back closes what is open, step by step, before it asks about leaving the game.
-**Exception, a computer** (`boardBeside`, 1200 px and wider): the Notice Board stays open at the side while houses, Roster, Build or Settings
+**Exception, a computer** (`boardBeside`, 1200 px and wider, and wider than high): the Notice Board stays open at the side while houses, Roster, Build or Settings
 stand beside it, until the player closes it; only the Road Gate (same quests, whole width) takes its place. The board is then a column of the same frame at the right edge.
 
 ## Spacing and sizes
 - Everything in a window starts and ends `--mp` from its edge; no 2 px extras. Buttons in a row are `size:'sm'`; a full-width button is plain. The button of a row stands at its **right** end, also when it
   wraps under the words.
-- Sections of a long page or panel: **one heading** (`.emb-sec`, `.hp-h`, `.vb-sec`, `.arch-h`, `.lt-head`, `.store-head`: one rule in `css/base.css`): gold, 17 px, a hairline **above** it, never one below. The names of the things in the section (a hero, a quest, a supply, a trinket) are white; only an offer that is its own button has a gold name.
+- Sections of a long page or panel: **one heading** (`.emb-sec`, `.hp-h`, `.vb-sec`, `.arch-h`, `.lt-head`, `.store-head`, `.shop-split h3`: one rule in `css/base.css`): gold, 17 px, a hairline **above** it, never one below. The names of the things in the section (a hero, a quest, a supply, a trinket) are white; only an offer that is its own button has a gold name.
 - A list to press (Roster, Stagecoach, Archive, "Needs you now"): a hairline between the rows, from edge to edge of the text, and `›` where the row leads to a page of its own. A hero in a list has a 40 × 52 portrait.
 - Amounts of gold are set in the text face, amber, with a small g (`gFmt`); Cinzel only on the label of a button. The purse is white beside its coin, the same in the village and on an expedition.
 - What unfolds in place says so with a word and the arrow (`barIcon('unfold')`).
