@@ -73,7 +73,9 @@ const GEN = {
     const kinds = { wind: 'winds up', hunt: 'hunts', dread: 'frightens', drag: 'drags' }, all = get('WIND_ALL'), kindOf = get('FOE_KIND');
     const X = TUNE.exterior, L = get('LOCATIONS'), in_ = (o, k) => JSON.stringify(o ?? '').includes(`"${k}"`);
     const estate = [1, 2, 3].map(t => w.run(`estateFoes(${t})`));
-    const where = k => [...(X.comp.some(r => in_(r.pool, k)) ? ['road'] : []), ...new Set(X.regions.filter(r => in_(r.pool, k)).map(r => `${r.id} ${r.from}`)),
+    // the two that lead a heavy group on the road and in the estate, and the Alpha of the hunt, are named in the code (extComposition, enemyComposition, huntComposition)
+    const led = { knight: ['road (leads heavy groups)', 'The Hollow Estate (the same)'], revenant: ['road (leads heavy groups)', 'The Hollow Estate (the same)'], alpha: ['`wolfroad`'] };
+    const where = k => [...(led[k] || []), ...(X.comp.some(r => in_(r.pool, k)) ? ['road'] : []), ...new Set(X.regions.filter(r => in_(r.pool, k)).map(r => `${r.id} ${r.from}`)),
       ...L.filter(l => l.id === 'estate' ? in_(estate, k) : in_(l.foes, k) || in_(l.heavy, k)).map(l => l.n),
       ...get('MISSIONS').filter(m => in_([m.foes, m.foeMix], k)).map(m => `\`${m.id}\``)].join(', ') || '–';
     const span = a => a.length > 1 ? `${a[0]}-${a.at(-1)}` : `${a[0]}`, to = { allE: 'all', allA: 'its side', self: 'itself', ally: 'a comrade' };

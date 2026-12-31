@@ -36,7 +36,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/hub-roster.js (113) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 - js/hub-town.js (174) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
 - js/hub-works.js (162) Rules of the worksites outside the village (docs/RULES.md 5): the Hunter's lodge, the Gold mine and the Veterans' camp (three sites, two plots), building and moving them, who may work …
-- js/village-state.js (177) Map village (the village screen): which house stands where on the build grid, plans, build/demolish rules, subtitles on the houses.
+- js/village-state.js (178) Map village (the village screen): which house stands where on the build grid, plans, build/demolish rules, subtitles on the houses.
 - js/village-job.js (102) The builders: one job at a time, a paid house, the next level of a standing one, or a worksite.
 - js/village-visit.js (249) Visits (owner 2026-12-24): after about every other return somebody waits in the village with a choice of two.
 - js/village-visit-cause.js (193) Visitors with a reason (owner 2026-12-30): they come because of what happened on the road, not by turn.
@@ -222,4 +222,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:858 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:868 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 28315 lines in 184 files.
+Total JS: 28316 lines in 184 files.

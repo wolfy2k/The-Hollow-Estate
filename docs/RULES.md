@@ -30,7 +30,7 @@ Levels are the ones on screen (Level 1 to 6); the code counts them from 0 (`h.le
 | Places, quests, prisons, seals, rewards | 18 Places and quests |
 | Rooms, traps, hunger, the Summit | 19 Inside a place |
 | Turns, hits, damage, bleeding, fleeing | 20 Fights |
-| How foes choose, big attacks, strength of foes, bosses | 21 Foes |
+| How foes choose, big attacks, superiors, strength of foes, bosses | 21 Foes |
 | Death's Door, dying | 22 Death |
 | Going home, retreat, flare, losing the party, what is counted at the end | 23 Coming home |
 | Saving | 24 Saving |
@@ -315,7 +315,7 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 
 **It is filled:**
 - **Lantern Oil**: `TUNE.torch.oilGain=25`, anywhere and at any time, also in a fight (once a turn, free; `pourOil`; on the road too: `torch.oilOnRoad`);
-- **a camp fire**: `exterior.restTorchGain`, or up to `exterior.restTorchFloor` if that is more, so it only brings a dark lantern back to Dim (`restLightAfter`); **a rest room** in a place: `expedition.restTorchGain`; a lean-to nothing.
+- **a camp fire**: `exterior.restTorchGain`, or up to `exterior.restTorchFloor` if that is more, so a nearly dead lantern comes back to Dim and no further (`restLightAfter`); **a rest room** in a place: `expedition.restTorchGain`; a lean-to nothing.
 
 **In practice:** about five crossroads take a full lantern to Dim, and the calm way to the next camp is `exterior.campGap` long. One oil a stretch keeps only the first stretch Bright; over a whole trip it takes two a stretch, with a rest at every camp (calculated over five stretches, 2026-12-31: with one oil the third stretch is below Bright at 83 % of its crossroads, with two at 2 %).
 
@@ -328,13 +328,13 @@ Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs 
 
 | | What it does | Where |
 |---|---|---|
-| **Rations** | a meal: every hero 3 to 6 HP and −5 stress (`eatFood`) | inside places at any time but in a fight; on the road only at a camp. Hunger (chapter 19) and some people take them too |
+| **Rations** | a meal: every hero 3 to 6 HP and −5 stress (`eatFood`) | inside places at any time but in a fight; on the road only at a camp. Hunger (chapter 19), one curio and some people take them too |
 | **Lantern Oil** | `torch.oilGain` light | anywhere, also in a fight; some curios and people take it |
-| **Bandages** | ends bleeding, heals 2 to 4 HP; also only to heal | in a fight, for the acting hero (`combatProv`) |
+| **Bandages** | ends bleeding, heals 2 to 4 HP; also only to heal | in a fight, for the acting hero (`combatProv`); one curio and the Wounded traveller take one too |
 | **Antivenom** | ends blight, heals 2 to 4 HP; only to heal when no bandage is left | the same |
 | **Skeleton Key** | opens locked curios safely | curios |
 | **Shovel** | digs out buried ones | curios |
-| **Signal Flare** | calls the carriage: home with everything carried | only on the road, at a quiet crossroads (chapter 23); it cannot be packed for a place |
+| **Signal Flare** | calls the carriage: home with everything carried | only on the road, at a quiet crossroads past the village edge (chapter 23); it cannot be packed for a place |
 
 One thing a turn may be used in a fight, and it does not take the turn. What is left goes back to the store at the end; above the store's limit it is lost (`returnPack`). A lost party loses the pack. More bandages and antivenom with a worker at the Hunter’s Lodge.
 
@@ -342,7 +342,7 @@ One thing a turn may be used in a fight, and it does not take the turn. What is 
 
 ## 14. Setting out
 At the **Road Gate** you choose where, whom and what (`startExpedition`):
-- **Where:** the Mountain Road from the village edge or any camp ever reached (the best one is offered first; `startCampChoice`), or a posted quest of a discovered place. A camp's sign is a door too: from the road straight into the place (`enterGate`): the road trip ends first as if you rode home (chapter 23: spoils banked, XP, the week passes, unless the trip was idle), then the same party goes in with what is left in the pack and a full lantern. It must be four.
+- **Where:** the Mountain Road from the village edge or any camp ever reached (the best one is offered first; `startCampChoice`), or a posted quest of a discovered place. A camp's sign is a door too: from the road straight into the place (`enterGate`): the road trip ends first as if you rode home (chapter 23: spoils banked, XP, the week passes, unless the trip was idle), then the same party goes in with what is left in the pack (the flare goes home) and a full lantern. It must be four.
 - **Whom:** exactly four ready heroes. Rank 1 is the front. Ready parties (`partyPresets`): **Last** (the party of the last trip), **Strongest** (levels and gear), **Rested** (the same, but stress weighs heavily: every 25 as much as 2.5 levels). Both first look for somebody for every rank, then for a healer who is not more than about two levels weaker (`bestFour`); **Best ranks** puts the four where most of their skills work (`bestPartyOrder`). The line-up is remembered.
 - **What:** the pack is filled to the limit at first (**All that fits**); **Suggested** takes `shop.restock` (`suggestedProv`), **None** leaves all at home. Setting out without provisions is allowed.
 
@@ -365,8 +365,8 @@ It does not know training, trinkets, quirks, the classes or the two additions to
 - **Crossings** lead from one to the other (each possible one with `exterior.paths.cross`, at least one; `crossWays`).
 - **Turnings**: none, one or two (`exterior.paths.turnings`), at most one on each way (on the short way only between two fights): one crossroads more, for a stash or a lean-to (`exterior.paths.leanTo`), then back on the same way (`addTurnings`).
 
-**Boards** say what stands there: ⚔ to ⚔⚔⚔ foes (Weak, Foes, Hard), a find, a person, a quiet track, a camp. How much is readable depends on light (chapter 12). Swords are the size of the group: foes more or fewer (`exterior.threat.foesAdj`), their HP (`exterior.threat.hp`; `threatHpMul`), extra purses (`exterior.threat.bonusLoot`),
-and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` heirlooms for sure. The Fit word beside them is for *your* party.
+**Boards** say what stands there: ⚔ to ⚔⚔⚔ foes, a find, a person, a quiet track, a camp. How much is readable depends on light (chapter 12): from Bright up the Fit word for *your* party as it is now and the gold stand beside the swords, in Dim light only Weak foes, Foes or Hard foes. Swords are the size of the group: foes more or fewer (`exterior.threat.foesAdj`), their HP (`exterior.threat.hp`; `threatHpMul`), extra purses (`exterior.threat.bonusLoot`),
+and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` sure rolls for heirlooms (1 or 2 pieces each).
 
 **On the way** between two crossroads one of two things may happen: an **ambush**, at most one planned per stretch (`exterior.ambushChance`; never next to a signpost fight, into a turning or a camp; `planAmbush`, `isAmbushLeg`), or else a roadside find (`exterior.roadCurioChance`).
 An ambush is a normal group (⚔⚔) without extra purses.
@@ -375,7 +375,7 @@ An ambush is a normal group (⚔⚔) without extra purses.
 At a camp: rest once (chapter 17; not at the one you started from), eat, march on, go into a place, or **Ride home** by carriage with everything. The road's only free way home.
 
 **One trip is at most** `exterior.runCamps` camps long: at the last one the road is closed for this trip and the carriage waits (`runLastCamp`). Next time you may start there: any camp ever reached is a start.
-The crossroads you set out from is kept until you walk it, so turning back does not roll a new one (`departureMap`).
+The stretch you set out into is kept until a trip that counts has walked it, so turning back does not roll a new one (`departureMap`; an idle trip hands it back).
 
 **Strength of the road** at camp c (`extScaleAt`), e = c up to `exterior.scale.knee`, above it each camp counts `exterior.scale.kneeRate`:
 foes' HP × (`exterior.scale.hpBase` + `exterior.scale.hpPerCamp` × e), damage × (`exterior.scale.dmgBase` + `exterior.scale.dmgPerCamp` × e), gold × (1 + `exterior.scale.lootPerCamp` × e). The level is the camp behind you. Two more things on top: chapter 21.
@@ -386,7 +386,7 @@ A heavy group (a revenant, about one time in three a knight, and two others) com
 **Code:** `layStretch` `crossWays` `addTurnings` `planAmbush` `isAmbushLeg` `rerollAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 
 ## 16. People and the wager
-**People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning or behind the foes (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices grow with the road's gold and are rounded to 5 (`peoplePrice`).
+**People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way among the foes: before, between or behind them (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices grow with the road's gold and are rounded to 5 (`peoplePrice`).
 The second column is always offered; the third only when you can pay nothing of the second.
 
 | Who | You give → you get | If you cannot |
@@ -407,7 +407,7 @@ The second column is always offered; the third only when you can pay nothing of 
 - **hard**: win a ⚔⚔⚔ fight before the camp, within `wager.hardMore` rounds more; one such board is then certain (`wagerHardBoard`);
 - **whole**: win a fight and reach the camp with nobody lost and everybody at `wager.hp` % HP or more, counted before resting.
 
-Fleeing from any fight loses it, so does the next camp or the end of the trip.
+It is lost by fleeing from any fight, as soon as its rounds run out, at the next camp (unless **whole** is won there) and at the end of the trip.
 
 **Code:** `PEOPLE` `placePerson` `personMoveIn` `peoplePrice` `openPath` `escortArrive` `lureAmbush` `openBasket` `surgeonOpts` `surgeonSale` `soldierAlt` `foesEase` `wagerRoll` `takeWager` `wagerSettle` `wagerWin` `wagerArrive` `wagerFail` `wagerLeave` `wagerHardBoard`
 
@@ -427,7 +427,7 @@ Fleeing from any fight loses it, so does the next camp or the end of the trip.
 | `stressHeal` | that hero −18 stress |
 | `beacon` | the weather cross burns (Summit, chapter 19) |
 
-**A stash** (`openTreasure`; strongroom, ore vault): always gold, a trinket with `expedition.treasureTrinketChance`, heirlooms: on the road `exterior.paths.stashHeirlooms` for sure, in places with `expedition.treasureHeirloomChance`.
+**A stash** (`openTreasure`; strongroom, ore vault): always gold, a trinket with `expedition.treasureTrinketChance`, heirlooms: on the road `exterior.paths.stashHeirlooms` sure rolls (1 or 2 pieces each), in places one roll with `expedition.treasureHeirloomChance`.
 On a **gather** quest every curio and stash also gives a relic, whatever else happens.
 
 **Gold is scaled** (`gainLoot`, `lootScale`): on the road by the camp; finds there pay only `exterior.findGoldMult` of it, because fights are to pay. In places by the quest's own camp × `locations.roomLoot`, big purses also by the quest's tier (`locations.tierLoot`).
@@ -472,7 +472,7 @@ When the goal is reached you may **Return in triumph** or go on for more spoils;
 
 ## 19. Inside a place
 **The map** (`genMap`) is drawn anew each time: as many rooms as the quest says, at most `expedition.maxDoors` ways on from each besides the way back. `expedition.foeRooms` of the rooms have foes (at least two rooms, whatever the size); then come two curios, then one stash, then **one rest room if a room is still left**; any others are empty. The boss or the captors sit in the farthest room.
-**So there is no rest room** in quests of up to 8 rooms, nor with a boss or captors in up to 10; a prison (5 rooms) has two fights, one curio and the captors, no stash and no rest. On the Summit the weather crosses take the place of curios and empty rooms.
+**So there is no rest room** in quests of up to 8 rooms, nor with a boss or captors in up to 10; a prison (5 rooms) has two fights, one curio and the captors, no stash and no rest. In the Summit's quest of the weather crosses (`kindle`) these take the place of curios and empty rooms.
 You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 
 **Each walk to a room**, new or old (`corridorEvent`): light burns, the dark brings stress (chapter 12), then one roll:
@@ -498,16 +498,15 @@ Entering a new room also scouts each neighbour with `expedition.roomScoutChance`
 **A blow** (`skillTarget`), in this order:
 1. **Hit**: skill's accuracy + own accuracy − target's dodge, between `combat.hitMin` and `combat.hitMax` %.
 2. **Crit**: skill's + own crit chance; certain against a foe that stands open. A crit multiplies damage by `TUNE.combat.critMult=1.5`.
-3. **Damage**: a roll in the attacker's range × the skill × damage bonuses × combos × mark × (1 − protection), at least 1; a block then takes `combat.blockMult` of it.
+3. **Damage**: a roll in the attacker's range × the skill × damage bonuses × combos × mark × (1 − protection), at least 1; a block then lets only `combat.blockMult` of it through, at least 1.
 4. The skill's stress, then what it does besides (bleeding, stun, mark ...: chapter 9), then a riposte.
 
 A stun lasts one turn, then `combat.dazedRounds` rounds of being dazed, when no new stun takes. Bleeding and blight take no notice of protection or block.
 A hero's crit calms the party, a foe's frightens it (chapter 11).
 
 **Fleeing** (`fleeCombat`): not from bosses' and captors' rooms. It works with `TUNE.combat.fleeChance=0.65`, always the same.
-- Works: `combat.fleeStressOk` stress each; `exterior.fleeGoldDrop` of the carried gold, at least `exterior.fleeGoldMin`, stays behind (never more than you carry); `exterior.fleeTorch` light. You are back where you came from. The foes stay: the dead stay dead, the others keep their wounds but get back `combat.fledHeal` of their full HP, and a superior is still one (`foesKept`). An ambush is left behind, but another may come (`rerollAmbush`).
+- Works: `combat.fleeStressOk` stress each; `exterior.fleeGoldDrop` of the carried gold, at least `exterior.fleeGoldMin`, stays behind (never more than you carry); `exterior.fleeTorch` light. An open wager is lost. You are back where you came from. The foes stay: the dead stay dead, the others keep their wounds but get back `combat.fledHeal` of their full HP, and a superior is still one (`foesKept`). An ambush is left behind, but another may come (`rerollAmbush`).
 - Fails: the turn is lost, `combat.fleeStressFail` stress each.
-- A wager is lost.
 
 **Winning** (`combatVictory`, `victorySpoils`): −`expedition.victoryStressHeal` stress for all, XP to bring home (chapter 8), a purse of gold and, for fights on signposts of the road, small ones by the board's swords (chapter 15), heirlooms with `expedition.victoryHeirloomChance` (× `locations.heirloomMult` in places), a trinket with `expedition.victoryTrinketChance`. HP stay as they are, unless a superior was beaten (chapter 21).
 **Losing** means everybody is dead (chapter 22).
@@ -527,9 +526,9 @@ Foes have resistances of 30 to bleeding and blight, their own to stun. They feel
 **What they do, outside bosses' rooms** (`foeChoice`, `foeAim`): not the same skill twice in a row, nor one that would do nothing new, while there is another. A single blow falls:
 - on the hero who taunts; a guard steps in for the guarded one;
 - else, with `combat.foeKindFocus`, frighteners on the most stressed and hunters on a marked, else the worst wounded hero; all others do the same as hunters, but only with `combat.enemyFocusChance`;
-- else on anybody in reach. Before all this, heroes on whom the skill's bleeding, blight, stun, mark or weakening already lies are left out while there are others (`foeWaste`). A hero at Death's Door is never chosen on purpose, only by chance.
+- else on anybody in reach. Unless somebody taunts, heroes on whom the skill's bleeding, blight, stun, mark or weakening already lies are left out while there are others (`foeWaste`). A hero at Death's Door is never chosen on purpose, only by chance.
 
-Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank towards its place (`foeWeakBlow`). Bosses, captors and the White Alpha choose freely, and show what they mean to do (`plainIntent`, `intentOf`).
+Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank towards its place (`foeWeakBlow`). Foes in the rooms of bosses and captors, and the White Alpha everywhere, choose their skill freely and show what they mean to do (`plainIntent`, `intentOf`). Whom they hit: taunt and guard hold here too; else with `combat.enemyFocusChance` a marked hero or the one with the fewest HP, also one at Death's Door; else anybody.
 
 **Big attacks** (owner 2026-12-24). Four kinds by foe (`FOE_KINDS`), each from its camp on (`omen.from`):
 
@@ -540,7 +539,7 @@ Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank 
 | **frightens** `dread` | the most stressed | `omen.dread` stress, × `omen.dreadDmg` damage | a hero with `omen.dreadAt` stress |
 | **drags** `drag` | who loses most by it | × `omen.drag`, `omen.dragStress` stress, thrown to the other end of the line | three heroes or more, and it costs skills |
 
-- With `omen.chance` a foe casts its **shadow** instead of attacking; the blow comes on its next turn, with accuracy `omen.acc` and crit `omen.crit`. At least one hero acts between (`omenFair`). One shadow at a time; the same foe not twice in a row; never in bosses' rooms; never at a hero at Death's Door.
+- With `omen.chance` a foe casts its **shadow** instead of attacking; the blow comes on its next turn, with accuracy `omen.acc` and crit `omen.crit`. At least one hero acts between (`omenFair`). One shadow at a time; the same foe not twice in a row; never in bosses' rooms; never aimed at a hero at Death's Door (but a heavy blow of `wind` hits one who stands in its way).
 - **Against it:** stun or kill the foe: the shadow breaks. Guard or taunt takes the blow for the one who is meant, but not a heavy blow of `wind`. Step out of the front two, block, heal, calm.
 - **Open:** a foe stunned under its shadow, or whose blow was caught by a guard or a taunt, or which a hero's skill moved (`open`), takes a sure crit from the next hero's blow that lands. Just killing it or stepping aside opens nothing.
 - If the one meant dies, the foe chooses another, who also gets a turn's warning, or the shadow fades (`omenLost`).
@@ -569,7 +568,7 @@ Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank 
 | How | When | What you keep | XP | Counts as done |
 |---|---|---|---|---|
 | **Ride home** (`showRideHome`) | at a camp | all | fights + the trip | yes, after one crossroads |
-| **Signal Flare** (`useFlare`) | at a quiet crossroads: no camp, no foes standing there | all | fights | yes, after one crossroads |
+| **Signal Flare** (`useFlare`) | at a quiet crossroads past the village edge: no camp, no foes standing there, no roadside encounter open | all | fights | yes, after one crossroads |
 | **Retreat** (`retreat`) | the road or a place, not in a fight, not at a camp | places all; the road `exterior.retreatGoldKeep` of the gold and everything else | fights | no |
 | **Return in triumph** | a quest's goal reached | all, and its reward | fights + the trip | yes |
 | **A boss or captors beaten** | at once | all, and the reward | fights + the trip | yes |
@@ -577,9 +576,9 @@ Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank 
 
 Retreat costs every hero `expedition.retreatStress` stress, also from an idle trip. On a road trip that ends with Ride home or a flare the way itself gives heirlooms (`exteriorDepthBonus`, chapter 2).
 
-**Then, in this order** (`finishExpedition`): the pack returns; reward; quests are posted; heroes get XP, perhaps a quirk, perhaps shake off an affliction; virtues end; everybody has full HP; stress stays. Then **the week passes** (chapter 1).
+**Then, in this order** (`finishExpedition`): the pack returns; reward; quests are posted; heroes get XP, perhaps a quirk, perhaps shake off an affliction (only below `stress.resolve`); virtues end; everybody has full HP; stress stays. Then **the week passes** (chapter 1).
 
-**An idle trip** (`tripWasIdle`): no fight, no gold, heirlooms, trinkets or XP to bring. Turning back or riding home from it passes **no week**, nothing is counted, the pack returns; so does a flare after at most one crossroads (`flareIsIdle`). It cannot be used to rest or to roll new things.
+**An idle trip** (`tripWasIdle`): no fight, no gold, heirlooms, trinkets or XP to bring. Turning back or riding home from it passes **no week**, nothing is counted, the pack returns; so does a flare after at most one crossroads (`flareIsIdle`). It heals nobody: wounds from traps or finds stay until a trip that counts. Virtues end, and what was used from the pack is gone. It cannot be used to rest or to roll new things.
 
 **Code:** `finishExpedition` `showRideHome` `finishRewards` `finishHeroRows` `finishIdleTrip` `tripWasIdle` `flareIsIdle` `retreat` `useFlare` `forfeitSpoils` `returnPack` `exteriorDepthBonus` `passWeek`
 
@@ -596,10 +595,10 @@ The game saves by itself, in the browser (`localStorage`); there is one campaign
 
 ## How this file stays right
 `npm run check` (also run before every deploy) holds this file against the game and fails when:
-1. a setting of `TUNE` is not named here (the few that only pace walking and animation are listed with a reason in `tools/rules.mjs`);
+1. a setting of `TUNE` is not named here (the few that change no rule, only how things move, look or are told, are listed with a reason in `tools/rules.mjs`);
 2. a function that changes gold, heirlooms, HP, stress, light, XP, quirks or trinkets is not named here;
-3. a kind of quest, curio outcome, skill effect, hero bonus, person, visitor, provision or worksite is not named here;
-4. a function named here is gone;
-5. **the code of a function named here has changed** since its chapter was last compared with it. `check` names the function and the chapter. Read the chapter, correct it if the rule changed, then run **`npm run rules`**, which notes the new code (`tools/rules-lock.json`). Never run it without reading: the lock is the proof that somebody did.
+3. a kind of quest, curio outcome, skill effect, hero bonus, person, visitor, house, provision or worksite is not named here;
+4. a function named here is gone, or one told of in the text stands on no **Code** line;
+5. **the code of a function named here has changed** since its chapter was last compared with it. `check` names the function and the chapter. Read the chapter, correct it if the rule changed, then run **`npm run rules`**, which notes the new code (`tools/rules-lock.json`). Never run it without reading: the lock is the proof that somebody did. In the deploy this one is only a note and stops nothing.
 
 A new rule: write it into its chapter with its function in the **Code** line, in the same commit. A rule belongs here and nowhere else; `DESIGN-*` says only why.

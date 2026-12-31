@@ -207,7 +207,7 @@ function helpFight(){ return [
      +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
      +'skills</b>. From <b>Level {l4}</b> it carries four and you choose two of them on the hero’s page; at Level {l5} a <b>master '
      +'skill</b> joins the choice (once per fight). '
-     +'◆ on a skill are the uses left in this fight; a number means rounds of rest. Skills that hit marked, stunned, '
+     +'A number with × on a skill is the uses left in this fight; a number alone means rounds of rest. Skills that hit marked, stunned, '
      +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)}),
    Tx('<b class="gold">Superiors</b> are foes a little stronger than their kind: bigger, darker, their name in amber. From Camp {from} on '
      +'one may stand among the others, more often the further you go. It casts its shadow more often; beat it and every hero gets back '

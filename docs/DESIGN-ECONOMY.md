@@ -4,8 +4,8 @@
 This file says what was decided, why, and what was tried and refused. Read it before changing a price or a house. A name such as `relief.tavern` is a setting (`npm run where -- relief.tavern`). Numbers here are decisions, measurements or history.
 
 ## 1. An empty village at the start
-- **Only the Road Gate stands.** The player tries Build without any risk, because Stagecoach and Supplies are free; the first paid house (Graveyard or Tavern) is earned on the road.
-- Little gold at the start on purpose: nobody can buy the houses before the first trip. No trinkets (there were two once).
+- **Only the Road Gate stands.** The player tries Build without any risk, because Stagecoach and Supplies are free.
+- Little gold at the start on purpose: enough for the usual pack and one of the cheapest houses, or for the Tavern with a thin pack. The dearer houses are earned on the road. No trinkets (there were two once).
 - Guidance: the opening window and the first steps (`js/village-guide.js`), then the advice of the Notice Board. Setting out with an empty store is allowed; the Road Gate shows the way to Supplies.
 - The Stagecoach brings this week's recruits as soon as it stands (2026-12-17), once a week (`G.coachWeek`), so pulling it down and putting it up does not roll new ones.
 
@@ -21,9 +21,9 @@ This file says what was decided, why, and what was tried and refused. Read it be
 ## 3. The ten houses
 No new houses are added; the owner's one exception was the Archive (2026-12-27). Each has one job that no other house has.
 - **Notice Board locks nothing.** Quests can be taken without it (that gate was removed). It lists only quests still to be won (owner 2026-12-26); a won one is repeated from the Road Gate, where its card says "Cleared".
-- **Tavern and Abbey**: a little cheaply and at once, or nearly all but the hero misses a trip. The Abbey is much dearer, but a little cheaper for each point of stress. **Keep this ratio** when tuning.
+- **Tavern and Abbey**: a little cheaply and at once, or nearly all but the hero misses a trip. The Abbey is much dearer, but about the same for each point of stress (a little cheaper while the houses have no upgrades). **Keep this ratio** when tuning.
   One hero may use the Tavern and then the Abbey in the same week.
-- **Blacksmith and Guild Hall really unlock** gear and training: without the house the rows are locked and say what to build. What heroes have stays when the house is pulled down.
+- **Blacksmith and Guild Hall really unlock** gear and training: without the house nothing can be bought; the hero page says that it is not built. What heroes have stays when the house is pulled down.
 - **Gear has an end** (`shop.gearCap`, owner 2026-12-22), so the last upgrades of the two houses have one too.
 - **Sanitarium** takes an affliction and leaves the rest of the stress to the Abbey. The player chooses which quirk goes.
 - **Archive** (owner 2026-12-27): it writes from the first week on, even if it does not stand; the house only opens the records. A page is paid once and gets dearer each week it stays unread; the running week is not for sale. Notes on foes are for reading, they change nothing in a fight. A foe nobody met is not on the list. It is one more thing to spend late gold on, without power for the party.
@@ -53,11 +53,11 @@ No new houses are added; the owner's one exception was the Archive (2026-12-27).
 - **Visits with a reason** (owner 2026-12-30; `js/village-visit-cause.js`) come before those in turn. **One trouble, one visitor**: one or two dead = Death, three or more = the Quartermaster: help after a catastrophe is to have a face and a choice.
 - **Against abuse:** Death names the price on arrival, from what the village has, and it stays (pulling the house down first does not help); a hero asked for in return is never a newcomer; everybody comes back once only; dismissed heroes call nobody. The Quartermaster counts graves, not dismissals, and fallen heroes without gear do not bring him, so sacrificing newcomers does not pay; his discount and the old soldier's do not add up. The hunter's bet is paid in advance.
 - Refused: an heir for 500 g, a candle (back for ten weeks only), "the last of their kind".
-- Effect on the campaign: within chance (`docs/BALANCE-DATA.md`, 2026-12-24).
+- Effect on an ordinary campaign: no clear one; after a lost party the Quartermaster saves weeks (`docs/BALANCE-DATA.md`, 2026-12-30).
 
 ## 7. Provisions
 - **Bought at Supplies, packed at the Road Gate, the rest comes back** (2026-12-17). Before, food was counted four to a meal.
-- **Lantern Oil is a real resource** since 2026-12-22: it can be burnt anywhere, the camp fire lights only to Dim, and the dark hides what lies ahead. Price and limit stayed (owner).
+- **Lantern Oil is a real resource** since 2026-12-22: it can be burnt anywhere, the camp fire adds only a little and brings a dark lantern no higher than Dim, and the dark hides what lies ahead. Price and limit stayed (owner).
 - **The usual pack is the same for road and quests** (owner 2026-12-26; quests used to ask for more).
 - Fewer keys than shovels fit, because fewer finds want one. One flare, because it ends the trip.
 - **Prices follow the best camp** (`supplyScale`), since at the shop nobody knows yet where the trip goes. Gentle rate, a ceiling, and a store that a lost party does not touch: that is the insurance after a defeat.

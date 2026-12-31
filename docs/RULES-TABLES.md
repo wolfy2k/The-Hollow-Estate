@@ -73,7 +73,7 @@ Base values, before level and gear (RULES 7).
 <!-- /gen -->
 
 ## Places and quests
-In the order of the road (RULES 18). "As hard as camp" and pay are for a new campaign.
+In the order of the road (RULES 18). "As hard as camp" and pay stay the same all campaign (`TUNE.locations.share=0`: a best camp further up the road does not raise them).
 <!-- gen:places -->
 | Place | Camp | Quest | Rooms | As hard as camp | Pay | First clear | Advised level |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ In the order of the road (RULES 18). "As hard as camp" and pay are for a new cam
 <!-- /gen -->
 
 ## Foes
-Their own numbers, before the camp's scale, their skill and sturdiness (RULES 21). Where: `road` = the common pool, a region with the camp it begins at, a place, or the group of one quest. Lengths are in rounds.
+Their own numbers, before the camp's scale, their skill and sturdiness (RULES 21) and before what RULES 11 does to stress. Where: `road` = the common pool, a region with the camp it begins at, a place, or the group of one quest. Lengths are in rounds.
 <!-- gen:foes -->
 | Foe | As a superior | HP | Damage | Speed | Dodge | Prot. | Crit | Stun res. | Big attack | Where | Skills (from › at ranks) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ Their own numbers, before the camp's scale, their skill and sturdiness (RULES 21
 | Estate Hound `hound` | Lead Hound | 22 | 5–10 | 9 | 16 | 0 | 12 | 0 | hunts | road, woods 3, ridge 15, heights 23, The Hollow Estate, The Summit, `hermit` | **Savage Bite** 1-3 › 1-2: x1, bleed 3 for 2 (70%); **Baying Howl** 2-4 › all: x0, stress 6 |
 | Widow Wraith `widow` | The Dowager | 21 | 4.6–9.2 | 7 | 18 | 0 | 8 | 0 | frightens | road, graves 12, pass 21, The Hollow Estate, The Cold Keep, The Summit, `boss`, `captive`, `hermit`, `krakonos`, `coldkeep` | **Mourning Wail** 3-4 › 2-4: x0.4, stress 18; **Grave Touch** 1-4 › 1-3: x0.8, blight 3 for 3 (70%) |
 | Porcelain Doll `doll` | Queen Doll | 16 | 5–9 | 8 | 20 | 0 | 16 | 0 | hunts | road, woods 3, The Hollow Estate, `boss`, `captive` | **Scissor Snip** 1-3 › 1-3: x0.9, bleed 2 for 3 (75%); **Unblinking Stare** 2-4 › 3-4: x0, stress 16, −10 accuracy for 2 |
-| Headless Revenant `revenant` | – | 54 | 8–15 | 3 | 2 | 30 | 10 | 30 | winds up | The Cold Keep, The Summit, `captive`, `hermit`, `coldkeep` | **Rusty Greatsword** 1-2 › 1-2: x1.1; **Helm’s Gaze** 1-2 › 1-4: x0, stress 16, marks; **Grave Sweep** 1 › all: x0.55 |
+| Headless Revenant `revenant` | – | 54 | 8–15 | 3 | 2 | 30 | 10 | 30 | winds up | road (leads heavy groups), The Hollow Estate (the same), The Cold Keep, The Summit, `captive`, `hermit`, `coldkeep` | **Rusty Greatsword** 1-2 › 1-2: x1.1; **Helm’s Gaze** 1-2 › 1-4: x0, stress 16, marks; **Grave Sweep** 1 › all: x0.55 |
 | Cellar Leech `leech` | Great Leech | 34 | 5–9 | 3 | 0 | 10 | 5 | 0 | hunts | road, bog 6, ridge 15, The Hollow Estate, The Drowned Mine, `lastshift` | **Lamprey Maw** 1-2 › 1-2: x0.9, blight 4 for 3 (75%), heals itself 4; **Bile Spit** 2-3 › 2-4: x0.6, blight 3 for 3 (80%) |
 | The Hollow Steward `steward` | – | 106 | 8.1–14.6 | 6 | 10 | 25 | 12 | 50 | – | `boss` | **Key of Teeth** 1-3 › 1-2: x1.05, bleed 3 for 3 (70%); **The Lantern Screams** 1-4 › all: x0.35, stress 10; **Dismissal** 1-2 › 1-3: x0.8, push 2, stun 45%; **House Rules** 2-4 › 2-4: x0.5, stress 12, −20% damage for 2 |
 | The Perkmistr `perkmistr` | – | 205 | 16.1–27.9 | 4 | 4 | 30 | 8 | 60 | – | `perkmistr` | **The Great Pick** 1-3 › 1-2: x1.1, −15% protection for 2; **The Mountain Settles** 1-4 › all: x0.5, stun 12%; **Cloud of Firedamp** 1-4 › 2-4: x0.3, stress 8, blight 4 for 3 (75%); **Your Name on the Shift List** 1-4 › 3-4: x0.5, stress 14, pull 2 |
@@ -122,7 +122,7 @@ Their own numbers, before the camp's scale, their skill and sturdiness (RULES 21
 | Mora `shade` | Elder Mora | 18 | 4.6–8.1 | 8 | 24 | 0 | 8 | 0 | frightens | road, graves 12, pass 21, heights 23, The Hollow Estate, The Bridewell, The Drowned Mine, The Cold Keep, The Summit, `captive`, `hermit`, `krakonos`, `bridewell`, `coldkeep` | **Chest-Pressing Dream** 3-4 › 2-4: x0.3, stress 12, −15 accuracy for 2; **Night Sweat** 2-4 › 1-3: x0.8, blight 3 for 3 (70%) |
 | Carnival Puppet `marionette` | Master Puppet | 20 | 5–9 | 6 | 12 | 0 | 10 | 0 | drags | road, bog 6, water 17, The Hollow Estate | **Tugged Strings** 2-3 › 2-4: x0.5, pull 1; **Painted Fist** 1-3 › 1-2: x1 |
 | Orloj Dancer `dancer` | First Dancer | 21 | 4.6–9.2 | 9 | 22 | 0 | 12 | 0 | frightens | road, graves 12, pass 21, The Hollow Estate, The Summit | **Striking Hour** 2-4 › all: x0.35; **Midnight Chime** 3-4 › 2-4: x0, stress 20, −15% damage for 2 |
-| Blaník Knight `knight` | – | 60 | 9–16 | 4 | 4 | 35 | 10 | 40 | winds up | The Cold Keep, The Summit, `captive`, `hermit`, `coldkeep` | **Sleeper’s Cleave** 1-2 › 1-2: x1.15, bleed 3 for 2 (60%); **Vow of Waking** 1-2 › 1-4: x0, stress 14, marks; **Banner Sweep** 1 › all: x0.5 |
+| Blaník Knight `knight` | – | 60 | 9–16 | 4 | 4 | 35 | 10 | 40 | winds up | road (leads heavy groups), The Hollow Estate (the same), The Cold Keep, The Summit, `captive`, `hermit`, `coldkeep` | **Sleeper’s Cleave** 1-2 › 1-2: x1.15, bleed 3 for 2 (60%); **Vow of Waking** 1-2 › 1-4: x0, stress 14, marks; **Banner Sweep** 1 › all: x0.5 |
 | Moss Matron `mold` | Elder Matron | 40 | 4–8 | 2 | 0 | 8 | 4 | 0 | winds up at all | road, quarry 9, steps 19, The Hollow Estate, The Drowned Mine | **Spore Cloud** 1-3 › all: x0.3, blight 2 for 3 (60%); **Bog Embrace** 1-2 › 1-2: x0.8, blight 4 for 3 (75%), heals itself 5 |
 | Herbwife `herbwife` | Elder Herbwife | 24 | 4–8 | 4 | 4 | 0 | 6 | 0 | drags | road, bog 6, water 17, The Hollow Estate | **Poison Root Lash** 1-3 › 1-2: x0.8, blight 3 for 3 (70%); **Tonic Splash** 2-4 › 2-4: x0.5, blight 2 for 3 (80%), heals itself 3 |
 | Polednice `polednice` | High Polednice | 30 | 6–11 | 7 | 8 | 0 | 14 | 0 | winds up at all | road, quarry 9, steps 19, heights 23, The Hollow Estate | **Harvest Scythe** 1-2 › 1-3: x1.1, bleed 3 for 3 (70%); **Noon Dread** 2-4 › 1-4: x0, stress 16, −10 accuracy for 2; **Reaping Sweep** 1-2 › all: x0.5 |
@@ -135,7 +135,7 @@ Their own numbers, before the camp's scale, their skill and sturdiness (RULES 21
 | Čert `cert` | Old Čert | 22 | 5–10 | 9 | 18 | 0 | 14 | 0 | hunts | road, woods 3, ridge 15, The Hollow Estate, The Bridewell, The Drowned Mine, The Cold Keep, The Summit, `captive`, `bridewell` | **Jester’s Dagger** 1-3 › 1-2: x1, bleed 3 for 3 (75%); **Jingling Bells** 2-4 › 2-4: x0, stress 14, −10 accuracy for 2 |
 | Bog Hulk `hulk` | – | 52 | 9–15 | 2 | 0 | 20 | 8 | 40 | winds up | road, quarry 9, steps 19, The Hollow Estate, The Bridewell, The Drowned Mine, `captive`, `lastshift`, `bridewell`, `coldkeep` | **Crushing Fist** 1-2 › 1-2: x1.2; **Mud Slam** 1-2 › all: x0.5; **Sinking Mire** 1-3 › 1-3: x0.5, −15 dodge for 2 |
 | Rime Spinner `spinner` | Elder Spinner | 25 | 4.6–9.2 | 6 | 14 | 0 | 8 | 0 | frightens | road, graves 12, pass 21, heights 23, The Hollow Estate, The Drowned Mine, The Cold Keep, The Summit, `captive`, `lastshift`, `hermit`, `coldkeep` | **Frost Thread** 3-4 › 1-4: x0.4, −10 accuracy for 2; **Winter Whisper** 3-4 › 2-4: x0, stress 14; **Frostbite Touch** 2-3 › 1-3: x0.8, blight 3 for 3 (70%) |
-| The White Alpha `alpha` | – | 34 | 7–12 | 11 | 16 | 5 | 14 | 0 | – | `hermit`, `krakonos` | **Pack Leader’s Bite** 1-3 › 1-2: x1.1, bleed 3 for 3 (75%); **Hamstring** 1-2 › 1-3: x0.7, −3 speed, −6 dodge for 2; **The Pack Answers** 1-4 › all: x0, stress 8 |
+| The White Alpha `alpha` | – | 34 | 7–12 | 11 | 16 | 5 | 14 | 0 | – | `wolfroad`, `hermit`, `krakonos` | **Pack Leader’s Bite** 1-3 › 1-2: x1.1, bleed 3 for 3 (75%); **Hamstring** 1-2 › 1-3: x0.7, −3 speed, −6 dodge for 2; **The Pack Answers** 1-4 › all: x0, stress 8 |
 | Krakonoš `krakonos` | – | 280 | 19.6–33.9 | 5 | 6 | 25 | 8 | 60 | – | `krakonos` | **Staff of the Ridge** 1-3 › 1-2: x1.1, stun 30%; **Avalanche** 1-4 › all: x0.5, −3 speed for 2; **Whiteout** 1-4 › 2-4: x0.3, stress 9, −12 accuracy for 2; **The Mountain Calls Your Name** 1-4 › 3-4: x0.5, stress 14, pull 2 |
 <!-- /gen -->
 

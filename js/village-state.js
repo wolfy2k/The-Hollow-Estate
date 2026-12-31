@@ -92,7 +92,8 @@ function villageData(){
  G.village={houses,grid:VGRID,owned:own,...(job?{job}:{}),...(done?{done}:{})}; return G.village; }
 /** What the stages count: charters ever paid (`own`) and upgrade levels of all houses together (`lv`, at most 3 of each house). */
 const villageBuilt=()=>({own:villageData().owned.length,lv:Object.values(G.upgrades).reduce((a,n)=>a+Math.min(n,3),0)});
-/** Village stage 0 Hamlet / 1 Village / 2 Town: the highest whose charters and (capped) upgrade levels are reached. Never goes back. */
+/** Village stage 0 Hamlet / 1 Village / 2 Town: the highest whose charters and (capped) upgrade levels are reached.
+ *  It goes back only when Death takes a house. */
 /** Dev fixtures only (?fixture=village&stage=N): show a stage whatever the campaign has built. */
 let _vStageForce=null;
 function villageStage(){ if(_vStageForce!==null)return _vStageForce;
