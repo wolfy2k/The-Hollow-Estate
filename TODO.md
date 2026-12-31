@@ -1,6 +1,6 @@
 # TODO
 
-> **Superiorové** (`docs/DESIGN-FOES.md`) jsou na větvi `claude/eloquent-hopper-6rwbdx`, s osmi kresbami od vlastníka (2026-12-31). Do `main` až na jeho pokyn. Zbylých 16 zatím bez vlastní kresby (`docs/ART-PROMPTS-SUPERIORS.md`).
+> **Superiorové** (`docs/DESIGN-FOES.md`): osm má kresbu od vlastníka, zbylých 16 zatím vypadá jako jejich druh, jen větší a tmavší. Další kresby, až je vlastník bude chtít: `docs/ART-PROMPTS-SUPERIORS.md`.
 
 Otevřené úkoly. Pravidla, která už platí, jsou v `docs/DESIGN-*.md`, naměřená čísla v `docs/BALANCE-DATA.md`, co se kdy udělalo v `git log`.
 
