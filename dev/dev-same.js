@@ -221,7 +221,10 @@
     for (const max of [25, 38, 74]) for (const k of ['bandage', 'antivenom']) { const use = hp => { EXP.combat.provUsed = false; EXP.prov[k] = 1; EXP.prov[k === 'bandage' ? 'antivenom' : 'bandage'] = 0; u.maxHp = max; u.hp = hp;
       const it = combatProvs(u, EXP.combat).find(x => x[0] === k), n = +/(\d+) HP/.exec(it[2])[1]; combatProv(k); return n; };
       const n = use(5), pct = +/(\d+)% of max HP/.exec(PROVISIONS[k].d)[1]; if (u.hp !== 5 + n) return `${k}: says ${n} HP, heals ${u.hp - 5}`;
-      if (n !== Math.round(max * pct / 100)) return `${k}: the shop says ${pct}% of ${max}, the fight ${n}`; use(max - 1); if (u.hp !== max) return `${k}: ${u.hp} of ${max} HP`; }
+      if (n !== Math.round(max * pct / 100)) return `${k}: the shop says ${pct}% of ${max}, the fight ${n}`; const one = use(max - 1); if (one !== 1 || u.hp !== max) return `${k}: one HP missing, says ${one}`;
+      const dot = k === 'bandage' ? 'bleed' : 'blight', says = hp => { EXP.combat.provUsed = false; EXP.prov[k] = 1; u.hp = hp; return (combatProvs(u, EXP.combat).find(x => x[0] === k) || [])[2] || ''; };
+      u.dots = {}; if (/Stops/.test(says(5))) return `${k}: stops what the hero does not have`; u.dots = { [dot]: { dmg: 2, rounds: 2 } }; if (!/^Stops.* HP$/.test(says(5)) || !/^Stops \w+$/.test(says(max))) return `${k}: ${says(max)} at full HP`;
+      const f = scene().floaters.length; combatProv(k); if (u.dots[dot] || u.hp !== max || scene().floaters.length !== f) return `${k}: at full HP it says +0 HP or stops nothing`; }
     u.maxHp = top; u.hp = Math.min(u.hp, top);
     return true;
   }

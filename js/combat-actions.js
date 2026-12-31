@@ -51,15 +51,20 @@ function unitInfo(u){ const st=unitStats(u);
     Tx('Damage {x}–{x2}',{x:hit[0],x2:hit[1]})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
     Tx('Protection {prot}%',{prot:st.prot})}`)}</div>
   ${uiBtn({label:Tx('Close'),act:'setPreview',a1:''})}`); }
-/** What a bandage or antivenom heals this hero: a share of their max HP, nobody's healing bonus counts. */
-function cureHeal(u){ return Math.max(1,Math.round(u.maxHp*TUNE.combat.cureHeal)); }
+/** What a bandage or antivenom heals this hero now: a share of their max HP, never more than is missing; nobody's healing bonus counts. */
+function cureHeal(u){ return Math.min(u.maxHp-u.hp,Math.max(1,Math.round(u.maxHp*TUNE.combat.cureHeal))); }
+/** What it would do for this hero, in words: only what they have is stopped, only what is missing is healed. */
+function cureWords(u,kind){ const hp=cureHeal(u),bleed=kind==='bandage';
+ if(!u.dots[bleed?'bleed':'blight'])return Tx('Heals {hp} HP',{hp});
+ if(hp<=0)return bleed?Tx('Stops bleeding'):Tx('Stops blight');
+ return bleed?Tx('Stops bleeding and heals {hp} HP',{hp}):Tx('Stops blight and heals {hp} HP',{hp}); }
 /** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
  *  Antivenom also heals a little, so it stands in for a bandage when none is left.
  *  Oil feeds the lantern anywhere (TUNE.torch.oilOnRoad). */
 function combatProvs(u,C){ if(C.provUsed)return [];
- const P=EXP.prov,hurt=u.hp<u.maxHp,hp=cureHeal(u),out=[];
- if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage',Tx('Bandage'),Tx('Stops bleeding and heals {hp} HP',{hp})]);
- if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom',Tx('Antivenom'),Tx('Stops blight and heals {hp} HP',{hp})]);
+ const P=EXP.prov,hurt=u.hp<u.maxHp,out=[];
+ if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage',Tx('Bandage'),cureWords(u,'bandage')]);
+ if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom',Tx('Antivenom'),cureWords(u,'antivenom')]);
  if(P.oil>0&&(!isExterior()||TUNE.torch.oilOnRoad)&&EXP.torch<100)out.push(['oil',Tx('Oil'),
    Tx('Restores {torch} light',{torch:Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))})]);
  return out; }
@@ -68,10 +73,9 @@ function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  if(!u||u.side!=='hero'||C.phase!=='player'||!combatProvs(u,C).some(([k])=>k===kind))return;
  const kb=!!document.activeElement&&!!document.activeElement.closest('#action-bar');
  C.provUsed=true; recDeed('i',kind); if(kind!=='oil')EXP.prov[kind]--; // pourOil takes its own
- if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,cureHeal(u));
-  floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
- if(kind==='antivenom'){delete u.dots.blight;const a=healUnit(u,cureHeal(u));
-  floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
+ if(kind==='bandage'||kind==='antivenom'){ const bleed=kind==='bandage'; delete u.dots[bleed?'bleed':'blight'];
+  const a=healUnit(u,cureHeal(u)); if(a>0)floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);
+  motes(u.x,cy(u),16,bleed?'140,255,170':'180,255,140'); }
  if(kind==='oil'){const gain=pourOil();
   floater(u.x,fy(u,64),Tx('+{gain} light',{gain}),'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
  if(kind==='oil')SFX.flame(-.2); else SFX[kind==='bandage'?'cloth':'drink'](panAt(u.x)); updateHUD();
