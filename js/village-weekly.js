@@ -23,7 +23,7 @@ function villageWeekPlan(w=G.week){ if(_vWeekForce)return _vWeekForce; const out
  for(const [n,l] of vWeekDeal(VWEEK_TALES,'tales',round)){ if(i<l){ tale=n+':'+(i+1); break; } i-=l+1; if(i<0)break; }
  if(tale)out.push(tale); if(out.length>1)return out; // enough to look at
  const at=w%VWEEK_ONCE.length,turn=Math.floor(w/VWEEK_ONCE.length),deal=vWeekDeal(VWEEK_ONCE,'once',turn);
- if(deal[0]===vWeekDeal(VWEEK_ONCE,'once',turn-1).pop())deal.push(deal.shift());
+ if(deal[0]===vWeekDeal(VWEEK_ONCE,'once',turn-1).pop())deal.splice(0,2,deal[1],deal[0]); // never the last one: the next deal looks at it
  if(!out.length||villageHash('also'+w+(G.salt||0))%5<2)out.push(deal[at]);
  return out; }
 /** What of it shapes the terrain (villageTerrainKey). */
