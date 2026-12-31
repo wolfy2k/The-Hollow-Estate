@@ -192,10 +192,10 @@ Three worksites, room for two: the Hunter's lodge, the Gold mine and the Veteran
 ## Stages and house levels
 Visual only (owner: a stage changes no price, slot or rule, and follows what is built in the village, not the road or the worksites). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of
 `TUNE.growth.stages` whose charters (`G.village.owned`) and upgrade levels (each house counts at most 3) are both reached; it never goes back.
-Today: Village = 6 charters and 4 levels, Town = 9 and 18. Supplies, Graveyard, Notice Board and Archive have no levels, so they keep one picture.
+Village: `TUNE.growth.stages[1]={charters:6,levels:4}`, Town: `TUNE.growth.stages[2]={charters:9,levels:18}`. Supplies, Graveyard, Notice Board and Archive have no levels, so they keep one picture.
 `villageGrowthCheck()` (`js/village-growth.js`) toasts a new stage once (`G.stageSeen`; old saves take their stage silently).
 - `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail).
-  The Hamlet's lamps are torches (`vTorch`, `.vlamp-glow.torch`). `villageSig()` ends in `#g<stage>`, so the decor and terrain re-roll on a change.
+  The Hamlet's lamps are torches (`vTorch`, `.vlamp-glow.torch`). `villageSig()` ends in `#g<stage>.<charters>.<levels>`, so decor and terrain are drawn anew with every house and upgrade.
   Stage 1 is the look the village had before stages. Dev: `?fixture=village&stage=0|1|2` forces a stage (all houses stay standing).
 - **Between the stages** (owner 2026-12-30: the village grows a little with every house and upgrade, not in two jumps). `villageGrowth()` runs 0 to 2
   (1 = just a Village, 2 = the Town) from `villageBuilt()`: charters and capped upgrade levels, never weeks. It drives the **lamps**, props and walkers (`villageCap`: one by one up to the next stage's) and the
