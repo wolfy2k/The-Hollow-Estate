@@ -254,7 +254,7 @@
         if (!set.peak) Object.assign(r, set); r.cleared = set.type === 'boss' || !!set.peak; r.visited = true; EXP.prevRoom = m.adj[r.id][0]; EXP.room = r.id; s.suppressAuto = r.id; _intSlots.clear(); updateHUD();
         await sleep(150); if (!s.signBox) return 'no signpost: ' + JSON.stringify(set);
         const k = clamp(L.sprite / 272, .52, 1.18), half = { summitcross: 62, boss: 104 }[roomPropKind(r)] || -FOOT_ROOM[roomPropKind(r)]; // its body, not its snow
-        const gap = roomObjX(r.type) - half * k - s.signBox.r; if (gap < -8) return `${roomPropKind(r)}: the boards reach ${Math.round(-gap)} px into it`; }
+        const gap = roomObjX(r.type) - half * k - s.signBox.r; if (gap < 0) return `${roomPropKind(r)}: the boards reach ${Math.round(-gap)} px into it`; }
       return true;
     });
     await step('summit: all its curios work with and without their tool', async () => {

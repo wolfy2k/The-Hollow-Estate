@@ -69,10 +69,11 @@ function signPlankPath(ctx,x0,y0,bw,bh,tip){ const x1=x0+bw,y1=y0+bh,by=y0+bh/2;
 /** How wide the boards are: with an object beside them long, but never onto the well or a label. */
 function signBoardW(hasObj){ return PORTRAIT?Math.min(VW*(!hasObj?.635:summitOn()?.42:.48),!hasObj?240:summitOn()?172:192)
  :hasObj?Math.min(VW*.272,(summitOn()?clamp(VW*.162,140,228):clamp(VW*.18,194,228))):clamp(VW*.214,236,284); }
+function signBoardX(postX,bw){ return clamp(postX-15,10,VW-bw-10); } // their left end: a little behind the post, never off the screen
 /* One arrow board bolted to the signpost (`lit`: signpostLight; boards that always read and the one pointed at stay bright). */
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1,at=EXP.room){
  const info=extSignInfo(r,at),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone';
- const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
+ const x0=interactive?signBoardX(postX,bw):postX-15,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
  const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
  const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title:rec<.85?signTitle(r):'',done:summitOn()&&roomDone(r)};
@@ -205,11 +206,9 @@ function paintSignPost(ctx,postX,topY,baseY,postH){
 function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const s=scene();
  if(interactive){ s.doors=[]; s.doorLabelBottom=null; s.signBox=null; }
- if(alpha<=.01)return;
- const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
+ if(alpha<=.01)return; const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
  if(!adj.length&&!(rm&&rm.type==='milestone'))return;
- const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0),baseY=vergeY();
- const rec=interactive?clamp(s.doorRec||0,0,1):0;
+ const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0),baseY=vergeY(),rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
  ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);
@@ -226,7 +225,8 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));
  const stepY=n>1?Math.min(54,Math.floor((availH-bh)/(n-1))):0,stackH=bh+(n-1)*stepY;
  const firstY=topY+22+bh/2+Math.max(0,Math.min(26,(availH-stackH)*.38));
- const bw=signBoardW(hasObj); if(interactive){ s.doorLabelBottom=topY-6; s.signBox={x:postX-(back?SUMMIT_STUB.left:12),r:postX+bw+6,y:firstY-bh/2-4}; }
+ const bw=signBoardW(hasObj); if(interactive){ s.doorLabelBottom=topY-6;
+  s.signBox={x:postX-(back?SUMMIT_STUB.left:12),r:signBoardX(postX,bw)+bw+2,y:firstY-bh/2-4}; } // to the tips of the boards
  kids.forEach((r,idx)=>{
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1);
   drawSignBoard(ctx,r,postX,firstY+idx*stepY,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit,roomId);
