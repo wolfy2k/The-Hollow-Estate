@@ -32,7 +32,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
 - **Visitors** with a choice of two. RULES 6 · `village-visit` `village-visit-cause` `village-visitor`
   - in turn: Master carpenter, Monk, Storekeeper, Family on the run (their eldest joins later), Merchant, Dice player, Old soldier, Widow
   - for a reason: Death (gives a fallen hero back for a price), Quartermaster (after three or more died), Pilgrims, Deserter, Hunter, Tax collector
-- **Archive**: the chronicle week by week, notes on foes, both bought by the page; **recorded fights** to watch again and the **map of the way walked**. RULES 4, SUBSYSTEMS "Recorded fights", PLAN-REPLAY (why)
+- **Archive**: the chronicle week by week, notes on foes, both bought by the page; **recorded fights** to watch again and the **map of the way walked**. RULES 4, SUBSYSTEMS "Recorded fights"
   · `archive` `record` `record-store` `replay` `replay-mini` `village-archive` `village-archive-page` `village-archive-way` `village-archive-land`
 - **First steps**: four guided steps in a new village. VILLAGE · `village-guide`
 - **Growth**: Hamlet, Village, Town, and steps in between with every house and upgrade: wall, streets, lamps, the heroes’ fire, house pictures. Looks only. RULES 3, VILLAGE · `village-growth` `village-wall` `village-streets` `village-fire` `village-items` `village-craft`

@@ -73,7 +73,7 @@ if (cmd === 'fights') {
   await runFun({ seeds: +(f.seeds ?? 8), weeks: +(f.weeks ?? 60), seed: +(f.seed ?? 11001), set: common.set, vs: typeof f.vs === 'string' ? f.vs : '',
     players: list(f.players, ['careless', 'strong']) });
   console.log(`(${((Date.now() - t0) / 1000).toFixed(0)}s)`); process.exit(0);
-} else if (cmd === 'replays') { // recorded fights played again must run as written (docs/PLAN-REPLAY.md)
+} else if (cmd === 'replays') { // recorded fights played again must run as written (docs/SUBSYSTEMS.md, "Recorded fights")
   if (f.shows) { const { runShows } = await import('./sim/replays.mjs'), s = await runShows(common.seed); console.log(s.text + '\n' + (s.bad.length ? 'BAD ' + s.bad.join('\n ') : 'all previews play')); process.exit(s.bad.length ? 1 : 0); }
   const { runReplays } = await import('./sim/replays.mjs'), r = await runReplays({ ...common, out: typeof f.out === 'string' ? f.out : '', n: +(f.n ?? 300), reload: +(f.reload ?? 0) });
   console.log(r.text + `\n(${((Date.now() - t0) / 1000).toFixed(1)}s)`); if (r.bad.length) process.exit(1);

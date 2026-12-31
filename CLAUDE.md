@@ -110,6 +110,5 @@ Owner decisions for the Mountain Road, camps, `G.path.best`, locations/quests, b
 Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.
 The village economy (empty start, building prices and charters, the 10 houses' roles, relief, Supplies shop, provision prices/caps,
 trinket drop rates, loot scaling): decisions and reasons in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
-Why things are as they are, and what was tried and turned down: `docs/PLAN-ROAD.md` (the road), `docs/PLAN-FUN.md` (big attacks), `docs/PLAN-REPLAY.md` (recorded fights). These are history, not rules.
 Not built, only proposed: `docs/PLAN-PACE.md`. Open tasks: `TODO.md`. A finished plan does not stay a plan: its rules go into `docs/RULES.md`, its reasons into `DESIGN-*`; delete it (git keeps it).
-Prompts for paintings: `docs/ART-PROMPTS-*.md`. The access key of the public web build: `docs/GATE.md`. Trees, clouds, doors from Blender: `docs/LAND-ART.md`.
+Prompts for new paintings: `docs/ART-PROMPTS.md`; once a picture is in the game its prompt goes (git keeps it). The access key of the public web build: `docs/GATE.md`. Trees, clouds, doors from Blender: `docs/LAND-ART.md`.

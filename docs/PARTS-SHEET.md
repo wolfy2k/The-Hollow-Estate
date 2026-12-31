@@ -17,8 +17,7 @@ All 12 heroes are rigged and walk in the game (`docs/FIGURES.md`). Below: which 
   dark upper sleeve, part 7, is unused). Walk frames and gaps check clean; waiting for the owner's review. Sheet 1 notes:
   (from `hunter-muse-1.png`; the pack cut from the painting, the crossbow piece's own elbow erased
   behind the full sleeve; Muse gave one forearm on the crossbow and the other apart, which suits arms riding the chest). Waiting for the
-  owner's review of the walk. The brief is rewritten (front/back arms, back arm as one piece): a new sheet, or only
-  "Redraw only part 5 (Back arm with flask)", can replace the arm cut from the painting.
+  owner's review of the walk.
 - **Cantor: rigged** (from `cantor-muse-2.png`, the first robed hero; every part placed by `pins`, legs by `legs`). Only the
   belt and the cloth under the far sleeve, which the sheet lacks, are cut from the painting. Waiting for the owner's
   review of the walk. (`cantor-muse-1.png` split the bell arm in two and drew a plainer stole; no longer used.)
@@ -59,8 +58,9 @@ All 12 heroes are rigged and walk in the game (`docs/FIGURES.md`). Below: which 
   head, torso, skirt, both arms, chain, keg placed by `pins`, legs by `legs` with the foot pin moved down to the real ankle
   since the sheet's boots are tall: rig `ank` 44, `hy` 335, `hx` 38). Arms ride the chest, the chain swings from the
   handle's end. First pass: waiting for the owner's review of the walk (`.tmp/fig/hussite/walk.mp4`).
-- All 12 heroes are rigged. A new character (hero or enemy) follows the steps below; the old briefs
-  (`dev/parts/<class>-brief.md` + `-reference-white.png`) are templates, e.g. long robes are split into front and back
+- All 12 heroes are rigged. A new character (hero or enemy) follows the steps below. Two briefs are kept as
+  templates, `dev/parts/knight-brief.md` (armour) and `nun-brief.md` (a robe); the other ten are in git
+  (`git show 19357386:dev/parts/<class>-brief.md`). Long robes are split into front and back
   halves with plain legs under them, and a weapon held in both hands is one piece with both forearms.
 
 ## Steps for a hero

@@ -1,7 +1,7 @@
 /* The Hollow Estate · js/replay.js
    A recorded fight (js/record.js) played again on the real stage, opened from the Archive. It is drawn by the very code of a fight: the
    turns follow the record, chance answers from it (fate), and all of it happens to copies of G and EXP. While RP is set nothing is saved.
-   Rules and traps: docs/PLAN-REPLAY.md.
+   Rules and traps: docs/SUBSYSTEMS.md, "Recorded fights".
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';

@@ -40,7 +40,7 @@ Owner's idea: small prison quests between the big places, and a prison look for 
   `js/scene-interior-prison.js` (cells, gates of bars, the prisoner at the bars of the last cell), stone coloured by place (`PRISON_STONE`).
 - Why: The Chained Guest used to come back for each hero at the same strength and filled a third of weeks 21-30 with easy fights. Tried and refused: Mine and
   Summit further up the road (camps 15 / 24): simulated players never beat Krakonoš.
-- Art: painted `assets/v-toll|v-bridewell|v-keep.webp`, each with a twin `-empty` (lights out, doors open) shown once its prisoner is free (`docs/ART-PROMPTS-PRISONS.md`); `loc-toll`, `loc-bridewell`, `loc-keep` are painted (`docs/ART-PROMPTS-SCENES.md`), and `loc-keep` (the open door) also ends every rescue.
+- Art: painted `assets/v-toll|v-bridewell|v-keep.webp`, each with a twin `-empty` (lights out, doors open) shown once its prisoner is free; `loc-toll`, `loc-bridewell`, `loc-keep` are painted, and `loc-keep` (the open door) also ends every rescue.
 
 ## Adding a location as data
 1. Missions in `MISSIONS` (ids unique across locations) with `tier`, `rooms`, `objective`, `reward` (copy the estate counterpart's `tier` and `reward`; the camp does the scaling).
@@ -95,4 +95,4 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   clearing's weather comes over the old one (`summitMix`, `sumOver`), never at a stroke; how hard it snows is `summitWind` (`sumFlurry`).
   The stash is the weather hut (`propWeatherHut`), a rest is a shelter. Beside a find the boards are short (`extPostObj`), so they never reach it. Room objects: `js/scene-props-summit.js`.
 - Art: the map peak and Krakonoš are painted (2026-12-27); the White Alpha is a recoloured wolf (`python dev/make_summit_art.py`); `assets/loc-summit.webp` (he before
-  his seat) and `loc-summit-end.webp` (the seat empty) are painted too. Prompts: `docs/ART-PROMPTS-SUMMIT.md`.
+  his seat) and `loc-summit-end.webp` (the seat empty) are painted too. A new place: `docs/ART-PROMPTS.md`.

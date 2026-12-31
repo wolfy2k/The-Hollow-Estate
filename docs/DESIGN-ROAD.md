@@ -1,7 +1,7 @@
 # The Mountain Road: the owner's decisions and why
 
 **The rules themselves are in `docs/RULES.md`** (12 light, 14 setting out, 15 the road, 16 people and the wager, 17 finds and rest, 23 coming home). This file says what was decided, why, how it is shown, and what must stay so. Read it before changing `expedition-exterior.js`, `expedition-paths.js`,
-`expedition-camp.js`, `expedition-people.js`, `expedition-wager.js` or the `exterior` numbers. How it came to be and what was refused: `docs/PLAN-ROAD.md`. Numbers here are decisions, measurements or history.
+`expedition-camp.js`, `expedition-people.js`, `expedition-wager.js` or the `exterior` numbers. Numbers here are decisions, measurements or history.
 
 ## The road
 - The road is the core level and the only one of a new game. Forward only. Progress is counted in **camps**; `G.path.best` is the player's score and never drops.
@@ -41,11 +41,20 @@
 - **The soldier makes the next signpost fight one step easier** (not "one foe fewer", which did not always show): foes keep their number and lose HP and damage alike, just so much that the Fit word drops one step. Settled when the fight starts (`Room.eased`); an ambush does not use him up. Rewards and XP stay.
 - **The boards reckon with the people met**, like a new price beside the old one crossed out (`extSignFull` `was`). The messenger's pay joins the camp's; a wager decided by the fight joins its gold (`wagerPays`). Offers of oil, healing and calm show before → after (`fromTo`; owner 2026-12-26: what you own is not crossed out).
 - The hurdy-gurdy man's ambush is not told when it is laid: the party cannot know. The smuggler's path is gold dots on the map and a board of its own name.
-- Pictures `assets/p-*.webp`: `docs/ART-PROMPTS-PEOPLE.md`.
+- Pictures `assets/p-*.webp`; a new person: `docs/ART-PROMPTS.md`.
 
 ## The wager (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler)
 **Every wager is about a fight**: the owner saw that "arrive whole" and "burn no oil" could be won by walking round the foes. No stake comes back by riding home. At the last fork after which one of the ways meets no more foes the game says "The wager needs a fight" (`wagerWarn`).
 The top bar's small line shows it, red when it is about to be lost; the Pack repeats the rules. Nearly every trip has the gambler somewhere; whether the party goes his way is its choice.
+
+## What was tried (simulated campaigns, 2026-12-25)
+Before, crossroads were rolled one at a time: avoiding fights was the best way to play, 26 % of crossroads were empty, stashes were one tap without risk and light was never a question.
+- **A map alone does not make fights worth it**; a sure prize on ⚔⚔⚔ does. With few fights and no price for the calm way, dodging wins again: hence the longer way and the lantern that burns down twice as fast (1.5 times is hardly felt, three times leaves a fifth of the calm way in Pitch Black).
+- **The short way needs milder foes** than the old road had, or the weak player falls behind.
+- **A stash at every turning is no choice** (taken 99 % of the time): hence the lean-to at some. One heirloom in a stash slowed everybody down: hence two.
+- The new road is a little slower for a careless player, who is not stuck: over 90 weeks as many beat Krakonoš as before.
+- **Turned down:** a price in light for a stop; boards the party cannot read yet drawn on the map; the map as old ink on dark paper.
+- **Thought of, not built:** a shadow that follows the party in the dark, a guard before the camp, digging deeper in a stash for more risk, a cross for the dead, a frozen ford, a figure in the dark that may be a foe.
 
 ## Code that keeps old saves alive
 - Room type `'milestone'` is the camp. Saves older than rolled distances use `exterior.campInterval`; a run saved on the older road goes on from its next crossroads on the new one (`expandCrossroadsOn`); a kept signpost without `map.laid` is rolled anew.

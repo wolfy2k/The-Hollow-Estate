@@ -1,5 +1,5 @@
 # Foes: the owner's decisions, how they look, how to add one
-**The rules themselves are in `docs/RULES.md`** (21 foes, big attacks, bosses; 15 who lives where on the road; 20 fights), every foe with its numbers in `docs/RULES-TABLES.md`. Decided 2026-12-24; how it was reached and measured: `docs/PLAN-FUN.md`.
+**The rules themselves are in `docs/RULES.md`** (21 foes, big attacks, bosses; 15 who lives where on the road; 20 fights), every foe with its numbers in `docs/RULES-TABLES.md`. Decided 2026-12-24.
 Code `js/combat-foes.js`, numbers `TUNE.omen`, look `js/scene-omens.js`, checks `dev/dev-foes.js`.
 
 ## Decisions and why
@@ -11,6 +11,14 @@ Code `js/combat-foes.js`, numbers `TUNE.omen`, look `js/scene-omens.js`, checks 
 - **Foes do not help each other** (too complex).
 - **Sturdier foes and the camp fire are one change in two halves**: foes last longer the further the camp, the fire gives nearly all missing HP back. The Fit word does not count it: `docs/DESIGN-LOCATIONS.md`, "The Fit word".
 - **A tap on a figure** opens its card (`unitInfo`, css `.who`): as tall as its words, the news first (what strikes next round, "open"), then states, habit and numbers. Never cut a line there.
+
+## What was tried (simulated campaigns, 2026-12-24)
+The start: 74-83 % of fights cost under a tenth of the party's HP, deeper camps only had bigger numbers, and the strong Knight pressed one skill on 76 % of his turns.
+- **Harder numbers alone do not help.** Tougher and more foes, fewer crossroads, more loot: still half of the fights trivial, and more of them lost. Sturdiness makes a fight harder, the kinds of big attacks make it worth thinking about.
+- **Turned down:** foes with roles that shield, heal and call each other (too complex); healing after every won fight (easy fights were rarer still, but the owner prefers the camp fire); +25 % damage for switching skills (more easy fights);
+  a Fit word that counts the sturdiness (players start too low); shadows less often; more camp pay for the weak player.
+- **Built softer than the prototype:** its foes held the careless player back, which 30 campaigns hid and 60 showed. Groups of 8-10 campaigns swing by half: do not trust them.
+- Answering a shadow pays: who reads them loses 27 % HP a fight and 4-5 heroes in 100 fights, who ignores them 31 % and 8-9.
 
 ## Look (owner: subtle, no neon, nothing that slides)
 - The light sinks a little for about a second (a third of the old dimming: the owner did not like the whole screen going dark for three) while the shadow comes

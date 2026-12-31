@@ -114,11 +114,13 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
 - Not shown any more, kept in `NARR` / `BARKS` in case they are wanted again: crit, heroCritTaken, dd, afflict, virtue, extVictory lines,
   the crit / dd / saved barks, `extCamp`, `LOCATIONS[].found` and `PLACES[].hunger`.
 
-## Recorded fights (`js/record.js`, `js/record-store.js`, `js/replay.js`; why so: `docs/PLAN-REPLAY.md`)
+## Recorded fights (`js/record.js`, `js/record-store.js`, `js/replay.js`)
 Every fight is written down and can be watched again from its week's page in the Archive. The same code draws the fight both times.
 - **`fate(kind,unit,fn)` is the one door to chance in a fight.** In play it runs `fn` and writes the answer down, in a replay it returns the
   written one. A new random draw in a fight goes through it (final numbers, not dice), else replays drift; a kind whose neutral answer is
   not in `FATE_NONE` gets one there. Same for whom a foe aims at (`fateAim`) and its big attack (`fateCast`). Cosmetic chance (`FR`) stays out.
+- **Outcomes, not dice** (decided 2026-12-28): written random numbers would be smaller, but after any change of balance an old fight would end differently. A skill that is gone plays as a plain blow; a foe or class that is gone means no replay.
+  Every record has a version (`REC_V`); one from a newer game is declined (`replayFits`). Whoever raises the number converts the older ones or declines them, never guesses.
 - **A record** = start state, then acts: rounds (with the whole state once the order is known) and turns (skill and targets, item, move, pass,
   flight; the fates in them). Units by `u.no` (heroes 0-3, foes 10+), all else by key. 5-20 kB. New state of a unit that lasts over a turn
   belongs in `ruleState`, as for a reload: the same shape serves both.
@@ -126,6 +128,7 @@ Every fight is written down and can be watched again from its week's page in the
   round with the written state and corrects it (`RP.drift` counts, 0 as long as the rules are those of the record).
 - **Every wait of a fight is `gsleep`, `tween` or `msgHold`**: they belong to the `RP` they began under and never end once it is another one.
   That is how a replay is left or jumps in the middle of a blow; a raw timer would run on into the village.
+- **The store** is keyed by campaign, week and fight (`recKey`), so a week played again from an older save overwrites its own fights; a new campaign clears it (owner). A flight and the return to the same foes are two records.
 - **The store** never stops the game: whatever fails, there is no record and no button. Tests and fixtures record nothing without `&record=1`.
 - **Two views of one replay.** `RP.mini` (`js/replay-mini.js`): on the page of the week, inside the Archive's window; the canvas has a fixed layout
   (`MINI`, drawn to size by `stageK`), no place, no dock, plain bars (`miniPlate`), and the village's own sound. The village stays on screen under it,
