@@ -1,5 +1,6 @@
 /* The Hollow Estate · js/record.js
-   What is written down of a fight and of the way walked, so that the Archive can play it again (docs/PLAN-REPLAY.md): outcomes, never dice.
+   What is written down of a fight and of the way walked, so that the Archive can play it again: outcomes, never dice
+   (docs/SUBSYSTEMS.md, "Recorded fights").
    Every place in a fight that is left to chance asks fate(): in play it rolls and the answer is written down, in a replay the answer
    is read (the preview of a skill makes it up: skill-show.js). Rules only; where the records lie: record-store.js, how they are
    played: replay.js.

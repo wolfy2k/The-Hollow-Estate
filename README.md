@@ -6,12 +6,12 @@ estate and out along the endless **Mountain Road** (forward-only crossroads,
 signposts, roadside finds and ambushes, numbered Camps, and Signal Flares),
 places discovered on the road (the Hollow Estate, the Drowned Mine, the Summit, and three small prisons between them)
 with quests posted over time, a village you build house by house on a map, with worksites, visitors and an Archive where past
-fights can be watched again, rank-based turn combat with a four-skill kit per hero, stress, afflictions and permadeath.
+fights can be watched again, rank-based turn combat with up to four skills per hero, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No framework, no bundler, no npm dependencies,
 no build step and no external requests: the fonts (Cinzel + Crimson Pro, SIL Open Font
 License) are bundled in `assets/fonts/`, so the game looks the same offline. Art is in `assets/`
-as `.webp` files (the estate rooms and the mine are drawn in code), and sound is procedural
+as `.webp` files (the rooms of every place are drawn in code), and sound is procedural
 WebAudio, so there are no audio files.
 
 ## Run it
@@ -30,8 +30,10 @@ python3 -m http.server 8000
 - `F` fullscreen · `M` expedition map · `L` lantern (light) panel · `I` what you carry · `Esc` close / cancel.
 - Combat: `1`–`4` select a skill, `←`/`→` cycle targets, `Space`/`Enter` confirm.
 - Exploring: `↑`/`↓` highlight a door or signpost board and `Enter` goes there;
-  `←`/`→` walk to the first/last door or branch; `Space`/`Enter` or a click on the
+  `←`/`→` take the first / last branch of the road, or in a building go back / on (unexplored doors first); `Space`/`Enter` or a click on the
   canvas interacts with curios and roadside finds.
+- In a fight, a tap or click on any figure (no skill chosen) shows what it can do.
+- On the page of a hero, a recruit or the Archive: `←`/`→` previous / next.
 - Building in the village: `Enter` takes a house in hand and sets it down, the arrows move it, `Esc` goes back a step.
 - Watching a recorded fight: `Space` pause, `←`/`→` round before / after, `Esc` leave.
 - Tap/click during a walk or animation to hurry it along (a walking party breaks into a run).
@@ -65,10 +67,11 @@ key between origins via the devtools console (`localStorage.getItem(...)` / `set
   `docs/CODEMAP.md`; subsystem rules: `docs/SUBSYSTEMS.md`.
 - **Balance** lives in `js/data-tuning.js`, `js/data-classes.js`, `js/data-enemies.js`
   and `js/data-missions.js`; what it adds up to is measured in `docs/BALANCE-DATA.md`.
-- **Checks** (Node 18+, dev only; the game itself needs nothing): `npm run check`
+- **Checks** (Node 22+, dev only; the game itself needs nothing): `npm run check`
   (type check + wiring), `npm run verify` (check plus the smoke suites for what changed).
 - **Dev URL flags**: `?dev=1` (2× speed, silent; `&speed=N`, `&sound=1`), `?seed=N`,
   `?fixture=combat|hub|embark|explore|exterior|curio|stash|rescue|summary|village`, `?smoke=1`.
   Details: `docs/DEV-HARNESS.md`.
+- **How the game works**, all rules in one place: `docs/RULES.md`; lists of foes, quests, prices, trinkets: `docs/RULES-TABLES.md`.
 - **Everything the game has**, one line each: `docs/FEATURES.md`.
 - **AI maintainers**: start with `CLAUDE.md`.

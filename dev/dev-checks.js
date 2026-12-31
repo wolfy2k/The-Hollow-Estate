@@ -295,6 +295,15 @@
       return (r[0][1] <= 1 && r[1][1] === 2 && r[2][1] === 3 && r[3][1] === 4 && r[3][0] === 3 && low[1] === 1)
         || 'arrivals ' + JSON.stringify({ r, low });
     });
+    await step('XP: a won fight in a rescue teaches by the strength its foes really have', async () => {
+      await toHub({ estate: 1 }); const hs = G.roster.slice(0, 4), ids = hs.map(h => h.id), T = TUNE.locations, bad = [];
+      hs.forEach(h => { h.weapon = h.armor = 4; h.level = 3; h.hp = maxHp(h); });
+      for (const id of captiveIds()) { const m = MISSIONS.find(x => x.id === id), s = missionScale(m), own = T.captorsOwn[id], sh = own || { hp: T.bossShare, dmg: T.bossShare };
+        EXP = /** @type {any} */ ({ mode: 'interior', missionId: id, tier: m.tier, locScale: s, party: ids });
+        const got = fightLesson(/** @type {any} */ ({ type: 'battle' })), foe = foeScaleFor(ENEMIES.servant), k = foeSkilled({ hp: 1, dmg: 1 }, s.camp); EXP = null;
+        const hp = 1 + (s.hp - 1) * sh.hp, dmg = 1 + (s.dmg - 1) * sh.dmg, want = fitLesson(fitAgainst({ hp, dmg }, hs));
+        if (Math.abs(got - want) > 1e-6 || Math.abs(foe.hp / k.hp - hp) > 1e-6 || Math.abs(foe.dmg / k.dmg - dmg) > 1e-6) bad.push(`${id}: XP x${got.toFixed(2)}, should be x${want.toFixed(2)}`); }
+      return !bad.length || bad.join('; '); });
     await step('XP: an easy fight teaches the party less, a deeper one more; wounds do not count', async () => {
       await toHub({ estate: 1 }); const hs = G.roster.slice(0, 4), ids = hs.map(h => h.id), F = TUNE.locations.fit;
       const at = c => fitLesson(roadFitAt(ids, c));

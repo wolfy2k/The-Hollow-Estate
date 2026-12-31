@@ -152,7 +152,7 @@ function gameBuiltText(){ const t=new Date(pageMeta('game-built'));
     a changed script has a new address there, and its old one is of no use any more). */
 function gameFiles(doc=document){ const page=location.origin+location.pathname; let k=null; try{ k=localStorage.getItem('he-k'); }catch(e){}
  const own=/** @type {any[]} */([...doc.querySelectorAll('script[src],link[href]')]).map(e=>e.src||e.href);
- const app=k?[`${page}?k=${encodeURIComponent(k)}`]:[]; // the address the Android app opens (docs/GATE.md)
+ const app=k?[`${page}?k=${encodeURIComponent(k)}`]:[]; // the address the Android app opens (docs/DEPLOY.md)
  return [...new Set([page+location.search,...app,
   ...own,...Object.keys(IMG).filter(k=>!PAINTERS[k]).map(k=>new URL(k,page).href), // drawn figures are no files
   ...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>!/[?&]v=/.test(u))])]

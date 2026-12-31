@@ -2,7 +2,7 @@
 
 ## Premise and tone (owner decision, 2026-12-22)
 - **Never name the mountain** (owner, 2026-12-22): no "Ještěd" anywhere a player can read. It is the mountain, the summit, the tower,
-  the Mountain Road; its picture stays. The code does not use the name either. `npm run check` enforces it.
+  the Mountain Road; its picture stays. The code does not use the name either; `npm run check` enforces it for the texts.
 - The player is the **reeve** (rychtář) of a ruined village beneath the mountain, elected because nobody else raised a hand. The village stood
   empty for thirty winters. The player **inherits nothing** and does not own the Hollow Estate: it belongs to the old lord's family,
   whose crests, busts, silver and portraits turn up in finds.
@@ -13,7 +13,7 @@
   the party were in the house: no "the estate provides", "the house", doors or corridors there. The family's things may turn up anywhere.
 - A text says only what the game does: where a thing comes from, who joins whom (a freed hero joins the roster, not the party).
 - Voice: gothic, dry, short. The narrator is polite and unhelpful. Rules texts are plain and read their numbers from `TUNE`.
-- Class descriptions and texts about heroes avoid he/she: most classes can be of either sex.
+- Class descriptions and texts about heroes avoid he/she: most classes can be of either sex. Four are always women (Grave Warden, Frost Witch, Censer Pilgrim, Hourglass Nun).
 - A week passes with an expedition **or** a week at home: say "next week", not "after the next expedition".
 
 ## One thing, one name (owner, 2026-12-23)
@@ -21,8 +21,8 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 
 | Say | Not | What it is |
 |---|---|---|
-| crossroads (road), room (Estate, Mine), clearing (Summit) | step, leg, stretch, depth | one move on the map: costs light, and stress in the dark |
-| signpost (road, Summit), door (Estate, Mine) | sign, board, trail sign | what you tap to move on (the Notice Board is a house) |
+| crossroads (road), room (Estate, Mine, prisons), clearing (Summit) | step, leg, stretch, depth | one move on the map: costs light, and stress in the dark |
+| signpost (road, Summit), door (Estate, Mine, prisons) | sign, board, trail sign | what you tap to move on (the Notice Board is a house) |
 | curio | discovery, wayside find | an object to investigate; "finds" = curios and stashes together |
 | stash | strongbox | loot on the road. A Locked/Snowbound Strongbox is a curio |
 | lean-to | shelter | the road's one-time resting place |
@@ -48,7 +48,8 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 | demolish | pull down | a house or a worksite |
 | Level 3 | level 3 | a capital before a number, for heroes and houses alike |
 
-`check` (`NAMES` in `tools/texts.mjs`) refuses the wrong names; stories, letters and what visitors say are free.
+`check` refuses only a part of this list (`NAMES` in `tools/texts.mjs`: arrival, volunteer, for hire, mission, loot, battle, enemy, health, experience, a small "level 3"; and ACC, PROT, SPD, dmg). It does not look
+into data tables, the Archive, the worksites and the visitors. The rest is kept by hand.
 
 ## One way to write it (2026-12)
 
@@ -97,7 +98,7 @@ To reword one in English, put the old name in the table as `key:'..'`.
     forms:{'Mrazivý ghúl':{acc:'Mrazivého ghúla'}}};          // other cases of a name as it is shown, for {slot.acc}
    ```
 2. Add it to `LANGS` in `js/i18n.js`. Settings then shows the language choice; on first start the game follows the device's language.
-3. `npm run texts` shows what is missing or no longer used; `check` fails on wrong slots or a wrong number of plural forms.
+3. `npm run texts` counts what is translated and lists what is no longer used, `npm run texts -- --todo=cs` lists what is missing; `check` fails on wrong slots or a wrong number of plural forms.
 4. Look at it with `?lang=cs`. Fonts cover Latin scripts with Central European letters, not Cyrillic, Greek or Asian scripts.
 
 Agreed for Czech: keep the game title, hero names and folklore names (Krakonoš, Perkmistr, Vodník ...); translate classes, skills, items,

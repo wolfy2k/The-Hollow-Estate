@@ -2,7 +2,7 @@
    at random, a cautious start camp, no worksites) and strong. Both judge a fight before they run from it.
    easy = won for under 10 % of the party's HP and nobody at Death's Door; close = won with a hero at Death's Door or over 45 % lost;
    lost = lost or fled; repeat = the same skill as this hero's turn before; knight = share of his most used skill; foes = kinds met.
-   "last" = only the weeks between Perkmistr and Krakonoš. The careless player needs 30+ campaigns: 8-10 swing by half (docs/PLAN-FUN.md). */
+   "last" = only the weeks between Perkmistr and Krakonoš. The careless player needs 30+ campaigns: 8-10 swing by half (docs/DESIGN-FOES.md). */
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';

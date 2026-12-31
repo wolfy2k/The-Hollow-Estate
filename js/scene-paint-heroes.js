@@ -10,7 +10,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/* Heroes drawn from their rig (all 12); their walk frames are registered under the old asset keys. */
+/* Heroes drawn from their rig (all 12); registered under the key of their picture. */
 const PK_RIGGED=new Set(['knight','alchemist','cantor','hunter','harpooner','pilgrim','nun','reaver','witch','warden','zealot','hussite']);
 const pkHero=(cls,S)=>{ if(PK_RIGGED.has(cls))pkHeroRig(cls,S); };
 /* The knight is assembled from his parts sheet (dev/parts/knight-parts.json, docs/PARTS-SHEET.md): every part complete,
@@ -121,8 +121,9 @@ pkHero('reaver',{pad:30,run:1,chest:.5,
   {n:'skirt',k:'pelvis',top:330,span:190,follow:.4},{n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},
   {n:'uarm_n',k:'rigid',chest:1,rock:{amp:.035}},{n:'axe',k:'rigid',chest:1,rock:{amp:.035}},
   {n:'trophy',k:'pend',piv:[279,352],pend:.1}]});
-/* The frost witch (dev/parts/witch-parts.json): both halves of the long robe hang in front of the legs and follow the
-   leading thigh (lead), so only the shoes step out under the hem; the staff arm rides the chest, the lowered arm swings. */
+/* The frost witch (dev/parts/witch-parts.json): the long robe's front half hangs before the legs, its back half behind
+   them; both follow the leading thigh (lead), so only the shoes step out under
+   the hem; the staff arm rides the chest, the lowered arm swings. */
 pkHero('witch',{pad:30,run:1,arm:{piv:[209,160],amp:.5},chest:.5,
  R:{x:272,gy:631,hy:318,hx:10,hxWalk:4,thigh:150,shin:135,ank:34,toe:60,heel:22,standX:[-20,20],lean:.03,reach:.8,sway:2.5},
  parts:[{n:'arm_b',k:'rigid',chest:1,rock:{amp:.035}},
@@ -161,8 +162,9 @@ pkHero('hussite',{pad:30,run:1,chest:.5,
   {n:'skirt',k:'pelvis',top:300,span:165,follow:.4},{n:'chain',k:'pend',piv:[229,436],pend:.1,rock:{amp:.035}},
   {n:'keg',k:'rigid',chest:1},{n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},
   {n:'arm_u',k:'rigid',chest:1,rock:{amp:.035}},{n:'arm_f',k:'rigid',chest:1,rock:{amp:.035}}]});
-/* The Ember Zealot (dev/parts/zealot-parts.json): the staff and the arm holding it are one rigid piece, both halves of
-   the long robe hang in front of the legs and follow the leading thigh (lead), so only the shoes step out under the hem;
+/* The Ember Zealot (dev/parts/zealot-parts.json): the staff and the arm holding it are one rigid piece, the front
+   half of the long robe hangs before the legs, the back half behind them; both follow the leading thigh (lead), so only the shoes step out
+   under the hem;
    the lowered arm swings. */
 pkHero('zealot',{pad:30,run:1,arm:{piv:[70,180],amp:.5},chest:.5,
  R:{x:152,gy:631,hy:318,hx:10,hxWalk:4,thigh:150,shin:135,ank:34,toe:60,heel:22,standX:[-6,6],lean:.03,reach:.8,sway:2.5},

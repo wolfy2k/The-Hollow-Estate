@@ -1,13 +1,13 @@
 # TODO
 
-> **Superiorové** (`docs/DESIGN-FOES.md`): osm má kresbu od vlastníka, zbylých 16 zatím vypadá jako jejich druh, jen větší a tmavší. Další kresby, až je vlastník bude chtít: `docs/ART-PROMPTS-SUPERIORS.md`.
+> **Superiorové** (`docs/DESIGN-FOES.md`): osm má kresbu od vlastníka, zbylých 16 zatím vypadá jako jejich druh, jen větší a tmavší. Další kresby, až je vlastník bude chtít: `docs/ART-PROMPTS.md`.
 
-Otevřené úkoly. Pravidla, která už platí, jsou v `docs/DESIGN-*.md`, naměřená čísla v `docs/BALANCE-DATA.md`, co se kdy udělalo v `git log`.
+Otevřené úkoly. Pravidla, která už platí, jsou v `docs/RULES.md`, proč jsou taková, v `docs/DESIGN-*.md`, naměřená čísla v `docs/BALANCE-DATA.md`, co se kdy udělalo v `git log`.
 
 1. **Konec hry a otevřené vyvážení** (dole): finální lokace, pozdní zlato. Hlavní směr.
 2. **Specializace domů:** nápad, zatím nerozhodnuto.
 3. **Putující Lucerna, Teplo / Mráz:** starší námět, z větší části překonaný (dole jen zkráceně).
-4. **Tempo kampaně:** čtyři návrhy, žádný nepostavený: `docs/PLAN-PACE.md`. Nová čísla (2026-12-30): `docs/BALANCE-DATA.md`.
+4. **Tempo kampaně:** čtyři návrhy, žádný není postavený: `docs/PLAN-PACE.md`. Nová čísla (2026-12-30): `docs/BALANCE-DATA.md`.
 
 ---
 
@@ -18,20 +18,20 @@ Místo ranků by v boji rozhodovalo, kdo stojí vedle lucerny:
 - lucernu drží jeden hrdina a hřeje sebe a oba sousedy; místo Back / Fwd se lucerna předává;
 - kdo stojí mimo, nabírá Mráz (pomalejší, nakonec zmrzne); Frost Witch a Wolf Hunter jsou v mrazu silnější; komba mezi teplem a mrazem.
 
-**Proč se nedělá:** hra šla jinudy. Světlo je dnes informace (`docs/DESIGN-ROAD.md`, „The light is knowledge“) a dovednosti, komba, stráž i přitahování nepřátel stojí na rancích
+**Proč se nedělá:** hra šla jinudy. Světlo je dnes informace (`docs/RULES.md` 12) a dovednosti, komba, stráž i přitahování nepřátel stojí na rancích
 (`docs/DESIGN-SKILLS.md`, `docs/DESIGN-FOES.md`). Přestavělo by to celý boj. Původní podrobný návrh je v historii gitu tohoto souboru (do 2026-12-30).
 
 ---
 
 # Námět — Specializace domů (strategie ve stavbě vesnice)
 
-> **Pozn. 2026-12-24:** domy, upgrady i pracoviště za vesnicí se od teď staví týden, vždy jen jedna věc (`docs/DESIGN-ECONOMY.md`, sekce 3). Nejdřív si to zahrát.
-> Od stejného dne chodí do vesnice i **návštěvy** s volbou ze dvou možností (`docs/DESIGN-ECONOMY.md`, 4b).
+> **Pozn. 2026-12-24:** domy, upgrady i pracoviště za vesnicí se od teď staví týden, vždy jen jedna věc (`docs/RULES.md` 3). Nejdřív si to zahrát.
+> Od stejného dne chodí do vesnice i **návštěvy** s volbou ze dvou možností (`docs/RULES.md` 6).
 > Pokud bude dál chybět důvod přemýšlet, **kam** dům postavit, jsou připravené dva odložené nápady (změřené na kopii hry, 2026-12-24):
 > **malá stavení** na 1 políčko místo upgradů (studna, stáj…; přidají úroveň každému vhodnému domu, kterého se dotýkají; cena o 25 % nižší než
 > součet obou upgradů, jinak kampaň zpomalí) a **plány z cesty** (některá stavení jen za první splnění questu nebo za bosse).
 
-**Proč:** stavba dnes nenutí k volbě. Všech 10 domů zabere 37 ze 100 polí, přesun je zdarma, každý dům má jednu cestu vylepšení a hráč nakonec vlastní všechno.
+**Proč:** stavba dnes nenutí k volbě. Všech 10 domů zabere 37 ze 100 polí, přesun je zdarma, šest domů má jednu cestu vylepšení, čtyři žádnou, a hráč nakonec vlastní všechno.
 
 **Nápad:** na úrovni 2 si hráč u každého ze 6 vylepšitelných domů vybere **jednu ze dvou verzí**. Vzniká tak plán kampaně: pár elitních hrdinů, nebo velký a nahraditelný roster. Žádná nová měna, obrazovka ani týdenní povinnost.
 
@@ -46,9 +46,9 @@ První návrh (čísla a účinky určí až ladění):
 | **Abbey** | *Cloister*: odstraní všechen stres | *Pilgrims*: menší úleva, ale na další výpravě hrdina nabírá méně stresu |
 | **Sanitarium** | *Surgery*: levnější léčba Afflictions | *Study*: umí natrvalo upevnit dobrý quirk |
 
-- [ ] Sepsat přesné účinky a ceny do `docs/DESIGN-ECONOMY.md` (dnes je to uzamčená specifikace s jednou cestou vylepšení).
+- [ ] Sepsat přesné účinky a ceny do `docs/RULES.md` 4 (dnes má šest domů jednu cestu vylepšení).
 - [ ] Nejdřív vyzkoušet **Blacksmith a Stagecoach**, ostatní domy až podle toho, jestli volba baví.
-- [ ] Volba verze na liště vylepšení domu (`pgUpgrade` v `js/village-pages.js`, pravidla v `js/hub-town.js`); uložit do savu a doplnit starým savům, které už mají úroveň 2+.
+- [ ] Volba verze na liště vylepšení domu (`pgUpgrade` v `js/village-pages.js`, pravidla v `js/hub-town.js`); uložit do savu (staré savy stačí výchozí hodnota).
 - [ ] Pozdější změna verze: znovu zaplatit cenu vylepšení (zbourání a znovupostavení volbu nesmí obejít).
 - [ ] Každá verze i úroveň domu je **vidět na mapě** (komín, okna, prapory, přístavek).
 

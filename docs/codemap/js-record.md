@@ -1,4 +1,4 @@
-# js/record.js · 109 lines
-What is written down of a fight and of the way walked, so that the Archive can play it again (docs/PLAN-REPLAY.md): outcomes, never dice.
-Consts: REC_V:13 FATE_NONE:23
-Functions: replaying:16 recOn:18 recAct:19 fate:27 fateNote:28 fateRead:29 unitByNo:31 fateAim:33 fateCast:36 recThin:44 recState:48 recSame:53 recPlace:56 recStart:59 recRound:63 recRolled:65 recTurn:67 recSkill:69 recDeed:72 recEnd:74 recKeep:81 recMark:83 recResume:85 routeStop:92 routeNote:96 routeCamps:99 routeEnd:102
+# js/record.js · 110 lines
+What is written down of a fight and of the way walked, so that the Archive can play it again: outcomes, never dice (docs/SUBSYSTEMS.md, "Recorded fights").
+Consts: REC_V:14 FATE_NONE:24
+Functions: replaying:17 recOn:19 recAct:20 fate:28 fateNote:29 fateRead:30 unitByNo:32 fateAim:34 fateCast:37 recThin:45 recState:49 recSame:54 recPlace:57 recStart:60 recRound:64 recRolled:66 recTurn:68 recSkill:70 recDeed:73 recEnd:75 recKeep:82 recMark:84 recResume:86 routeStop:93 routeNote:97 routeCamps:100 routeEnd:103

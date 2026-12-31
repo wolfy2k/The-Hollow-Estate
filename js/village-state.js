@@ -54,7 +54,7 @@ const VSTYLE={
  // per village stage (0 Hamlet, 1 Village = the look before stages, 2 Town): caps and kinds only; fences: 0 stone, 1 iron, 2 split-rail
  // (the lamps in between come one by one: villageGrowth; the lanes: village-streets.js; the wall: village-wall.js)
  stage:[{lamps:4,props:1,walkers:5,fences:[2]},{lamps:7,props:2,walkers:8,fences:[0,1,2]},{lamps:10,props:3,walkers:10,fences:[0,1]}],
- // worksite plots (docs/DESIGN-ECONOMY.md 4a): two 2x2 squares in the forest; u = a camp's road position + du, v = across the road
+ // worksite plots (docs/RULES.md 5): two 2x2 squares in the forest; u = a camp's road position + du, v = across the road
  // (+ south/right, - north/left); an unbuilt plot is plain forest; a built one gets a small
  // clearing, plotClearR, so the site stays among the trees
  plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotClearR:1.15, plotNeckR:.45,
@@ -92,7 +92,8 @@ function villageData(){
  G.village={houses,grid:VGRID,owned:own,...(job?{job}:{}),...(done?{done}:{})}; return G.village; }
 /** What the stages count: charters ever paid (`own`) and upgrade levels of all houses together (`lv`, at most 3 of each house). */
 const villageBuilt=()=>({own:villageData().owned.length,lv:Object.values(G.upgrades).reduce((a,n)=>a+Math.min(n,3),0)});
-/** Village stage 0 Hamlet / 1 Village / 2 Town: the highest whose charters and (capped) upgrade levels are reached. Never goes back. */
+/** Village stage 0 Hamlet / 1 Village / 2 Town: the highest whose charters and (capped) upgrade levels are reached.
+ *  It goes back only when Death takes a house. */
 /** Dev fixtures only (?fixture=village&stage=N): show a stage whatever the campaign has built. */
 let _vStageForce=null;
 function villageStage(){ if(_vStageForce!==null)return _vStageForce;

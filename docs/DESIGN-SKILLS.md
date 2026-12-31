@@ -1,6 +1,7 @@
 # Heroes and skills, redefined
 
 The heroes and their skills as they are in the game (built 2026-12-23, reworked 2026-12-28; the skill tables are generated from `js/data-classes.js`). Read it before changing a skill.
+**How skills work (limits, combos, guard, stun, every effect): `docs/RULES.md` 9.** Here: each hero's skills, why they are so, where the player sees them.
 Sections 2, 4 and 6 are measurements from the time of the change; today's pace of the campaign is in `docs/BALANCE-DATA.md`.
 
 ## 1. What changed
@@ -22,27 +23,27 @@ Measured before the change with three players (first button, sensible, one that 
 6. **The back line ran dry** against the last foe, who always stands in rank 1: every back-line hero needs an attack that reaches it.
 7. **The screen lied** about stuns (a foe's resistance was left out), and a foe could be stunned again every round. Hence the true chance and Dazed.
 
-## 3. The shared rules, and where the player sees them
+## 3. Where the player sees the shared rules
 
-| Rule | What it does | Where it shows |
-|---|---|---|
-| **The special** | One of the first three skills is what the hero does best (`CLASSES[cls].special`) | The hero's own emblem in a medallion of solid gold and an inner frame on the card, always there; first on the hero page, also for an arrival at the Stagecoach, with one sentence |
-| **Uses per fight** | Healing and calming skills run out | ◆◇ on the card, "Spent this fight" |
-| **Rest** | Stuns, area attacks and big blows rest 1-3 rounds. The first skill is always ready | The number of rounds in the card's medallion, "Ready in 2 rounds" |
-| **Combos** | A skill hits harder on a foe that is marked, stunned, bleeding, blighted or under half HP | The card's background pulses when such a foe is in reach (a frame round the card means "selected"); "+80%" stands over that foe; the preview counts it in |
-| **Guard** | Blows aimed at one ally hit the guard. Not blows at everyone | A golden line with a shield from guard to ally, a shield on the plate, "STEPS IN" |
-| **Taunt** | Foes that can reach the hero must strike him | ‼ on the plate, and the foes' announced target changes to that rank |
-| **Block** | The next blow does half damage | ½ on the plate |
-| **Ward** | The hero cannot be killed for some rounds | ∞ on the plate |
-| **Extra turn** | An ally acts again at once; bleeding does not tick on that turn | "+1" on the ally's portrait in the turn order |
-| **Dazed** | A foe that was stunned cannot be stunned again until the end of the next round, but still counts as stunned for combos | ☆ on the plate |
-| **Growing numbers** | Bleed and blight are a share of the hero's weapon hit, heals a share of the target's HP | Cards show plain numbers |
+| Rule | Where it shows |
+|---|---|
+| **The special** (`CLASSES[cls].special`) | The hero's own emblem in a medallion of solid gold and an inner frame on the card, always there; first on the hero page, also for an arrival at the Stagecoach, with one sentence |
+| **Uses per fight** | ◆◇ on the card, "Spent this fight" |
+| **Rest** (never on the first skill) | The number of rounds in the card's medallion, "Ready in 2 rounds" |
+| **Combos** | The card's background pulses when such a foe is in reach (a frame round the card means "selected"); "+80%" stands over that foe; the preview counts it in |
+| **Guard** | A golden line with a shield from guard to ally, a shield on the plate, "STEPS IN" |
+| **Taunt** | ‼ on the plate, and the foes' announced target changes to that rank |
+| **Block** | ½ on the plate |
+| **Ward** | ∞ on the plate |
+| **Extra turn** | "+1" on the ally's portrait in the turn order |
+| **Dazed** | ☆ on the plate |
+| **Growing numbers** (bleed, blight, heals are shares) | Cards show plain numbers |
 
 **The moment a special or a combo pays off** (`fxMoment`, `js/scene-fx-draw.js`, with its word from `comboShow`, `js/combat-rules.js`): a stunned foe bursts into ice
 (*SHATTERED*), a sight closes on a marked one (*MARK HIT*), two red cuts on one under half HP (*CUT DEEP*, or *REAPED* when it dies), a bleeding wound opens (*TORN OPEN*),
 life streams from the foe to whoever drinks it (*FEEDS +n HP*), flames climb a hero who pays with blood (*BURNS n HP*). The word belongs to the combo, not to the class.
 
-Every status is also spelled out on the unit's page. Limits, combos, guard, taunt and the extra turn are explained in one sentence the first time they come up, and the stun chance on screen is now the true one (it used to ignore the foe's resistance).
+Every status is also spelled out on the unit's page. Limits, combos, guard, taunt and the extra turn are explained in one sentence the first time they come up.
 
 ## 4. How many skills?
 
@@ -56,11 +57,11 @@ Measured with a player that tries every option out before each turn (Level 4-6 p
 | 3 + 1 + master (5) | 28-29% | 9-10% | 5.1 | 61-62% |
 | All 6 | 27-29% | 7-8% | 5.2 | 74-80% |
 
-The fourth skill is the big step. The fifth adds less than that and costs a crowded screen, so the **owner's limit is four** (2026-12-23). The master skill joins the choice for the fourth place instead.
+The fourth skill is the big step. The fifth adds less than that and costs a crowded screen, so the **owner's limit is four** (2026-12-23). The master skill joins the choice for the two free places instead.
 On the road each of the three choices ends within about 3 points of HP of its class's average, so none is a must and none a trap.
 
 - Swapping is free in the village. The main party reaches Level 3 in about week 6-11.
-- Veterans from the Stagecoach arrive with the fourth skill already open, which makes them worth their price.
+- Arrivals of Level 3 and higher (from the first Stagecoach upgrade on) come with the fourth skill already open, which makes them worth their price.
 
 ## 5. The heroes
 
@@ -245,7 +246,7 @@ is there a decision to make, does it change from turn to turn, does thinking pay
 ## 7. Where it lives
 
 `js/data-classes.js` (the skills), `js/skills.js` (which are open, every word about them), `js/combat-rules.js` (the rules), `TUNE.combat` in `js/data-tuning.js` (levels, block, low HP, `foeSkill`).
-`foeSkill`: foes gain a little HP and damage per camp from camp 3 on, because the heroes' skills got better. The difficulty words (Fit) do not count it, because the heroes grew as much.
+`foeSkill` (RULES 21) stands for the heroes' better skills. The difficulty words (Fit) do not count it, because the heroes grew as much.
 Checks: `npm run smoke -- control` (`dev/dev-skills.js`).
 
 ## 8. The owner's decisions (2026-12-23)

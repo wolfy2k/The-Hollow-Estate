@@ -13,7 +13,7 @@ that is not complete will show a hole when it moves.
 
 - Same painted gothic style, same colours, same steel, same blue cloth, same level of detail and ink outlines.
 - Same lighting: warm light from the left, cool shadow on the right.
-- Same scale for every part: as if the Knight were **about 1250 px tall** (twice the reference height).
+- Same scale for every part: as if the Knight were **about 1264 px tall** (the reference's height).
 - Side view facing right, exactly like the reference. No perspective change, no new design ideas.
 
 **Front and back.** A *front* arm is the one drawn over the body in the reference; a *back* arm comes from the

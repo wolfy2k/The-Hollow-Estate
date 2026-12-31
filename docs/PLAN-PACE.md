@@ -3,7 +3,7 @@
 Status: **proposals, not built** (2026-12-23; still so on 2026-12-30). What came instead of option D, change 1: the picker still opens at the best camp, but warns and offers the furthest
 fair one (`startWarnHTML`, `fairStart`). All numbers here are older than the reworked heroes, the stronger Krakonoš, the new road and the stress of ×1.3: measure again before deciding
 (today's pace: `docs/BALANCE-DATA.md`). `bossOwn` is gone; a boss's strength is his own `hp` / `dmg` in `ENEMIES`. Option A = the lord's hold (kept in mind), option B = the siege,
-option C = wounds + siege, option D = existing numbers only, no new system (at the end; recommended now: its change 1 alone). Tested in the simulator on a scratch copy of the game; numbers are drafts.
+option C = wounds + siege, option D = existing numbers only, no new system (at the end; its change 1 was the recommended one, and the warning now does part of that job). Tested in the simulator on a scratch copy of the game; numbers are drafts.
 
 ## The problem, measured
 48 campaigns of 80 weeks per player. *Strong* = everything the bot can do; *typical* = trinkets and items, no tactics or worksites;
@@ -172,7 +172,7 @@ A believable weak player does all of it, has no worksites and makes a share of t
 | Heroes lost | 7 | 3-6 | 10-14 | 7-8 |
 | Weeks weaker than before | 25-31 % | 15-24 % | 35 % | 19-25 % |
 
-So change 1 is enough; change 2 is not needed (owner does not like it either). The report's weak player should become this one.
+So change 1 is enough; change 2 is not needed (owner does not like it either). The report's weak player is this one since 2026-12-27.
 
 ## What did not work
 - More gold, cheaper gear, more catch-up XP, more HP from camp rest and food, fewer ambushes: within the noise for a weak player.

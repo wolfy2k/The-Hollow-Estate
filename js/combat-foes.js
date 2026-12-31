@@ -4,7 +4,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/* Rules (docs/DESIGN-FOES.md): four kinds (FOE_KINDS, js/data-enemies.js), numbers in TUNE.omen. One shadow at a time (Combat.omen),
+/* Rules (docs/RULES.md 21): four kinds (FOE_KINDS, js/data-enemies.js), numbers in TUNE.omen. One shadow at a time (Combat.omen),
    only when it has somebody to threaten and never in a boss's room. At least one hero always acts between the shadow and the blow.
    Stunning or killing the foe breaks it; guard and taunt take the blow for the one who is meant. Drawn by js/scene-omens.js. */
 /** @type {Record<string,string>} foe key -> kind */

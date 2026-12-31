@@ -4,11 +4,11 @@ Podklad pro každou další práci na vyvážení: **než změníš číslo, pod
 otevřené úkoly v `TODO.md`. Tabulky mezi značkami přepisuje příkaz, zbytek je psaný ručně.
 
 ## Jak s čísly zacházet
-- **Bot není hráč.** Neplánuje dopředu, nemění dovednosti, neopakuje questy. „Hráč“ a „Slabší“ jsou krajní odhady, skutečný člověk bude nejspíš mezi nimi.
+- **Bot není hráč.** Neplánuje kolo dopředu (na Cestě jen k dalšímu campu a jen podle toho, co ukázala lucerna), nemění dovednosti, neopakuje questy. „Hráč“ a „Slabší“ jsou krajní odhady, skutečný člověk bude nejspíš mezi nimi.
   Žádné číslo tu není ověřené hraním skutečných lidí.
 - **Kampaň je chaotická:** jeden nákup posune všechno po něm. Medián z 20 kampaní se mezi sadami seedů liší klidně o 5–10 týdnů a výhry o pár kusů.
   Menší rozdíl neber jako výsledek; použij aspoň 40 kampaní a závěr ověř na jiných seedech (`--seed=`).
-- **„Bot to nezvládl“ může znamenat „ani to nezkusil“.** Na quest jde jen při Fit Comfortable, na bosse při Hard nebo lepším (do 2026-12-27 Fair) (`--fit`, `--bossFit`). Ověř to přímo v `fights`.
+- **„Bot to nezvládl“ může znamenat „ani to nezkusil“.** Na quest jde jen při Fit Comfortable (s výbavou na stropu i Fair), na bosse při Hard nebo lepším (do 2026-12-27 Fair) (`--fit`, `--bossFit`). Ověř to přímo v `fights`.
 - **Po Krakonošovi bot už jen chodí po Cestě**, protože finální lokace neexistuje. Zlato v týdnu 80 je proto z části umělé.
 - Čísla starší než 2026-12-22 (v `TODO.md` a `DESIGN-*.md`) jsou od slabšího bota a hra v nich vychází těžší a chudší, než je.
 
@@ -26,6 +26,8 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2026-12-31 · **XP v běžných místnostech záchran podle skutečné síly nepřátel** (`roomScale`; dřív podle celé síly questu). Za výhru a hrdinu nejvýš o 0,35 XP jinak: The Chained Guest, The Last Shift a The Hermit’s Cell učí méně, Bridewell a Cold Keep víc, Toll Gaol stejně.
+  Kampaně 80 týdnů, stejné seedy, bez opravy → s ní: Hráč (39 dvojic) Krakonoš medián 46 → 46, první Level 6 29 → 29; Slabší (321 dvojic) Krakonoš padl v 132 → 146 kampaních, týden o 0,7 dřív [−1,8; 0,5], padlých o 0,4 méně [−0,7; −0,1]: v mezích náhody nebo zanedbatelné.
 - 2026-12-31 · **Obvaz a protijed léčí přesně 2–4 HP**, jak se o nich píše (dřív k tomu připočítaly výcvik a trinkety hrdiny, nejvýš o 1–2 HP víc). Neměřeno, dopad zanedbatelný.
 - 2026-12-30 · **Superiorové a o 15 % silnější strašící nepřátelé** (`TUNE.superior`, `SUPERIORS`, `docs/DESIGN-FOES.md`). `npm run sim -- fun`, 120 nových kampaní na hráče (seedy od 7101, 7301, 7501), dnešní hra → se superiory:
   lehké souboje mezi Perkmistrem a Krakonošem neopatrný 59 % → 53 %, silný 61 % → 54 %; na začátku 57 → 55 a 59 → 56. Krakonoš padl neopatrnému v 75 → 72 kampaních ze 120, silnému v 109 → 113; mediány týdne podle seedů 49–51 → 47–49 a 42–43 → 41–43.
@@ -51,8 +53,8 @@ Zahrnuje všechno z dalšího oddílu. Proti tabulkám z 2026-12-28 (stejné see
   Čtyři nejpoužívanější hrdinové jdou pořád na 79 % výprav: stres sám boty střídat nenaučí. Stres ×1,5 prodlouží kampaň o 6 týdnů [2,1; 10,1], ×2 ji porazí jen 4 z 10. Bez stresu navíc by návštěvy Krakonoše uspíšily o 3,1 týdne [0,2; 6,0].
 - 2026-12-30 · **Zkoušeno a zahozeno:** druhá úroveň Tábora veteránů (+5 XP týdně): sama po porážce nepomůže (0 týdnů) a s Quartermasterem uspíší Krakonoše v běžné kampani o 3,7 týdne [1,5; 5,9]. Výbava patřící celému domu (Armoury): polovina rozhodnutí o výbavě, smrt hrdiny méně bolí.
   Heir (dědic stejné třídy za 500g): účinný, ale třetí návštěvník na stejnou starost. Všechno zlato pro Death: návrat za něj nic nevrátí (~0 týdnů), proto půlka. XP doma (vlastník: nedává smysl) dá 7 vycvičených náhradníků místo 1–2, ale bez výbavy ztrátu nezmírní.
-  Death za 800g na úroveň uspíší Krakonoše o 4,5 týdne, za 2 500g na úroveň se skoro nikdo nevrátí; proto všechno zlato, nejméně 5 000g. Štědřejší dary návštěv s důvodem: o 2,9 týdne dřív [0,4; 5,2].
-- 2026-12-29 · **Nález „trinket“ v kuriozitě opravdu dá trinket** (`resolveCurio`; dřív se jen vyprávěl a hráč nedostal nic: strašák, studna, vězení, vrchol, 10–40 % podle kuriozity). Boti kuriozity míjejí, tabulky to nemění.
+  Death za 800g na úroveň uspíší Krakonoše o 4,5 týdne, za 2 500g na úroveň se skoro nikdo nevrátí; proto půlka zlata, nejméně 5 000g. Štědřejší dary návštěv s důvodem: o 2,9 týdne dřív [0,4; 5,2].
+- 2026-12-29 · **Nález „trinket“ v kuriozitě opravdu dá trinket** (`resolveCurio`; dřív se jen vyprávěl a hráč nedostal nic: strašák, studna, vězení, vrchol, 10–40 % podle kuriozity). Boti v `campaign` berou kuriozity, které se vyplatí (`--can=player`), takže část trinketů teď dostanou i oni; dopad zvlášť neměřen.
 - 2026-12-29 · **Z místnosti vedou nejvýš troje dveře dál** a jedny zpět, u věci (nález, poklad, lůžko, boss) nejvýš dvoje (`expedition.maxDoors`, `genMap`; dřív bez omezení, až šestery). Troje mají jen vstup a nejvýš dvě místnosti s nepřáteli. 21 misí × 400 map: 4 a víc dveří
   mělo 11,6 % map, teď žádná; k nejvzdálenější místnosti 4,46 místo 4,39, k prozkoumání 80 % domu 8,09 místo 8,04 kroku, okruhů 2,32 místo 2,56. Kampaně 8 × 60 týdnů: milníky stejné do tří týdnů (důl 16 místo 19, vrchol 27 místo 30), úroveň party na konci 5,0 místo 5,8, padlých 3 místo 2: při 8 bězích v mezích náhody. Mez 2 všude: 4,72 / 8,22 / 1,59.
 - 2026-12-28 · **Místnosti s nepřáteli 36 → 45 %** (`expedition.foeRooms`, v misích od 8 místností většinou o jednu víc; The Pilgrim Steps a The Weather Crosses zůstávají na třech, jinak by přišly o poklad nebo kříž). Proti hře z prvního testu (`0b2cd2a`), stejný bot, 80 kampaní × 60 týdnů na políčko,
@@ -195,7 +197,7 @@ Změřeno 2026-12-21/22 při ladění, vždy proti tehdejší verzi hry. Směr p
 | Trinkety (`treasureTrinketChance`, `victoryTrinketChance`) | Jedna z největších sil v rukou hráče: s nimi padl Krakonoš o 9–12 týdnů dřív než bez nich. Parta jich unese 8. |
 | Odměna za camp (`exterior.campPay` 250 + `campPayStep` 40 × N, `runCamps` 5) | Nahradila násobení zlata podle party, zlato za krok i bonus za campy (2026-12-23, report před a po). Bossové padají ve stejných týdnech v rámci šumu, slabší hráč porazil Krakonoše v 9 z 20 kampaní místo 4. Příjem hráče v týdnech 1–20 o 9–12 % nižší, 21–40 o 17–21 % nižší, od 51 skoro stejný. Základ 300 místo 250: týdny 1–10 jen o 3 % víc, tempo stejné. |
 | Strop výpravy (`exterior.runCamps`) | Drží, že se nevyplatí farmit od vesnice: vybavené partě by bez něj nekonečná výprava od kraje vydělala víc než start z campu 10. Kdo se od kraje vesnice nehne, vydělává nejvýš ~3 900 g týdně a žádného bosse neporazí (10 kampaní). |
-| Růst kořisti s hloubkou (`scale.lootPerCamp`) | .09 → .05 posunulo Krakonoše o 6–9 týdnů a zlato v týdnu 60 snížilo asi na třetinu. **Nezapnuto**, připravené pro pozdní zlato. |
+| Růst kořisti s hloubkou (`exterior.scale.lootPerCamp`) | .09 → .05 posunulo Krakonoše o 6–9 týdnů a zlato v týdnu 60 snížilo asi na třetinu. **Nezapnuto**, připravené pro pozdní zlato. |
 | Ceny posledních vylepšení domů | Jen Lv 3 (Kovárna a Cech Lv 4–5): vesnice hotová o ~18 týdnů později a kampaň to nezpomalilo. |
 | Síla bossů (jejich `hp` a `dmg` v `ENEMIES`) | Poškození bolí víc než životy (ty hlavně prodlužují boj). Boss bral polovinu růstu lokace a připravenou partu stál jen 20 % životů. |
 | Odpověď nepřátel na dovednosti (`combat.foeSkill`) | Od campu 4 +1,8 % životů a +1,35 % poškození za camp. S .015 od campu 3 silný hráč skoro beze změny, ale slabší pohřbil 15 hrdinů místo 11–12; s .013 od campu 5 padl Krakonoš v týdnu 41 místo 50 (bossové byli přitom nastavení trochu jinak, `bossOwn`). |

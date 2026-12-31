@@ -1,6 +1,6 @@
 /* The Hollow Estate · js/expedition-paths.js
    The Mountain Road between two camps: the whole stretch is laid out at once. A long calm way, a short way with foes, where they cross and
-   the turnings off them; how far the lantern shows them (docs/DESIGN-ROAD.md, "The stretch").
+   the turnings off them; how far the lantern shows them (docs/RULES.md 15).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';

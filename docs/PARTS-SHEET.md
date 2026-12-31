@@ -4,70 +4,33 @@ A walk cut from one standing painting has to invent the paint hidden behind ever
 under a skirt), and that always shows as holes, blocks or dangling pieces. A **parts sheet** gives every body part
 complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`.
 
-## Status
+## The twelve heroes: what each was made from
 
-All 12 heroes are rigged and walk in the game (`docs/FIGURES.md`). Below: which sheet each came from and what was done by hand, for a redo.
+All are rigged and walk in the game. The numbers of every part are in `dev/parts/<class>-parts.json`, the flat dark backings (`solid`) in `dev/figures.json`; here only what a redo has to know. A sheet saved as JPG on white wants `trim: 1`.
 
-- **Knight: done** (from `dev/parts/sheets/knight-muse-2.png`, mail skirt from `knight-muse-1.png`, whose skirt matches
-  the painting). Owner: "not bad, tune later".
-- **Alchemist: rigged** (from `alchemist-muse-1.png`; raised arm with the flask cut from the painting; head, torso,
-  hanging arm and coat flap placed by `parts_auto.py pins`, legs by `legs`).
-- **Hunter: re-rigged from `hunter-muse-2.png`** (JPG on white, `trim: 1`; same 15 pieces as sheet 1 in another order,
-  head/torso/coat/quiver/sleeve/crossbow placed by `pins`, legs by `legs --force`, rig `ank` 49, `standX` [-18, -5]; the
-  dark upper sleeve, part 7, is unused). Walk frames and gaps check clean; waiting for the owner's review. Sheet 1 notes:
-  (from `hunter-muse-1.png`; the pack cut from the painting, the crossbow piece's own elbow erased
-  behind the full sleeve; Muse gave one forearm on the crossbow and the other apart, which suits arms riding the chest). Waiting for the
-  owner's review of the walk. The brief is rewritten (front/back arms, back arm as one piece): a new sheet, or only
-  "Redraw only part 5 (Back arm with flask)", can replace the arm cut from the painting.
-- **Cantor: rigged** (from `cantor-muse-2.png`, the first robed hero; every part placed by `pins`, legs by `legs`). Only the
-  belt and the cloth under the far sleeve, which the sheet lacks, are cut from the painting. Waiting for the owner's
-  review of the walk. (`cantor-muse-1.png` split the bell arm in two and drew a plainer stole; no longer used.)
-- **Harpooner: re-rigged from `harpooner-muse-2.jpg`** (JPG on white, `trim: 1`; all 14 parts at one scale, ~.75 figure px
-  per sheet px; head, torso, front coat, near upper arm, harpoon and lantern placed by `pins`, the rest by hand). Nothing
-  is cut from the painting any more: both forearms and the harpoon are the sheet's one piece. The front coat's dark
-  opening is erased so the legs show through it, with the back half darkened behind them. The ankle balls under the boot
-  cuffs are erased (they showed as circles over the shoes). Only the short skirt over the hips (`tasset`) still comes
-  from `harpooner-muse-1.png`, so cut both sheets (`-s1`, `-s2`). Waiting for the owner's review of the walk.
-- **Pilgrim: rigged** (from `pilgrim-muse-1.png`, a JPG on white; everything above the legs placed by `pins`, legs by
-  hand). The cross staff and its arm are cut from the painting (the sheet's staff is a fifth shorter and its cross
-  smaller). The sheet drew each shin with its own front-facing foot (erased under the side-view boot), a cuff on both
-  shin and boot, and two nearly equal whole skirts; the darker one matches the painting and is used for both halves.
-  Waiting for the owner's review of the walk.
-- **Nun: re-rigged from `nun-muse-2.jpg`** (JPG on white, `trim: 1`; 14 parts in the brief's order; head, torso, front robe,
-  both arms and censer placed by `pins`, the veil and back robe by hand, legs by `legs`, feet by hand `s` 1.15). The sheet's
-  head wears only the wimple, so the hood and its shoulder drape (`mantle`) are cut from the painting and turn with the head,
-  over the front arm; the sheet's veil, narrowed and tilted back, trails behind. The sheet painted shoes into the front
-  robe's hem: erased, so only the rig's shoes show. Hidden legs are narrowed (`sx` .45 / .75) and `R.glide` .3 keeps the feet
-  low and flat, or the trailing shoe kicks out behind the hem. The chains run up inside the fist (censer drawn before the
-  arm). Waiting for the owner's review of the walk. (`nun-muse-1.png` had the veil on both head and back part, which showed
-  as a double hood; no longer used.)
-- **Reaver: rigged** (from `reaver-muse-1.jpg`, a JPG on white, `trim: 1`; head, torso, skirt, cape and the near upper arm
-  placed by `pins`, legs by `legs`, the back upper arm and skull trophy by hand). Both forearms and the axe are one rigid
-  piece (the sheet's own). The sheet's feet came out at two scales: both are set to `s` .92 by hand. The skirt is drawn
-  over the thighs (the trousers are wider than the painting's hip). First pass: waiting for the owner's review of the walk.
-- **Witch: rigged** (from `witch-muse-1.jpg`, a JPG on white; head, torso, both robe halves and both arms placed by
-  `pins`, legs by `legs`, feet by hand `s` 1.38 since the shoes hide under the robe). Part 7 (near thigh) came out as a
-  whole leg with a shoe: cropped to its top 215 px in `witch-s1/part-07.png` (re-crop after a re-cut). The staff arm
-  is one rigid piece with the chest; both robes go in front of the legs (`lead`) and **no `nowhite`** (it ate the
-  white fur strips and left holes). The torso is drawn under the front robe, whose dark waist hides the torso's
-  lower end. Waiting for the owner's review of the walk (`.tmp/fig/witch/walk.mp4`).
-- **Zealot: rigged** (from `zealot-muse-1.jpg`, a JPG on white, `trim: 1`; head, cowl, torso, both robe halves and both arms
-  placed by `pins`, the back robe by hand, legs by hand to the rig's joints). The staff arm is the sheet's one-piece
-  back arm. Both robe halves hang in front of the legs like the nun's; a flat `backing` solid fills the gap that opens
-  between the swinging arm and the torso. First pass: waiting for the owner's review of the walk.
-- **Hussite: rigged** (from `hussite-muse-1.jpg`, a JPG on white, `trim: 1`; all 14 parts cut cleanly in the brief's order;
-  head, torso, skirt, both arms, chain, keg placed by `pins`, legs by `legs` with the foot pin moved down to the real ankle
-  since the sheet's boots are tall: rig `ank` 44, `hy` 335, `hx` 38). Arms ride the chest, the chain swings from the
-  handle's end. First pass: waiting for the owner's review of the walk (`.tmp/fig/hussite/walk.mp4`).
-- All 12 heroes are rigged. A new character (hero or enemy) follows the steps below; the old briefs
-  (`dev/parts/<class>-brief.md` + `-reference-white.png`) are templates, e.g. long robes are split into front and back
-  halves with plain legs under them, and a weapon held in both hands is one piece with both forearms.
+| Hero | Sheet in `dev/parts/sheets/` | By hand, not from the sheet |
+|---|---|---|
+| Knight | `knight-muse-2.png`, mail skirt from `-1` | nothing |
+| Alchemist | `alchemist-muse-1.png` | the raised arm with the flask is cut from the painting |
+| Hunter | `hunter-muse-2.png` | the pack is cut from the painting; the dark upper sleeve (part 7) is not used |
+| Cantor | `cantor-muse-2.png` | belt and the cloth under the far sleeve are cut from the painting |
+| Harpooner | `harpooner-muse-2.jpg`, short skirt (`tasset`) from `-1.png`: cut both | the coat's dark opening and the ankle balls under the cuffs are erased |
+| Pilgrim | `pilgrim-muse-1.png` | staff and its arm are cut from the painting; the front-facing foot on each shin is erased; one skirt serves as both halves |
+| Nun | `nun-muse-2.jpg` | hood and shoulder drape (`mantle`) are cut from the painting; the shoes painted into the hem are erased; hidden legs are narrowed, `R.glide` .3 keeps the feet low |
+| Reaver | `reaver-muse-1.jpg` | both feet to one scale (`s` .92) |
+| Witch | `witch-muse-1.jpg` | near thigh (part 7) came as a whole leg: crop `witch-s1/part-07.png` to its top 215 px after every cut; no `nowhite` (it ate the white fur) |
+| Zealot | `zealot-muse-1.jpg` | a flat `backing` fills the gap between the swinging arm and the torso |
+| Hussite | `hussite-muse-1.jpg` | foot pins moved down to the real ankle (tall boots) |
+| Warden | `warden-muse-1.png` | both hands follow the halberd (`hold`): run `python dev/split_part.py warden` after every trace; `R.back` brings the legs under the body |
+
+`cantor-muse-1.png`, `hunter-muse-1.png` and `nun-muse-1.png` are older tries, no longer used. The two briefs kept as templates are `dev/parts/knight-brief.md` (armour) and `nun-brief.md` (a robe); the other ten:
+`git show 19357386:dev/parts/<class>-brief.md`. Long robes are split into front and back halves with plain legs under them; a weapon held in both hands is one piece with both forearms.
 
 ## Steps for a hero
 
 1. **Brief**: copy `dev/parts/knight-brief.md` to `<class>-brief.md` and change the part table (e.g. the warden: hat
-   with head, red cape, halberd arm, lantern and spade on the belt; the cantor: robe in front/back halves, censer on
-   its chain). Reference: `python dev/parts_sheet.py ref <class>` writes `assets/h-<class>.webp` at 2x on white as
+   with head, red cape, halberd arm, lantern and spade on the belt; the cantor: robe in front/back halves, chained
+   book on the belt). Reference: `python dev/parts_sheet.py ref <class>` writes `assets/h-<class>.webp` at 2x on white as
    `dev/parts/<class>-reference-white.png`. Write the table from the painting, not from memory (see "Writing the
    brief" below).
 2. **Owner: make the sheet** in Muse (or Gemini) from the brief and the reference: "Create the image described in the
@@ -132,7 +95,7 @@ from the painting.
 ## Lessons from the cantor (robes)
 
 - Muse reads "front and back half" of a robe as **forward and rear** (maroon front, dark trailing back), not near and
-  far. Both halves then go **in front of the legs** (`pelvis` with `lead`: the robe's front follows the leading thigh,
+  far. For the cantor both halves then go **in front of the legs** (nun, witch and zealot keep the back half behind them; `pelvis` with `lead`: the robe's front follows the leading thigh,
   its back the trailing one), so only the shoes step out under the hem. `follow .3` keeps a heavy robe calm; `.4` flared
   the hem up like a bell.
 - Slippers under a robe: draw the shin **before** the shoe (shin, foot, thigh), so the shoe covers the stocking's cut end.

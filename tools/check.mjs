@@ -194,7 +194,13 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
     catch (e) { if (e.status !== 2) (e.stdout || String(e.stderr).slice(0, 400)).trim().split('\n').forEach(err); return e.status; } };
   if (nums('--check') === 2) { nums(); console.log('NOTE  tables in the docs were stale: written anew from the game data'); } }
 
-/* 5a. docs/FEATURES.md lists everything the game has: every js/ file and every named thing must be in it, so whoever comes next knows it exists. */
+/* 5b. docs/RULES.md explains every rule, and was read again after the code of a rule changed (tools/rules.mjs). In the deploy a changed rule is only told of:
+   a player's fix does not wait for its chapter. */
+{ let out = ''; try { out = execFileSync(process.execPath, [join(ROOT, 'tools/rules.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' }); }
+  catch (e) { err(e.stdout || String(e.stderr).slice(0, 400)); }
+  if (out.trim()) console.log(out.trim()); }
+
+/* 5c. docs/FEATURES.md lists everything the game has: every js/ file and every named thing must be in it, so whoever comes next knows it exists. */
 { const md = read('docs/FEATURES.md'), marks = [...md.matchAll(/`([a-z][\w-]*\*?)`/g)].map(m => m[1]);
   /* `audio*` covers a family; the big families are too wide to say anything about a new file, so these need its own name */
   const wide = /^(?:village|scene|expedition|combat|hub|ui|data|embark|dev)-?\*$/;
@@ -211,7 +217,7 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
   const keys = new Set(Object.values(src).flatMap(s => [...stripComments(s).matchAll(/settings\(\)\.(\w+)|act:'setSetting',a1:'(\w+)'/g)].map(m => m[1] || m[2])));
   for (const k of keys) if (k !== 'muted' && !marks.includes(k)) err(`docs/FEATURES.md  lacks the setting \`${k}\``); }
 
-/* 5b. Errand footprints: every outdoor / room object kind that can be drawn must have a left-edge entry in FOOT_EXT /
+/* 5d. Errand footprints: every outdoor / room object kind that can be drawn must have a left-edge entry in FOOT_EXT /
    FOOT_ROOM (scene-errand.js), or the errand hero would not know where to stand beside it. */
 {
   const foot = name => new Set([...(((src['scene-errand.js'] || '').match(new RegExp('const ' + name + '=\\{([^}]*)\\}')) || [])[1] || '').matchAll(/(\w+):-?\d+/g)].map(m => m[1]));

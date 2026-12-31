@@ -1,5 +1,5 @@
 /* The Hollow Estate: worksite regression checks (run inside smoke(); suite tag "economy" / "works").
-   Rules of docs/DESIGN-ECONOMY.md 4a driven directly: building, who may work, what a week delivers, the stress lines, the full
+   Rules of docs/RULES.md 5 driven directly: building, who may work, what a week delivers, the stress lines, the full
    storehouse, "Turned back", the ledger, old saves. The map and the pages have their steps in dev-smoke.js (smokeVillage). */
 'use strict';
 (function (DEV) {

@@ -1,14 +1,14 @@
 # Runtime-drawn figures
 
-Heroes and enemies in the expedition scene (exploration, road, camp, combat) are **drawn at runtime from vector art**
-traced from paintings. Enemies stand in their painted pose; heroes walk on a **rig** built from a **parts sheet**: the
+Heroes in the expedition scene (exploration, road, camp, combat) are **drawn at runtime from vector art**
+traced from paintings. Foes are shown as painted (`assets/e-<key>.webp`). Heroes walk on a **rig** built from a **parts sheet**: the
 hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every part moves whole and no hidden paint
 has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village); the framed busts use small copies,
 `assets/pt-*.webp`: run `python dev/make_portraits.py` after a new or repainted hero.
 
 Done: all 12 heroes (**knight, alchemist, hunter, cantor, harpooner, pilgrim, nun, zealot, reaver, witch, warden, hussite**);
-no enemies (servant, ghoul, hound, doll and leech were traced too, until their new paintings of 2026-12-31: like all foes they are shown as painted, `assets/e-<key>.webp`). The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
-the rig draws every walk. New characters (enemies next): `docs/PARTS-SHEET.md`.
+no foe (five were traced until their new paintings of 2026-12-31). The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
+the rig draws every walk. A new hero: `docs/PARTS-SHEET.md`.
 
 ## Pipeline (a hero)
 
@@ -16,7 +16,7 @@ All dev only (Python: `pip install numpy scipy pillow opencv-python-headless`, o
 `opencv-python-headless==4.5.4.60`; Node + Playwright: if `require('playwright')` fails, point `NODE_PATH` at an npx
 cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `fig_review --video` to OpenCV without ffmpeg).
 
-1. **Sheet** in `dev/parts/sheets/<cls>-*.png` (made from `dev/parts/<cls>-brief.md`; checklist in PARTS-SHEET.md).
+1. **Sheet** in `dev/parts/sheets/<cls>-*` (PNG or JPG; made from `dev/parts/<cls>-brief.md`; checklist in PARTS-SHEET.md).
 2. **Cut**: `python dev/parts_sheet.py cut dev/parts/sheets/<sheet>.png <cls>-s1` cuts the sheet by its white gaps
    into `dev/parts/<cls>-s1/part-NN.png` and writes a numbered contact sheet `.tmp/parts-<cls>-s1-contact.png`. Chain
    links and loose bits join the nearest part; a part touching the sheet's edge is reported (cut off?). White inside a
@@ -60,16 +60,16 @@ cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `
    and `walk.mp4` (alone on white, ~1080 px, walking pace then half speed). Also look at the neck and every joint:
    a gap open to the outside (a floating helmet) is not a hole and the checker misses it.
 
-Enemies: `{"src": "e-x.webp", "parts": [{"name": "body"}]}` (a small coloured detail can get its own polygon part), `python dev/trace_figure.py e-x`, `pkStill('assets/e-x.webp','e-x')`.
+A foe is not traced: its picture `assets/e-<key>.webp` is enough (`docs/ART-PROMPTS.md`, "After a foe is painted"). `pkStill` (`js/scene-paint.js`), which stood a traced figure in its painted pose, has no user now.
 
 ## Runtime
 
 `index.html` loads `assets/fig/heads.js` (`window.FIG` with the size and part order of every figure; written by `tools/figheads.mjs` inside
-`npm run check`). The outlines, `assets/fig/<name>.js`, are 4 MB, stand there as `<script type="figure">` (a browser does not fetch that) and are fetched after
+`npm run check`). The outlines, `assets/fig/<name>.js`, are about 3 MB, stand there as `<script type="figure">` (a browser does not fetch that) and are fetched after
 the title by `figFetch(F)`; a new figure needs such a tag, `check` says so. Until `figHere(F)` a figure is not drawn; if its file never comes, the painting is
 shown instead (`figGone`). A dev session has them all from the start. Then come `js/scene-paint.js` (decoder, renderer, registry),
 `js/scene-paint-rig.js` (walk rig) and `js/scene-paint-heroes.js` (which figures, rig specs). Each figure is
-registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.webp`);
+registered under its old asset key (`assets/h-knight.webp`, `h-knight_nl.webp` = without his lantern);
 `pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read: for portraits, and for the figure on stage where there is no WebGL2.
 
 On stage nothing is baked: `drawSprite` asks the **figure press** (`js/scene-press.js`, GPU half `js/scene-press-gl.js`). The parts of a figure are drawn once from their
@@ -117,9 +117,9 @@ The gait (`PK_RUN`) is shared; review a new hero's run on a contact sheet before
 The gait is a **real human walk**: `PK_GAIT`, one cycle from the CMU Graphics Lab Motion Capture Database (subject 07
 trial 01, free for any use), ankle path, hip height, foot roll and torso pitch in leg lengths/degrees, so every hero
 walks by it scaled to his legs. The stance foot moves back exactly one stride per step, so feet never skate.
-Frames: 4 start (frame 0 = standing = the combat sprite), a 24-frame loop of two steps, 4 stop (`PK_WALK`).
+Frames for the review (the game poses in between them too): 4 start (frame 0 = standing = the combat sprite), a 24-frame loop of two steps, 4 stop (`PK_WALK`).
 
-Settings kept for the knight (owner's feedback): short steps `reach .7` with a straight planted leg (`pkCycle` raises
+Settings kept for the knight (owner's feedback): `reach .9` with a straight planted leg (`pkCycle` raises
 the hips), hips narrowing to a side view while walking (`hxWalk`), torso rocking (`sway 2.5`), cloth answering each step
 late (`delay`), lantern a pendulum, a small arm swing (`arm.amp` .35; larger looked worse), opposite the near leg. Hip joints go under the belt, never at a skirt's hem.
 
@@ -128,7 +128,7 @@ Part kinds: `rigid` (with the hips; `chest: 1` with the chest, which follows the
 stretched between the hips and the thighs; `lead`: a long robe whose front follows the leading thigh;
 `band: [x0, x1]`: where its back turns into front, and both steps then spread it alike), `cloth` (`top`,
 `span`, `trail`, `flap`, `lift`, `edge`, `soft`: trails back), `arm` (swings about
-`S.arm.piv`; with `far: 1` about `S.arm2`, opposite the near arm), `pend` (`piv`, `pend`, `hang`: hangs from the arm, e.g. a lantern).
+`S.arm.piv`; with `far: 1` about `S.arm2`, opposite the near arm), `pend` (`piv`, `pend`, `hang`: hangs from the arm, e.g. a lantern), `hold` (`hand`, `b`: an arm that bends after a weapon held in both hands, the warden's).
 `R.back` moves the legs back under the body while walking (the warden: painted feet far behind the hips).
 **Never shorten `reach` to hide a foot or a gap.** The party shares one ground speed, so a shorter step makes that hero's legs
 move faster than the others' (owner's complaint about the nun); `npm run check` fails when a step leaves the party's range.
@@ -138,4 +138,4 @@ trailing shoe out behind the hem.
 Joints on top of these: the head turns about its neck (`R.stab`, `R.nod`), `rock: {amp}` rocks a carried arm about the
 shoulder, `flex` + `elbow: [x, y]` bends a forearm. Give everything that arm holds (a `pend` too) the same values.
 `dx` nudges a part ahead of where it was traced (the knight's lower arm, sword and lantern).
-Draw order: far leg (thigh, foot, shin), then the near leg, so the knee plate covers the thigh and the greave the foot.
+Draw order in armour or knee guards (cloth legs and robes: `docs/PARTS-SHEET.md`): far leg (thigh, foot, shin), then the near leg, so the knee plate covers the thigh and the greave the foot.
