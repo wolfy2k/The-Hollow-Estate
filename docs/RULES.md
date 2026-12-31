@@ -42,7 +42,7 @@ Nothing in the village happens by the clock.
 When the week turns (`passWeek`), in this order: resting heroes are ready again and everyone may use the Tavern again; Tavern, Abbey and Sanitarium have all their places free; the worksites deliver; the builders finish their job; new recruits stand
 at the Stagecoach; new trinkets are on sale; whoever visited and got no answer has gone, and somebody new may come.
 
-**It does not lower stress** and heals nobody (heroes come home from an expedition with full HP anyway).
+**It does not lower stress** and heals nobody (heroes come home from an expedition with full HP anyway, except from an idle trip: chapter 23).
 
 **Code:** `passWeek` `homeWeek` `homeWhy`
 
@@ -53,24 +53,24 @@ Three kinds: **gold**, **crests ◆** and **busts ♟** (crests and busts togeth
 
 **Gold comes from**
 - arriving at a camp not reached before on this trip: `exterior.campPay` + `exterior.campPayStep` × the camp's number, the same for every party (`campPay`, `campRecordArrival`);
-- won fights: 55 to 115, more for harder groups (`exterior.threat.bonusLoot` purses of 25 to 60 each for Weak, normal, Hard), `superior.loot` more of these purses when a superior was beaten, × the loot scale of the camp (`victorySpoils`, `gainLoot`);
+- won fights: 55 to 115. A fight on a road signpost also gives purses of 25 to 60 each (`exterior.threat.bonusLoot` for Weak, normal, Hard; `superior.loot` more when a superior was beaten); ambushes and fights inside places have no purses. All of it × the loot scale of the camp, inside a place × that of the quest and `locations.roomLoot` (`victorySpoils`, `gainLoot`, `lootScale`);
 - curios and stashes (chapter 17; on the road × `exterior.findGoldMult`); quest rewards (chapter 18);
-- the old messenger, a won wager (chapter 16); worksites (chapter 5); some visitors.
+- the old messenger, the basket of the Woman with a hook, a won wager (chapter 16); worksites (chapter 5); some visitors.
 
 **Gold goes to** houses and worksites, weapons, armour and training, recruits above Level 1, other recruits for the week (`shuffleCoach`), dismissing a hero, Tavern, Abbey, Sanitarium, provisions, trinkets, heirlooms, pages of the Archive, people by the road, visitors. Fleeing and retreating lose a part of what is carried.
 
 **Crests and busts come from**
 - won fights: `expedition.victoryHeirloomChance`, × `locations.heirloomMult` inside places. A roll gives 1 or 2 pieces, crest or bust half and half. A Hard group on the road gives `exterior.paths.hardHeirlooms` sure rolls;
 - stashes: on the road `exterior.paths.stashHeirlooms` sure rolls, inside with `expedition.treasureHeirloomChance` (`sureHeirlooms`, `openTreasure`); some curios;
-- a new best camp: `exterior.newBestCrests` crest; the long walk: a trip that ends well after at least `exterior.depthBonusHeirloomAt` crossroads gives 1 crest, from 8 also 1 bust, one more for every 6 further, at most 2 of each (`exteriorDepthBonus`);
-- the first time a quest is won, and some quests again every time (`claimFirstClear`); a won wager, the old messenger, some visitors; the Supplies house sells them (`shop.heirloomPrice`, `buyHeirloom`).
+- a new best camp: `exterior.newBestCrests` crest; the long walk: a road trip that ends with Ride home or a Signal Flare gives 1 crest from `exterior.depthBonusHeirloomAt` crossroads up the road, from 8 also 1 bust, one more for every 6 further, at most 2 of each (`exteriorDepthBonus`). What counts is how far up the road the party got, in crossroads of the calm way: the short way brings as much (`extStepsWalked`);
+- the first time a quest is won, and some quests again every time (`claimFirstClear`); a won wager, the old messenger, the basket of the Woman with a hook, some visitors; the Supplies house sells them (`shop.heirloomPrice`, `buyHeirloom`).
 
 **Crests and busts go to** house upgrades (which house takes which: chapter 4), and to one visitor (the Monk).
 
 **Prices and pay grow with the road.** Provisions cost × (1 + `supplyScale.perCamp` × best camp), at most × `supplyScale.cap` (`provMult`). Tavern, Abbey, Sanitarium and the gold in visits: × (1 + `reliefScale.perCamp` × best camp), at most × `reliefScale.cap` (`reliefMult`).
 Houses, gear, recruits, trinkets and heirlooms keep their price. The quartermaster (chapter 6) halves many of them for a time.
 
-**Code:** `freshGame` `campPay` `campRecordArrival` `gainLoot` `victorySpoils` `sureHeirlooms` `openTreasure` `exteriorDepthBonus` `finishRewards` `claimFirstClear` `provMult` `reliefMult` `buyHeirloom`
+**Code:** `freshGame` `campPay` `campRecordArrival` `gainLoot` `victorySpoils` `sureHeirlooms` `openTreasure` `exteriorDepthBonus` `extStepsWalked` `finishRewards` `claimFirstClear` `provMult` `reliefMult` `buyHeirloom`
 
 ## 3. Building the village
 - **The builders do one paid job a week**: a new house, the next level of a standing one, or a worksite. It is paid at once and done when the week turns (`villageJobStart`, `villageJobWeek`). Free houses (Stagecoach, Supplies) and houses
@@ -126,7 +126,7 @@ Outside the wall lie `TUNE.works.plots=2` plots for three kinds of worksites, so
 **Code:** `worksSiteWeek` `worksBuild` `weekYield` `weekStress` `workWhy` `workWeek` `trainRoom` `shareGoods` `packMax` `workStressRes`
 
 ## 6. Visitors
-From week `visits.from` somebody may wait in the village with **a choice of two**. They leave when the week turns; no answer costs nothing (but the Tax collector's). Gold amounts below are × the road's price growth (`visitGold`), except those of Death and the tax.
+From week `visits.from` somebody may wait in the village with **a choice of two**. They leave when the week turns; no answer costs nothing more, except the Tax collector's (what the Storekeeper took is gone from the moment they come). Gold amounts below are × the road's price growth (`visitGold`), except those of Death and the tax.
 
 **Who comes** (`visitWeek`): first Death or the Quartermaster, if there is a reason, whatever was last week and even before week `visits.from`. Otherwise never two weeks in a row: first somebody with a reason (in the order of the table), else with `visits.chance` the next in turn (`visitTurn`: everybody who can comes once before anybody comes again).
 A visit's stress never pushes a hero to the breaking point (`visitStress`: 99 at most).
@@ -137,21 +137,21 @@ A visit's stress never pushes a hero to the breaking point (`visitStress`: 99 at
 | **Monk** (`visits.who.monk`) | two heroes have at least that much stress | less stress for all, but the builders start nothing paid this week (not while they are at work) | the same for busts, builders work on |
 | **Storekeeper** (`visits.who.thief`) | half of the shelves is at least `visits.who.thief.min` things and a hero can be spared; that half is stolen | a hero goes after the thief: all comes back and some crests, the hero rests until next week | the goods are lost |
 | **Family on the run** (`visits.who.family`) | there is a free place in the roster | for food: after some weeks their eldest joins free, one level below your best, with good quirks, no bad one and 0 stress, as soon as there is room (`visitHeir`) | gold |
-| **Merchant** (`visits.who.merchant`) | you have 2 crests or 2 busts | swap crests and busts one for one, up to `visits.who.merchant.max` | give a trinket nobody wears for one of `visits.who.merchant.wares` you do not have |
+| **Merchant** (`visits.who.merchant`) | you have 2 crests or 2 busts | swap crests and busts one for one: `visits.who.merchant.max` at once, or two or four fewer | give a trinket nobody wears for one of `visits.who.merchant.wares` you do not have |
 | **Dice player** (`visits.who.dice`) | the Tavern stands | bet gold, `visits.who.dice.chance` to win | pay the heroes' debts: less stress for all |
-| **Old soldier** (`visits.who.soldier`) | the Blacksmith stands and somebody can train | one hero: XP and stress (not if it would break them) | weapons and armour cheaper this week |
+| **Old soldier** (`visits.who.soldier`) | the Blacksmith stands and somebody can train: ready (not resting, not at work) and not yet at the last level (`visitPupils`) | one hero: XP and stress (not if it would break them) | weapons and armour cheaper this week |
 | **Widow** (`visits.who.widow`) | a hero fell in the last weeks | pay: less stress for all, and busts | stress for all; the next recruit gets the fallen hero's weapon level (`visitGift`) |
 
 | For a reason | Comes when | One choice | The other |
 |---|---|---|---|
 | **Death** (`visits.who.death`) | one or two heroes fell last week, at least one of them Level 4 or higher who never came back before | the hero returns with level and gear, but no trinkets, with `visits.who.death.stress` stress and a new bad quirk, and rests a week. The price is named on arrival: gold (`visits.who.death.share` of yours, at least `visits.who.death.gold`; only if you have that much), or the most upgraded house with charter and upgrades (never the Stagecoach), or another hero at most `visits.who.death.under` levels below the dead one (`visitDeathAsk`, `visitDeathPrice`, `visitRaise`) | less stress for all |
-| **Quartermaster** (`visits.who.quarter`) | at least `visits.who.quarter.fell` heroes fell last week, with at least one step of gear on average | for some weeks half price on: weapon, armour and training up to the fallen heroes' mean, recruits, Tavern, Abbey, Sanitarium, provisions (`visitCheap`, `visitForge`) | up to `visits.who.quarter.men` heroes of the fallen classes join, as far as there is room, each one level and one step of gear below the fallen; only for fallen of Level 2 or higher, the best first (`visitMen`) |
+| **Quartermaster** (`visits.who.quarter`) | at least `visits.who.quarter.fell` heroes fell last week, with half a step of gear on average or more (weapon, armour and training taken together, `visitLost`) | for some weeks half price on: weapon, armour and training up to the fallen heroes' mean, recruits, Tavern, Abbey, Sanitarium, provisions (`visitCheap`, `visitForge`) | up to `visits.who.quarter.men` heroes of the fallen classes join, as far as there is room, each one level and one step of gear below the fallen; only for fallen of Level 2 or higher, the best first (`visitMen`) |
 | **Pilgrims** (`visits.who.pilgrims`) | a boss was beaten for the first time in the last weeks | crests and busts | a feast for gold: much less stress for all |
 | **Deserter** (`visits.who.deserter`) | a quest was lost or given up in the last weeks (once for each quest) and somebody who was there still lives here | for gold, one hero who was there: XP and stress as from the old soldier (again not if it would break them) | less stress for all |
 | **Hunter** (`visits.who.hunter`) | the last trips were all on the road and brought no new best camp; then not for some weeks | a bet for gold: reach your next new camp in time on a trip where nobody falls, and win a trinket and crests (three times the crests if no trinket is left; `visitHunt`) | free food and bandages, as far as there is room |
 | **Tax collector** (`visits.who.tax`) | you have more gold than `visits.who.tax.from` | pay a share, then peace for `visits.who.tax.wait` weeks | refuse, or give no answer: stress for all, and back in `visits.who.tax.soon` weeks at the earliest |
 
-**Code:** `visitWeek` `visitTurn` `visitGold` `visitStress` `visitHeir` `visitGift` `visitForge` `visitCheap` `visitHunt` `visitDead` `visitDeathAsk` `visitDeathPrice` `visitRaise` `visitLost` `visitMen` `visitFailed` `visitSeal`, tables `VISITORS`
+**Code:** `visitWeek` `visitTurn` `visitGold` `visitStress` `visitHeir` `visitGift` `visitForge` `visitCheap` `visitHunt` `visitDead` `visitDeathAsk` `visitDeathPrice` `visitRaise` `visitLost` `visitPupils` `visitMen` `visitFailed` `visitSeal`, tables `VISITORS`
 
 ## 7. Heroes
 **Twelve classes.** Six from the start: knight, warden, witch, alchemist, hunter, cantor. Six are prisoners first (`HERO_QUEST_CLASSES`: reaver, hussite, pilgrim, nun, zealot, harpooner); the Stagecoach brings such a class only after its hero was freed (`classAvailable`, chapter 18). Each class has one job: `docs/DESIGN-SKILLS.md`.
@@ -174,11 +174,11 @@ A visit's stress never pushes a hero to the breaking point (`visitStress`: 99 at
 **Recruits** (`refreshCoach`, `arrivalLevel`): each week 3 at the Stagecoach, one more per upgrade; the last seat is always a Level 1. The others: without upgrades Level 2 with 40 % once four expeditions counted as done, else Level 1. With upgrades up to `shop.recruitMaxLevel` (counted from 0),
 but at least one level below your best hero (Level 2 is always possible), half of them one level lower. A Level 1 is free, others cost `shop.recruitPerLevel` for each level above it (`recruitCost`). `shuffleCoach` brings other faces for `shop.shuffleStep`, dearer by the same step each time in one week.
 Raising the Stagecoach brings the first ones at once; rebuilding it does not bring new ones in the same week.
-**You can always march again:** with fewer than four ready heroes and no Level 1 waiting, another free one steps off after each hiring (`seatVolunteer`).
+**You can always march again:** while the Stagecoach stands and fewer than four heroes are ready with no Level 1 waiting, another free one steps off at once, whatever left you short (`seatVolunteer`).
 
 **Roster:** 10 places, two more per Stagecoach upgrade. Dismissing costs `shop.dismissPerLevel` × level (`dismissCost`), not while the hero is at work; worn trinkets stay with you.
 
-**Ready to march** (`heroReady`) is who does not rest and does not work. An afflicted or stressed hero may march. Outside an expedition every hero has full HP.
+**Ready to march** (`heroReady`) is who does not rest and does not work. An afflicted or stressed hero may march. At home every hero has full HP, with one exception: an idle trip (chapter 23) heals nobody, so its wounds stay until the next trip that counts.
 
 **HP rules:** whatever changes the highest HP (armour, level, trinket, quirk, mood) keeps the wounds: the missing HP stay the same (`keepWounds`). Harm outside a fight never kills: it leaves at least 1 HP and does not touch who is at 0 (`hurtHero`).
 
@@ -222,7 +222,7 @@ All 72 with their numbers: tables in `docs/DESIGN-SKILLS.md`. Every class has si
 | `detonate` | all blight left on the target at once, × this |
 | `healP`, `stressHeal` | heals a share of the target's own max HP, × the healer's healing bonus (chapter 7); takes stress off |
 | `healSelfP` with `healIf` | heals the user a share of their max HP if the target was in that state before the blow |
-| `leechAlly` | a share of the damage heals the most wounded ally |
+| `leechAlly` | a share of the damage heals the most wounded hero, the user included |
 | `killCalm` | a kill takes stress off every hero |
 | `hpCost` | costs the user a share of max HP, never the last one |
 | `cure` | ends bleeding and blight |
@@ -236,16 +236,19 @@ All 72 with their numbers: tables in `docs/DESIGN-SKILLS.md`. Every class has si
 | `refresh` | the target's resting skills are ready again |
 | `push` `pull`, foes also `moveSelf` | moves the target back or forward, foes themselves |
 | `open` | a foe it really moved stands **open**: the next blow that lands is a sure crit (chapter 21) |
-| `healSelf`, `heal` | fixed healing (foes) |
+| `healSelf` | a foe heals itself a fixed amount when its blow did damage (`heal`, a fixed healing of others, works too, but no skill has it today) |
 
-A length in rounds counts the target's own turns, and one more when they have already acted in this round (`fxRounds`).
+How long something lasts:
+- bonuses and penalties (`buff`, `debuff`, `selfBuff`): so many of the target's own turns; one who has already acted in this round gets one round more (`fxRounds`);
+- mark, dazed, guard, taunt, ward and strike back: one less at the start of every round (`tickRound`), so the round they are given in is the first;
+- bleed and blight: one less each time they hurt.
 
 **Code:** `heroPlaces` `pickSkill` `skillReady` `spendSkill` `stunChance` `fxRounds` `addMod` `skillTarget` `skillSupport` `skillStatus` `skillOwn` `skillAfter` `skillBoons` `strikeBack` `blockBlow` `foeState` `comboMult`
 
 ## 10. Quirks, moods and trinkets
 Every one with its effect: `docs/RULES-TABLES.md`. All of them work by the same list of bonuses (`modsOf`): `acc` accuracy, `crit`, `dmg` damage %, `spd` speed, `dodge`, `prot` protection, `stressRes`, `bleedRes`, `blightRes` resistances, `hpPct` max HP %, `healPct` healing %.
 
-**Quirks** are lasting, good or bad, at most `expedition.quirkCap` of each side, never the same twice (`addQuirk`). They come: with a new hero; on coming home with `expedition.returnQuirkChance` for each survivor (good with `expedition.returnPosQuirkChance`; `finishHeroRows`); from some curios (half good, half bad; a fever always gives Frail); from Death.
+**Quirks** are lasting, good or bad, at most `expedition.quirkCap` of each side, never the same twice (`addQuirk`). They come: with a new hero; on coming home with `expedition.returnQuirkChance` for each survivor (good with `expedition.returnPosQuirkChance`; `finishHeroRows`); from some curios (half good, half bad; a fever always gives Frail); from Death (the only one that ignores the limit).
 A good one never leaves. A bad one leaves only in the Sanitarium.
 
 **Moods** come from breaking under stress (chapter 11). A **virtue** makes stronger and ends with the expedition. An **affliction** makes weaker and in a fight the hero may lose a turn to it (`refuse` in its data; an Abusive one then puts `stress.abusiveRefuse` stress on the others). A Paranoid hero healed by somebody else takes 4 stress.
@@ -275,13 +278,13 @@ A second health bar from 0 to `TUNE.stress.max=200`. **It never falls by itself*
 - some offers of people (chapter 16), the blizzard on the Summit (`summit.stormStress`), Retreat (`expedition.retreatStress`);
 - in the village: worksites and some visitors.
 
-**At `TUNE.stress.resolve=100` the hero breaks**, once per expedition (`checkResolve`): with `stress.virtueChance` a virtue, and stress falls to `stress.virtueReset`; else an affliction, stress stays. An Abusive one puts `stress.abusiveBark` on the others at once.
-In a fight it happens right after the blow; outside at the next stop, and resting before does not undo it (`settleBreaks`). Whoever sets out above it breaks at the first stress taken. Whoever crossed it on the way home (by Retreat) breaks at the first stop of the next trip, unless the village brought them below it.
+**At `TUNE.stress.resolve=100` the hero breaks**, once per expedition (`checkResolve`): with `stress.virtueChance` a virtue, and stress falls to `stress.virtueReset`; else an affliction, stress stays. In a fight an Abusive one puts `stress.abusiveBark` on the others at once.
+In a fight it happens at the end of the turn; outside at the next stop, and resting before does not undo it (`settleBreaks`). Whoever sets out above it breaks at the first stress taken. Whoever crossed it on the way home (by Retreat) breaks at the first stop of the next trip, unless the village brought them below it.
 
 **At the maximum the heart gives out** (`heartAttack`): 0 HP, so Death's Door (chapter 22), and stress falls to `stress.heartDrop`; it can happen again.
 
 **Down, on the way:** calming skills; Pass (`combat.passStressHeal`); a hero's crit on a foe, for the whole party (`combat.critKillStressHeal`, whatever the name says); a kill with some skills; a won fight (`expedition.victoryStressHeal`), more when a superior was beaten (`superior.calm`, chapter 21); a camp fire (`exterior.restCalm`), a rest room or lean-to (`expedition.restStressHeal`); a Quiet Track (`exterior.quietCalm`);
-a meal 5; some curios 18; the Hurdy-gurdy man. All small on purpose: a trip must not rest a hero better than the village.
+a meal you choose to eat 5 (a ration taken by hunger calms nobody); some curios 18; the Hurdy-gurdy man. All small on purpose: a trip must not rest a hero better than the village.
 
 **Down, in the village:** Tavern, Abbey, Sanitarium (chapter 4), some visitors.
 
@@ -301,20 +304,20 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 | **Pitch Black** | 0 | nothing | only rooms you were in | none | no warning | (10) | `TUNE.torch.roundStressDark=4` |
 
 - Stress is before `stress.roadMult` and resistance; `torch.walkStress` and `exterior.paths.sight` are lists from Pitch Black up.
-- **What was seen once stays known** (`roadLook`, `boardLight`): on the map and on the signposts, whatever the light does later. Camps and places always read. On the Summit the cross and a scouted boss show in any light (`doorSight`).
+- **What was seen once stays known** (`roadLook`, `boardLight`): on the map and on the signposts, whatever the light does later, but at most as Dim light shows it: the kind and how strong the foes are, not the Fit word or the pay; what was seen only in Flickering light stays a kind. Inside a place a scouted room is read by the light of the moment. Camps and places always read. On the Summit the cross and a scouted boss show in any light (`doorSight`).
 - **Pitch Black out of doors** (road and Summit): a will-o'-the-wisp leads the party another way with `torch.strayChance`, never to a camp, a boss, the cross or back (`strayTarget`).
-- In bosses' rooms the light also hides what foes intend: from Dim up it is told, in Flickering light only at whom, in the dark nothing (`intentVeil`).
+- Where foes' intents are shown (rooms of bosses and captors, the White Alpha everywhere: `plainIntent`) the light hides them too: from Dim up it is told, in Flickering light only at whom, in the dark nothing (`intentVeil`).
 
 **It burns down:**
 - each crossroads: `exterior.torchStep` (`extStepTorch`), with the old messenger along `people.messenger.light` more; each room inside a place, also going back: `torch.walkStep` (`corridorEvent`);
-- fleeing: `exterior.fleeTorch`; a weather cross lit from the lantern: `summit.beaconLight`; every step of the race with the storm, more each time (`summit.stormDrain`); the Perkmistr puts the lamps out at half his HP (light falls to 24); the Stray soldier takes `people.soldier.light` when you have no oil.
+- fleeing: `exterior.fleeTorch`; a weather cross lit from the lantern: `summit.beaconLight`; every step of the race with the storm, more each time (`summit.stormDrain`); the Perkmistr puts the lamps out at half his HP (light falls to 24); the Stray soldier takes `people.soldier.light` when you have neither the food nor the oil they ask for.
 - A fight itself burns nothing.
 
 **It is filled:**
 - **Lantern Oil**: `TUNE.torch.oilGain=25`, anywhere and at any time, also in a fight (once a turn, free; `pourOil`; on the road too: `torch.oilOnRoad`);
 - **a camp fire**: `exterior.restTorchGain`, or up to `exterior.restTorchFloor` if that is more, so it only brings a dark lantern back to Dim (`restLightAfter`); **a rest room** in a place: `expedition.restTorchGain`; a lean-to nothing.
 
-**In practice:** about five crossroads take a full lantern to Dim, and the calm way to the next camp is `exterior.campGap` long. One oil a stretch keeps it Bright.
+**In practice:** about five crossroads take a full lantern to Dim, and the calm way to the next camp is `exterior.campGap` long. One oil a stretch keeps only the first stretch Bright; over a whole trip it takes two a stretch, with a rest at every camp (calculated over five stretches, 2026-12-31: with one oil the third stretch is below Bright at 83 % of its crossroads, with two at 2 %).
 
 **On screen:** the lantern beside the map is the gauge; the Light panel (key L) says what the band does now, can pour oil, and holds the light alerts (setting `lightAlerts`: a word when the light falls to a lower band).
 
@@ -572,7 +575,7 @@ Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank 
 | **A boss or captors beaten** | at once | all, and the reward | fights + the trip | yes |
 | **All dead** | | nothing: gold, heirlooms, trinkets and the pack are lost (`forfeitSpoils`) | none | no |
 
-Retreat costs every hero `expedition.retreatStress` stress, also from an idle trip. On a road trip that ends well the long walk itself gives heirlooms (`exteriorDepthBonus`): a crest from `exterior.depthBonusHeirloomAt` crossroads, a bust from three more, one more of each for every six, at most two of each.
+Retreat costs every hero `expedition.retreatStress` stress, also from an idle trip. On a road trip that ends with Ride home or a flare the way itself gives heirlooms (`exteriorDepthBonus`, chapter 2).
 
 **Then, in this order** (`finishExpedition`): the pack returns; reward; quests are posted; heroes get XP, perhaps a quirk, perhaps shake off an affliction; virtues end; everybody has full HP; stress stays. Then **the week passes** (chapter 1).
 

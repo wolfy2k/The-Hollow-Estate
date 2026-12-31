@@ -79,8 +79,8 @@ A whole campaign from `freshGame()` (450 gold, 4 ◆, 2 ♟, the four starting h
 (`finishExpedition` passes the week: XP, quirks, coach, shop stock, relief beds), with ONE fixed policy (header of the table; each step
 is a real game function, details in the comment at the top of `tools/sim/campaign.mjs`):
 1. level up every hero who has the XP, then answer the visitor by one stated rule each (`--visits=0` = never answer; `--set=visits.chance=0` = nobody comes); 2. raise houses strictly in `--build` order (default coach, shop, smith, tavern, guild, board,
-   graveyard, abbey, sanitarium) when the gold is there; 3. recruit free arrivals up to `--roster=8` (paid ones while fewer than 4 are
-   ready); 4. Restock; 5. relief for the main party (Sanitarium for an affliction, Abbey at 60+ stress when a bench hero can stand in,
+   graveyard, abbey, sanitarium) when the gold is there; 3. recruit up to `--roster=8`, the most seasoned first: a veteran when the gold stays above `--reserve` (at any price while fewer than 4 are
+   ready), else a free one; 4. Restock; 5. relief for the main party (Sanitarium for an affliction, Abbey at 60+ stress when a bench hero can stand in,
    Tavern at 30+); 6. weapon / armour / skill levels for the main party (lowest first) while gold stays above `--reserve=150`;
    7. house upgrades for ◆/♟ in `--ups` order (smith, guild, tavern, coach, abbey, sanitarium), if the builders are free (one paid house, worksite or level a week since 2026-12-24; step 2 comes first);
       A house whose limit holds the party back comes first: crests / busts it needs are not spent on another house (2026-12-22);
@@ -118,8 +118,8 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
 - **Gear cap and prices:** `shop.gearCap` (0 = none) and `shop.gearPrice` (gold per level), e.g. `--set='shop.gearCap=7,shop.gearPrice=[175,350,525,700,875,1050,1225]'`.
 - **Noise:** campaigns are chaotic (one purchase shifts everything after it). The median of 5 seeds moves by 10+ weeks; use 20+ seeds.
 - **`--bossFit=Hard`** (default; Fair until 2026-12-27, when the word for the late bosses began to tell the truth): bosses are tried at Hard or better, every other quest at `--fit`.
-- **`--fit` gates the bosses:** with a cap of 6 the default `Comfortable` bot never enters Krakonoš, though the same party wins that fight
-  100/100 in `fights`. "Not beaten" can mean "not tried": check with `--fit=Fair`.
+- **"Not beaten" can mean "not tried":** a quest whose Fit word is worse than `--fit` (a boss: `--bossFit`) is never entered. With the best gear there is (`shop.gearCap`) the bot also tries
+  quests one word harder than `--fit`. Check with a looser word before calling a quest too hard.
 
 ## The player's extras (`--can`, `tools/sim/player.mjs`)
 Default `player` in `campaign`, `none` in `fights` / `runs` (the Fit formula was fitted there without them: keep it so when refitting).

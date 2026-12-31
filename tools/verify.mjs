@@ -3,7 +3,7 @@
    Looks at what git says changed (working tree + staged + untracked, vs --base, default HEAD), then runs in parallel:
      - tsc (only if a js/dev/ts file changed), tools/check.mjs (always, ~0.5 s)
      - only the smoke suites that cover the changed files (map: RULES below). Nothing for docs / art / audio.
-     - the balance simulator's selftest (`npm run sim -- selftest`, ~1 s) when a file it loads changes (SIM_RE below)
+     - the balance simulator's selftest (`npm run sim -- selftest`, ~1 s) and `npm run balance` when a file they load changes (SIM_RE below)
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
      --full      every smoke suite instead of the changed-file map: at most once, before a push (when: CLAUDE.md, workflow 4)
      --dry       print the plan, run nothing
@@ -81,7 +81,7 @@ const RULES = [
 /* Files the balance simulator (tools/sim.mjs) loads or is: a change runs its selftest (~1 s), so a game edit that breaks the vm
    loader (a new DOM call in a logic file, a renamed function) is caught here. Its file list: FILES in tools/sim/engine.mjs. */
 const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|skill-show|locations|archive|record|replay|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-visit|village-visit-cause|village-growth|embark|embark-party'
-  + '|expedition[\\w-]*|combat[\\w-]*)\\.js$|^tools/sim');
+  + '|expedition[\\w-]*|combat[\\w-]*)\\.js$|^tools/(sim|balance)');
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);
 const opt = (n, d) => (args.find(a => a.startsWith(n + '=')) || '').slice(n.length + 1) || d;
@@ -124,7 +124,7 @@ const tasks = [];
 if (needTypes && !flag('--no-types')) tasks.push({ name: 'types', cmd: 'npx', argv: ['tsc', '-p', 'tsconfig.json'], shell: true });
 tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
-  tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
+  tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] }, { name: 'balance', cmd: process.execPath, argv: ['tools/balance.mjs'] });
 for (const part of wanted) tasks.push({ name: 'smoke ' + (!ALL.includes(part) ? ALL.find(s => partsOf(s).includes(part)) + ' ' : '') + part,
   cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(part === 'ahead' || part === 'frames' ? ['--gl'] : [])], smoke: true });
 if (['phone', 'road', 'visit', 'perf'].some(s => suites.has(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });

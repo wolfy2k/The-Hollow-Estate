@@ -14,7 +14,7 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 - Flags: `npm run smoke -- --steps` lists every step with its seconds (look here first when a suite gets slow); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
 - `--slow=6` gives the page a sixth of the processor. A step that fails only then would fail now and then on a busy computer: run it so before trusting a new one.
 - A run has no time limit as a whole; it fails when one step gets nowhere for two minutes, and names that step.
-- Long suites run in parts side by side: `hub` + `combat` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control; `legs` always runs with `--gl`), `ahead` + `frames` (both `--gl`) + `finds` (perf). Every part must set out by itself.
+- Long suites run in parts side by side: `hub` + `combat` + `replay` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control; `legs` always runs with `--gl`), `ahead` + `frames` (both `--gl`) + `finds` (perf). Every part must set out by itself.
 - Time runs up to four times as fast as on the wall (`--rate=4`, `dev/dev-clock.js`), but never more than 34 ms a frame, and Chrome draws frames as
   fast as it can: the game sees the frames of a busy computer, only sooner. CSS animations are sped up by as much through the DevTools protocol.
   `--show` runs at the pace of the wall. A page opened by hand with `?smoke=` does too.
@@ -41,8 +41,8 @@ With `?smoke=` time passes only while frames are drawn (`dev/dev-clock.js`): a b
 ## Balance simulator (`npm run sim`)
 Deterministic tables from the real game rules in a Node vm (no browser, no drawing): `npm run sim -- fights` (single fights per party
 strength and foe source), `npm run sim -- runs` (camps walked per road run before turning home), `npm run sim -- campaign` (week by
-week economy and progress under a stated spending policy; `--vs` compares variants). `npm run verify` runs `npm run sim -- selftest`
-when a file the simulator loads changes. Same command, same numbers. `npm run sim -- report` refreshes the measured tables of `docs/BALANCE-DATA.md`. What it models and how to read it: `docs/BALANCE-TOOLS.md`.
+week economy and progress under a stated spending policy; `--vs` compares variants). `npm run verify` runs `npm run sim -- selftest` and `npm run balance`
+when a file they load changes. Same command, same numbers. `npm run sim -- report` refreshes the measured tables of `docs/BALANCE-DATA.md`. What it models and how to read it: `docs/BALANCE-TOOLS.md`.
 
 ## Frame benchmark on the real GPU
 `npm run bench -- fixture=combat fixture=exterior [--thr=6 --size=412x860 --warm=15000 --secs=5 --soft]` opens a **headed** Chrome/Edge (shot and
@@ -56,7 +56,7 @@ throttles the CPU to approximate a phone. The pace keeper is off in dev sessions
 - `embark`, `explore[&party=alchemist,knight]` (the first heroes swapped to these classes; `&mission=<id>`, e.g. `adit` or `perkmistr` for the Drowned Mine, `steps`, `crosses`, `wolfroad`, `storm` or `krakonos` for the Summit), `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
 - `rescue[&mission=coldkeep&held=nun]`: the last fight of a rescue, just won: the prisoner walks out of the cell, then the summary (`js/expedition-summary.js`).
 - `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`. The party: `&cls=knight,hussite,nun,witch` (front to back), `&level=5` (shown level), `&pick=3|4|5` (their fourth skill), `&third=3|4|5` (their third).
-- `exterior`: `&start=N&depth=N&camp=N` (`camp=5` discovers the Hollow Estate and shows its sign; `estate=1&camp=10` the Drowned Mine's), `&road=curio|ambush&curio=<name>`, `&person=gambler|charcoal|wounded|messenger|smuggler|scribe|hurdy|ferry|surgeon|soldier` (stand before them).
+- `exterior`: `&start=N&depth=N&camp=N` (a place is found at its camp and shows its sign: `camp=3` the Toll Gaol, `6` the Hollow Estate, `10` the Bridewell, `14` the Drowned Mine, `18` the Cold Keep, `22` the Summit), `&road=curio|ambush&curio=<name>`, `&person=gambler|charcoal|wounded|messenger|smuggler|scribe|hurdy|ferry|surgeon|soldier` (stand before them).
 
 ## In-game Dev menu (`js/dev-menu.js`, `js/dev-levels.js`, `js/dev-stage.js`)
 A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a drawer with tabs: *Levels* and *Tools* everywhere, between them the cheats of the screen you are on. Off for players:
