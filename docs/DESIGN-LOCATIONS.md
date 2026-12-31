@@ -112,7 +112,7 @@ It lists only quests still to be won (owner 2026-12-26): a won quest leaves the 
    there stopped before its foes came. Listen to it: `npm run sound`.
 8. Its line in `docs/FEATURES.md` (`check` fails without it) and a section of its own below.
 
-Quest state is per location: one shared posting clock (every `quests.perReveal` finished expeditions; the first location in `LOCATIONS` order, in road order, that still has a timed quest to post goes first: `nextTimedQuest`), finished missions in
+Quest state is per location: one shared posting clock (every `quests.perReveal` completed expeditions, a retreat or a lost party does not count; the first location in `LOCATIONS` order, in road order, that still has a timed quest to post goes first: `nextTimedQuest`), finished missions in
 `G.quests.estateDone` (estate) and `G.quests.done[id]` (others). Each boss opens on its own location's count. Each boss's first win gives a seal (`sealsHeld`); no location boss ends the campaign, the final boss (not built yet, `TODO.md`) will.
 
 ## The Drowned Mine

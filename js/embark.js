@@ -111,7 +111,8 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=part
  return `<div class="panel start-picker"><div class="sp-row">${pick}${jumps}</div>
   ${startWarnHTML(cur,ids)}${ladderHTML(cur)}
   <p class="small sp-note">${note}${best?'':` ${
-   Tx('A camp you reach becomes a place to start from. Food and rest work at camps, oil anywhere.')}`}${tip?`<br>${tip}`:''}</p></div>`; }
+   Tx('A camp you reach becomes a place to start from. You can eat and rest at camps, and burn oil anywhere.')
+    }`}${tip?`<br>${tip}`:''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
  return {...TUNE.shop.restock,flare:m.mode==='exterior'?TUNE.shop.restock.flare:0}; }
@@ -133,7 +134,7 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
    :Txn(meals,'{x} camp meal (1 ration each)','{x} camp meals (1 ration each)',{x:meals})); }
  else{
   if(UI.prov.oil<sug.oil)w.push(Tx('light on lantern oil — the dark hides the ways on and what foes are up to'));
-  if(UI.prov.food<sug.food)w.push(Tx('light on rations — hunger will find you')); }
+  if(UI.prov.food<sug.food)w.push(Tx('light on rations — hunger between rooms costs one, or HP and stress')); }
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push(Tx('few cures for bleed/blight'));
  if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push(Tx('no Signal Flare — rely on Camps to return safely'));
  return w; }

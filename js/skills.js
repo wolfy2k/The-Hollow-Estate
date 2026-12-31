@@ -93,7 +93,7 @@ function harmFacts(sk,st,t,tst){ const fx=sk.fx||{},out=[];
   {x:modsText(fx.debuff)}));
  if(fx.healSelf)out.push(Tx('heals {x} HP',{x:fx.healSelf}));
  if(fx.healSelfP)out.push(Tx('heals self {pct}% if the foe bleeds',{pct:Math.round(fx.healSelfP*100)}));
- if(fx.leechAlly)out.push(Tx('{pct}% of damage heals the most hurt ally',{pct:Math.round(fx.leechAlly*100)}));
+ if(fx.leechAlly)out.push(Tx('{pct}% of damage heals the most hurt hero',{pct:Math.round(fx.leechAlly*100)}));
  if(fx.killCalm)out.push(Tx('a kill calms the party: −{n} stress',{n:fx.killCalm}));
  if(fx.hpCost)out.push(Tx('costs {pct}% of own max HP',{pct:Math.round(fx.hpCost*100)}));
  if(sk.stress)out.push(Tx('+{skillStress} stress to target',{skillStress:stressRoad(skillStress(sk))}));

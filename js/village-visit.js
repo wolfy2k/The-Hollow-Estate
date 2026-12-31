@@ -67,7 +67,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
       ['',Tx('They need a free place in the roster'),Tx('now {a} of {b}',{a:G.roster.length,b:rosterCap()})],
       ['-',`${f} ${PROVISIONS.food.n.toLowerCase()}`,Tx('you have {x}',{x:G.store.food||0})]],
     why:miss>0?Txn(miss,'Need {n} more ration','Need {n} more rations'):'',
-    run:()=>{ G.store.food-=f; visitData().heir=G.week+T.weeks;
+    run:()=>{ G.store.food-=f; Object.assign(visitData(),{heir:G.week+T.weeks,heirLv:visitHeirLevel()});
      return `−${f} ${PROVISIONS.food.n.toLowerCase()} · ${Tx('Their eldest joins your heroes in {w} weeks',{w:T.weeks})}`; }},
    {id:'guide',t:Tx('Show them the safe road'),
     fx:[['+',costStr({gold:x})],visitFree()],
@@ -235,11 +235,11 @@ function visitWeek(){ const v=visitData(),T=TUNE.visits; const left=v.now; delet
  if(G.week<T.from||(v.last&&G.week-v.last<2))return;
  const cause=Object.keys(VISITORS).find(k=>VISITORS[k].cause&&VISITORS[k].ok()); if(cause)return visitCome(cause);
  if(Math.random()>=T.chance)return; const k=visitTurn(); if(k)visitCome(k); }
-/** The family keeps its word: their eldest joins as soon as the weeks are up and there is a free place. */
+/** The family keeps its word: their eldest joins as soon as the weeks are up and there is a free place, never below the level promised. */
 function visitHeir(){ const v=visitData(); if(!v.heir||G.week<v.heir||G.roster.length>=rosterCap())return;
- const h=newArrival(visitHeirLevel()),good=QUIRKS_POS.map(q=>q.key); h.quirks=[]; h.stress=0;
+ const h=newArrival(Math.max(v.heirLv||0,visitHeirLevel())),good=QUIRKS_POS.map(q=>q.key); h.quirks=[]; h.stress=0;
  while(h.quirks.length<TUNE.visits.who.family.quirks)h.quirks.push(good.splice(RI(0,good.length-1),1)[0]);
- h.hp=maxHp(h); G.roster.push(h); bookNote('heir',{n:h.name}); delete v.heir; v.came=h.id; }
+ h.hp=maxHp(h); G.roster.push(h); bookNote('heir',{n:h.name}); delete v.heir; delete v.heirLv; v.came=h.id; }
 /** The choices of whoever waits now. */
 function visitOpts(){ const now=visitNow(); return now?VISITORS[now.k].opts(now):[]; }
 /** Take a choice (`arg` = the picked row, where there are rows): the visitor leaves. The news, or null when it cannot be taken. */

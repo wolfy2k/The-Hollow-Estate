@@ -189,7 +189,8 @@ function helpRoad(){ return [
      +'one crossroads more and ends at a stash or a lean-to. The map (M) shows as much of it as the lantern lights, and keeps what '
      +'you have seen. Rest by the fire once (it closes most wounds, eases stress and gives back a little light), use oil '
      +'and food, then ride home safely or press on. Now and then <b>somebody</b> stands by the road with an offer: light, a map, a path, a wager. '
-     +'Take it or walk on. '
+     +'Take it or walk on. On the road you can eat only at a camp; in a place off it, hunger may take a ration between two rooms, '
+     +'or HP and nerve if there is none. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
      +'start there, at a lower camp, or from the village edge.'),
    Tx('<b class="gold">The road pays by the camp:</b> every camp you reach puts gold in the pack, and each one pays more than the '
@@ -207,8 +208,8 @@ function helpFight(){ return [
      +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
      +'skills</b>. From <b>Level {l4}</b> it carries four and you choose two of them on the hero’s page; at Level {l5} a <b>master '
      +'skill</b> joins the choice (once per fight). '
-     +'◆ on a skill are the uses left in this fight; a number means rounds of rest. Skills that hit marked, stunned, '
-     +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)}),
+     +'A gold <b>2×</b> on a skill means two uses left in this fight; a number alone means rounds of rest. Skills that hit marked, '
+     +'stunned, bleeding, blighted or badly hurt foes harder <b>glow</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)}),
    Tx('<b class="gold">Superiors</b> are foes a little stronger than their kind: bigger, darker, their name in amber. From Camp {from} on '
      +'one may stand among the others, more often the further you go. It casts its shadow more often; beat it and every hero gets back '
      +'{heal}% HP and loses {calm} stress.',{from:TUNE.superior.from,heal:Math.round(TUNE.superior.heal*100),calm:TUNE.superior.calm}),
@@ -241,12 +242,12 @@ function helpLight(){ return [
    Tx('<b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what '
      +'is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now. The light is what '
      +'you know. On the Mountain Road Radiant shows {far} crossroads ahead, Bright {near}. '
-     +'Dim: only the next signpost, without how hard the foes are or what it pays, '
+     +'Dim: only the next signpost, without your chances against the foes or what it pays, '
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
      +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
-     +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
-     +'at a camp, and resting by its fire adds {restTorchGain}, or brings the lantern '
-     +'up to {restTorchFloor} (still Dim).',{x:stressRoad(TUNE.torch.walkStress[2]),roundStressLow:stressRoad(TUNE.torch.roundStressLow),x2:stressRoad(TUNE.torch.walkStress[1]),x3:stressRoad(TUNE.torch.walkStress[0]),oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,restTorchGain:TUNE.exterior.restTorchGain,
+     +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. '
+     +'Resting by a camp fire adds {restTorchGain}, or brings the lantern up to {restTorchFloor} (still Dim); a lean-to gives no light.',
+     {x:stressRoad(TUNE.torch.walkStress[2]),roundStressLow:stressRoad(TUNE.torch.roundStressLow),x2:stressRoad(TUNE.torch.walkStress[1]),x3:stressRoad(TUNE.torch.walkStress[0]),oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,restTorchGain:TUNE.exterior.restTorchGain,
       far:TUNE.exterior.paths.sight[4],near:TUNE.exterior.paths.sight[3]})]; }
 /** How to Play, a chapter at a time: [the name on its button, its paragraphs]. @type {Record<string,[string,()=>string[]]>} */
 const HELP={start:[Tx('Start'),helpStart],road:[Tx('Road'),helpRoad],fight:[Tx('Fights'),helpFight],
