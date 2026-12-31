@@ -11,7 +11,7 @@ fights can be watched again, rank-based turn combat with up to four skills per h
 **Vanilla HTML/CSS/JavaScript.** No framework, no bundler, no npm dependencies,
 no build step and no external requests: the fonts (Cinzel + Crimson Pro, SIL Open Font
 License) are bundled in `assets/fonts/`, so the game looks the same offline. Art is in `assets/`
-as `.webp` files (the rooms of the estate, the mine and the Summit are drawn in code), and sound is procedural
+as `.webp` files (the rooms of every place are drawn in code), and sound is procedural
 WebAudio, so there are no audio files.
 
 ## Run it

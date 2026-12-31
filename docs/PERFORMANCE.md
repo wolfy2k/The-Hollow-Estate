@@ -160,20 +160,10 @@ A new heavy function gets its name in `DSTAT_WORK`.
   Only one page a browser: a tab in the background gets no frames.
 - Real speed: `npm run bench -- fixture=combat --thr=4 --size=412x860` on a computer with a GPU, or a phone over USB with `chrome://inspect` → Performance.
 
-## Where it came from: ten rounds, one lesson each
-Measured in December 2026, mostly on an emulated phone (412x860, processor slowed three or four times) and led by reports from a real one (Mali-G715). The tables are in the git history of this file.
-What it came to: the main thread is blocked 0 to 0.4 s in the first ten seconds instead of 4.5 to 4.9, all canvases weigh 32 to 41 MB instead of 190 to 290 (on one trip; the perf suite weighs them after a visit to every place, its limit is `BUDGET.memory`), the village at rest asks 7 to 19 ms a second
-instead of 210 to 310, and that phone shows 60 pictures a second everywhere, up to depth 34.
-
-1. *Everything was painted in every frame.* Stills, kept backdrops, the figure press (rules 1 to 5).
-2. *A fight opened with a freeze* (226 to 429 ms, now 65 to 87): the stage was laid out twice and all painted at once. Work is spread, not gone: its late frames fall where the party stands.
-3. *The road beyond Camp 1*: snow as a shape a flake; now copies of one picture (rule 8).
-4. *36 to 43 frames a second though our code took 3 to 5 ms*: the browser unpacked `v-snow.webp` anew at every crossroads (rule 7), and too many small jobs for the drawing process (rule 3).
-5. *Single freezes where something was met cold*: the figure press compiled in the first frame that needed it, the village asked the campaign for every tree, mountains were painted anew for a few pixels (rule 9).
-6. *Every tap in a village window built the whole village anew* (267 to 333 ms, now 50 to 67): pieces are kept (`village-keep.js`), pages patched (`domPatch`).
-7. *The stage went on being drawn under the summary*, so the village was not ready; portraits unpacked pictures of 640 px; the pace keeper changed the sharpness in the middle of a walk.
-8. *Freezes in which none of our code ran*: the walkers' strips were SVG, 700 shapes each. To the graphics chip an SVG on the page is no picture: it draws every shape for every place it is shown. Paint it once into a picture.
-9. *Pictures came late*: a hundred files asked for at once. Waves, and the village shown whole (`village-ready.js`): from the first house to the last 2 to 10 s, now 0.
-10. *A slow first start* (4.0 s to the title, now 2.5 on 10 Mbit/s): the figures' outlines come after the title; the size of the page is `PAGE`, never asked for in slices of work.
+## What it came to
+Measured in December 2026 in ten rounds, mostly on an emulated phone (412x860, processor slowed three or four times), led by reports from a real one (Mali-G715); every round left a rule above, its tables are in the git history of this file.
+The main thread is blocked 0 to 0.4 s in the first ten seconds instead of 4.5 to 4.9, the title is there after 2.5 s instead of 4.0 (10 Mbit/s), all canvases weigh 32 to 41 MB instead of 190 to 290 (on one trip; the perf suite weighs them
+after a visit to every place, its limit is `BUDGET.memory`), the village at rest asks 7 to 19 ms a second instead of 210 to 310, and that phone shows 60 pictures a second everywhere, up to depth 34.
+One lesson that stands nowhere above: to the graphics chip an SVG on the page is no picture, it draws every shape for every place it is shown (the walkers' strips had 700 each). Paint it once into a picture.
 
 Tried and dropped: keeping the painted ground between visits (painting takes under 0.2 s of the slowed processor), looking up the lands' clearings once.
