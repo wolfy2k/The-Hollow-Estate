@@ -1,13 +1,13 @@
 # Runtime-drawn figures
 
 Heroes in the expedition scene (exploration, road, camp, combat) are **drawn at runtime from vector art**
-traced from paintings. Foes are shown as painted; only the Frost Ghoul is still traced, in his painted pose. Heroes walk on a **rig** built from a **parts sheet**: the
+traced from paintings. Foes are shown as painted (`assets/e-<key>.webp`). Heroes walk on a **rig** built from a **parts sheet**: the
 hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every part moves whole and no hidden paint
 has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village); the framed busts use small copies,
 `assets/pt-*.webp`: run `python dev/make_portraits.py` after a new or repainted hero.
 
 Done: all 12 heroes (**knight, alchemist, hunter, cantor, harpooner, pilgrim, nun, zealot, reaver, witch, warden, hussite**);
-enemy **ghoul** (servant, hound, doll and leech were traced too, until their new paintings of 2026-12-31: like all other foes they are shown as painted, `assets/e-<key>.webp`). The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
+no foe (five were traced until their new paintings of 2026-12-31). The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
 the rig draws every walk. A new hero: `docs/PARTS-SHEET.md`.
 
 ## Pipeline (a hero)
@@ -60,7 +60,7 @@ cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `
    and `walk.mp4` (alone on white, ~1080 px, walking pace then half speed). Also look at the neck and every joint:
    a gap open to the outside (a floating helmet) is not a hole and the checker misses it.
 
-A foe is no longer traced: its picture `assets/e-<key>.webp` is enough (`docs/ART-PROMPTS.md`, "After a foe is painted"). A repainted **Ghoul** would not show on the stage until he is traced again, or until `pkStill`, `assets/fig/e-ghoul.js`, its tag in `index.html` and his entry in `dev/figures.json` are gone. How he was traced: `{"src": "e-x.webp", "parts": [{"name": "body"}]}` (a small coloured detail can get its own polygon part), `python dev/trace_figure.py e-x`, `pkStill('assets/e-x.webp','e-x')`.
+A foe is not traced: its picture `assets/e-<key>.webp` is enough (`docs/ART-PROMPTS.md`, "After a foe is painted"). `pkStill` (`js/scene-paint.js`), which stood a traced figure in its painted pose, has no user now.
 
 ## Runtime
 
@@ -69,7 +69,7 @@ A foe is no longer traced: its picture `assets/e-<key>.webp` is enough (`docs/AR
 the title by `figFetch(F)`; a new figure needs such a tag, `check` says so. Until `figHere(F)` a figure is not drawn; if its file never comes, the painting is
 shown instead (`figGone`). A dev session has them all from the start. Then come `js/scene-paint.js` (decoder, renderer, registry),
 `js/scene-paint-rig.js` (walk rig) and `js/scene-paint-heroes.js` (which figures, rig specs). Each figure is
-registered under its old asset key (`assets/h-knight.webp`, `h-knight_nl.webp` = without his lantern, `assets/e-ghoul.webp`);
+registered under its old asset key (`assets/h-knight.webp`, `h-knight_nl.webp` = without his lantern);
 `pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read: for portraits, and for the figure on stage where there is no WebGL2.
 
 On stage nothing is baked: `drawSprite` asks the **figure press** (`js/scene-press.js`, GPU half `js/scene-press-gl.js`). The parts of a figure are drawn once from their

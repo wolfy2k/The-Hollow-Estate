@@ -9,7 +9,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-MIST = {'shade': (.56, .36, .62), 'bride': (.74, .5, .62)}   # right of x and under y, or anywhere under the last: pale paint is mist, half transparent
+MIST = {'shade': (.56, .36, .62), 'bride': (.74, .5, .62), 'steward': (0, .8, .84), 'widow': (.25, .72, .8), 'ratcatcher': (.35, .82, .88)}   # right of x and under y, or anywhere under the last: pale paint is mist, half transparent
 
 PAPER = {'doll': 243, 'servant': 236}   # white from here on is paper (else 226)
 HOLE = {'doll': 250, 'servant': 250}     # and a hole inside the figure must hold one pixel this white (else 236)
@@ -126,6 +126,20 @@ def clean(out, name):
         y = np.arange(al.shape[0])[:, None]
         al = np.where(thick, al, al * np.clip((y - top) / (al.shape[0] * .16), 0, 1))
         al[:max(0, top)] = 0
+    if name in ('ghoul', 'steward', 'krakonos', 'widow', 'ratcatcher'):
+        c = out[..., :3].astype(float)
+        lum, sat = c.mean(2), c.max(2) - c.min(2)
+        band = (edge(al) <= 2.5) & (al > 10) & (lum > 30) & (sat < 55)   # white paper left on the rim
+        c *= np.where(band, 30 / np.maximum(lum, 1), 1)[..., None]
+        al = np.where(band & (al < 170), al * .55, al)
+        if name == 'widow':   # pale mist paint low on the dress: dark teal, not white
+            y = np.arange(al.shape[0])[:, None] / al.shape[0]
+            x = np.arange(al.shape[1])[None, :] / al.shape[1]
+            hand = (x > .32) & (x < .58) & (y > .5) & (y < .72)
+            misty = (y > .58) & ~hand & (al > 10) & (lum > 42) & (sat < 55)
+            teal = np.dstack([lum * .07, lum * .18, lum * .22])
+            c = np.where(misty[..., None], teal, c)
+        out[..., :3] = np.clip(c, 0, 255)
     out[..., 3] = np.clip(al, 0, 255)
     return out
 
