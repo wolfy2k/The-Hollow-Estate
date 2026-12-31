@@ -28,7 +28,7 @@ With `?smoke=` time passes only while frames are drawn (`dev/dev-clock.js`): a b
 - Never measure how long code takes. Count what it does (calls, strokes, boxes) and hold that against a budget.
 - Look at a state that ends an animation with `waitFor`, not in the very moment the next thing starts: the two may be a frame apart.
 - A frame budget goes through `steady()` (`dev/dev-perf.js`): a cost of every frame is over it in three looks, a picture painted once is not.
-- To measure real time (the stats of the dev menu) lift the limit with `__clockCap(1e9)` and put 34 back in a `finally`.
+- To measure real work (the stats of the dev menu) call `__clockReal(true)` and `__clockReal(false)` in a `finally`: the clock then never stands still and runs as fast as the wall's, not up to four times as fast.
 - Test what the game says or does, not that a window opened: every fixture already proves that. A step that tries dozens of cases sets the state back instead of starting a new campaign for each (`setups`, `dev/dev-works.js`).
 - After changing a step, break the game on purpose once and see the step fail.
 - A step that watches a short moment (a wind-up) sets `scene().speed = 2` (and puts it back in a `finally`: it outlives the step) and polls every 10 ms: at speed 8 that moment is about one frame long.

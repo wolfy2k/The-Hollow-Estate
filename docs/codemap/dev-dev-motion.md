@@ -1,2 +1,2 @@
-# dev/dev-motion.js · 178 lines
+# dev/dev-motion.js · 179 lines
 checks of how things move: what a foe's attack looks like, who stands where while a blow is told, the way to a new rank, on whose legs, how they turn, the walk from the fire (run inside …

@@ -180,9 +180,11 @@
   /** A rescue is posted: its place is found and somebody is held there. */
   function prisonState(id) { const l = missionLocation(MISSIONS.find(m => m.id === id)); G.locations[l.id] = 'discovered'; revealInitialQuests();
     if (!G.quests.revealed.includes(id)) G.quests.revealed.push(id); assignCaptives(); G.path.best = Math.max(G.path.best, locationCamp(l)); }
+  /** The first room of a house: of `mission`, else of the short one. Never of whatever was played last: a place that is closed by now becomes
+   *  the road, and "a dark walk indoors" was stopped by an ambush now and then. */
   async function toExplore(p) {
     await toHub({ estate: 1, best: p && p.best }); swapParty(p); gotoEmbark(); await sleep(60);
-    if (p && p.mission) { if (captiveIds().includes(p.mission)) prisonState(p.mission); else if (missionLocation(MISSIONS.find(m => m.id === p.mission) || MISSIONS[0]).id === 'mine') mineState(); UI.mission = p.mission; } // &mission=<id> &best=N: a scaled location mission (boss: &mission=boss)
+    UI.mission = 'short'; if (p && p.mission) { if (captiveIds().includes(p.mission)) prisonState(p.mission); else if (missionLocation(MISSIONS.find(m => m.id === p.mission) || MISSIONS[0]).id === 'mine') mineState(); UI.mission = p.mission; } // &mission=<id> &best=N: a scaled location mission (boss: &mission=boss)
     startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
     hideGuide();

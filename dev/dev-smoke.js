@@ -550,8 +550,8 @@
       const calm = h => Object.assign(h, { quirks: [], trinkets: [], level: 0, stress: 0, affliction: null, virtue: null });
       await toExplore(); const h = heroById(EXP.party[0]), id = EXP.map.adj[EXP.room][0], to = EXP.map.rooms[id];
       partyHeroes().forEach(calm); h.stress = 95; EXP.torch = 0; to.type = 'empty'; to.cleared = true;
-      const wisp = TUNE.torch.strayChance; TUNE.torch.strayChance = 0; // in the dark of the Summit it could lead them to another room
-      try { await moveToRoom(id); } finally { TUNE.torch.strayChance = wisp; }
+      if (isExterior() || summitOn()) return 'not indoors: ' + UI.mission;
+      await moveToRoom(id);
       if (EXP.room !== id || !h.resolved || !(h.affliction || h.virtue)) return `no break in room ${id}: room ${EXP.room}, stress ${h.stress}`;
       const C = await toCombat({ enemies: 'servant' }), u = C.heroes[0], foe = C.enemies[0];
       C.heroes.forEach(x => calm(x.hero)); u.hero.stress = 95; applyStress(u, 20);

@@ -10,7 +10,7 @@
 'use strict';
 (function () {
   if (!new URLSearchParams(location.search).has('smoke')) return;
-  let CAP = 34, rate = Math.max(1, +(new URLSearchParams(location.search).get('rate') || 1)); const W = /** @type {any} */ (window);
+  let CAP = 34; const RATE = Math.max(1, +(new URLSearchParams(location.search).get('rate') || 1)); let rate = RATE; const W = /** @type {any} */ (window);
   const real = { now: performance.now.bind(performance), raf: W.requestAnimationFrame.bind(W), timeout: W.setTimeout.bind(W) };
   const epoch = Date.now() - real.now();
   let at = real.now(), frame = at, over = 0; // the clock and the real time of the last frame; how often it was asked while standing still
@@ -37,7 +37,9 @@
   (function tick() { real.raf(ts => { begin(ts); tick(); }); })();
   Object.assign(W, {
     setTimeout: (f, ms, ...a) => add(f, ms, a, false), setInterval: (f, ms, ...a) => add(f, ms, a, true), clearTimeout: drop, clearInterval: drop,
-    requestAnimationFrame: f => real.raf(ts => { begin(ts); f(at); }), __clockCap: ms => { CAP = ms; } });
+    requestAnimationFrame: f => real.raf(ts => { begin(ts); f(at); }),
+    /** For a test that measures real work: a clock that never stands still and runs as fast as the wall's; false = back to the tests' own. */
+    __clockReal: on => { at = now(); frame = real.now(); over = 0; CAP = on ? 1e9 : 34; rate = on ? 1 : RATE; } });
   // when a tap was made, by this clock (js/core.js tapRepeat)
   const made = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get;
   Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get() { return at + Math.min(CAP, (made.call(this) - frame) * rate); } });
