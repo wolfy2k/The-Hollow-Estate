@@ -1,0 +1,5 @@
+Redraw this game character as a sharp, high-resolution picture. The attached picture is a small, blurred enlargement of finished art; your picture is the same drawing at full quality.
+KEEP exactly: the figure, its pose, its side view facing LEFT, its outline and proportions, its face, clothes, weapons, everything it holds or wears, and all its colours. Add nothing, leave nothing out, make nobody prettier, cleaner, more muscular or friendlier.
+STYLE: grim gothic graphic novel in ink: strong rough black ink outlines, large solid black ink shadows, hard-edged light in clear steps, dull worn colours painted flat. No photo, no 3D, no smooth gradients.
+SHARPER: crisp clean ink lines, readable face, hands and weapon.
+PICTURE: only this one figure, whole, same place and size in the picture as in the attached one, same picture shape, highest resolution. Nothing touches the edge. Perfectly flat pure magenta background (#FF00FF). No ground, no shadow on the background, no glow, no white outline, no text. No magenta, pink or purple on the figure.
