@@ -1,4 +1,6 @@
-# Map village
+# Map village: how it looks and works on screen
+
+**What a house, a worksite, the builders or a visitor does and costs is in `docs/RULES.md`** (1 to 7), why in `docs/DESIGN-ECONOMY.md`. Here: the map, its pages, its drawing.
 
 The map village is THE village screen (the old classic hub, a painted scene with place buttons and tabs, was removed). It is one
 continuous world: the village, the Road Gate and the Mountain Road. For `UI.screen==='hub'` `render()` draws it through `renderVillage()`.
@@ -92,9 +94,9 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 
 - **Tools** (`villageToolsHTML`): `Done | Add | Demolish` in the bottom bar, with a one-line status
   (`villageStatusHTML`: left of them, the same hairline as in `uiFoot` between) ("Tap ＋ Add to raise a house" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house, or tap one to select it", "Tavern selected…"; nothing else repeats it). Demolish is always shown, disabled until a house is selected.
-- **Add:** `＋ Add` opens the plan tray, a sheet standing on the bar (opaque, drawn over the houses; one grid of flat cells: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (bright), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
+- **Add:** `＋ Add` opens the plan tray, a sheet standing on the bar (opaque, drawn over the houses; one grid of flat cells: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (bright), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices: `docs/RULES-TABLES.md`.
   Pick one: its plan stands on the first free spot. Click a free spot (mouse); on touch a tap on the plan builds, a tap elsewhere moves the plan there; a drag (finger or mouse) only moves it, so a stray swipe never pays. The gold is paid only when the house is built (`villageRaise`), and the builders start. While placing, Cancel takes the place of Add and there is no Done (owner 2026-12-26: Done threw the plan away without a word). Esc closes the tray first.
-- **The builders** (`js/village-job.js`, owner 2026-12-24): a paid house, the next level of a standing one or a worksite takes **one week, one job at a time**. It is paid at once
+- **The builders** (`js/village-job.js`, owner 2026-12-24): one paid job a week (RULES 3). It is paid at once
   (`villageRaise`, `buyUpgrade`, `worksBuild` -> `villageJobStart`) and done in `passWeek` (`villageJobWeek`), so an expedition, a week at home and the dev menu all finish it; "Turned back" does not.
   That rule (`BUILDERS_RULE`) is said before anything is paid: on the upgrade bar, and in short in the tray's status line.
   Free ones (Stagecoach, Supplies, any kept charter) stand at once and need no builders. The state is `G.village.job`: `{id,x,y}` = a house on its site, `{id,up:true}` = a level, `{id,plot}` = a worksite.
@@ -102,14 +104,13 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
   Its charter comes when it stands. A house being upgraded serves at its old level. Calling the builders off (`villageJobStop`: the site's page, the upgrade bar, Stop work in Build mode)
   or demolishing the house returns everything paid. While they work the other paid plans read "builders busy" and `upgradesReady()` is empty (no ◆ marks, no Notice Board tips).
   When they are free and something can be paid for: `!` beside Build (houses and worksites) and ◆ on the houses (levels). The Road Gate does not repeat it (owner, 2026-12-24).
-- **Visits** (`js/village-visit.js` rules and words, `js/village-visitor.js` map and window; owner 2026-12-24): from week 3, after about every other return, somebody waits with a choice of two
-  (`visitWeek` in `passWeek`; never two weeks in a row, nobody again before the others who have a reason to come). They stand **beside the Notice Board, by the gate fire while no board stands** (owner's choice), as big as the villagers in the lanes (owner). `visitSpot` picks the clearest place around the board, so they cover no plate of a house or the Road Gate.
+- **Visits** (`js/village-visit.js` rules and words, `js/village-visitor.js` map and window; owner 2026-12-24): somebody waits with a choice of two (`visitWeek` in `passWeek`; who and when: RULES 6).
+  They stand **beside the Notice Board, by the gate fire while no board stands** (owner's choice), as big as the villagers in the lanes (owner). `visitSpot` picks the clearest place around the board, so they cover no plate of a house or the Road Gate.
   The news is said once, after the builders' news (`visitNews`); the window never opens by itself. It is also the first tile of the board, counts beside Notices; the Road Gate does not repeat it (owner, 2026-12-24).
-  Nothing is forced: no answer = gone when the week turns. The window is **the same low sheet as for people on the road** (owner 2026-12-25; one builder for both, `uiPerson` in `js/ui-widgets.js`, `.person-win`): the whole offer is the button, + gains, − costs with what you have, ~~old~~ new values; the map stays in sight above it. The visitor's small figure is **inside the window, beside their words** (`pic`, `.person-pic`; owner: not outside the dialog). A choice that needs a pick (hero, trinket, how many) asks for it on a second page with Back. The eight and their numbers: `docs/DESIGN-ECONOMY.md` (4b), `TUNE.visits`.
+  Nothing is forced: no answer = gone when the week turns. The window is **the same low sheet as for people on the road** (owner 2026-12-25; one builder for both, `uiPerson` in `js/ui-widgets.js`, `.person-win`): the whole offer is the button, + gains, − costs with what you have, ~~old~~ new values; the map stays in sight above it. The visitor's small figure is **inside the window, beside their words** (`pic`, `.person-pic`; owner: not outside the dialog). A choice that needs a pick (hero, trinket, how many) asks for it on a second page with Back. Who comes and what they offer: RULES 6.
   State `G.visit`: `now` = who waits and what came with them, `seen`/`last` = whose turn, and favours still open, each read where it counts: `job` (`jobPrice`, `visitJobTake`), `mass` (`villageBusyWhy`),
   `smith` (`visitForge`), `gift` (`visitGift`), `heir` (`visitHeir`). `visitNote` says each open favour on the page where it counts and on the board. Prices of building work always go through `villageCost` / `upCost` / `workCost`, never straight from the tables.
-  **Visitors with a reason** (owner 2026-12-30, a combination) take no turn: `sure` (Death for one or two dead, the quartermaster for three or more) come at once after a death, `cause` (pilgrims, deserter, hunter, tax collector) go before whoever is next but keep to every other week.
-  They live in `js/village-visit-cause.js`; what happened is read from the archivist's weeks (`bookData().weeks[w].trip`) and from the graves (`digGrave` keeps the hero whole for one week). What Death asks is drawn on arrival (`now.ask`/`want`/`price`, `visitDeathAsk`). More state: `thanked`, `failed`, `hunter`, `tax`, `hunt`, `bet`, `help`.
+  **Visitors with a reason** (owner 2026-12-30; `sure` or `cause` in their entry) live in `js/village-visit-cause.js`; what happened is read from the archivist's weeks (`bookData().weeks[w].trip`) and from the graves (`digGrave` keeps the hero whole for one week). What Death asks is drawn on arrival (`now.ask`/`want`/`price`, `visitDeathAsk`). More state: `thanked`, `failed`, `hunter`, `tax`, `hunt`, `bet`, `help`.
   A new visitor: an entry in `VISITORS`, its numbers in `TUNE.visits.who`, its look in `VISIT_LOOK`, a step in `dev/dev-visits.js`, a rule in `answerVisit` (`tools/sim/campaign.mjs`). Look at one: `?fixture=village&visit=monk`, or Dev menu, Next visitor.
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
@@ -121,8 +122,7 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **People stay** (owner, 2026-12-26): Build goes on on the same page, so everybody goes on with what they do; taps and drags pass
   through them. When a house moves, the lanes do too: people fade in on the new ones (`.vcame`). Heroes at the gate fire leave it a good step apart (`villageFireStarts`), so nobody walks inside another. They wait there
   until Build ends (`_vFireHeld`, `villageFireRelease`).
-- **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
-  (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; raising it brings this week's arrivals at once (once a week, `G.coachWeek`); provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).
+- **Start:** a new campaign has an empty grid (only the Road Gate). prices `VBUILD[].cost`.
 
 - **Keys** (`js/village-keys.js`): Enter on a house takes it in hand, the arrows move it (or a plan being placed), Enter sets it down or builds, Esc goes
   back one step. The bar says so to whoever used a key last (`_vBy`), and the focus follows every step (`vKeyFocus`).
@@ -172,10 +172,10 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
 
 ## Worksites
-Three worksites, room for two: the Hunter's lodge, the Gold mine and the Veterans' camp (rules, numbers and owner decisions: `docs/DESIGN-ECONOMY.md` 4a; rules code
+Three worksites, room for two: the Hunter's lodge, the Gold mine and the Veterans' camp (rules: RULES 5; owner decisions: `docs/DESIGN-ECONOMY.md` 5; rules code
 `js/hub-works.js`, map and pages `js/village-works.js`, tuning `TUNE.works`).
 - **Plots.** Two 2x2-cell squares in the forest, one north and one south of the road just past the Road Gate (`TUNE.works.plots`, road coordinates
-  `VSTYLE.plots`; `vPlotSpots(geo)`). They are the only places a worksite can stand. Gold is the only requirement: no camp unlocks them. An unbuilt plot is plain
+  `VSTYLE.plots`; `vPlotSpots(geo)`). They are the only places a worksite can stand. An unbuilt plot is plain
   forest (no stake, no sign); it shows only as a dashed square while a site is being placed or moved. The house grid `VGRID` does not change.
 - **Forest exception.** The static world never changes, with one exception: `vClearing` opens a small blob at a plot once it is in `G.works.cleared`
   (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace). Building a worksite clears its plot; the plot stays cleared after demolishing.

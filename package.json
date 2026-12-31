@@ -6,6 +6,7 @@
     "texts": "node tools/texts.mjs",
     "check": "tsc -p tsconfig.json && node tools/check.mjs",
     "types": "tsc -p tsconfig.json",
+    "rules": "node tools/rules.mjs",
     "codemap": "node tools/codemap.mjs",
     "where": "node tools/where.mjs",
     "css": "node tools/css-where.mjs",

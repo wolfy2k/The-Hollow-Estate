@@ -5,14 +5,17 @@ Canvas 2D expedition scene + DOM HUD. Art in `assets/*.webp`, audio is procedura
 Owner's rule: **polish the core, graphics and UX; do not add game systems or levels** unless asked.
 
 ## What the game already has (know this before you plan, answer or add anything)
+**How does X work? `docs/RULES.md`**: the one place for every rule (24 chapters, a question table on top; `grep -n '^## '` it and read the chapter, ~700 tokens each). Answer from it, not from memory, and when an answer is not there, that is a bug in it: fix it in the same commit.
+Lists written from the game's data (prices, provisions, heroes, quests, foes, quirks, trinkets, finds): `docs/RULES-TABLES.md`.
 **`docs/FEATURES.md`** lists every feature in one line with its rule doc and files (~3k tokens). Read it at the start of any task that adds, changes, balances or explains something in the game; never tell the owner
 that something is missing, or build it, before looking there. In short: week-based village of 10 houses on a map (builders, 3 worksites, 14 visitors, Archive with recorded fights, moods and weekly tales), 12 heroes with chosen skills, quirks and trinkets,
 the endless Mountain Road (camps, two ways, 10 people with offers, wager, finds, regions, light as knowledge), 3 great places and 3 prisons with quests and bosses, rank fights with shadow-told big attacks, guidance, settings, sound, dev menu, simulator.
-**A feature is done when the docs know it**, in the same commit: its line in `docs/FEATURES.md` (`check` fails without it), its rules in the doc named there, the How to play text (`HELP` in `js/ui-modal.js`) if a rule the player must know changed, and the simulator
+**A feature is done when the docs know it**, in the same commit: its line in `docs/FEATURES.md` (`check` fails without it), its rules in the chapter of `docs/RULES.md` with the function on the chapter's **Code** line (a rule is written there once, never repeated in another doc; `DESIGN-*` says only why), the How to play text (`HELP` in `js/ui-modal.js`) if a rule the player must know changed, and the simulator
 (or "What is not modelled" in `docs/BALANCE-TOOLS.md`) if it moves gold, stress, XP or fights. The owner should never have to remind you that something exists.
 **Numbers in docs** (owner, 2026-12-30): a setting is named, not copied: `stress.roadMult` (a name, never a line number; `npm run where -- stress.roadMult` prints its value and why). Where a rule cannot be understood without the size,
 write it in one piece, `TUNE.stress.roadMult=1.3`; `check` fails when a name is gone, a value differs or stands loose beside its name. The owner's targets, measurements (with a date) and history stay as numbers.
-Tables between `<!-- gen:... -->` marks (skills, prices, quests) are written by `check` from the game's data: never edit them, change the data or `GEN` in `tools/docnums.mjs`.
+**The lock**: `check` names a rule function whose code has changed since its chapter was last compared with it. Read that chapter, correct it if the rule is another now, then `npm run rules` (`tools/rules-lock.json`, commit it). Never run it without reading.
+Tables between `<!-- gen:... -->` marks (skills, prices, quests, foes ...) are written by `check` from the game's data: never edit them, change the data or `GEN` in `tools/docnums.mjs`.
 
 ## Token-cheap workflow (read this first)
 1. **Do not read whole files unnecessarily.** `docs/CODEMAP.md` is the file index (~10k tokens; `grep` it for a word instead of reading it whole), then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
@@ -28,8 +31,9 @@ Tables between `<!-- gen:... -->` marks (skills, prices, quests) are written by 
 ## Commands
 | Command | What it does |
 |---|---|
-| `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets, features missing from `docs/FEATURES.md`, settings and values in the docs that differ from the game: `tools/docnums.mjs`). Must print `check: OK`. |
+| `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets, features missing from `docs/FEATURES.md`, settings and values in the docs that differ from the game: `tools/docnums.mjs`; rules missing from `docs/RULES.md` or changed since it was read: `tools/rules.mjs`). Must print `check: OK`. |
 | `npm run css -- <selector>` | Every CSS rule for a class/id (`.torch-line`, `#loot-tray`) in cascade order with `file:start-end` and its `@media`. |
+| `npm run rules` | After you have read the chapters `check` named: notes the rule functions as they are now. |
 | `npm run texts` | Player-facing texts: count, `-- --list`, `-- --todo=cs` (missing translations). `check` runs its rules. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md` + `docs/codemap/*.md`. |
 | `npm run where -- [-b] name` | Definition + callers of a symbol; `-b` also prints the function body. A setting (`stress.roadMult`): its value and comment. |
@@ -80,7 +84,7 @@ expedition*, combat*, replay*, skill-show, audio-scene, the dev menu (`js/dev-*.
 - **Style**: design tokens (`--bar-bg`, `--bar-line`, `--bar-rule`, `--cell`, `--on`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists any remaining wide lines in untouched files).
 
-- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, stills), Estate rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door, and going back the party comes in from the right; the Drowned Mine reuses it: `scene-interior-mine*.js`, the Summit runs on it too but draws its clearings as its own outdoor landscape: `scene-interior-summit-*.js`), Light & dark (`sceneLight`, lantern).
+- **Before touching these areas read `docs/SUBSYSTEMS.md`** (code and drawing; the rules are in `docs/RULES.md`): Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat code, Saving code, Canvas (draw order, plate queue, stills), Estate rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door, and going back the party comes in from the right; the Drowned Mine reuses it: `scene-interior-mine*.js`, the Summit runs on it too but draws its clearings as its own outdoor landscape: `scene-interior-summit-*.js`), Light & dark (`sceneLight`, lantern).
 
 ## Recipes
 - **Tune balance**: read **`docs/BALANCE-DATA.md`** first (measured tables of the whole game, what each lever does, what was tried and failed); do **not** regenerate its tables after every change: log a small change in its list, run `npm run sim -- report` only in the cases under "Kdy přeměřit" there. Numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Answer balance questions with `npm run sim` (try a change first with `--set=path=value`), not by guessing; then fight via a fixture.
@@ -99,12 +103,13 @@ painted as separate complete parts: `docs/PARTS-SHEET.md`) and walk on a motion-
 review every walk frame with `node dev/fig_walk.cjs <cls>` + `python dev/fig_review.py <cls> --video` before showing it.
 
 ## Design rules & status
-Heroes and their skills (each hero's one job, limits, combos, who sets up whom): **`docs/DESIGN-SKILLS.md`**, read it before touching `js/data-classes.js` or `js/skills.js`.
-Foes' big attacks (shadows, the four kinds, what the player sees): **`docs/DESIGN-FOES.md`**, read it before touching `js/combat-foes.js` or `js/scene-omens.js`.
+These say what the owner decided and why, and how things look; the rules themselves: `docs/RULES.md`.
+Heroes and their skills (each hero's one job, who sets up whom, what was wrong before): **`docs/DESIGN-SKILLS.md`**, read it before touching `js/data-classes.js` or `js/skills.js`.
+Foes (why big attacks are told by shadows, how they look, a new foe): **`docs/DESIGN-FOES.md`**, read it before touching `js/combat-foes.js` or `js/scene-omens.js`.
 Owner decisions for the Mountain Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
 Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.
 The village economy (empty start, building prices and charters, the 10 houses' roles, relief, Supplies shop, provision prices/caps,
-trinket drop rates, loot scaling) is locked in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
+trinket drop rates, loot scaling): decisions and reasons in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
 Why things are as they are, and what was tried and turned down: `docs/PLAN-ROAD.md` (the road), `docs/PLAN-FUN.md` (big attacks), `docs/PLAN-REPLAY.md` (recorded fights). These are history, not rules.
-Not built, only proposed: `docs/PLAN-PACE.md`. Open tasks: `TODO.md`. A finished plan does not stay a plan: move its rules into the `DESIGN-*` / subsystem file and delete it (git keeps it).
+Not built, only proposed: `docs/PLAN-PACE.md`. Open tasks: `TODO.md`. A finished plan does not stay a plan: its rules go into `docs/RULES.md`, its reasons into `DESIGN-*`; delete it (git keeps it).
 Prompts for paintings: `docs/ART-PROMPTS-*.md`. The access key of the public web build: `docs/GATE.md`. Trees, clouds, doors from Blender: `docs/LAND-ART.md`.

@@ -7,7 +7,7 @@
      gear tier g  = every hero has weapon = armour = g (Blacksmith upgrade levels); level L = shown hero level (1..4)
      foe HP / damage = the mission's missionScale at that best camp (captors take only bossShares of it)
      gold = authored reward x scale loot factor (missionReward); Fit = partyFit(): foe HP multiplier vs what the party can take
-   --works: the worksite table (docs/DESIGN-ECONOMY.md 4a) from the real TUNE.works: weekly output, weeks until each stop line, both sites
+   --works: the worksite table (docs/RULES.md 5) from the real TUNE.works: weekly output, weeks until each stop line, both sites
    against half of one expedition's gold (DESIGN-ECONOMY.md estimates, low end), and the Tavern upkeep a worker adds.
    It does NOT simulate fights: completion rates, deaths and economy curves need a combat simulation with a stated hero policy
    (naive vs focused/healing), a completion definition (deaths allowed or clean) and spending assumptions. */

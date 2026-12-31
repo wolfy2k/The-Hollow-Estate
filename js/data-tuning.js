@@ -195,7 +195,7 @@ const TUNE={
   pilgrims:{weeks:3,heirlooms:2,gold:100,calm:25}, deserter:{weeks:2,gold:150,calm:10}, // the lesson itself: as the soldier's
   hunter:{trips:3,wait:8,gold:300,weeks:3,crests:3,goods:2}, // `trips` road expeditions without a new camp bring the hunter
   tax:{from:15000,share:.2,wait:15,soon:5,stress:15}}},
- // worksites outside the village (docs/DESIGN-ECONOMY.md 4a): build price (includes clearing the plot; gold is the only requirement, and
+ // worksites outside the village (docs/RULES.md 5): build price (includes clearing the plot; gold is the only requirement, and
  // the price makes them a MID-GAME purchase, after the core houses),
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)
  works:{

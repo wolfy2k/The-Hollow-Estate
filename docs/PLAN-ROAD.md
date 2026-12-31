@@ -1,6 +1,6 @@
 # How the Mountain Road came to be: why and what was measured
 
-**Built and in the game** (2026-12-25; `js/expedition-paths.js`, `TUNE.exterior.paths`). The rules as they are: `docs/DESIGN-ROAD.md`, "The stretch". This file is history:
+**Built and in the game** (2026-12-25; `js/expedition-paths.js`, `TUNE.exterior.paths`). The rules as they are: `docs/RULES.md` 15; decisions: `docs/DESIGN-ROAD.md`. This file is history:
 the owner's wishes, what was tried and the numbers behind the choices. "Today" in it means the game before 2026-12-25. The prototype is in `docs/proto-road/`.
 
 ## As built, measured in the game itself (40 campaigns each, 60 weeks, wagers on; per road trip in weeks 1–25)

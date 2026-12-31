@@ -36,26 +36,70 @@ const GEN = {
     return table(['Level', 'Skill', 'Ranks', 'What it does'], rows.map(s => [s.at, `${s.n}${s.special ? ' ★' : ''}${s.swap ? ' ⇄' : ''}`,
       `${span(s.from)} › ${typeof s.to === 'string' ? to[s.to] : span(s.to)}`, s.facts.join(' · ')]));
   },
-  /** What a new campaign pays in the village (docs/DESIGN-ECONOMY.md, so the words are Czech). */
+  /** What a new campaign pays in the village (nobody has walked the road yet). */
   prices() {
     const ups = w.run('UPGRADES.map(u=>({id:u.id,cost:Array.from({length:upMax(u)},(_,l)=>u.cost(l))}))');
     const sum = { crests: 0, busts: 0 };
     ups.forEach(u => u.cost.forEach(c => { for (const k in sum) sum[k] += c[k] || 0; }));
-    const houses = get('VBUILD').map(b => [b.n, b.cost ? b.cost + 'g' : 'zdarma',
+    const houses = get('VBUILD').map(b => [b.n, b.cost ? b.cost + 'g' : 'free',
       ups.find(u => u.id === b.up)?.cost.map(purse).join(', ') || '–']);
-    houses.push(['**Dohromady**', get('VBUILD').reduce((a, b) => a + b.cost, 0) + 'g', purse(sum)]);
-    const S = TUNE.shop, prov = Object.entries(get('PROVISIONS')).map(([k, p]) =>
-      [p.n, p.price + 'g', p.max, p.max * S.storeMult, S.restock[k] || 0]);
+    houses.push(['**All**', get('VBUILD').reduce((a, b) => a + b.cost, 0) + 'g', purse(sum)]);
     const care = [['Tavern', 'relief', 'tavern'], ['Abbey', 'relief', 'abbey'],
-      ['Sanitarium: Affliction', 'san', 'aff'], ['Sanitarium: špatná vlastnost', 'san', 'quirk']]
+      ['Sanitarium: affliction', 'san', 'aff'], ['Sanitarium: bad quirk', 'san', 'quirk']]
       .map(([n, f, k]) => [n, ...[0, 3, 5].map(l => w.run(`${f}Cost('${k}',{level:${l}})`) + 'g')]);
     const sites = w.run(`Object.entries(TUNE.works.sites).map(([k,s])=>[WORKSITES[k].n,s.cost+'g',
       Object.entries(s.plans).map(([p,x])=>WORKSITES[k].plans[p]+': '
-      +(x.goods?TUNE.works.goods[1]+' zásob':x.xp?'+'+x.xp+' XP':x.gold+'g')+', +'+x.stress+' stresu').join(' · ')])`);
-    return [table(['Dům', 'Stavba', 'Vylepšení, jedno po druhém'], houses),
-      table(['Zásoby', 'Cena u campu 0', 'V balíku', 'Ve skladišti', 'Obvyklý balík'], prov),
-      table(['Péče (camp 0, bez vylepšení)', 'Level 1', 'Level 4', 'Level 6'], care),
-      table(['Pracoviště', 'Stavba', 'Práce za týden, hrdina Level 2'], sites)].join('\n\n');
+      +(x.goods?TUNE.works.goods[1]+' provisions':x.xp?'+'+x.xp+' XP':x.gold+'g')+', +'+x.stress+' stress').join(' · ')])`);
+    const S = TUNE.shop, gear = S.gearLevelMult.map((m, l) => [`Level ${l + 1}${l === S.gearLevelMult.length - 1 ? ' and up' : ''}`,
+      ...S.gearPrice.map(p => Math.round(p * m / 5) * 5 + 'g')]);
+    return [table(['House', 'Building', 'Upgrades, one after another'], houses),
+      table(['Care (best camp 0, no upgrades)', 'Level 1', 'Level 4', 'Level 6'], care),
+      table(['Weapon, armour or training to step', ...S.gearPrice.map((_, i) => i + 1)], gear),
+      table(['Worksite', 'Building', 'A week of a Level 2 hero'], sites)].join('\n\n');
+  },
+  /** Provisions: price, limits, what they do. */
+  provisions() {
+    const S = TUNE.shop;
+    return table(['Provision', 'Price at best camp 0', 'In a pack', 'In the store', 'Usual pack', 'What it does'], Object.entries(get('PROVISIONS')).map(([k, p]) =>
+      [p.n, p.price + 'g', p.max, p.max * S.storeMult, S.restock[k] || 0, p.d]));
+  },
+  /** The classes' own numbers, before levels and gear. */
+  classes() {
+    return table(['Class', 'Key', 'HP', 'Damage', 'Speed', 'Dodge', 'Protection', 'Crit', 'At the start'], Object.entries(get('CLASSES')).map(([k, c]) =>
+      [c.name, `\`${k}\``, c.hp, c.dmg.join('–'), c.spd, c.dodge, c.prot, c.crit, get('HERO_QUEST_CLASSES').includes(k) ? 'prisoner' : 'yes']));
+  },
+  /** Every foe: numbers of its own (before the camp's scale), its kind of big attack, where it lives, what it does. */
+  foes() {
+    const kinds = { wind: 'winds up', hunt: 'hunts', dread: 'frightens', drag: 'drags' }, all = get('WIND_ALL'), kindOf = get('FOE_KIND');
+    const X = TUNE.exterior, L = get('LOCATIONS'), in_ = (o, k) => JSON.stringify(o ?? '').includes(`"${k}"`);
+    const estate = [1, 2, 3].map(t => w.run(`estateFoes(${t})`));
+    const where = k => [...(X.comp.some(r => in_(r.pool, k)) ? ['road'] : []), ...new Set(X.regions.filter(r => in_(r.pool, k)).map(r => `${r.id} ${r.from}`)),
+      ...L.filter(l => l.id === 'estate' ? in_(estate, k) : in_(l.foes, k) || in_(l.heavy, k)).map(l => l.n),
+      ...get('MISSIONS').filter(m => in_([m.foes, m.foeMix], k)).map(m => `\`${m.id}\``)].join(', ') || '–';
+    const span = a => a.length > 1 ? `${a[0]}-${a.at(-1)}` : `${a[0]}`, to = { allE: 'all', allA: 'its side', self: 'itself', ally: 'a comrade' };
+    const fx = s => Object.entries(s.fx || {}).filter(([k]) => k !== 'rounds').map(([k, v]) => k === 'bleed' || k === 'blight' ? `${k} ${v[0]} for ${v[1]} (${v[2]}%)`
+      : k === 'debuff' ? `${w.run(`modsText(${JSON.stringify(v)})`)} for ${s.fx.rounds || 2}` : k === 'stun' ? `stun ${v}%` : k === 'mark' ? 'marks'
+        : k === 'moveSelf' ? `moves ${v < 0 ? 'forward' : 'back'} ${Math.abs(v)}` : k === 'healSelf' ? `heals itself ${v}` : `${k} ${v}`);
+    return table(['Foe', 'HP', 'Damage', 'Speed', 'Dodge', 'Prot.', 'Crit', 'Stun res.', 'Big attack', 'Where', 'Skills (from › at ranks)'], Object.entries(get('ENEMIES')).map(([k, e]) =>
+      [`${e.name} \`${k}\``, e.hp, e.dmg.join('–'), e.spd, e.dodge, e.prot, e.crit, e.stunRes || 0, kindOf[k] ? kinds[kindOf[k]] + (all.includes(k) ? ' at all' : '') : '–', where(k),
+        e.skills.map(s => `**${s.n}** ${span(s.from)} › ${typeof s.to === 'string' ? to[s.to] : span(s.to)}: ${[`x${s.mult}`, ...(s.stress ? [`stress ${s.stress}`] : []), ...fx(s)].join(', ')}`).join('; ')]));
+  },
+  /** Quirks, moods and trinkets with what they do. */
+  traits() {
+    const rows = (l, side) => l.map(q => [q.n, side, q.d]);
+    return [table(['Quirk', '', 'What it does'], [...rows(get('QUIRKS_POS'), 'good'), ...rows(get('QUIRKS_NEG'), 'bad')]),
+      table(['Mood', '', 'What it does', 'May refuse a turn'], [...get('AFFLICTIONS').map(a => [a.n, 'affliction', a.d, Math.round(a.refuse * 100) + '%']),
+        ...get('VIRTUES').map(a => [a.n, 'virtue', a.d, '–'])]),
+      table(['Trinket', 'From', 'What it does'], get('TRINKETS').map(t => { const l = get('LOCATIONS').find(x => x.bossTrinket === t.id);
+        return [t.n, t.unique ? l ? `the boss of ${l.n}` : '–' : 'anywhere', t.d]; }))].join('\n\n');
+  },
+  /** Every curio, where it stands and what it can give. */
+  curios() {
+    const sets = [['Mountain Road', get('EXT_CURIOS')], ['The Hollow Estate', get('CURIOS')], ['Prisons and every rescue', get('PRISON_CURIOS')],
+      ...get('LOCATIONS').filter(l => l.curios).map(l => [l.n, l.curios])];
+    const odds = l => (l || []).map(o => `${o[0]} ${Math.round(o[1] * 100)}%`).join(', ') || '–';
+    return table(['Where', 'Find', 'Bare hands', 'Item', 'With the item'], sets.flatMap(([n, l]) => l.map((c, i) =>
+      [i ? '' : n, c.n, odds(c.bare), c.item ? get('PROVISIONS')[c.item].n : '–', odds(c.withItem)])));
   },
   /** Every quest of every place, in road order: where, how long, how hard, what it pays. */
   places() {

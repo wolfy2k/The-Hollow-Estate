@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/expedition-wager.js
-   The gambler's wager: once a trip the party may stake what a camp paid on what comes next (docs/DESIGN-ROAD.md).
+   The gambler's wager: once a trip the party may stake what a camp paid on what comes next (docs/RULES.md 16).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
