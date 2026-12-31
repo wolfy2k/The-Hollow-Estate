@@ -7,7 +7,7 @@
    the lantern swells once and the shadow washes out. Shapes: assets/shade-<foe>.webp (dev/make_shades.py). Bright and Dim light show
    shadow and sign, Flickering only that something stands behind the foe, Pitch Black nothing. */
 /** Where a shade's feet are across its picture (printed by dev/make_shades.py). */
-const SHADES={hulk:.589,miner:.613,revenant:.612,knight:.543,warden:.539,footman:.511,polednice:.652,cook:.598,mold:.574,wolf:.501,
+const SHADES={hulk:.589,miner:.613,revenant:.543,knight:.543,warden:.539,footman:.511,polednice:.652,cook:.598,mold:.574,wolf:.501,
  hound:.53,gnawer:.576,doll:.622,cert:.571,ghoul:.526,leech:.512,widow:.528,shade:.559,bride:.515,spinner:.609,dancer:.484,permonik:.559,
  vodnik:.548,marionette:.541,peddler:.532,ratcatcher:.478,herbwife:.515,
  'wolf-sup':.529,'ghoul-sup':.624,'vodnik-sup':.585,'footman-sup':.514,'polednice-sup':.599,
