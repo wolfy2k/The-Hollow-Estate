@@ -2,7 +2,8 @@
 
 Always works from the pictures as they are in a git commit, never from its own result, so running it again changes nothing.
 Needs Pillow and numpy. Run:  python dev/foe_contrast.py <commit> all | key,key [strength]
-Done 2026-12-31 from ece34c80 for `all`. KEEP: bright enough already, or painted anew with the right contrast."""
+Done 2026-12-31 from ece34c80 for `all`, from 23861e3b for steward,krakonos,revenant. KEEP: not in `all` (bright enough already, or
+painted anew since; those are named one by one)."""
 import glob, io, os, subprocess, sys
 from multiprocessing import Pool
 import numpy as np
