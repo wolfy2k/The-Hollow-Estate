@@ -1,4 +1,4 @@
-"""Cuts the superiors out of one painted sheet (docs/ART-PROMPTS-SUPERIORS.md: two rows of four on white) into assets/e-<key>-sup.webp.
+"""Cuts the superiors out of one painted sheet (docs/ART-PROMPTS.md: two rows of four on white) into assets/e-<key>-sup.webp.
 
 Each figure: its cell of the sheet, tools/cutout.py (soft edges where there is mist or thread), the last white specks between legs and
 rags taken out, and the colours brought down to those of the other foes (darker, a little greyer, cooler).

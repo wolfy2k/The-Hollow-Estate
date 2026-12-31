@@ -1,7 +1,8 @@
 # Prompts for new paintings
 
 Every picture the game needs is painted (only 16 superiors still look like their kind). This file is for the **next** one: what works with Gemini (or Muse), so a new place, foe or person fits the rest.
-The exact prompts of the pictures already in the game are in the git history (`git show 19357386:docs/ART-PROMPTS-PEOPLE.md`; also `-PRISONS`, `-SCENES`, `-SUMMIT`, `-GROWTH`, `-WORKSITES`, `-ICON`).
+The exact prompts of the pictures already in the game are in the git history (`git show 19357386:docs/ART-PROMPTS-PEOPLE.md`; also `-PRISONS`, `-SCENES`, `-SUMMIT`, `-GROWTH`, `-WORKSITES`, `-ICON`;
+`git show f658aa1f:docs/ART-PROMPTS-SUPERIORS.md` and `-FOES`).
 A hero who walks is made from a parts sheet instead: `docs/PARTS-SHEET.md`.
 
 ## How to work
@@ -34,7 +35,47 @@ A single full-body enemy, portrait 2:3 (an animal: landscape 3:2). [Name], [what
 Seen from the SIDE, in profile, facing LEFT: chest, knees and toes point left, only one eye is visible, it looks at its opponent and not at us. STANDING STILL with both feet on one ground line, never in mid-step. Lit from the upper left. Complete from head to feet, filling about 85 % of the height. [Mood in three words]. Not [what it must not look like].
 ```
 Foes stand in a fight, side-on (owner 2026-12-31): the first Krakonoš strode, the first superiors faced the player, and both had to be painted again. Never write "three-quarter" for a foe.
-The superiors not painted yet: `docs/ART-PROMPTS-SUPERIORS.md`. Squint at the picture: it must read as a silhouette. Then: `docs/DESIGN-FOES.md`, "A new foe", and `docs/FIGURES.md`.
+Squint at the picture: it must read as a silhouette. What comes after the painting: "After a foe is painted" below.
+
+### Fix lines (paste in the same chat)
+- Looks at the player → `Same picture, but turn it fully into profile, facing left, only one eye visible. Change nothing else.`
+- Walks or attacks → `Same picture, but it stands still, both feet on one ground line, weight even. Change nothing else.`
+- Figures touch → `Same picture, but with a wide empty white gap between the figures. Change nothing else.`
+- One figure is wrong → `Same picture, but change only the third figure from the left: ... Keep the others exactly as they are.`
+- Too clean or too smooth → `Same picture, but with rougher black ink lines and brushwork, exactly like the attached picture. Darker and less colourful.`
+- Too dark → `Same picture, but lighten the dark clothes a little so that folds and details can be read. Change nothing else.`
+- Smoke, ground or a shadow → `Same picture on a pure flat white background, with no smoke, no ground and no shadow.`
+
+## A superior
+Eight of the 24 have a picture of their own (`SUP_ART`); the other sixteen are their kind's figure, bigger and darker. Worth painting next, because they are met most: Lead Hound and Old Bludička.
+Attach the picture of its kind (`assets/e-<key>.webp` on white). Several at once: four in a row, two rows, "the same layout and order".
+```
+The attached picture is an ordinary enemy from my dark gothic game. Paint a NEW picture: its superior, "[Name]", [who it is among its kind]. It must be recognised at once as the same kind of creature, only older, stronger and more important.
+[Then the description, pose and rules as for a foe.] Only the one small glow described, no other bright colour, no neon.
+```
+- **Lead Hound** (landscape 3:2): the master of the estate kennels. A massive old guard mastiff, much heavier than the one in the picture: broad skull, hanging jowls, black fur stiff with frost, a wide spiked iron collar with a broken chain and a small tarnished crest,
+  the torn remains of a hunting harness. One eye blind and white, the other the only glow, amber. Loyal, brutal, forgotten. A heavy dog, not a wolf.
+- **Old Bludička** (portrait 2:3): the first bride lost in the bog. The rotten remains of a rich wedding gown with a train of moss and water weed, long wet hair, a tall bridal crown of dead branches and reeds. In one hand an old rusty lantern with a captured ghost light,
+  the only glow, pale teal; the other hand reaches out, inviting. Below the knees dark mist. Tempting, lonely, deadly.
+
+## An old foe painted again
+The owner wants **the originals, only better painted** (2026-12-31). New designs, lighter colours and soft light were turned down: "I preferred the original ones, they looked darker, more gothic". So attach the old pictures (five in a row, not ten: each comes out about twice as big) and ask for a restoration:
+```
+This is a RESTORATION, not a new design. I love these pictures and their dark gothic mood. The only problem is that they are small, blurry and damaged. Paint them again as the same picture in much higher quality.
+KEEP exactly: every character, its body shape, pose, face, clothes, weapons and size compared to the others, the order from left to right, and all the colours. Keep the DARKNESS: near-black clothes and bodies in deep shadow, pale faces, hands and metal coming out of the dark, ragged torn edges, heavy black ink, rough brushwork, thin cold blue-green light on the edges. Do not make anything lighter, cleaner, prettier or more colourful. No comic-book look.
+IMPROVE: sharp fine lines instead of blur, real texture in cloth, skin, metal and fur, well-drawn hands and faces, clear folds inside the dark clothes.
+REPAIR only this: [1. name: what is wrong and what it should be]
+CANVAS: wide landscape 16:9, the highest resolution you can. Exactly FIVE separate figures in one row, all facing LEFT, every one whole, with a white gap between them. Pure flat white background: no ground, no shadows on the ground, no scenery, no text.
+```
+Too light or too different → `Too different. Go back to the attached picture: the same figures, the same darkness, the same colours. Only sharper and with finer detail.`
+Ten are done (servant, revenant, doll, marionette, dancer, hound, leech, shade, spinner, bride). Next, if wanted: Krakonoš (looks at the player), the Hollow Steward (small), Plague Ratcatcher (white smoke), Widow Wraith (neon).
+
+## After a foe is painted
+1. Two figures that touch are parted by hand first. Then cut the sheet, keys in the order of the picture: `python dev/make_foes.py <sheet> servant,revenant/hound,leech` (rows parted by `/`) keeps the painting's colours and writes `assets/e-<key>.webp`
+   (new mist needs a line in `MIST`, a pale figure one in `PAPER` and `HOLE`); `python dev/make_superiors.py <sheet> wolf,ghoul,...` (always two rows of four) brings the colours to those of the other foes and writes `assets/e-<key>-sup.webp`; its key goes into `SUP_ART` (`js/data-enemies.js`).
+2. `python dev/make_shades.py <key> ...` (`<key>-sup` for a superior), its numbers into `SHADES` (`js/scene-omens.js`); a four-legged one also needs `BEASTS` in the script and its eye in `SHADE_EYE`. The Servant has no shade.
+3. A wider picture makes a foe smaller on the stage: `maxW` in `js/data-enemies.js`; `tall` sets the height.
+4. Look at it large on a dark ground (holes, white specks, fringe), then in a fight: `npm run shot -- "?fixture=combat&enemies=ghoul,ghoul,widow,widow&sup=1"`. `npm run smoke -- foes` says what is missing. A new kind of foe: `docs/DESIGN-FOES.md`, "A new foe".
 
 ## A person on the road
 Painted like the **heroes** (clear outline, worn colours), never like the foes (black rags, teal glow). One picture each, 640x900, they only stand.

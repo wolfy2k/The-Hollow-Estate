@@ -1,4 +1,4 @@
-"""Cuts foes out of one painted sheet (docs/ART-PROMPTS-FOES.md: rows of dark figures on white) into assets/e-<key>.webp.
+"""Cuts foes out of one painted sheet (docs/ART-PROMPTS.md: rows of dark figures on white) into assets/e-<key>.webp.
 
 The figures are found by themselves (not by equal cells) and named in reading order, rows parted by a slash. Each is unmixed from the white
 paper at its edge, keeps its own colours, and gets the repairs its painting needs (`clean`, `mist`). Two that touch must be parted first.
