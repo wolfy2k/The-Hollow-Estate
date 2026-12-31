@@ -74,13 +74,13 @@ const TRINKETS=[
  {id:'t11',n:'The Steward’s Dismissal Letter',d:'+8% protection, −20% stress taken',mod:{prot:8,stressRes:20},unique:true},
  {id:'t17',n:'The Perkmistr’s Lamp',d:'+10% damage, +6 dodge, −10% stress taken',mod:{dmg:10,dodge:6,stressRes:10},unique:true}];
 /** @type {Record<string, Provision>} */
-const PROVISIONS={ // the numbers in the words: eatFood (expedition-walk.js), combatProv (combat-actions.js), TUNE.torch.oilGain
+const PROVISIONS={ // the numbers in the words: eatFood (expedition-walk.js), TUNE.combat.cureHeal, TUNE.torch.oilGain
  food:{n:'Rations',price:32,max:4,d:'One meal: every hero gets +3–6 HP and −5 stress. On the road only at a camp',
   p:'M4 14c0-4 4-7 8-7s8 3 8 7c0 2-1 3-3 3H7c-2 0-3-1-3-3zM8 10l2 3M13 10l2 3'},
  oil:{n:'Lantern Oil',price:12,max:8,d:'+25 light for the lantern. Can be burned anywhere, also in a fight',
   p:'M9 3h6M10 3v3h4V3M8 21l1-12h6l1 12zM12 11c1.6 2.2 1.6 4.4 0 5.6-1.6-1.2-1.6-3.4 0-5.6'},
- bandage:{n:'Bandages',price:15,max:4,d:'Stops bleeding and heals 2–4 HP. Used in a fight',p:'M4 9l11-5 5 11-11 5zM12 8v6M9 11h6'},
- antivenom:{n:'Antivenom',price:15,max:4,d:'Stops blight and heals 2–4 HP. Used in a fight',
+ bandage:{n:'Bandages',price:15,max:4,d:'Stops bleeding and heals 10% of max HP. Used in a fight',p:'M4 9l11-5 5 11-11 5zM12 8v6M9 11h6'},
+ antivenom:{n:'Antivenom',price:15,max:4,d:'Stops blight and heals 10% of max HP. Used in a fight',
   p:'M10 3h4M11 3v6l-5 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-9V3M8 15h8'},
  key:{n:'Skeleton Key',price:25,max:2,d:'Opens locked curios safely',
   p:'M7 14m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10 11L20 4M17 7l3 3M14 9l2 2'},
