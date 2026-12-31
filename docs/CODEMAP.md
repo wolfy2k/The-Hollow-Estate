@@ -192,18 +192,20 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
 - dev/dev-archive.js (49) checks of the Archive (run inside smoke(); suite tag "economy").
 - dev/dev-checks.js (895) locations, quests, saves & responsive control regressions (run inside smoke()).
-- dev/dev-clock.js (46) the clock of the smoke suite.
+- dev/dev-clock.js (48) the clock of the smoke suite.
 - dev/dev-compare.js (135) differential canvas render test (?compare=drawBG,intDoorsDraw | all).
 - dev/dev-core.js (64) dev harness core (seeded RNG, error capture, async helpers, boot hook).
 - dev/dev-errand.js (173) errand regression checks (run inside smoke()).
 - dev/dev-fixtures.js (301) dev URL fixtures (?fixture=hub|village|embark|explore|combat|exterior|summary|curio|stash).
 - dev/dev-foes.js (170) checks of how foes think, the regions of the road and the big attacks announced by a shadow (js/combat-foes.js; run inside smoke(), suite tag "control" / "foes").
+- dev/dev-fixtures.js (303) dev URL fixtures (?fixture=hub|village|embark|explore|combat|exterior|summary|curio|stash).
+- dev/dev-foes.js (169) checks of how foes think, the regions of the road and the big attacks announced by a shadow (js/combat-foes.js; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-keeps.js (79) checks that nothing is lost or won by leaving (run inside smoke(), suite tag "save" / "keeps"): the game closed after a death, in the middle of a turn or as foes appear, left for the title …
 - dev/dev-looks.js (162) checks of what the player sees (run inside smoke(), suite tags "village", "location", "exterior"): signs, names and messages that cover something, words cut short, and what happens on stage …
 - dev/dev-mine.js (136) Drowned Mine regression checks (run inside smoke(); suite tag "mine").
-- dev/dev-motion.js (178) checks of how things move: what a foe's attack looks like, who stands where while a blow is told, the way to a new rank, on whose legs, how they turn, the walk from the fire (run inside …
+- dev/dev-motion.js (179) checks of how things move: what a foe's attack looks like, who stands where while a blow is told, the way to a new rank, on whose legs, how they turn, the walk from the fire (run inside …
 - dev/dev-people.js (160) checks of the people met on the road (js/expedition-people.js; run inside smoke(), suite "road" / "people").
-- dev/dev-perf.js (417) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
+- dev/dev-perf.js (418) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
 - dev/dev-replay.js (172) checks of recorded fights (run inside smoke(); suite tag "replay").
 - dev/dev-road.js (80) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (251) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …

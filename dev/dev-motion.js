@@ -27,8 +27,9 @@
     if (kind !== 'melee') bad.push('the wolf\'s lunge is a ' + kind);
     return !bad.length || bad.slice(0, 5).join('; '); }
 
+  /** At the game's own speed: the last cry sets out 220 ms before the first lands. Three times as fast that was 73 ms, two late frames. */
   const volleyCheck = () => alone('hound,servant', async (C, over) => {
-    const W = /** @type {any} */ (window), fly = W.flyProjectile; scene().speed = 3; let most = 0, now = 0;
+    const W = /** @type {any} */ (window), fly = W.flyProjectile; scene().speed = 1; let most = 0, now = 0;
     W.flyProjectile = async (...a) => { most = Math.max(most, ++now); await fly(...a); now--; };
     executeSkill(C.enemies[0], sure(ENEMIES.hound.skills.find(x => x.key === 'Baying Howl')), [...C.heroes]);
     const ended = await waitFor(over, 20000); W.flyProjectile = fly;
