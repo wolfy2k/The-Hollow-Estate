@@ -7,11 +7,11 @@
    the lantern swells once and the shadow washes out. Shapes: assets/shade-<foe>.webp (dev/make_shades.py). Bright and Dim light show
    shadow and sign, Flickering only that something stands behind the foe, Pitch Black nothing. */
 /** Where a shade's feet are across its picture (printed by dev/make_shades.py). */
-const SHADES={hulk:.521,miner:.572,revenant:.494,knight:.592,warden:.574,footman:.543,polednice:.615,cook:.597,mold:.572,wolf:.426,
- hound:.517,gnawer:.631,doll:.562,cert:.546,ghoul:.632,leech:.5,widow:.544,shade:.541,bride:.568,spinner:.553,dancer:.493,permonik:.59,
- vodnik:.577,marionette:.541,peddler:.546,ratcatcher:.554,herbwife:.544,
- 'wolf-sup':.537,'ghoul-sup':.642,'vodnik-sup':.58,'footman-sup':.526,'polednice-sup':.63,
- 'widow-sup':.49,'shade-sup':.559,'spinner-sup':.56};
+const SHADES={hulk:.589,miner:.613,revenant:.612,knight:.543,warden:.539,footman:.511,polednice:.652,cook:.598,mold:.574,wolf:.501,
+ hound:.53,gnawer:.576,doll:.622,cert:.571,ghoul:.526,leech:.512,widow:.528,shade:.559,bride:.515,spinner:.609,dancer:.484,permonik:.559,
+ vodnik:.548,marionette:.541,peddler:.532,ratcatcher:.478,herbwife:.515,
+ 'wolf-sup':.529,'ghoul-sup':.624,'vodnik-sup':.585,'footman-sup':.514,'polednice-sup':.599,
+ 'widow-sup':.522,'shade-sup':.579,'spinner-sup':.552};
 /** The four-legged ones: where the eye is (share of the picture's width and height). */
 const SHADE_EYE={wolf:[.182,.284],hound:[.177,.216],'wolf-sup':[.149,.412]};
 const LIGHT_WARM='236,206,166',LIGHT_COOL='178,190,212',LIGHT_LAMP='255,206,140';

@@ -3,7 +3,7 @@
    from their paintings (dev/trace_figure.py -> assets/fig/<name>.js: nested colour layers per body part, see
    docs/FIGURES.md) and drawn here with canvas paths, each part moved by its own transform (the walk rig in
    scene-paint-rig.js). On stage they are posed and finished live by the figure press (scene-press.js); this file gives it
-   the decoded parts. A figure also stands in IMG under its old key (assets/h-knight.webp, assets/e-ghoul.webp) with its size,
+   the decoded parts. A figure also stands in IMG under its old key (assets/h-knight.webp) with its size,
    and is drawn whole on a 2D canvas (pkPix) only where the press cannot be used. DOM portraits (cards, village) keep the webp files.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
