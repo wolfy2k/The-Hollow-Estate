@@ -1,11 +1,12 @@
 # Gemini prompts: ten weak foes, the same pictures in better quality
 
-**Not painted yet.** The owner wants **the originals, only better painted** (2026-12-31). A first try with new designs was turned down: "I preferred the original ones, they looked darker, more gothic".
-Its prompt asked for lighter colours, soft light and new shapes; never ask for that again. The old pictures stay in the game until better ones come.
+**Painted and in the game (2026-12-31)**; the prompts are kept for a redo and as the pattern for the next ones.
+The owner wants **the originals, only better painted**. A first try with new designs was turned down: "I preferred the original ones, they looked darker, more gothic". Its prompt asked for lighter colours, soft light
+and new shapes; never ask for that again. What works: attach the old picture and ask for a **restoration**.
 
 Picked from all 32 foes, large and at their size in a fight:
 
-| Foe | What is wrong with today's picture |
+| Foe | What was wrong with the old picture |
 |---|---|
 | Hollow Servant | faces the player; small, dirty coloured edges |
 | Headless Revenant | faces the player; smallest picture of any big foe (559 px), purple fringe |
@@ -20,9 +21,11 @@ Picked from all 32 foes, large and at their size in a fight:
 
 Next, if wanted: Krakonoš (looks at the player), the Hollow Steward (a boss, 640 px), Plague Ratcatcher (white smoke), Widow Wraith (neon). The rest are fine.
 
+Gemini did not turn the Servant and the Revenant to the side; the owner took them as they are.
+
 ## The two prompts
 A **new Gemini chat** for each. Attach the picture, paste the whole prompt. Five in a row and not ten: each figure comes out about twice as big.
-The attached pictures are today's `assets/e-*.webp` on white, 2560x1440, the leech cleaned of its blocks (not in git).
+The attached pictures were the old `assets/e-*.webp` on white, 2560x1440, the leech cleaned of its blocks (not in git).
 
 ### A. Attach `original-A.png`
 
@@ -72,8 +75,8 @@ CANVAS: wide landscape 16:9, the highest resolution you can. Exactly FIVE separa
 - Smoke, ground or a shadow → `Same picture on a pure flat white background, with no smoke, no ground and no shadow.`
 
 ## After Gemini (Claude)
-1. Cut as in `docs/ART-PROMPTS-SUPERIORS.md`, "After Gemini", into `assets/e-<key>.webp`, up to 900 px high. `dev/make_superiors.py` expects two rows of four and writes `-sup` names: give it the columns, rows and names first. Do not lighten.
-   Keys in order: A `servant,revenant,doll,marionette,dancer`, B `hound,leech,shade,spinner,bride`.
-2. **Servant, doll, hound and leech are drawn from outlines** (`pkStill`, `js/scene-paint-heroes.js`), so a new webp alone changes nothing on stage: trace them again or take them off that list (`docs/FIGURES.md`).
-3. New shades: `python dev/make_shades.py <key> ...`, its line into `SHADES` (`js/scene-omens.js`). Elder Mora and Elder Spinner keep their own pictures; the other superiors follow by themselves.
-4. `npm run verify`, then look at `?fixture=combat&enemies=servant,doll,leech,hound`.
+1. Two figures that touch (the hound's tail lay over the leech) are parted by hand first. Then `python dev/make_foes.py <sheet> servant,revenant,doll,marionette,dancer` (keys in the order of the picture, rows parted by `/`)
+   writes `assets/e-<key>.webp`. It keeps the painting's colours. New mist needs a line in `MIST`, a pale figure one in `PAPER` and `HOLE`. Look at them large, on a dark ground: holes, white specks, fringe.
+2. `python dev/make_shades.py <key> ...`, its numbers into `SHADES` (`js/scene-omens.js`), a four-legged one's eye into `SHADE_EYE`. The Servant has no shade. Superiors with no picture of their own follow by themselves.
+3. A wider picture makes a foe smaller on stage: `maxW` in `js/data-enemies.js` (the Hound, since he has a tail); `tall` sets the height (the Orloj Dancer, thin, stands taller than the other small foes).
+4. `npm run verify`, then old and new side by side in a fight for the owner: `npm run shot -- "?fixture=combat&enemies=servant,doll,leech,hound"`.
