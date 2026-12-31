@@ -53,7 +53,7 @@ Three kinds: **gold**, **crests ◆** and **busts ♟** (crests and busts togeth
 
 **Gold comes from**
 - arriving at a camp not reached before on this trip: `exterior.campPay` + `exterior.campPayStep` × the camp's number, the same for every party (`campPay`, `campRecordArrival`);
-- won fights: 55 to 115. A fight on a road signpost also gives purses of 25 to 60 each (`exterior.threat.bonusLoot` for Weak, normal, Hard; `superior.loot` more when a superior was beaten); ambushes and fights inside places have no purses. All of it × the loot scale of the camp, inside a place × that of the quest and `locations.roomLoot` (`victorySpoils`, `gainLoot`, `lootScale`);
+- won fights: 55 to 115. A fight on a road signpost also gives purses of 25 to 60 each (`exterior.threat.bonusLoot` for Weak, normal, Hard; `superior.loot` more when a superior was beaten); ambushes and fights inside places have no purses. All of it × the loot scale of the camp, inside a place × the quest's own scale and tier (chapter 17; `victorySpoils`, `gainLoot`, `lootScale`);
 - curios and stashes (chapter 17; on the road × `exterior.findGoldMult`); quest rewards (chapter 18);
 - the old messenger, the basket of the Woman with a hook, a won wager (chapter 16); worksites (chapter 5); some visitors.
 
@@ -101,7 +101,7 @@ Prices of all houses and upgrades: `docs/RULES-TABLES.md`, "Village prices".
 - **Sanitarium**: 1 bed and one more per upgrade; the hero rests until the week turns. Either cures an affliction (and stress is brought down to `relief.sanitarium.affStressCap` at most; `treatAffliction`) or removes one bad quirk you choose (`treatQuirk`). Upgrades: crests and busts.
 - **Blacksmith**: weapon and armour of heroes for gold; each upgrade (crests) raises the limit by 1. **Guild Hall**: the same for skill training (busts). Chapter 8.
 
-**Rules of all relief** (`relief`, `reliefWhy`, `sanPay`): Tavern and Abbey take nobody below 15 stress. Prices grow with the hero's level and fall with the house's upgrades, never below a floor: Tavern `relief.tavern.base` + `relief.tavern.perLevel` for each level above the first
+**Rules of all relief** (`relief`, `reliefWhy`, `sanPay`): a hero resting in the Abbey or the Sanitarium can use no other house that week. Tavern and Abbey take nobody below 15 stress. Prices grow with the hero's level and fall with the house's upgrades, never below a floor: Tavern `relief.tavern.base` + `relief.tavern.perLevel` for each level above the first
 − `relief.tavern.discount` per upgrade, floor `relief.tavern.min`; Abbey the same with `relief.abbey`; Sanitarium `relief.sanitarium` (`aff…` for afflictions, `quirk…` for quirks); all × the road's price growth (chapter 2).
 A hero is not taken to rest (Abbey, Sanitarium, work, chasing the thief) if fewer than four could march afterwards; free places in the roster count as heroes while the Stagecoach stands, because volunteers are free (`restLeavesShort`).
 
@@ -186,7 +186,7 @@ Raising the Stagecoach brings the first ones at once; rebuilding it does not bri
 
 ## 8. Levels and gear
 **XP comes home with the hero**: it is counted when an expedition ends, the same for every survivor (`expeditionXp`):
-- each won fight: `expedition.xpPerWin` × its lesson. The lesson is how hard the fight was for this party by gear and level alone (`fightLesson`, `fitLesson`: (Fit ÷ `locations.fit.xpAt`) to the power `locations.fit.xpExp`, from `locations.fit.xpMin` to `locations.fit.xpMax`). Easy fights teach almost nothing;
+- each won fight: `expedition.xpPerWin` × its lesson. The lesson is how hard the fight was for this party by gear and level alone (`fightLesson`, `fitLesson`: (Fit ÷ `locations.fit.xpAt`) to the power `locations.fit.xpExp`, from `locations.fit.xpMin` to `locations.fit.xpMax`). In the ordinary rooms of a rescue it is measured at the quest's whole scale, though the foes there have another (chapter 21). Easy fights teach almost nothing;
 - a trip that ends well: `expedition.xpWin`: a quest completed, or Ride home from a camp after at least one crossroads. Not with the flare, not on a retreat (the XP of the fights stays);
 - a boss beaten for the first time: `expedition.xpBoss`;
 - the sum of the fights is rounded, then these are added.
@@ -230,7 +230,7 @@ All 72 with their numbers: tables in `docs/DESIGN-SKILLS.md`. Every class has si
 | `block` `selfBlock` | so many next blows are × `combat.blockMult` |
 | `guard` | takes single blows meant for one ally. One ally at a time; not while stunned. Blows at the whole party hit everybody |
 | `taunt` | foes in reach must aim single blows here; not while stunned |
-| `riposte` `selfRiposte` | strikes back after every blow that hurt |
+| `riposte` `selfRiposte` | strikes back after every blow that hurt, not while stunned; it never misses, is never a crit, and the foe's protection lowers it |
 | `ward` | cannot die for some rounds |
 | `extra` | an ally acts at once, awake even if stunned, and keeps their own turn; bleeding does not count twice. Not for oneself |
 | `refresh` | the target's resting skills are ready again |
@@ -386,7 +386,7 @@ A heavy group (a revenant, about one time in three a knight, and two others) com
 **Code:** `layStretch` `crossWays` `addTurnings` `planAmbush` `isAmbushLeg` `rerollAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 
 ## 16. People and the wager
-**People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way among the foes: before, between or behind them (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices grow with the road's gold and are rounded to 5 (`peoplePrice`).
+**People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way among the foes: before, between or behind them (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices, and what the old messenger pays, grow with the road's gold and are rounded to 5 (`peoplePrice`).
 The second column is always offered; the third only when you can pay nothing of the second.
 
 | Who | You give → you get | If you cannot |
@@ -430,7 +430,7 @@ It is lost by fleeing from any fight, as soon as its rounds run out, at the next
 **A stash** (`openTreasure`; strongroom, ore vault): always gold, a trinket with `expedition.treasureTrinketChance`, heirlooms: on the road `exterior.paths.stashHeirlooms` sure rolls (1 or 2 pieces each), in places one roll with `expedition.treasureHeirloomChance`.
 On a **gather** quest every curio and stash also gives a relic, whatever else happens.
 
-**Gold is scaled** (`gainLoot`, `lootScale`): on the road by the camp; finds there pay only `exterior.findGoldMult` of it, because fights are to pay. In places by the quest's own camp × `locations.roomLoot`, big purses also by the quest's tier (`locations.tierLoot`).
+**Gold is scaled** (`gainLoot`, `lootScale`): on the road by the camp; finds there pay only `exterior.findGoldMult` of it, because fights are to pay. In places by the road's gold growth from the estate's camp to the quest's own (`missionScale`; in a boss quest only `locations.bossShare` of that growth) × `locations.roomLoot`, big purses also by the quest's tier (`locations.tierLoot`).
 
 **Rest** (`restRoom`), once in each spot:
 
@@ -452,16 +452,16 @@ Every place with its camp and every quest with its foes' camp, pay and advised l
 
 **When quests appear** (`questExpeditionDone`):
 - at once: `quests.initial` of a great place, the one of a prison;
-- then one after every `quests.perReveal` expeditions counted as done (a quest completed, or the road and home by carriage or flare after at least one crossroads; a trip that discovered a place does not count), an earlier place's first. A retreat or a lost party does not count;
+- then one after every `quests.perReveal` expeditions counted as done (a quest completed, or the road and home by carriage or flare after at least one crossroads; a trip that discovered a place does not count, and the count starts again from nothing when a new place posts its first quests), an earlier place's first. A retreat or a lost party does not count;
 - **the boss** when all other quests of the place are posted and `quests.bossEstateDone` of its quests were completed (`maybeOpenBoss`). A posted quest stays and can be repeated.
 
-**How hard** (`missionScale`, `locationCampFor`): foes are as strong as on the road at camp: the higher of the place's own camp and your best camp × `TUNE.locations.share=0` (so a place never grows with you), + `locations.offset` of the quest. **Pay** (`missionReward`): the quest's gold × the road's gold growth from the estate's camp on; a boss gets `locations.bossShare` of that growth.
+**How hard** (`missionScale`, `locationCampFor`): foes are as strong as on the road at camp: the higher of the place's own camp and your best camp × `TUNE.locations.share=0` (so a place never grows with you), + `locations.offset` of the quest (rescues: chapter 21). **Pay** (`missionReward`): the quest's gold × the road's gold growth from the estate's camp on; a boss gets `locations.bossShare` of that growth.
 
 **Rewards**
 - Completing pays the gold each time.
 - **The first time** also heirlooms (`quests.firstClear`, or the place's own `firstClear`; `claimFirstClear`), a boss gives its own trinket and XP (chapter 8), a rescue the hero. Big quests give one heirloom again on each repeat (`quests.repeatClear`).
 
-**Kinds of quest** (`objective`): `explore` so many rooms (a room with foes counts once they are beaten); `gather` relics from curios, stashes and with `expedition.victoryRelicChance` from fights; `boss` and `captive` beat the group in the last room; `ascent` `kindle` `hunt` `race` on the Summit (chapter 19); `endless` is the road.
+**Kinds of quest** (`objective`): `explore` so many rooms, the entrance already counted (a room with foes counts once they are beaten; `race` counts the same way); `gather` relics from curios, stashes and with `expedition.victoryRelicChance` from fights; `boss` and `captive` beat the group in the last room; `ascent` `kindle` `hunt` `race` on the Summit (chapter 19); `endless` is the road.
 When the goal is reached you may **Return in triumph** or go on for more spoils; beating a boss or captors ends the trip at once, won.
 
 **Rescues** (`assignCaptives`, `freedHero`): six quests, one in every place. Each holds one of the six classes not yet free, drawn when it is posted. Winning brings that hero, Level 2, without stress, even above the roster's limit, and lets the Stagecoach bring the class (chapter 7). It can be won once; an emptied prison closes (`prisonEmpty`).
@@ -519,7 +519,7 @@ Every foe with its numbers and skills: `docs/RULES-TABLES.md`. Look and figures:
 **How strong** (`makeEnemyUnit`): own numbers × the camp's scale (chapter 15; places: chapter 18), HP ± 8 % by chance, then
 - **skill of the foes** (`foeSkilled`): for every camp above `combat.foeSkill.from`, at most `combat.foeSkill.cap` of them, HP + `combat.foeSkill.hp` and damage + `combat.foeSkill.dmg`: it stands for the training and trinkets a party has by then;
 - **sturdiness** (`foeSturdy`), not in bosses' rooms: HP up to × `combat.sturdy.road` on the road, × `combat.sturdy.location` in places, growing evenly to camp `combat.sturdy.fullCamp`;
-- on the road the board's swords. A captors' group takes a share of the scale: `locations.bossShare`, in prisons `locations.captorsOwn` (`bossShares`). A boss takes all of it.
+- on the road the board's swords. In a rescue quest **all** foes, in the ordinary rooms too, take only a part of what the quest's camp adds above ×1: `locations.bossShare`; in prisons `locations.captorsOwn` instead, which in the Bridewell and the Cold Keep is more than the whole, so foes there are stronger than on the road at that camp (`bossShares`, `foeScaleFor`). In a boss quest everybody takes all of it.
 
 Foes have resistances of 30 to bleeding and blight, their own to stun. They feel no stress. They do not help each other (owner: too complex).
 
@@ -528,7 +528,7 @@ Foes have resistances of 30 to bleeding and blight, their own to stun. They feel
 - else, with `combat.foeKindFocus`, frighteners on the most stressed and hunters on a marked, else the worst wounded hero; all others do the same as hunters, but only with `combat.enemyFocusChance`;
 - else on anybody in reach. Unless somebody taunts, heroes on whom the skill's bleeding, blight, stun, mark or weakening already lies are left out while there are others (`foeWaste`). A hero at Death's Door is never chosen on purpose, only by chance.
 
-Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank towards its place (`foeWeakBlow`). Foes in the rooms of bosses and captors, and the White Alpha everywhere, choose their skill freely and show what they mean to do (`plainIntent`, `intentOf`). Whom they hit: taunt and guard hold here too; else with `combat.enemyFocusChance` a marked hero or the one with the fewest HP, also one at Death's Door; else anybody.
+Where none of its skills reaches, a foe strikes a Weak Blow at one of the front two and shifts one rank towards its place (`foeWeakBlow`); in the rooms of bosses and captors, and for the White Alpha everywhere, there is no Weak Blow: such a foe only shifts one rank and its turn is lost. Foes in the rooms of bosses and captors, and the White Alpha everywhere, choose their skill freely and show what they mean to do (`plainIntent`, `intentOf`). Whom they hit: taunt and guard hold here too; else with `combat.enemyFocusChance` a marked hero or the one with the fewest HP, also one at Death's Door; else anybody.
 
 **Big attacks** (owner 2026-12-24). Four kinds by foe (`FOE_KINDS`), each from its camp on (`omen.from`):
 
@@ -541,7 +541,7 @@ Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank 
 
 - With `omen.chance` a foe casts its **shadow** instead of attacking; the blow comes on its next turn, with accuracy `omen.acc` and crit `omen.crit`. At least one hero acts between (`omenFair`). One shadow at a time; the same foe not twice in a row; never in bosses' rooms; never aimed at a hero at Death's Door (but a heavy blow of `wind` hits one who stands in its way).
 - **Against it:** stun or kill the foe: the shadow breaks. Guard or taunt takes the blow for the one who is meant, but not a heavy blow of `wind`. Step out of the front two, block, heal, calm.
-- **Open:** a foe stunned under its shadow, or whose blow was caught by a guard or a taunt, or which a hero's skill moved (`open`), takes a sure crit from the next hero's blow that lands. Just killing it or stepping aside opens nothing.
+- **Open:** a foe stunned under its shadow, or whose blow a guard or a taunt drew away from the one it was meant for (also when it then misses), or which a hero's skill moved (`open`), takes a sure crit from the next hero's blow that lands. Just killing it or stepping aside opens nothing.
 - If the one meant dies, the foe chooses another, who also gets a turn's warning, or the shadow fades (`omenLost`).
 
 **Superiors** (owner 2026-12-30): one ordinary foe of a fight may be a stronger one of its kind, with a name of its own (`SUPERIORS`, listed in `docs/RULES-TABLES.md`), bigger (`superior.size`) and with its name in amber.

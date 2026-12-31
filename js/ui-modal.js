@@ -214,8 +214,8 @@ function helpFight(){ return [
      +'{heal}% HP and loses {calm} stress.',{from:TUNE.superior.from,heal:Math.round(TUNE.superior.heal*100),calm:TUNE.superior.calm}),
    Tx('<b class="gold">Shadows</b> are warnings. Now and then a foe gives up its turn, the light sinks and its shadow falls: next round it '
      +'strikes with all it has. A red sign marks whom it means: a hammer for a heavy blow, claws for the hunt, an eye for dread, a hook '
-     +'for being dragged. Stun or kill the foe to break the shadow. A guard catches any of these blows but the heavy one: step out of '
-     +'its way or block it. A foe that was stunned in time, whose blow a guard has caught, or that you dragged or shoved, stands '
+     +'for being dragged. Stun or kill the foe to break the shadow. A guard or a taunt catches any of these blows but the heavy one: step '
+     +'out of its way or block it. A foe that was stunned in time, whose blow was caught, or that you dragged or shoved, stands '
      +'<b class="gold">open</b> (a gold sign): the next hit on it is a sure critical. '
      +'Ordinary attacks come without a word, except in a boss’s room, where a small sign under every name says what comes next.'),
    Tx('In a fight, use <b>Flee</b>: {pct}% to escape, +{fleeStressOk} stress each on success; a failed attempt costs the turn and '
