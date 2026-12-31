@@ -362,17 +362,18 @@
       const got = { smooth: run(() => 16.7), slow: run(i => i % 3 ? 40 : 90), heavy: run((i, work) => work ? 33 : 16.7) }; Object.assign(AHEAD, keep);
       return (got.smooth >= 7 && got.slow >= 4 && got.heavy <= 3 && got.heavy >= 2) || JSON.stringify(got); });
     await step('stats of the dev menu: they name the work of a frame and leave nothing behind', async () => {
-      await DEV.toExterior({}); const was = window.drawScene, make = document.createElement, cap = /** @type {any} */ (window).__clockCap;
-      cap(1e9); dstatOn(true); await sleep(700); // it measures real work, so the clock of the tests never stands still here
-      const real = window.updateHUD; try { DSTAT_WORK.drawRain = () => 'a test'; /** @type {any} */ (window).drawRain = () => { const till = performance.now() + 250; while (performance.now() < till); };
+      await DEV.toExterior({}); const was = window.drawScene, make = document.createElement, wall = /** @type {any} */ (window).__clockReal; let took = 0;
+      // The report reads the browser's own frame times. By the tests' clock, four times as fast, 250 ms of work were a frame of 62: no stutter on a busy computer.
+      wall(true); dstatOn(true); await sleep(700);
+      const real = window.updateHUD; try { DSTAT_WORK.drawRain = () => 'a test'; /** @type {any} */ (window).drawRain = () => { const t = performance.now(); while (performance.now() < t + 250); took = performance.now() - t; };
         dstatWrap('drawRain', DSTAT_WORK.drawRain); requestAnimationFrame(() => /** @type {any} */ (window).drawRain()); await sleep(900);
-        const text = dstatReport(), hit = text.split('\n').find(l => / \| a test 2\d\d/.test(l)); if (!hit) return 'the slow frame is not told: ' + text.slice(0, 900);
+        const text = dstatReport(), told = +(/ \| a test (\d+)/.exec(text) || [])[1]; if (!(Math.abs(told - took) < 20)) return `the slow frame of ${took.toFixed(0)} ms is not told: ` + text.slice(0, 900);
         const slow = async () => { requestAnimationFrame(() => /** @type {any} */ (window).drawRain()); await sleep(600); };
         dstatReset(); $('#hud-title').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await slow();
         if (!/depth \d+, \d\.\d s after #hud-title/.test(dstatReport())) return 'the touch before a stutter is not told: ' + dstatReport().slice(0, 900);
         dstatReset(); DEVM.open = true; await slow(); DEVM.open = false; if (DSTAT.hits.length) return 'the drawer of the dev menu counts as the game';
         if (!/fps/.test($('#dev-stats').textContent)) return 'nothing on screen'; if (!/\nSOUND: /.test(text) || !DSND.timer) return 'no word about the sound'; if (window.updateHUD === DSTAT.back.updateHUD) return 'not wrapped: ' + !!real;
-      } finally { DEVM.open = false; dstatOn(false); cap(34); delete DSTAT_WORK.drawRain; delete /** @type {any} */ (window).drawRain; }
+      } finally { DEVM.open = false; dstatOn(false); wall(false); delete DSTAT_WORK.drawRain; delete /** @type {any} */ (window).drawRain; }
       return window.drawScene === was && !DSND.timer && !DSND.back.sfxPlay && document.createElement === make && !$('#dev-stats') || 'something stayed behind'; });
     await step('village at rest: only the compositor works', async () => {
       await DEV.toVillage({ best: '3', up: '2' }); const bad = await villageWork(); return !bad.length || bad.slice(0, 4).join('; '); });
