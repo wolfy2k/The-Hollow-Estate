@@ -1,4 +1,4 @@
-"""Cuts foes out of a magenta chroma sheet (#FF00FF background) into assets/e-<key>.webp.
+"""Cuts foes out of a magenta chroma sheet (#FF00FF or near it; the ground is measured) into assets/e-<key>.webp.
 
 Painting dark foes on white leaves white dry-brush streaks and paper fringe that show as
 artifacts on the game's dark ground; magenta keys out cleanly and any spill is darkened.
@@ -19,11 +19,16 @@ def keyed(im):
     """RGBA with magenta removed: alpha from magenta-ness, colour unmixed, spill desaturated."""
     a = np.asarray(im).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    m = np.minimum(r, b) - g                       # 255 on the paper, low on the figure
+    rim = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)])
+    paper = np.median(rim, 0)                      # painters rarely hit #FF00FF: hot pink left a red haze round everybody
+    full = min(paper[0], paper[2]) - paper[1]
+    if full < 100:
+        sys.exit(f'the ground is not magenta: {paper}')
+    m = (np.minimum(r, b) - g) * 255 / full        # 255 on the paper, low on the figure
     al = np.clip(1 - (m - 35) / 150, 0, 1)
     al = np.where(m < 35, 1, al)
     safe = np.maximum(al, .08)[..., None]
-    rgb = (a - (1 - safe) * np.array([255., 0., 255.])) / safe
+    rgb = (a - (1 - safe) * paper) / safe
     cast = (al > 0) & (np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1] > 5)
     rgb[..., 0] = np.where(cast, rgb[..., 1] + (rgb[..., 0] - rgb[..., 1]) * .05, rgb[..., 0])
     rgb[..., 2] = np.where(cast, rgb[..., 1] + (rgb[..., 2] - rgb[..., 1]) * .45, rgb[..., 2])
