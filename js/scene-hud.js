@@ -201,7 +201,7 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return; if(replayMini())
    const done=C.queue&&!C.queue.includes(uid2)&&C.activeUid!==uid2;
    const role=C.activeUid===uid2?` — ${Tx('acting now')}`:uid2===nextUid?` — ${Tx('acts next')}`:done?` — ${Tx('already acted')}`:'';
    return `<div class="chip ${u.side} ${C.activeUid===uid2?'active':''} ${uid2===nextUid?'next':''} ${done?'done':''}" title="${esc(u.name)}${role}">
-    <img src="${u.img}" alt="">${u.dd?'<div class="chip-dd">☠</div>':''}${
+    ${u.side==='enemy'?foeFace(u.img):`<img src="${u.img}" alt="">`}${u.dd?'<div class="chip-dd">☠</div>':''}${
      C.extra===uid2?`<div class="chip-again" title="${Tx('acts again at once')}">+1</div>`:''}</div>`;}).join('')); }
  else setHTML(chips,'');
  hudLoot(); hudFit();

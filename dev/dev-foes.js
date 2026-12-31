@@ -21,6 +21,7 @@
     for (const k in FOE_KINDS) if (!OMENS[k] || !OMEN_SIGNS[k] || !TUNE.omen.from[k]) return 'kind ' + k + ' has no name, sign or camp';
     for (const e of Object.keys(FOE_KIND)) { if (!ENEMIES[e]) return 'no such foe: ' + e; if (!(SHADES[e] > 0)) return e + ' has no entry in SHADES (dev/make_shades.py)'; }
     for (const k of SUP_ART) { const p = foePic(k, true), im = IMG[`assets/e-${p}.webp`]; if (!SUPERIORS[k] || !(SHADES[p] > 0) || !im || im._bad) return p + ' has no name, shade or picture'; }
+    const blind = [...Object.keys(ENEMIES), ...SUP_ART.map(k => foePic(k, true))].filter(k => !FOE_FACE[k]); if (blind.length) return 'no portrait in FOE_FACE: ' + blind.join();
     const none = Object.keys(ENEMIES).filter(e => !FOE_KIND[e] && !['servant', 'steward', 'perkmistr', 'krakonos', 'alpha'].includes(e));
     return !none.length || 'foes without a kind: ' + none.join(); }
 

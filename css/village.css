@@ -872,7 +872,7 @@ body.reduce-motion .hp-skill{transition:none}
 .arch-row b{color:var(--dim)}.arch-row.has b{color:#fff}.arch-row .ros-txt b{white-space:normal;line-height:1.2}
 .arch-no{flex:none;width:calc(34px*var(--ts,1));text-align:center;font-family:Cinzel,serif;font-size:var(--fs-h3);color:#8d8370}
 .arch-row.has .arch-no{color:var(--gold2)}
-.arch-face{flex:none;width:40px;height:40px;border-radius:3px;object-fit:cover;object-position:50% 8%;opacity:.7}
+.arch-face{flex:none;position:relative;overflow:hidden;width:40px;height:40px;border-radius:3px;opacity:.7}
 .arch-row.has .arch-face{opacity:1}
 .arch-g{flex:none;font-size:var(--fs-meta)}
 .arch-dec{margin:14px 0 4px;color:var(--dim);font-family:Cinzel,serif;font-size:var(--fs-meta)}

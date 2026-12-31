@@ -62,5 +62,5 @@ its sound `SHOT_SND`): wave = a cry or bell, orb = a stare or a spell, ice, flas
 Without a `look` the foe goes up to whom it strikes. What is meant for several flies at all of them together (`flyVolley`).
 
 ## A new foe
-Its name as a superior in `SUPERIORS` (unless it is `big`), `FOE_KINDS` (+ `WIND_ALL`), `python dev/make_shades.py <key>`, its line in `SHADES` (`js/scene-omens.js`). `npm run smoke -- foes` says what is missing.
+Its name as a superior in `SUPERIORS` (unless it is `big`), `FOE_KINDS` (+ `WIND_ALL`), `python dev/make_shades.py <key>`, its line in `SHADES` (`js/scene-omens.js`), its head in `FOE_FACE` (`js/data-enemies.js`, the small portraits). `npm run smoke -- foes` says what is missing.
 To look at one: `?fixture=combat&mission=adit&enemies=hulk,leech&omen=0` (`omen=F,H`: foe F, for hero H; `open=F`: foe F stands open; `sup=F`: foe F is a superior).

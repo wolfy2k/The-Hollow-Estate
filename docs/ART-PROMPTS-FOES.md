@@ -1,6 +1,6 @@
 # Gemini prompts: weak foes, the same pictures in better quality
 
-**Painted and in the game (2026-12-31)**; the prompts are kept for a redo and as the pattern for the next ones.
+**All forty foe pictures in the game now come from the magenta route (2026-12-31, end of this file).** The two restoration prompts below made the ten pictures before them; they are kept as a pattern.
 The owner wants **the originals, only better painted**. A first try with new designs was turned down: "I preferred the original ones, they looked darker, more gothic". Its prompt asked for lighter colours, soft light
 and new shapes; never ask for that again. What works: attach the old picture and ask for a **restoration**.
 
@@ -19,13 +19,12 @@ Picked from all 32 foes, large and at their size in a fight:
 | Rime Spinner | the thread is torn white blots; same outline as Mora |
 | Bludička | white rings round the flames, hard white patches for mist |
 
-Painted and in the game too (2026-12-31, second batch of five; first restored, then repainted from scratch as solid silhouettes — no mist or smoke, so no white fringe artifacts):
+Second batch of five (2026-12-31), repainted from scratch as solid silhouettes: no mist or smoke, so no white fringe:
 Frost Ghoul (brightest foe after the White Alpha, 640 px, traced outline — the trace is gone,
 he is shown as painted), Hollow Steward (a boss at 640 px, purple smoke, faced the player),
 Krakonoš (looked at the player), Widow Wraith (246 px wide, neon) and Plague Ratcatcher
-(white smoke). All five now stand in profile at about 900 px; the Steward and the Ratcatcher
-have no smoke at their feet, the Widow's mist is dark teal (`MIST` lines in `dev/make_foes.py`).
-The rest are fine.
+(white smoke). All five stand in profile at about 900 px. The Steward stands on his feet now, so he walks into the fight like the others
+instead of coming down from above (`enterRoomCombat`, `js/combat.js`; the Widow still does).
 
 Gemini did not turn the Servant and the Revenant to the side; the owner took them as they are.
 
@@ -84,8 +83,10 @@ CANVAS: wide landscape 16:9, the highest resolution you can. Exactly FIVE separa
 1. Two figures that touch (the hound's tail lay over the leech) are parted by hand first. Then `python dev/make_foes.py <sheet> servant,revenant,doll,marionette,dancer` (keys in the order of the picture, rows parted by `/`)
    writes `assets/e-<key>.webp`. It keeps the painting's colours. New mist needs a line in `MIST`, a pale figure one in `PAPER` and `HOLE`. Look at them large, on a dark ground: holes, white specks, fringe.
 2. `python dev/make_shades.py <key> ...`, its numbers into `SHADES` (`js/scene-omens.js`), a four-legged one's eye into `SHADE_EYE`. The Servant has no shade. Superiors with no picture of their own follow by themselves.
-3. A wider picture makes a foe smaller on stage: `maxW` in `js/data-enemies.js` (the Hound, since he has a tail); `tall` sets the height (the Orloj Dancer, thin, stands taller than the other small foes).
-4. `npm run verify`, then old and new side by side in a fight for the owner: `npm run shot -- "?fixture=combat&enemies=servant,doll,leech,hound"`.
+   The eye's place is measured on `assets/shade-<key>.webp`, not on the painting; a wrong one glows beside the head.
+3. Its head for the small portraits (turn order, Archive): a line in `FOE_FACE` (`js/data-enemies.js`), measured on the new picture. `npm run smoke -- foes` says only when it is missing, not when it is old.
+4. A wider picture makes a foe smaller on stage: `maxW` in `js/data-enemies.js` (the Hound, since he has a tail); `tall` sets the height (the Orloj Dancer, thin, stands taller than the other small foes).
+5. `npm run verify`, then old and new side by side in a fight for the owner: `npm run shot -- "?fixture=combat&enemies=servant,doll,leech,hound"`.
 
 ## Magenta route (2026-12-31, all forty foes)
 White paper leaves white dry-brush streaks and fringe that show as artifacts on the dark
@@ -96,5 +97,7 @@ dry-brush gaps, no smoke or mist, no bright outline, profile facing left, gaunt 
 "broad" or "solid" wording makes them fat. Done this way: all forty enemy sprites, in three batches
 (ghoul, steward, krakonos, widow, ratcatcher; then doll, ghoul-sup, permonik, knight, cook,
 bride, shade, widow-sup, revenant, vodnik, footman-sup, spinner-sup; then the remaining
-twenty-three). White Alpha stays white and Polednice keeps her sun-bleached dress. Faint purple can survive in semi-transparent strands
-(veil, beard) where the magenta mixed into the paint itself.
+twenty-three). White Alpha stays white and Polednice keeps her sun-bleached dress.
+Where the magenta mixed into the paint itself (veil, beard, loose strands), `despill` gives it the colour of the clean paint around it; finished pictures
+take it with `python dev/make_foes_chroma.py --despill key,key`. A foe with nothing warm on it belongs in `COLD`, a cold lamp in `LAMP`. Only a short piece of
+the Puppet's strings stays above his head (`headroom`): empty air on top makes a foe small. After cutting: steps 2 to 5 above.

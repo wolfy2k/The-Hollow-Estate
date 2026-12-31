@@ -12,8 +12,8 @@ const SHADES={hulk:.589,miner:.613,revenant:.612,knight:.543,warden:.539,footman
  vodnik:.548,marionette:.541,peddler:.532,ratcatcher:.478,herbwife:.515,
  'wolf-sup':.529,'ghoul-sup':.624,'vodnik-sup':.585,'footman-sup':.514,'polednice-sup':.599,
  'widow-sup':.522,'shade-sup':.579,'spinner-sup':.552};
-/** The four-legged ones: where the eye is (share of the picture's width and height). */
-const SHADE_EYE={wolf:[.182,.284],hound:[.177,.216],'wolf-sup':[.149,.412]};
+/** The four-legged ones: where the eye is (share of the shade's width and height). Repainted = measure it again. */
+const SHADE_EYE={wolf:[.126,.406],hound:[.137,.193],'wolf-sup':[.135,.514]};
 const LIGHT_WARM='236,206,166',LIGHT_COOL='178,190,212',LIGHT_LAMP='255,206,140';
 const omenEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const shadeOf=f=>foePic(f.key,f.sup);
@@ -97,7 +97,8 @@ function omenOverPrey(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(shadeOf(m.f)),a
  omenLightBehind(ctx,v.homeX+vh*(PORTRAIT&&eye?.3*side:.3),v,1.35,1.5,1.2,PORTRAIT?LIGHT_COOL:LIGHT_WARM,a);
  if(!im||!m.there)return;
  if(!eye){ omenStand(ctx,im,m,vh*(PORTRAIT?.1:.34),omenOverPlates(v,vh*2.02)*omenBreath(t,2),.86*m.on,.13,1.04); return; }
- const h=vh*1.92*omenBreath(t,2),w=h*im.width/im.height,x=v.homeX-side*w*.13,y=v.homeY-vh*.18-(PORTRAIT?L.sprite*.42:0);
+ const h=vh*1.92*omenBreath(t,2),w=h*im.width/im.height,x=v.homeX-side*w*.13;
+ const y=v.homeY-vh*.18-(PORTRAIT?L.sprite*.42:0)-h*Math.max(0,eye[1]-.28); // a head held low is lifted over the plates
  ctx.save(); ctx.translate(x,0); ctx.scale(side,1); omenShade(ctx,im,0,y,h,0,.84*m.on); ctx.restore();
  const open=omenEase((m.o.age-2.3)/.9)*(1-Math.max(0,1-Math.abs((t*.21)%1-.5)/.012)); if(open<.02)return; // it blinks
  const ex=x+side*w*eye[0],ey=y-h*(1-eye[1]);

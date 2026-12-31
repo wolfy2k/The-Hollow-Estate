@@ -19,7 +19,8 @@ const ENEMIES={
  doll:{name:'Porcelain Doll',img:'assets/e-doll.webp',hp:16,dmg:[5,9],spd:8,dodge:20,prot:0,crit:16,small:1,
   skills:[{n:'Scissor Snip',from:[1,2,3],to:[1,2,3],acc:94,crit:18,mult:.9,fx:{bleed:[2,3,75]}},
           {n:'Unblinking Stare',look:'orb',from:[2,3,4],to:[3,4],acc:90,crit:0,mult:0,stress:16,fx:{debuff:{acc:-10},rounds:2}}]},
- revenant:{name:'Headless Revenant',img:'assets/e-revenant.webp',hp:54,dmg:[8,15],spd:3,dodge:2,prot:30,crit:10,big:1,mini:1,stunRes:30,
+ revenant:{name:'Headless Revenant',img:'assets/e-revenant.webp',maxW:.74,hp:54,
+  dmg:[8,15],spd:3,dodge:2,prot:30,crit:10,big:1,mini:1,stunRes:30,
   skills:[{n:'Rusty Greatsword',from:[1,2],to:[1,2],acc:86,crit:10,mult:1.1},
           {n:'Helm’s Gaze',look:'orb',from:[1,2],to:[1,2,3,4],acc:88,crit:0,mult:0,stress:16,fx:{mark:1}},
           {n:'Grave Sweep',from:[1],to:'allE',acc:78,crit:6,mult:.55}]},
@@ -42,7 +43,7 @@ const ENEMIES={
  wolf:{name:'Snowdrift Stalker',img:'assets/e-wolf.webp',maxW:1,back:0,hp:24,dmg:[6,11],spd:10,dodge:14,prot:0,crit:14,small:1,
   skills:[{n:'Drift Fang',from:[1,2,3],to:[1,2],acc:92,crit:16,mult:1,fx:{bleed:[3,3,72]}},
           {n:'Whiteout Lunge',from:[1,2],to:[1,2],acc:84,crit:22,mult:1.2}]},
- footman:{name:'Rime Sentinel',img:'assets/e-footman.webp',back:0,hp:32,dmg:[5,9],spd:2,dodge:0,prot:20,crit:6,stunRes:20,
+ footman:{name:'Rime Sentinel',img:'assets/e-footman.webp',maxW:.8,back:0,hp:32,dmg:[5,9],spd:2,dodge:0,prot:20,crit:6,stunRes:20,
   skills:[{n:'Icebound Halberd',from:[1,2],to:[1,2,3],acc:88,crit:8,mult:1.1},
           {n:'Frozen Shield Slam',from:[1,2],to:[1,2],acc:82,crit:0,mult:.5,fx:{push:1,stun:30}}]},
  cook:{name:'Hearth Hag',img:'assets/e-cook.webp',back:1,hp:22,dmg:[4,8],spd:5,dodge:6,prot:0,crit:8,
@@ -62,7 +63,7 @@ const ENEMIES={
  marionette:{name:'Carnival Puppet',img:'assets/e-marionette.webp',back:2,hp:20,dmg:[5,9],spd:6,dodge:12,prot:0,crit:10,
   skills:[{n:'Tugged Strings',look:'thread',from:[2,3],to:[2,3,4],acc:90,crit:0,mult:.5,fx:{pull:1}},
           {n:'Painted Fist',from:[1,2,3],to:[1,2],acc:88,crit:10,mult:1}]},
- dancer:{name:'Orloj Dancer',img:'assets/e-dancer.webp',tall:.88,back:2,hp:21,dmg:[4.6,9.2],spd:9,dodge:22,prot:0,crit:12,small:1,
+ dancer:{name:'Orloj Dancer',img:'assets/e-dancer.webp',tall:.96,back:2,hp:21,dmg:[4.6,9.2],spd:9,dodge:22,prot:0,crit:12,small:1,
   skills:[{n:'Striking Hour',from:[2,3,4],to:'allE',acc:84,crit:0,mult:.35},
           {n:'Midnight Chime',look:'wave',from:[3,4],to:[2,3,4],acc:90,crit:0,mult:0,stress:20,fx:{debuff:{dmg:-15},rounds:2}}]},
  knight:{name:'Blaník Knight',img:'assets/e-knight.webp',maxW:.8,back:0,hp:60,dmg:[9,16],spd:4,dodge:4,prot:35,crit:10,big:1,mini:1,stunRes:40,
@@ -140,6 +141,18 @@ const SUPERIORS={servant:'Head Servant',ghoul:'Elder Ghoul',hound:'Lead Hound',w
 const SUP_ART='wolf ghoul vodnik footman polednice widow shade spinner'.split(' ');
 /** The name of a foe's picture and shade: e-<name>.webp, shade-<name>.webp. */
 const foePic=(key,sup)=>sup&&SUP_ART.includes(key)?key+'-sup':key;
+/** Where the head is in a foe's picture, for its small portraits (foeFace): the middle across and down, and how much of the picture's width
+    the portrait shows. By the picture's name; a new or repainted picture needs its line measured again. */
+/** @type {Record<string,[number,number,number]>} */
+const FOE_FACE={servant:[.42,.07,.36],ghoul:[.14,.15,.38],hound:[.13,.21,.28],widow:[.32,.065,.38],doll:[.58,.11,.44],revenant:[.67,.1,.46],
+ leech:[.27,.12,.5],steward:[.36,.125,.9],perkmistr:[.25,.11,.46],wolf:[.12,.4,.3],
+ footman:[.41,.085,.3],cook:[.33,.1,.44],gnawer:[.14,.2,.38],
+ bride:[.35,.085,.36],shade:[.42,.1,.42],marionette:[.36,.17,.78],dancer:[.42,.15,.44],knight:[.47,.08,.38],mold:[.14,.2,.4],
+ herbwife:[.16,.13,.44],polednice:[.66,.14,.44],peddler:[.31,.17,.4],vodnik:[.36,.155,.44],miner:[.33,.09,.54],permonik:[.25,.11,.62],
+ ratcatcher:[.3,.13,.44],warden:[.28,.23,.48],cert:[.3,.14,.42],hulk:[.2,.2,.5],
+ spinner:[.42,.1,.44],alpha:[.13,.21,.34],krakonos:[.42,.13,.68],
+ 'wolf-sup':[.14,.5,.36],'ghoul-sup':[.2,.15,.52],'vodnik-sup':[.5,.13,.54],'footman-sup':[.42,.2,.36],'polednice-sup':[.53,.13,.36],
+ 'widow-sup':[.35,.09,.6],'shade-sup':[.38,.08,.36],'spinner-sup':[.32,.17,.42]};
 /** What a foe does when no skill of its own works from where it stands. */
 const WEAK_BLOW={key:'Weak Blow',n:'Weak Blow',from:[1,2,3,4],to:[1,2],acc:86,crit:0,mult:.55};
 /** The big attacks as the log names them. */

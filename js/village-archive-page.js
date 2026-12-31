@@ -31,7 +31,7 @@ function archRow(id,sel){ const has=bookHas(archWhat(),id),t=archFoes()?null:boo
  const aria=`${archFoes()?'':Tx('Week {week}',{week:id})+', '}${name}, ${has?say:Tx('not read, {n} gold',{n:price})}`;
  return `<div class="ros-row arch-row${id===sel?' sel':''}${has?' has':''}" tabindex="0" role="button"
   data-act="archivePick" data-a1="${id}" aria-current="${id===sel}" aria-label="${aria}">
-  ${archFoes()?`<img class="arch-face" src="${e.img}" alt="">`:`<span class="arch-no">${id}</span>`}
+  ${archFoes()?`<span class="arch-face">${foeFace(e.img)}</span>`:`<span class="arch-no">${id}</span>`}
   <div class="ros-txt"><b>${name}</b><span class="small">${say}</span></div>${
   has?'':`<span class="arch-g gold">${gFmt(price)}</span>`}</div>`; }
 function archList(sel){ const tab=(id,label)=>({label,act:'archiveTab',a1:id,pressed:archFoes()===(id==='foes')});

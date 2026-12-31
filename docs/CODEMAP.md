@@ -10,7 +10,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/i18n.js (73) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
 - js/data.js (100) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
 - js/data-classes.js (218) Hero classes and their combat skills.
-- js/data-enemies.js (161) Enemy definitions and skill sets.
+- js/data-enemies.js (174) Enemy definitions and skill sets.
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
 - js/data-narration.js (213) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (63) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
@@ -29,7 +29,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/record.js (109) What is written down of a fight and of the way walked, so that the Archive can play it again (docs/PLAN-REPLAY.md): outcomes, never dice.
 - js/record-store.js (32) Where the records of fights and ways lie (js/record.js): the browser's IndexedDB, apart from the save, which has little room.
 - js/ui.js (196) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen, the update button.
-- js/ui-widgets.js (299) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
+- js/ui-widgets.js (302) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (278) Modals, settings, tutorial guide card, help.
 - js/zoom.js (91) Pinch to look closer: two fingers (or a trackpad, or Ctrl + wheel) zoom the picture under them, the village map or the stage of an expedition, and never the page around it: bars, buttons …
 - js/hub.js (219) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
@@ -124,7 +124,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-footwork.js (58) A hero's feet in a fight: whoever goes somewhere goes there on his legs, never as a standing figure pushed over the floor.
 - js/scene-figures.js (271) Canvas figures: idle sway, drawUnit (a combatant with his ring, glow and plate).
 - js/scene-plates.js (224) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
-- js/scene-omens.js (163) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
+- js/scene-omens.js (164) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
 - js/scene-doors.js (167) Canvas door art: stone frame, the picture of the leaves, weathering and plaque (placed by scene-interior-doors.js).
 - js/scene-interior.js (184) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near furniture, foreground), the room's door slots, and the composition of a …
 - js/scene-interior-art.js (214) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache.
@@ -197,7 +197,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-core.js (64) dev harness core (seeded RNG, error capture, async helpers, boot hook).
 - dev/dev-errand.js (173) errand regression checks (run inside smoke()).
 - dev/dev-fixtures.js (301) dev URL fixtures (?fixture=hub|village|embark|explore|combat|exterior|summary|curio|stash).
-- dev/dev-foes.js (169) checks of how foes think, the regions of the road and the big attacks announced by a shadow (js/combat-foes.js; run inside smoke(), suite tag "control" / "foes").
+- dev/dev-foes.js (170) checks of how foes think, the regions of the road and the big attacks announced by a shadow (js/combat-foes.js; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-keeps.js (79) checks that nothing is lost or won by leaving (run inside smoke(), suite tag "save" / "keeps"): the game closed after a death, in the middle of a turn or as foes appear, left for the title …
 - dev/dev-looks.js (162) checks of what the player sees (run inside smoke(), suite tags "village", "location", "exterior"): signs, names and messages that cover something, words cut short, and what happens on stage …
 - dev/dev-mine.js (136) Drowned Mine regression checks (run inside smoke(); suite tag "mine").
@@ -216,10 +216,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/types.d.ts (397) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:71 WorkSite:91 LangPack:99 Named:101 Skill:103 HeroClass:106 Curio:111 Unit:114 Provision:149 Mission:153 Place:162 RoadLeg:164 Msg:170 GainChip:172 Omen:176 Combat:178 Room:190 Wager:215 PersonChoice:219 Person:220 Expedition:222 Game:262 Book:309 BookWeek:310 BookTrip:312 FightLine:317 RouteStop:319 WayRecord:321 FightAct:326 FightRecord:329 Replay:335 BuildJob:342 VisitState:348 VisitRow:356 VisitOpt:357 Visitor:358 UIState:364
 
 ## css/
-- css/base.css (617) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
-   cells (things to press). One rule each; a page may lay them out, never repaint them.:135 · Backdrops & Title Screen:171 · Shell, Topbar, Tabs & Hero Cards:225 · Place Banners:279 · Modals & Map Nodes:280 · Embark, Destinations & Party Slots:384 · Short Landscape & Portrait Overrides:466 · Checklist, Toast, Spend Feedback & Mobile Topbar:490
+- css/base.css (619) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
+   cells (things to press). One rule each; a page may lay them out, never repaint them.:135 · Backdrops & Title Screen:171 · Shell, Topbar, Tabs & Hero Cards:225 · Place Banners:281 · Modals & Map Nodes:282 · Embark, Destinations & Party Slots:386 · Short Landscape & Portrait Overrides:468 · Checklist, Toast, Spend Feedback & Mobile Topbar:492
 - css/expedition.css (827) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:66 · Message Panel:130 · Bottom Dock & Action Bar:165 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):208 · Skill Cards, Minimap, Lantern & Spoils Panels:242 · Expedition Summary Overlay:323 · Short Landscape Variant:396 · Portrait Variant:455 · Fullscreen, Turn Status & Very Short Landscape:576 · Combat Supplies:643 · Portrait Combat & 2x2 Skill Grid:646 · Fight Belt (combatBelt):737 · Card of a Tapped Figure (unitInfo):750 · Somebody on the road (js/expedition-people.js): a low sheet, the person stays in sight above it, or beside it on a wide screen.:803 · A fight played again (js/replay.js): only the stage, the turn order and one bar.:824
 - css/fonts.css (55) sections: 
 - css/village.css (945) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/DESIGN-ECONOMY.md 4a): the Work / For / Stress limit rows:858 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:868 · A recorded fight on the page of its week (js/replay-mini.js):907 · The way of an expedition on the page of its week (js/village-archive-way.js):926
 
-Total JS: 28315 lines in 184 files.
+Total JS: 28332 lines in 184 files.

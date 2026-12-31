@@ -252,6 +252,8 @@ button[data-act]:disabled{cursor:not-allowed}
 .portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 4%;transform:scale(1.38);transform-origin:50% 8%}
 
 .portrait.big{width:120px;height:160px}
+/* a foe's head in the middle of its box (foeFace): --x --y = where it is in the picture, --w = the share of the width shown */
+.foe-face{position:absolute;left:50%;top:50%;width:calc(100%/var(--w));max-width:none;height:auto;transform:translate(calc(-100%*var(--x)),calc(-100%*var(--y)))}
 .hname{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:calc(16px*var(--ts,1))}
 .hcls{color:var(--gold2);font-size:var(--fs-meta);font-style:italic}
 /* every meter: one flat track */

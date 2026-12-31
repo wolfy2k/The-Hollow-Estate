@@ -180,7 +180,7 @@ async function enterRoomCombat(opts){ const s=scene();
  // enemies emerge from darkness, heroes take formation
  const starts=enemies.map((u,i)=>{
   if(u.key==='doll')return{x:u.homeX,y:u.homeY};            // fades in, already watching
-  if(u.key==='widow'||u.key==='steward')return{x:u.homeX,y:L.stageTop-40-i*30}; // descends
+  if(u.key==='widow')return{x:u.homeX,y:L.stageTop-40-i*30}; // descends
   if(PORTRAIT)return{x:u.homeX+(i%2?VW*.55:-VW*.55),y:u.homeY-30};
   return{x:VW+120+i*80,y:u.homeY};});
  enemies.forEach((u,i)=>{u.x=starts[i].x;u.y=starts[i].y;u.alpha=0;});

@@ -225,5 +225,5 @@ Canvas: portrait image, 2:3, as large as you can. The whole figure is in the fra
 
 ## After Gemini (Claude)
 1. `python dev/make_superiors.py <sheet> wolf,ghoul,...` (two rows of four, keys in the order of the picture) cuts them out and brings the colours to those of the other foes: `assets/e-<key>-sup.webp`.
-2. Add the keys to `SUP_ART` (`js/data-enemies.js`), run `python dev/make_shades.py <key>-sup ...` and copy its line to `SHADES` (`js/scene-omens.js`; a four-legged one also needs `BEASTS` in the script and its eye in `SHADE_EYE`).
+2. Add the keys to `SUP_ART` (`js/data-enemies.js`), run `python dev/make_shades.py <key>-sup ...` and copy its line to `SHADES` (`js/scene-omens.js`; a four-legged one also needs `BEASTS` in the script and its eye in `SHADE_EYE`) and its head to `FOE_FACE` (`js/data-enemies.js`, the small portraits).
 3. `npm run smoke -- foes` says what is missing; look at one with `?fixture=combat&enemies=ghoul,ghoul,widow,widow&sup=1`.

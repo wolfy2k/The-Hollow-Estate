@@ -92,6 +92,9 @@ function toast(msg){ let el=$('#toast'); msg=endStop(msg);
 function toastHide(){ const el=$('#toast'); clearTimeout(_toastT); if(el)el.classList.remove('show'); }
 /* Visible reason under a disabled spend button (touch has no tooltips). */
 function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</span>`:''; }
+/** A foe's picture framed on its head (FOE_FACE), for a small box that hides what sticks out; img = 'assets/e-<name>.webp'. */
+function foeFace(img){ const [x,y,w]=FOE_FACE[img.slice(9,-5)]||[.5,.12,.6];
+ return `<img class="foe-face" src="${img}" alt="" style="--x:${x};--y:${y};--w:${w}">`; }
 /* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. Both are small copies (dev/make_portraits.py): a
    phone unpacks a picture whole, and four portraits of the full size kept it busy for 100 ms whenever a window opened. */
 function portraitHTML(cls,extra='',style=''){ const c=CLASSES[cls];

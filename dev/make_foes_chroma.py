@@ -3,13 +3,16 @@
 Painting dark foes on white leaves white dry-brush streaks and paper fringe that show as
 artifacts on the game's dark ground; magenta keys out cleanly and any spill is darkened.
 Figures are found by themselves and named left to right. Needs Pillow, numpy, scipy.
-Run:  python dev/make_foes_chroma.py sheet.webp ghoul,steward,widow"""
+Run:  python dev/make_foes_chroma.py sheet.webp ghoul,steward,widow
+      python dev/make_foes_chroma.py --despill widow,vodnik     (takes the last magenta out of finished pictures)"""
 import math, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+COLD = {'spinner', 'warden', 'bride', 'vodnik', 'widow', 'krakonos'}
+LAMP = {'miner': (0, 0, .165, .1)}                # the cold glow in front of a lamp: x0, y0, x1, y1
 
 
 def keyed(im):
@@ -26,6 +29,42 @@ def keyed(im):
     rgb[..., 2] = np.where(cast, rgb[..., 1] + (rgb[..., 2] - rgb[..., 1]) * .45, rgb[..., 2])
     al = ndi.minimum_filter(al * 255, 3) / 255   # shave the 1px keyed rim
     return np.dstack([np.clip(rgb, 0, 255), al * 255]).astype('uint8')
+
+
+def despill(rgba, name=''):
+    """Magenta mixed into the paint itself (veils, beards, loose strands) gets the colour of the clean paint around it; its light and
+    dark stay. The foes in COLD wear nothing warm, so an orange strand at their edge is spill too."""
+    a = rgba.astype(float)
+    c, al = a[..., :3], a[..., 3]
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    bad = (np.minimum(r, b) - g > 2) & (b > r * .8)
+    if name in COLD:
+        rim = ndi.distance_transform_edt(np.pad(al > 200, 1))[1:-1, 1:-1] < 5
+        bad |= rim & (r - np.maximum(g, b) > 4) | (r > g - 3) & (b - g > 6)
+    bad &= al > 0
+    good = ((al > 200) & ~ndi.binary_dilation(bad, iterations=2)).astype(float)
+    near = sum(w * ndi.gaussian_filter(np.dstack([c * good[..., None], good]), (s, s, 0)) for s, w in ((6, 1), (30, 1e-3)))
+    near = near[..., :3] / np.maximum(near[..., 3:], 1e-9)
+    weigh = np.array([.3, .59, .11])
+    paint = near * ((c @ weigh) / np.maximum(near @ weigh, 1))[..., None]
+    soft = np.clip(ndi.gaussian_filter(bad.astype(float), .7) * 1.6, 0, 1)[..., None]
+    a[..., :3] = np.clip(c * (1 - soft) + paint * soft, 0, 255)
+    if name in LAMP:                            # a glow keyed out of magenta comes out green and violet
+        h, w = al.shape
+        x0, y0, x1, y1 = [round(v * n) for v, n in zip(LAMP[name], (w, h, w, h))]
+        spot = a[y0:y1, x0:x1, :3]
+        spot[:] = np.clip(spot.max(2, keepdims=True) * np.array([.84, .97, 1]), 0, 255)
+    return a.astype('uint8')
+
+
+def headroom(rgba):
+    """A puppet's strings: only a short piece above the head stays and fades upwards, or the empty air makes him small on stage."""
+    al = rgba[..., 3].astype(float)
+    top = np.where(ndi.binary_opening(al > 128, iterations=3).any(1))[0][0]
+    cut = max(0, top - round(al.shape[0] * .05))
+    out = rgba[cut:].copy()
+    out[..., 3] = out[..., 3] * np.clip(np.arange(len(out))[:, None] / max(1, top - cut), 0, 1)
+    return out
 
 
 def figures(rgba, names):
@@ -50,15 +89,24 @@ def figures(rgba, names):
         yield name, out
 
 
+def save(name, out):
+    im = Image.fromarray(out, 'RGBA')
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
+    im.thumbnail((720, 900), Image.LANCZOS)
+    dst = os.path.join(ROOT, 'assets', f'e-{name}.webp')
+    im.save(dst, 'WEBP', quality=88, method=6)
+    print(name, im.size, os.path.getsize(dst) // 1024, 'KB')
+
+
 def main(sheet, names):
-    rgba = keyed(Image.open(sheet).convert('RGB'))
-    for name, out in figures(rgba, names.split(',')):
-        im = Image.fromarray(out, 'RGBA')
-        im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
-        im.thumbnail((720, 900), Image.LANCZOS)
-        dst = os.path.join(ROOT, 'assets', f'e-{name}.webp')
-        im.save(dst, 'WEBP', quality=88, method=6)
-        print(name, im.size, os.path.getsize(dst) // 1024, 'KB')
+    names = names.split(',')
+    if sheet == '--despill':
+        found = ((n, np.asarray(Image.open(os.path.join(ROOT, 'assets', f'e-{n}.webp')).convert('RGBA'))) for n in names)
+    else:
+        found = figures(keyed(Image.open(sheet).convert('RGB')), names)
+    for name, out in found:
+        out = despill(out, name)
+        save(name, headroom(out) if name == 'marionette' else out)
 
 
 if __name__ == '__main__':
