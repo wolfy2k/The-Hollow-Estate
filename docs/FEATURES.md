@@ -17,7 +17,8 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
 - **Skills**: six per class opened by level, four carried, two of them chosen from Level 3, a master skill once a fight at Level 5; combos, rest, uses, guard, taunt, block, ward, strike back, extra turn. DESIGN-SKILLS · `skills` `village-skills` `combat-rules`
 - **Skill preview**: on the hero page every skill is played on a small stage. DESIGN-SKILLS, SUBSYSTEMS "Recorded fights" · `skill-show`
 - **Level, weapon, armour, training**: XP comes from fights; levelling is free, on the hero page; gear (Blacksmith) and training (Guild Hall) cost gold. DESIGN-ECONOMY, DESIGN-ROAD · `hub-roster`
-- **Quirks** (good and bad), **afflictions** and **virtues** (at 100 stress, once per expedition), heart attack at the maximum, Death's Door, permanent death. SUBSYSTEMS "Combat" and "Quirks and moods", tables in `data`
+- **Stress**: a second HP bar that never falls by itself; what raises it, what eases it, the breaking point at 100, the heart attack at 200. SUBSYSTEMS "Stress" · `combat-effects` `expedition-curio`
+- **Quirks** (good and bad), **afflictions** and **virtues** (from breaking under stress), Death's Door, permanent death. SUBSYSTEMS "Combat" and "Quirks and moods", tables in `data`
 - **Trinkets**: two worn per hero; found, bought in Supplies, one from each boss. DESIGN-ECONOMY · `village-trinkets`, table `TRINKETS` in `data`
 - **Roster and hero page**: sorting, stats, skills, gear, trinkets, dismissing (severance pay); room for 10 heroes, more with the Stagecoach. VILLAGE · `village-roster` `village-hero`
 
