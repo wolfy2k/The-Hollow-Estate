@@ -194,9 +194,21 @@ Visual only (owner: a stage changes no price, slot or rule, and follows what is 
 `TUNE.growth.stages` whose charters (`G.village.owned`) and upgrade levels (each house counts at most 3) are both reached; it never goes back.
 Today: Village = 6 charters and 4 levels, Town = 9 and 18. Supplies, Graveyard, Notice Board and Archive have no levels, so they keep one picture.
 `villageGrowthCheck()` (`js/village-growth.js`) toasts a new stage once (`G.stageSeen`; old saves take their stage silently).
-- `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail), lane surface (mud / cobble / paved).
+- `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail).
   The Hamlet's lamps are torches (`vTorch`, `.vlamp-glow.torch`). `villageSig()` ends in `#g<stage>`, so the decor and terrain re-roll on a change.
   Stage 1 is the look the village had before stages. Dev: `?fixture=village&stage=0|1|2` forces a stage (all houses stay standing).
+- **Between the stages** (owner 2026-12-30: the village grows a little with every house and upgrade, not in two jumps). `villageGrowth()` runs 0 to 2
+  (1 = just a Village, 2 = the Town) from `villageBuilt()`: charters and capped upgrade levels, never weeks. It drives the **lamps**, props and walkers (`villageCap`: one by one up to the next stage's) and the
+  **lanes** (`js/village-streets.js`): mud, cobbles that spread from the Road Gate from .3 on, whole at 1, then setts with a kerb the same way until every street is
+  paved at 2; trodden snow beside them; the **square at the well** at 1.5 (11 levels). Every stone draws its random numbers whether it is laid or not, so stones are added and none moves.
+  The **wall** follows `villageWallWork()`: **the start keeps its ruin, no builders there** (owner: "starting point wall should be really as it was ... construction should be added
+  later").
+  **The Hamlet's steps come from the buildings** (owner: the start was "a bit boring since things start happening with upgrades"; a player builds about one house a week up to week 7, the second upgrade comes around week 10):
+  `villageStakes()`: with the 3rd charter the fallen stones are gathered in a heap by the gate, the 4th to 7th each close one gap of the ruin with stakes (`VGAPS`); the growth itself is .6 buildings (3rd to 9th),
+  .4 upgrades. Stone starts with the 2nd level (6 charters), done at the Village; then the battlements, done at the Town, which brings the towers and their flags. A scaffold (`vWallSite`) stands
+  where the work is. A forced stage (`&stage=`) shows a stage with nothing in between; `&levels=N` hands out N upgrade levels one by one, `&houses=N` keeps the first N houses (`?fixture=village&houses=5&levels=1`).
+  **The fire outside the gate** (`villageFireStep`): sticks at the start, a ring of stones with 4 charters, a kettle on a tripod with 7, a walled hearth in the Village, a great fire in an iron basket in the Town;
+  its pool of light grows along (`--fk`). After a boss each of them burns high (`.feast`).
 - **The wall** (`js/village-wall.js`, owner 2026-12-27) joins the Road Gate and runs into the woods on both sides: Hamlet = what time left of it (`VRUIN`: gaps, fallen
   stones), Village = mended, low, with piers, Town = higher, battlements and two towers (cut at runtime out of the gate's own picture, `VTOWER`). Painted into the terrain, no rule reads it,
   nothing to tap. Upright it is seen from the front (`vWallAcross`), sideways from above and outside (`vWallAlong`). The open ground along it (`VSTYLE.wallClear`) is the same at every

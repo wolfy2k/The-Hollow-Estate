@@ -89,16 +89,18 @@ function villageDecor(houses,portrait,rich,seed){
  const near8=(c,set)=>V_NB8.some(([dx,dy])=>set.has((c.x+dx)+','+(c.y+dy)));
  const take=(n,ok,mk)=>{ let m=0; for(const c of cand){ if(m>=n)break; if(used.has(c.k)||!ok(c))continue;
   used.add(c.k); out.push(mk(c,c.rnd)); m++; } };
- take(Math.min(S.lamps,2+(rich/3|0)),c=>near(c,P.cells)&&lamps.every(l=>Math.hypot(l.x-c.x,l.y-c.y)>=2.2),
+ const apart=(c,L)=>near(c,P.cells)&&L.every(l=>Math.hypot(l[0]-c.x,l[1]-c.y)>=2.2),later=/** @type {number[][]} */([]),spots=new Set();
+ for(const c of cand)if(later.length<VSTYLE.stage[2].lamps&&apart(c,later)){ later.push([c.x+.5,c.y+.62]); spots.add(c.k); } // a Town's
+ take(Math.min(villageCap('lamps'),2+(rich/3|0)),c=>spots.has(c.k), // one by one; the well leaves room for all, so none ever pushes it away
   c=>{ const l={t:'lamp',x:c.x+.5,y:c.y+.62,torch:villageStage()===0,v:lamps.length%2}; lamps.push(l); return l; });
- take(1,c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3&&near(c,P.cells),c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
+ take(1,c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3&&near(c,P.cells)&&!spots.has(c.k),c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
  take(Math.min(3,1+(rich/7|0)),c=>c.x>0&&c.x<VGRID-1&&!P.occ.has(c.x+','+(c.y-1))&&!P.occ.has(c.x+','+(c.y-2))&&near8(c,P.occ),
   (c,rnd)=>({t:'tree',x:c.x+.35+rnd()*.3,y:c.y+.52+rnd()*.24,s:.52+rnd()*.16,k:vLoneTree(rnd()<.68?6+((rnd()*3)|0):(rnd()*6)|0)}));
  take(Math.min(VSTYLE.maxFences,2+(rich/8|0)),c=>c.y>0&&c.y<VGRID-1&&!P.occ.has(c.x+','+(c.y+1))&&near8(c,P.occ) // not behind a roof
   &&out.every(f=>f.t!=='fence'||Math.hypot(f.x-c.x,f.y-c.y)>=3.5),
  
   (c,rnd)=>({t:'fence',x:c.x,y:c.y,h:true,k:S.fences[(rnd()*S.fences.length)|0]}));
- let pi=0; take(S.props,c=>c.y<VGRID-1&&(near8(c,P.occ)||near(c,P.cells)), // barrels, a woodyard, a shrine
+ let pi=0; take(villageCap('props'),c=>c.y<VGRID-1&&(near8(c,P.occ)||near(c,P.cells)), // barrels, a woodyard, a shrine
   (c,rnd)=>({t:'prop',x:c.x+.3+rnd()*.4,y:c.y+.54+rnd()*.2,s:.19+rnd()*.06,k:[2,1,3][(pi++)%3]}));
  return {items:out,paths:P}; }
 /** Tells how much open ground (1 = clearing, 0 = forest) a world point has. STATIC: depends only on position and orientation
@@ -172,23 +174,18 @@ function vStrokePoly(c,pts,w,col,dx,dy){ if(pts.length<2)return;
  for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0]+ox,pts[i][1]+oy);
  c.stroke(); }
 /** Inked-watercolor grey fieldstone cobbles (matching v-gate.webp) with mortar ink and moonlit bevel inside the roadbed. */
-function vCobbles(c,lines,rnd,dense){
+function vCobbles(c,lines,rnd,dense,ok){
  c.strokeStyle='rgba(20,30,44,.52)'; c.lineWidth=.013;
  for(const pts of lines)for(let i=0;i<pts.length-1;i++){
   const a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(len*(dense?8.8:5.4)));
   for(let j=0;j<n;j++){ if(!dense&&rnd()<.18)continue;
    const t=(j+rnd()*.8)/n,px=a[0]+(b[0]-a[0])*t+(rnd()-.5)*.33,py=a[1]+(b[1]-a[1])*t+(rnd()-.5)*.28;
-   const w=.064+rnd()*.056,h=.044+rnd()*.035,cols=VSTYLE.cobbles;
-   c.save(); c.translate(px,py); c.rotate((rnd()-.5)*.55);
-   c.fillStyle=cols[(rnd()*cols.length)|0];
+   const w=.064+rnd()*.056,h=.044+rnd()*.035,cols=VSTYLE.cobbles,tilt=(rnd()-.5)*.55,col=cols[(rnd()*cols.length)|0];
+   if(ok&&!ok(px,py))continue; c.save(); c.translate(px,py); c.rotate(tilt); c.fillStyle=col;
    c.beginPath(); c.roundRect(-w*.5,-h*.5,w,h,.016); c.fill(); c.stroke();
    c.fillStyle='rgba(224,238,252,.24)'; c.fillRect(-w*.34,-h*.38,w*.68,h*.22);
    c.restore(); } } }
 /** Crisp snow-rimmed mud & cobble village lanes, door aprons, location spurs and meandering Mountain Road. */
-/** The lane surface per stage: mud (no cobbles, a brown wash), today's loose cobbles, or paving (cobbles twice over). */
-function vLaneSurface(c,lanes,rnd){ const m=VSTYLE.stage[villageStage()].lane;
- if(m==='mud'){ for(const l of lanes)vStrokePoly(c,l,.2,'rgba(96,74,56,.42)'); return; }
- vCobbles(c,lanes,rnd,false); if(m==='paved')vCobbles(c,lanes,rnd,true); }
 function vDrawPaths(c,geo,P,rnd){
  const pt=k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; };
  const tail=last=>{ const [u,v]=vUV(geo,last[0],last[1]);
@@ -199,6 +196,7 @@ function vDrawPaths(c,geo,P,rnd){
  const road=[]; for(let u=VE+.4;u<=geo.uEnd;u+=.3)road.push(vPt(geo,u,VMID+vRoadWave(u)));
  const spurs=geo.locs.map(o=>vLocWays(geo.portrait).find(w=>w.id===o.l.id).pts);
  const aprons=(P.aprons||[]).map(([ax,ay],i)=>vRibbon([[ax-.28,ay+.04],[ax+.28,ay+.04]],.21,3.1+i));
+ vLaneWear(c,lanes);
  const ribs=[...aprons,...lanes.map((l,i)=>vRibbon(l,VSTYLE.laneHW,i*1.7)),
   ...spurs.map((s,i)=>vRibbon(s,VSTYLE.spurHW,4+i*2.1)),vRibbon(road,VSTYLE.roadHW,9.3)];
  vTraceRibbons(c,ribs,.05,.028,.038); c.fillStyle='rgba(74,96,122,.4)'; c.fill();
@@ -209,7 +207,7 @@ function vDrawPaths(c,geo,P,rnd){
  vTraceRibbons(c,ribs,-.045,.03,.04); c.fillStyle=VSTYLE.roadInner; c.fill();
  for(const l of [...lanes,...spurs])vStrokePoly(c,l,.21,'rgba(78,74,72,.34)');
  vStrokePoly(c,road,.36,'rgba(78,74,72,.4)');
- vLaneSurface(c,lanes,rnd);
+ vLaneSurface(c,geo,lanes,P);
  vCobbles(c,[[vPt(geo,VE+.05,VMID),vPt(geo,VSIDE+.45,VMID)]],villageRng(villageHash('gatecobbles')),true);
  (P.aprons||[]).forEach(([ax,ay])=>vCobbles(c,[[[ax-.28,ay],[ax+.28,ay]]],rnd,true));
  P.doors.forEach(k=>{ const [x,y]=pt(k); vCobbles(c,[[[x-.22,y],[x+.22,y]]],rnd,true); });
@@ -308,7 +306,8 @@ function vPaintDusk(c,geo){
  *  Onto one sheet of the ground T (village-ground.js): what lies from a to b along the road, in cells. */
 function* villageDrawTerrain(c,T,a,b){ const geo=T.geo,near=VGROUND.near,at=(x,y)=>{ const u=geo.portrait?y:x; return u>a-near&&u<b+near; };
  vPaintSnow(c,geo,T.houses); yield;
- vDrawPaths(c,geo,T.paths,villageRng(villageHash('terrain'+geo.portrait))); yield;
+ vDrawPaths(c,geo,T.paths,villageRng(villageHash('terrain'+geo.portrait)));
+ if(T.well&&villageGrowth()>=VSETT.square)vWellSquare(c,T.well[0],T.well[1]); yield;
  yield* vPaintForestMask(c,geo,a,b); yield;
  for(const s of geo.glows)if(at(s[0],s[1]))vGlow(c,s[0],s[1],s[2],s[3],s[4]);
  const hg=VSTYLE.houseGlow,lg=VSTYLE.lampGlow;

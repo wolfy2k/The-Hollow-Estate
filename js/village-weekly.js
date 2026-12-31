@@ -53,7 +53,7 @@ function villageWeekItems(houses,deco,portrait){ const out=[],P=deco.paths,ids=O
    out.push({t:'week',n,x:x-VMARGIN,y:y-VMARGIN,flip:v<0||u>1.6}); }
   else if(n==='crows'){ const f=deco.items.find(d=>d.t==='fence'); if(f)out.push({t:'week',n,x:f.x+.5,y:f.y+.58,p:[.185,.27,.155][f.k%3]});
    else put(n,pick(n,()=>true)); }
-  else if(n==='scarecrow')put(n,vWeekNearer(cells,far,p,ids.map(mid)),p);
+  else if(n==='scarecrow')put(n,vWeekNearer(cells,p,ids.map(mid)),p);
   else if(n==='fallen'){ const two=c=>free((c.x+1)+','+c.y);
    put(n,pick(n,c=>two(c)&&(lane(c)||lane({x:c.x+1,y:c.y})))||pick(n,two),p,1); }
   else if(n==='earth'){ const g=houses.graveyard;
@@ -63,7 +63,8 @@ function villageWeekItems(houses,deco,portrait){ const out=[],P=deco.paths,ids=O
   else put(n,pick(n,n==='cart'?lane:c=>far(c)<2.6&&!lane(c))||pick(n,()=>true),p); }
  return out; }
 /** The scarecrow in its p-th week: from the edge of the wood straight towards the nearest house, each time a cell or two closer. */
-function vWeekNearer(cells,far,p,mids){ const edge=cells.filter(c=>c.x===0||c.y===0||c.x===VGRID-1);
+function vWeekNearer(cells,p,mids){ const far=c=>Math.min(...mids.map(m=>Math.hypot(m[0]-c.x-.5,m[1]-c.y-.68))); // from its foot (put)
+ const edge=cells.filter(c=>c.x===0||c.y===0||c.x===VGRID-1);
  const from=(edge.length?edge:cells).slice().sort((a,b)=>far(b)-far(a)||villageHash('crow'+a.k)-villageHash('crow'+b.k))[0];
    if(!from)return null;
  const to=mids.slice().sort((a,b)=>Math.hypot(a[0]-from.x,a[1]-from.y)-Math.hypot(b[0]-from.x,b[1]-from.y))[0],been=new Set();

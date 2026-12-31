@@ -159,7 +159,7 @@ for (const m of src['audio-scene.js'].matchAll(/\['(\w+)',[\d.]+,[\d.]+\]/g)) if
 /* 5b. House rules that used to live in prose (CLAUDE.md): cheaper to enforce here than to re-read.
    Annotate a deliberate exception with `// check-ok` on the same line. */
 const codeLines = (text) => stripComments(text).split('\n').map((l, i) => [i + 1, l, text.split('\n')[i]]);
-const cosmetic = f => /^(scene-.*|ui.*|audio[\w-]*|village-deco|village-art|village-craft|village-items|village-week-art|village-trees|village-growth|village-construct|village-scaffold)\.js$/.test(f);
+const cosmetic = f => /^(scene-.*|ui.*|audio[\w-]*|village-deco|village-art|village-craft|village-items|village-streets|village-fire|village-wall|village-week-art|village-trees|village-growth|village-construct|village-scaffold)\.js$/.test(f);
 const gameFlow = f => /^(combat|expedition).*\.js$/.test(f);
 const stepped = [...new Set(Object.values(src).flatMap(t => [...t.matchAll(/function\*\s*(\w+)/g)].map(m => m[1])))];
 const idleCall = stepped.length ? new RegExp(`(?:^|[;{})]|\\belse)\\s*(${stepped.join('|')})\\(`) : /$^/;

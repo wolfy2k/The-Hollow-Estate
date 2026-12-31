@@ -113,8 +113,8 @@ function villageSpawnWalker(geo,gen,mid){
  if(k.f&&FR(0,1)<.34&&_vWalkN<villageWalkMax()){ const dog=FR(0,1)<.52;
   villageWalkOne(w,geo,pts,{kind:dog?'dog':'child',sz:dog?.68:.68,sp:k.sp},d0+1.05/k.sp*1000*FR(.52,.78),gen); } }
 
-/** Most walkers at once: grows with the village stage; after a death fewer leave their houses. */
-function villageWalkMax(){ return Math.round(VSTYLE.stage[villageStage()].walkers*(villageMood().grief?.6:1)); }
+/** Most walkers at once: grows with the village; after a death fewer leave their houses. */
+function villageWalkMax(){ return Math.round(villageCap('walkers')*(villageMood().grief?.6:1)); }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 const _vWalks=/** @type {Set<Animation>} */(new Set());
 /** End every walk: before the map is drawn anew and when the village is left. The walks of figures that are no longer on the
@@ -145,29 +145,6 @@ const _vAtFire=new Set();
 let _vAfterLeft=null;
 /** They were to leave the fire, but the player is building: the lanes may still change under their feet, so they wait. */
 let _vFireHeld=false;
-/** One flame of three tongues, its foot at (x, y), as in vkFlame (js/village-craft.js). */
-function vFlameSVG(x,y,w,h,col){ const p=(a,b)=>(x+w*a).toFixed(1)+' '+(y-h*b).toFixed(1);
- return `<path d="M${p(-.5,0)}Q${p(-.62,.34)} ${p(-.34,.62)}Q${p(-.3,.42)} ${p(-.14,.44)}Q${p(-.16,.76)} ${p(.1,1)}`
-  +`Q${p(.06,.68)} ${p(.22,.5)}Q${p(.34,.56)} ${p(.36,.72)}Q${p(.66,.34)} ${p(.5,0)}Z" fill="${col}"/>`; }
-/** Crossed logs, their ends charred. */
-const vFireLogs=[['M8.6 22.6l22.6 3.2','M9.4 22l12 1.7'],['M10 26.4l21-4.8','M11 25.4l11-2.5']].map(([a,b])=>
- `<path d="${a}" stroke="#060a12" stroke-width="4.4" stroke-linecap="round"/><path d="${a}" stroke="#46301e" stroke-width="2.9" `
- +`stroke-linecap="round"/><path d="${b}" stroke="#93704b" stroke-width=".8" stroke-linecap="round"/>`).join('');
-/** The fire's picture: stone ring, crossed logs, two flickering flames, embers, a warm pool of light and a thread of smoke. */
-function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]);
- return `<i class="vgfire${villageMood().joy>1?' feast':''}" aria-hidden="true"`
-  +` style="left:${(x*cs).toFixed(1)}px;top:${(y*cs).toFixed(1)}px;`
-  +`z-index:${11+Math.floor(y-VMARGIN)}"><i class="vgfire-glow"></i><svg viewBox="0 0 40 30">`
-  +'<ellipse cx="20" cy="24.5" rx="13" ry="4.2" fill="rgba(8,12,20,.42)"/>'
-  +vFireLogs+'</svg>'
-  // each flame and ember is a layer of its own: they flicker without a repaint
-  +`<svg class="vgf-fl" viewBox="0 0 40 30">${vFlameSVG(20,25,13,20.5,'#c9481a')}${vFlameSVG(19.8,25.1,10.6,16.6,'#f07f22')}</svg>`
-  +`<svg class="vgf-fl vgf-fl2" viewBox="0 0 40 30">${vFlameSVG(20.2,25.2,7.6,12,'#ffb43e')}${vFlameSVG(20.2,25.3,4.4,7,'#fff0b4')}</svg>`
-  +'<i class="vgf-em"></i><i class="vgf-em vgf-em2"></i><svg viewBox="0 0 40 30">'
-  +[[7.6,23.6,2.5],[9.4,20.4,2],[11,27.2,2.6],[16.2,28.7,2.4],[21.8,29,2.7],[27.4,27.8,2.3],[31.6,24.8,2.6],[30.4,21,2]].map(([a,b,q],i)=>
-   `<ellipse cx="${a}" cy="${b}" rx="${q}" ry="${q*.72}" fill="${i%2?'#33445a':'#53677f'}" stroke="#060a12" stroke-width=".8"/>`
-   +`<ellipse cx="${a-q*.22}" cy="${b-q*.26}" rx="${q*.6}" ry="${q*.3}" fill="${i%3?'#7f95ac':'#dfeaf6'}"/>`).join('')
-  +'</svg><i class="vsmoke vgf-smoke"></i></i>'; }
 /** Places at the fire (cells from it): two at the sides, two nearer the viewer, the fifth (a freed hero who came along) behind it,
  *  upright beside it. Upright the plate of the Road Gate hangs over the right side, so whoever sits there comes down below it. */
 const VSEATS=[[-.62,.04],[.64,.08],[-.36,.44],[.4,.47],[.04,-.4]],
