@@ -36,7 +36,7 @@ Levels are the ones on screen (Level 1 to 6); the code counts them from 0 (`h.le
 | Saving | 24 Saving |
 
 ## 1. The week
-Time is counted in weeks (`G.week`, from 1). A week passes only when an expedition ends (in any way but an idle trip, chapter 23) or when the village spends **a week at home**, which needs a standing worksite and is never possible two weeks in a row (`homeWeek`).
+Time is counted in weeks (`G.week`, from 1). A week passes only when an expedition ends (in any way but an idle trip, chapter 23) or when the village spends **a week at home**, which needs a standing worksite and is never possible two weeks in a row (`homeWeek`). The button **Stay home** is at the Road Gate and on each worksite's page, and asks first.
 Nothing in the village happens by the clock.
 
 When the week turns (`passWeek`), in this order: resting heroes are ready again and everyone may use the Tavern again; Tavern, Abbey and Sanitarium have all their places free; the worksites deliver; the builders finish their job; new recruits stand
@@ -154,7 +154,7 @@ A visit's stress never pushes a hero to the breaking point (`visitStress`: 99 at
 **Code:** `visitWeek` `visitTurn` `visitGold` `visitStress` `visitHeir` `visitGift` `visitForge` `visitCheap` `visitHunt` `visitDead` `visitDeathAsk` `visitDeathPrice` `visitRaise` `visitLost` `visitPupils` `visitMen` `visitFailed` `visitSeal`, tables `VISITORS`
 
 ## 7. Heroes
-**Twelve classes.** Six from the start: knight, warden, witch, alchemist, hunter, cantor. Six are prisoners first (`HERO_QUEST_CLASSES`: reaver, hussite, pilgrim, nun, zealot, harpooner); the Stagecoach brings such a class only after its hero was freed (`classAvailable`, chapter 18). Each class has one job: `docs/DESIGN-SKILLS.md`.
+**Twelve classes.** A hero's name is drawn and cannot be changed. Six from the start: knight, warden, witch, alchemist, hunter, cantor. Six are prisoners first (`HERO_QUEST_CLASSES`: reaver, hussite, pilgrim, nun, zealot, harpooner); the Stagecoach brings such a class only after its hero was freed (`classAvailable`, chapter 18). Each class has one job: `docs/DESIGN-SKILLS.md`.
 
 **A hero's numbers** (`heroStats`, `maxHp`, base values `CLASSES` in `js/data-classes.js`), L = level − 1:
 
@@ -254,7 +254,7 @@ A good one never leaves. A bad one leaves only in the Sanitarium.
 **Moods** come from breaking under stress (chapter 11). A **virtue** makes stronger and ends with the expedition. An **affliction** makes weaker and in a fight the hero may lose a turn to it (`refuse` in its data; an Abusive one then puts `stress.abusiveRefuse` stress on the others). A Paranoid hero healed by somebody else takes 4 stress.
 An affliction ends: in the Sanitarium; by breaking again on a later trip and rising with a virtue; or on the way home with `expedition.returnAfflictShakeChance` if the hero is below the breaking point.
 
-**Trinkets**: a hero wears two; putting on and off is free on the hero page (`equipTrinket`). There is one of each: what you own is never found or sold again. They come from won fights (`expedition.victoryTrinketChance`), stashes (`expedition.treasureTrinketChance`), some curios, the Supplies house, some people and visitors, and one
+**Trinkets**: a hero wears two; putting on and off is free on the hero page (`equipTrinket`). There is one of each: what you own is never found or offered in the shop again. Nothing can be sold, no trinket, provision or heirloom; a trinket can only be swapped with the Merchant (chapter 6). They come from won fights (`expedition.victoryTrinketChance`), stashes (`expedition.treasureTrinketChance`), some curios, the Supplies house, some people and visitors, and one
 from each boss's first defeat (those three come from nowhere else; `commonTrinkets`). A party carries at most `expedition.trinketCarryCap` found ones; above that, or when nothing new is left, it is gold instead (`gainLoot`). **A fallen hero's trinkets are not lost**: they are free again in the village. Found ones are lost with a lost party.
 
 **Code:** `addQuirk` `modsOf` `equipTrinket` `commonTrinkets` `finishHeroRows` `curioFever` `checkResolve`
@@ -392,14 +392,14 @@ The second column is always offered; the third only when you can pay nothing of 
 | Who | You give → you get | If you cannot |
 |---|---|---|
 | **Gambler** | a wager, see below | |
-| **Charcoal burner** | `people.charcoal.gold` gold, or `people.charcoal.food` ration → `people.charcoal.oil` oil | |
+| **Charcoal burner** | `people.charcoal.gold` gold, or `people.charcoal.food` ration → `people.charcoal.oil` oil, only while the pack has room (`PROVISIONS`) | |
 | **Wounded traveller** | `people.wounded.bandage` bandage, or `people.wounded.stress` stress for every hero → the map of the way to the next two camps | |
 | **Old messenger** | `people.messenger.light` more light per crossroads → `people.messenger.gold` gold and a crest at the next camp (`escortArrive`) | |
 | **Smuggler** (only with `people.smuggler.legs` crossroads or more to go) | `people.smuggler.gold` gold → a path straight to the next camp, one crossroads (`openPath`) | `people.smuggler.stress` stress for every hero |
 | **Scribe** | `people.scribe.food` ration, and a fight won on this trip → `people.scribe.xp` XP for every hero at home | `people.scribe.stress` stress for every hero |
 | **Hurdy-gurdy man** | the risk of an ambush ahead (`people.hurdy.ambush`; `lureAmbush`), or `people.hurdy.gold` gold for playing softly → every hero −`people.hurdy.stress` stress | |
 | **Woman with a hook** | `people.ferry.gold` gold → her basket: heirloom, trinket, gold or old boots (`people.ferry.odds`; `openBasket`) | the healthiest hero loses `people.ferry.hurt` of max HP |
-| **Barber-surgeon** | `people.surgeon.gold` gold → the worst wounded hero (below `people.surgeon.under` HP) fully healed, +`people.surgeon.stress` stress. Always: a bandage for `people.surgeon.bandage` gold | half the wounds healed (`people.surgeon.practice`), +`people.surgeon.practiceStress` stress |
+| **Barber-surgeon** | `people.surgeon.gold` gold → the worst wounded hero (below `people.surgeon.under` HP) fully healed, +`people.surgeon.stress` stress. Also, while the pack has room: a bandage for `people.surgeon.bandage` gold | half the wounds healed (`people.surgeon.practice`), +`people.surgeon.practiceStress` stress |
 | **Stray soldier** (only with foes ahead) | `people.soldier.food` rations → he goes ahead: the next fight on a signpost is one Fit step easier (`people.soldier.ease`; `foesEase`) | `people.soldier.oil` oil, or without oil `people.soldier.light` light, if the lantern has that much |
 
 **The wager** (gambler, from Camp `wager.from`, never on the first stretch of a trip, only with foes still ahead; he is likelier than the others: `wager.weight`). Stake: what the last camp paid × `wager.share`; it leaves the purse at once. A win pays **twice the stake and a crest or a bust**. One of three (`wagerRoll`):
@@ -412,7 +412,7 @@ It is lost by fleeing from any fight, as soon as its rounds run out, at the next
 **Code:** `PEOPLE` `placePerson` `personMoveIn` `peoplePrice` `openPath` `escortArrive` `lureAmbush` `openBasket` `surgeonOpts` `surgeonSale` `soldierAlt` `foesEase` `wagerRoll` `takeWager` `wagerSettle` `wagerWin` `wagerArrive` `wagerFail` `wagerLeave` `wagerHardBoard`
 
 ## 17. Finds and rest
-**A curio** (`resolveCurio`) is touched by one hero, bare-handed or with the one item that suits it (key, shovel, oil ...), which changes the odds, mostly to certain gain. Passing by costs nothing; each works once. Which can hold what: `docs/RULES-TABLES.md`. What may happen:
+**A curio** (`resolveCurio`) is touched by one living hero, drawn at random (`errandOut`; the player cannot choose), bare-handed or with the one item that suits it (key, shovel, oil ...), which is used up and changes the odds, mostly to certain gain. Passing by costs nothing, also after walking up to it; each works once. Which can hold what: `docs/RULES-TABLES.md`. What may happen:
 
 | Outcome | |
 |---|---|
@@ -443,7 +443,7 @@ On a **gather** quest every curio and stash also gives a relic, whatever else ha
 
 Resting also lifts a hero from 0 HP.
 
-**Code:** `resolveCurio` `curioFever` `gainLoot` `lootScale` `locLootTier` `sureHeirlooms` `gainRelic` `openTreasure` `restRoom` `restAtCamp` `quietTrackCalm`
+**Code:** `errandOut` `resolveCurio` `curioFever` `gainLoot` `lootScale` `locLootTier` `sureHeirlooms` `gainRelic` `openTreasure` `restRoom` `restAtCamp` `quietTrackCalm`
 
 ## 18. Places and quests
 Every place with its camp and every quest with its foes' camp, pay and advised level: `docs/RULES-TABLES.md`, "Places and quests". Three great places, the Hollow Estate (`exterior.estateCamp`), the Drowned Mine (`exterior.mineCamp`) and the Summit (`exterior.summitCamp`), and three prisons (`exterior.tollCamp`, `exterior.bridewellCamp`, `exterior.keepCamp`).
@@ -491,7 +491,7 @@ Entering a new room also scouts each neighbour with `expedition.roomScoutChance`
 **Code:** `genMap` `moveToRoom` `corridorEvent` `darkScout` `summitMapRules` `lightBeacon` `beaconPrice` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
 
 ## 20. Fights
-**The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up.
+**The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. The order a fight ends in stays for the rest of the trip, also after fleeing (`syncHeroesFromCombat`); outside a fight it cannot be changed. The Road Gate remembers the order you set out in.
 
 **A round** (`nextRound`): effects count down, the dark brings stress, then everybody acts once, by speed + a roll up to `combat.initRollMax`. **A turn** (`advanceQueue`): bleeding, then blight hurts; a stunned one loses the turn; an afflicted hero may refuse. Then a hero does **one** of: a skill, a move by one rank (`moveActive`), Pass (−`combat.passStressHeal` stress), Flee. One bandage, antivenom or oil before it is free.
 
@@ -572,7 +572,7 @@ Where none of its skills reaches, a foe strikes a Weak Blow at one of the front 
 | **Retreat** (`retreat`) | the road or a place, not in a fight, not at a camp | places all; the road `exterior.retreatGoldKeep` of the gold and everything else | fights | no |
 | **Return in triumph** | a quest's goal reached | all, and its reward | fights + the trip | yes |
 | **A boss or captors beaten** | at once | all, and the reward | fights + the trip | yes |
-| **All dead** | | nothing: gold, heirlooms, trinkets and the pack are lost (`forfeitSpoils`) | none | no |
+| **All dead** | | nothing: gold, heirlooms, trinkets and the pack are lost (`forfeitSpoils`); a camp reached on the way stays reached | none | no |
 
 Retreat costs every hero `expedition.retreatStress` stress, also from an idle trip. On a road trip that ends with Ride home or a flare the way itself gives heirlooms (`exteriorDepthBonus`, chapter 2).
 
@@ -588,8 +588,8 @@ The game saves by itself, in the browser (`localStorage`); there is one campaign
 - Closing the game in the middle of a fight brings you back to the start of that very turn, with the same foes, wounds and order (`resumeCombat`). In the middle of a walk: to where you last stood.
 - Settings and tips changed in the middle of a deed are saved without it (`saveAside`), so nothing can be taken back by them.
 - An older save is brought up to date when it is read (`normalizeSave`): a new field in `G` needs its default there. A broken save falls back on the spare copy.
-- A new campaign replaces the old one after a question.
-- Recorded fights lie elsewhere (`docs/SUBSYSTEMS.md`, "Recorded fights").
+- A new campaign replaces the old one after a question, and the recorded fights with it. The settings stay, they have a place of their own.
+- Recorded fights lie elsewhere, without a limit, until a new campaign begins (`docs/SUBSYSTEMS.md`, "Recorded fights").
 
 **Code:** `save` `saveAside` `load` `normalizeSave` `snapshotCombat` `resumeCombat` `freshGame`
 

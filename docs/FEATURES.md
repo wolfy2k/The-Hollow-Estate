@@ -28,13 +28,13 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
   - Stagecoach (recruits, veterans for gold) `village-coach` · Supplies (provisions, trinkets) · Graveyard (names, epitaphs; recruits come calm) · Notice Board (advice, "Needs you now", quests, what you can do) `hub`
   - Archive (below) · Tavern (a little stress off, still ready) · Abbey (a lot off, rests a week) · Sanitarium (afflictions, bad quirks) · Blacksmith · Guild Hall
 - **Builders**: one job a week (house, upgrade or worksite), shown with scaffolding and a build when done. RULES 3, VILLAGE · `village-job` `village-scaffold` `village-construct`
-- **Worksites** outside the village, two of three: Hunter’s Lodge, Gold Mine, Veterans’ Camp; heroes work there, and one may spend a week at home. RULES 5 · `hub-works` `village-works`
+- **Worksites** outside the village, two of three: Hunter’s Lodge, Gold Mine, Veterans’ Camp; heroes work there, and the whole village may spend a week at home. RULES 5 · `hub-works` `village-works`
 - **Visitors** with a choice of two. RULES 6 · `village-visit` `village-visit-cause` `village-visitor`
   - in turn: Master carpenter, Monk, Storekeeper, Family on the run (their eldest joins later), Merchant, Dice player, Old soldier, Widow
   - for a reason: Death (gives a fallen hero back for a price), Quartermaster (after three or more died), Pilgrims, Deserter, Hunter, Tax collector
 - **Archive**: the chronicle week by week, notes on foes, both bought by the page; **recorded fights** to watch again and the **map of the way walked**. RULES 4, SUBSYSTEMS "Recorded fights"
   · `archive` `record` `record-store` `replay` `replay-mini` `village-archive` `village-archive-page` `village-archive-way` `village-archive-land`
-- **First steps**: four guided steps in a new village. VILLAGE · `village-guide`
+- **First steps**: four guided steps in a new village. VILLAGE "First steps" · `village-guide`
 - **Growth**: Hamlet, Village, Town, and steps in between with every house and upgrade: wall, streets, lamps, the heroes’ fire, house pictures. Looks only. RULES 3, VILLAGE · `village-growth` `village-wall` `village-streets` `village-fire` `village-items` `village-craft`
 - **Life** (looks only). VILLAGE · villagers and your own heroes walking `village-life` `village-figures` `village-stride` `village-folk` · what they stop to do `village-doings` · draft horse `village-horse`
   · mood after the last expedition `village-mood` · weekly tales (snowman, fallen spruce, scarecrow, cart) `village-weekly` `village-week-art` · eyes and wolves past the gate `village-wilds`
@@ -62,18 +62,18 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 - **The Hollow Estate** (Steward), **The Drowned Mine** (Perkmistr), **The Summit** (Krakonoš; clearings out of doors).
 - **Three prisons**: The Toll Gaol, The Bridewell, The Cold Keep: one short rescue each; the freed hero is seen walking out. · `scene-freed`
 - **Kinds of quests**: explore, gather, rescue, boss; on the Summit also reach the cross, light the weather crosses, hunt the White Alpha, a race with the storm. · `expedition-summit`
-- **Summary**: one window for every end of an expedition. SUBSYSTEMS · `expedition-summary`
+- **Summary**: one window for every end of an expedition. SUBSYSTEMS "The summary" · `expedition-summary`
 
 ## Fights
 - **Turns and ranks**, aim preview, move, pass, flee (never from a boss), provisions in a fight. RULES 20 · `combat` `combat-actions` `combat-effects` `combat-flow`
 - **Foes**: 32 kinds, how they choose, and **big attacks told by a shadow** a round ahead (blow, hunt, dread, drag; stun, guard, step away). A foe stands **open** after a drag, a stun in time, a guard or a taunt. RULES 21, DESIGN-FOES · `data-enemies` `combat-foes` `scene-omens`
 - **Superiors**: from `TUNE.superior.from` on one ordinary foe of a fight may be a stronger one of its kind with its own name, the likelier the further the camp; beating it gives the party HP and calm, on a road signpost also gold. RULES 21, DESIGN-FOES (why) · `combat-foes` (`supRise`, `supBeaten`) `data-enemies` (`SUPERIORS`)
-- **Barks and narrator**. TEXTS · `data-narration`
+- **Narrator**, and the words of an afflicted hero who refuses to act (the other barks are kept but not shown). SUBSYSTEMS "Messages", TEXTS · `data-narration`
 
 ## Screens, comfort, sound
 - **Settings**: `lang` (Language, shown once there is a second one), `text` (Text size), `motion` (Reduced motion, asked once when the system wants it), `tutOff` (First-time guidance), `narration`, sound on/off, `music` and `sfx` levels, Fullscreen,
   version and **Update**; in the Light panel `lightAlerts`. `vHint`, `motionSet`, `motionAsked`: asked or shown already. · `ui-modal` `ui`
-- **First-time guidance**: one tip at a time, once each (`tut`), besides the village's first steps. · `ui-modal` `scene-message`
+- **First-time guidance**: one tip at a time, once each (`G.tut`, kept in the campaign), besides the village's first steps. Settings, First-time guidance Off and On again shows them all once more. · `ui-modal` `scene-message`
 - **How to play**: five chapters (Start, Road, Fights, Stress, Light): **change them when a rule changes**. · `ui-modal`
 - **One message panel** on expeditions: line, event, gain, tip. SUBSYSTEMS "Messages" · `scene-message`
 - **One look**: buttons, windows, tags, icons. DESIGN-SYSTEM · `ui-widgets`

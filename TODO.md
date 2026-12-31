@@ -48,7 +48,7 @@ První návrh (čísla a účinky určí až ladění):
 
 - [ ] Sepsat přesné účinky a ceny do `docs/RULES.md` 4 (dnes má šest domů jednu cestu vylepšení).
 - [ ] Nejdřív vyzkoušet **Blacksmith a Stagecoach**, ostatní domy až podle toho, jestli volba baví.
-- [ ] Volba verze na liště vylepšení domu (`pgUpgrade` v `js/village-pages.js`, pravidla v `js/hub-town.js`); uložit do savu a doplnit starým savům, které už mají úroveň 2+.
+- [ ] Volba verze na liště vylepšení domu (`pgUpgrade` v `js/village-pages.js`, pravidla v `js/hub-town.js`); uložit do savu (staré savy stačí výchozí hodnota).
 - [ ] Pozdější změna verze: znovu zaplatit cenu vylepšení (zbourání a znovupostavení volbu nesmí obejít).
 - [ ] Každá verze i úroveň domu je **vidět na mapě** (komín, okna, prapory, přístavek).
 

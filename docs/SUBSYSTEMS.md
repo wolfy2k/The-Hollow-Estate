@@ -40,7 +40,7 @@ Every file with its purpose: `docs/CODEMAP.md` (generated). Here only how they b
   Controls on them are `uiBtn({flat:true})` (`.btn-flat`; an icon over one word: `pouchBtn`): no plate, no frame, no medallion ring. No action is louder than its neighbours: the place's main action (`.act-card.main`:
   Investigate, Loot, Face them) has gold lettering only, and a frame means "selected" (skill cards). The dock's strip comes and goes with its buttons; a tap on it beside a button does nothing. Fight actions are `combatBelt` (`scene-skillbar`);
   after them come only the items of use now (`combatProvs`: the bandage or antivenom the acting hero needs, oil while the light is not full), everything carried is listed behind the Pack.
-- **Combat code** (rules: RULES 9, 20, 21): what a skill does is in `js/combat-rules.js`; every word about a skill (card, preview, hero page) comes from `skillFacts` / `skillTags`, never typed by hand. In bosses' rooms, and on the White Alpha anywhere, the plates show every intent, from `nextSkillOf` / `intentOf`, and it must be the skill
+- **Combat code** (rules: RULES 9, 20, 21): what a skill does is in `js/combat-rules.js`; every word about a skill (card, preview, hero page) comes from `skillFacts` / `skillTags`, never typed by hand. In the rooms of bosses and captors, and on the White Alpha anywhere, the plates show every intent, from `nextSkillOf` / `intentOf`, and it must be the skill
   really used. In a fight stress goes through `applyStress` (queues the breaking checks, `flushResolves` runs them), outside through `addStress` (sets `h.breaking`, rolled by `settleBreaks` at the next stop); every number of stress on screen goes through `stressRoad`. Refusals live in one place: `isBossFight()` dims Flee, and `askFlee` / `fleeCombat` refuse.
 - **Saving code** (rules: RULES 24): `save()` only at a safe point of the game's own flow (a turn done, a room entered, a purchase). Everything from outside it (a setting, a tip, leaving for the title) calls `saveAside()`: in the middle of a turn, a walk or a deed it writes only what is not play (`ASIDE`),
   so closing the game undoes a deed whole, never by half. A new field of `G` gets its default in `normalizeSave`, or an older save lacks it. Checks: `npm run smoke -- save`.
@@ -112,6 +112,13 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
   plain facts of the road (a ration eaten, hunger) go through `msgNote`, so they show with narration off too.
 - Not shown any more, kept in `NARR` / `BARKS` in case they are wanted again: crit, heroCritTaken, dd, afflict, virtue and victory with their `ext...` and `mine...` variants,
   all of `BARKS`, `extCamp` (only from the dev menu), `LOCATIONS[].found` and `PLACES[].hunger`.
+
+## The summary (`js/expedition-summary.js`)
+One window for every end, of the road and of a place (owner, 2026-12-29). The picture: after a rescue the freed hero before the open cell
+with name, class and what they do best; after a beaten boss the painting of the place; else everybody who came home before the place they left (`SUM_ART`;
+a dead hero is missing there, a lost party leaves it empty). Under it the quest, the camp or the seal as a headline; the pay in columns; the party in two columns (XP, stress, mood, new quirks); deaths, trinkets, notes and what the storehouse
+had no room for stay in sight; where the gold is from, the way walked and the returned pack are folded under Details. On a plain run it fits one screen.
+No second window follows in the village: the freed hero walks up the road to the gate fire behind the party (`UI.vReturn`, fifth of `VSEATS`).
 
 ## Recorded fights (`js/record.js`, `js/record-store.js`, `js/replay.js`)
 Every fight is written down and can be watched again from its week's page in the Archive. The same code draws the fight both times.

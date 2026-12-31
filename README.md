@@ -32,6 +32,8 @@ python3 -m http.server 8000
 - Exploring: `↑`/`↓` highlight a door or signpost board and `Enter` goes there;
   `←`/`→` take the first / last branch of the road, or in a building go back / on (unexplored doors first); `Space`/`Enter` or a click on the
   canvas interacts with curios and roadside finds.
+- In a fight, a tap or click on any figure (no skill chosen) shows what it can do.
+- On the page of a hero, a recruit or the Archive: `←`/`→` previous / next.
 - Building in the village: `Enter` takes a house in hand and sets it down, the arrows move it, `Esc` goes back a step.
 - Watching a recorded fight: `Space` pause, `←`/`→` round before / after, `Esc` leave.
 - Tap/click during a walk or animation to hurry it along (a walking party breaks into a run).

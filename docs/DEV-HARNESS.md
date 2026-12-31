@@ -11,7 +11,7 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=8&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
 - Targeted suite/step (one step ~3 s, a suite up to about a minute): `npm run smoke -- <filter>` (e.g. `village`, `visit`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
 - `npm run smoke -- perf --gl`: what a frame may cost (budgets: `docs/PERFORMANCE.md`), the pace keeper and, with the emulated GPU of `--gl`, the figure press.
-- Flags: `npm run smoke -- --steps` lists every step with its seconds (look here first when a suite gets slow); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
+- Flags: `npm run smoke -- <filter> --steps` runs them and then lists every step with its seconds (without a filter it runs everything) (look here first when a suite gets slow); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
 - `--slow=6` gives the page a sixth of the processor. A step that fails only then would fail now and then on a busy computer: run it so before trusting a new one.
 - A run fails when one step gets nowhere for two minutes (it names that step), or after 15 minutes in all; `--slow` stretches both.
 - Long suites run in parts side by side: `hub` + `combat` + `replay` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control; `legs` always runs with `--gl`), `ahead` + `frames` (both `--gl`) + `finds` (perf). Every part must set out by itself.
@@ -34,7 +34,7 @@ With `?smoke=` time passes only while frames are drawn (`dev/dev-clock.js`): a b
 - A step that watches a short moment (a wind-up) sets `scene().speed = 2` (and puts it back in a `finally`: it outlives the step) and polls every 10 ms: at speed 8 that moment is about one frame long.
 
 ## Headless screenshots (`npm run shot`)
-- 4-panel Village contact sheet (~2 s, `.tmp/shot-village.webp`): `npm run shot` or `npm run shot -- village`.
+- 4-panel Village contact sheet (~6 s, a single view ~2 s; `.tmp/shot-village.webp`): `npm run shot` or `npm run shot -- village`.
 - Village sprite cutout contact sheet (`.tmp/shot-sprites.webp`, over `#060b13` + dark checker): `npm run shot -- sprites`.
 - Single fixture view: `npm run shot -- "?fixture=village&best=5&estate=1&scroll=far" --size=1280x800 --max=1024 --out=.tmp/road.webp`.
 
@@ -51,7 +51,7 @@ outside and prints the frame interval, long frames and JS ms per pass. An interv
 throttles the CPU to approximate a phone. The pace keeper is off with `?seed=`, `?fixture=`, `?smoke=` and `?compare=` (always full sharpness); `&pace=1` turns it on. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
 
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
-Code: `dev/dev-fixtures.js`. Every fixture starts a new campaign with a rich village: all houses, 1200g or more, a full storehouse. `&empty=1` keeps the real fresh start, `&store=0..1` fills the shelves to that share, `&best=N` sets the best camp.
+Code: `dev/dev-fixtures.js`. Every fixture starts a new campaign with a rich village: all houses, 1200g or more, a full storehouse. `hub`, `village` and `embark` also take three flags (`explore`, `combat` and `rescue` only `best`): `&empty=1` keeps the real fresh start, `&store=0..1` fills the shelves to that share, `&best=N` sets the best camp.
 
 **`village`**, by what it sets:
 - *How far the campaign is*: `estate=1&done=N` (estate found, N quests counted), `mine=1+N` (mine found, all its quests posted, N done), `week=N`, `gold=N`, `stress=80,40,…` (the roster in order).

@@ -10,7 +10,7 @@ Numbers here are decisions, measurements or history.
 - Authored rewards are "pay at the estate's camp"; the scale makes a later place pay more by itself.
 - **One rule for all foes** (owner 2026-12-27): a boss takes the whole scale of his camp like every foe beside him. What makes him a boss are his own numbers in `ENEMIES`: to make one harder or easier change his `hp` or `dmg`, never add a multiplier; the Fit word follows by itself.
   The bosses rise in order on paper too. Krakonoš got more when the heroes were reworked, so that the game did not get easier (owner 2026-12-28). A stronger Steward was tried and only wiped young parties.
-- Only captors, who are ordinary foes, take a share: a prison lives by that one fight, so the three prisons have their own share (`locations.captorsOwn`: the toll gaol the plain scale, the two later ones more): 35 to 45 % of a fitting party's HP.
+- In a rescue all foes, not only the captors, take a share of the camp's scale. A prison lives by its one last fight, so the three prisons have their own (`locations.captorsOwn`: the toll gaol the plain scale, the two later ones more than the whole). The aim was 35 to 45 % of a fitting party's HP; measured today: "The prisons" below.
 - Advised levels (`LOCATIONS[].rec`) are advice, never a lock.
 - No new places without the owner.
 
@@ -32,11 +32,6 @@ costs a Level 4 party with +4 gear 5, 14, 33, 16, 87 and 23 % of its HP (150 fig
 - **The freed hero is seen** (owner, 2026-12-28): after the last fight the one at the bars steps back, the gate swings open and the hero, in their own
   figure, walks out to the party (`js/scene-freed.js`, times `TUNE.ms.freed`; one tap runs it to its end). It is one and the same hero: `freedHero(cls)` keeps them in `EXP.freed`, and the goal is saved as
   done before the scene. Who it is stays a surprise until then: the notice only promises "a new hero". See it: `?fixture=rescue&mission=coldkeep&held=nun`.
-- **The summary, one window for every end** (owner, 2026-12-29; `js/expedition-summary.js`). The picture: after a rescue the freed hero before the open cell
-  with name, class and what they do best; after a beaten boss the painting of the place; else everybody who came home before the place they left (`SUM_ART`;
-  a dead hero is missing there, a lost party leaves it empty). Under it the quest, the camp or the seal as a headline; the pay in columns; the party in two columns (XP, stress, mood, new quirks); deaths, trinkets, notes and what the storehouse
-  had no room for stay in sight; where the gold is from, the way walked and the returned pack are folded under Details. On a plain run it fits one screen.
-  No second window follows in the village: the freed hero walks up the road to the gate fire behind the party (`UI.vReturn`, fifth of `VSEATS`).
 - **Every rescue is walked through a prison**, also in the estate, the mine and the summit: `place()` returns `PLACES.prison`, curios are `PRISON_CURIOS`, rooms
   `js/scene-interior-prison.js` (cells, gates of bars, the prisoner at the bars of the last cell), stone coloured by place (`PRISON_STONE`).
 - Why: The Chained Guest used to come back for each hero at the same strength and filled a third of weeks 21-30 with easy fights. Tried and refused: Mine and
@@ -49,7 +44,7 @@ costs a Level 4 party with +4 gear 5, 14, 33, 16, 87 and 23 % of its HP (150 fig
    `schedule` (the order its quests are posted), `firstClear`, `offset`. The last three have defaults, but those name the estate's quests: without its own no quest is ever posted, a first clear pays no heirlooms and its foes are weaker than meant.
    Optional: `curios`, `rec`, `share`, `bossTrinket`, `repeatClear`, `quests` (overrides of `TUNE.quests`), `prison`.
 3. Its camp in `TUNE.exterior` (unique: one place per camp). Reaching it discovers the place; its sign there is its door (`js/expedition-gate.js`).
-4. Its words in `PLACES` (`js/data-places.js`): same keys as the estate's (`npm run smoke -- mine` and `-- summit` compare them); code reads them with `place()`.
+4. Its words in `PLACES` (`js/data-places.js`): same keys as the estate's (`npm run smoke -- mine` and `-- summit` compare theirs; add such a step for the new place); code reads them with `place()`.
    Narrator pools `<narr>Start/Room/Crit/...` in `NARR` (`js/data-narration.js`) fall back to the plain ones.
 5. Art: `assets/v-<id>.webp` + its `VWIN` entry + `VLOC_ART` + its way `VLOC_WAY` (village map), `assets/<art>.webp` (card and ending), a look per room type
    (`intLook`), props for its curios (`roomPropKind`, `FOOT_ROOM`), its size on the map (`vLocSize`, `js/village-state.js`), the picture of its summary (`SUM_ART`, `js/expedition-summary.js`), the floor of its map
@@ -58,8 +53,8 @@ costs a Level 4 party with +4 gear 5, 14, 33, 16, 87 and 23 % of its HP (150 fig
 7. **Its music and sound (owner, 2026-12-27: a new level brings its own music).** An entry in `AIR` and a theme in `THEMES`, both under the key `soundWhere` gives the place (its short list in `js/audio-scene.js` needs the new place too, or the estate is heard)
    (recipe: `docs/SOUND.md`, "A new place"). Never leave it out: the prisons once had an air and no theme, and after a few minutes of play the first fight
    there stopped before its foes came. Listen to it: `npm run sound`.
-8. Its line in `docs/FEATURES.md`, its rules in `docs/RULES.md` 18 and 19 if it brings any (`check` fails without them), and a section of its own below.
-9. Its new `js/` files in `index.html` and in `RULES` of `tools/verify.mjs`; a new curio table in the `localize` lines at the end of `js/data-summit.js`, or its texts can never be translated.
+8. Its line in `docs/FEATURES.md`, its rules in `docs/RULES.md` 18 and 19 if it brings any (`check` fails without them, for a place in a new data file only once that file is in `lists.place`, `tools/check.mjs`), and a section of its own below.
+9. Its new `js/` files in `index.html` and in `RULES` of `tools/verify.mjs`, a new `js/data-*.js` also in `FILES` of `tools/sim/engine.mjs`; a new curio table in the `localize` lines at the end of `js/data-summit.js`, or its texts can never be translated.
 
 Quest state: one posting clock for all places (`nextTimedQuest`, in road order); won quests in `G.quests.estateDone` (estate) and `G.quests.done[id]`.
 

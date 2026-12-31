@@ -6,13 +6,13 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 
 ## The twelve heroes: what each was made from
 
-All are rigged and walk in the game. The numbers of every part are in `dev/parts/<class>-parts.json`; here only what a redo has to know. A sheet saved as JPG on white wants `trim: 1`.
+All are rigged and walk in the game. The numbers of every part are in `dev/parts/<class>-parts.json`, the flat dark backings (`solid`) in `dev/figures.json`; here only what a redo has to know. A sheet saved as JPG on white wants `trim: 1`.
 
 | Hero | Sheet in `dev/parts/sheets/` | By hand, not from the sheet |
 |---|---|---|
 | Knight | `knight-muse-2.png`, mail skirt from `-1` | nothing |
 | Alchemist | `alchemist-muse-1.png` | the raised arm with the flask is cut from the painting |
-| Hunter | `hunter-muse-2.png` | the dark upper sleeve (part 7) is not used |
+| Hunter | `hunter-muse-2.png` | the pack is cut from the painting; the dark upper sleeve (part 7) is not used |
 | Cantor | `cantor-muse-2.png` | belt and the cloth under the far sleeve are cut from the painting |
 | Harpooner | `harpooner-muse-2.jpg`, short skirt (`tasset`) from `-1.png`: cut both | the coat's dark opening and the ankle balls under the cuffs are erased |
 | Pilgrim | `pilgrim-muse-1.png` | staff and its arm are cut from the painting; the front-facing foot on each shin is erased; one skirt serves as both halves |

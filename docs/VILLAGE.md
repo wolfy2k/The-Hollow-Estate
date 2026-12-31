@@ -42,7 +42,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **House pages** (owner 2026-12-26): the house's upgrade stands under the facts, above the heroes (the ◆ on the map leads to it). On a phone a hero's name and the button
   share a line. Blacksmith and Guild Hall list heroes in the Roster's order and, from five heroes on, offer the same sorting. Fill says what it costs.
 - The plates on the map: names, counts and their sizes stay as they are (owner 2026-12-26); lighter, higher and with people in front of them since 2026-12-29 ("Name plates" above).
-- **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; upright with large text, and on small sideways phones, the arrows stand alone. While a window is open their place belongs to Close.
+- **Quick jumps:** the last cells of the bar follow the road: ↑ Village and, once a camp is reached, ↓ Camp N (the furthest) in portrait, ← / → in landscape; upright with large text, and on small sideways phones, the arrows stand alone. While a window is open their place belongs to Close.
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
   figures in `VWALK_KINDS` — traveller, goodwife with bread basket or lantern, child with trailing scarf, elder with cane, monk with candle or censer, woodcutter with logs or axe, watchman with halberd & lantern — now and then with a child or hound in tow; lantern-, candle- and magic-bearers cast a moving light pool `.vwk-glow` onto the snow; some are mid-stroll immediately on open, up to `villageWalkMax()` at once (more as the village grows, fewer in a week of grief), in Build mode too, but they cannot be tapped there), plus the campfire on the snow beside the Road Gate (`V_FIRE`, `villageFireHTML`; its own forest clearing and roadside-prop gap). Your heroes gather at the fire (`villageFireHeroes`): out of the forest on the first visit of a campaign, and after every expedition the surviving party walks up the road from the visible end of the map (`UI.vReturn`, `villageRoadIn`). While no house stands they stay there; once houses stand they warm up 6–9 s, then go through the gate one by one, each to its own house if resting or afflicted, else a random door (`villageFireThenDepart`, `villageDepart`), and a "road continues" fade at the end of the scroll. All of it respects Reduced motion.
@@ -64,7 +64,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   painted into the ground with the walls and boulders, under the dusk (`vGraveCross`, part of `villageTerrainKey`); an empty `.vfell` over it says the name on hover. Where: `at` in `G.graveyard`, from `fellAt()`: camps from the gate (3.4) or the id of a place; older graves have none and stand only in the graveyard.
   Reduced motion: no eyes, no wolves. Look: `?fixture=village&best=5&estate=1&scroll=far&fell=1.4,3.6,estate`.
 - **The land by the road** (`js/village-lands.js`, owner 2026-12-26): every region of the road (`TUNE.exterior.regions`) has **one** landmark (`VLANDS`: a stone hut, a frozen pool, a rock, a chapel, a cliff,
-  a broken column ...) and a wash of colour on the snow; everything else is open snow. Owner, twice: fewer things, it gets too busy; and no big piece twice, it looks cheap (a smoke step checks both; only the frozen pool stands twice, in the bog and at the water). Nothing names a region.
+  a broken column ...) and a wash of colour on the snow; everything else is open snow. Owner, twice: fewer things, it gets too busy; and no big piece twice, it looks cheap (a smoke step checks both; only the frozen pool stands twice, in the bog and at the water; the bare tree and the grave may repeat). Nothing names a region.
   A landmark shows once the party has **walked** its stretch (`vLandItems`, `k < best`); its clearing at the forest's edge (`vLandSpot`) is static, on the side without a location or a plot. Painted into the terrain
   under the dusk. Between the landmarks stand only **minor** things, all along the road and always there (`vRoadSideItems`: one or two a stretch from `VMINOR`: a wall, a tree, a boulder, a bush): none at all was too calm (owner). Pieces: `v-lands`, one sheet cut from the other paintings by `dev/make_lands.py` (it prints `VLAND_SHEET`; each piece
   brings a shadow that follows its own foot; what is drawn stands on `vFoot`, a soft shadow: never a hard oval).
@@ -88,6 +88,8 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   louder the nearer it is to the middle of the view. A new week opens with the Abbey bell, or three slow tolls if someone fell.
   Played through `sfxPlay` like every effect (`docs/SOUND.md`), so Mute and silent `?dev=1` sessions apply.
 
+- **First steps** (`village-guide.js`): raise the Stagecoach, raise Supplies, stock food, open the Road Gate; the one thing to press pulses. They end with the first expedition, with Skip, or when First-time guidance is off, and do not come back.
+
 ## Build mode
 
 Toggled by Build in the bottom bar, whose cells then become Build mode's tools. Outside it, clicking empty ground does nothing, and clicking a house opens its page.
@@ -108,7 +110,7 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
   State `G.visit`: `now` = who waits and what came with them, `came` = the family's grown child who has just joined (until the news is said), `seen`/`last` = whose turn, and favours still open, each read where it counts: `job` (`jobPrice`, `visitJobTake`), `mass` (`villageBusyWhy`),
   `smith` (`visitForge`), `gift` (`visitGift`), `heir` (`visitHeir`). `visitNote` says each open favour on the page where it counts and on the board. Prices of building work always go through `villageCost` / `upCost` / `workCost`, never straight from the tables.
   **Visitors with a reason** (owner 2026-12-30; `sure` or `cause` in their entry) live in `js/village-visit-cause.js`; what happened is read from the archivist's weeks (`bookData().weeks[w].trip`) and from the graves (`digGrave` keeps the hero whole for one week). What Death asks is drawn on arrival (`now.ask`/`want`/`price`, `visitDeathAsk`). More state: `thanked`, `failed`, `hunter`, `tax`, `hunt`, `bet`, `help`.
-  A new visitor: an entry in `VISITORS`, its numbers in `TUNE.visits.who`, its look in `VISIT_LOOK`, a step in `dev/dev-visits.js`, a rule in `answerVisit` (`tools/sim/campaign.mjs`). Look at one: `?fixture=village&visit=monk`, or Dev menu, Next visitor.
+  A new visitor: an entry in `VISITORS`, its numbers in `TUNE.visits.who`, its look in `VISIT_LOOK`, a step in `dev/dev-visits.js`, a rule in `answerVisit` (`tools/sim/campaign.mjs`), a line for each choice in `BOOK_VISITS` (`js/village-archive.js`), its row in RULES 6, its name in `docs/FEATURES.md`. Look at one: `?fixture=village&visit=monk`, or Dev menu, World, "A visitor waits".
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned` and its upgrade level in `G.upgrades`, so raising it again is free and it
@@ -119,7 +121,7 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **People stay** (owner, 2026-12-26): Build goes on on the same page, so everybody goes on with what they do; taps and drags pass
   through them. When a house moves, the lanes do too: people fade in on the new ones (`.vcame`). Heroes at the gate fire leave it a good step apart (`villageFireStarts`), so nobody walks inside another. They wait there
   until Build ends (`_vFireHeld`, `villageFireRelease`).
-- **Start:** a new campaign has an empty grid (only the Road Gate). prices `VBUILD[].cost`.
+- **Start:** a new campaign has an empty grid (only the Road Gate). Prices: `VBUILD[].cost`.
 
 - **Keys** (`js/village-keys.js`): Enter on a house takes it in hand, the arrows move it (or a plan being placed), Enter sets it down or builds, Esc goes
   back one step. The bar says so to whoever used a key last (`_vBy`), and the focus follows every step (`vKeyFocus`).
@@ -164,7 +166,7 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
   - *Weekly* (`js/village-weekly.js`, `villageWeekPlan(week)`): a **tale** over some weeks (`VWEEK_TALES`: snowman, fallen tree, a scarecrow that comes nearer, broken cart), a thing **for one week** (`VWEEK_ONCE`: wolf
     tracks, crows on a wall, snow fort, linen, deep snow, a ring of candles), and what the **last expedition** left (`villageMood`: fresh earth and black cloth on the gate after a death, a wreath for a boss and ash the week
     after, stakes after a retreat). Usually one or two at a time, never the same two weeks running, the order differs per campaign (`G.salt`). Nothing looks like it could be tapped (no merchants, no chests), nothing explains it.
-    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: a picture in `VWEEK_ART` (`js/village-week-art.js`, foot at 0,0, 100 units = one cell), its place in `villageWeekItems`.
+    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: its name in `VWEEK_ONCE` (one week) or `VWEEK_TALES` (with its number of weeks), a picture in `VWEEK_ART` (`js/village-week-art.js`, foot at 0,0, 100 units = one cell), its place in `villageWeekItems`.
 - **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
   edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
@@ -231,7 +233,7 @@ The simulator runs the rules in `village-state`, `village-job`, `village-visit`,
 **Pictures** (`assets/v-*.webp`): cut-out, high-angle art (every picture is drawn equally wide, so a tall house needs empty margins at its sides, as `v-abbey` and `v-archive` have: 70–100 px high at `--cs` 60): 10 houses and their levels (`v-<id>-<n>`), `v-gate` & `v-gate-port`, `v-camp` (the source of the map's `v-camp-*`, itself used by Embark and the road map), `v-lands`, `v-rumour` (wayside shrine) the places `v-estate`, `v-mine` (the Drowned Mine, not the worksite), `v-summit`, `v-toll`, `v-bridewell`, `v-keep` (these three also `-empty`), `v-snow` (the ground), `v-wolf`. The worksites are `v-lodge`, `v-goldmine` and `v-veterans` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture)
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `villageNeeds`, `noticeBoardHTML`),
-`hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (hero rules; the roster dialog and hero page are drawn in `village-roster.js`, hero upgrades, `recruit`).
+`hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (hero rules, hero upgrades, `recruit`; the roster dialog and hero page are drawn in `village-roster.js`).
 
 ## State and saving
 
@@ -253,6 +255,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 | Notice Board | no page: the board panel (`villageBoardHTML`), above |
 | Archive | two books, Chronicle and Foes (`archiveDialog`, `js/village-archive-page.js`): below |
 
+### The Archive, the party, the Roster
 **The Archive** uses the Roster's frame (`.ros`): the list on the left, the open page on the right; an upright phone shows one at a time, with
 "All weeks" / "All foes" at the foot. The list says everything needed to choose: bright = read, dim with a price = for sale; weeks in tens, foes in
 Bosses / Big foes / Foes. A page that is not paid for says what will stand in it, its price and one button; nothing is hidden behind a second window.
@@ -290,14 +293,13 @@ player leaves for embark.
 
 ## Testing (token-cheap)
 
-- **Fast check (~1.5 s, 0 image tokens):** `npm run check` and `npm run smoke -- village` (verifies render, house page, Build rules, move/demolish/plan, deterministic decoration, camp embark, all `v-*.webp` sprites decoded, and zero piece/label/HUD overlaps across desktop, portrait `390x844` and short landscape `800x370`).
-- **Visual check (~2 s, 1 image read):** `npm run shot -- village` writes a 4-panel contact sheet (`.tmp/shot-village.webp`: village, scrolled road/estate, Build tray, portrait mobile). For a custom view: `npm run shot -- "?fixture=village&best=5&estate=1&up=2&scroll=far"`.
+- **Check (up to a minute, 0 image tokens):** `npm run check` and `npm run smoke -- village` (verifies render, house page, Build rules, move/demolish/plan, deterministic decoration, camp embark, all `v-*.webp` sprites decoded, and zero piece/label/HUD overlaps across desktop, portrait `390x844` and short landscape `800x370`).
+- **Visual check (~6 s, 1 image read):** `npm run shot -- village` writes a 4-panel contact sheet (`.tmp/shot-village.webp`: village, scrolled road/estate, Build tray, portrait mobile). For a custom view: `npm run shot -- "?fixture=village&best=5&estate=1&up=2&scroll=far"`.
 - **Sprite cutouts:** `npm run shot -- sprites` (zero Python needed, writes `.tmp/shot-sprites.webp`) or `python tools/cutout.py --sheet` composites all `assets/v-*.webp` sprites over `#060b13` to spot pale fringes in one read.
 
-## UX decisions and fixes made along the way
+## Small decisions
 
-- Class name `portrait` collided with the hero portrait class, so the orientation class is `vport`.
-- Hover plate bug: the global `button:hover` style painted a dark square behind map pieces; cancelled in `village.css`.
+- The class of an upright screen is `vport`; `portrait` is a hero's picture.
 - Labels scale with the cell size so they do not swallow small houses; they sit at the bottom of the house, over the art, so the gate
   strip stays free.
 - Build mode's tools take over the bottom bar (on phones the jumps hide meanwhile). What to do stands in the bar's status line and is not said twice; a one-time tip comes on the first visit, once no first step of the guide is showing.

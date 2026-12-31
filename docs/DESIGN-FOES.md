@@ -3,7 +3,7 @@
 Code `js/combat-foes.js`, numbers `TUNE.omen`, look `js/scene-omens.js`, checks `dev/dev-foes.js`.
 
 ## Decisions and why
-- **Only big attacks are announced, by a shadow.** Ordinary ones are not. The small intent labels stay only in bosses' rooms and on the White Alpha (`plainIntent`), which the plan left as they were.
+- **Only big attacks are announced, by a shadow.** Ordinary ones are not. The small intent labels stay only in the rooms of bosses and captors and on the White Alpha (`plainIntent`), which the plan left as they were.
 - **A shadow costs the foe a turn**, and at least one hero acts before the blow: there is always something to do about it.
 - **A spoiled attack leaves the foe open** (stunned under its shadow, or its blow caught by a guard or a taunt). Killing it, stepping aside, or stunning a foe without a shadow opens nothing: the answer is to be a choice. Moving skills open too (2026-12-28): that is what they are for.
 - **A guard does not catch a heavy blow**, so no text may promise it. The card of a hero says what does help against the blow that is coming.

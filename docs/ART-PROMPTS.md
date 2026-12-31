@@ -78,7 +78,7 @@ Ten are done (servant, revenant, doll, marionette, dancer, hound, leech, shade, 
 4. Look at it large on a dark ground (holes, white specks, fringe), then in a fight: `npm run shot -- "?fixture=combat&enemies=ghoul,ghoul,widow,widow&sup=1"`. `npm run smoke -- foes` says what is missing. A new kind of foe: `docs/DESIGN-FOES.md`, "A new foe".
 
 ## A person on the road
-Painted like the **heroes** (clear outline, worn colours), never like the foes (black rags, teal glow). One picture each, 640x900, they only stand.
+Painted like the **heroes** (clear outline, worn colours), never like the foes (black rags, teal glow). One picture each, they only stand. In the game it is about 650 px high for a grown person (603 to 674 today; `PERSON_PX`, `js/scene-exterior-people.js`, turns px into size): cut the painting down to that.
 ```
 Full body from head to feet, facing LEFT in a three-quarter view, standing calmly and waiting, not fighting. An ordinary living human, tired, cold and a little strange: no monster, no skull face, no magic glow. Realistic adult proportions, thick winter clothes, a little snow on shoulders and hat.
 [Who]: [age, build, face]. [Clothes]. [What they hold out: the thing they offer]. Strong colour: [one].

@@ -41,7 +41,7 @@
 - **The soldier makes the next signpost fight one step easier** (not "one foe fewer", which did not always show): foes keep their number and lose HP and damage alike, just so much that the Fit word drops one step. Settled when the fight starts (`Room.eased`); an ambush does not use him up. Rewards and XP stay.
 - **The boards reckon with the people met**, like a new price beside the old one crossed out (`extSignFull` `was`). The messenger's pay joins the camp's; a wager decided by the fight joins its gold (`wagerPays`). Offers of oil, healing and calm show before → after (`fromTo`; owner 2026-12-26: what you own is not crossed out).
 - The hurdy-gurdy man's ambush is not told when it is laid: the party cannot know. The smuggler's path is gold dots on the map and a board of its own name.
-- Pictures `assets/p-*.webp`; a new person: `docs/ART-PROMPTS.md`.
+- Pictures `assets/p-*.webp`; found by the id. **A new person:** an entry in `PEOPLE` (`js/expedition-people.js`), numbers in `TUNE.people`, a line in `IDLE_POSE` (`js/scene-figures.js`), what the simulator does with them in `meetPerson` (`tools/sim/road.mjs`; it stops without), the count and a check in `dev/dev-people.js`, a row in RULES 16, the name in `docs/FEATURES.md`; the painting: `docs/ART-PROMPTS.md`.
 
 ## The wager (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler)
 **Every wager is about a fight**: the owner saw that "arrive whole" and "burn no oil" could be won by walking round the foes. No stake comes back by riding home. At the last fork after which one of the ways meets no more foes the game says "The wager needs a fight" (`wagerWarn`).

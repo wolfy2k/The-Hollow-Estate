@@ -2,7 +2,7 @@
 /* Change-aware verification: the one command to run after an edit (replaces "run the whole smoke suite").
    Looks at what git says changed (working tree + staged + untracked, vs --base, default HEAD), then runs in parallel:
      - tsc (only if a js/dev/ts file changed), tools/check.mjs (always, ~0.5 s)
-     - only the smoke suites that cover the changed files (map: RULES below). Nothing for docs / art / audio.
+     - only the smoke suites that cover the changed files (map: RULES below). Nothing for docs, sound and most art.
      - the balance simulator's selftest (`npm run sim -- selftest`, ~1 s) and `npm run balance` when a file they load changes (SIM_RE below)
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
      --full      every smoke suite instead of the changed-file map: at most once, before a push (when: CLAUDE.md, workflow 4)
