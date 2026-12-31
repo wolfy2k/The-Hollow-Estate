@@ -59,7 +59,7 @@ No new houses are added; the owner's one exception was the Archive (2026-12-27).
 - **Bought at Supplies, packed at the Road Gate, the rest comes back** (2026-12-17). Before, food was counted four to a meal.
 - **Lantern Oil is a real resource** since 2026-12-22: it can be burnt anywhere, the camp fire adds only a little and brings a dark lantern no higher than Dim, and the dark hides what lies ahead. Price and limit stayed (owner).
 - **The usual pack is the same for road and quests** (owner 2026-12-26; quests used to ask for more).
-- **Bandages and antivenom heal a share of max HP** (`combat.cureHeal`, owner 2026-12-31), once 2 to 4 HP: the same for a recruit, but at Level 6 that was only 4 % of a hero. Price, limit and the usual pack stayed: twice the price changed no campaign.
+- **Bandages and antivenom heal a share of max HP** (`combat.cureHeal`, owner 2026-12-31), once 2 to 4 HP: the same for a recruit, but at Level 6 that was only 4 % of a hero. Price, limit and the usual pack stayed: twice the price changed no campaign. So that the game did not get easier (owner), foes further up the road hit a little harder (`combat.foeSkill.dmg`).
 - Fewer keys than shovels fit, because fewer finds want one. One flare, because it ends the trip.
 - **Prices follow the best camp** (`supplyScale`), since at the shop nobody knows yet where the trip goes. Gentle rate, a ceiling, and a store that a lost party does not touch: that is the insurance after a defeat.
 - **Care grows too** (`reliefScale`, 2026-12), so that late gold has somewhere to go.
