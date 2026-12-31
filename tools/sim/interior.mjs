@@ -3,8 +3,8 @@
    The bot's mission policy:
      route    only what the doors show at this light (doorSight), remembered: boss / captive: the set-piece room once seen, else
               explore; every other kind: the nearest unvisited room, a door that reads as foes counting a step further.
-     rooms    stashes and rest spots are used; curios are left alone, except the ones the objective needs (the summit's beacon crosses;
-              every curio on a gather mission: curios give relics), which are worked with the matching provision if packed.
+     rooms    stashes and rest spots are used; curios: the ones the objective needs (the summit's beacon crosses; every curio on a gather
+              mission: curios give relics), and with --can=curios any that is worth it (curioWorth); with the matching provision if packed.
      supplies oil when the light is under 40; a ration when a hero is under 50% HP (two left at least: hunger takes the rest).
      fights   the fight bot with FLEE on: it falls back to the room before; the fled foes hold theirs, which counts as unvisited again
      ending   Return in Triumph as soon as the objective is done; RETREAT (no reward, +retreat stress) when a hero has died, when two

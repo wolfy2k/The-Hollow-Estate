@@ -57,11 +57,11 @@ Measured with a player that tries every option out before each turn (Level 4-6 p
 | 3 + 1 + master (5) | 28-29% | 9-10% | 5.1 | 61-62% |
 | All 6 | 27-29% | 7-8% | 5.2 | 74-80% |
 
-The fourth skill is the big step. The fifth adds less than that and costs a crowded screen, so the **owner's limit is four** (2026-12-23). The master skill joins the choice for the fourth place instead.
+The fourth skill is the big step. The fifth adds less than that and costs a crowded screen, so the **owner's limit is four** (2026-12-23). The master skill joins the choice for the two free places instead.
 On the road each of the three choices ends within about 3 points of HP of its class's average, so none is a must and none a trap.
 
 - Swapping is free in the village. The main party reaches Level 3 in about week 6-11.
-- Veterans from the Stagecoach arrive with the fourth skill already open, which makes them worth their price.
+- Arrivals of Level 3 and higher (from the first Stagecoach upgrade on) come with the fourth skill already open, which makes them worth their price.
 
 ## 5. The heroes
 

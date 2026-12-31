@@ -22,8 +22,8 @@
      a posted location quest not cleared yet whose Fit (partyFit) is --fit or better (default Comfortable), earliest location first,
      in its schedule order (the boss when posted), and not failed within the last --retry weeks (default 4); else the Mountain Road from --from (default par = the highest camp up to the
      best that the fresh party meets at a Fit ratio of at most --par, .65; fit = the same with the Fit word --fit; or best, best-N, N; push = the
-     best camp when the stretch beyond reads --fit or better for the fresh party, else par) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
-     kit changes are not used. */
+     best camp when the stretch beyond reads --fit or better for the fresh party, else par) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites: --works;
+     trinkets: --can=trinkets. The two free skill places are never changed. */
 import { makeWorld, parseSets, rng } from './engine.mjs';
 import { wearTrinkets, buyTrinkets, cureQuirk, heals } from './player.mjs';
 import { playRoad, ROAD_DEFAULTS } from './road.mjs';
@@ -219,8 +219,8 @@ async function week(w, P, road, bot) {
     ctx.UI.mission = 'exterior';
     const r = await playRoad(w, ids, from, ctx.fullPack(), road, bot);
     what = `road ${from}>${from + r.camps} ${r.why}`;
-    // adapt: start 1 camp below the best; a run that lost a hero (or the party) backs off 2 camps (at most 6), a clean run of 2+ camps
-    // comes 1 camp closer again
+    // adapt: starts w.back camps below the best; a run that lost a hero (or the party) backs off 3 camps (at most 8), a clean run of 3+ camps
+    // comes 1 camp closer again (2 below at the closest)
     if (P.from === 'adapt') { const lost = G.graveyard.length > deaths0 || r.why === 'wipe';
       w.back = lost ? Math.min(8, w.back + 3) : r.camps >= 3 ? Math.max(2, w.back - 1) : w.back; }
   }

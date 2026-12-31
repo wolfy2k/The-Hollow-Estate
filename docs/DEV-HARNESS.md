@@ -5,15 +5,15 @@ The other `dev/dev-*.js` hold the steps of one area each (road, people, wager, m
 
 ## Verify (`npm run verify`): the default after an edit
 Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).
-`--dry` prints the plan, `--full` runs all 12 suites in parallel (2 to 3 min in a 4-core cloud container, one browser per core; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note. Editing steps in `dev/dev-smoke.js` or `dev/dev-checks.js` runs only the parts edited (`TESTS`); editing the runner or a shared helper there runs all of them.
+`--dry` prints the plan, `--full` runs all 12 suites in parallel (2 to 3 min in a 4-core cloud container, one browser per core; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note. Editing steps in `dev/dev-smoke.js` or `dev/dev-checks.js` runs only the parts edited (`TESTS`); editing the runner or a shared helper there runs every suite (`dev-smoke.js`) or location, control, save and economy (`dev-checks.js`).
 
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=8&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
-- Targeted suite/step (~1.5 s): `npm run smoke -- <filter>` (e.g. `village`, `visit`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
+- Targeted suite/step (one step ~3 s, a suite up to about a minute): `npm run smoke -- <filter>` (e.g. `village`, `visit`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
 - `npm run smoke -- perf --gl`: what a frame may cost (budgets: `docs/PERFORMANCE.md`), the pace keeper and, with the emulated GPU of `--gl`, the figure press.
 - Flags: `npm run smoke -- --steps` lists every step with its seconds (look here first when a suite gets slow); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
 - `--slow=6` gives the page a sixth of the processor. A step that fails only then would fail now and then on a busy computer: run it so before trusting a new one.
-- A run has no time limit as a whole; it fails when one step gets nowhere for two minutes, and names that step.
+- A run fails when one step gets nowhere for two minutes (it names that step), or after 15 minutes in all; `--slow` stretches both.
 - Long suites run in parts side by side: `hub` + `combat` + `replay` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control; `legs` always runs with `--gl`), `ahead` + `frames` (both `--gl`) + `finds` (perf). Every part must set out by itself.
 - Time runs up to four times as fast as on the wall (`--rate=4`, `dev/dev-clock.js`), but never more than 34 ms a frame, and Chrome draws frames as
   fast as it can: the game sees the frames of a busy computer, only sooner. CSS animations are sped up by as much through the DevTools protocol.
@@ -48,7 +48,7 @@ when a file they load changes. Same command, same numbers. `npm run sim -- repor
 `npm run bench -- fixture=combat fixture=exterior [--thr=6 --size=412x860 --warm=15000 --secs=5 --soft]` opens a **headed** Chrome/Edge (shot and
 smoke are headless with `--disable-gpu`, i.e. software raster, which is 10-20x slower and says nothing about a GPU), wraps the canvas passes from
 outside and prints the frame interval, long frames and JS ms per pass. An interval equal to the monitor's vsync means the GPU keeps up; `--thr=4..6`
-throttles the CPU to approximate a phone. The pace keeper is off in dev sessions (always full sharpness); `&pace=1` turns it on. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
+throttles the CPU to approximate a phone. The pace keeper is off with `?seed=`, `?fixture=`, `?smoke=` and `?compare=` (always full sharpness); `&pace=1` turns it on. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
 
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
 Code: `dev/dev-fixtures.js`. Every fixture starts a new campaign with a rich village: all houses, 1200g or more, a full storehouse. `&empty=1` keeps the real fresh start, `&store=0..1` fills the shelves to that share, `&best=N` sets the best camp.

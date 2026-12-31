@@ -7,7 +7,7 @@ Otevřené úkoly. Pravidla, která už platí, jsou v `docs/RULES.md`, proč js
 1. **Konec hry a otevřené vyvážení** (dole): finální lokace, pozdní zlato. Hlavní směr.
 2. **Specializace domů:** nápad, zatím nerozhodnuto.
 3. **Putující Lucerna, Teplo / Mráz:** starší námět, z větší části překonaný (dole jen zkráceně).
-4. **Tempo kampaně:** čtyři návrhy, žádný nepostavený: `docs/PLAN-PACE.md`. Nová čísla (2026-12-30): `docs/BALANCE-DATA.md`.
+4. **Tempo kampaně:** čtyři návrhy, žádný není postavený: `docs/PLAN-PACE.md`. Nová čísla (2026-12-30): `docs/BALANCE-DATA.md`.
 
 ---
 
@@ -31,7 +31,7 @@ Místo ranků by v boji rozhodovalo, kdo stojí vedle lucerny:
 > **malá stavení** na 1 políčko místo upgradů (studna, stáj…; přidají úroveň každému vhodnému domu, kterého se dotýkají; cena o 25 % nižší než
 > součet obou upgradů, jinak kampaň zpomalí) a **plány z cesty** (některá stavení jen za první splnění questu nebo za bosse).
 
-**Proč:** stavba dnes nenutí k volbě. Všech 10 domů zabere 37 ze 100 polí, přesun je zdarma, každý dům má jednu cestu vylepšení a hráč nakonec vlastní všechno.
+**Proč:** stavba dnes nenutí k volbě. Všech 10 domů zabere 37 ze 100 polí, přesun je zdarma, šest domů má jednu cestu vylepšení, čtyři žádnou, a hráč nakonec vlastní všechno.
 
 **Nápad:** na úrovni 2 si hráč u každého ze 6 vylepšitelných domů vybere **jednu ze dvou verzí**. Vzniká tak plán kampaně: pár elitních hrdinů, nebo velký a nahraditelný roster. Žádná nová měna, obrazovka ani týdenní povinnost.
 
@@ -46,7 +46,7 @@ První návrh (čísla a účinky určí až ladění):
 | **Abbey** | *Cloister*: odstraní všechen stres | *Pilgrims*: menší úleva, ale na další výpravě hrdina nabírá méně stresu |
 | **Sanitarium** | *Surgery*: levnější léčba Afflictions | *Study*: umí natrvalo upevnit dobrý quirk |
 
-- [ ] Sepsat přesné účinky a ceny do `docs/RULES.md` 4 (dnes má každý dům jednu cestu vylepšení).
+- [ ] Sepsat přesné účinky a ceny do `docs/RULES.md` 4 (dnes má šest domů jednu cestu vylepšení).
 - [ ] Nejdřív vyzkoušet **Blacksmith a Stagecoach**, ostatní domy až podle toho, jestli volba baví.
 - [ ] Volba verze na liště vylepšení domu (`pgUpgrade` v `js/village-pages.js`, pravidla v `js/hub-town.js`); uložit do savu a doplnit starým savům, které už mají úroveň 2+.
 - [ ] Pozdější změna verze: znovu zaplatit cenu vylepšení (zbourání a znovupostavení volbu nesmí obejít).

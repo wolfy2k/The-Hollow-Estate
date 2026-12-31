@@ -4,11 +4,11 @@ Deterministic balance tables from the **real game code**. `tools/sim/engine.mjs`
 core, i18n, data*, state, skills, locations, archive, record, hub*, the rules of the village, embark*, expedition*, combat*) into a Node `vm`, stubs the drawing, sound and
 DOM layer (tweens and sleeps resolve at once, timers run as microtasks, the save is never written) and plays the game with a stated bot.
 Nothing is re-implemented: damage, stress, Death's Door, afflictions, loot, camps, quests, prices and XP are the game's own functions,
-so a change in `js/` shows up in the next run. No browser: ~1000 fights take about 3 s, a 60-week campaign under 1 s.
+so a change in `js/` shows up in the next run. No browser: ~1000 fights take 3 to 5 s, a 60-week campaign about 3 s.
 
 ```
 npm run sim -- fights   --camps=5,10,15,20 --party=L4g5s5 --n=50        # single fights
-npm run sim -- fights   --missions=long,level13,storm,boss,perkmistr,krakonos --best=15 --party=L4g5s5,L6g7s7
+npm run sim -- fights   --missions=long,level13,storm,boss,perkmistr,krakonos --party=L4g5s5,L6g7s7
 npm run sim -- runs     --party=L3g3s2,L4g5s5 --from=0,10 --detail       # one road run per sample
 npm run sim -- fun      --seeds=60 --players=careless                    # how fights feel up to Krakonoš: easy / close / lost, repeats, bosses
 npm run sim -- replays  --shows                                                                                      # not balance: what the preview of every skill shows
@@ -46,8 +46,8 @@ the definition of every column under it: quote both with any number.
 ## `npm run sim -- fights`
 `--party=L4g5s5,...` (shown Level L, weapon = armour = gear tier g, Guild skill tier s; any numbers, e.g. `L6g7s7`, are written straight
 into the heroes, beyond today's caps: the formulas in `heroStats` / `maxHp` extend) against `--camps=5,10,15,20` (a road crossroads fight
-on the stretch after camp N, a Foes board; `--threat=1|3` for Weak/Hard) and/or `--missions=...` at `--best=N,...` (that location
-mission's scale at that best camp: a normal room fight, or for boss/captive missions the set-piece boss room). `--n=50` fights per row,
+on the stretch after camp N, a Foes board; `--threat=1|3` for Weak/Hard) and/or `--missions=...` (a normal room fight there,
+or for boss/captive missions the set-piece boss room; `--best=N,...` sets the best camp, which changes nothing while `locations.share` is 0). `--n=50` fights per row,
 `--torch=60` light (Bright: no light modifier, no dim stress). Every fight starts at `--hp=100` % HP and `--stress=0` stress (both
 are how `fitNow`'s wear terms were fitted), no quirks or trinkets, fights to
 the end (40 rounds = a stalemate, counted as lost). Not modelled: the light changing mid-fight, combat provisions, what came before.
@@ -78,7 +78,7 @@ limit between two camps; the fire then gives back most of what is missing (`rest
 A whole campaign from `freshGame()` (450 gold, 4 ◆, 2 ♟, the four starting heroes with their random quirks), one expedition per week
 (`finishExpedition` passes the week: XP, quirks, coach, shop stock, relief beds), with ONE fixed policy (header of the table; each step
 is a real game function, details in the comment at the top of `tools/sim/campaign.mjs`):
-1. level up every hero who has the XP, then answer the visitor by one stated rule each (`--visits=0` = never answer; `--set=visits.chance=0` = nobody comes); 2. raise houses strictly in `--build` order (default coach, shop, smith, tavern, guild, board,
+1. level up every hero who has the XP, then answer the visitor by one stated rule each (`--visits=0` = never answer; `--set=visits.chance=0` = only those who come for a reason, `js/village-visit-cause.js`); 2. raise houses strictly in `--build` order (default coach, shop, smith, tavern, guild, board,
    graveyard, abbey, sanitarium) when the gold is there; 3. recruit up to `--roster=8`, the most seasoned first: a veteran when the gold stays above `--reserve` (at any price while fewer than 4 are
    ready), else a free one; 4. Restock; 5. relief for the main party (Sanitarium for an affliction, Abbey at 60+ stress when a bench hero can stand in,
    Tavern at 30+); 6. weapon / armour / skill levels for the main party (lowest first) while gold stays above `--reserve=150`;
@@ -87,14 +87,14 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
    8. the heirloom broker while gold is above `--broker=800` (`0` = never), for whichever of the next Smith/Guild level is nearer; not while the builders are busy.
       Since 2026-12-22 only when the whole main party stands at that house's level limit and the house can still grow. Before, the bot
       burned every coin above 800 on heirlooms it did not need and never saved for a dear gear level: older campaign tables read too poor.
-- **Expedition**: a posted, not yet cleared location quest whose embark Fit (`partyFit`) is `--fit=Comfortable` or better and that
+- **Expedition**: a posted, not yet cleared location quest whose embark Fit (`partyFit`) is `--fit=Comfortable` or better (a boss: `--bossFit`; the best gear there is: one word harder) and that
   did not fail in the last `--retry=4` weeks (earliest location first, schedule order, the boss when posted); else the road from
   `--from=par` (the highest camp up to the best that the fresh party meets at a Fit ratio of at most `--par=.65`; `fit` = the same with the
   Fit word `--fit`; `push` = the best camp when the stretch beyond it reads `--fit` or better for the fresh party, else `par`; `best`;
   `best-N`; `N`) with the `runs` policy (flee on, `--boards`, `--hp`, `--stress`). Location missions are played room by room
   through `moveToRoom` (route: only what the doors read at this light, remembered; the boss room once seen, else the nearest unvisited room, a
   door that reads as foes counting a step further; stashes and rest spots used,
-  curios left except the summit's beacon crosses and, on a gather mission, every curio (they give relics); Return in Triumph as soon as the objective is done; retreat on a death, two heroes
+  curios: the summit's beacon crosses, every one on a gather mission (they give relics) and, with `--can=curios` (default in `campaign`), any whose odds are worth it; oil under 40 light; a ration under 50% HP while two are left; Return in Triumph as soon as the objective is done; retreat on a death, two heroes
   under 30% HP, or every room visited with the objective open).
 - Output: one line per week (`--every=N` to thin it) with gold / ◆ / ♟ in and out, the trip, main party level and gear, houses and
   upgrade levels, best camp, quests posted/cleared per location, village stage and what was bought; then a **milestones** row: the week
@@ -133,7 +133,7 @@ between the `sim:report` markers of **`docs/BALANCE-DATA.md`**; everything else 
 
 ## What is not modelled
 - The choice of skills from Level 3 (`Hero.third` and `Hero.pick` stay on the default), the Archive (never built, it gives nothing), dismissing heroes, the Stagecoach shuffle, repeats of cleared quests, oil poured in a fight.
-- The bot's judgement: it does not plan a round ahead, set up combinations or plan a whole stretch. It turns
+- The bot's judgement: it does not plan a round ahead or set up combinations; on the road it plans only to the next camp and only over what the lantern has shown. It turns
   home and flees by fixed thresholds. Expect a human to do better; use the tools to compare settings, not to predict a player.
 - The campaign is ONE policy: a different build order or spending rule can change the curve a lot (try `--build`, `--ups`, `--broker`,
   `--reserve`, `--fit`, `--from`).
