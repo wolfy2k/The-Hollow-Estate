@@ -51,12 +51,26 @@ outside and prints the frame interval, long frames and JS ms per pass. An interv
 throttles the CPU to approximate a phone. The pace keeper is off in dev sessions (always full sharpness); `&pace=1` turns it on. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
 
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
-- `village`: `&best=N` (camps reached), `&book=N` (the archivist has N weeks written down and a dozen foes met; `&read=1`: half of it paid for; window: `&modal=archive`), `&estate=1&done=N` (estate discovered + expeditions counted), `&mine=1+N` (mine discovered, all its quests posted, N done), `&up=0..3` (upgrade levels -> richness), `&job=smith` (the builders are raising that house) or `&job=up:tavern` (its next level) or `&job=mine` (that worksite), `&visit=carpenter|monk|thief|family|merchant|dice|soldier|widow|quarter|death|pilgrims|deserter|hunter|tax` (that visitor waits, week 9, with what the choice needs), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|ws:<site>|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&works=stakes|1|lodge|mine|veterans` (stakes = nothing built; 1 = lodge on plot 0 with a Level 2 worker + idle mine; `&place=lodge` lights the plots), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
-- `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&estate=1&done=N`.
-- `embark`, `explore[&party=alchemist,knight]` (the first heroes swapped to these classes; `&mission=<id>`, e.g. `adit` or `perkmistr` for the Drowned Mine, `steps`, `crosses`, `wolfroad`, `storm` or `krakonos` for the Summit), `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
-- `rescue[&mission=coldkeep&held=nun]`: the last fight of a rescue, just won: the prisoner walks out of the cell, then the summary (`js/expedition-summary.js`).
-- `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`. The party: `&cls=knight,hussite,nun,witch` (front to back), `&level=5` (shown level), `&pick=3|4|5` (their fourth skill), `&third=3|4|5` (their third).
-- `exterior`: `&start=N&depth=N&camp=N` (a place is found at its camp and shows its sign: `camp=3` the Toll Gaol, `6` the Hollow Estate, `10` the Bridewell, `14` the Drowned Mine, `18` the Cold Keep, `22` the Summit), `&road=curio|ambush&curio=<name>`, `&person=gambler|charcoal|wounded|messenger|smuggler|scribe|hurdy|ferry|surgeon|soldier` (stand before them).
+Code: `dev/dev-fixtures.js`. Every fixture starts a new campaign with a rich village: all houses, 1200g or more, a full storehouse. `&empty=1` keeps the real fresh start, `&store=0..1` fills the shelves to that share, `&best=N` sets the best camp.
+
+**`village`**, by what it sets:
+- *How far the campaign is*: `estate=1&done=N` (estate found, N quests counted), `mine=1+N` (mine found, all its quests posted, N done), `week=N`, `gold=N`, `stress=80,40,…` (the roster in order).
+- *How big the village is*: `up=0..3` (every house at that level), `levels=N` (N levels handed out one by one), `houses=N` (only the first N, in the usual order of building), `stage=0|1|2` (forces Hamlet, Village, Town), `demolish=abbey,smith`.
+- *Work*: `job=smith` (the builders are raising it), `job=up:tavern` (its next level), `job=mine` (that worksite); `works=stakes|1|lodge|mine|veterans` (nothing built; the lodge with a Level 2 worker and an idle mine; that one alone).
+- *This week*: `visit=carpenter|monk|thief|family|merchant|dice|soldier|widow|quarter|death|pilgrims|deserter|hunter|tax` (waits, week 9 at least, with what the choice needs), `mood=won|boss|death|lost` (after such a trip), `weekly=snowman:2,crows` (things of the week),
+  `rest=abbey,sanitarium` (one hero rests there for each word), `fell=1.4,3.6,estate` (crosses by the road), `dead=N` (N graves), `book=N` (N weeks written down, a dozen foes met; `read=1`: half of it paid for).
+- *What is open*: `modal=roster|hero|board|ws:<site>|<house>` (`hero` with `ask=1`: the question before dismissing), `mscroll=N` (scrolls it by N px), `build=1`, `tray=1`, `sel=<house>`, `place=<house or worksite>`, `hint=1` (keeps the first-visit tip), `scroll=home|gate|far|campN|<cells>`, `freeze=1` or `reduce=1` (reduced motion, for shots that must not differ).
+
+**The others:**
+- `hub`: `tab=roster|coach|upgrades|relief|graveyard` (opens that page), `estate=1&done=N`, `mine=1+N`.
+- `embark`: the Road Gate. `bench=N` (N more heroes), `rest=0,2` (these of the roster rest), `stress=…`, `clear=1` (empty places), `mscroll=N`; and what `hub` takes.
+- `explore`: inside a place. `mission=<id>` (ids: `docs/RULES-TABLES.md`, "Places and quests"), `party=alchemist,knight` (the first heroes become these).
+- `combat`: what `explore` takes and `enemies=hound,ghoul`, `hp=1,.5,.3,1`, `stress=20,75,120,170`, `cls=knight,hussite,nun,witch` (front to back), `level=5` (as shown), `pick=3|4|5` (their fourth skill), `third=3|4|5` (their third),
+  `omen=F,H` (foe F, counted from 0, has cast its shadow at hero H), `open=F` (foe F stands open), `sup=F` (foe F is a superior).
+- `rescue`: `mission=coldkeep&held=nun`: the last fight of a rescue, just won: the prisoner walks out of the cell (`js/scene-freed.js`), then the summary.
+- `curio`: `hero=N&curio=N` (a find in the estate, the choices open); `stash`: `hero=N`; `summary`: the end of a trip.
+- `exterior`: the road. `start=N` (camp to set out from), `depth=N` (crossroads), `camp=N` (stands there; a place is found at its camp and shows its sign: 3 the Toll Gaol, 6 the Hollow Estate, 10 the Bridewell, 14 the Drowned Mine, 18 the Cold Keep, 22 the Summit),
+  `road=curio|ambush` with `curio=<name>`, `person=gambler|charcoal|wounded|messenger|smuggler|scribe|hurdy|ferry|surgeon|soldier` (stand before them).
 
 ## In-game Dev menu (`js/dev-menu.js`, `js/dev-levels.js`, `js/dev-stage.js`)
 A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a drawer with tabs: *Levels* and *Tools* everywhere, between them the cheats of the screen you are on. Off for players:

@@ -5,9 +5,9 @@ Code `js/combat-foes.js`, numbers `TUNE.omen`, look `js/scene-omens.js`, checks 
 ## Decisions and why
 - **Only big attacks are announced, by a shadow.** Ordinary ones are not. The small intent labels stay only in bosses' rooms and on the White Alpha (`plainIntent`), which the plan left as they were.
 - **A shadow costs the foe a turn**, and at least one hero acts before the blow: there is always something to do about it.
-- **A spoiled attack leaves the foe open.** Killing it, stepping aside or a plain stun opens nothing: the answer is to be a choice. Moving skills open too (2026-12-28): that is what they are for.
+- **A spoiled attack leaves the foe open** (stunned under its shadow, or its blow caught by a guard or a taunt). Killing it, stepping aside, or stunning a foe without a shadow opens nothing: the answer is to be a choice. Moving skills open too (2026-12-28): that is what they are for.
 - **A guard does not catch a heavy blow**, so no text may promise it. The card of a hero says what does help against the blow that is coming.
-- **Nothing announces a kind, a region or a new foe** (the camp's "New foes: ..." is gone). First-time tips: only the first shadow, the first open foe, the first wager.
+- **Nothing announces a kind, a region or a new foe** (the camp's "New foes: ..." is gone). First-time tips: only the first shadow and the first open foe (a wager says its terms each time).
 - **Foes do not help each other** (too complex).
 - **Sturdier foes and the camp fire are one change in two halves**: foes last longer the further the camp, the fire gives nearly all missing HP back. The Fit word does not count it: `docs/DESIGN-LOCATIONS.md`, "The Fit word".
 - **A tap on a figure** opens its card (`unitInfo`, css `.who`): as tall as its words, the news first (what strikes next round, "open"), then states, habit and numbers. Never cut a line there.
@@ -29,12 +29,12 @@ The start: 74-83 % of fights cost under a tenth of the party's HP, deeper camps 
 
 ## Look (owner: subtle, no neon, nothing that slides)
 - The light sinks a little for about a second (a third of the old dimming: the owner did not like the whole screen going dark for three) while the shadow comes
-  out of the dark; it does not move, only breathes. Broken: the lantern swells once and the shadow washes out.
-- Half-transparent, soft, the wall shows through; only the lantern's quiet light behind it. Shapes are the foes' own outlines, no glued poses.
+  out of the dark; it does not move, only breathes (the dragging arm slowly closes its fingers, a hunting beast blinks). Broken: the lantern swells once and the shadow washes out.
+- Half-transparent, soft, the wall shows through; only the lantern's quiet light behind it. Shapes are the foes' own outlines, no glued poses; for a drag one long arm on the floor, the same for all.
 - Out of doors (the road, the Summit) there is no wall, so a bank of moonlit mist stands there for the shadow to fall on (`omenMist`), and its feet dissolve in it (`omenFeet`). All light is the moon's:
   warm lantern light looked like a brown stain on the blue night.
 - Upright phones: a heavy blow's shadow rises beside and over the foe that will strike, on the side where nobody stands (`omenOverFoe`; thrown over the ground between
-  the two lines it was a torn smudge in the sky); the others show head and
+  the two lines it was a torn smudge in the sky); who hunts or frightens shows head and
   shoulders over the row of plates, kept on the screen, in moonlight.
 - The one who is meant: a dull red edge and a small sign on the plate (hammer, claws, eye, hook), one red for all.
 

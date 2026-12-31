@@ -12,7 +12,7 @@ Every file with its purpose: `docs/CODEMAP.md` (generated). Here only how they b
 - **Stage, the HUD:** `message` (the one message panel), `hud` (plates in the DOM, minimap), `skillbar` (the fight belt), `lantern` (light button + panel), `ways` (every board, door and trail of the scene as a belt pouch, an icon over the first word
   of its board: `extSignInfo` / `doorWords`; gold and hints stay on the board), `supplies` (the supplies on the same belt, only those that work here, the pack list in the `What you carry` panel and choice cards, `actCard`; icons are the
   shared line set: `provIcon` / `BAR_ICONS` in `ui-widgets`).
-- **Stage, figures and effects:** `paint*`, `press*` (runtime-drawn heroes and foes: `docs/FIGURES.md`), `sprites`, `poses`, `figures`, `plates`, `omens` (shadows of big attacks), `fx-draw` / `fx-shots` / `fx-aura` (how particles, projectiles, slashes and landed
+- **Stage, figures and effects:** `paint*`, `press*` (the heroes and the Frost Ghoul, drawn at runtime; all other foes are pictures: `docs/FIGURES.md`), `sprites`, `poses`, `figures`, `plates`, `omens` (shadows of big attacks), `fx-draw` / `fx-shots` / `fx-aura` (how particles, projectiles, slashes and landed
   blows look; `skillElem` = what a skill is made of).
 - **Stage, places:** `bg` (entry point: road or estate room), `bg-fx`, `doors` (door art only), `interior*` (Estate rooms below, mine, prison, Summit), `freed` (a rescue is won), `props*` (curio, rest, boss props), `land` (trees and clouds), `exterior*` (the road: sky, road,
   trees, signpost, people, coach, finds, gambles, shrines, life, camp), `camp-art` (`campBake` bakes a prop once and finishes it with brushwork and the figures' light: `paintFinish`; pass lit 0 for snow, ice and light itself), `camp-gather` (how the party
@@ -36,11 +36,11 @@ Every file with its purpose: `docs/CODEMAP.md` (generated). Here only how they b
 - **Going back is a walk like any other**: each hero turns with the first step of his own the other way (`heroBack`; the same on every screen), never on the spot, squeezed or spun, and never walks backwards; arriving they go a step too far, turn and step up (`summitWalk`, `walkRooms`, `returnWalk`, `errandStepUp`; only the single step back on a phone is taken facing on, legs and all). Those behind set off a little later and stand on the ground until then (`rankGait`); both clearings' signposts slide with the ground (`summitPlace`);
   on the Summit's signpost the way back (`info.back`) is a short dark stub under the ways on, pointing behind the party, and says only "Back" (`summitBackBoard`; owner, 2026-12-29).
   A clearing the party is done with wears a tick on its board, as a room does on its door (`roomDone`, `doneBadge`).
-- **Quiet bars** (owner, 2026-12; the whole system: `docs/DESIGN-SYSTEM.md`): top bar and dock, on the road and in the village (`#vdock`), are one flat dark strip each, edge to edge (`--bar-bg`, `--bar-line` where it meets the scene, `--bar-rule` between groups).
+- **Quiet bars** (owner, 2026-12; the whole system: `docs/DESIGN-SYSTEM.md`): top bar and dock, on the road and in the village (`#vdock`), are one flat strip each, edge to edge (see-through `--bar-glass` over the live scene, solid `--bar-bg` in the village; `--bar-line` where it meets the scene, `--bar-rule` between groups).
   Controls on them are `uiBtn({flat:true})` (`.btn-flat`; an icon over one word: `pouchBtn`): no plate, no frame, no medallion ring. No action is louder than its neighbours: the place's main action (`.act-card.main`:
-  Investigate, Loot, Face Them) has gold lettering only, and a frame means "selected" (skill cards). The dock's strip comes and goes with its buttons; a tap on it beside a button does nothing. Fight actions are `combatBelt` (`scene-skillbar`);
-  after them come only the items that would help the acting hero now (`combatProvs`), everything carried is listed behind the Bag.
-- **Combat code** (rules: RULES 9, 20, 21): what a skill does is in `js/combat-rules.js`; every word about a skill (card, preview, hero page) comes from `skillFacts` / `skillTags`, never typed by hand. In bosses' rooms the plates show every intent, from `nextSkillOf` / `intentOf`, and it must be the skill
+  Investigate, Loot, Face them) has gold lettering only, and a frame means "selected" (skill cards). The dock's strip comes and goes with its buttons; a tap on it beside a button does nothing. Fight actions are `combatBelt` (`scene-skillbar`);
+  after them come only the items of use now (`combatProvs`: the bandage or antivenom the acting hero needs, oil while the light is not full), everything carried is listed behind the Pack.
+- **Combat code** (rules: RULES 9, 20, 21): what a skill does is in `js/combat-rules.js`; every word about a skill (card, preview, hero page) comes from `skillFacts` / `skillTags`, never typed by hand. In bosses' rooms, and on the White Alpha anywhere, the plates show every intent, from `nextSkillOf` / `intentOf`, and it must be the skill
   really used. In a fight stress goes through `applyStress` (queues the breaking checks, `flushResolves` runs them), outside through `addStress` (sets `h.breaking`, rolled by `settleBreaks` at the next stop); every number of stress on screen goes through `stressRoad`. Refusals live in one place: `isBossFight()` dims Flee, and `askFlee` / `fleeCombat` refuse.
 - **Saving code** (rules: RULES 24): `save()` only at a safe point of the game's own flow (a turn done, a room entered, a purchase). Everything from outside it (a setting, a tip, leaving for the title) calls `saveAside()`: in the middle of a turn, a walk or a deed it writes only what is not play (`ASIDE`),
   so closing the game undoes a deed whole, never by half. A new field of `G` gets its default in `normalizeSave`, or an older save lacks it. Checks: `npm run smoke -- save`.
@@ -58,19 +58,19 @@ Every file with its purpose: `docs/CODEMAP.md` (generated). Here only how they b
   empty = empty, boss = steward. **Prisons** (every `captive` mission, `prisonOn`): `scene-interior-prison.js`, looks `<place>-<room>` made from `PRISON_ROOMS` x `PRISON_STONE`. New furniture: a draw function + its key in `INT_PIECES` / `INT_FLOOR_PIECES`. `EXP.lookSeed` varies the decoration per run.
   Doors (`intDoors(room, back)`): **the way back (`EXP.prevRoom`: the room this one was entered from on the way in, `intBackAfter`) is always the left wall's door, behind the party; on phones top row, far left, never
   in the heroes' row** (owner's rule). The others are ahead: back wall, the last one in the right wall on landscape. Closed = unexplored, ajar = visited.
-  A room has at most `TUNE.expedition.maxDoors=3` ways on besides the one back, and one less where a thing stands (curio, stash, bed, boss): on a phone it takes the place of a door (`genMap`; owner, 2026-12-29).
+  How many doors a room may have: RULES 19. One less where a thing stands, because on a phone it takes the place of a door (`genMap`; owner, 2026-12-29).
   Walk = `walkRooms` (`s.transit`: pan, partyX, dark, arrived): out through the door, the room changes in the dark, in from the left. Going back is the mirror of it (owner, 2026-12-29):
   out by the left door, in **from the right** by the door they once left by (`tr.came`), a step too far, turn and step up; the room keeps its own way back, so Back leads on to the entrance.
 - **What the dark hides** (rules: RULES 12; `js/expedition-dark.js`): signposts, Summit clearings, doors, planks, plaques, both maps and spoken names all ask `signVeil`, `doorSight` and `darkKind`; foes' intents ask `intentVeil`. A new board or label asks them too, or it gives away what the dark should hide.
 - **Light & dark**: `sceneDarkness` (scene-render.js) lays one offscreen veil over the scene; the lantern's reach shrinks with `EXP.torch`,
   and the signpost lantern and its boards dim with it (`signpostLight`; camps, always-read boards and the one pointed at stay bright; its glass is the party's `lanternGlass`).
   Anything that must stay readable in the dark (lamps, clickable boards/doors/objects, camp fires) calls `sceneLight(x,y,rx,ry,a)` in world
-  coords while drawing; figures call `sceneFigureLight` (one pool per side). The lantern (`js/scene-lantern-art.js`: chain, brass, flame) and its glass (`lanternGlass`, four panes = light bands) is
+  coords while drawing; figures call `sceneFigureLight` (one pool per side, one more for a hero on an errand). The lantern (`js/scene-lantern-art.js`: chain, brass, flame) and its glass (`lanternGlass`, four panes = light bands) is
   the light gauge, carried or set down at camp (`lanternBody`); the Light button beside Map (4-pane gauge = band +
   what the light does now, `torchEffects(band)`) opens the lantern panel, which shares the map's `#minimap` panel (`s.lightOpen`, key L).
 - **Who stands where in a blow**: whoever struck goes home while the last one he struck falls or a boss rises (`blowOver` -> `strikeHome`), not after the words on
   the screen; the ranks close only when no attacker stands in the way (`ranksWait`). A new rank is `homeX/homeY/homeScale`: figure, size and plate (`plateX`) go
-  there together (`unitSmoothState`). A hit's `recoil` stays under a third of a rank. Checks: `npm run smoke -- motion`.
+  there together (`unitSmoothState`). A hit's `recoil` is at most .36 of a rank. Checks: `npm run smoke -- motion`.
 - **A hero's feet in a fight** (`js/scene-footwork.js`): nobody is pushed over the floor as a standing figure. A new rank, a gap that closes, taking up places as a fight begins:
   quick steps ahead, or back with his eyes on the foes (`rankStep`, the walk run from its end); only who is dragged or shoved slides (`u.dragged`). A foe further off than a height
   of his: he winds up on the run (`runMs`, `runUp`: the windup's time is used, so the blow falls no later) and turns to run home (`runHome`), past his place, round with the next step
@@ -80,7 +80,7 @@ Every file with its purpose: `docs/CODEMAP.md` (generated). Here only how they b
   Auras and flying flasks, orbs and shards are lights (`FX_LIT`: colour, strength, reach): `fxBack` lays them on wall and floor behind the figures and opens the dark (`sceneLight`),
   `fxSpot` gives each figure the strongest one, which the press's shader paints on it (`lit` in `scene-press-gl.js`; the 2D fallback goes without). They show more the less light the party has.
   A crit darkens the backdrop for a blink (`s.critT`), not with reduced motion. A new element: a line in `FX_COL`, `FX_LIT`, `FX_LAST`, `FXAURA`.
-- **Errand** (curio / stash): one random hero walks up to the object, takes the outcome, walks home. State is only `scene().errand = {id,u,dir}`
+- **Errand** (curio / stash): one random hero walks up to the object, takes the outcome, walks home. Its state is `scene().errand` (`{id,u,dir}` and the helpers `gait`, `foot`, `stuck`)
   (u 0..1 along his route, dir 1/-1/0), owned by `expedition-errand.js` (`errandOut` starts him WITH the party's short step, `errandReturn` runs
   with `returnWalk`). Where he is drawn is never stored: `errandPose(i,u,dir)` (scene-errand.js) recomputes it each frame from the live layout, so
   resize / rotation cannot strand him. Portrait route = out along the front row, through the right edge into the upper row's left edge (a portal: two
@@ -91,10 +91,9 @@ Every file with its purpose: `docs/CODEMAP.md` (generated). Here only how they b
 
 ## Messages (one panel)
 Owner's rule: **one panel, one message at a time.** Every sentence of an expedition goes through `#msg`
-(`js/scene-message.js`); the dock holds only controls, figures carry only numbers and states (no skill names, barks or sentences as floaters).
+(`js/scene-message.js`); the dock holds only controls, figures carry only numbers and states (no skill names, barks or sentences as floaters; the exceptions: a trap's warning, the name of a quirk gained or lost, "Party recovers").
 - Look: a notice strip from edge to edge (`docs/DESIGN-SYSTEM.md`), glass like the bars, denser where it lies over figures. Place: hanging from
-  the top bar on wide screens; on upright phones standing on the dock, sliding up when buttons come; larger type in a fight when it fits (`msgPlace`,
-  class `.low`; the party stands as high as in a fight, so there is room). When the dock's buttons leave no room there (your
+  the top bar on wide screens; on upright phones standing on the dock, sliding up when buttons come; larger type in a fight when it fits (`msgPlace`: `.low` stands on the dock, `.big` is the larger type, not for loot; the party stands as high as in a fight, so there is room). When the dock's buttons leave no room there (your
   turn) it is a band just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitRows` keeps the band free). Buttons that rise where
   a message was just read take no taps for 250 ms (`dockHold`). A phone on its side: on the dock in a fight, under the top bar while walking.
   An open map, pack or lantern on a wide screen: an event goes to the dock.
@@ -103,7 +102,7 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
   turn Space and Enter belong to the skill). With another
   event waiting, in a fight, it makes way after `TUNE.ms.eventQueue`.
 - `showGain(title,gainTake(),{story,note})`: what a fight, chest or find gave, one total (`gainLoot` / `gainAdd` collect it). Stays until the
-  party moves on (`narrRelease`); the Pack keeps the last one (`EXP.lastGain`).
+  party moves on or it is tapped away (`narrRelease`, `msgTap`); the Pack keeps the last one (`EXP.lastGain`).
 - `guide` / `tut`: a tip with "Got it"; it also goes when the player moves on (`tipDone`), and in a fight an attack line shows over it. `narrate(text)`: a quiet line of story, in a fight only with `fight=true` (its start, a boss).
   `msgLine(html)`: who attacks whom. `msgNote(text)` / `toast`: the answer to a tap that did nothing, shown at once.
 - `hint(howTo(text))`: how to walk and what to tap, only on the first `TUNE.expedition.hintRuns` expeditions. Fights have no hint.
@@ -111,15 +110,15 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
   (whose turn, the round, an ordinary hit), what a button already says (what a ride home pays) or the same thing twice (event + story).
 - An event says what changed for the player and what to do, in numbers from `TUNE` (Death's Door: chance to die; a boss's turn: what it did);
   plain facts of the road (a ration eaten, hunger) go through `msgNote`, so they show with narration off too.
-- Not shown any more, kept in `NARR` / `BARKS` in case they are wanted again: crit, heroCritTaken, dd, afflict, virtue, extVictory lines,
-  the crit / dd / saved barks, `extCamp`, `LOCATIONS[].found` and `PLACES[].hunger`.
+- Not shown any more, kept in `NARR` / `BARKS` in case they are wanted again: crit, heroCritTaken, dd, afflict, virtue and victory with their `ext...` and `mine...` variants,
+  all of `BARKS`, `extCamp` (only from the dev menu), `LOCATIONS[].found` and `PLACES[].hunger`.
 
 ## Recorded fights (`js/record.js`, `js/record-store.js`, `js/replay.js`)
 Every fight is written down and can be watched again from its week's page in the Archive. The same code draws the fight both times.
 - **`fate(kind,unit,fn)` is the one door to chance in a fight.** In play it runs `fn` and writes the answer down, in a replay it returns the
   written one. A new random draw in a fight goes through it (final numbers, not dice), else replays drift; a kind whose neutral answer is
   not in `FATE_NONE` gets one there. Same for whom a foe aims at (`fateAim`) and its big attack (`fateCast`). Cosmetic chance (`FR`) stays out.
-- **Outcomes, not dice** (decided 2026-12-28): written random numbers would be smaller, but after any change of balance an old fight would end differently. A skill that is gone plays as a plain blow; a foe or class that is gone means no replay.
+- **Outcomes, not dice** (decided 2026-12-28): written random numbers would be smaller, but after any change of balance an old fight would end differently. A skill that is gone plays as a plain blow; a foe, class or quest that is gone means no replay.
   Every record has a version (`REC_V`); one from a newer game is declined (`replayFits`). Whoever raises the number converts the older ones or declines them, never guesses.
 - **A record** = start state, then acts: rounds (with the whole state once the order is known) and turns (skill and targets, item, move, pass,
   flight; the fates in them). Units by `u.no` (heroes 0-3, foes 10+), all else by key. 5-20 kB. New state of a unit that lasts over a turn

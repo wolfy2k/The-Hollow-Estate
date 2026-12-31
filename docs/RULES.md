@@ -471,7 +471,7 @@ When the goal is reached you may **Return in triumph** or go on for more spoils;
 **Code:** `discoverAtCamp` `questExpeditionDone` `revealInitialQuests` `maybeOpenBoss` `missionScale` `locationCampFor` `missionReward` `claimFirstClear` `firstClearOf` `repeatClearOf` `assignCaptives` `freedHero` `prisonEmpty` `sealsHeld` `checkObjective` `levelWarnText`
 
 ## 19. Inside a place
-**The map** (`genMap`) is drawn anew each time: as many rooms as the quest says, at most `expedition.maxDoors` ways on from each besides the way back. `expedition.foeRooms` of the rooms have foes (at least two rooms, whatever the size); then come two curios, then one stash, then **one rest room if a room is still left**; any others are empty. The boss or the captors sit in the farthest room.
+**The map** (`genMap`) is drawn anew each time: as many rooms as the quest says, at most `expedition.maxDoors` ways on from each besides the way back, one less where a curio, stash, bed or boss stands. `expedition.foeRooms` of the rooms have foes (at least two rooms, whatever the size); then come two curios, then one stash, then **one rest room if a room is still left**; any others are empty. The boss or the captors sit in the farthest room.
 **So there is no rest room** in quests of up to 8 rooms, nor with a boss or captors in up to 10; a prison (5 rooms) has two fights, one curio and the captors, no stash and no rest. In the Summit's quest of the weather crosses (`kindle`) these take the place of curios and empty rooms.
 You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 

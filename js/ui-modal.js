@@ -209,8 +209,8 @@ function helpFight(){ return [
      +'skill</b> joins the choice (once per fight). '
      +'A number with × on a skill is the uses left in this fight; a number alone means rounds of rest. Skills that hit marked, stunned, '
      +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)}),
-   Tx('<b class="gold">Superiors</b> are foes a little stronger than their kind: bigger, darker, their name in amber. From Camp {from} on '
-     +'one may stand among the others, more often the further you go. It casts its shadow more often; beat it and every hero gets back '
+   Tx('<b class="gold">Superiors</b> are foes a little stronger than their kind: bigger, often darker, their name in amber. From Camp {from} '
+     +'on one may stand among the others, more often the further you go. It casts its shadow more often; beat it and every hero gets back '
      +'{heal}% HP and loses {calm} stress.',{from:TUNE.superior.from,heal:Math.round(TUNE.superior.heal*100),calm:TUNE.superior.calm}),
    Tx('<b class="gold">Shadows</b> are warnings. Now and then a foe gives up its turn, the light sinks and its shadow falls: next round it '
      +'strikes with all it has. A red sign marks whom it means: a hammer for a heavy blow, claws for the hunt, an eye for dread, a hook '
