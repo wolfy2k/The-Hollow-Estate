@@ -49,7 +49,7 @@ function unitStats(u){ let base;
  if(u.side==='hero'){ const st=heroStats(u.hero);
   base={dmg:st.dmg,spd:st.spd,dodge:st.dodge,prot:st.prot,crit:st.crit,acc:st.acc,
    dmgPct:st.dmgPct,bleedRes:st.bleedRes,blightRes:st.blightRes,healPct:st.healPct}; }
- else { const e=ENEMIES[u.key],t=EXP.tier,fs=foeScaleFor(e),dm=fs?fs.dmg*foesEased():0;
+ else { const e=ENEMIES[u.key],t=EXP.tier,fs=foeScaleFor(e),dm=(fs?fs.dmg*foesEased():0)*(u.sup?TUNE.superior.dmg:1);
   base={dmg:dm?[e.dmg[0]*dm,e.dmg[1]*dm]:[(e.dmg[0]+(t-1)*1.5)*(t===1?.95:1),(e.dmg[1]+(t-1)*2)*(t===1?.95:1)],spd:e.spd,dodge:e.dodge,prot:e.prot,
    crit:e.crit,acc:0,dmgPct:0,bleedRes:30,blightRes:30,healPct:0}; }
  const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0};
@@ -138,6 +138,9 @@ function foeNames(units){ /** @type {Map<string,number>} */ const n=new Map(); u
  return [...n].map(([k,v])=>esc(k)+(v>1?' ×'+v:'')).join(', '); }
 /** The opening line of an ordinary fight: the first turn waits until it is read (or tapped away). */
 const FIGHT_INTRO=1900;
+/** The foes the party fled from: the same wounds, less what they healed, and the same superior. */
+function foesKept(enemies,kept){ enemies.forEach((u,i)=>{ if(kept[i].sup)supMake(u);
+ u.hp=Math.min(u.maxHp,kept[i].hp+Math.round(u.maxHp*TUNE.combat.fledHeal)); u.dispHp=u.hp; }); }
 async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
  roadPanelsOff(); // a map opened on the way would cover the fight, and a phone has no Map button there to close it
@@ -153,12 +156,12 @@ async function enterRoomCombat(opts){ const s=scene();
  if(ahead){ room.eased=foesEase(room,roadBoardFit(room,true).ratio); EXP.vanguard=false;
   (room.fled||[]).forEach(f=>{ f.hp=Math.max(1,Math.round(f.hp*room.eased)); }); }
  const hpMul=roadAmbush?1:threatHpMul(room)*(onBoard&&room.eased||1);
- const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));
- if(!roadAmbush&&room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp+Math.round(u.maxHp*TUNE.combat.fledHeal)); u.dispHp=u.hp; });
+ const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul)),kept=!roadAmbush&&room.fled&&room.fled.length?room.fled:null;
+ if(kept)foesKept(enemies,kept); else if(roadAmbush||room.type!=='boss')supRise(enemies);
  if(!roadAmbush)room.fled=null;
  bookMeet(comp); EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
-  selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
+  selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush,sup:(enemies.find(u=>u.sup)||{key:null}).key};
  recStart(EXP.combat); layoutCombat(); omenWarm(enemies); snapshotCombat([]); save(); // closed right here, the same foes wait
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.run=false;
  s.suppressAuto=-1; s.transit=null;

@@ -5,7 +5,7 @@
   /** A fight in which nothing happens by chance: no shadows but those the check casts, no misses, foes that live. */
   async function setup(enemies, level = 20) {
     const C = await toCombat({ mission: 'short', enemies, cls: 'knight,warden,hunter,cantor', level: '3' }); hideGuide(); EXP.locScale = { ...EXP.locScale, camp: level };
-    C.enemies.forEach(e => { e.maxHp = e.hp = 400; }); C.heroes.forEach(h => { h.maxHp = h.hp = 300; h.hero.stress = 0; h.hero.quirks = []; h.hero.affliction = null; });
+    C.enemies.forEach(e => { e.maxHp = e.hp = 400; }); C.heroes.forEach(h => { h.maxHp = h.hp = 300; h.dots = {}; h.hero.stress = 0; h.hero.quirks = []; h.hero.affliction = null; });
     EXP.torch = 60; return { C, foe: C.enemies[0], h: C.heroes }; }
   const cast = (C, u) => { const p = omenPlan(u); if (p) C.omen = { by: u.uid, ...p, acts: 0, age: 0, fast: false }; return C.omen; };
   /** Let foe u take its turn alone; resolves when it is over. */
@@ -20,6 +20,7 @@
   function tableCheck() {
     for (const k in FOE_KINDS) if (!OMENS[k] || !OMEN_SIGNS[k] || !TUNE.omen.from[k]) return 'kind ' + k + ' has no name, sign or camp';
     for (const e of Object.keys(FOE_KIND)) { if (!ENEMIES[e]) return 'no such foe: ' + e; if (!(SHADES[e] > 0)) return e + ' has no entry in SHADES (dev/make_shades.py)'; }
+    for (const k of SUP_ART) { const p = foePic(k, true), im = IMG[`assets/e-${p}.webp`]; if (!SUPERIORS[k] || !(SHADES[p] > 0) || !im || im._bad) return p + ' has no name, shade or picture'; }
     const none = Object.keys(ENEMIES).filter(e => !FOE_KIND[e] && !['servant', 'steward', 'perkmistr', 'krakonos', 'alpha'].includes(e));
     return !none.length || 'foes without a kind: ' + none.join(); }
 
@@ -131,7 +132,28 @@
       if (k / n < .5) out.push(r.id + ' ' + Math.round(100 * k / n) + ' %'); }
     return !out.length || 'too few of the region\'s kind: ' + out.join(', '); }
 
+  /** Superiors: who may be one, how much stronger it is, that it is kept through a reload and a flight, and what beating it gives. */
+  async function superiorCheck() { const T = TUNE.superior, keep = T.chance;
+    const bad = Object.keys(ENEMIES).filter(k => !!SUPERIORS[k] === !!(ENEMIES[k].big || ENEMIES[k].boss || k === 'alpha')); if (bad.length) return 'in or out of SUPERIORS: ' + bad.join();
+    const { C, h } = await setup('ghoul,hulk'), rise = lv => { EXP.locScale.camp = lv; const es = [makeEnemyUnit('ghoul', 0), makeEnemyUnit('hulk', 1)], hp = es[0].maxHp;
+      supRise(es); return { es, hp, n: es.filter(u => u.sup).length }; };
+    T.chance = [1, 1];
+    try { if (rise(T.from - 1).n) return 'a superior before its camp';
+      const r = rise(T.from), [u] = r.es; if (r.n !== 1 || !u.sup) return 'the big foe rose, or nobody';
+      if (u.maxHp !== Math.round(r.hp * T.hp) || u.name !== SUPERIORS.ghoul || u.img !== 'assets/e-ghoul-sup.webp') return 'its HP, name or picture';
+      const plain = unitStats({ ...u, sup: false }).dmg[1]; if (Math.abs(unitStats(u).dmg[1] / plain - T.dmg) > .001) return 'its damage'; }
+    finally { T.chance = keep; }
+    const share = lv => { let n = 0; for (let i = 0; i < 600; i++) n += rise(lv).n; return n / 600; }, lo = share(T.from), hi = share(T.full);
+    if (lo > .25 || hi < .42 || hi > .58) return 'chance ' + lo + ' ' + hi;
+    const f = C.enemies[0]; supMake(f); C.sup = f.key; const st = JSON.parse(JSON.stringify(combatState(C, [])));
+    if (!combatFrom(st, false) || !EXP.combat.enemies[0].sup || EXP.combat.sup !== 'ghoul') return 'a reload lost it';
+    const es = [makeEnemyUnit('ghoul', 0)], full = es[0].maxHp; foesKept(es, [{ key: 'ghoul', hp: 1, sup: true }]);
+    if (!es[0].sup || es[0].maxHp !== Math.round(full * T.hp) || es[0].hp >= es[0].maxHp) return 'a flight changed it';
+    const p = partyHeroes(); p.forEach(x => { x.hp = 1; x.stress = 50; }); supBeaten({ sup: null }); if (p[0].hp !== 1) return 'heart without a superior';
+    const say = supBeaten(EXP.combat); return say.includes(SUPERIORS.ghoul) && p.every(x => x.stress === 50 - T.calm && x.hp === Math.round(1 + maxHp(x) * T.heal)) || 'what it gives'; }
+
   async function foeChecks(step) {
+    await step('foes: a superior is stronger, comes from its camp on, survives a reload and a flight, and beating it helps', superiorCheck);
     await step('foes: every foe has a kind, a sign and a shade', tableCheck);
     await step('foes: a shadow means the right hero, from its camp on, never in a boss\'s room', planCheck);
     await step('foes: the shadow costs a turn, the blow comes next round, after at least one hero', () => sureHits(roundCheck));

@@ -20,6 +20,13 @@ The start: 74-83 % of fights cost under a tenth of the party's HP, deeper camps 
 - **Built softer than the prototype:** its foes held the careless player back, which 30 campaigns hid and 60 showed. Groups of 8-10 campaigns swing by half: do not trust them.
 - Answering a shadow pays: who reads them loses 27 % HP a fight and 4-5 heroes in 100 fights, who ignores them 31 % and 8-9.
 
+## Superiors (owner, 2026-12-30; the rules: RULES 21)
+- **Why:** fights were as easy near Krakonoš as at the start (about six in ten). The owner turned down new tricks: use what the foes already have, only stronger, and more of it with the road.
+- It is seen, not announced: bigger (`superior.size`), its own picture or darker (`mode.w` in the press's shader), its own name in amber on the plate, a line on its card.
+- Beating one pays with HP and calm, because without that careless players got stuck. Measured, and what else was tried: `docs/BALANCE-DATA.md`.
+- The six frighteners (Widow, Bludička, Mora, Dancer, Permoník, Spinner) got 15 % more HP and damage the same day: they fill the graves and the pass and were the easiest foes of all.
+- Eight have a picture and a shade of their own (`SUP_ART`, `foePic`; the owner's paintings, 2026-12-31): they stand in their own colours. The other sixteen are their kind's figure, bigger and darker. More: `docs/ART-PROMPTS-SUPERIORS.md`.
+
 ## Look (owner: subtle, no neon, nothing that slides)
 - The light sinks a little for about a second (a third of the old dimming: the owner did not like the whole screen going dark for three) while the shadow comes
   out of the dark; it does not move, only breathes. Broken: the lantern swells once and the shadow washes out.
@@ -37,5 +44,5 @@ its sound `SHOT_SND`): wave = a cry or bell, orb = a stare or a spell, ice, flas
 Without a `look` the foe goes up to whom it strikes. What is meant for several flies at all of them together (`flyVolley`).
 
 ## A new foe
-`FOE_KINDS` (+ `WIND_ALL`; the Hollow Servant, the bosses and the White Alpha have no kind), `python dev/make_shades.py <key>`, its line in `SHADES` (`js/scene-omens.js`). `npm run smoke -- foes` says what is missing.
-To look at one: `?fixture=combat&mission=adit&enemies=hulk,leech&omen=0` (`omen=F,H`: foe F, for hero H; `open=F`: foe F stands open).
+Its name as a superior in `SUPERIORS` (unless it is `big`), `FOE_KINDS` (+ `WIND_ALL`; the Hollow Servant, the bosses and the White Alpha have no kind), `python dev/make_shades.py <key>`, its line in `SHADES` (`js/scene-omens.js`). `npm run smoke -- foes` says what is missing.
+To look at one: `?fixture=combat&mission=adit&enemies=hulk,leech&omen=0` (`omen=F,H`: foe F, for hero H; `open=F`: foe F stands open; `sup=F`: foe F is a superior).

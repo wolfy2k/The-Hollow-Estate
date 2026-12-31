@@ -67,6 +67,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 ## Fights
 - **Turns and ranks**, aim preview, move, pass, flee (never from a boss), provisions in a fight. RULES 20 · `combat` `combat-actions` `combat-effects` `combat-flow`
 - **Foes**: 32 kinds, how they choose, and **big attacks told by a shadow** a round ahead (blow, hunt, dread, drag; stun, guard, step away). A foe stands **open** after a drag, a stun in time or a guard. RULES 21, DESIGN-FOES · `data-enemies` `combat-foes` `scene-omens`
+- **Superiors**: from `TUNE.superior.from` on one ordinary foe of a fight may be a stronger one of its kind with its own name, the likelier the further the camp; beating it gives the party HP, calm and gold. RULES 21, DESIGN-FOES (why) · `combat-foes` (`supRise`, `supBeaten`) `data-enemies` (`SUPERIORS`)
 - **Barks and narrator**. TEXTS · `data-narration`
 
 ## Screens, comfort, sound

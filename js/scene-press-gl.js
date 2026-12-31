@@ -24,7 +24,7 @@ const PGL_FS_FIN=`#version 300 es
 precision highp float; in vec2 v; out vec4 o;
 uniform sampler2D tex; uniform vec2 one; uniform vec4 box; uniform float u; uniform float u0;
 uniform vec4 glow; uniform vec4 warm; uniform vec4 cool; uniform vec2 dir; uniform mat3 hue;
-uniform vec3 mode; // dim, down, flash
+uniform vec4 mode; // dim, down, flash, a superior
 uniform vec4 spot; uniform vec3 spotAt; // the light of an effect: colour, strength; from where (figure heights from the feet), how far
 float al(vec2 p){ return textureLod(tex,p*one,0.).a; }
 float sil(vec2 p){ float a=al(p); a*=a; return a*a; }
@@ -58,7 +58,7 @@ void main(){ vec2 q=v-box.xy; vec4 f=textureLod(tex,v*one,0.); vec3 ink=vec3(2.,
   if(glow.a>0.){ float g=glow.a*soft(v,38.*u0,4.); r=vec4(glow.rgb*g,g)+r*(1.-g); } }
  if(f.a>.002){ vec3 c=f.rgb/f.a;
   c=clamp((sat(min(c*1.08,1.),1.1)-.5)*1.05+.5,0.,1.); c=clamp(hue*c,0.,1.);
-  if(mode.x>0.)c=sat(c*.42,.35); else if(dir!=vec2(0.))c=light(c,q);
+  if(mode.w>0.)c=sat(c*.74,.8); if(mode.x>0.)c=sat(c*.42,.35); else if(dir!=vec2(0.))c=light(c,q);
   if(spot.a>0.)c=lit(c,q);
   r=vec4(c*f.a,f.a)+r*(1.-f.a); }
  if(mode.y+mode.z>0.&&r.a>0.){ vec3 c=r.rgb/r.a; // Death's Door: drained of colour; a landed blow: a white flash
@@ -119,7 +119,7 @@ function pglRehearse(){ const gl=PGL.gl,c=document.createElement('canvas'); c.wi
  pglSheet(64,64+PGL_CAST);
  pglPress(new Float32Array([8,8,0,0,40,8,1,0,8,40,0,1]),new Uint16Array([0,1,2]),[{x:0,y:0,w:64,h:64,rw:64,rh:64+PGL_CAST,i0:0,n:3,tex,
   pad:8,fw:48,fh:48,u:.1,cx:0,cy:64,cw:64,
-  o:{glow:no,warm:no,cool:no,dir:[1,0],hue:pressHue(0),spot:no,spotAt:[0,0,1],dim:0,down:0,flash:0}}]);
+  o:{glow:no,warm:no,cool:no,dir:[1,0],hue:pressHue(0),spot:no,spotAt:[0,0,1],dim:0,down:0,flash:0,sup:0}}]);
  pglDrop(tex); const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush();
  return ()=>gl.isContextLost()||gl.getSyncParameter(f,gl.SYNC_STATUS)===gl.SIGNALED; }
 /** An empty sheet of at least w x h px. The work texture is made to measure, for all of it is worked through at every pressing; the
@@ -154,6 +154,6 @@ function pglPress(V,I,cells){ const gl=PGL.gl;
  for(const c of cells){ const o=c.o; pglQuad(gl,PGL.fin,c,c.x,c.y,c.w,c.h,false);
   gl.uniform1f(u.u,c.fh/480); gl.uniform1f(u.u0,c.u); gl.uniform4fv(u.glow,o.glow); gl.uniform4fv(u.warm,o.warm);
   gl.uniform4fv(u.cool,o.cool); gl.uniform2fv(u.dir,o.dir); gl.uniformMatrix3fv(u.hue,false,o.hue);
-  gl.uniform3f(u.mode,o.dim,o.down,o.flash); gl.uniform4fv(u.spot,o.spot); gl.uniform3fv(u.spotAt,o.spotAt);
+  gl.uniform4f(u.mode,o.dim,o.down,o.flash,o.sup); gl.uniform4fv(u.spot,o.spot); gl.uniform3fv(u.spotAt,o.spotAt);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
  for(const c of cells){ pglQuad(gl,PGL.cast,c,c.cx,c.cy,c.cw,PGL_CAST,true); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); } }

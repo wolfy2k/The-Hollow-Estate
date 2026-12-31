@@ -9,15 +9,18 @@
 /** Where a shade's feet are across its picture (printed by dev/make_shades.py). */
 const SHADES={hulk:.521,miner:.572,revenant:.493,knight:.592,warden:.574,footman:.543,polednice:.615,cook:.597,mold:.572,wolf:.426,
  hound:.537,gnawer:.631,doll:.564,cert:.546,ghoul:.632,leech:.5,widow:.544,shade:.545,bride:.573,spinner:.592,dancer:.494,permonik:.59,
- vodnik:.577,marionette:.546,peddler:.546,ratcatcher:.554,herbwife:.544};
+ vodnik:.577,marionette:.546,peddler:.546,ratcatcher:.554,herbwife:.544,
+ 'wolf-sup':.537,'ghoul-sup':.642,'vodnik-sup':.58,'footman-sup':.526,'polednice-sup':.63,
+ 'widow-sup':.49,'shade-sup':.559,'spinner-sup':.56};
 /** The four-legged ones: where the eye is (share of the picture's width and height). */
-const SHADE_EYE={wolf:[.182,.284],hound:[.175,.212]};
+const SHADE_EYE={wolf:[.182,.284],hound:[.175,.212],'wolf-sup':[.149,.412]};
 const LIGHT_WARM='236,206,166',LIGHT_COOL='178,190,212',LIGHT_LAMP='255,206,140';
 const omenEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const shadeOf=f=>foePic(f.key,f.sup);
 /** A shade picture, loaded when the first fight needs it; null until it is there. */
 const shadeImg=key=>picOf(`assets/shade-${key}.webp`);
 /** Fetch the shades of this fight's foes (called as it begins). */
-function omenWarm(units){ units.forEach(u=>{ const k=FOE_KIND[u.key]; if(k)shadeImg(u.key); if(k==='drag')shadeImg('arm'); }); }
+function omenWarm(units){ units.forEach(u=>{ const k=FOE_KIND[u.key]; if(k)shadeImg(shadeOf(u)); if(k==='drag')shadeImg('arm'); }); }
 /** A soft pool of light or dark: one small white disc baked per colour, stretched (no gradient per frame). */
 const OMEN_POOLS={}; onCanvasesLost(()=>{ for(const k in OMEN_POOLS)delete OMEN_POOLS[k]; });
 function omenPool(ctx,x,y,rx,ry,col,a,mode){ if(a<.01)return; let c=OMEN_POOLS[col];
@@ -48,7 +51,7 @@ function omenShade(ctx,im,x,y,h,ax,a,sk=0,wide=1){ const w=h*im.width/im.height*
 function omenOverPlates(v,h){ return PORTRAIT?Math.max(h,v.homeY-omenPlateTop(v)+L.sprite*.62):h; }
 function omenPlateTop(v){ return v._plate?v._plate.top:v.homeY-UH(v)*1.3; }
 /** A shade standing behind hero v, kept on the screen of an upright phone. */
-function omenStand(ctx,im,m,dx,h,a,sk,wide){ const ax=SHADES[m.f.key]||.55,w=h*im.width/im.height*wide,x=m.v.homeX+dx;
+function omenStand(ctx,im,m,dx,h,a,sk,wide){ const ax=SHADES[shadeOf(m.f)]||.55,w=h*im.width/im.height*wide,x=m.v.homeX+dx;
  omenShade(ctx,im,PORTRAIT?clamp(x,w*ax*.88,Math.max(w*ax*.88,VW-w*(1-ax)*.88)):x,m.v.homeY+2,h,ax,a,sk,wide); }
 /** The light a shade behind hero v stands in: on upright phones behind its head, over the plates. */
 function omenLightBehind(ctx,x,v,k,rx,ry,col,a){ const vh=UH(v);
@@ -67,28 +70,28 @@ function omenView(C,dt){ const o=C.omen||C.omenGone; if(!o)return null; const of
 const omenBreath=(t,k)=>reducedMotion()?1:1+.0045*Math.sin(t*.95+k);
 /* ---- behind the figures ---- */
 /** Winds up, or anything in light too poor to say more: the shade rises behind the foe and leans over the party. */
-function omenBehindFoe(ctx,m,t){ const im=shadeImg(m.f.key),H=Math.max(UH(m.f),L.sprite),h=H*(m.see?1.98:1.6)*omenBreath(t,0);
+function omenBehindFoe(ctx,m,t){ const im=shadeImg(shadeOf(m.f)),H=Math.max(UH(m.f),L.sprite),h=H*(m.see?1.98:1.6)*omenBreath(t,0);
  if(PORTRAIT&&m.see){ omenOverFoe(ctx,m,t,im,UH(m.f)); return; }
  const x=m.f.homeX-H*.3,a=m.ret*m.on;
  omenDim(ctx,.2*a); omenGround(ctx,x-H*.1,m.f.homeY-H*1.15,H*1.7,H*1.3,LIGHT_WARM,a);
- if(im&&m.there)omenShade(ctx,im,x,m.f.homeY+4,h,SHADES[m.f.key]||.55,(m.see?.9:.6)*m.on,.15);
+ if(im&&m.there)omenShade(ctx,im,x,m.f.homeY+4,h,SHADES[shadeOf(m.f)]||.55,(m.see?.9:.6)*m.on,.15);
  if(omenOutside())omenFeet(ctx,x,m.f.homeY-H*.08,H*1.1,H*.36,a);
  if(m.see&&!m.off)omenTargets(m.o).forEach(u=>omenPool(ctx,u.homeX,u.homeY+4,L.spacing*.72,17,'5,5,10',.62*a,'source-over')); }
 /** The heavy blow on upright phones: its own shade rises beside and over the foe that will strike, against moonlit mist, on the side
  *  where nobody stands. (Thrown over the ground between the two lines it was a torn smudge hanging in the sky. Owner, 2026-12-28.) */
 function omenOverFoe(ctx,m,t,im,H){ const f=m.f,C=EXP.combat,a=m.ret*m.on,n=C.enemies.filter(u=>!u.dead),i=n.indexOf(f);
- const side=i>0&&(i===n.length-1||f.homeX>VW/2)?1:-1,h=Math.min(H*1.5,f.homeY-L.stageTop-6)*omenBreath(t,0),ax=SHADES[f.key]||.55;
+ const side=i>0&&(i===n.length-1||f.homeX>VW/2)?1:-1,h=Math.min(H*1.5,f.homeY-L.stageTop-6)*omenBreath(t,0),ax=SHADES[shadeOf(f)]||.55;
  const w=im?h*im.width/im.height:h*.6,x=clamp(f.homeX+side*H*.34,w*ax*.94,VW-w*(1-ax)*.94);
  omenDim(ctx,.14*a); omenPool(ctx,x,f.homeY-h*.58,h*.95,h*.78,LIGHT_COOL,.34*a,'screen');
  if(im&&m.there)omenShade(ctx,im,x,f.homeY+3,h,ax,.92*m.on,.04);
  if(omenOutside())omenFeet(ctx,x,f.homeY-H*.04,H*.8,H*.2,.8*a);
  omenTargets(m.o).forEach(u=>omenPool(ctx,u.homeX,u.homeY+4,L.spacing*.72,17,'5,5,10',.62*a,'source-over')); }
 /** Frightens: it stands behind the hero. */
-function omenBehindHero(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(m.f.key),a=m.ret*m.on;
+function omenBehindHero(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(shadeOf(m.f)),a=m.ret*m.on;
  omenDim(ctx,.24*a); omenLightBehind(ctx,v.homeX,v,1.4,1.35,1.2,LIGHT_COOL,a);
  if(im&&m.there)omenStand(ctx,im,m,4,omenOverPlates(v,vh*2.09)*omenBreath(t,1),.84*m.on,-.07,1.06); }
 /** Hunts: out of doors it looms in the mist, indoors on the wall, bent over its prey. */
-function omenOverPrey(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(m.f.key),a=m.ret*m.on,eye=SHADE_EYE[m.f.key];
+function omenOverPrey(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(shadeOf(m.f)),a=m.ret*m.on,eye=SHADE_EYE[shadeOf(m.f)];
  const side=PORTRAIT&&v.homeX>VW/2?-1:1; // upright phones: its body lies towards the middle of the screen
  omenDim(ctx,.16*a);
  omenLightBehind(ctx,v.homeX+vh*(PORTRAIT&&eye?.3*side:.3),v,1.35,1.5,1.2,PORTRAIT?LIGHT_COOL:LIGHT_WARM,a);

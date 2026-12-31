@@ -131,7 +131,7 @@ interface Unit {
   riposte?: { m: number; r: number } | null; guard?: { by: string; r: number } | null;
   /** Rank at the start of the fight: how near the lantern he is lit (figureRim, scene-sprites.js). */ rimRank?: number;
   // optional combat / render bookkeeping
-  big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; lastSkill?: string | null; phase2?: boolean;
+  big?: boolean; small?: boolean; /** a superior (supMake) */ sup?: boolean; tint?: number; nextSkill?: string | null; lastSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;
   deathT?: number | null; plateA?: number;
   /** The size of its rank (layoutCombat); `scale` and `plateX`, where its plate hangs, go there with the figure (unitSmoothState). */
@@ -184,11 +184,12 @@ interface Combat {
   /** The side that has just lost somebody and has yet to close its ranks (ranksWait). */ closing?: string | null;
   /** The unit whose borrowed (extra) turn comes next (grantTurn). */
   extra?: string | null;
+  /** The kind of the superior this fight began with, dead or alive (supBeaten). */ sup?: string | null;
 }
 
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
-  fled?: Array<{ key: string; hp: number }> | null;
+  fled?: Array<{ key: string; hp: number; sup?: boolean }> | null;
   /** Entered, but its foes still stand: it counts as explored once they are beaten. */ owed?: boolean;
   /** What a soldier gone ahead left of these foes' HP and damage (foesEase). */ eased?: number;
   depth?: number; roadName?: string; expanded?: boolean; branchIdx?: number; /** the room it was last entered from */ parent?: number;

@@ -98,13 +98,13 @@ function snapshotCombat(queueIds,extra=false){ const C=EXP&&EXP.combat; if(!C)re
 function combatState(C,queueIds,extra=false){
  const ref=u=>u.side==='hero'?['h',u.hero.id]:['e',C.enemies.indexOf(u)];
  const byUid=id=>unitByUid(id);
- return {v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,extra,omen:omenSave(C),
+ return {v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,extra,omen:omenSave(C),sup:C.sup||null,
   heroes:C.heroes.filter(u=>!u.dead).map(u=>({id:u.hero.id,hp:Math.round(u.hp),maxHp:u.maxHp,dd:!!u.dd,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
    stun:!!u.stun,mark:u.mark||0,breaks:resolveQueue.includes(u),rules:ruleState(u)})), // breaks: at the breaking point, not yet told
   enemies:C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.round(u.hp),maxHp:u.maxHp,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
-   stun:!!u.stun,mark:u.mark||0,rules:ruleState(u),phase2:!!u.phase2,tint:u.tint||0})),
+   stun:!!u.stun,mark:u.mark||0,rules:ruleState(u),phase2:!!u.phase2,sup:!!u.sup,tint:u.tint||0})),
   queue:queueIds.map(byUid).filter(u=>u&&!u.dead).map(ref),
   order:(C.order||[]).map(byUid).filter(u=>u&&!u.dead).map(ref)}; }
 /** Set the fight up again from its plain data (a reload, a replay); false = nobody is left of one side. */
@@ -114,7 +114,7 @@ function combatFrom(cs,roadAmbush){
   const u=makeHeroUnit(h,i); if(s2.maxHp)u.maxHp=s2.maxHp; u.hp=s2.dd?0:s2.hp; u.dispHp=u.hp; u.dd=!!s2.dd;
   u.dots=s2.dots||{}; u.buffs=s2.buffs||[]; u.stun=!!s2.stun; u.mark=s2.mark||0;
   u.x=u.homeX; u.y=u.homeY; u.alpha=1; return u; }).filter(Boolean);
- const enemies=cs.enemies.map((s2,i)=>{ const u=makeEnemyUnit(s2.key,i);
+ const enemies=cs.enemies.map((s2,i)=>{ const u=makeEnemyUnit(s2.key,i); if(s2.sup)supMake(u);
   u.hp=clamp(s2.hp,1,s2.maxHp); u.maxHp=s2.maxHp; u.dispHp=u.hp;
   u.dots=s2.dots||{}; u.buffs=s2.buffs||[]; u.stun=!!s2.stun; u.mark=s2.mark||0;
   u.phase2=!!s2.phase2; u.tint=s2.tint||0; u.x=u.homeX; u.y=u.homeY; u.alpha=1; return u; });
@@ -124,7 +124,7 @@ function combatFrom(cs,roadAmbush){
  EXP.combat={heroes,enemies,round:cs.round||0,
   queue:(cs.queue||[]).map(resolve).filter(Boolean).map(u=>u.uid),
   order:(cs.order||[]).map(resolve).filter(Boolean).map(u=>u.uid),
-  activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush,
+  activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush,sup:cs.sup||null,
   omen:omenLoad(cs.omen,heroes,enemies),omenSeen:true};
  layoutCombat(); omenWarm(enemies); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
  if(!cs.queue||cs.queue.length&&!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);

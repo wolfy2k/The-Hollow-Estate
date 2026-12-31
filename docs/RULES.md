@@ -53,7 +53,7 @@ Three kinds: **gold**, **crests ◆** and **busts ♟** (crests and busts togeth
 
 **Gold comes from**
 - arriving at a camp not reached before on this trip: `exterior.campPay` + `exterior.campPayStep` × the camp's number, the same for every party (`campPay`, `campRecordArrival`);
-- won fights: 55 to 115, more for harder groups (`exterior.threat.bonusLoot` purses of 25 to 60 each for Weak, normal, Hard), × the loot scale of the camp (`victorySpoils`, `gainLoot`);
+- won fights: 55 to 115, more for harder groups (`exterior.threat.bonusLoot` purses of 25 to 60 each for Weak, normal, Hard), `superior.loot` more of these purses when a superior was beaten, × the loot scale of the camp (`victorySpoils`, `gainLoot`);
 - curios and stashes (chapter 17; on the road × `exterior.findGoldMult`); quest rewards (chapter 18);
 - the old messenger, a won wager (chapter 16); worksites (chapter 5); some visitors.
 
@@ -280,7 +280,7 @@ In a fight it happens right after the blow; outside at the next stop, and restin
 
 **At the maximum the heart gives out** (`heartAttack`): 0 HP, so Death's Door (chapter 22), and stress falls to `stress.heartDrop`; it can happen again.
 
-**Down, on the way:** calming skills; Pass (`combat.passStressHeal`); a hero's crit on a foe, for the whole party (`combat.critKillStressHeal`, whatever the name says); a kill with some skills; a won fight (`expedition.victoryStressHeal`); a camp fire (`exterior.restCalm`), a rest room or lean-to (`expedition.restStressHeal`); a Quiet Track (`exterior.quietCalm`);
+**Down, on the way:** calming skills; Pass (`combat.passStressHeal`); a hero's crit on a foe, for the whole party (`combat.critKillStressHeal`, whatever the name says); a kill with some skills; a won fight (`expedition.victoryStressHeal`), more when a superior was beaten (`superior.calm`, chapter 21); a camp fire (`exterior.restCalm`), a rest room or lean-to (`expedition.restStressHeal`); a Quiet Track (`exterior.quietCalm`);
 a meal 5; some curios 18; the Hurdy-gurdy man. All small on purpose: a trip must not rest a hero better than the village.
 
 **Down, in the village:** Tavern, Abbey, Sanitarium (chapter 4), some visitors.
@@ -502,14 +502,14 @@ A stun lasts one turn, then `combat.dazedRounds` rounds of being dazed, when no 
 A hero's crit calms the party, a foe's frightens it (chapter 11).
 
 **Fleeing** (`fleeCombat`): not from bosses' and captors' rooms. It works with `TUNE.combat.fleeChance=0.65`, always the same.
-- Works: `combat.fleeStressOk` stress each; `exterior.fleeGoldDrop` of the carried gold, at least `exterior.fleeGoldMin`, stays behind (never more than you carry); `exterior.fleeTorch` light. You are back where you came from. The foes stay: the dead stay dead, the others keep their wounds but get back `combat.fledHeal` of their full HP. An ambush is left behind, but another may come (`rerollAmbush`).
+- Works: `combat.fleeStressOk` stress each; `exterior.fleeGoldDrop` of the carried gold, at least `exterior.fleeGoldMin`, stays behind (never more than you carry); `exterior.fleeTorch` light. You are back where you came from. The foes stay: the dead stay dead, the others keep their wounds but get back `combat.fledHeal` of their full HP, and a superior is still one (`foesKept`). An ambush is left behind, but another may come (`rerollAmbush`).
 - Fails: the turn is lost, `combat.fleeStressFail` stress each.
 - A wager is lost.
 
-**Winning** (`combatVictory`, `victorySpoils`): −`expedition.victoryStressHeal` stress for all, XP to bring home (chapter 8), a purse of gold and, for fights on signposts of the road, small ones by the board's swords (chapter 15), heirlooms with `expedition.victoryHeirloomChance` (× `locations.heirloomMult` in places), a trinket with `expedition.victoryTrinketChance`. HP stay as they are.
+**Winning** (`combatVictory`, `victorySpoils`): −`expedition.victoryStressHeal` stress for all, XP to bring home (chapter 8), a purse of gold and, for fights on signposts of the road, small ones by the board's swords (chapter 15), heirlooms with `expedition.victoryHeirloomChance` (× `locations.heirloomMult` in places), a trinket with `expedition.victoryTrinketChance`. HP stay as they are, unless a superior was beaten (chapter 21).
 **Losing** means everybody is dead (chapter 22).
 
-**Code:** `enterRoomCombat` `executeSkill` `killEnemy` `nextRound` `advanceQueue` `tickRound` `moveActive` `passTurn` `combatProv` `skillTarget` `skillImpact` `healUnit` `damageUnit` `fleeCombat` `fleeCost` `fleeGoldLoss` `combatVictory` `victorySpoils` `syncHeroesFromCombat`
+**Code:** `enterRoomCombat` `foesKept` `executeSkill` `killEnemy` `nextRound` `advanceQueue` `tickRound` `moveActive` `passTurn` `combatProv` `skillTarget` `skillImpact` `healUnit` `damageUnit` `fleeCombat` `fleeCost` `fleeGoldLoss` `combatVictory` `victorySpoils` `syncHeroesFromCombat`
 
 ## 21. Foes
 Every foe with its numbers and skills: `docs/RULES-TABLES.md`. Look and figures: `docs/DESIGN-FOES.md`.
@@ -542,9 +542,14 @@ Where none of its skills reaches, a foe strikes a Weak Blow and shifts one rank 
 - **Open:** a foe stunned under its shadow, or whose blow was caught by a guard or a taunt, or which a hero's skill moved (`open`), takes a sure crit from the next hero's blow that lands. Just killing it or stepping aside opens nothing.
 - If the one meant dies, the foe chooses another, who also gets a turn's warning, or the shadow fades (`omenLost`).
 
+**Superiors** (owner 2026-12-30): one ordinary foe of a fight may be a stronger one of its kind, with a name of its own (`SUPERIORS`, listed in `docs/RULES-TABLES.md`), bigger (`superior.size`) and with its name in amber.
+- **When** (`supRise`): from Camp `superior.from` on, on the road, in ambushes and in places (by the quest's own camp), never in bosses' and captors' rooms, at most one a fight. The chance grows evenly from the first number of `superior.chance` at camp 0 to the second at camp `superior.full`. The big foes, the bosses and the White Alpha never are one. The Fit word does not count it.
+- **What it has more** (`supMake`): HP × `superior.hp`, damage × `superior.dmg`, and it casts its shadow with `superior.omen` instead of `omen.chance`. No skills of its own.
+- **Beating it** (`supBeaten`): once the fight is won, every living hero gets back `superior.heal` of their full HP and loses `superior.calm` stress; a fight on a signpost of the road also pays `superior.loot` more purses (chapter 2).
+
 **Bosses:** never fled from, no big attacks, no sturdiness. Each does one thing when at half HP (`bossTurn`, `BOSS_ACTS`): the **Steward** only speaks; the **Perkmistr** puts out the lamps: light falls to 24, oil relights it; **Krakonoš** throws your party into another order.
 
-**Code:** `makeEnemyUnit` `foeScaleFor` `foeSkilled` `foeSturdy` `bossShares` `enemyComposition` `locationComposition` `bossComposition` `foeChoice` `foeAim` `foeWaste` `foeWeakBlow` `foeTarget` `plainIntent` `intentOf` `omenPlan` `omenTurn` `omenSkill` `omenStrike` `omenBreak` `omenOpen` `omenLost` `omenFair` `bossTurn` `shuffleParty`
+**Code:** `makeEnemyUnit` `foeScaleFor` `foeSkilled` `foeSturdy` `bossShares` `enemyComposition` `locationComposition` `bossComposition` `foeChoice` `foeAim` `foeWaste` `foeWeakBlow` `foeTarget` `plainIntent` `intentOf` `omenPlan` `omenTurn` `omenSkill` `omenStrike` `omenBreak` `omenOpen` `omenLost` `omenFair` `supRise` `supMake` `supBeaten` `bossTurn` `shuffleParty`
 
 ## 22. Death
 **Death's Door** (`damageUnit`): at 0 HP a hero does not die but stands at Death's Door, `stress.ddEntry` stress, and fights on as before. From then on every blow that hurts kills with `stress.ddDeathHit` %, each tick of bleeding or blight with `stress.ddDeathDot` %. A `ward` cannot die.

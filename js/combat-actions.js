@@ -45,7 +45,7 @@ function unitInfo(u){ const st=unitStats(u);
  const ways=!foe?'':plainIntent(u)?Tx('Intent: <b>{label}</b>',{label:intentVeil(intentOf(u)).label}):omen?'':foeHabit(u);
  setPreview(`<div class="who">${p('who-h',`<b>${esc(u.name)}</b> ${foe?'':`${CLASSES[u.hero.cls].name} · ${
    Tx('Level {level}',{level:shownLevel(u.hero)})} · `}${Tx('Rank {rankOf}',{rankOf:rankOf(u)+1})}${gloss?` · <i>${gloss}</i>`:''}`)}${
-   p('who-a red',omen)}${p('who-a gold',u.open?Tx('Open: the next hit is a sure critical.'):'')}${p('',sts.join(' · '))}${p('',ways)}${
+   p('who-a red',omen)}${p('who-a gold',u.sup?supWords():'')}${p('who-a gold',u.open?Tx('Open: the next hit is a sure critical.'):'')}${p('',sts.join(' · '))}${p('',ways)}${
    p('who-s',`${Tx('HP <b>{x}/{maxHp}</b>{x2}',{x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp,x2:foe?'':` · ${
     Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`})} · ${
     Tx('Damage {x}–{x2}',{x:hit[0],x2:hit[1]})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
@@ -140,7 +140,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene(),exp=EXP;
    EXP.roadLeg=null; s.extRoadObj=null; s.extCurve=0;
   }else{
    const room=EXP.map.rooms[C.roomId];
-   room.fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp))}));
+   room.fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp)),sup:!!u.sup}));
    // the foes hold their ground, on the road and off it: a flight falls back to where the party came from, never past them
    const back=fleeBack(C); if(back!=null){ if(ext)fallBackToSignpost(back); else fallBackToRoom(back); }
   }

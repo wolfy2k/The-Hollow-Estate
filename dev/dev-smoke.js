@@ -1222,6 +1222,21 @@
       } finally { w.villageWalkFrames = real; UI.vBox = null; UI.visitGo = null; _vPage = null; }
       return raw > 50 || 'the guard was not put to the test: ' + raw;
     });
+    await step('village lanes and well: every lane ends under its house, and the well stays while the usual village is built, or moves only when built over', async () => {
+      await DEV.toVillage({}); const own = G.village.owned, order = ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium', 'archive'];
+      const wellOf = D => { const w = D.items.find(o => o.t === 'prop' && o.k === 4); return w ? Math.floor(w.x) + ',' + Math.floor(w.y) : ''; };
+      try { for (const portrait of [false, true]) for (const ids of [order, ['coach', 'shop', ...order.slice(2).reverse()]]) {
+        const so = /** @type {Record<string, number[]>} */ ({}); let was = '';
+        for (const id of ids) { so[id] = VDEFAULT[id]; G.village.owned = Object.keys(so); if (G.village.owned.length < 2) continue;
+          const D = villageDecor(so, portrait, 3, portrait ? 'up' : 'wide'), P = D.paths, well = wellOf(D);
+          if (!well) return `no well with ${G.village.owned.length} houses`;
+          if (was && well !== was && (ids === order || !(P.occ.has(was) || P.cells.has(was)))) return `the well moved when the ${id} came: ${was} to ${well}`;
+          was = well;
+          for (let i = 0; i < P.owners.length; i++) { const h = P.owners[i], [x, y] = P.chains[i][0].split(',').map(q => +q + .5), [hx, hy] = so[h], [sw, sh] = vSize(h);
+            if (x <= hx || x >= hx + sw || y <= hy || y >= hy + sh) return `the lane to the ${h} ends beside it (${x - hx}, ${y - hy})`; } } }
+      } finally { G.village.owned = own; render(); }
+      return true;
+    });
     await step('village growth in between: the ruin is left alone at first, then staked with every house, then every house and upgrade moves wall, lanes and lamps on a little, never back', async () => {
       await DEV.toVillage({}); const force = _vStageForce, own = G.village.owned, ups = { ...G.upgrades }, ids = VBUILD.map(b => b.id), keys = Object.keys(G.upgrades);
       const houses = villageHouses(), at = (n, lv) => { G.village.owned = ids.slice(0, n); keys.forEach((k, i) => G.upgrades[k] = (lv / 6 | 0) + (i < lv % 6 ? 1 : 0)); };

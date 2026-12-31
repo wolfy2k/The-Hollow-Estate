@@ -13,7 +13,7 @@ const ENEMIES={
  hound:{name:'Estate Hound',img:'assets/e-hound.webp',maxW:.9,hp:22,dmg:[5,10],spd:9,dodge:16,prot:0,crit:12,small:1,
   skills:[{n:'Savage Bite',from:[1,2,3],to:[1,2],acc:92,crit:14,mult:1,fx:{bleed:[3,2,70]}},
           {n:'Baying Howl',look:'wave',from:[2,3,4],to:'allE',acc:85,crit:0,mult:0,stress:6}]},
- widow:{name:'Widow Wraith',img:'assets/e-widow.webp',hp:18,dmg:[4,8],spd:7,dodge:18,prot:0,crit:8,
+ widow:{name:'Widow Wraith',img:'assets/e-widow.webp',hp:21,dmg:[4.6,9.2],spd:7,dodge:18,prot:0,crit:8,
   skills:[{n:'Mourning Wail',look:'wave',from:[3,4],to:[2,3,4],acc:92,crit:4,mult:.4,stress:18},
           {n:'Grave Touch',from:[1,2,3,4],to:[1,2,3],acc:88,crit:8,mult:.8,fx:{blight:[3,3,70]}}]},
  doll:{name:'Porcelain Doll',img:'assets/e-doll.webp',hp:16,dmg:[5,9],spd:8,dodge:20,prot:0,crit:16,small:1,
@@ -51,17 +51,18 @@ const ENEMIES={
  gnawer:{name:'Rampouch',gloss:'the icicle gnawer',img:'assets/e-gnawer.webp',back:0,hp:28,dmg:[6,12],spd:7,dodge:10,prot:0,crit:14,
   skills:[{n:'Icicle Impale',from:[1,2],to:[1,2],acc:86,crit:14,mult:1.2},
           {n:'Creeping Frostbite',from:[1,2,3],to:[1,2,3],acc:88,crit:8,mult:.7,fx:{blight:[4,3,70]}}]},
- bride:{name:'Bludička',gloss:'the will-o’-the-wisp bride',img:'assets/e-bride.webp',back:3,hp:20,dmg:[4,8],spd:6,dodge:16,prot:0,crit:8,
+ bride:{name:'Bludička',gloss:'the will-o’-the-wisp bride',img:'assets/e-bride.webp',back:3,
+  hp:23,dmg:[4.6,9.2],spd:6,dodge:16,prot:0,crit:8,
   skills:[{n:'Marsh-Light Lure',look:'orb',from:[3,4],to:[1,2,3,4],acc:92,crit:0,mult:0,stress:10,fx:{mark:1}},
           {n:'Whisper of the Mire',look:'wave',from:[3,4],to:'allE',acc:85,crit:0,mult:.2,stress:8},
           {n:'Drowning Reeds',from:[2,3],to:[1,2],acc:88,crit:10,mult:.8,fx:{bleed:[2,3,70]}}]},
- shade:{name:'Mora',gloss:'the nightmare shade',img:'assets/e-shade.webp',back:3,hp:16,dmg:[4,7],spd:8,dodge:24,prot:0,crit:8,
+ shade:{name:'Mora',gloss:'the nightmare shade',img:'assets/e-shade.webp',back:3,hp:18,dmg:[4.6,8.1],spd:8,dodge:24,prot:0,crit:8,
   skills:[{n:'Chest-Pressing Dream',look:'orb',from:[3,4],to:[2,3,4],acc:92,crit:0,mult:.3,stress:12,fx:{debuff:{acc:-15},rounds:2}},
           {n:'Night Sweat',from:[2,3,4],to:[1,2,3],acc:88,crit:6,mult:.8,fx:{blight:[3,3,70]}}]},
  marionette:{name:'Carnival Puppet',img:'assets/e-marionette.webp',back:2,hp:20,dmg:[5,9],spd:6,dodge:12,prot:0,crit:10,
   skills:[{n:'Tugged Strings',look:'thread',from:[2,3],to:[2,3,4],acc:90,crit:0,mult:.5,fx:{pull:1}},
           {n:'Painted Fist',from:[1,2,3],to:[1,2],acc:88,crit:10,mult:1}]},
- dancer:{name:'Orloj Dancer',img:'assets/e-dancer.webp',back:2,hp:18,dmg:[4,8],spd:9,dodge:22,prot:0,crit:12,small:1,
+ dancer:{name:'Orloj Dancer',img:'assets/e-dancer.webp',back:2,hp:21,dmg:[4.6,9.2],spd:9,dodge:22,prot:0,crit:12,small:1,
   skills:[{n:'Striking Hour',from:[2,3,4],to:'allE',acc:84,crit:0,mult:.35},
           {n:'Midnight Chime',look:'wave',from:[3,4],to:[2,3,4],acc:90,crit:0,mult:0,stress:20,fx:{debuff:{dmg:-15},rounds:2}}]},
  knight:{name:'Blaník Knight',img:'assets/e-knight.webp',maxW:.8,back:0,hp:60,dmg:[9,16],spd:4,dodge:4,prot:35,crit:10,big:1,mini:1,stunRes:40,
@@ -91,7 +92,7 @@ const ENEMIES={
   skills:[{n:'Pickaxe Swing',from:[1,2],to:[1,2],acc:86,crit:12,mult:1.2},
           {n:'Cave-In',from:[1],to:'allE',acc:78,crit:4,mult:.45},
           {n:'Dead Man’s Lamp',look:'orb',from:[2,3],to:[1,2,3],acc:90,crit:0,mult:.2,stress:10,fx:{debuff:{acc:-15},rounds:2}}]},
- permonik:{name:'Permoník',gloss:'the knocker in the rock',img:'assets/e-permonik.webp',back:2,hp:20,dmg:[4,8],spd:8,dodge:14,prot:5,
+ permonik:{name:'Permoník',gloss:'the knocker in the rock',img:'assets/e-permonik.webp',back:2,hp:23,dmg:[4.6,9.2],spd:8,dodge:14,prot:5,
   crit:10,small:1,
   skills:[{n:'Little Pick',from:[1,2],to:[1,2],acc:92,crit:14,mult:1},
           {n:'Loose Stone',look:'stone',from:[2,3,4],to:[1,2,3,4],acc:86,crit:8,mult:.6,fx:{stun:25}},
@@ -111,7 +112,7 @@ const ENEMIES={
   skills:[{n:'Crushing Fist',from:[1,2],to:[1,2],acc:86,crit:8,mult:1.2},
           {n:'Mud Slam',from:[1,2],to:'allE',acc:78,crit:4,mult:.5},
           {n:'Sinking Mire',look:'glob',from:[1,2,3],to:[1,2,3],acc:88,crit:0,mult:.5,fx:{debuff:{dodge:-15},rounds:2}}]},
- spinner:{name:'Rime Spinner',img:'assets/e-spinner.webp',back:3,hp:22,dmg:[4,8],spd:6,dodge:14,prot:0,crit:8,
+ spinner:{name:'Rime Spinner',img:'assets/e-spinner.webp',back:3,hp:25,dmg:[4.6,9.2],spd:6,dodge:14,prot:0,crit:8,
   skills:[{n:'Frost Thread',look:'thread',from:[3,4],to:[1,2,3,4],acc:90,crit:0,mult:.4,fx:{debuff:{acc:-10},rounds:2}},
           {n:'Winter Whisper',look:'wave',from:[3,4],to:[2,3,4],acc:90,crit:0,mult:0,stress:14},
           {n:'Frostbite Touch',from:[2,3],to:[1,2,3],acc:86,crit:6,mult:.8,fx:{blight:[3,3,70]}}]}
@@ -127,6 +128,18 @@ const FOE_KINDS={
  drag:'vodnik marionette peddler ratcatcher herbwife'};                // throws a hero to the other end of the line
 /** Foes whose heavy blow falls on every rank, not only the front two. */
 const WIND_ALL=['miner','mold','cook','polednice'];
+/* A superior: one ordinary foe of a fight, a little stronger than its kind (TUNE.superior, supRise in js/combat-foes.js), under this name.
+   Who is not here never is one: the big foes, the bosses and the White Alpha. */
+/** @type {Record<string,string>} */
+const SUPERIORS={servant:'Head Servant',ghoul:'Elder Ghoul',hound:'Lead Hound',widow:'The Dowager',doll:'Queen Doll',leech:'Great Leech',
+ wolf:'Grey Stalker',footman:'Rime Captain',cook:'Elder Hag',gnawer:'Old Rampouch',bride:'Old Bludička',shade:'Elder Mora',
+ marionette:'Master Puppet',dancer:'First Dancer',mold:'Elder Matron',herbwife:'Elder Herbwife',polednice:'High Polednice',
+ peddler:'Master Peddler',vodnik:'Old Vodník',miner:'Frozen Foreman',permonik:'Old Permoník',ratcatcher:'Master Ratcatcher',
+ cert:'Old Čert',spinner:'Elder Spinner'};
+/** Superiors with a picture of their own (dev/make_superiors.py, dev/make_shades.py); the others are their kind's, bigger and darker. */
+const SUP_ART='wolf ghoul vodnik footman polednice widow shade spinner'.split(' ');
+/** The name of a foe's picture and shade: e-<name>.webp, shade-<name>.webp. */
+const foePic=(key,sup)=>sup&&SUP_ART.includes(key)?key+'-sup':key;
 /** What a foe does when no skill of its own works from where it stands. */
 const WEAK_BLOW={key:'Weak Blow',n:'Weak Blow',from:[1,2,3,4],to:[1,2],acc:86,crit:0,mult:.55};
 /** The big attacks as the log names them. */

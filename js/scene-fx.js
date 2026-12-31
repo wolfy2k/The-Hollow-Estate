@@ -37,7 +37,8 @@ const IMG={};
   ...['chest','sacks','tents','coach'].flatMap(n=>['v-camp-'+n,`v-camp-${n}-cold`]),'v-lands','v-wolf','v-rumour',
   ...UPGRADES.map(u=>u.img),'place-graveyard','hall-s',...Object.keys(CLASSES).map(c=>'pt-'+c),
   ...LOCATIONS.map(l=>l.art).filter(a=>a!=='title')].map(n=>`assets/${n}.webp`), // the title's painting is the loading screen's business
- ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
+ ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img),
+ ...SUP_ART.map(k=>`assets/e-${foePic(k,true)}.webp`)]
  .filter(src=>!PAINTERS[src]).forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;
   console.warn('Hollow Estate: missing asset',src);};IMG[src]=im;IMG_LEFT.add(src);}); // fetched by picturesAhead (js/village-ready.js)
 pkInstall(IMG); // runtime-drawn figures (scene-paint.js) answer for their old asset keys

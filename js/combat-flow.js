@@ -312,9 +312,10 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP;
  guideReset(); SFX.win(); const won=partyWins(); // a tip about fighting is stale now, and would hide the spoils
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(TUNE.ms.winSpoils);
+ const heart=supBeaten(C);
  const lesson=fightLesson(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
  EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*lesson; // XP on return: an easy fight for this party teaches little
- victorySpoils(room,wasRoadAmbush,lesson); updateHUD();
+ victorySpoils(room,wasRoadAmbush,lesson,heart); updateHUD();
  await won;
  const wasBoss=!wasRoadAmbush&&room.type==='boss'; if(wasBoss)EXP.objectiveDone=true; // saved: closing the game now loses nothing
  const held=wasBoss&&heroOf(mission()),freed=held?freedHero(held):null;
@@ -325,18 +326,19 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP;
  checkObjective(true);
  if(!EXP.objectiveDone)hint(walkOnHint()); }
 /** Everything a won fight gives, rolled together and shown as one total. */
-function victorySpoils(room,ambush,lesson){
+function victorySpoils(room,ambush,lesson,heart=''){
  let msg=gainLoot('loot',0,'fight');
  if(!ambush&&isExterior()&&room.threat===3)msg+=sureHeirlooms(TUNE.exterior.paths.hardHeirlooms);
- const more=!ambush&&isExterior()?TUNE.exterior.threat.bonusLoot[(room.threat||2)-1]:0;
+ const more=!ambush&&isExterior()?TUNE.exterior.threat.bonusLoot[(room.threat||2)-1]+(heart?TUNE.superior.loot:0):0;
  for(let k=0;k<more;k++)msg+=' '+gainLoot('lootSmall',0,'fight');
  if(lesson<.5)msg+=` ${Tx('(an easy fight for this party: it taught them little)')}`;
  if(Math.random()<TUNE.expedition.victoryHeirloomChance*(EXP.locScale?TUNE.locations.heirloomMult:1))msg+=' '+gainLoot('heirloom');
  if(Math.random()<TUNE.expedition.victoryTrinketChance)msg+=' '+gainLoot('trinket');
  if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){ gainRelic();
   msg+=` ${Tx('A relic pried from cold fingers.')}`; }
+ if(heart)msg+=' '+heart;
  expLog(Tx('Victory. Spoils: {msg}',{msg})); const bet=wagerWin(ambush||!isExterior()?0:room.threat||2);
- showGain(bet?Tx('Victory, and the wager is won'):ambush?Tx('Road cleared'):Tx('Victory'),gainTake()); }
+ showGain(bet?Tx('Victory, and the wager is won'):ambush?Tx('Road cleared'):Tx('Victory'),gainTake(),{story:heart}); }
 async function combatWipe(){ const C=EXP.combat,s=scene();
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  showEvent(Tx('The party is lost'),'',{icon:'skull',bad:true}); SFX.death();

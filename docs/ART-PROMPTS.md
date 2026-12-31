@@ -1,6 +1,6 @@
 # Prompts for new paintings
 
-Every picture the game needs is painted. This file is for the **next** one: what works with Gemini (or Muse), so a new place, foe or person fits the rest.
+Every picture the game needs is painted (only 16 superiors still look like their kind). This file is for the **next** one: what works with Gemini (or Muse), so a new place, foe or person fits the rest.
 The exact prompts of the pictures already in the game are in the git history (`git show 19357386:docs/ART-PROMPTS-PEOPLE.md`; also `-PRISONS`, `-SCENES`, `-SUMMIT`, `-GROWTH`, `-WORKSITES`, `-ICON`).
 A hero who walks is made from a parts sheet instead: `docs/PARTS-SHEET.md`.
 
@@ -31,9 +31,10 @@ Fix lines: "The snow melts into the white background. Paint it darker blue-grey 
 ## A foe
 ```
 A single full-body enemy, portrait 2:3 (an animal: landscape 3:2). [Name], [what it is, from which tale or place]. [Build compared to a man]. [Head and face, and the ONE glowing accent, if any]. [Clothes, fur or hide: how worn or frozen]. [What it holds, in which hand].
-Facing LEFT in a three-quarter view, STANDING STILL with both feet on one ground line, never in mid-step. Lit from the upper left. Complete from head to feet, filling about 85 % of the height. [Mood in three words]. Not [what it must not look like].
+Seen from the SIDE, in profile, facing LEFT: chest, knees and toes point left, only one eye is visible, it looks at its opponent and not at us. STANDING STILL with both feet on one ground line, never in mid-step. Lit from the upper left. Complete from head to feet, filling about 85 % of the height. [Mood in three words]. Not [what it must not look like].
 ```
-Foes stand in a fight: the first Krakonoš strode and had to be painted again. Squint at the picture: it must read as a silhouette. Then: `docs/DESIGN-FOES.md`, "A new foe", and `docs/FIGURES.md`.
+Foes stand in a fight, side-on (owner 2026-12-31): the first Krakonoš strode, the first superiors faced the player, and both had to be painted again. Never write "three-quarter" for a foe.
+The superiors not painted yet: `docs/ART-PROMPTS-SUPERIORS.md`. Squint at the picture: it must read as a silhouette. Then: `docs/DESIGN-FOES.md`, "A new foe", and `docs/FIGURES.md`.
 
 ## A person on the road
 Painted like the **heroes** (clear outline, worn colours), never like the foes (black rags, teal glow). One picture each, 640x900, they only stand.

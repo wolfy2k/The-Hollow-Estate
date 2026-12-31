@@ -80,8 +80,8 @@ const GEN = {
     const fx = s => Object.entries(s.fx || {}).filter(([k]) => k !== 'rounds').map(([k, v]) => k === 'bleed' || k === 'blight' ? `${k} ${v[0]} for ${v[1]} (${v[2]}%)`
       : k === 'debuff' ? `${w.run(`modsText(${JSON.stringify(v)})`)} for ${s.fx.rounds || 2}` : k === 'stun' ? `stun ${v}%` : k === 'mark' ? 'marks'
         : k === 'moveSelf' ? `moves ${v < 0 ? 'forward' : 'back'} ${Math.abs(v)}` : k === 'healSelf' ? `heals itself ${v}` : `${k} ${v}`);
-    return table(['Foe', 'HP', 'Damage', 'Speed', 'Dodge', 'Prot.', 'Crit', 'Stun res.', 'Big attack', 'Where', 'Skills (from › at ranks)'], Object.entries(get('ENEMIES')).map(([k, e]) =>
-      [`${e.name} \`${k}\``, e.hp, e.dmg.join('–'), e.spd, e.dodge, e.prot, e.crit, e.stunRes || 0, kindOf[k] ? kinds[kindOf[k]] + (all.includes(k) ? ' at all' : '') : '–', where(k),
+    return table(['Foe', 'As a superior', 'HP', 'Damage', 'Speed', 'Dodge', 'Prot.', 'Crit', 'Stun res.', 'Big attack', 'Where', 'Skills (from › at ranks)'], Object.entries(get('ENEMIES')).map(([k, e]) =>
+      [`${e.name} \`${k}\``, get('SUPERIORS')[k] || '–', e.hp, e.dmg.join('–'), e.spd, e.dodge, e.prot, e.crit, e.stunRes || 0, kindOf[k] ? kinds[kindOf[k]] + (all.includes(k) ? ' at all' : '') : '–', where(k),
         e.skills.map(s => `**${s.n}** ${span(s.from)} › ${typeof s.to === 'string' ? to[s.to] : span(s.to)}: ${[`x${s.mult}`, ...(s.stress ? [`stress ${s.stress}`] : []), ...fx(s)].join(', ')}`).join('; ')]));
   },
   /** Quirks, moods and trinkets with what they do. */

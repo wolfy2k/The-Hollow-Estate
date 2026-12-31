@@ -40,7 +40,7 @@ function pressWarm(){ if(PGL.off||PSLOT.size)return true;
 function pressHere(src){ const P=PAINTERS[src]; if(!pressOn()||!P&&!pressPicture(src))return true;
  const J=PATLAS.get(P?pressName(src):src); return !!(J&&J.t); }
 /** Until these foes are painted, five seconds at most: on a slow phone nobody strikes before he is seen. */
-async function pressWait(foes){ const t0=performance.now(),here=u=>pressHere(`assets/e-${u.key}.webp`);
+async function pressWait(foes){ const t0=performance.now(),here=u=>pressHere(u.img);
  while(EXP&&!foes.every(here)&&performance.now()-t0<5000)await gsleep(40); }
 /** The GPU context or the browser's canvases were lost: everything is drawn again on next use. */
 function pressLost(){ PATLAS.clear(); PRESS.lay++; _pressSeen=null; }
@@ -131,7 +131,7 @@ function pressLook(o){ const dim=!!o.dim; return {glow:dim?PCOL['']:pressCol(o.g
  cool:pressCol(o.rimCool||'rgba(140,205,255,.5)'),dir:[Math.sign(o.rimDX||0),Math.sign(o.rimDY||0)],
  hue:pressHue(o.tint?Math.round(o.tint/7)*7:0),
  spot:o.spot?o.spot.c:PCOL[''],spotAt:o.spot?o.spot.at:[0,0,1],
- dim:dim?1:0,down:o.down?1:0,flash:o.flash>0?Math.ceil(o.flash*12)/12:0}; }
+ dim:dim?1:0,sup:o.sup?1:0,down:o.down?1:0,flash:o.flash>0?Math.ceil(o.flash*12)/12:0}; }
 /** Phase steps a pose is rounded to, so a figure is pressed again only when it visibly moved. */
 const PRESS_STEPS={idle:90,hit:40,run:64,go:128,win:150,spent:150,strike:180};
 /** Figure `src` in the pose and look of drawSprite options o: its place on the sheet {c, x,y,w,H, FH, pad, cast} (drawPic).
@@ -140,7 +140,7 @@ const PRESS_STEPS={idle:90,hit:40,run:64,go:128,win:150,spent:150,strike:180};
 function pressFigure(src,o,h){ if(!pressOn())return null; const P=PAINTERS[src]||pressPicture(src); if(!P)return null;
  const fh=pressFH(h,!!P.S),id=o.slot||src; let s=PSLOT.get(id); if(!s)PSLOT.set(id,s={sig:'',fig:null});
  const pose=P.S&&o.pose||null,kind=pose?Object.keys(pose)[0]:'',at=pose?Math.round(pose[kind]*PRESS_STEPS[kind])/PRESS_STEPS[kind]:0;
- const down=o.down&&!(o.flash>0),look=[src,fh,o.rimWarm,o.rimCool,o.rimDX,o.rimDY,o.glow,o.tint?Math.round(o.tint/7):0,o.dim,down,
+ const down=o.down&&!(o.flash>0),look=[src,fh,o.rimWarm,o.rimCool,o.rimDX,o.rimDY,o.glow,o.tint?Math.round(o.tint/7):0,o.dim,o.sup,down,
   o.flash>0?Math.ceil(o.flash*12):0].join('|');
  const lit=o.spot?o.spot.c.join()+o.spot.at.join():''; // a passing light waits for the figure's turn: it changes every frame
  const on=pose&&pose.on||null,legs=on?[on.run,on.go,on.part,on.w].map(v=>v==null?'':Math.round(v*64)).join():''; // legs under a strike

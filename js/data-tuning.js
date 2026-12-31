@@ -39,6 +39,10 @@ const TUNE={
  // from = the camp level at which each kind begins; windFront / windAll / hunt / dreadDmg / drag = damage of the blow (x a weapon hit)
  omen:{chance:.4, from:{wind:1,hunt:3,drag:6,dread:12}, acc:112, crit:4,
   windFront:1.6, windAll:.95, hunt:2.6, huntAt:.75, dread:34, dreadDmg:.4, dreadAt:35, drag:1.3, dragStress:8},
+ // superiors: one ordinary foe of a fight stands out (supRise, js/combat-foes.js; not in a boss's room, nor in the Fit word). chance =
+ // [at camp 0, from camp `full` on], none before camp `from`; omen = its chance of a shadow (others: omen.chance); a won fight against
+ // one gives every hero `heal` of max HP and `calm` stress back and, on the road, `loot` more small finds of gold
+ superior:{from:3, full:20, chance:[.1,.5], hp:1.3, dmg:1.15, size:1.12, omen:.8, heal:.2, calm:8, loot:3},
  stress:{
   max:200, resolve:100, heartDrop:170,
   strained:50, near:70,    // the village's words for stress: "strained" from here, "near breaking" from there (labels, board, embark)

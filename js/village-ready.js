@@ -36,7 +36,7 @@ function whenVillage(f){ if(VREADY.on)VREADY.then.push(f); else f(); }
  *  before it could be seen. True: the lantern is up, `then` is called once they are here (or do not come). */
 function roadWait(then){ const X=G.expedition; if(VREADY_DEV||!X||X.over||VREADY.tried)return false;
  const need=[...X.party.map(heroById).filter(Boolean).map(h=>CLASSES[h.cls].img),
-  ...(X.combatState?X.combatState.enemies:[]).map(e=>`assets/e-${e.key}.webp`)];
+  ...(X.combatState?X.combatState.enemies:[]).map(e=>`assets/e-${foePic(e.key,e.sup)}.webp`)];
  const paint=AHEAD.q.filter(j=>j.key==='press'||need.includes(j.key.slice(7))); // what savedAhead has not come to yet
  const left=()=>need.filter(src=>!lookHere(src)).length; if(!left()&&!paint.length)return false; need.forEach(lookFetch);
  waitLit(need.length+1,left,()=>lineDone(paint,VREADY.slice),()=>{ VREADY.tried=true; then(); }); return true; }

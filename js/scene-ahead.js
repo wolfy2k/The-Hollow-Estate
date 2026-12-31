@@ -89,9 +89,9 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  aheadJob('burn',()=>!!burnField()); aheadJob('spells',fxAheadStep);
  aheadJob('summary',()=>{ summaryArtAhead(); return true; }); if(ext)extCountryAhead();
  const foes=new Set(rooms.filter(r=>r.id!==EXP.room||!r.cleared).flatMap(foePool));
- if(EXP.combatState)for(const e of EXP.combatState.enemies)foes.add(e.key); // a fight broken off by closing the game
- for(const k of [...foes].slice(0,PRESS_KEEP-4)){ const {big,small}=ENEMIES[k];
-  pressAhead(`assets/e-${k}.webp`,()=>pressFH(UH({side:'enemy',key:k,big,small}),false)); }
+ if(EXP.combatState)for(const e of EXP.combatState.enemies)foes.add(foePic(e.key,e.sup)); // a fight broken off by closing the game
+ for(const k of [...foes].slice(0,PRESS_KEEP-4)){ const key=k.replace('-sup',''),{big,small}=ENEMIES[key];
+  pressAhead(`assets/e-${k}.webp`,()=>pressFH(UH({side:'enemy',key,big,small,sup:k!==key}),false)); }
  if(ext)EXP.map.rooms.forEach(r=>{ if(r.who&&!r.visited)personPic(r.who); });
  if(ext&&!leg)roadMapAhead(); else if(!ext)planMapAhead(); }
 /** Jobs for a stage that is not there yet: `line` lines them up, and each of them sees the game as `there` [G, EXP, screen] for that
