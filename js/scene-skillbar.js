@@ -7,13 +7,13 @@
 function curioOdds(table){ const odd=table.filter(o=>o[0]==='quirk').reduce((a,o)=>a+o[1]/2,0),good=['loot','lootSmall','heirloom','trinket','heal','stressHeal'];
  const gp=table.filter(o=>good.includes(o[0])).reduce((a,o)=>a+o[1],odd);
  const bp=table.filter(o=>['trap','hurt','stress','disease'].includes(o[0])).reduce((a,o)=>a+o[1],odd);
- const word=p=>p>=.95?Tx('certain'):p>=.7?Tx('likely'):p>=.45?Tx('even odds'):p>=.2?Tx('possible'):Tx('unlikely');
+ const word=p=>p>=.95?Tx('certain'):p>=.7?Tx('likely'):p>=.45?Tx('even odds'):p>=.2?Tx('possible'):p>0?Tx('unlikely'):Tx('none');
  return [word(gp),word(bp)]; }
 /** One curio choice as a card: the medallion shows what you reach in with, the two lines what it may bring. */
 function curioCard(o){ const [gp,bp]=curioOdds(o.table),fire=o.table[0][0]==='beacon';
  const [good,bad]=fire?beaconWords(o.a1==='true'):[Tx('Reward {gp}',{gp}),Tx('Harm {bp}',{bp})];
  return actCard({...o,cls:'curio-btn '+(o.cls||''),title:`${good} · ${bad}`,
-  sub:`<span class="od-good">${good}</span><span class="${fire&&o.a1==='true'?'od-good':'od-bad'}">${bad}</span>`}); }
+  sub:`<span class="od-good">${good}</span><span class="${fire?o.a1==='true'?'od-good':'od-bad':bp===Tx('none')?'od-good':'od-bad'}">${bad}</span>`}); }
 /** A weather cross is no gamble: it always catches, and the choice is who pays for the fire (lightBeacon). */
 function beaconWords(oil){ return [Tx('Lights the beacon'),oil?Tx('Lantern keeps its light')
  :beaconPrice()>0?Tx('Lantern −{n} light',{n:beaconPrice()}):Tx('The lantern is out')]; }

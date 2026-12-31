@@ -137,16 +137,6 @@
    "harpoon"
   ]
  },
- "e-ghoul": {
-  "src": "e-ghoul.webp",
-  "k": 40,
-  "eps": 1.0,
-  "parts": [
-   {
-    "name": "body"
-   }
-  ]
- },
  "cantor": {
   "layers": "parts/cantor",
   "res": 2,

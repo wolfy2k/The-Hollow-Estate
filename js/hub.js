@@ -188,7 +188,7 @@ function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective
 /** When the next notice is pinned, spoiler-free ('' when every notice is up). */
 function questNextLine(){ const q=G.quests,next=nextTimedQuest();
  if(next){ const n=Math.max(1,questTune(next.l).perReveal-q.sinceReveal);
-  return Txn(n,'Next notice after {n} more expedition.','Next notice after {n} more expeditions.'); }
+  return Txn(n,'Next notice after {n} more completed expedition.','Next notice after {n} more completed expeditions.'); }
  const l=questLocations().find(x=>questSchedule(x).some(e=>e.how==='boss'&&!q.revealed.includes(e.id))); if(!l)return '';
  const n=Math.max(0,questTune(l).bossEstateDone-questDoneAt(l));
  return n?Txn(n,'One last notice waits: {n} more quest at {place}.','One last notice waits: {n} more quests at {place}.',{place:l.n.replace(/^The /,'the ')}):

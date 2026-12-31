@@ -66,9 +66,9 @@ function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  if(!u||u.side!=='hero'||C.phase!=='player'||!combatProvs(u,C).some(([k])=>k===kind))return;
  const kb=!!document.activeElement&&!!document.activeElement.closest('#action-bar');
  C.provUsed=true; recDeed('i',kind); if(kind!=='oil')EXP.prov[kind]--; // pourOil takes its own
- if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
+ if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4)); // no healing skill: nobody's bonus counts
   floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
- if(kind==='antivenom'){delete u.dots.blight;const a=healUnit(u,RI(2,4),u);
+ if(kind==='antivenom'){delete u.dots.blight;const a=healUnit(u,RI(2,4));
   floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
  if(kind==='oil'){const gain=pourOil();
   floater(u.x,fy(u,64),Tx('+{gain} light',{gain}),'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}

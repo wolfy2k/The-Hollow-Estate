@@ -161,8 +161,6 @@ pkHero('hussite',{pad:30,run:1,chest:.5,
   {n:'skirt',k:'pelvis',top:300,span:165,follow:.4},{n:'chain',k:'pend',piv:[229,436],pend:.1,rock:{amp:.035}},
   {n:'keg',k:'rigid',chest:1},{n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},
   {n:'arm_u',k:'rigid',chest:1,rock:{amp:.035}},{n:'arm_f',k:'rigid',chest:1,rock:{amp:.035}}]});
-/* Enemies stand still in their painted pose (the idle sway moves them); each needs assets/fig/e-<key>.js. */
-['ghoul'].forEach(k=>pkStill(`assets/e-${k}.webp`,'e-'+k));
 /* The Ember Zealot (dev/parts/zealot-parts.json): the staff and the arm holding it are one rigid piece, both halves of
    the long robe hang in front of the legs and follow the leading thigh (lead), so only the shoes step out under the hem;
    the lowered arm swings. */

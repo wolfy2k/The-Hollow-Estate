@@ -180,7 +180,50 @@
     return !strip || 'Build says the same thing in the dock and in a strip';
   }
 
+  /** What a text promises is what happens: the notice countdown counts only the expeditions it names, the family's eldest is no worse than told. */
+  async function promiseCheck() {
+    await toVillage({ best: '6', estate: '1', freeze: '1' }); const left = () => +(/after (\d+) more completed/.exec(questNextLine()) || [])[1];
+    const q = G.quests, a = left(); if (!(a > 0)) return 'the countdown: ' + questNextLine();
+    for (const [won, back, want] of /** @type {[boolean, boolean, number][]} */([[false, true, a], [true, false, a > 1 ? a - 1 : 0]])) {
+      const m = MISSIONS.find(x => x.id === 'short'); finishRewardsOf(m, won, back); const now = left(), posted = !q.sinceReveal;
+      if (want ? now !== want : !posted) return `${won ? 'a won' : 'a given up'} quest: ${a} → ${now}`; }
+    const top = G.roster[0]; top.level = 4; visitCome('family'); G.store.food = 9; const o = visitOpts().find(x => x.id === 'take');
+    const said1 = +(/Level (\d)/.exec(JSON.stringify(o.fx)) || [])[1], n = G.roster.length; visitDo('take'); G.roster.forEach(h => { h.level = 0; });
+    while (visitData().heir > G.week) G.week++; visitHeir(); const h = G.roster[n];
+    return (!!h && h.level + 1 === said1) || `the eldest was promised at Level ${said1} and came at ${h && h.level + 1}`;
+  }
+  /** Only the count of quests: what finishExpedition does with it. */
+  const finishRewardsOf = (m, won, back) => { EXP = /** @type {any} */({ mode: 'interior', missionId: m.id, gold: 0, crests: 0, busts: 0, loot: [], party: [], map: { rooms: [] } });
+    finishRewards(m, false, won && !back); EXP = null; };
+  /** In the open: what Dim leaves off the signposts, what a supply spares at a curio, what the surgeon does to the nerves, what hunger takes. */
+  async function promiseRoadCheck() {
+    await toExterior({ camp: '2' }); const foe = { type: 'battle', threat: 3 }, dim = signVeil(foe, { lbl: 'Hard foes · Brutal · 90g' }, 2);
+    if (dim.lbl !== 'Hard foes') return 'at Dim a signpost says ' + dim.lbl;
+    if (/how hard/.test(torchEffects(2).map(e => e[0]).join())) return 'Dim says it hides how hard the foes are, and shows it';
+    for (const c of [...CURIOS, ...EXT_CURIOS]) for (const t of [c.bare, c.withItem].filter(Boolean)) { if (t[0][0] === 'beacon') continue;
+      const never = !t.some(o => ['trap', 'hurt', 'stress', 'disease', 'quirk'].includes(o[0])); if (never !== (curioOdds(t)[1] === 'none')) return `${c.n}: harm ${curioOdds(t)[1]}`; }
+    const h = partyHeroes()[1]; for (const [i, lv] of [[0, 0], [1, 5]]) { h.level = lv; h.hp = 5; h.stress = 10; const o = surgeonOpts(h, TUNE.people.surgeon)[i], n = +/\d+/.exec(o.fx.find(f => /stress/.test(f[1]))[1])[0];
+      EXP.gold = 9999; o.run(); if (h.stress !== 10 + n) return `the surgeon says ${n} stress and gives ${h.stress - 10}`; }
+    return true;
+  }
+  async function hungerCheck() {
+    const T = TUNE.expedition, was = [T.trapChance, T.hungerMax]; await DEV.toExplore(); hideGuide();
+    try { [T.trapChance, T.hungerMax] = [0, 1]; for (const food of [2, 0]) { const id = EXP.map.adj[EXP.room][0]; EXP.torch = 100; EXP.prov.food = food; partyHeroes().forEach(h => { h.level = 0; h.quirks = []; h.trinkets = []; h.hp = 20; h.stress = 0; });
+      MSG.events.length = 0; await corridorEvent(id, true); const say = MSG.events.map(e => e.html).join(' '), h = partyHeroes()[0], n = (/\+(\d+) stress/.exec(say) || [])[1];
+      if (!/Hunger/.test(say)) return 'hunger does not say its name: ' + say; if (food ? EXP.prov.food !== food - 1 || h.hp !== 20 : h.hp !== 17 || h.stress !== +n) return `hunger with ${food} rations: ${h.hp} HP, ${h.stress} stress; ${say}`; } }
+    finally { [T.trapChance, T.hungerMax] = was; }
+    return true;
+  }
+  /** A bandage heals what it says, whoever ties it. */
+  async function bandageCheck() {
+    await toCombat({ cls: 'nun,cantor,witch,knight' }); await waitFor(() => { const u = activeUnit(); return EXP.combat && EXP.combat.phase === 'player' && !!u && u.side === 'hero'; }, 8000);
+    const u = activeUnit(); u.hero.skill = 7; for (let i = 0; i < 60; i++) for (const k of ['bandage', 'antivenom']) { EXP.combat.provUsed = false; EXP.prov[k] = 1; EXP.prov[k === 'bandage' ? 'antivenom' : 'bandage'] = 0; u.hp = 5; combatProv(k);
+      if (u.hp < 7 || u.hp > 9) return `${k}: says 2–4 HP, heals ${u.hp - 5}`; }
+    return true;
+  }
+
   async function villageSame(step) {
+    await step('same: the notice countdown and the family’s promise come true as told', promiseCheck);
     await step('same: what you cannot pay says how much gold is missing, on every page', shortCheck);
     await step('same: nothing sends you to upgrade a house at its last level', limitCheck);
     await step('same: a quest and a hero’s training read alike wherever they are shown', oneThingCheck);
@@ -195,9 +238,12 @@
   }
   async function roadSame(step) {
     await step('same: Esc and Back close the same things on an expedition', roadCloseCheck);
+    await step('same: Dim light, curio odds and the surgeon do what they say', promiseRoadCheck);
+    await step('same: hunger says what it takes', hungerCheck);
   }
   async function fightSame(step) {
     await step('same: a bonus lasts as many rounds on the card and the plate as its skill says', roundsCheck);
+    await step('same: a bandage and antivenom heal the HP they say, whoever uses them', bandageCheck);
     await step('same: a skill out of its rank says why and leaves the moves in reach', wrongRankCheck);
   }
   Object.assign(DEV, { villageSame, roadSame, fightSame });

@@ -343,7 +343,7 @@ interface BuildJob { id: string; up?: boolean; x?: number; y?: number; plot?: nu
 
 /** Visits (js/village-visit.js). now: who waits (k = VISITORS key), `told` once the village announced them, and what came with them.
     seen: who has been here this round, last: week of the last visit. Favours: job = the next paid job stands at once / is cheaper,
-    mass, smith = the week they count in, heir = the week the family's eldest arrives, gift = weapon level for the next recruit,
+    mass, smith = the week they count in, heir = the week the family's eldest arrives, heirLv = the level they were promised with (0-based), gift = weapon level for the next recruit,
     came = id of the eldest who has just joined, until the village has said so. */
 interface VisitState {
   now?: { k: string; told?: boolean; goods?: Record<string, number>; wares?: string[]; fallen?: string; weapon?: number; gear?: number; /** Death's or the tax collector's price, named as they came */ price?: number; /** What Death asks for, and which house or hero */ ask?: string; want?: string; quest?: string };
@@ -351,7 +351,7 @@ interface VisitState {
   /** The first week the hunter / the tax collector may come again. */ hunter?: number; tax?: number;
   /** The hunter's bet: a new camp by this week. */ hunt?: { until: number; camp: number }; /** A bet that is over, until the village has told it. */ bet?: { won: boolean; trinket?: string };
   /** The quartermaster's stores: the last week they are open, and up to which +level gear is cheaper. */ help?: { until: number; gear: number };
-  seen: string[]; last: number; job?: 'now' | 'cheap'; mass?: number; smith?: number; heir?: number; gift?: number; came?: string;
+  seen: string[]; last: number; job?: 'now' | 'cheap'; mass?: number; smith?: number; heir?: number; heirLv?: number; gift?: number; came?: string;
 }
 interface VisitRow { arg: string; hero?: Hero; t?: string; d?: string; after?: number; xp?: number; btn: string; why?: string }
 interface VisitOpt { id: string; t: string; fx: string[][]; why?: string; run: (arg?: any) => string; ask?: string; rows?: () => VisitRow[] }

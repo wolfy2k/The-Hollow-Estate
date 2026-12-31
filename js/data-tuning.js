@@ -134,7 +134,7 @@ const TUNE={
  },
  quests:{
   initial:2,               // estate quests posted the moment the estate is discovered
-  perReveal:2,             // finished expeditions (any kind) per newly posted quest
+  perReveal:2,             // completed expeditions (road or quest; not a retreat) per newly posted quest
   bossEstateDone:3,         // completed estate missions needed (besides all quests posted) to open the Steward
   // heirlooms for the FIRST clear of each location mission (repeats pay gold only); a location may override with `firstClear`
   // a REPEAT of the bigger missions pays one heirloom again (a location may override with `repeatClear`)

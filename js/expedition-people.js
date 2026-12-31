@@ -70,10 +70,10 @@ function worstHurt(){ return partyHeroes().filter(h=>h.hp<maxHp(h)*TUNE.people.s
 function surgeonOpts(h,T){ const x=peoplePrice(T.gold),left=maxHp(h)-h.hp,half=Math.ceil(left*T.practice),who=heroT(h);
  const treat=(n,stress)=>{ h.hp+=n; addStress(h,stress,'the surgeon'); SFX.heal(); };
  return [{t:Tx('Let him treat {h}',who),fx:[['+',Tx('{h} is healed fully: {x} HP',{...who,x:fromTo(h.hp,maxHp(h))})],peopleGold(x),
-   ['-',Tx('The patient takes {n} stress',{n:T.stress})]],why:peopleShort(x),
+   ['-',Tx('The patient takes {n} stress',{n:stressFelt(h,T.stress)})]],why:peopleShort(x),
    run:()=>{ EXP.gold-=x; treat(left,T.stress); return Tx('{h} is whole again, and would rather not talk about it.',who); }},
   {alt:true,t:Tx('Let him practise on {h}',who),fx:[['+',Tx('{h} heals half of the wounds: {x} HP',{...who,x:fromTo(h.hp,h.hp+half)})],
-   ['-',Tx('The patient takes {n} stress',{n:T.practiceStress})]],
+   ['-',Tx('The patient takes {n} stress',{n:stressFelt(h,T.practiceStress)})]],
    run:()=>{ treat(half,T.practiceStress); return Tx('“Interesting,” he says, far too often.'); }}]; }
 /** He always sells a bandage as well, for later (`side`: it does not hide what he does for who cannot pay for the cure). */
 function surgeonSale(x){ const have=EXP.prov.bandage||0;

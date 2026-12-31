@@ -7,7 +7,7 @@ has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DO
 `assets/pt-*.webp`: run `python dev/make_portraits.py` after a new or repainted hero.
 
 Done: all 12 heroes (**knight, alchemist, hunter, cantor, harpooner, pilgrim, nun, zealot, reaver, witch, warden, hussite**);
-enemy **ghoul** (servant, hound, doll and leech were traced too, until their new paintings of 2026-12-31: like all other foes they are shown as painted, `assets/e-<key>.webp`). The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
+no enemies (servant, ghoul, hound, doll and leech were traced too, until their new paintings of 2026-12-31: like all foes they are shown as painted, `assets/e-<key>.webp`). The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
 the rig draws every walk. New characters (enemies next): `docs/PARTS-SHEET.md`.
 
 ## Pipeline (a hero)
@@ -69,7 +69,7 @@ Enemies: `{"src": "e-x.webp", "parts": [{"name": "body"}]}` (a small coloured de
 the title by `figFetch(F)`; a new figure needs such a tag, `check` says so. Until `figHere(F)` a figure is not drawn; if its file never comes, the painting is
 shown instead (`figGone`). A dev session has them all from the start. Then come `js/scene-paint.js` (decoder, renderer, registry),
 `js/scene-paint-rig.js` (walk rig) and `js/scene-paint-heroes.js` (which figures, rig specs). Each figure is
-registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.webp`, `assets/e-ghoul.webp`);
+registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.webp`);
 `pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read: for portraits, and for the figure on stage where there is no WebGL2.
 
 On stage nothing is baked: `drawSprite` asks the **figure press** (`js/scene-press.js`, GPU half `js/scene-press-gl.js`). The parts of a figure are drawn once from their
