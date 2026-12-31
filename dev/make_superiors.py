@@ -10,7 +10,7 @@ from scipy import ndimage as ndi
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SOFT = {'widow', 'shade', 'spinner'}                 # mist, smoke, threads: half transparent
-SPECKS = {'wolf': .55, 'ghoul': 1, 'polednice': .75, 'footman': .5}  # white is a speck only below this share of the height (else .3)
+SPECKS = {'wolf': .55, 'ghoul': 1, 'footman': .5}  # white is a speck only below this share of the height (else .3)
 TONE = {'polednice': .72, 'ghoul': .78, 'wolf': .8}  # brightness (else .86)
 
 

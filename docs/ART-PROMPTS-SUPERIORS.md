@@ -1,6 +1,6 @@
 # Gemini prompts: the superiors
 
-**Owner, 2026-12-31: the first painting faces the player too much; foes stand side-on, looking at the heroes.** The redo below ("Side view") is with the owner. For any new foe ask for a side view in profile, never "three-quarter".
+**Foes stand side-on, looking at the heroes** (owner, 2026-12-31: the first painting faced the player too much). For any new foe ask for a side view in profile, never "three-quarter". In the game is the second painting ("Side view" below).
 
 **The eight of `superiors.png` are painted and in the game (2026-12-31)**; kept for a redo and as the pattern for the rest. `9. Lead Hound` and `10. Old Bludička` are not painted.
 
