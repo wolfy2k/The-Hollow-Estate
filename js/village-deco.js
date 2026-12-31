@@ -61,44 +61,48 @@ function villagePaths(houses,portrait){
  const doors=[],chains=[],owners=[],branches=[],aprons=[];
  if(!src.length)return {occ,cells,doors,src,chains,owners,branches,aprons};
  const g=src[0],gd=id=>Math.hypot(houses[id][0]+vSize(id)[0]/2-g[0],houses[id][1]+vSize(id)[1]/2-g[1]);
- for(const id of Object.keys(houses).sort((a,b)=>gd(a)-gd(b)||(a<b?-1:1))){ const [x,y]=houses[id],fx=vDoorX(id),[sw]=vSize(id);
+ for(const id of Object.keys(houses).sort((a,b)=>gd(a)-gd(b)||(a<b?-1:1))){ const [x,y]=houses[id],fx=vDoorX(id),[sw,sh]=vSize(id);
   const starts=(sw===1?[[x,y+1,0],[x-1,y,2.5],[x+1,y,2.5],[x,y-1,6]]
    :[[x,y+2,fx<=.5?0:.24],[x+1,y+2,fx>=.5?0:.24],[x-1,y+1,2.5],[x+2,y+1,2.5],[x-1,y,3],[x+2,y,3],[x,y-1,6],[x+1,y-1,6]])
    .filter(([a,b])=>free(a,b)).map(([a,b,c])=>({x:a,y:b,c,k:a+','+b}));
   const path=starts.length?vLaneTo(starts,net,free,occ):null; if(!path)continue;
   for(let i=0;i<path.length-1;i++){ net.set(path[i],path[i+1]); cells.add(path[i]); }
   const door=path[0],[dx,dy]=door.split(',').map(Number); doors.push(door);
-  // meet the house at its painted doorway (VDOOR_X), or front corner when entering from a side
-  const side=dx<x||dx>x+1,back=dy<y,gx=(x+2*fx-.5).toFixed(2);
-  const step=side?(dx<x?x-.36:x+1.36)+','+(y+1.38):gx+','+(back?y-.22:y+1.26);
-  if(!back&&!side)aprons.push([VMARGIN+x+2*fx,VMARGIN+y+1.78]);
+  // meet the house at its painted doorway (VDOOR_X), or its side when there is no way to the front: the lane ends under the picture
+  const side=dx<x||dx>=x+sw,back=dy<y,gx=(x+sw*fx-.5).toFixed(2);
+  const step=side?(dx<x?x-.3:x+sw-.7).toFixed(2)+','+(y+sh-.9).toFixed(2):gx+','+(back?y-.22:y+sh-.74).toFixed(2);
+  if(!back&&!side)aprons.push([VMARGIN+x+sw*fx,VMARGIN+y+sh-.22]);
   const j=path[path.length-1],up=net.get(j);
   branches.push({keys:[step,...path,...(up?[up]:[])],root:!up});
   const ch=[step,...path]; for(let k=up;k;k=net.get(k))ch.push(k); chains.push(ch); owners.push(id); }
  doors.forEach(k=>cells.add(k));
  return {occ,cells,doors,src,chains,owners,branches,aprons}; }
+/** The free cells of the village, each with its own fixed rank and dice: the lowest is served first. */
+function vFreeCells(P,seed){ const out=[];
+ for(let y=0;y<VGRID;y++)for(let x=0;x<VGRID;x++){ const k=x+','+y; if(P.occ.has(k)||P.cells.has(k))continue;
+  const rnd=villageRng(villageHash(seed+k)); out.push({x,y,k,r:rnd(),rnd}); }
+ return out.sort((a,b)=>a.r-b.r); }
+const vNextTo=(c,set,nb=V_NB)=>nb.some(([dx,dy])=>set.has((c.x+dx)+','+(c.y+dy)));
+/** The cells for all the lamps a Town has, by the lanes and well apart; never the well's. */
+function vLampCells(cand,P,well){ const at=/** @type {number[][]} */([]),out=new Set();
+ for(const c of cand)if(at.length<VSTYLE.stage[2].lamps&&c.k!==well&&vNextTo(c,P.cells)&&at.every(l=>Math.hypot(l[0]-c.x,l[1]-c.y)>=2.2)){
+  at.push([c.x+.5,c.y+.62]); out.add(c.k); }
+ return out; }
 /** What always stands in the village: lamps, the well, a few trees, yard walls and very few props, {t,x,y,...} in cell units
  *  (grid-local). STATIC (owner): every free cell has its own fixed rank and looks, so another house or upgrade only adds things and
  *  moves nothing that is not in its way. What changes from week to week is in village-weekly.js. */
 function villageDecor(houses,portrait,rich,seed){
- const P=villagePaths(houses,portrait),out=[],used=new Set(),lamps=[],cand=[],S=VSTYLE.stage[villageStage()];
- for(let y=0;y<VGRID;y++)for(let x=0;x<VGRID;x++){ const k=x+','+y; if(P.occ.has(k)||P.cells.has(k))continue;
-  const rnd=villageRng(villageHash(seed+k)); cand.push({x,y,k,r:rnd(),rnd}); }
- cand.sort((a,b)=>a.r-b.r);
- const near=(c,set)=>V_NB.some(([dx,dy])=>set.has((c.x+dx)+','+(c.y+dy)));
- const near8=(c,set)=>V_NB8.some(([dx,dy])=>set.has((c.x+dx)+','+(c.y+dy)));
+ const P=villagePaths(houses,portrait),out=[],used=new Set(),lamps=[],cand=vFreeCells(P,seed),S=VSTYLE.stage[villageStage()];
+ const near=vNextTo,near8=(c,set)=>vNextTo(c,set,V_NB8),well=vWellCell(houses,portrait,seed,P),spots=vLampCells(cand,P,well);
  const take=(n,ok,mk)=>{ let m=0; for(const c of cand){ if(m>=n)break; if(used.has(c.k)||!ok(c))continue;
   used.add(c.k); out.push(mk(c,c.rnd)); m++; } };
- const apart=(c,L)=>near(c,P.cells)&&L.every(l=>Math.hypot(l[0]-c.x,l[1]-c.y)>=2.2),later=/** @type {number[][]} */([]),spots=new Set();
- for(const c of cand)if(later.length<VSTYLE.stage[2].lamps&&apart(c,later)){ later.push([c.x+.5,c.y+.62]); spots.add(c.k); } // a Town's
- take(Math.min(villageCap('lamps'),2+(rich/3|0)),c=>spots.has(c.k), // one by one; the well leaves room for all, so none ever pushes it away
+ take(Math.min(villageCap('lamps'),2+(rich/3|0)),c=>spots.has(c.k), // one by one
   c=>{ const l={t:'lamp',x:c.x+.5,y:c.y+.62,torch:villageStage()===0,v:lamps.length%2}; lamps.push(l); return l; });
- take(1,c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3&&near(c,P.cells)&&!spots.has(c.k),c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
+ take(1,c=>c.k===well,c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
  take(Math.min(3,1+(rich/7|0)),c=>c.x>0&&c.x<VGRID-1&&!P.occ.has(c.x+','+(c.y-1))&&!P.occ.has(c.x+','+(c.y-2))&&near8(c,P.occ),
   (c,rnd)=>({t:'tree',x:c.x+.35+rnd()*.3,y:c.y+.52+rnd()*.24,s:.52+rnd()*.16,k:vLoneTree(rnd()<.68?6+((rnd()*3)|0):(rnd()*6)|0)}));
  take(Math.min(VSTYLE.maxFences,2+(rich/8|0)),c=>c.y>0&&c.y<VGRID-1&&!P.occ.has(c.x+','+(c.y+1))&&near8(c,P.occ) // not behind a roof
   &&out.every(f=>f.t!=='fence'||Math.hypot(f.x-c.x,f.y-c.y)>=3.5),
- 
   (c,rnd)=>({t:'fence',x:c.x,y:c.y,h:true,k:S.fences[(rnd()*S.fences.length)|0]}));
  let pi=0; take(villageCap('props'),c=>c.y<VGRID-1&&(near8(c,P.occ)||near(c,P.cells)), // barrels, a woodyard, a shrine
   (c,rnd)=>({t:'prop',x:c.x+.3+rnd()*.4,y:c.y+.54+rnd()*.2,s:.19+rnd()*.06,k:[2,1,3][(pi++)%3]}));
@@ -306,7 +310,7 @@ function vPaintDusk(c,geo){
  *  Onto one sheet of the ground T (village-ground.js): what lies from a to b along the road, in cells. */
 function* villageDrawTerrain(c,T,a,b){ const geo=T.geo,near=VGROUND.near,at=(x,y)=>{ const u=geo.portrait?y:x; return u>a-near&&u<b+near; };
  vPaintSnow(c,geo,T.houses); yield;
- vDrawPaths(c,geo,T.paths,villageRng(villageHash('terrain'+geo.portrait)));
+ if(T.well)vWellTrail(c,T.paths,T.well); vDrawPaths(c,geo,T.paths,villageRng(villageHash('terrain'+geo.portrait)));
  if(T.well&&villageGrowth()>=VSETT.square)vWellSquare(c,T.well[0],T.well[1]); yield;
  yield* vPaintForestMask(c,geo,a,b); yield;
  for(const s of geo.glows)if(at(s[0],s[1]))vGlow(c,s[0],s[1],s[2],s[3],s[4]);

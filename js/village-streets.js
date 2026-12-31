@@ -1,7 +1,7 @@
 /* The Hollow Estate · js/village-streets.js
    What the village lanes are made of. They grow with the village a little at a time (villageGrowth): mud in the Hamlet, loose cobbles
    that spread from the Road Gate until it is a Village, then setts laid the same way until every street of the Town is paved. A stone
-   lies where it lies: more of them come, none moves. Also the small round square at the well.
+   lies where it lies: more of them come, none moves. Also the well: where it was dug, the way trodden to it and its small round square.
    Purely cosmetic. Classic script (not a module): loaded after village-craft.js, before village-deco.js draws with it. */
 'use strict';
 /** hw: half a street, step: a row of setts, n: setts in a row; `wear`: rings of trodden snow beside the lanes (width);
@@ -51,6 +51,30 @@ function vPaintSetts(c,o){ const V=VSETT; c.save(); c.globalAlpha=.9; for(const 
  o.cols.forEach((p,i)=>{ c.fillStyle=V.cols[i]; c.fill(p); });
  c.strokeStyle='rgba(222,234,248,.2)'; c.lineWidth=.011; c.stroke(o.lit);
  c.fillStyle='rgba(24,33,45,.8)'; c.fill(o.ink); c.fillStyle=V.kerb; c.fill(o.kerb); c.fillStyle='rgba(206,220,236,.34)'; c.fill(o.snow); }
+/** The well's cell of the last few villages asked for, and the cells the usual village leaves free (by orientation). */
+const _vWells=new Map(),_vUsual=/** @type {Record<string,any>} */({});
+/** The cell of the well. A well stays where it was dug (owner 2026-12-31): the houses are put up once more in the order of their charters
+ *  and it is dug anew only when one of them, or its lane, takes the place. First choice: by a lane of the usual village, once it stands.
+ *  `P`: the lanes of the village as it is now. */
+function vWellCell(houses,portrait,seed,P){ const own=villageData().owned,at=id=>own.indexOf(id)<0?99:own.indexOf(id);
+ const ids=Object.keys(houses).sort((a,b)=>at(a)-at(b)||(a<b?-1:1)),key=seed+portrait+ids.map(id=>id+houses[id]);
+ if(_vWells.has(key))return _vWells.get(key);
+ const U=_vUsual[portrait]=_vUsual[portrait]||villagePaths(VDEFAULT,portrait),so={}; let well='';
+ const inside=c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3,room=c=>!U.occ.has(c.k)&&!U.cells.has(c.k)&&vNextTo(c,U.cells);
+ const far=(c,Q)=>Math.min(...[...Q.cells].map(k=>{ const [x,y]=k.split(',').map(Number); return Math.hypot(x-c.x,y-c.y); }));
+ ids.forEach((id,i)=>{ so[id]=houses[id]; if(!i&&ids.length>1)return; const Q=i===ids.length-1?P:villagePaths(so,portrait);
+  if(well&&!Q.occ.has(well)&&!Q.cells.has(well))return;
+  const all=vFreeCells(Q,seed),lamps=vLampCells(all,Q,''),ok=all.filter(c=>inside(c)&&!lamps.has(c.k));
+  const by=ok.filter(room).map(c=>({c,d:far(c,Q)})).filter(o=>o.d<3.2).sort((a,b)=>a.d-b.d||a.c.r-b.c.r)[0];
+  well=((by&&by.d<1.5&&by.c)||ok.find(c=>vNextTo(c,Q.cells))||(by&&by.c)||{k:''}).k; });
+ if(_vWells.size>8)_vWells.clear(); _vWells.set(key,well); return well; }
+/** The way to the well, trodden in the snow from the nearest lane: soft, no lane of its own. */
+function vWellTrail(c,P,[x,y]){ let to=null,d=1e9;
+ for(const k of P.cells){ const [a,b]=k.split(',').map(q=>+q+.5+VMARGIN),q=Math.hypot(a-x,b-y); if(q<d){ d=q; to=[a,b]; } }
+ if(!to)return; const m=[(x+to[0])/2+(to[1]-y)*.12,(y+to[1])/2+(x-to[0])*.12],line=vSmoothLine([[x,y+.06],m,to]),r=vSpotRng(x,y);
+ for(const w of [.44,.32,.2])vStrokePoly(c,line,w,'rgba(70,84,104,.13)');
+ vWalkLine(line,.115).forEach(([a,b,ux,uy],i)=>{ const s=(i%2?1:-1)*.05; c.fillStyle='rgba(40,54,76,.34)'; c.beginPath();
+  c.ellipse(a-uy*s+(r()-.5)*.03,b+ux*s,.036,.022,Math.atan2(uy,ux),0,6.283); c.fill(); }); }
 /** The square round the well at (x, y): setts in rings inside a kerb, seen a little from above like the houses. */
 function vWellSquare(c,x,y){ const V=VSETT,r=villageRng(villageHash('square')),ring=(a,b,q0,q1,col)=>{ c.fillStyle=col; c.beginPath();
   c.arc(0,0,q1,a,b); c.arc(0,0,q0,b,a,true); c.fill(); };
