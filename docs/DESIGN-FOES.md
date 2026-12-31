@@ -35,10 +35,10 @@ Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN
 Why: fights were as easy near Krakonoš as at the start (about six in ten). The owner turned down new tricks: use what the foes already have, only stronger, and more of it with the road.
 - At most one a fight, never in a boss's room, from the camp `from` on; `chance` grows evenly up to the camp `full`. Any ordinary foe may be one; the Warden, Hulk, Blaník Knight, Revenant and the Alpha never (they are strong already).
 - More HP (`hp`) and damage (`dmg`), and it casts its own kind's shadow much more often (`omen`). No new skills, nothing new to learn.
-- It is seen, not announced: bigger (`size`), darker (`mode.w` in the press's shader), its own name in amber on the plate, a line on its card.
+- It is seen, not announced: bigger (`size`), its own picture or darker (`mode.w` in the press's shader), its own name in amber on the plate, a line on its card.
 - A won fight against one gives each hero HP (`heal`) and calm (`calm`), and on the road a little more gold (`loot`). Without it careless players got stuck. Whoever flees meets the same superior again (`foesKept`).
 - The six frighteners (Widow, Bludička, Mora, Dancer, Permoník, Spinner) have 15 % more HP and damage than before: they fill the graves and the pass and were the easiest foes of all.
-- **To do before this goes to `main`: the owner wants to bring new drawings** (`TODO.md`). Until then a superior is its kind's figure, bigger and darker.
+- Eight have a picture and a shade of their own (`SUP_ART`, `foePic`; the owner's paintings, 2026-12-31): they stand in their own colours. The other sixteen are their kind's figure, bigger and darker. More: `docs/ART-PROMPTS-SUPERIORS.md`.
 
 ## The regions of the Mountain Road (`TUNE.exterior.regions`)
 From Camp 3 on about seven foes in ten (`regionShare`) come from the stretch's own pool, mostly of one kind: woods 3 (hunt), bog 6 (drag), quarries 9 (wind up), graves 12 (frighten), then the same four

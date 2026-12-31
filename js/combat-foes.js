@@ -16,8 +16,9 @@ const liveHeroes=()=>EXP.combat.heroes.filter(h=>!h.dead);
 const skillsAt=(h,rank)=>skillsOf(h).filter(sk=>sk.from.includes(rank)&&skillReady(h,sk)).length;
 
 /* ---- superiors (TUNE.superior, names in SUPERIORS) ---- */
-/** Foe `u` is a superior: its name and its HP. Its damage: unitStats, its shadows: omenTurn, its size: UH. */
-function supMake(u){ u.sup=true; u.name=SUPERIORS[u.key]; u.hp=u.maxHp=u.dispHp=Math.round(u.maxHp*TUNE.superior.hp); }
+/** Foe `u` is a superior: its name, picture and HP. Its damage: unitStats, its shadows: omenTurn, its size: UH. */
+function supMake(u){ u.sup=true; u.name=SUPERIORS[u.key]; u.img=`assets/e-${foePic(u.key,true)}.webp`;
+ u.hp=u.maxHp=u.dispHp=Math.round(u.maxHp*TUNE.superior.hp); }
 /** A new fight: maybe one of its ordinary foes is a superior, the likelier the further the camp. */
 function supRise(es){ const T=TUNE.superior,lv=foeLevel(),l=es.filter(u=>SUPERIORS[u.key]),[a,b]=T.chance; if(lv<T.from||!l.length)return;
  if(Math.random()<a+(b-a)*clamp(lv/T.full,0,1))supMake(pick(l)); }

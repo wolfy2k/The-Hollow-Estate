@@ -1,4 +1,8 @@
-# Gemini prompts: the superiors, first ten
+# Gemini prompts: the superiors
+
+**Owner, 2026-12-31: the first painting faces the player too much; foes stand side-on, looking at the heroes.** The redo below ("Side view") is with the owner. For any new foe ask for a side view in profile, never "three-quarter".
+
+**The eight of `superiors.png` are painted and in the game (2026-12-31)**; kept for a redo and as the pattern for the rest. `9. Lead Hound` and `10. Old Bludička` are not painted.
 
 Ten pictures, one for each superior the player meets most: together about six in ten of all meetings (road camps 3-26, 2026-12-31). The other 14 keep the bigger, darker figure of their kind.
 
@@ -22,9 +26,34 @@ Bottom row, left to right:
 
 Style: exactly like the attached picture. Hand-painted dark fantasy, dense black ink lines, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described for each figure, no neon.
 
-Pose: exactly EIGHT separate figures. Every one faces LEFT in a three-quarter view and STANDS STILL: not walking, not attacking. Each has a clear outline of its own.
+Pose: exactly EIGHT separate figures. Every one is seen from the side, in profile, facing LEFT and STANDS STILL: not walking, not attacking. Each has a clear outline of its own.
 
 Canvas: wide landscape 16:9, in the highest resolution you can. Every figure is whole, with a wide empty white gap on every side: nothing touches or overlaps its neighbour or the edge, and no mist or cloak reaches into the next one. Pure flat white background and nothing else: no ground, no shadows, no snow, no scenery, no lines, no numbers, no text.
+```
+
+## Side view: the same eight turned to the heroes
+Attach `superiors.png` (picture 1) and the first painting (picture 2):
+
+```
+I attach two pictures. PICTURE 1 is my game's old enemies: use it for the POSE and the VIEW. PICTURE 2 is the new versions: use it for the DESIGN.
+
+Paint picture 2 again: the same eight characters, same clothes, weapons, faces, colours and painting style, same order in two rows of four. Change only how they stand: turn every body so that it is seen FROM THE SIDE, like in picture 1.
+
+SIDE VIEW means: the whole body is in profile and points to the LEFT edge of the picture. Chest, belly, hips, knees and toes all point left. The face is in profile looking left: the nose points left and only ONE eye is visible. We see one shoulder in front, the other is hidden behind the body. Nobody looks at the viewer. The enemies look at an opponent who stands to their left.
+
+Top row:
+1. Grey Stalker: keep it as it is, but with the head in profile too.
+2. Elder Ghoul: in profile, hunched forward, both clawed hands reaching out to the left, the ice crest on his back pointing right.
+3. Old Vodník: in profile, the belly pointing left, the trident held upright in front of him on the left, the coat tails hanging behind him on the right. The cups hang on the hip we can see.
+4. Rime Captain: in profile, the halberd upright in front of him on the left, the shield on the arm nearer to us, the cloak falling behind him on the right.
+
+Bottom row:
+5. High Polednice: in profile, the scythe upright in front of her with the blade pointing left, the veil and hair falling behind her on the right.
+6. The Dowager: in profile, the closed fan held in front of her, the veil and the train of the gown flowing behind her to the right, dark teal mist at the hem.
+7. Elder Mora: in profile under the hood, a smooth pale face with no mouth, all the long grey hands reaching out to the left, the cloak trailing to the right.
+8. Elder Spinner: in profile, bent forward to the left, the distaff in front of her, the ice threads hanging between her hands.
+
+They all STAND STILL, feet on the ground, not walking, not attacking. Exactly EIGHT separate figures, every one whole, with a wide empty white gap on every side. Wide landscape 16:9, in the highest resolution you can. Pure flat white background: no ground, no shadows, no text, no lines.
 ```
 
 ## One by one (or to redo one)
@@ -45,7 +74,7 @@ A huge old mountain wolf, clearly heavier and older than the one in the picture:
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: landscape image, 3:2, as large as you can. The whole animal is in the frame from nose to the tip of the tail. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -60,7 +89,7 @@ The same kind of frozen, starved dead man, but older and taller: long arms almos
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: portrait image, 2:3, as large as you can. The whole figure is in the frame from the highest tip to the feet (or the end of the mist), with everything it holds. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -75,7 +104,7 @@ The same Czech water spirit, but older, broader and richer: a long beard of wate
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: portrait image, 2:3, as large as you can. The whole figure is in the frame from the highest tip to the feet (or the end of the mist), with everything it holds. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -90,7 +119,7 @@ The same frozen armoured guard, but an officer: heavier black plate with thick f
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: portrait image, 2:3, as large as you can. The whole figure is in the frame from the highest tip to the feet (or the end of the mist), with everything it holds. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -105,7 +134,7 @@ The same Noon Witch of Czech folklore, but taller and more terrible: a gaunt wom
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: portrait image, 2:3, as large as you can. The whole figure is in the frame from the highest tip to the feet (or the end of the mist), with everything it holds. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -120,7 +149,7 @@ The same mourning ghost, but older and grander: a tall, thin noblewoman, long de
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: portrait image, 2:3, as large as you can. The whole figure is in the frame from the highest tip to the feet (or the end of the mist), with everything it holds. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -135,7 +164,7 @@ The same nightmare spirit of Slavic folklore, but older and stranger: a very tal
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: portrait image, 2:3, as large as you can. The whole figure is in the frame from the highest tip to the feet (or the end of the mist), with everything it holds. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -150,7 +179,7 @@ The same frost spinner, but older and more terrible: an ancient, bent, very thin
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: portrait image, 2:3, as large as you can. The whole figure is in the frame from the highest tip to the feet (or the end of the mist), with everything it holds. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -165,7 +194,7 @@ A massive old guard mastiff, much heavier than the one in the picture: broad sku
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: landscape image, 3:2, as large as you can. The whole animal is in the frame from nose to the tip of the tail. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -180,7 +209,7 @@ The same will-o'-the-wisp bride of Czech folklore, but older and more regal: a d
 
 Style: exactly like the attached picture. Hand-painted dark fantasy illustration, dense black ink linework, rough painterly brushwork, high detail, ragged edges. Dark, cold, desaturated colours. Only the one small glow described above, no other bright colour, no neon.
 
-Pose: ONE figure, facing LEFT in a three-quarter view, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
+Pose: ONE figure, seen from the side, in profile, facing LEFT, STANDING STILL, never in mid-step, never attacking. A clear, strong outline that can still be read when the picture is small.
 
 Canvas: portrait image, 2:3, as large as you can. The whole figure is in the frame from the highest tip to the feet (or the end of the mist), with everything it holds. Empty space on every side, nothing touches the edge. Pure flat white background and nothing else: no ground, no shadow on the ground, no snowfall, no scenery, no text, no frame.
 ```
@@ -195,5 +224,6 @@ Canvas: portrait image, 2:3, as large as you can. The whole figure is in the fra
 - Something is cut off → `Same picture, but smaller in the frame, so the whole figure is visible with white space on every side.`
 
 ## After Gemini (Claude)
-`python tools/cutout.py <picture> assets/e-<key>-sup.webp 640 900` (mist: `ghost`), the look of a superior reads its own picture where there is one, `python dev/make_shades.py`, then a fight fixture with `&sup=0`. Not built yet: today `supMake` keeps the kind's picture.
-Keys: Grey Stalker `wolf`, Elder Ghoul `ghoul`, Old Vodník `vodnik`, Rime Captain `footman`, High Polednice `polednice`, The Dowager `widow`, Elder Mora `shade`, Elder Spinner `spinner`, Lead Hound `hound`, Old Bludička `bride`.
+1. `python dev/make_superiors.py <sheet> wolf,ghoul,...` (two rows of four, keys in the order of the picture) cuts them out and brings the colours to those of the other foes: `assets/e-<key>-sup.webp`.
+2. Add the keys to `SUP_ART` (`js/data-enemies.js`), run `python dev/make_shades.py <key>-sup ...` and copy its line to `SHADES` (`js/scene-omens.js`; a four-legged one also needs `BEASTS` in the script and its eye in `SHADE_EYE`).
+3. `npm run smoke -- foes` says what is missing; look at one with `?fixture=combat&enemies=ghoul,ghoul,widow,widow&sup=1`.

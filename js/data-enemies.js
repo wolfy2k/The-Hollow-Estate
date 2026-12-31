@@ -136,6 +136,10 @@ const SUPERIORS={servant:'Head Servant',ghoul:'Elder Ghoul',hound:'Lead Hound',w
  marionette:'Master Puppet',dancer:'First Dancer',mold:'Elder Matron',herbwife:'Elder Herbwife',polednice:'High Polednice',
  peddler:'Master Peddler',vodnik:'Old Vodník',miner:'Frozen Foreman',permonik:'Old Permoník',ratcatcher:'Master Ratcatcher',
  cert:'Old Čert',spinner:'Elder Spinner'};
+/** Superiors with a picture of their own (dev/make_superiors.py, dev/make_shades.py); the others are their kind's, bigger and darker. */
+const SUP_ART='wolf ghoul vodnik footman polednice widow shade spinner'.split(' ');
+/** The name of a foe's picture and shade: e-<name>.webp, shade-<name>.webp. */
+const foePic=(key,sup)=>sup&&SUP_ART.includes(key)?key+'-sup':key;
 /** What a foe does when no skill of its own works from where it stands. */
 const WEAK_BLOW={key:'Weak Blow',n:'Weak Blow',from:[1,2,3,4],to:[1,2],acc:86,crit:0,mult:.55};
 /** The big attacks as the log names them. */

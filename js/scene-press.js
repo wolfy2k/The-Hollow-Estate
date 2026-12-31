@@ -40,7 +40,7 @@ function pressWarm(){ if(PGL.off||PSLOT.size)return true;
 function pressHere(src){ const P=PAINTERS[src]; if(!pressOn()||!P&&!pressPicture(src))return true;
  const J=PATLAS.get(P?pressName(src):src); return !!(J&&J.t); }
 /** Until these foes are painted, five seconds at most: on a slow phone nobody strikes before he is seen. */
-async function pressWait(foes){ const t0=performance.now(),here=u=>pressHere(`assets/e-${u.key}.webp`);
+async function pressWait(foes){ const t0=performance.now(),here=u=>pressHere(u.img);
  while(EXP&&!foes.every(here)&&performance.now()-t0<5000)await gsleep(40); }
 /** The GPU context or the browser's canvases were lost: everything is drawn again on next use. */
 function pressLost(){ PATLAS.clear(); PRESS.lay++; _pressSeen=null; }

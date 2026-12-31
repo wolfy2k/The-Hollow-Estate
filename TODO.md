@@ -1,8 +1,6 @@
 # TODO
 
-> **PŘED SLOUČENÍM SUPERIORŮ DO `main`: PŘIPOMENOUT VLASTNÍKOVI V CHATU NOVÉ KRESBY.** (Vlastník, 2026-12-30: „Remind me in this chat before this is merged to main to bring new drawings.“)
-> Superiorové (`docs/DESIGN-FOES.md`) jsou na větvi `claude/eloquent-hopper-6rwbdx` a zatím používají kresbu svého druhu, jen větší a tmavší. Neslučovat, dokud vlastník kresby nedodá nebo neřekne, že počkají.
-> Zadání pro Gemini (osm najednou, dva další zvlášť): `docs/ART-PROMPTS-SUPERIORS.md`, posláno vlastníkovi 2026-12-31. Až kresby přijdou, zapojit je (dnes bere superior obrázek svého druhu).
+> **Superiorové** (`docs/DESIGN-FOES.md`) jsou na větvi `claude/eloquent-hopper-6rwbdx`, s osmi kresbami od vlastníka (2026-12-31). Do `main` až na jeho pokyn. Zbylých 16 zatím bez vlastní kresby (`docs/ART-PROMPTS-SUPERIORS.md`).
 
 Otevřené úkoly. Pravidla, která už platí, jsou v `docs/DESIGN-*.md`, naměřená čísla v `docs/BALANCE-DATA.md`, co se kdy udělalo v `git log`.
 

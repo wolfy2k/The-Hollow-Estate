@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ART = os.path.join(ROOT, 'assets')
 WORK, OUT = 900, 520          # working height, height of the finished file
-BEASTS = {'wolf', 'hound'}    # four legs: only the head and shoulders stay
+BEASTS = {'wolf', 'hound', 'wolf-sup'}    # four legs: only the head and shoulders stay
 rng = np.random.default_rng(7)
 
 
@@ -128,6 +128,8 @@ if __name__ == '__main__':
     src = open(os.path.join(ROOT, 'js', 'data-enemies.js'), encoding='utf8').read()
     kinds = re.search(r'const FOE_KINDS=\{(.*?)\};', src, re.S).group(1)
     names = sys.argv[1:] or [k for group in re.findall(r"'([a-z ]+)'", kinds) for k in group.split()]
+    if not sys.argv[1:]:                        # and the superiors with a picture of their own
+        names += [k + '-sup' for k in re.search(r"const SUP_ART='([a-z ]+)'", src).group(1).split()]
     for key in names:
         arm() if key == 'arm' else foe(key)
     if not sys.argv[1:]:

@@ -209,7 +209,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   alpha,rot,sway:u.dead?0:sway, // idle/crouch move the upper body; feet stay planted
   flash:u.flash,ring,ringAlpha:ringPulse,
   ringDash:(isTarget&&!hot)||threatened||(isHover&&!isActive),death,ringDouble:hot||(isActive&&!isTarget&&!threatened),
-  flip:!!(u.act&&u.act.flip||u.flee&&u.flee.flip),tint:u.tint||0,down:!!u.dd,dim,sup:!!u.sup,
+  flip:!!(u.act&&u.act.flip||u.flee&&u.flee.flip),tint:u.tint||0,down:!!u.dd,dim,sup:!!u.sup&&!SUP_ART.includes(u.key),
   // the lantern hangs between the lines: its light falls on the front ranks (their rank as the fight began, so a
   // change of places never bakes a figure anew); the dim variant has no light, so it shares one cache entry
   ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
