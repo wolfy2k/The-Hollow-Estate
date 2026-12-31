@@ -17,7 +17,7 @@ LAMP = {'miner': (0, 0, .165, .1)}                # the cold glow in front of a 
 
 
 INK = 7         # px of an inked sheet (Gemini's) from the edge inwards where magenta can have got in
-FROST = {'ghoul': .8, 'footman': .6}      # frozen foes that came back without their cold: how much of it they get again
+FROST = {'ghoul': .8, 'footman': .6, 'footman-sup': .6, 'spinner-sup': .6}      # frozen foes that came back without their cold: how much of it they get again
 
 
 def near_edge(al):

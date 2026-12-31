@@ -80,7 +80,7 @@ Attach the pictures that are **in the game now** as the model. A prompt that poi
 In a fight Muse's figures looked out of place (owner): all blue-green, no black ink lines, detail that blurs when small. So Gemini draws them again. Attach first five heroes in a row (`assets/h-*.webp`, on white), then a sheet of five foes as they are in the game (on magenta), and say:
 picture 1 is only the style; keep every figure, pose, outline, face and weapon of picture 2; change lines (strong black ink), shapes (fewer, bigger), light (clear steps) and colour (each material its own dull colour, each figure one dark colour of its own;
 who wears ice keeps it, icy blue); a wide gap, no weapon or gown over another figure; no pink or purple. Cut with `--ink`.
-Done: Servant, Ghoul, Vodník, Widow, Rime Sentinel, Miner, Permoník, Ratcatcher, Peddler, Hearth Hag. The other thirty are still Muse's.
+Done: all forty foes (sheets 1 to 8).
 
 ## After a foe is painted
 1. Two figures that touch are parted by hand first. Then cut the sheet, one row, keys from left to right: `python dev/make_foes_chroma.py <sheet> ghoul,steward,wolf-sup` writes `assets/e-<key>.webp`, at most 720 x 900 px. Magenta mixed into the paint (veils, beards) is taken out (`despill`; a foe with nothing warm on it belongs in `COLD`, a cold lamp in `LAMP`; finished pictures: `--despill key,key`). An inked sheet from Gemini: `--ink` (cleans only the edge, so red and violet cloth stay; `FROST` gives cold back to a frozen foe). A superior's key ends in `-sup`; the first part of it goes into `SUP_ART` (`js/data-enemies.js`).

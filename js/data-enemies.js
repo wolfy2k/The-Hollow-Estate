@@ -144,15 +144,15 @@ const foePic=(key,sup)=>sup&&SUP_ART.includes(key)?key+'-sup':key;
 /** Where the head is in a foe's picture, for its small portraits (foeFace): the middle across and down, and how much of the picture's width
     the portrait shows. By the picture's name; a new or repainted picture needs its line measured again. */
 /** @type {Record<string,[number,number,number]>} */
-const FOE_FACE={servant:[.42,.07,.36],ghoul:[.14,.15,.38],hound:[.13,.21,.28],widow:[.29,.065,.34],doll:[.58,.11,.44],revenant:[.56,.3,.38],
- leech:[.27,.12,.5],steward:[.36,.1,.82],perkmistr:[.25,.135,.42],wolf:[.12,.4,.3],
- footman:[.4,.085,.3],cook:[.36,.095,.42],gnawer:[.14,.2,.38],
- bride:[.35,.085,.36],shade:[.42,.1,.42],marionette:[.36,.17,.78],dancer:[.42,.15,.44],knight:[.47,.08,.38],mold:[.14,.2,.4],
- herbwife:[.16,.13,.44],polednice:[.66,.14,.44],peddler:[.33,.17,.38],vodnik:[.36,.155,.44],miner:[.34,.085,.5],permonik:[.27,.1,.54],
- ratcatcher:[.34,.12,.42],warden:[.28,.23,.48],cert:[.3,.14,.42],hulk:[.2,.2,.5],
- spinner:[.42,.1,.44],alpha:[.13,.21,.34],krakonos:[.34,.13,.5],
- 'wolf-sup':[.14,.5,.36],'ghoul-sup':[.2,.15,.52],'vodnik-sup':[.5,.13,.54],'footman-sup':[.42,.2,.36],'polednice-sup':[.53,.13,.36],
- 'widow-sup':[.35,.09,.6],'shade-sup':[.38,.08,.36],'spinner-sup':[.32,.17,.42]};
+const FOE_FACE={servant:[.42,.07,.36],ghoul:[.14,.15,.38],hound:[.14,.22,.28],widow:[.29,.065,.34],doll:[.56,.12,.42],revenant:[.56,.3,.38],
+ leech:[.27,.12,.5],steward:[.42,.1,.8],perkmistr:[.24,.14,.44],wolf:[.14,.4,.3],
+ footman:[.4,.085,.3],cook:[.36,.095,.42],gnawer:[.14,.21,.38],
+ bride:[.35,.08,.36],shade:[.43,.09,.4],marionette:[.35,.13,.78],dancer:[.45,.14,.44],knight:[.47,.1,.38],mold:[.13,.21,.38],
+ herbwife:[.17,.14,.44],polednice:[.62,.14,.42],peddler:[.33,.17,.38],vodnik:[.36,.155,.44],miner:[.34,.085,.5],permonik:[.27,.1,.54],
+ ratcatcher:[.34,.12,.42],warden:[.26,.23,.48],cert:[.25,.14,.4],hulk:[.18,.22,.5],
+ spinner:[.42,.12,.42],alpha:[.15,.21,.34],krakonos:[.34,.13,.5],
+ 'wolf-sup':[.14,.52,.36],'ghoul-sup':[.2,.16,.52],'vodnik-sup':[.52,.13,.54],'footman-sup':[.4,.15,.36],'polednice-sup':[.54,.14,.36],
+ 'widow-sup':[.36,.09,.6],'shade-sup':[.39,.08,.36],'spinner-sup':[.33,.17,.42]};
 /** What a foe does when no skill of its own works from where it stands. */
 const WEAK_BLOW={key:'Weak Blow',n:'Weak Blow',from:[1,2,3,4],to:[1,2],acc:86,crit:0,mult:.55};
 /** The big attacks as the log names them. */
