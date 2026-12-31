@@ -7,7 +7,7 @@ has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DO
 `assets/pt-*.webp`: run `python dev/make_portraits.py` after a new or repainted hero.
 
 Done: all 12 heroes (**knight, alchemist, hunter, cantor, harpooner, pilgrim, nun, zealot, reaver, witch, warden, hussite**);
-enemies **servant, ghoul, hound, doll, leech**. The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
+enemy **ghoul** (servant, hound, doll and leech were traced too, until their new paintings of 2026-12-31: like all other foes they are shown as painted, `assets/e-<key>.webp`). The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
 the rig draws every walk. New characters (enemies next): `docs/PARTS-SHEET.md`.
 
 ## Pipeline (a hero)
@@ -60,8 +60,7 @@ cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `
    and `walk.mp4` (alone on white, ~1080 px, walking pace then half speed). Also look at the neck and every joint:
    a gap open to the outside (a floating helmet) is not a hole and the checker misses it.
 
-Enemies: `{"src": "e-x.webp", "parts": [{"name": "body"}]}` (a small coloured detail can get its own polygon part, like
-the hound's eye), `python dev/trace_figure.py e-x`, `pkStill('assets/e-x.webp','e-x')`.
+Enemies: `{"src": "e-x.webp", "parts": [{"name": "body"}]}` (a small coloured detail can get its own polygon part), `python dev/trace_figure.py e-x`, `pkStill('assets/e-x.webp','e-x')`.
 
 ## Runtime
 

@@ -5,11 +5,7 @@ Object.keys(H).forEach(function(n){ Object.defineProperty(F,n,{enumerable:true,g
  set:function(d){ Object.assign(H[n],d); }}); }); })({
  "alchemist":{"name":"alchemist","w":355,"h":648,"sub":4,"draw":["arm_r","coat_b","foot_f","shin_f","thigh_f","foot_n","shin_n","thigh_n","coat_f","backing","torso","head","arm_n"]},
  "cantor":{"name":"cantor","w":369,"h":645,"sub":4,"draw":["drape","arm_r","shin_f","foot_f","thigh_f","shin_n","foot_n","thigh_n","robe_b","robe_f","backing","torso","waist","stole","head","arm_n","book"]},
- "e-doll":{"name":"e-doll","w":422,"h":554,"sub":2},
  "e-ghoul":{"name":"e-ghoul","w":322,"h":640,"sub":2},
- "e-hound":{"name":"e-hound","w":520,"h":436,"sub":2},
- "e-leech":{"name":"e-leech","w":205,"h":422,"sub":2},
- "e-servant":{"name":"e-servant","w":301,"h":619,"sub":2},
  "harpooner":{"name":"harpooner","w":608,"h":632,"sub":4,"draw":["uarm_b","coat_b","foot_f","thigh_f","shin_f","foot_n","thigh_n","shin_n","tasset","coat_f","torso","uarm_n","head","lantern","harpoon"]},
  "hunter":{"name":"hunter","w":302,"h":639,"sub":4,"draw":["quiver","pack","foot_f","shin_f","thigh_f","foot_n","shin_n","thigh_n","coat_b","coat_a","farm","torso","head","uarm_n","bow"]},
  "hussite":{"name":"hussite","w":444,"h":638,"sub":4,"draw":["arm_b","foot_f","shin_f","thigh_f","foot_n","shin_n","thigh_n","skirt","chain","keg","torso","head","arm_u","arm_f"]},
