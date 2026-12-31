@@ -1758,8 +1758,8 @@
         UI.vBox = box; _vPage = null; render(); villageWalksEnd(); vLifeOff(); _vDoAt.clear(); _vWalkN = 0; _vHeroOut.clear();
         const geo = villageGeo(), P = _vTer.paths, gen = _vWalkGen, tag = geo.portrait ? 'portrait ' : 'desktop ', els = () => $$('#vworld > .vdoes');
         for (const k of Object.keys(VDO_SPOTS)) {
-          const spots = VDO_SPOTS[k](P, geo); if (!spots.length) return tag + k + ': no spot';
-          for (const o of spots) { const ways = o.fire ? vDoFireWays(geo, P, o.at) : vDoWays(P, o.at, o.cell);
+          const spots = VDO_SPOTS[k](P, geo); if (!spots.length) { if (VDOES[k].toil) continue; return tag + k + ': no spot'; } // work: the next step
+          for (const o of spots) { const ways = o.fire ? vDoFireWays(geo, P, o.at) : o.wall ? vtWallWays(geo, P, o.at) : vDoWays(P, o.at, o.cell, o.via);
             if (!ways.length || ways.some(w => w.flat().some(n => !Number.isFinite(n)) || Math.hypot(w[0][0] - o.at[0], w[0][1] - o.at[1]) > .01)) return tag + k + ': no way there or on'; }
           _vDoAt.clear(); if (!vDoSolo(k, geo, gen, true) || els().length !== 1 || _vWalkN !== 1) return tag + k + ': nobody stands there';
           els()[0].remove(); _vWalkN = 0; _vHeroOut.clear();
@@ -1772,6 +1772,39 @@
         UI.vBuild = false; render(); if (same.some(e => !e.isConnected)) return tag + 'people gone after Build mode'; }
       UI.vBox = null; document.body.classList.add('reduce-motion'); _vPage = null; render(); const n = $$('#vworld > .vdoes').length; document.body.classList.remove('reduce-motion');
       return !n || 'doings with Reduced motion on';
+    });
+    await step('map village: people at work (each kind where its thing stands, with an arm that moves, no way through a house, up to the planks and down again; nobody in a week of grief at the wall)', async () => {
+      const cases = [['mason', { houses: '8', levels: '3' }, 4], ['stake', { houses: '5', levels: '0' }, 1], ['chop', { houses: '10', levels: '4' }, 1], ['stir', { houses: '8', levels: '1' }, 1],
+        ['sweep', { houses: '6', levels: '1' }, 1], ['play', { houses: '6', levels: '1', weekly: 'snowman:1' }, 2], ['chop', { houses: '6', levels: '1', weekly: 'fallen:1' }, 1], ['mason', { houses: '6', levels: '1', weekly: 'cart:1' }, 1]];
+      const fresh = () => { villageWalksEnd(); vLifeOff(); _vDoAt.clear(); _vWalkN = 0; _vHeroOut.clear(); };
+      const through = (ways, id) => { const [x, y] = villageHouses()[id].map(n => n + VMARGIN), [sw, sh] = vSize(id);
+        return ways.some(w => { const [ex, ey] = w[w.length - 1]; if (Math.hypot(ex - x - sw / 2, ey - y - sh / 2) < 2) return false; // it ends at this door
+          return w.some(([a, b]) => a > x + .3 && a < x + sw - .3 && b > y + .3 && b < y + sh - .3); }); };
+      try {
+        for (const [k, q, least] of /** @type {[string, any, number][]} */ (cases)) for (const box of [[1280, 800], [390, 844]]) {
+          await DEV.toVillage(q); G.stats.expeditions = 1; _vAtFire.clear(); UI.vBox = box; _vPage = null; render(); fresh();
+          const geo = villageGeo(), P = _vTer.paths, gen = _vWalkGen, tag = `${k} ${JSON.stringify(q)} ${geo.portrait ? 'upright' : 'wide'}: `, spots = VTOIL_SPOTS[k](P, geo);
+          if (spots.length < least) return `${tag}${spots.length} places of ${least}`;
+          for (const o of spots) { const ways = o.fire ? vDoFireWays(geo, P, o.at) : o.wall ? vtWallWays(geo, P, o.at) : vDoWays(P, o.at, o.cell, o.via);
+            if (!ways.length) return `${tag}${o.key} cannot be reached`;
+            const bad = Object.keys(villageHouses()).find(id => through(ways, id)); if (bad) return `${tag}${o.key}: a way through the ${bad}`; }
+          if (!vDoSolo(k, geo, gen, true)) return tag + 'nobody works';
+          const el = $('#vworld > .vdoes'), arm = el && el.querySelector('.vtoil-arm');
+          if (!arm || !arm.getAnimations().length || !el.classList.contains('vdo-' + k)) return tag + 'the arm does not move';
+        }
+        await DEV.toVillage({ houses: '8', levels: '3' }); G.stats.expeditions = 1; _vAtFire.clear(); _vPage = null; render(); fresh();
+        const geo = villageGeo(), P = _vTer.paths, o = VTOIL_SPOTS.mason(P, geo)[0], before = $$('#vworld > .vwk').length;
+        vDoStay(geo, _vWalkGen, vToilWho('mason', vDoWho(['mason'])), { k: 'mason', key: 'x', at: o.at, up: o.up, face: 1, ms: 3400, out: vtWallWays(geo, P, o.at)[0] });
+        const m = $$('#vworld > .vwk')[before]; if (!m.classList.contains('vclimb')) return 'he does not climb';
+        if (!await waitFor(() => !m.classList.contains('vclimb'), 2500)) return 'he never gets up';
+        if (!await waitFor(() => !m.isConnected && $$('#vworld > .vwk').length > before, 4000)) return 'he does not walk on';
+        await DEV.toVillage({ houses: '8', levels: '3' }); UI.vBox = null; _vAtFire.clear(); _vPage = null; render(); // the heroes have just come: the lanes are theirs
+        if (!$('.vfire-hero,.vwk.vhero')) return 'no heroes at the fire'; if (!$('#vworld > .vdoes .vtoil-arm') || $('.vdo-sweep')) return 'nobody at work while the heroes come in, or in their way';
+        if (_vWalkN > villageWalkMax()) return 'too many people while the heroes come in: ' + _vWalkN;
+        await DEV.toVillage({ houses: '8', levels: '3', mood: 'death' });
+        for (let i = 0; i < 40; i++) { _vWalkN = 0; villageDoing(villageGeo(), _vWalkGen, true, true); }
+        return !$('.vdo-mason,.vdo-play') || 'work at the wall or play in a week of grief';
+      } finally { UI.vBox = null; }
     });
     await step('map village: people stay while building (the same page, no one in the way of a tap, the plan, the bar and the marked house as they should be; heroes at the fire wait for its end)', async () => {
       await DEV.toVillage({}); G.stats.expeditions = 1; render(); const people = () => $$('#vworld > .vwk'), page = $('.village'), was = people();

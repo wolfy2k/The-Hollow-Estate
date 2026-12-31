@@ -36,7 +36,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
   · `archive` `record` `record-store` `replay` `replay-mini` `village-archive` `village-archive-page` `village-archive-way` `village-archive-land`
 - **First steps**: four guided steps in a new village. VILLAGE "First steps" · `village-guide`
 - **Growth**: Hamlet, Village, Town, and steps in between with every house and upgrade: wall, streets, lamps, the heroes’ fire, house pictures. Looks only. RULES 3, VILLAGE · `village-growth` `village-wall` `village-streets` `village-fire` `village-items` `village-craft`
-- **Life** (looks only). VILLAGE · villagers and your own heroes walking `village-life` `village-figures` `village-stride` `village-folk` · what they stop to do `village-doings` · draft horse `village-horse`
+- **Life** (looks only). VILLAGE · villagers and your own heroes walking `village-life` `village-figures` `village-stride` `village-folk` · what they stop to do `village-doings` · people at work (masons, stakes, wood, kettle, broom, snowman) `village-toil` · draft horse `village-horse`
   · mood after the last expedition `village-mood` · weekly tales (snowman, fallen spruce, scarecrow, cart) `village-weekly` `village-week-art` · eyes and wolves past the gate `village-wilds`
   · lands of the road `village-lands` · ways to the places `village-ways` · trees `village-trees` · sounds of the houses in view `village-sound`
 

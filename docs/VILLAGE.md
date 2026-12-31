@@ -50,7 +50,13 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   two meet and talk (then part, or go on together), somebody draws water at the well, reads the Notice Board (not while a visitor waits there), warms up at the gate fire,
   kneels at the graves, the watchman trims a lamp (its light sinks and burns up again), children chase the hound. Each is a walk to a spot (`VDO_SPOTS`), a while standing (`.vdoes .vdo-<kind>`,
   one small `transform` movement) and a walk on to another door; `_vDoAt` keeps two people off one spot, and all count towards `villageWalkMax`. When the village opens,
-  two are already talking and one is busy (`villagePeopled`). A new doing: an entry in `VDOES`, its spots in `VDO_SPOTS`, a `.vdo-` movement.
+  two are already talking and one is at work or busy (`villagePeopled`). A new doing: an entry in `VDOES`, its spots in `VDO_SPOTS`, a `.vdo-` movement.
+- **People at work** (`js/village-toil.js`, owner 2026-12-31: "more alive"): doings with `toil`, there only while the thing they need stands there: **mason** (the scaffolds of the wall: one climbs up to the
+  planks, one kneels at the stones; a broken cart), **stake** (the Hamlet's stakes), **chop** (the woodpile, the fallen spruce), **stir** (the kettle over the fire, when no hero sits there), **sweep** (a lane, never
+  before a door or under a plate), **play** (two children at the snowman or the snow fort). Nobody is added: they count towards `villageWalkMax`, so the map gets no busier. A week of grief: no masons, no play.
+  While the heroes are at the fire or on their way in, the other villagers stay indoors, but one or two are at work out of the lanes from the first moment (`villageAtWork`).
+  They carry the tool there and away. The near arm with its tool is a layer over the body (`VTOIL[k].arm`, `.vtoil-arm`), turned about the shoulder; chips and snow are `.vtoil-fx`. A thing off the lanes is
+  reached over the snow round the houses (`vtBy`, `vLaneTo`). New work: an entry in `VDOES` (`toil:1`), in `VTOIL` and `VTOIL_SPOTS`, its movement in `css/village.css`.
 - **Mood after an expedition** (`js/village-mood.js`, owner 2026-12-26): `villageMood()` reads `G.homecoming` (set in `finishExpedition`) and the graveyard, and holds until the next week.
   Came home well: three wait by the road and cheer the party in, the Tavern is heard most. A boss beaten: five wait, a great fire with a crowd burns by the gate all week, the party
   stays longer. Somebody fell: two wait in silence, two mourn at the fresh cross all week, fewer people are out, no children play, more go to the graves, Tavern and anvil are silent.
