@@ -144,12 +144,12 @@ const foePic=(key,sup)=>sup&&SUP_ART.includes(key)?key+'-sup':key;
 /** Where the head is in a foe's picture, for its small portraits (foeFace): the middle across and down, and how much of the picture's width
     the portrait shows. By the picture's name; a new or repainted picture needs its line measured again. */
 /** @type {Record<string,[number,number,number]>} */
-const FOE_FACE={servant:[.42,.07,.36],ghoul:[.14,.15,.38],hound:[.13,.21,.28],widow:[.32,.065,.38],doll:[.58,.11,.44],revenant:[.56,.3,.38],
+const FOE_FACE={servant:[.42,.07,.36],ghoul:[.14,.15,.38],hound:[.13,.21,.28],widow:[.29,.065,.34],doll:[.58,.11,.44],revenant:[.56,.3,.38],
  leech:[.27,.12,.5],steward:[.36,.1,.82],perkmistr:[.25,.135,.42],wolf:[.12,.4,.3],
- footman:[.41,.085,.3],cook:[.33,.1,.44],gnawer:[.14,.2,.38],
+ footman:[.4,.085,.3],cook:[.36,.095,.42],gnawer:[.14,.2,.38],
  bride:[.35,.085,.36],shade:[.42,.1,.42],marionette:[.36,.17,.78],dancer:[.42,.15,.44],knight:[.47,.08,.38],mold:[.14,.2,.4],
- herbwife:[.16,.13,.44],polednice:[.66,.14,.44],peddler:[.31,.17,.4],vodnik:[.36,.155,.44],miner:[.33,.09,.54],permonik:[.25,.11,.62],
- ratcatcher:[.3,.13,.44],warden:[.28,.23,.48],cert:[.3,.14,.42],hulk:[.2,.2,.5],
+ herbwife:[.16,.13,.44],polednice:[.66,.14,.44],peddler:[.33,.17,.38],vodnik:[.36,.155,.44],miner:[.34,.085,.5],permonik:[.27,.1,.54],
+ ratcatcher:[.34,.12,.42],warden:[.28,.23,.48],cert:[.3,.14,.42],hulk:[.2,.2,.5],
  spinner:[.42,.1,.44],alpha:[.13,.21,.34],krakonos:[.34,.13,.5],
  'wolf-sup':[.14,.5,.36],'ghoul-sup':[.2,.15,.52],'vodnik-sup':[.5,.13,.54],'footman-sup':[.42,.2,.36],'polednice-sup':[.53,.13,.36],
  'widow-sup':[.35,.09,.6],'shade-sup':[.38,.08,.36],'spinner-sup':[.32,.17,.42]};

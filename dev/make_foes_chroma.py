@@ -4,7 +4,8 @@ Painting dark foes on white leaves white dry-brush streaks and paper fringe that
 artifacts on the game's dark ground; magenta keys out cleanly and any spill is darkened.
 Figures are found by themselves and named left to right. Needs Pillow, numpy, scipy.
 Run:  python dev/make_foes_chroma.py sheet.webp ghoul,steward,widow
-      python dev/make_foes_chroma.py --despill widow,vodnik     (takes the last magenta out of finished pictures)"""
+      python dev/make_foes_chroma.py --despill widow,vodnik     (takes the last magenta out of finished pictures)
+      python dev/make_foes_chroma.py sheet.png ghoul,vodnik --ink     (a sheet drawn in ink like the heroes)"""
 import math, os, sys
 import numpy as np
 from PIL import Image
@@ -15,8 +16,32 @@ COLD = {'spinner', 'warden', 'bride', 'vodnik', 'widow', 'krakonos'}
 LAMP = {'miner': (0, 0, .165, .1)}                # the cold glow in front of a lamp: x0, y0, x1, y1
 
 
-def keyed(im):
-    """RGBA with magenta removed: alpha from magenta-ness, colour unmixed, spill desaturated."""
+INK = 7         # px of an inked sheet (Gemini's) from the edge inwards where magenta can have got in
+FROST = {'ghoul': .8, 'footman': .6}      # frozen foes that came back without their cold: how much of it they get again
+
+
+def near_edge(al):
+    return ndi.distance_transform_edt(np.pad(al > .8, 1))[1:-1, 1:-1] < INK
+
+
+def tone(rgba, name):
+    """Last touches to the colour of an inked foe: cold back on the frozen ones, the Widow's gown wine red instead of pink."""
+    a = rgba.astype(float)
+    c = a[..., :3]
+    light = (c @ [.3, .59, .11])[..., None]
+    if name in FROST:
+        ice = light * np.array([.84, 1.04, 1.17])
+        k = FROST[name] * np.clip((light - 18) / 70, 0, 1)
+        a[..., :3] = c * (1 - k) + ice * k
+    if name == 'widow':
+        red = np.clip((c[..., 0] - c[..., 1:].max(2)) / 60, 0, 1)[..., None]
+        a[..., :3] = c * (1 - red * np.array([.38, .42, .52]))
+    return np.clip(a, 0, 255).astype('uint8')
+
+
+def keyed(im, ink=False):
+    """RGBA with magenta removed: alpha from magenta-ness, colour unmixed, spill desaturated (ink: only at the edge, for there red and
+    violet inside a figure are meant)."""
     a = np.asarray(im).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     rim = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)])
@@ -30,13 +55,15 @@ def keyed(im):
     safe = np.maximum(al, .08)[..., None]
     rgb = (a - (1 - safe) * paper) / safe
     cast = (al > 0) & (np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1] > 5)
+    if ink:
+        cast &= near_edge(al)
     rgb[..., 0] = np.where(cast, rgb[..., 1] + (rgb[..., 0] - rgb[..., 1]) * .05, rgb[..., 0])
     rgb[..., 2] = np.where(cast, rgb[..., 1] + (rgb[..., 2] - rgb[..., 1]) * .45, rgb[..., 2])
     al = ndi.minimum_filter(al * 255, 3) / 255   # shave the 1px keyed rim
     return np.dstack([np.clip(rgb, 0, 255), al * 255]).astype('uint8')
 
 
-def despill(rgba, name=''):
+def despill(rgba, name='', ink=False):
     """Magenta mixed into the paint itself (veils, beards, loose strands) gets the colour of the clean paint around it; its light and
     dark stay. The foes in COLD wear nothing warm, so an orange strand at their edge is spill too."""
     a = rgba.astype(float)
@@ -47,6 +74,8 @@ def despill(rgba, name=''):
         rim = ndi.distance_transform_edt(np.pad(al > 200, 1))[1:-1, 1:-1] < 5
         bad |= rim & (r - np.maximum(g, b) > 4) | (r > g - 3) & (b - g > 6)
     bad &= al > 0
+    if ink:
+        bad &= near_edge(al / 255)
     good = ((al > 200) & ~ndi.binary_dilation(bad, iterations=2)).astype(float)
     near = sum(w * ndi.gaussian_filter(np.dstack([c * good[..., None], good]), (s, s, 0)) for s, w in ((6, 1), (30, 1e-3)))
     near = near[..., :3] / np.maximum(near[..., 3:], 1e-9)
@@ -103,16 +132,18 @@ def save(name, out):
     print(name, im.size, os.path.getsize(dst) // 1024, 'KB')
 
 
-def main(sheet, names):
+def main(sheet, names, ink=False):
     names = names.split(',')
     if sheet == '--despill':
         found = ((n, np.asarray(Image.open(os.path.join(ROOT, 'assets', f'e-{n}.webp')).convert('RGBA'))) for n in names)
     else:
-        found = figures(keyed(Image.open(sheet).convert('RGB')), names)
+        found = figures(keyed(Image.open(sheet).convert('RGB'), ink), names)
     for name, out in found:
-        out = despill(out, name)
+        out = despill(out, name, ink)
+        if ink:
+            out = tone(out, name)
         save(name, headroom(out) if name == 'marionette' else out)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], '--ink' in sys.argv)
