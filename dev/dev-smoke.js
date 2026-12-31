@@ -1776,7 +1776,7 @@
     await step('map village: people at work (each kind where its thing stands, with an arm that moves, no way through a house, up to the planks and down again; nobody in a week of grief at the wall)', async () => {
       const cases = [['mason', { houses: '8', levels: '3' }, 4], ['stake', { houses: '5', levels: '0' }, 1], ['chop', { houses: '10', levels: '4' }, 1], ['stir', { houses: '8', levels: '1' }, 1],
         ['sweep', { houses: '6', levels: '1' }, 1], ['play', { houses: '6', levels: '1', weekly: 'snowman:1' }, 2], ['chop', { houses: '6', levels: '1', weekly: 'fallen:1' }, 1], ['mason', { houses: '6', levels: '1', weekly: 'cart:1' }, 1]];
-      const fresh = () => { villageWalksEnd(); vLifeOff(); _vDoAt.clear(); _vWalkN = 0; _vHeroOut.clear(); };
+      const fresh = () => { villageWalksEnd(); vLifeOff(); _vDoAt.forEach((_, key) => vToolRests(key, true)); _vDoAt.clear(); _vWalkN = 0; _vHeroOut.clear(); };
       const through = (ways, id) => { const [x, y] = villageHouses()[id].map(n => n + VMARGIN), [sw, sh] = vSize(id);
         return ways.some(w => { const [ex, ey] = w[w.length - 1]; if (Math.hypot(ex - x - sw / 2, ey - y - sh / 2) < 2) return false; // it ends at this door
           return w.some(([a, b]) => a > x + .3 && a < x + sw - .3 && b > y + .3 && b < y + sh - .3); }); };
@@ -1788,7 +1788,10 @@
           for (const o of spots) { const ways = o.fire ? vDoFireWays(geo, P, o.at) : o.wall ? vtWallWays(geo, P, o.at) : vDoWays(P, o.at, o.cell, o.via);
             if (!ways.length) return `${tag}${o.key} cannot be reached`;
             const bad = Object.keys(villageHouses()).find(id => through(ways, id)); if (bad) return `${tag}${o.key}: a way through the ${bad}`; }
-          if (!vDoSolo(k, geo, gen, true)) return tag + 'nobody works';
+          const rest = $$('#vworld .vtool').filter(e => spots.some(o => o.rests && o.key === e.getAttribute('data-tool'))), away = () => rest.filter(e => getComputedStyle(e).visibility === 'hidden').length;
+          if (rest.length !== spots.filter(o => o.rests).length || away()) return `${tag}${rest.length} tools rest there, ${away()} of them gone`;
+          if (!vDoSolo(k, geo, gen, true)) return tag + 'nobody works'; if (away() !== (rest.length ? 1 : 0)) return `${tag}${away()} tools taken`;
+          villageWalkers(geo); if (away() > $$('#vworld > .vdoes').length) return tag + 'a tool is gone for good'; fresh(); $$('#vworld > .vdoes').forEach(e => e.remove()); vDoSolo(k, geo, _vWalkGen, true);
           const el = $('#vworld > .vdoes'), arm = el && el.querySelector('.vtoil-arm');
           if (!arm || !arm.getAnimations().length || !el.classList.contains('vdo-' + k)) return tag + 'the arm does not move';
         }

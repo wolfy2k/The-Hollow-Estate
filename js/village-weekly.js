@@ -6,7 +6,7 @@
    Classic script (not a module): loaded after village-lands.js. */
 'use strict';
 /** The tales and how many weeks each takes; a week without one follows it. */
-const VWEEK_TALES=[['snowman',3],['fallen',3],['scarecrow',4],['cart',2]];
+const VWEEK_TALES=[['snowman',4],['fallen',3],['scarecrow',4],['cart',2]];
 /** For one week only, each once in six weeks. */
 const VWEEK_ONCE=['tracks','crows','fort','linen','drifts','candles'];
 /** Dev: show exactly these ('name' or 'name:phase'); null = by the calendar. */

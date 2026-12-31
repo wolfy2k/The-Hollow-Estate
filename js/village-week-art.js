@@ -7,40 +7,47 @@
 /** A bare twig from (x, y): its end and one side shoot. */
 function vkTwig(c,x,y,x1,y1){ const u=x1-x,v=y1-y,w=[x+u*.64,y+v*.64]; vkLine(c,[[x,y],[x+u*.5-v*.08,y+v*.5+u*.08,x1,y1]],'#1d130c',1.7);
  vkLine(c,[w,[w[0]+u*.2+v*.2,w[1]+v*.2-u*.2]],'#1d130c',1.2); vkLine(c,[w,[w[0]+u*.24-v*.14,w[1]+v*.24+u*.14]],'#1d130c',1.1); }
-/** New; leaning, with somebody's hat; melted. */
+/** Being built (the head still lies beside it); new; leaning, with somebody's hat; melted. */
 function vkSnowman(c,p,r){ const scarf='#7c2f28';
- if(p===3){ vkBall(c,-1,-4.4,20,7.4); vkBall(c,5,-10.6,8.4,5.6); vkTwig(c,-10,-8,-17,-27); vkTwig(c,13,-8,25,-17);
+ if(p===1){ vkBall(c,0,-10,14.4,12.6); vkBall(c,0,-28,10.6,9.8); vkBall(c,22,-6.6,8,7.4); vkDrift(c,0,17,3.4,.75);
+  c.strokeStyle='rgba(120,146,176,.55)'; c.lineWidth=5; c.beginPath(); c.moveTo(52,9); c.quadraticCurveTo(40,7,27,1); c.stroke(); return; }
+ if(p===4){ vkBall(c,-1,-4.4,20,7.4); vkBall(c,5,-10.6,8.4,5.6); vkTwig(c,-10,-8,-17,-27); vkTwig(c,13,-8,25,-17);
   vkFill(c,[[11,1.6],[17,-2.4,22,.6],[27,3,32,-.6],[33.4,2.6],[27,6.8,21,4],[17,2,12.4,4.8]],scarf,1.3); // the scarf lies beside it
   vkLine(c,[[14,1.6],[18,.2,22,2.4],[26,4,30,2]],'#ad5148',.9);
   vkFill(c,[[-15.6,-3],[-9.4,-4.6],[-15,-1]],'#c26a30',.9); for(const [x,y] of [[2,-1],[-5,-9.4],
   [9.6,-12.6]])vkOval(c,x,y,1.1,1.1,'#0b0e14',0);
   vkDrift(c,0,24,4,.8); return; }
- if(p===2)c.transform(1,0,-.2,1,0,0);
+ if(p===3)c.transform(1,0,-.2,1,0,0);
  vkTwig(c,9,-29,23,-23); vkBall(c,0,-10,14.4,12.6); vkBall(c,0,-28,10.6,9.8); vkTwig(c,-8,-30,-23,-39);
  for(const y of [-24.4,-29.6])vkOval(c,.8,y,1.3,1.3,'#0b0e14',0); vkBall(c,0,-42.4,7.6,7.2);
  vkFill(c,[[-7.6,-37.6],[0,-33.6,7.4,-37.4],[7,-34.6],[0,-30.8,-7.2,-34.4]],scarf,1.2);
  vkFill(c,[[3.4,-34],[7,-34.8],[8.6,-25],[4.8,-24.4]],scarf,1.2); vkLine(c,[[-6,-36],[-1,-33.8,3,-34.2]],'#ad5148',.9);
  for(const x of [-2.6,3])vkOval(c,x,-44,1.1,1.3,'#0b0e14',0); vkFill(c,[[.2,-42.8],[8.8,-40.6],[.6,-40]],'#c26a30',1);
  for(const [x,y] of [[-2.8,-39.4],[-.9,-38.4],[1.4,-38.3]])vkOval(c,x,y,.6,.6,'#0b0e14',0);
- if(p===2){ vkFill(c,[[-9.4,-47.4],[0,-45,9.2,-47.2],[9.4,-49],[-9.6,-49.2]],'#1c2028',1.3);
+ if(p===3){ vkFill(c,[[-9.4,-47.4],[0,-45,9.2,-47.2],[9.4,-49],[-9.6,-49.2]],'#1c2028',1.3);
   vkFill(c,[[-6.4,-48.6],[-5.4,-59.4],[6.6,-58.8],[6.4,-48.4]],'#2b3440',1.5); vkLine(c,[[-6,-51.2],[6.2,-50.8]],scarf,2);
   vkLine(c,[[-4.4,-50],[-3.8,-58]],'#4b5a6c',1); vkSnow(c,-5.4,6.4,-59,2.6,r,.4); }
  vkDrift(c,0,17,3.4,.75); }
-/** A spruce across the way; sawn up; stacked for the winter. */
+/** A spruce across the way, its first branches off; sawn up; stacked for the winter. */
 function vkFallen(c,p,r){ if(p===2)return vkSawhorse(c,r); if(p===3){ for(const x of [-37,37])vkBeam(c,x,1,x*1.01,-44,4.4,r);
   for(let k=0;k<4;k++)for(let i=0;i<7-(k%2);i++)vkLog(c,-30+i*10+(k%2)*5,-4.8-k*8.8,4.9,r);
   vkSnow(c,-35,35,-36.4,6,r,1); for(const x of [-37,37])vkSnow(c,x-2.6,x+2.6,-44,2.6,r,.4); vkDrift(c,-10,34,3.4,.8); return; }
  // the stump it was torn from
  vkFill(c,[[-74,1],[-72.6,-12],[-70.4,-9],[-67.6,-19],[-65.4,-11],[-61.6,-15.4],[-58.6,1]],VK.wood[1],1.7);
  vkFill(c,[[-72,0],[-71,-9.4],[-67.4,-16],[-66.6,0]],VK.wood[2],0); vkLine(c,[[-68,-14],[-68.6,-2]],VK.wood[0],.8);
- vkBeam(c,-51,-9,-20,-9.6,7.4,r,-1); vkFill(c,[[-50,-13],[-59,-11],[-54,-9],[-60,-5.6],[-50,-5]],'#c9a878',1.2);
+ vkBeam(c,-51,-9,-2,-9.6,7.4,r,-1); vkFill(c,[[-50,-13],[-59,-11],[-54,-9],[-60,-5.6],[-50,-5]],'#c9a878',1.2);
  // the crown, pressed flat underneath: ragged tiers from the foot to the tip, snow on the back of each
- for(let i=6;i>=0;i--){ const x=-34+i*15.4,h=27*(1-i/7.6),w=25-i*1.4,y=-9.4+i*.5,t=i%2?.84:1;
+ for(let i=6;i>=1;i--){ const x=-34+i*15.4,h=27*(1-i/7.6),w=25-i*1.4,y=-9.4+i*.5,t=i%2?.84:1;
   vkFill(c,[[x-1,y-h*.10],[x+w*.05,y-h*.62,x-2,y-h*t],[x+w*.30,y-h*.80*t],[x+w*.36,y-h*.92*t],[x+w*.62,y-h*.52],[x+w*.72,y-h*.6],
    [x+w*1.28,y-1],[x+w*.86,y+1.6],[x+w*.9,y+4.4],[x+w*.5,y+3.4],[x+w*.46,y+h*.30+2],[x+w*.18,y+h*.22+2],[x-2,y+h*.36+2]],
    vkFade(c,0,y-h,0,y+h*.4,i%2?'#1d4058':'#1a3950','#0a1826'),1.6);
   vkCap(c,[[x+w*.04,y-h*.86*t],[x+w*.3,y-h*.80*t],[x+w*.6,y-h*.50],[x+w*1.02,y-h*.18]],1.6+h*.05,2.4+h*.11,r); }
- vkDrift(c,-6,30,3.4,.75); vkDrift(c,36,22,3,.7); }
+ vkFill(c,[[-25,-13.4],[-22,-8.4],[-18.6,-13.6]],'#d9b988',1.1); // the notch
+ for(const [x,s] of [[-40,1],[-33,-1],[-13,1]])vkLine(c,[[x,-12.6],[x+s*1.6,-17]],VK.wood[1],2.2); // stubs
+ vkDrift(c,-6,30,3.4,.75); vkDrift(c,36,22,3,.7);
+ for(let i=0;i<10;i++)vkOval(c,-34+r()*24,-2+r()*7,1+r(),.6,i%3?'#d9b988':'#b98d5e',0);
+ for(const [x,y,w] of [[-4,13,24],[6,11,22],[1,8.4,18]]){ vkFill(c,[[x-w/2,y],[x-w*.2,y-6,x+w*.1,y-5.4],[x+w*.34,y-5,x+w/2,y-1.4],
+   [x+w*.3,y+1.4],[x,y+.4],[x-w*.26,y+2]],'#16344a',1.4); vkSnow(c,x-w*.24,x+w*.2,y-5,1.6,r,.3); } }
 function vkSawhorse(c,r){ for(const x of [-36,2])for(const s of [-1,1])vkBeam(c,x+s*8,1,x-s*7,-28,3.6,r);
  vkBeam(c,-52,-26,20,-26,12,r); vkLog(c,20.6,-26,6,r); vkSnow(c,-49,-26,-31.8,3,r,.5); vkSnow(c,-14,16,-31.8,2.6,r,.5);
  vkFill(c,[[-25,-41],[-20.8,-42],[-12.4,-19.6],[-16,-17.6]],'#aebccb',1.2); // the saw stands in its cut

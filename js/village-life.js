@@ -124,7 +124,8 @@ function villageWalksEnd(){ clearTimeout(_vWalkT); _vWalkGen++; _vWalks.forEach(
 /** Populate the village immediately (some busy with something, the others mid-stroll), then send a new walker out every
  *  3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
- villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); _vDoAt.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
+ villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); _vDoAt.forEach((_,k)=>vToolRests(k,true)); _vDoAt.clear();
+ villageWorkWalks(geo,gen); visitLeaves(geo,gen);
  villageWilds(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=villageTakeReturn(); _vFireHeld=false;
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }

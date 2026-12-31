@@ -612,6 +612,14 @@ body.reduce-motion .vidle .vwk-fig{animation:none}
 /* people at work (js/village-toil.js): the near arm with its tool is a layer of its own, turned about the shoulder; chips and snow
    (.vtoil-fx) fly at the blow. Body, arm and chips keep the same time. */
 .vwk .vtoil-arm{position:absolute;inset:0;transform-origin:43.2% 35.4%;filter:none}.vwk .vtoil-arm.low{transform-origin:54.9% 51.6%}
+/* tools that wait where they are used, and the log on the block: whole, struck, both halves fall apart */
+.vtool{position:absolute;overflow:visible;pointer-events:none}
+.vwk .vtoil-log{position:absolute;inset:0;filter:none;animation:vtlog0 2.3s linear var(--dd,0s) infinite;transform-origin:92% 81%}
+.vwk .vtoil-log.h1{animation-name:vtlog1;transform-origin:110% 81%}
+@keyframes vtlog0{0%,12%{opacity:0;transform:none}18%,63%{opacity:1;transform:none}76%{opacity:1;transform:translate(-9%,3%) rotate(-74deg)}
+ 92%,100%{opacity:0;transform:translate(-10%,4%) rotate(-80deg)}}
+@keyframes vtlog1{0%,12%{opacity:0;transform:none}18%,63%{opacity:1;transform:none}76%{opacity:1;transform:translate(9%,3%) rotate(74deg)}
+ 92%,100%{opacity:0;transform:translate(10%,4%) rotate(80deg)}}
 .vtoil-fx{position:absolute;width:7%;aspect-ratio:1;border-radius:50%;background:#e6eef8;opacity:0;
  box-shadow:calc(var(--cs)*.05) calc(var(--cs)*-.03) 0 0 #cdd9e8,calc(var(--cs)*-.04) calc(var(--cs)*-.05) 0 0 #f4f8fd}
 .vdo-chop .vtoil-fx{background:#d9b988;box-shadow:calc(var(--cs)*.05) calc(var(--cs)*-.03) 0 0 #b98d5e,calc(var(--cs)*-.04) calc(var(--cs)*-.05) 0 0 #ecd2a4}
@@ -628,8 +636,8 @@ body.reduce-motion .vidle .vwk-fig{animation:none}
 @keyframes vtlean{0%,100%{transform:rotate(3deg)}15%,37%,59%{transform:rotate(7deg)}26%,48%{transform:rotate(4deg)}72%{transform:rotate(2deg)}}
 @keyframes vthammer{0%{transform:rotate(-46deg)}15%{transform:rotate(26deg)}26%{transform:rotate(-46deg)}37%{transform:rotate(26deg)}48%{transform:rotate(-46deg)}
  59%{transform:rotate(26deg)}70%,92%{transform:rotate(4deg)}100%{transform:rotate(-46deg)}}
-@keyframes vtmallet{0%{transform:rotate(-58deg)}15%{transform:rotate(16deg)}26%{transform:rotate(-58deg)}37%{transform:rotate(16deg)}48%{transform:rotate(-58deg)}
- 59%{transform:rotate(16deg)}70%,92%{transform:rotate(2deg)}100%{transform:rotate(-58deg)}}
+@keyframes vtmallet{0%{transform:rotate(-80deg)}15%{transform:rotate(-14deg)}26%{transform:rotate(-80deg)}37%{transform:rotate(-14deg)}
+ 48%{transform:rotate(-80deg)}59%{transform:rotate(-14deg)}70%,92%{transform:rotate(-20deg)}100%{transform:rotate(-80deg)}}
 @keyframes vtchip{0%,14%{opacity:0;transform:scale(.4)}16%{opacity:1;transform:scale(.7)}24%,36%{opacity:0;transform:translateY(90%) scale(1.5)}
  38%{opacity:1;transform:scale(.7)}46%,58%{opacity:0;transform:translateY(90%) scale(1.5)}60%{opacity:1;transform:scale(.7)}68%,100%{opacity:0;transform:translateY(90%) scale(1.5)}}
 @keyframes vtaxe{0%,8%{transform:rotate(0)}44%{transform:rotate(-124deg)}54%{transform:rotate(-128deg)}64%{transform:rotate(3deg)}70%,100%{transform:rotate(0)}}

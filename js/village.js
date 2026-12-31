@@ -137,7 +137,7 @@ function villageScrolls(geo,vil){
   e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false}); }
 /** All that lies on the ground of the map, from back to front: [name, html] (kept by js/village-keep.js). */
 function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*cs;
- return [['lamps',villageLampGlows(cs)],['mist',villageMistHTML(geo)],['fire',villageFireHTML(geo)],
+ return [['lamps',villageLampGlows(cs)],['tools',vToolsHTML(geo)],['mist',villageMistHTML(geo)],['fire',villageFireHTML(geo)],
   ['fell',villageFellHTML(geo)],['waiting',waiting],
   ['feast',villageFeastHTML(geo)],['visit',visitHTML(geo)],['defs',villageFigureDefs()],
   ['grid',UI.vBuild?`<div class="vgrid" style="left:${m}px;top:${m}px;width:${g}px;height:${g}px"></div>`:''],

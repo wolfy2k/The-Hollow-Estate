@@ -124,10 +124,7 @@ function vkWellHood(c,r){ const W=VK.wood,T=[1.4,-80],mix=(X,Y,u)=>[X[0]+(Y[0]-X
 function vkWoodyard(c,r){ for(const x of [-17,-10.4,-3.8,2.8])vkLog(c,x,-3.4,3.6,r); for(const x of [-13.7,-7.1,-.5])vkLog(c,x,-9,3.5,r);
  for(const x of [-10.4,-3.8])vkLog(c,x,-14.4,3.4,r); vkCap(c,[[-17,-11.6],[-14,-13.6],[-10,-18],[-4,-18],[0,-14],[3,-11.8]],2.6,2.4,r);
  vkSnow(c,-20.4,-17.4,-6.4,1.6,r,.3); vkBeam(c,14,1,14,-8.4,10.4,r); vkOval(c,14,-8.6,5.2,2,'#c49563',1.3);
- vkOval(c,13.6,-8.8,2.6,1,'rgba(86,54,28,.6)',0); vkLine(c,[[13,-10],[21.6,-21.4]],VK.ink,2.9); vkLine(c,[[13,-10],
-   [21.6,-21.4]],VK.wood[2],1.5);
- vkFill(c,[[11.4,-9.6],[10.6,-14.4,14.4,-15.6],[16.6,-13.6],[14.2,-11.6,14.6,-8.6]],VK.iron[3],1.2);
- vkLine(c,[[11.8,-10.4],[11.4,-13.6,14,-14.6]],'#c3cfdc',.7);
+ vkOval(c,13.6,-8.8,2.6,1,'rgba(86,54,28,.6)',0);
  for(const [x,y] of [[7.6,.6],[20.4,1.2],[9.4,2.2]])vkFill(c,[[x,y],[x+2.6,y-1],[x+3,y+.4]],'#b98d5e',.6); vkDrift(c,-7,17,2.8,.8); }
 /** A barrel w to each side and h high, its foot at (x, y). */
 function vkBarrel(c,x,y,w,h,r){ const W=VK.wood,p=[[x-w*.84,y],[x-w*1.2,y-h/2,x-w*.84,y-h],[x+w*.84,y-h],[x+w*1.2,y-h/2,x+w*.84,y],

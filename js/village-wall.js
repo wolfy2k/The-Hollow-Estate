@@ -8,9 +8,11 @@
 'use strict';
 /** Height in cells per stage; `pitch`: how often a pier (Village) or a merlon (Town) comes; `tower`: cells from the gate;
  *  `arch`: half the way through the gate; `seen`: cells from the gate until the woods hide it (sideways, upright);
- *  `heap`: where the Hamlet gathers the fallen stones, in road coordinates (sideways, upright). */
+ *  `heap`: where the Hamlet gathers the fallen stones, in road coordinates (sideways, upright).
+ *  `deck`: how high the planks of the scaffold are (sideways, upright), `block`: how far before it a stone is dressed. */
 const VWALL={h:[.42,.45,.56],row:.078,thick:.23,low:.72,face:.11,len:5.4,chunk:.6,pier:1.02,merlon:.2,tower:2.15,arch:.3,
- seen:[3.3,2.7],heap:[[VE+1.1,VMID-1.5],[VE+1.62,VMID+1.4]]};
+ seen:[3.3,2.7],heap:[[VE+1.1,VMID-1.5],[VE+1.62,VMID+1.4]],
+ deck:[.19,.225],block:.14};
 /** What is left standing in the Hamlet, on the two sides of the gate: [cells from the gate, part of the full height]. */
 const VRUIN=[[[0,1],[.3,.95],[.5,.62],[.72,.4],[.86,.14],[1,0],[1.2,0],[1.3,.5],[1.5,.85],[1.95,.92],[2.15,.55],[2.35,.5],[2.5,.1],[2.8,0],
   [2.95,.35],[3.2,.8],[3.9,.7],[4.2,.2],[5.5,.5]],
@@ -62,14 +64,17 @@ function vWallItems(geo,stand=[]){ const out=/** @type {any[]} */([]),stage=vill
  for(const [s,from,to] of VGAPS.slice(0,Math.max(0,own-1))){ const a=Math.max(from,whole[s]);
   if(to-a<.2)continue; // stone takes their place
   const y=Math.max(vWallAt(p,s,a)[1],vWallAt(p,s,to)[1]); out.push({t:'wall',stakes:true,s,p,d0:a,d1:to,sortY:y+(p?.06:.01)}); }
+ // the row they are still at, until the masons come: the last one that is in view (not in the woods nor behind the plate of the gate)
+ const row=work?null:out.filter(o=>o.stakes&&o.d1<see&&(p||!o.s||o.d0>1)).pop(); if(row)row.work=true;
  if(own){ const [x,y]=vPt(geo,...W.heap[p?1:0]); out.push({t:'wall',heap:own,x,y,p,sortY:y}); }
  return out; }
 /** The builders' scaffold d cells from the gate: outside the wall upright, inside it sideways, not on a lamp, a fence
  *  or the plate of the gate. */
-function vWallSite(p,s,d,stand){ let [x,y]=vWallAt(p,s,s&&!p?Math.max(.95,d+.1):d+.1); if(p)y+=.15; else{ x-=.38; y+=.05; }
+function vWallSite(p,s,d,stand){ const m=p&&s?-1:1; let [x,y]=vWallAt(p,s,s&&!p?Math.max(.95,d+.1):d+.1);
+ if(p)y+=.15; else{ x-=.38; y+=.05; }
  const mid=stand.filter(i=>i.t!=='tree').map(i=>i.t==='fence'?[i.x+.5,i.y+.55,.75]:[i.x,i.y,.5]);
  for(let k=0;k<9&&mid.some(i=>Math.abs(i[0]-x)<i[2]&&Math.abs(i[1]-y)<.5);k++)if(p)x+=s?.12:-.12; else y+=.14;
- return {t:'wall',works:true,x,y,p,sortY:y+.02}; }
+ return {t:'wall',works:true,x,y,p,m,sortY:y+.02}; }
 /** One dressed stone, w x h cells, its lower left corner at (x, y): ink, the stone in the greys of the gate, light on its top edge.
  *  `warm` 0..1: the light of the gate's lanterns on it. */
 function vStone(c,x,y,w,h,r,warm=0){ const v=(r()-.5)*44,k=(n,g)=>Math.round(clamp((n+v)*(1-warm*.3)+g*warm*.3,0,255));
@@ -182,18 +187,21 @@ function vWallFlag(c,o){ const [dx,h]=o.p?[0,.98]:[.02,.86]; vkTo(c,o.x+dx,o.y-h
   vkLine(c,[[0,2],[0,-25]],VK.ink,2.6); vkLine(c,[[0,2],[0,-25]],VK.wood[2],1.2);
   vkFill(c,[[1,-25],[9,-27,16,-22.6],[23,-19,29,-21.4],[24,-17],[28,-11.6],[20,-11,14,-13.8],[7,-16.4,1,-13]],'#34587e',1.4);
   vkLine(c,[[3,-22.6],[10,-24,17,-20]],'#6d94bb',1.2); }); }
-/** The builders' scaffold: two frames, planks with stones on them, a ladder, and stones waiting in the snow. */
-function vWallWorks(c,o){ const {x,y}=o,r=vkRng(x,y),H=o.p?50:42,W=VK.wood;
+/** The builders' scaffold, made for those who work there (js/village-toil.js): a deck to stand on with a rail at the back, stones and a
+ *  bucket behind the mason's heels, the ladder he climbs, and before it the block another one dresses. `m`: which way they work. */
+function vWallWorks(c,o){ const {x,y,m}=o,r=vkRng(x,y),D=VWALL.deck[o.p?1:0]/.0086,W=VK.wood;
  const pole=(a,b,d,e,w)=>{ vkLine(c,[[a,b],[d,e]],VK.ink,w+1.7); vkLine(c,[[a,b],[d,e]],W[2],w);
   vkLine(c,[[a-w*.2,b],[d-w*.2,e]],W[3],w*.4); };
- vFoot(c,x,y,.3,.09,.42); vkTo(c,x,y,.86,()=>{
-  for(const q of [-17,17])pole(q*.9,-3,q*.9,-H+3,2.2); pole(-15,-5,15,-H*.52,1.6);
-  for(const q of [-17,17])pole(q,1,q,-H-2,2.8); pole(-23,-H*.55,23,-H*.55,3.4); pole(-23,-H,23,-H,3.4);
-  vkSnow(c,-22,-3,-H-1.6,2.2,r,.5); vkSnow(c,8,22,-H-1.6,1.8,r,.4);
-  vkStone(c,-13,-H*.55-8,10,6.6,r); vkStone(c,-1.4,-H*.55-7.6,8,6.2,r); pole(25,2,17,-H-3,1.8); pole(30,2,22,-H-3,1.8);
-  for(let i=1;i<6;i++)pole(26-i*1.5,1-i*8,30-i*1.5,1-i*8,1.1);
-  for(const [a,b,w] of [[-35,3,11],[-25,4,9],[-31,-3.6,10]])vkStone(c,a,b-6.6,w,7,r);
-  vkSnow(c,-34,-22,-9.8,2.2,r,.4); vkDrift(c,-4,32,3.2,.8); }); }
+ vFoot(c,x,y,.32,.1,.42); vkTo(c,x,y,.86,()=>{ c.scale(m,1);
+  for(const q of [-21,21])pole(q*.94,-3,q*.94,-D-25,2.2); pole(-21,-D-15,21,-D-15,1.8); pole(-22,-D-24,22,-D-24,1.8);
+  pole(-19,-4,19,-D+2,1.6); vkSnow(c,-18,-2,-D-25,1.6,r,.4); // the back: posts, rail, a brace
+  for(const q of [-22,22])pole(q,1,q,-D,2.8); pole(-28,-D,28,-D,3.8); vkSnow(c,-27,-8,-D-1.8,1.6,r,.3);
+  vkStone(c,-26,-D-8.6,10,6.8,r); vkStone(c,-24,-D-15,8,6.4,r);
+  vkFill(c,[[-13.6,-D-8],[-6.6,-D-8],[-7.6,-D-1.8],[-12.6,-D-1.8]],W[1],1.2); vkOval(c,-10.1,-D-8,3.5,1.1,'#8d99a6',.9); // mortar
+  pole(-37,3,-30,-D-9,1.8); pole(-31,3,-24.6,-D-9,1.8); for(let i=1;i<5;i++)pole(-37+i*1.4,3-i*7,-31+i*1.4,3-i*7,1.1);
+  vkStone(c,14,-7,10,7,r); vkStone(c,23,-5.4,8,5.6,r); vkSnow(c,15,23,-7,1.6,r,.4); vkDrift(c,4,34,3.2,.8);
+  const f=VWALL.block/.0086; vkStone(c,-7,f-15.4,15,15.4,r); vkLine(c,[[-5,f-13.6],[6,f-13.6]],'rgba(226,236,248,.6)',1.1); // the block
+  for(let i=0;i<9;i++)vkOval(c,-12+r()*26,f+1+r()*3.4,.7+r()*.9,.6,i%3?'#8fa0b2':'#cfdae6',0); }); }
 /** The Hamlet's stakes: weathered wood, greyer than the timber of the houses. */
 const VSTAKE=['#3b2f27','#57483a','#4b3d31','#857260'];
 /** One pointed stake with its foot at (x, y), w wide, h high. */
@@ -209,9 +217,12 @@ function vWallStakes(c,o){ const {s,p,d0,d1}=o,r=vkRng(d0*9+s,d1*7),n=Math.round
  const [a,b]=[row[0],row[n-1]],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],u=q=>[(q[0]-mid[0])*100,(q[1]-mid[1])*100];
  if(p)vFoot(c,mid[0]+.05,mid[1]+.04,(d1-d0)*.55,.09,.5); else for(const [x,y] of row)vFoot(c,x+.17,y+.02,.2,.09,.22);
  vkTo(c,mid[0],mid[1]+(p?.03:0),1,()=>{ const [x0,y0]=u(a),[x1,y1]=u(b);
-  row.forEach((q,i)=>{ const [x,y]=u(q); vWallStake(c,x,y,p?8:15,(p?37:30)+r()*6,r);
+  const now=o.work&&p?Math.floor(row.length/2):-1; // this one is not all the way in yet
+  row.forEach((q,i)=>{ const [x,y]=u(q); vWallStake(c,x,y,p?8:15,(p?37:30)+r()*6+(i===now?5:0),i===now?()=>.9:r);
    if(!p&&i%3===1){ vkLine(c,[[x+25,y+3],[x+5,y-19]],VK.ink,4.6); vkLine(c,[[x+25,y+3],[x+5,y-19]],VSTAKE[1],3); } });
   if(p)for(const h of [11,25])vkBeam(c,x0-4,y0-h+(r()-.5)*2,x1+4,y1-h+(r()-.5)*2,3.6,r,-1);
+  if(o.work&&p)for(const [a,b,k] of [[8,15,41],[11,20,45]]){ // the next ones
+   vkBeam(c,a,b,a+k,b-1.6,5.4,r,-1); vkSnow(c,a+3,a+k-6,b-3.4,1.4,r,.3); }
   if(p)vkDrift(c,0,(d1-d0)*58,4,.85); else{ c.translate(x1+4,y1); vkDrift(c,0,22,4.4,.85); } }); }
 /** The fallen stones, gathered beside the gate; later also timber for the stakes (heap: villageStakes). */
 function vWallHeap(c,o){ const r=vkRng(o.x,o.y); vFoot(c,o.x+.03,o.y+.01,.34,.1,.5); vkTo(c,o.x,o.y,1,()=>{

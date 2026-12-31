@@ -77,4 +77,6 @@ function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]
   // each flame and ember is a layer of its own: they flicker without a repaint
   +`<svg class="vgf-fl" ${at} ${box}>${fl(0,0,13,20.5,'#c9481a')}${fl(-.2,.1,10.6,16.6,'#f07f22')}</svg>`
   +`<svg class="vgf-fl vgf-fl2" ${at} ${box}>${fl(.2,.2,7.6,12,'#ffb43e')}${fl(.2,.3,4.4,7,'#fff0b4')}</svg>`
-  +`<i class="vgf-em"></i><i class="vgf-em vgf-em2"></i><svg ${box}>${front}</svg><i class="vsmoke vgf-smoke"></i></i>`; }
+  +`<i class="vgf-em"></i><i class="vgf-em vgf-em2"></i><svg ${box}>${front}</svg>`
+  +(n===2||n===3?`<svg class="vtool" data-tool="fire0" ${box}>${vfBar(`M20.6 ${n===2?8:6.6}L28 ${n===2?-3:-4.4}`,1,'#7a5836')}</svg>`:'')
+  +'<i class="vsmoke vgf-smoke"></i></i>'; }

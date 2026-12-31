@@ -18,7 +18,7 @@ const VDOES={
  lamp:{w:2,need:1,ms:[4200,5200],who:['watch']},
  chase:{w:1.6,grief:0,need:3,ms:[0,0]},
  mason:{w:5,grief:0,need:1,ms:[20000,34000],toil:1,who:['mason']},
- stake:{w:3,grief:0,need:1,ms:[16000,26000],toil:1,who:['mason','woodman']},
+ stake:{w:3,grief:0,need:1,ms:[16000,26000],toil:1,who:['woodman']},
  chop:{w:3,grief:1,need:1,ms:[15000,24000],toil:1,who:['woodman']},
  stir:{w:2.5,grief:1,need:1,ms:[14000,22000],toil:1,who:['wife','monk']},
  sweep:{w:2,grief:1,need:1,ms:[12000,18000],toil:1,lane:1,who:['wife','traveller','monk']},
@@ -49,16 +49,16 @@ function vDoHTML(cs,who,at,face,k,cls=''){ const h=who.hero,gl=h?villageHeroLigh
    +Math.max(0,Math.floor(at[1]-VMARGIN-1.45))}"`
   +(h?` data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}"`:'')
   +`>${gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:''}<i class="vwk-flip" style="transform:scaleX(${face})">`
-  +`<i class="vwk-fig">${k==='grave'?villageKneelSVG(art):art}</i></i></i>`; }
+  +`<i class="vwk-fig">${k==='grave'?villageKneelSVG(art):art}</i>${who.extra||''}</i></i>`; }
 /** Stand there for `S.ms`, then walk on along `S.out` (which begins at the spot) and vanish in a door. */
 function vDoStay(geo,gen,who,S,now=false){ const w=$('#vworld');
  w.insertAdjacentHTML('beforeend',vDoHTML(geo.cs,who,S.up||S.at,S.face,S.k));
- const el=/** @type {HTMLElement} */(w.lastElementChild); _vWalkN++; if(S.fx)S.fx();
+ const el=/** @type {HTMLElement} */(w.lastElementChild); _vWalkN++; if(S.fx)S.fx(); vToolRests(S.key,false);
  if(S.up){ if(!now)vToilClimb(el,geo.cs,S,false); vDoLater(gen,S.ms-1500,()=>vToilClimb(el,geo.cs,S,true)); }
- vDoLater(gen,S.ms,()=>{ el.remove(); _vWalkN--; _vDoAt.delete(S.key);
+ vDoLater(gen,S.ms,()=>{ el.remove(); _vWalkN--; _vDoAt.delete(S.key); vToolRests(S.key,true);
   villageWalkOne(w,geo,S.out,{...who,sp:S.sp||who.sp,fade:[1,0]},0,gen); }); }
 /** The whole doing: there, a while at the spot, and on. `now`: the village was just opened, so they already stand there. */
-function vDoRun(geo,gen,who,S,now,delay=0){ _vDoAt.set(S.key,S.at);
+function vDoRun(geo,gen,who,S,now,delay=0){ _vDoAt.set(S.key,S.up||S.at);
  if(now)return vDoStay(geo,gen,who,S,true);
  villageWalkOne($('#vworld'),geo,S.way,{...who,fade:[0,1],stay:1,done:el=>{
   if(gen!==_vWalkGen)return; el.remove(); vDoStay(geo,gen,who,S); }},delay,gen); }
@@ -117,10 +117,10 @@ function vDoTrim(i){ const e=$$('#vworld > .vlamp-glow')[i]; if(!e)return;
   {duration:3600,delay:500});
  _vWalks.add(a); a.onfinish=()=>_vWalks.delete(a); }
 function vDoSolo(k,geo,gen,now){ const P=_vTer.paths,D=VDOES[k];
- const free=VDO_SPOTS[k](P,geo).filter(o=>vDoFree(o.key,o.at)); if(!free.length)return false;
+ const free=VDO_SPOTS[k](P,geo).filter(o=>vDoFree(o.key,o.up||o.at)); if(!free.length)return false;
  const o=free[FRI(0,free.length-1)],ways=o.fire?vDoFireWays(geo,P,o.at):o.wall?vtWallWays(geo,P,o.at):vDoWays(P,o.at,o.cell,o.via);
  if(!ways.length)return false; const i=FRI(0,ways.length-1),j=ways.length>1?(i+FRI(1,ways.length-1))%ways.length:i;
- let who=vDoWho(D.who,D.hero||0); if(D.toil)who=/** @type {any} */({...vToilWho(k,who,o.kneel),over:o.over});
+ let who=vDoWho(D.who,D.hero||0); if(D.toil)who=/** @type {any} */({...vToilWho(k,who,o),over:o.over});
  vDoRun(geo,gen,who,{k,key:o.key,at:o.at,up:o.up,face:o.face,ms:FR(D.ms[0],D.ms[1]),fx:o.fx,
   way:[...ways[i]].reverse(),out:ways[j]},now);
  return true; }
