@@ -101,3 +101,9 @@ twenty-three). White Alpha stays white and Polednice keeps her sun-bleached dres
 Where the magenta mixed into the paint itself (veil, beard, loose strands), `despill` gives it the colour of the clean paint around it; finished pictures
 take it with `python dev/make_foes_chroma.py --despill key,key`. A foe with nothing warm on it belongs in `COLD`, a cold lamp in `LAMP`. Only a short piece of
 the Puppet's strings stays above his head (`headroom`): empty air on top makes a foe small. After cutting: steps 2 to 5 above.
+
+## After the magenta route: contrast, and four to paint again (2026-12-31)
+The owner likes Muse's figures and keeps them; they only looked flat beside the heroes. 33 of them got more light and dark with `dev/foe_contrast.py`
+(tones only; it always starts from the pictures of the commit named in it). Four are to be painted again **in the same style**, only bigger and heavier:
+the Perkmistr, the Hollow Steward, Krakonoš, the Headless Revenant (his helmet is missing). A first try was turned down: its prompt pointed at the pictures from
+before Muse, and what came back was a copy of them. So never show those as a model; attach the pictures that are in the game now.
