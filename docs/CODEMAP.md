@@ -196,10 +196,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-compare.js (135) differential canvas render test (?compare=drawBG,intDoorsDraw | all).
 - dev/dev-core.js (64) dev harness core (seeded RNG, error capture, async helpers, boot hook).
 - dev/dev-errand.js (173) errand regression checks (run inside smoke()).
-- dev/dev-fixtures.js (301) dev URL fixtures (?fixture=hub|village|embark|explore|combat|exterior|summary|curio|stash).
-- dev/dev-foes.js (170) checks of how foes think, the regions of the road and the big attacks announced by a shadow (js/combat-foes.js; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-fixtures.js (303) dev URL fixtures (?fixture=hub|village|embark|explore|combat|exterior|summary|curio|stash).
-- dev/dev-foes.js (169) checks of how foes think, the regions of the road and the big attacks announced by a shadow (js/combat-foes.js; run inside smoke(), suite tag "control" / "foes").
+- dev/dev-foes.js (170) checks of how foes think, the regions of the road and the big attacks announced by a shadow (js/combat-foes.js; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-keeps.js (79) checks that nothing is lost or won by leaving (run inside smoke(), suite tag "save" / "keeps"): the game closed after a death, in the middle of a turn or as foes appear, left for the title …
 - dev/dev-looks.js (162) checks of what the player sees (run inside smoke(), suite tags "village", "location", "exterior"): signs, names and messages that cover something, words cut short, and what happens on stage …
 - dev/dev-mine.js (136) Drowned Mine regression checks (run inside smoke(); suite tag "mine").
