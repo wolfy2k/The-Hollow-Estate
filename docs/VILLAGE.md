@@ -155,14 +155,15 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
     picture: `vOnCrown` reads a small outline by id. Holding them cost over 200 MB in the `perf` suite.
   - Clearing a plot only takes trees away; the kind of every other tree goes by the land without plots (`vClearing(geo,true)`). The road maps use the same trees (`landForest`, `VSTAND.map`).
 - **Paths** (`villagePaths`, `vLaneTo`): one lane tree rooted at the gate. Houses nearest the gate are joined first; each lane leaves
-  from the house's painted doorway (`VDOOR_X`, over a stone courtyard apron; a side or the back only when the front is blocked) and runs
+  from the house's painted doorway (`VDOOR_X`, over a stone courtyard apron; a side or the back only when the front is blocked), its end hidden under the picture of the house, and runs
   to the nearest point of the lanes already laid, so far houses branch off shared trunks instead of running parallel lanes. The route is a
   Dijkstra search with 8-way steps (never cutting a house corner), a cost per turn and a small cost for hugging a house wall. Each
   branch is drawn once (`branches`, +1 cell into the trunk so junctions blend); `chains` (door to gate) serve the walkers. Lanes are
   curved beveled-cobble and slate-mud ribbons carved between crisp scalloped snowbanks, framed by a smooth forest-canopy shadow mask.
 - **Static or weekly** (owner, 2026-12-26): what belongs to the place never moves, a few things come and go with the week. A yard for each house was tried and turned down.
   - *Static* (`villageDecor`): lamps, the well, a few trees, walls and fences, one to three props (`props` of the stage), never on a house or a lane. **Deterministic**: every free cell has its own fixed rank and looks, so
-    a new house or upgrade only adds things (**richness** = houses standing + all upgrade levels). Lights come in two kinds each (`vLight`): torch and fire basket in the Hamlet, later the street lamp with its arm to either side.
+    a new house or upgrade only adds things (**richness** = houses standing + all upgrade levels). The **well** stays where it was dug
+    (`vWellCell`, owner 2026-12-31): it moves only when a house or a lane takes its place, never while the usual village (`VDEFAULT`) is built; a trodden way leads to it (`vWellTrail`). Lights come in two kinds each (`vLight`): torch and fire basket in the Hamlet, later the street lamp with its arm to either side.
   - *Weekly* (`js/village-weekly.js`, `villageWeekPlan(week)`): a **tale** over some weeks (`VWEEK_TALES`: snowman, fallen tree, a scarecrow that comes nearer, broken cart), a thing **for one week** (`VWEEK_ONCE`: wolf
     tracks, crows on a wall, snow fort, linen, deep snow, a ring of candles), and what the **last expedition** left (`villageMood`: fresh earth and black cloth on the gate after a death, a wreath for a boss and ash the week
     after, stakes after a retreat). Usually one or two at a time, never the same two weeks running, the order differs per campaign (`G.salt`). Nothing looks like it could be tapped (no merchants, no chests), nothing explains it.

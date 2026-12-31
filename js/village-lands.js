@@ -61,21 +61,37 @@ function vPaintLands(c,geo,items){
   for(let i=0;i<7;i++){ const u=vCampU(k)+(i+.5)/7*V_CAMPGAP,[x,y]=vPt(geo,u,VMID+vRoadWave(u)+(r()-.5)*2.6);
     vBrush(c,x,y,1.1+r()*.9,L.wash,.13); } }
  for(const d of items)if(d.flat)vPool(c,d.x,d.y,d.w); }
-/** A frozen pool w cells wide: a dark hole in the snow with milky ice, cracks and a lit edge of snow. */
-function vPool(c,x,y,w){ const r=villageRng(villageHash('pool'+x.toFixed(1)+y.toFixed(1))),n=11,pts=[];
- for(let i=0;i<n;i++){ const a=i/n*6.283,q=.82+r()*.3; pts.push([Math.cos(a)*w*.5*q,Math.sin(a)*w*.23*q]); }
- const trace=(k,dy)=>{ c.beginPath(); for(let i=0;i<=n;i++){ const p=pts[i%n],q=pts[(i+1)%n],mx=(p[0]+q[0])/2*k,my=(p[1]+q[1])/2*k+dy;
-  if(i)c.quadraticCurveTo(p[0]*k,p[1]*k+dy,mx,my); else c.moveTo(mx,my); } c.closePath(); };
+/** A frozen pool w cells wide, a little below the snow: no rim runs round it (owner 2026-12-31: it looked like a sticker). The far bank
+ *  throws its shadow on the ice, the near one is a soft lip with gaps, the shore ice is milky and the wind has laid snow across. */
+function vPool(c,x,y,w){ const r=villageRng(villageHash('pool'+x.toFixed(1)+y.toFixed(1))),n=40,f=[r()*6.3,r()*6.3,r()*6.3],h=.47;
+ const at=(a,k=1)=>{ const q=.5*w*k*(.86+.09*Math.sin(2*a+f[0])+.07*Math.sin(3*a+f[1])+.04*Math.sin(5*a+f[2]));
+  return [Math.cos(a)*q,Math.sin(a)*q*h]; };
+ const ring=(k,dy=0)=>{ for(let i=0;i<=n;i++){ const p=at(i/n*6.2832,k); c[i?'lineTo':'moveTo'](p[0],p[1]+dy); } c.closePath(); };
+ const fill=(k,col)=>{ c.beginPath(); ring(k); c.fillStyle=col; c.fill(); };
  c.save(); c.translate(x,y);
- trace(1.1,.012); c.fillStyle='rgba(232,243,254,.62)'; c.fill(); trace(1.02,-.012); c.fillStyle='rgba(14,24,38,.9)'; c.fill();
- trace(.97,.012); c.save(); c.clip(); const g=c.createLinearGradient(0,-w*.24,0,w*.24);
- g.addColorStop(0,'#1d3345'); g.addColorStop(.5,'#3d6076'); g.addColorStop(1,'#7f9fb2'); c.fillStyle=g; c.fillRect(-w,-w,2*w,2*w);
- c.fillStyle='rgba(214,234,246,.3)'; for(let i=0;i<4;i++){ c.beginPath();
-   c.ellipse((r()-.5)*w*.7,(r()-.4)*w*.3,w*(.08+r()*.12),w*.022,-.12,0,6.283); c.fill(); }
- c.strokeStyle='rgba(226,241,250,.6)'; c.lineWidth=.011;
- for(let i=0;i<3;i++){ let px=(r()-.5)*w*.5,py=(r()-.5)*w*.2; const a=r()*6.283; c.beginPath(); c.moveTo(px,py);
-  for(let j=0;j<4;j++){ px+=Math.cos(a+(r()-.5)*1.2)*w*.11; py+=Math.sin(a+(r()-.5)*1.2)*w*.05; c.lineTo(px,py); } c.stroke(); }
- c.restore(); c.restore(); }
+ c.save(); c.scale(1,h+.05); vBrush(c,0,0,w*.68,'38,56,80',.42); c.restore(); // the snow sinks towards it
+ fill(1.05,'rgba(150,176,200,.3)'); fill(1,'rgba(118,146,170,.62)');
+ c.beginPath(); ring(1); c.clip();
+ const g=c.createLinearGradient(0,-w*.22,0,w*.22); g.addColorStop(0,'#27404f'); g.addColorStop(.55,'#4a6b7e'); g.addColorStop(1,'#7d9bad');
+ c.globalAlpha=.5; fill(.95,g); fill(.86,g); c.globalAlpha=1; vPoolIce(c,w,r);
+ c.beginPath(); ring(1.02); ring(1,w*.036); c.fillStyle='rgba(12,22,36,.5)'; c.fill('evenodd'); // the far bank's shadow
+ c.restore(); c.save(); c.translate(x,y); c.lineCap='round'; // the near bank, lit, in three uneven pieces
+ for(const [a,b,t] of [[.35,1.15,.02],[1.35,2.1,.028],[2.3,2.75,.018]]){ c.beginPath(); const s=(r()-.5)*.2;
+  for(let i=0;i<=10;i++){ const p=at(a+s+(b-a)*i/10,1.02); c[i?'lineTo':'moveTo'](p[0],p[1]); }
+  c.strokeStyle='rgba(222,235,249,.5)'; c.lineWidth=t; c.stroke(); }
+ c.restore(); }
+/** On the ice: one crack that branches, and thin snow the wind has laid across it, thicker by the shore. */
+function vPoolIce(c,w,r){ let x=-w*(.1+r()*.12),y=w*(r()-.6)*.07; const a=-.15+r()*.4,main=[[x,y]];
+ const line=(p,wd,al)=>{ c.strokeStyle=`rgba(206,226,240,${al})`; c.lineWidth=wd; c.lineJoin='round'; 
+  c.beginPath(); p.forEach((q,i)=>c[i?'lineTo':'moveTo'](q[0],q[1])); c.stroke(); };
+ for(let i=0;i<5;i++){ const b=a+(r()-.5)*1.3; x+=Math.cos(b)*w*.085; y+=Math.sin(b)*w*.045; main.push([x,y]); }
+ line(main,.013,.5);
+ for(const [i,s] of [[1,-1],[3,1]]){ const [p,q]=main[i];
+  line([[p,q],[p+w*.035,q+s*w*.03],[p+w*(.06+r()*.05),q+s*w*.075]],.009,.38); }
+ for(const [dx,dy,q,al] of [[-.34,.1,.24,.5],[.3,-.06,.2,.42],[.12,.13,.3,.46],[-.12,-.12,.16,.26]]){ // drifts, as on the snow around
+  const X=dx*w+(r()-.5)*w*.08,Y=dy*w+(r()-.5)*w*.03,l=q*w,t=w*(.018+r()*.012);
+  c.fillStyle=`rgba(196,212,230,${al})`; c.beginPath(); c.moveTo(X-l,Y); c.quadraticCurveTo(X-l*.2,Y-t*2.2,X+l,Y+t*.4);
+  c.quadraticCurveTo(X+l*.1,Y+t*1.8,X-l,Y); c.fill(); } }
 /** One standing piece of the land, its foot at (x, y); its shadow is a part of the picture. */
 function vLandPiece(c,d){ if(d.flat)return;
  if(d.n==='reeds'){ const r=vSpotRng(d.x,d.y); for(let i=0;i<3;i++)vBush(c,d.x+(i-1)*.12,d.y+(i%2)*.05,d.w*(.8+r()*.4),r,true); return; }
