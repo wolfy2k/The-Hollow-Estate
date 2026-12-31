@@ -48,11 +48,11 @@ pictures, a flame is one picture stretched and leant over, a spark a dot pulled 
 | the stage or the village map looked at from nearer (pinch) | a CSS transform on the canvas / the world (`js/zoom.js`): no still is painted anew for it, so never put this zoom into `ctx` | `zoom.js` |
 | the road map | `roadLandCanvas`: one picture per state (`roadLandKey`), painted ahead by `roadMapAhead` while the party stands | `expedition-map-land.js` |
 | the maps of a house, prison, mine, the summit | the place once an expedition, ahead (`planMapAhead`); a new room or light only lays the light on it again (`planPicture`) | `expedition-map-plan.js` |
-| a villager who walks | `villageWalkOne`: a strip of 16 poses, painted once into a picture (`villageStride`), stepped through | `village-stride.js` |
+| a villager who walks | `villageWalkOne`: a strip of 16 poses, painted once into a picture (`villageStride`), stepped through | `village-life.js` (the strip: `village-stride.js`) |
 | **one** hero standing in a village window | `heroFigHTML` / `heroFigure`: the press at 20 poses a second while it can be seen. Not for lists: four at once made 40 % of the frames late | `village-hero.js` |
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
 | small pictures in a list drawn anew at every tap (the plans of Build) | a canvas of each, painted once while the village shows (`villageThumbs`) and put into its place after `innerHTML`. A new `<img>` is unpacked by a phone after the list shows: empty cells, then pictures | `village-build.js` |
-| something new on the village map | a piece `[name, html]` in `villagePieces`: after a tap only the pieces whose text is another are replaced | `village-keep.js` |
+| something new on the village map | a piece `[name, html]` in `villagePieces`: after a tap only the pieces whose text is another are replaced | `village.js` (what is kept: `village-keep.js`) |
 | something painted on the ground of the village map | in `villageDrawTerrain`, which paints one sheet of the road at a time: skip what lies outside it, and never paint the whole road at once | `village-deco.js` (the sheets: `village-ground.js`) |
 | a page of the village (`modal` with `data-vh`) | nothing to do: drawn again while open it is patched (`domPatch`), so keep no state in its elements that the HTML does not say | `ui-modal.js` |
 
@@ -69,11 +69,11 @@ is painted anew. On a lying screen the party steps back (`extSteppedBack`): the 
 Once it was painted into the layers, so after every fight and every decision they were painted twice, and drawn directly for two seconds meanwhile. All in one frame, as it was before, is a freeze at every crossroads. Ground strips are painted half a screen ahead.
 
 ## Made ready ahead (`scene-ahead.js`)
-`stageAhead()` is called when the party arrives, sets out or has won a fight. It lines up, soonest needed first: the party's parts, every object that can come
+`stageAhead()` is called when the party arrives, sets out or has won a fight. It lines up, soonest needed first (the land in view, the party's parts, what stands near, spells and the summary, the next region, the foes, last the map): the party's parts, every object that can come
 into view (it runs the object's drawing code once into nowhere, which tells the sprites it needs), the rooms next door (they stand the same in a
 fight), the mountains of the next region and all foes `foePool` names.
 - A new object needs nothing: if `drawExteriorObject` / `drawRoomObject` draws it with `campBake`, it is ready in time. A new source of foes goes into `foePool` (`combat.js`).
-- **The figure press** (`pressWarm`) is made ready in the same line, first of all, from the title on: its programs are compiled beside the game and pressed once
+- **The figure press** (`pressWarm`) is made ready in the same line, from the title on, first of all (behind a saved village: after its ground): its programs are compiled beside the game and pressed once
   unseen. Its canvas gets its full size *before* its WebGL context (`pressRoom`) and only ever grows: setting `width` or `height` of a WebGL canvas makes the page wait until
   the graphics chip has done everything it was given so far (`PGL.grown` counts it, it should stay 0).
 - **The camp a party sets out from** is painted while it packs (`departAhead`), as if the party stood there already (`aheadBehind`).
@@ -82,7 +82,7 @@ fight), the mountains of the next region and all foes `foePool` names.
 - A long piece of work is a generator: `yield` after every few milliseconds of it. `runSteps` does it all at once where that is really wanted.
   Called like a plain function a generator does nothing at all; `check` fails on that.
 - The party's own figures are lined up while it packs (`partyAhead`). On stage a slice of it is done right after each frame (`aheadFrame`), a
-  quarter as much while the party walks or fights, and then nothing for foes unless it walks to a fight: at a signpost nobody sees a late frame. The slice keeps to the pace of the phone (`aheadPace`): when
+  quarter as much while the party walks or fights, and then nothing for foes, maps and the next region unless it walks to a fight: at a signpost nobody sees a late frame. The slice keeps to the pace of the phone (`aheadPace`): when
   frames after work take longer on average than frames left alone it gets shorter, but never less than a seventh of a frame. It was `requestIdleCallback`
   once: a busy phone has no idle time, so the line never came to its end, and foes and finds were painted in view.
 - When the party is faster than the line: a sprite is shown as drawn and gets one layer of light a frame, a figure steps in a moment later, a room is finished at once.
@@ -95,10 +95,10 @@ fight), the mountains of the next region and all foes `foePool` names.
   in `scene-fx.js`; nothing else asks for a hundred files at once, or they all come late together. The offline copy waits for the last wave (`imgQuiet`).
 - **The village is shown whole.** `villageArrive` shows it when every file its map names is there (`villagePictures` reads them from the pieces themselves), else the
   lantern of the loading screen until then (`villageWait`), at most 8 s without a new file. What must come after the village is on screen: `whenVillage(f)`.
-- **The outlines of the figures** (half of what a first visit downloads) come after the title, in the same waves: `lookFetch(src)` fetches a look, picture or
+- **The outlines of the figures** (about 3 MB of scripts, half of it on the wire) come after the title, in the same waves: `lookFetch(src)` fetches a look, picture or
   outlines, `lookHere(src)` says whether it is here. Continue on the road or in a fight waits behind the same lantern until the party and its foes are here and painted (`roadWait`).
 - An `<img>` of the map or a window carries `decoding="sync"`: without it the browser may show the page first and the picture some frames later. It is unpacked
-  beside the game before (`villageUnpack`), so this holds nothing up.
+  beside the game before (`villageUnpack`), so this holds nothing up. Not yet so: the Archive's faces and figures, the picture on the Build bar, the turn order's chips.
 - What the ground is painted with (`vGroundComing`) is waited for before a stroke is painted: a picture that came later threw the finished ground away.
 
 ## Things that look harmless and are not
@@ -122,9 +122,9 @@ fight), the mountains of the next region and all foes `foePool` names.
 ## The pace keeper (`scene-quality.js`)
 The last resort, for a phone slower than expected, or one that got warm and slowed itself down: after about 120 slow frames the stage is painted at 1.25, then
 1.05 canvas pixels per CSS pixel instead of 1.5. Slowness is added up over the pauses, for the road is slow while the party walks and calm at the crossroads.
-Words and buttons are HTML and stay sharp. It learns: a step that did not help is taken back, and it tells a capped frame rate from a slow phone.
+Words and buttons are HTML and stay sharp. It learns: a step that did not help is taken back, and it tells a capped frame rate from a slow phone. When all has been smooth for a while it takes the sharpness back; a step that failed twice is not tried again.
 It changes only while the party stands or fights: another sharpness means painting all that is kept anew.
-Off in dev sessions; `?pace=1` turns it on.
+Off with `?seed=`, `?fixture=`, `?smoke=` and `?compare=`; `?pace=1` turns it on.
 
 **An even pace** (`stageBeat`, same file) comes before it: on a screen of 100 beats a second or more a phone draws the stage on every second beat. A phone that cannot keep 120 shows one
 picture for one beat and the next for two, and the world behind the heroes scrolls by jerks (owner, 2026-12-27: walks at 64 to 82 frames a second felt worse than a plain 60). A computer
@@ -139,7 +139,7 @@ Its first line names the version of the game. Nothing is sent anywhere by itself
   frame is often paid for in the next. `painted X`: a still was painted, `ahead X`: a job of the line, `figures`: the figure press, `late X`: not ready in time.
 - *late frames* are those one and a half times as long as a frame at 60 Hz. Some phones switch between 60 and 120 pictures a second by themselves; measured by the shortest frame,
   a calm 60 looked like 25 % late.
-- *EVERY HALF MINUTE*: the fourth number is how long the same little sum takes. If it grows with the minutes, the phone is warm and has slowed down.
+- *EVERY HALF MINUTE*: the column *the same sum takes* is how fast the processor is just then. If that number grows with the minutes, the phone is warm and has slowed down.
 - *0.1 s after X* behind a stutter: the last touch before it, by the name of its action (`data-act`), else the element or the key.
 - While the drawer of the dev menu is open nothing is measured: opening it to copy the report made the last seconds of a report look bad.
 - *in how many of its stutters what ran*: the last column of *WHERE*, also for the many small stutters the list of the worst has no room for.
@@ -149,8 +149,8 @@ A new heavy function gets its name in `DSTAT_WORK`.
 ## What guards it
 - `npm run check` fails on an endless CSS animation of anything but `transform` / `opacity`, or one with a filter or blend mode (exception: `/* check-ok */`
   on the first line of the rule).
-- `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints on the road, walking, at every camp and find, in a room and in a fight, what
-  all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, that no frame paints a crowd of shapes (`crowd`: a fight opens, a new region, up the summit, Continue), that Continue, the way home and setting out find everything painted, that a tap in a village window leaves the map alone, that the hero page has one live figure whose loop ends with it, that a backdrop coming forward again is not painted anew, that a walk through a full storm stays within the walk's budget, that a backdrop is kept piece by piece, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
+- `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints (road, find, room, fight, idle village), what all canvases weigh, and that nothing comes on stage which was not lined up
+  ahead (`AHEAD.missed`). The names of its steps say the rest: `grep "step('" dev/dev-perf.js`. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
   not fail it. Over budget: find the layer that lost its rest (its key changes each frame) before raising the number. `&cost=1` in a `?smoke=perf` URL logs the numbers.
 - `jobs`, `strokes` and `files` in `BUDGET` stand for the drawing process (all canvases together). The other numbers cannot see it.
 - **The drawing process itself, on a machine without a GPU**: a usual headless Chrome draws 2D canvases on the processor and tells nothing about it. A whole
@@ -162,7 +162,7 @@ A new heavy function gets its name in `DSTAT_WORK`.
 
 ## Where it came from: ten rounds, one lesson each
 Measured in December 2026, mostly on an emulated phone (412x860, processor slowed three or four times) and led by reports from a real one (Mali-G715). The tables are in the git history of this file.
-What it came to: the main thread is blocked 0 to 0.4 s in the first ten seconds instead of 4.5 to 4.9, all canvases weigh 32 to 41 MB instead of 190 to 290, the village at rest asks 7 to 19 ms a second
+What it came to: the main thread is blocked 0 to 0.4 s in the first ten seconds instead of 4.5 to 4.9, all canvases weigh 32 to 41 MB instead of 190 to 290 (on one trip; the perf suite weighs them after a visit to every place, its limit is `BUDGET.memory`), the village at rest asks 7 to 19 ms a second
 instead of 210 to 310, and that phone shows 60 pictures a second everywhere, up to depth 34.
 
 1. *Everything was painted in every frame.* Stills, kept backdrops, the figure press (rules 1 to 5).

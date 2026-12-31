@@ -79,7 +79,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 - **One look**: buttons, windows, tags, icons. DESIGN-SYSTEM · `ui-widgets`
 - **Controls**: mouse, touch, all keys (README); pinch enlarges stage or map; phones upright and on their side; screen readers. SUBSYSTEMS · `core` `zoom` `expedition-input` `scene-ways` `scene-skillbar` `scene-hud`
 - **Languages**: only English is built in; everything is ready for more. TEXTS · `i18n`
-- **Installable, plays offline**, own version number per deploy, access key of the web copy. DEPLOY, GATE · `ui`
+- **Installable, plays offline**, own version number per deploy, access key of the web copy. DEPLOY · `ui`
 - **Sound**: music per place, ambience, effects, all made in code. SOUND · `audio*`
 
 ## How it is drawn

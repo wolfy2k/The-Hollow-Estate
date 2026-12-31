@@ -19,11 +19,11 @@ What a real device makes of it: the last section.
 
 ## Rules
 1. **A sound is rendered once and then only played** (the "painted once" rule of `docs/PERFORMANCE.md`). `bake(key, make)` renders it beside the
-   game in an `OfflineAudioContext`; what plays is one buffer. No live oscillators in the game. Who waits in the line is served by `pri`: wanted
-   now, the place, its music, one version of every near effect and then the others, what may come later. All of it takes about 6 s after the first tap.
+   game in an `OfflineAudioContext` (measured players, struck things and reverbs in a worker); what plays is one buffer. No live oscillators in the game. Who waits in the line is
+   served by `pri`: wanted now; the place (bed, room, the opening of its music); one version of every near effect; the rest of the music and the other versions; what may come later. All of it takes about 6 s after the first tap.
 2. **No screen says "play this music".** `soundTick` (every 0.4 s) asks `soundWhere()` and changes theme, bed, reverb and ground by itself. A new
    screen or place needs an entry there, not calls all over. Only two moments are called: `SFX.fight(boss)` and `SFX.win()`.
-3. **One sound, one meaning.** Bell = news, `stun` = stunned, `cast` = somebody helps, `omen` = a big attack is coming, `toll` = somebody died.
+3. **One sound, one meaning.** Bell = news (and the village's church), `stun` = stunned, `cast` = somebody helps or throws, `omen` = a fight begins or a big attack is coming, `toll` = death, a lost party, a boss that turns.
 4. On the stage a sound comes from where it happens: `SFX.hit(panAt(t.x))`.
 5. Cosmetic code: `fxRandom`/`FR`/`FRI` only.
 6. Silent when muted, when the tab is hidden (the context sleeps and costs nothing) and in `?dev=1` without `&sound=1`.
@@ -33,41 +33,41 @@ What a real device makes of it: the last section.
 fate push the music back (`duck` of an effect, `mixDuck`). Settings: Sound on/off, Music and Effects off / quiet / full (`settings().music`, `.sfx`;
 ambience goes with the effects).
 
-**Check with numbers: `npm run sound`** (about 25 s for everything; `npm run sound -- battle hit` for some; `--air` adds the bed, `--mood=danger,dark`
+**Check with numbers: `npm run sound`** (25 to 55 s for everything, by the machine; `npm run sound -- battle hit` for some; `--air` adds the bed, `--mood=danger,dark`
 the mood). It renders through the real mixer into `.tmp/sound/*.wav` and prints loudness. Targets: exploring -21 to -23 LUFS, a fight -20, a boss -19;
 effects by their *loudest* column: a hit -19, a crit or a death -14 to -16, a click -31, a step -30 to -32, voices -21 to -23. A new effect: listen,
 then move its `v` by the difference (6 dB = twice). To hear a theme in the game: `?devmenu=1`, Dev, Music.
 
 ## The music
 **Owner's taste: atmosphere before melody.** Pass, manor and mine were liked at once; the first title, village and road ("just melodies") were not
-and were rewritten. What makes the difference, for every piece outside a fight:
-- long low strings (`str`) and voices (`choir`) carry it, one chord a bar or slower, 48 to 58 beats a minute;
+and were rewritten. What makes the difference, as a rule for every piece outside a fight (exceptions today: the horns of pass and summit and the elegy's violin are a little louder, manor and mine have a rolling chord under their section `B`, the camp has no `C`):
+- long low strings (`str`) and voices (`choir`) carry it, one chord a bar or slower, 46 to 58 beats a minute;
 - the tune is a few notes, far away (`v` under .3, `wet` .7 to 1, to one side), then bars of nothing; never a whole melody up front;
 - plucked notes fall alone and ring out; no accompaniment figure that goes round (no oom-pah-pah) under a tune;
 - a short section `C` of almost nothing between the others;
 - measured with `npm run sound -- --secs=60`: *side* over 30 %, *centre* under about 750 Hz.
 
 **Every place is known within two seconds.** Low strings, voices and a lute carried village, road and camp alike, and the owner could not tell them
-apart. So each place has a section `I`, two bars played on arriving from another place (not after a fight: `MUS.place`), and a player of its own in front:
+apart. So each place has a section `I`, two or three bars played on arriving from another place (not after a fight: `MUS.place`), and a player of its own in front:
 title music box and bell · village a church bell, humming voices and a far fiddle, in G · road a lone flute and a far drum over deep strings, no lute · pass a horn on
 the devil's interval, then the big drum · camp a lute inside warm strings, in F · manor the harpsichord, then the music box · mine knocks and
 the cimbalom, in E · summit glass bells and high voices, in A ·
 prisons iron on the bars, four strokes and one across like a tally of days, and a lone hum, in B. A new place needs an `I` and a leader nobody else has.
 The leader stands *in* the depth, never instead of it: a version with the strings and voices taken away was told apart at once but was "too
-simple", and its lute "too dominant". Two to three layers sound at any time, also in `I`, and a leader is no louder than the voices behind it.
+simple", and its lute "too dominant". Two to three layers sound most of the time (up to five for a moment in `I`), and a leader is no louder than the voices behind it.
 
 **A fight follows the turns** (the older ones, one energy from start to end, all sounded alike to the owner). `act` in the score = the share of its
 loudness a player keeps while the game waits for yours; `musicPush` lunges with a blow (`SND_PUSH`, `js/audio-sfx.js`), `musicCool` lets it sink.
-Moods add players as it goes on: `press1` from round 3, `press2` from round 5, `danger` near death. The theme is a riff that creeps down in half tones
+Moods add players as it goes on: `press1` from round 3, `press2` from round 5 (from round 3 while a hero is near death), `danger` near death. The theme is a riff that creeps down in half tones
 (`creep`, answered from the other side by `reply`), a far horn, a fiddle, and a bass that climbs. A boss does the same with `stepL`/`stepR`.
-What earlier versions taught: 88 beats with sparse strings was too calm (112, a boss 94, accents 3+3+2+2+2); drums must stay under the strings;
+What earlier versions taught: 88 beats with sparse strings was too calm (now 112 with accents 3+3+2+2+2, a boss 94 with 3+3+4+3+3); drums must stay under the strings;
 *side* over 20 %.
 
 **Weigh loudness as the ear does.** The cimbalom of the mine measured like the low strings but is bright, so it stood 4 dB over the voices, and the
 owner found it too dominant twice. No player outside a fight stands out from the next one once the lows (under about 300 Hz) are discounted.
 
 One tune, a waltz (**D F A | Bb A | G E C# | D**), is remembered in pieces everywhere: a music box over the snow (title) and upstairs in the manor,
-voices behind the walls of the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the
+a far fiddle in the village while nobody is mourned, a hum in the prisons, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the
 mine, horn and voices on the summit, a horn call in fights. Bosses have organ, choir and the opening of the medieval *Dies irae*. Everything is
 in D or close to it (village G, camp F, mine E, summit A, prisons B, boss C), and pitched effects are in D, so nothing clashes.
 
@@ -112,7 +112,7 @@ begins one sample early slips through as a click.
 and size are the `rate`: the tube at 1.122 is a D, the glockenspiel at .749. A creak is a row of small knocks that stick and slip (`sndCreak`).
 
 ## No event is mute
-A button whose action asks for no sound clicks by itself (`sndAsked`, `js/core.js`), so a new control needs nothing. It clicks when the finger goes
+A button whose action asks for no sound clicks by itself (`sndAsked` in `js/audio-sfx.js`, compared in `js/core.js`), so a new control needs nothing. It clicks when the finger goes
 down, not up (a tenth of a second earlier), except where the touch may become a scroll or a drag (`pressMayMove`). An event gets the sound of what
 happens, not a general one: `turn` (a hero may act), `brace` (block, guard, a boon), `calm` (stress falls), `mark`, `hex` (a debuff), `drag` (moved in the
 line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/`blight` (also when they take hold), `cloth`/`drink`/`eat` (the pack),

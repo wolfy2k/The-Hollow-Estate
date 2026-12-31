@@ -6,9 +6,9 @@
 ## The road
 - The road is the core level and the only one of a new game. Forward only. Progress is counted in **camps**; `G.path.best` is the player's score and never drops.
 - **The stretch** (owner 2026-12-25) replaced boards rolled one crossroads at a time: the whole way to the next camp is laid out at once and always ends there. A long calm way, a short way with foes.
-  **The length of a way is its price**: every crossroads burns the same light, nothing else costs any. Do not add a separate price for a stop.
+  **The length of a way is its price**: every crossroads burns about the same light, and no way costs more than another. Do not add a separate price for a stop.
 - **Neither way may become the only answer.** Measured 2026-12-25 with a strong player: always calm = 4.2 camps, 2,050 g a week, 5 % of trips cut short, wagers lost; always short = 3.2, 3,060 g, 51 %; mixed = 3.6, 3,330 g, 35 %, and it wins most often. After changing a number of the stretch check both (`--boards=dodge`, `--boards=fight`).
-- One ambush a stretch at most, so that a stretch cannot always be walked without a fight. It was no promise of a board, so fleeing from it rolls it anew; foes on a signpost keep their crossroads.
+- One planned ambush a stretch at most (the hurdy-gurdy man can lure another), so that a stretch cannot always be walked without a fight. It was no promise of a board, so fleeing from it rolls it anew; foes on a signpost keep their crossroads.
 - **The camp number sets everything** and a run has an end (owner 2026-12-23): why, `docs/DESIGN-ECONOMY.md` 8.
 - **Fleeing has a real price** (owner 2026-12-20; it was too cheap).
 - **No free rerolls**: an idle trip passes no week, and the crossroads you left from is kept until it is walked.
@@ -19,7 +19,7 @@
 
 ## Light is knowledge (owner 2026-12-22)
 - Light no longer changes damage, accuracy, crits or loot: it shows. Food only at camps, oil anywhere.
-- The camp fire relights only to Dim: Bright needs oil. The lantern is never dead for good even without oil.
+- The camp fire adds a little light and brings a nearly dead lantern only to Dim: to stay Bright takes oil. The lantern is never dead for good even without oil.
 - Every crossroads below Bright costs stress, so the lantern is managed the whole way; random stress was cut to match.
 - Crossroads walked below Bright (measured 2026-12-25, oil poured under 50): 54 % for who always walks calm, 28 % mixed, 15 % the short way.
 - **A breaking point outside fights** counts as in a fight; the roll comes on arrival, before any rest.
@@ -36,7 +36,7 @@
 ## People (owner 2026-12-25: "I would do all of them")
 - Three kinds of places ("kind of hidden", "also between enemies"): an empty stop of the calm way; the end of a turning, where board and map only say "Somebody"; one more stop on the short way, only where it stays the shorter one.
 - **One offer: take it or walk on.** Speaking opens a low sheet, never a full window: the person stays in sight. The whole offer is the button (`uiOffer`: + gives, − costs and how much the party has); nothing scrolls on a phone; the answer shows at once; taps count after 250 ms (`tapHold`).
-- **Who cannot pay gives something of themselves**, the worse deal, shown only when nothing else can be taken. The gambler takes only gold, so he stands only behind a camp reached on this trip.
+- **With some of them, who cannot pay gives something of themselves**, the worse deal, shown only when nothing else can be taken. The gambler takes only gold, so he stands only behind a camp reached on this trip.
 - The charcoal burner fills the pack, not the lantern: the player picks when to burn it.
 - **The soldier makes the next signpost fight one step easier** (not "one foe fewer", which did not always show): foes keep their number and lose HP and damage alike, just so much that the Fit word drops one step. Settled when the fight starts (`Room.eased`); an ambush does not use him up. Rewards and XP stay.
 - **The boards reckon with the people met**, like a new price beside the old one crossed out (`extSignFull` `was`). The messenger's pay joins the camp's; a wager decided by the fight joins its gold (`wagerPays`). Offers of oil, healing and calm show before → after (`fromTo`; owner 2026-12-26: what you own is not crossed out).
@@ -45,11 +45,11 @@
 
 ## The wager (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler)
 **Every wager is about a fight**: the owner saw that "arrive whole" and "burn no oil" could be won by walking round the foes. No stake comes back by riding home. At the last fork after which one of the ways meets no more foes the game says "The wager needs a fight" (`wagerWarn`).
-The top bar's small line shows it, red when it is about to be lost; the Pack repeats the rules. Nearly every trip has the gambler somewhere; whether the party goes his way is its choice.
+The top bar's small line shows it, red when it is about to be lost; the Pack repeats the rules. From Camp 5 on about two full trips of three have the gambler somewhere, near the village fewer (300 maps laid, 2026-12-31); whether the party goes his way is its choice.
 
 ## What was tried (simulated campaigns, 2026-12-25)
 Before, crossroads were rolled one at a time: avoiding fights was the best way to play, 26 % of crossroads were empty, stashes were one tap without risk and light was never a question.
-- **A map alone does not make fights worth it**; a sure prize on ⚔⚔⚔ does. With few fights and no price for the calm way, dodging wins again: hence the longer way and the lantern that burns down twice as fast (1.5 times is hardly felt, three times leaves a fifth of the calm way in Pitch Black).
+- **A map alone does not make fights worth it**; a sure prize on ⚔⚔⚔ does. With few fights and no price for the calm way, dodging wins again: hence the longer way and a thirstier lantern (tested: 1.5 times the old rate is hardly felt, twice was the prototype's, three times leaves a fifth of the calm way in Pitch Black; built was about 1.6 times, `exterior.torchStep`).
 - **The short way needs milder foes** than the old road had, or the weak player falls behind.
 - **A stash at every turning is no choice** (taken 99 % of the time): hence the lean-to at some. One heirloom in a stash slowed everybody down: hence two.
 - The new road is a little slower for a careless player, who is not stuck: over 90 weeks as many beat Krakonoš as before.

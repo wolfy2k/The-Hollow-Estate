@@ -10,7 +10,7 @@ Numbers here are decisions, measurements or history.
 - Authored rewards are "pay at the estate's camp"; the scale makes a later place pay more by itself.
 - **One rule for all foes** (owner 2026-12-27): a boss takes the whole scale of his camp like every foe beside him. What makes him a boss are his own numbers in `ENEMIES`: to make one harder or easier change his `hp` or `dmg`, never add a multiplier; the Fit word follows by itself.
   The bosses rise in order on paper too. Krakonoš got more when the heroes were reworked, so that the game did not get easier (owner 2026-12-28). A stronger Steward was tried and only wiped young parties.
-- Only captors, who are ordinary foes, take a share: a prison lives by that one fight, so the two later ones have their own (`locations.captorsOwn`): 35 to 45 % of a fitting party's HP.
+- Only captors, who are ordinary foes, take a share: a prison lives by that one fight, so the three prisons have their own share (`locations.captorsOwn`: the toll gaol the plain scale, the two later ones more): 35 to 45 % of a fitting party's HP.
 - Advised levels (`LOCATIONS[].rec`) are advice, never a lock.
 - No new places without the owner.
 
@@ -25,7 +25,8 @@ As on the road the party falls back to where it came from (`fleeBack`) and the f
 The share of rooms with foes (`expedition.foeRooms`) was 36 % for a day to make up for it, but that made the whole game easier for a careless player (owner 2026-12-28).
 
 ## The prisons: six rescues, six heroes (2026-12-27)
-Owner's idea: small prison quests between the big places, and a prison look for every rescue. Each rescue is harder than the one before; in road order `tollgaol`, `captive` (estate), `bridewell`, `lastshift` (mine), `coldkeep`, `hermit` (Summit).
+Owner's idea: small prison quests between the big places, and a prison look for every rescue. In road order `tollgaol`, `captive` (estate), `bridewell`, `lastshift` (mine), `coldkeep`, `hermit` (Summit). Each was meant to be harder than the one before; **today that does not hold**: the captors' fight
+costs a Level 4 party with +4 gear 5, 14, 33, 16, 87 and 23 % of its HP (150 fights each, 2026-12-31), so the bridewell and the Cold Keep are harder than the rescues after them. Not changed, the owner has not decided.
 - A prison is a `LOCATIONS` entry with `prison:true` and one quest (`js/data-prisons.js`), no boss and no seal. Who is held where: `G.quests.captives`. Once free, the map says "cells empty" and the camp's sign is gone.
 - The last fight's words: `foes` / `foeMix`, `foeName`, `foeLine`, `foeShort`; `freed` = the summary's line.
 - **The freed hero is seen** (owner, 2026-12-28): after the last fight the one at the bars steps back, the gate swings open and the hero, in their own
@@ -44,18 +45,21 @@ Owner's idea: small prison quests between the big places, and a prison look for 
 
 ## Adding a location as data
 1. Missions in `MISSIONS` (ids unique across locations) with `tier`, `rooms`, `objective`, `reward` (copy the estate counterpart's `tier` and `reward`; the camp does the scaling).
-2. A `LOCATIONS` entry: `id`, `n`, `tune` (key of `TUNE.exterior` holding its unlock camp), `art`, `missions`, `rumour`, `d`, `found`, and optionally
-   `rec`, `share`, `offset`, `firstClear`, `bossTrinket`, `schedule` (reveal order, default `QUEST_SCHEDULE`), `quests` (overrides of `TUNE.quests`).
+2. A `LOCATIONS` entry: `id`, `n`, `tune` (key of `TUNE.exterior` holding its unlock camp), `art`, `side` (of the road on the map), `missions`, `rumour`, `d`, `found`, `foes` and `heavy` (its pools; without them the estate's),
+   `schedule` (the order its quests are posted), `firstClear`, `offset`. The last three have defaults, but those name the estate's quests: without its own no quest is ever posted, a first clear pays no heirlooms and its foes are weaker than meant.
+   Optional: `curios`, `rec`, `share`, `bossTrinket`, `repeatClear`, `quests` (overrides of `TUNE.quests`), `prison`.
 3. Its camp in `TUNE.exterior` (unique: one place per camp). Reaching it discovers the place; its sign there is its door (`js/expedition-gate.js`).
 4. Its words in `PLACES` (`js/data-places.js`): same keys as the estate's (`npm run smoke -- mine` and `-- summit` compare them); code reads them with `place()`.
    Narrator pools `<narr>Start/Room/Crit/...` in `NARR` (`js/data-narration.js`) fall back to the plain ones.
 5. Art: `assets/v-<id>.webp` + its `VWIN` entry + `VLOC_ART` + its way `VLOC_WAY` (village map), `assets/<art>.webp` (card and ending), a look per room type
-   (`intLook`), props for its curios (`roomPropKind`, `FOOT_ROOM`).
+   (`intLook`), props for its curios (`roomPropKind`, `FOOT_ROOM`), its size on the map (`vLocSize`, `js/village-state.js`), the picture of its summary (`SUM_ART`, `js/expedition-summary.js`), the floor of its map
+   (`PLAN_FLOOR`, `js/expedition-map-plan.js`) and, if it has a rescue, its stone (`PRISON_STONE`). Forgotten, each of these quietly shows the estate or another place.
 6. A boss: `ENEMIES` + `BOSS_ACTS` (intro colours, the turn at half HP, last words).
-7. **Its music and sound (owner, 2026-12-27: a new level brings its own music).** An entry in `AIR` and a theme in `THEMES`, both under the key `soundWhere` gives the place
+7. **Its music and sound (owner, 2026-12-27: a new level brings its own music).** An entry in `AIR` and a theme in `THEMES`, both under the key `soundWhere` gives the place (its short list in `js/audio-scene.js` needs the new place too, or the estate is heard)
    (recipe: `docs/SOUND.md`, "A new place"). Never leave it out: the prisons once had an air and no theme, and after a few minutes of play the first fight
    there stopped before its foes came. Listen to it: `npm run sound`.
 8. Its line in `docs/FEATURES.md`, its rules in `docs/RULES.md` 18 and 19 if it brings any (`check` fails without them), and a section of its own below.
+9. Its new `js/` files in `index.html` and in `RULES` of `tools/verify.mjs`; a new curio table in the `localize` lines at the end of `js/data-summit.js`, or its texts can never be translated.
 
 Quest state: one posting clock for all places (`nextTimedQuest`, in road order); won quests in `G.quests.estateDone` (estate) and `G.quests.done[id]`.
 
@@ -75,24 +79,24 @@ The third location and the first one out of doors (owner's go-ahead 2026-12): th
 a hermit's cell, and Krakonoš, the old lord of the mountains, come down from his own range. Data: `js/data-summit.js`; rules:
 `js/expedition-summit.js`; numbers: `TUNE.summit`; checks: `npm run smoke -- summit` (`dev/dev-summit.js`).
 - Its quests vary the estate's kinds (owner wish), what they ask: RULES 19. Each has an estate counterpart with the same tier, reward, offset and heirlooms, and one room fewer (`gather` two, the rescue as many): `steps` short, `crosses` gather, `wolfroad` medium, `storm` long, `hermit` captive, `krakonos` boss.
-  Progress lives in `EXP.goal` (cross 0/1, beacons, beatings of the Alpha) and `EXP.storm`; `summitProgress` and `summitDone` feed the screen and `checkObjective`. The kinds are not tied to the Summit: any place may use them.
+  Progress lives in `EXP.goal` (cross 0/1, beacons, beatings of the Alpha), the race's in `EXP.explored` (`EXP.storm` is its weather); `summitProgress` and `summitDone` feed the screen and `checkObjective`. The kinds are not tied to the Summit: any place may use them.
   Weather crosses stand only where a curio or a bare crag would be: foes, the stash and the rest stay. Once the hunt is won the Alpha is gone from the map, the signs and the fights (`alphaWaits`).
 - Its maps climb: `summitMapRules` flips them so the entrance is at the foot of the chart and the way runs up.
 - Foes: its own pools (wolves, hounds, shades, the road's dead) and the White Alpha (`alpha`). Trinket `t18` Krakonoš's Walking Staff.
 - Curios (`SUMMIT_CURIOS`): weather-cross beacon, horn sledge, travellers' cairn, herbs under the snow, surveyor's iron box, the hay rack (krmelec), wayside shrine (boží muka).
 - Its clearings are out of doors, neither rooms nor the road (owner rules 2026-12), and the mountain is a Bohemian mountain of
-  1012 m, not the Alps: no crags, no sea of cloud. A side-scrolling landscape of its own (`js/scene-interior-summit-scape.js`:
+  1012 m, not the Alps: no alpine peaks, no sea of cloud. A side-scrolling landscape of its own (`js/scene-interior-summit-scape.js`:
   winter night sky with the Milky Way, the Giant Mountains white on the horizon, low rolling ranges in haze, the valley with
   the lights of Liberec and the villages, the forested shoulder white with rime, storm cloud at the top; `-ground.js`: rimed
-  spruces (námraza) behind the trail, thinning as you climb to snow ghosts and quartzite tors, waymark poles and cairns;
-  `-snow.js`: the trodden trail and the drifted slope below it, shapes dim in the cloud higher up, drifts passing in
+  spruces (námraza) behind the trail, thinning as you climb to bare quartzite scree, waymark poles and cairns;
+  `-snow.js`: snow ghosts, the trodden trail and the drifted slope below it, shapes dim in the cloud higher up, drifts passing in
   front). Curios and the lightning-struck spruce of the boss clearing (`scene-props-summit.js`) are drawn in the same soft, unlined style. Each layer is a baked tile
   scrolled by `camX`. Its ways out are plates on a steel trail sign (the road's `drawSignpost`, restyled when `summitOn()`;
   text from `summitSignInfo`, names `summitTrail`). The party walks like on the road: it stays put while the land scrolls
   (`summitWalk`), and as on the road one landmark at a time: upright, the clearing left behind is off the screen before the next one
   shows (`summitLeg`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band
   (`summitBand`): clear night and forest low down, low cloud and stunted trees higher, blizzard and bare scree at the top
-  and the boss; the storm quest by `EXP.storm`; the Pilgrim Steps stay under a clear sky (at the cross the whole valley is seen). On a walk the next
+  and the boss; the storm quest by `EXP.storm`; the Pilgrim Steps get low cloud higher up but never the blizzard (at the cross the whole valley is seen). On a walk the next
   clearing's weather comes over the old one (`summitMix`, `sumOver`), never at a stroke; how hard it snows is `summitWind` (`sumFlurry`).
   The stash is the weather hut (`propWeatherHut`), a rest is a shelter. Beside a find the boards are short (`extPostObj`), so they never reach it. Room objects: `js/scene-props-summit.js`.
 - Art: the map peak and Krakonoš are painted (2026-12-27); the White Alpha is a recoloured wolf (`python dev/make_summit_art.py`); `assets/loc-summit.webp` (he before

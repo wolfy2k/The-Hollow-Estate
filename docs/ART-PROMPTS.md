@@ -1,6 +1,6 @@
 # Prompts for new paintings
 
-Every picture the game needs is painted (only 16 superiors still look like their kind). This file is for the **next** one: what works with Gemini (or Muse), so a new place, foe or person fits the rest.
+Every picture the game needs is there. Not painted for themselves are 16 superiors (they look like their kind), the Perkmistr and the permoník (made from other paintings) and the White Alpha (a recoloured wolf). This file is for the **next** one: what works with Gemini (or Muse), so a new place, foe or person fits the rest.
 The exact prompts of the pictures already in the game are in the git history (`git show 19357386:docs/ART-PROMPTS-PEOPLE.md`; also `-PRISONS`, `-SCENES`, `-SUMMIT`, `-GROWTH`, `-WORKSITES`, `-ICON`;
 `git show f658aa1f:docs/ART-PROMPTS-SUPERIORS.md` and `-FOES`).
 A hero who walks is made from a parts sheet instead: `docs/PARTS-SHEET.md`.
@@ -10,7 +10,7 @@ A hero who walks is made from a parts sheet instead: `docs/PARTS-SHEET.md`.
 2. Several pictures of one kind go on **one sheet** ("three separate buildings in one row"): they match each other better than pictures made one by one.
 3. Ask for 3-4 variants, keep the one closest to the brushwork of the rest. Correct in the same chat, one thing at a time: "Keep 1 and 3 exactly. Redraw only 2: ...".
 4. A second state (empty, lit, another level) is an **edit of the accepted picture**: "Keep everything EXACTLY as it is. Change only this: ...". Levels of a house go as a chain, each from the one before.
-5. Save as PNG on white. Cut with `python tools/cutout.py in.png out.webp W H` (`--ground` for a building on its patch of snow, `--canvas` to keep the margins). Bright snow at the edge may be taken for paper: look at the result with `npm run shot -- sprites`.
+5. Save as PNG on white. Cut with `python tools/cutout.py in.png out.webp W H` (`--ground` for a building on its patch of snow, `--canvas` to keep the margins). Bright snow at the edge may be taken for paper: look at the result with `npm run shot -- sprites` (village pictures) or `python tools/cutout.py --sheet .tmp/x.webp "assets/e-*.webp"`.
 6. Gemini paints snow whiter than the map: tone pale pixels down (x .76 .86 .97). A building's lit windows: `python tools/winfind.py <picture>`, its line goes into `VWIN` (`js/village-art.js`).
 
 ## Said in every prompt
