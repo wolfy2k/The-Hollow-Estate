@@ -1,6 +1,26 @@
 # Gemini prompts: ten weak foes painted again
 
-**Not painted yet** (picked 2026-12-31 from all 32 foes, large and at their size in a fight). Same foes, better pictures: name, weapon and skills stay.
+**Painted once and turned down** (owner, 2026-12-31: "I preferred the original ones, they looked darker, more gothic"). The first prompt asked for lighter colours, soft light and no rim light: that took the mood away.
+**The old pictures stay in the game.** A new try must keep their darkness: near-black clothes, faces and hands coming out of the shadow, torn edges, cold light on the outline.
+The prompts below are the turned-down ones, with the darkening message for the same chat first.
+
+## Darkening message (same chat, after the light picture)
+Attach `foes-1-old.png` again:
+
+```
+These are too light, too clean and too colourful. Look at the attached old picture again: I love its DARKNESS and want to keep it. Paint the ten again, same order, same side view facing left, with this mood:
+
+- Almost everything is in deep shadow: clothes, armour, fur and skin are near-black, with only a hint of cold green-blue or dark brown. Pale faces, hands and blades come out of the dark.
+- Heavy black ink, dense cross-hatching, rough scratchy brushwork. Everything is torn, rotten, dripping, ragged at the edges. Nothing clean, nothing new, nothing cute, no comic-book look.
+- A thin cold blue-green light only along the edge of the back and shoulders.
+- Thinner, bonier, more crooked bodies, like nightmares, not like people in costumes.
+- The puppet: black rags with barely visible diamonds, no yellow, no bright red. The dancer: blackened iron and dark bronze, a corpse-like porcelain face, no shiny gold. The bride: a black-green rotten dress, not a white one. The doll: dirty and nearly in the dark. The hound: icicles in black fur, fangs bared. The leech: black and wet.
+
+Ten separate figures, two rows of five, whole, with a wide white gap between them. Pure flat white background, no ground, no shadows, no smoke, no text. Wide landscape 16:9, highest resolution.
+```
+
+## Why these ten
+Picked 2026-12-31 from all 32 foes, large and at their size in a fight. Same foes: name, weapon and skills stay.
 
 | Foe | What is wrong with today's picture |
 |---|---|
