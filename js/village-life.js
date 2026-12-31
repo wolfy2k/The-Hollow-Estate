@@ -6,7 +6,8 @@
 /** Who walks the village lanes. sz: figure scale (1 = adult), sp: pace in cells/s, w: weight, f: may bring a follower. */
 const VWALK_KINDS=[
  {k:'traveller',sz:1,sp:.48,w:3,f:1},{k:'wife',sz:.95,sp:.43,w:3,f:1},{k:'child',sz:.68,sp:.62,w:2},
- {k:'elder',sz:.92,sp:.31,w:2},{k:'monk',sz:1,sp:.36,w:2},{k:'woodman',sz:1.04,sp:.42,w:2,f:1},{k:'watch',sz:1.05,sp:.45,w:2}];
+ {k:'elder',sz:.92,sp:.31,w:2},{k:'monk',sz:1,sp:.36,w:2},{k:'woodman',sz:1.04,sp:.42,w:2,f:1},{k:'watch',sz:1.05,sp:.45,w:2},
+ {k:'mason',sz:1.03,sp:.44,w:0}]; // w 0: only when there is work for them (village-toil.js)
 const VWALK_CLOAKS=['#2a4d5c','#2c3c58','#682c32','#543e2c','#3c4858','#384d3a','#4c3952'];
 
 /** Mist along the road and in the forest, haze at the far end of the world.
@@ -123,19 +124,21 @@ function villageWalksEnd(){ clearTimeout(_vWalkT); _vWalkGen++; _vWalks.forEach(
 /** Populate the village immediately (some busy with something, the others mid-stroll), then send a new walker out every
  *  3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
- villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); _vDoAt.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
+ villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); _vDoAt.forEach((_,k)=>vToolRests(k,true)); _vDoAt.clear();
+ villageWorkWalks(geo,gen); visitLeaves(geo,gen);
  villageWilds(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=villageTakeReturn(); _vFireHeld=false;
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
- // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more
+ // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more (not those at work out of the lanes)
  const left=villageFireThenDepart(geo,gen,P,back);
  if(reducedMotion()||document.body.classList.contains('reduce-motion'))return;
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen,false);
   _vWalkT=setTimeout(tick,FR(3800,8200)); }; // check-ok: real-time ambience, not game flow
  const begin=mid=>{ if(gen!==_vWalkGen)return; if(mid)villagePeopled(geo,gen);
   _vWalkT=setTimeout(tick,FR(2200,4500)); }; // check-ok: real-time ambience, not game flow
- if(left)_vAfterLeft=()=>{ _vWalkT=setTimeout(()=>begin(false),3000); }; // check-ok: real-time ambience, not game flow
- else begin(true); }
+ if(!left)return begin(true);
+ _vAfterLeft=()=>{ _vWalkT=setTimeout(()=>begin(false),3000); }; // check-ok: real-time ambience, not game flow
+ villageAtWork(geo,gen); }
 
 
 /* --- The gate campfire: on a new campaign the heroes step out of the forest to it, back from an expedition they come up the

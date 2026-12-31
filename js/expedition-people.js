@@ -78,7 +78,7 @@ function surgeonOpts(h,T){ const x=peoplePrice(T.gold),left=maxHp(h)-h.hp,half=M
 /** He always sells a bandage as well, for later (`side`: it does not hide what he does for who cannot pay for the cure). */
 function surgeonSale(x){ const have=EXP.prov.bandage||0;
  return {side:true,t:Tx('Buy a bandage'),fx:[['+',Tx('Bandages in the pack: {x}',{x:fromTo(have,have+1)})],peopleGold(x)],
-  why:have>=PROVISIONS.bandage.max?Tx('No room for more bandages'):peopleShort(x),
+  why:have>=packMax('bandage')?Tx('No room for more bandages'):peopleShort(x),
   run:()=>{ EXP.gold-=x; EXP.prov.bandage=have+1; return Tx('He looks you over once more, clearly disappointed.'); }}; }
 /** No food for the soldier: he takes oil from the pack, and only without any the light of the lantern itself. */
 function soldierAlt(T){ const oil=EXP.prov.oil||0,at=Math.round(EXP.torch),taken=EXP.vanguard?Tx('Somebody already walks ahead of you'):'';

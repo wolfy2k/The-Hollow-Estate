@@ -330,15 +330,15 @@ Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs 
 |---|---|---|
 | **Rations** | a meal: every hero 3 to 6 HP and −5 stress (`eatFood`) | inside places at any time but in a fight; on the road only at a camp. Hunger (chapter 19), one curio and some people take them too |
 | **Lantern Oil** | `torch.oilGain` light | anywhere, also in a fight; some curios and people take it |
-| **Bandages** | ends bleeding, heals 2 to 4 HP (nobody’s healing bonus counts); also only to heal | in a fight, for the acting hero (`combatProv`); one curio and the Wounded traveller take one too |
-| **Antivenom** | ends blight, heals 2 to 4 HP; only to heal when no bandage is left | the same |
+| **Bandages** | ends bleeding, heals `TUNE.combat.cureHeal=0.1` of the hero's max HP (`cureHeal`; nobody’s healing bonus counts); also only to heal | in a fight, for the acting hero (`combatProv`); one curio and the Wounded traveller take one too |
+| **Antivenom** | ends blight, heals as much as a bandage; only to heal when no bandage is left | the same |
 | **Skeleton Key** | opens locked curios safely | curios |
 | **Shovel** | digs out buried ones | curios |
 | **Signal Flare** | calls the carriage: home with everything carried | only on the road, at a quiet crossroads past the village edge (chapter 23); it cannot be packed for a place |
 
 One thing a turn may be used in a fight, and it does not take the turn. What is left goes back to the store at the end; above the store's limit it is lost (`returnPack`). A lost party loses the pack. More bandages and antivenom with a worker at the Hunter’s Lodge.
 
-**Code:** `eatFood` `combatProv` `combatProvs` `storeCap` `returnPack` `packCap` `provPrice` `buyProv`
+**Code:** `eatFood` `combatProv` `combatProvs` `cureHeal` `storeCap` `returnPack` `packCap` `provPrice` `buyProv`
 
 ## 14. Setting out
 At the **Road Gate** you choose where, whom and what (`startExpedition`):
@@ -399,7 +399,7 @@ The second column is always offered; the third only when you can pay nothing of 
 | **Scribe** | `people.scribe.food` ration, and a fight won on this trip → `people.scribe.xp` XP for every hero at home | `people.scribe.stress` stress for every hero |
 | **Hurdy-gurdy man** | the risk of an ambush ahead (`people.hurdy.ambush`; `lureAmbush`), or `people.hurdy.gold` gold for playing softly → every hero −`people.hurdy.stress` stress | |
 | **Woman with a hook** | `people.ferry.gold` gold → her basket: heirloom, trinket, gold or old boots (`people.ferry.odds`; `openBasket`) | the healthiest hero loses `people.ferry.hurt` of max HP |
-| **Barber-surgeon** | `people.surgeon.gold` gold → the worst wounded hero (below `people.surgeon.under` HP) fully healed, +`people.surgeon.stress` stress. Also, while the pack has room: a bandage for `people.surgeon.bandage` gold | half the wounds healed (`people.surgeon.practice`), +`people.surgeon.practiceStress` stress |
+| **Barber-surgeon** | `people.surgeon.gold` gold → the worst wounded hero (below `people.surgeon.under` HP) fully healed, +`people.surgeon.stress` stress. Also, while the pack has room (`packMax`, so more with a worker at the lodge): a bandage for `people.surgeon.bandage` gold | half the wounds healed (`people.surgeon.practice`), +`people.surgeon.practiceStress` stress |
 | **Stray soldier** (only with foes ahead) | `people.soldier.food` rations → he goes ahead: the next fight on a signpost is one Fit step easier (`people.soldier.ease`; `foesEase`) | `people.soldier.oil` oil, or without oil `people.soldier.light` light, if the lantern has that much |
 
 **The wager** (gambler, from Camp `wager.from`, never on the first stretch of a trip, only with foes still ahead; he is likelier than the others: `wager.weight`). Stake: what the last camp paid × `wager.share`; it leaves the purse at once. A win pays **twice the stake and a crest or a bust**. One of three (`wagerRoll`):

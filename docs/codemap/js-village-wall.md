@@ -1,4 +1,4 @@
-# js/village-wall.js · 223 lines
+# js/village-wall.js · 234 lines
 The old wall that joins the Road Gate and runs into the woods on both sides.
-Consts: VWALL:12 VRUIN:15 VGAPS:19 VTOWER:21 VSTAKE:198
-Functions: vTowerPic:28 vWallAt:30 vWallOpen:34 vWallSide:37 vWallHit:40 vWallWay:44 vWallHigh:50 vWallItems:54 vWallSite:69 vStone:75 vWallSnow:81 vWallRubble:89 vWallAcross:94 vAlongHigh:115 vWallShape:118 vAlongFace:121 vAlongEnd:130 vAlongTop:134 vAlongBlock:149 vWallAlong:157 vWallTower:174 vWallFlag:181 vWallWorks:186 vWallStake:200 vWallStakes:207 vWallHeap:217 vWallPiece:222
+Consts: VWALL:13 VRUIN:17 VGAPS:21 VTOWER:23 VSTAKE:206
+Functions: vTowerPic:30 vWallAt:32 vWallOpen:36 vWallSide:39 vWallHit:42 vWallWay:46 vWallHigh:52 vWallItems:56 vWallSite:73 vStone:80 vWallSnow:86 vWallRubble:94 vWallAcross:99 vAlongHigh:120 vWallShape:123 vAlongFace:126 vAlongEnd:135 vAlongTop:139 vAlongBlock:154 vWallAlong:162 vWallTower:179 vWallFlag:186 vWallWorks:192 vWallStake:208 vWallStakes:215 vWallHeap:228 vWallPiece:233

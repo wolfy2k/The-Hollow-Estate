@@ -50,7 +50,16 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   two meet and talk (then part, or go on together), somebody draws water at the well, reads the Notice Board (not while a visitor waits there), warms up at the gate fire,
   kneels at the graves, the watchman trims a lamp (its light sinks and burns up again), children chase the hound. Each is a walk to a spot (`VDO_SPOTS`), a while standing (`.vdoes .vdo-<kind>`,
   one small `transform` movement) and a walk on to another door; `_vDoAt` keeps two people off one spot, and all count towards `villageWalkMax`. When the village opens,
-  two are already talking and one is busy (`villagePeopled`). A new doing: an entry in `VDOES`, its spots in `VDO_SPOTS`, a `.vdo-` movement.
+  two are already talking and one is at work or busy (`villagePeopled`). A new doing: an entry in `VDOES`, its spots in `VDO_SPOTS`, a `.vdo-` movement.
+- **People at work** (`js/village-toil.js`, owner 2026-12-31: "more alive"): doings with `toil`, there only while the thing they need stands there: **mason** (the scaffolds of the wall: one climbs up to the
+  planks, one kneels at the stones; a broken cart), **stake** (the Hamlet's stakes), **chop** (the woodpile, the fallen spruce), **stir** (the kettle over the fire, when no hero sits there), **sweep** (a lane, never
+  before a door or under a plate), **play** (two children at the snowman or the snow fort). Nobody is added: they count towards `villageWalkMax`, so the map gets no busier. A week of grief: no masons, no play.
+  While the heroes are at the fire or on their way in, the other villagers stay indoors, but one or two are at work out of the lanes from the first moment (`villageAtWork`).
+  **The things fit the work** (owner 2026-12-31: "adjust underlying assets to comply with new animations"): the scaffold has one deck to stand on (`VWALL.deck`) and the block before it (`VWALL.block`), one stake
+  is not all the way in, the spruce lies with its first branches off and a notch, a log is set up on the chopping block and splits, the snowman is built first (his head beside him) and stands the week after.
+  Where the blow lands is worked out from the figure (one unit of its box = .0105 cells): change the thing and the spot in `VTOIL_SPOTS` together. **Tools that rest there** (`vToolsHTML`: the axe in the
+  block, the mallet at the stakes; the ladle in `js/village-fire.js`) are small layers, gone while somebody has them in hand (`vToolRests`); the others carry theirs there and away. The near arm with its tool is a layer over the body (`VTOIL[k].arm`, `.vtoil-arm`), turned about the shoulder; chips and snow are `.vtoil-fx`. A thing off the lanes is
+  reached over the snow round the houses (`vtBy`, `vLaneTo`). New work: an entry in `VDOES` (`toil:1`), in `VTOIL` and `VTOIL_SPOTS`, its movement in `css/village.css`.
 - **Mood after an expedition** (`js/village-mood.js`, owner 2026-12-26): `villageMood()` reads `G.homecoming` (set in `finishExpedition`) and the graveyard, and holds until the next week.
   Came home well: three wait by the road and cheer the party in, the Tavern is heard most. A boss beaten: five wait, a great fire with a crowd burns by the gate all week, the party
   stays longer. Somebody fell: two wait in silence, two mourn at the fresh cross all week, fewer people are out, no children play, more go to the graves, Tavern and anvil are silent.
@@ -166,7 +175,7 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
   - *Weekly* (`js/village-weekly.js`, `villageWeekPlan(week)`): a **tale** over some weeks (`VWEEK_TALES`: snowman, fallen tree, a scarecrow that comes nearer, broken cart), a thing **for one week** (`VWEEK_ONCE`: wolf
     tracks, crows on a wall, snow fort, linen, deep snow, a ring of candles), and what the **last expedition** left (`villageMood`: fresh earth and black cloth on the gate after a death, a wreath for a boss and ash the week
     after, stakes after a retreat). Usually one or two at a time, never the same two weeks running, the order differs per campaign (`G.salt`). Nothing looks like it could be tapped (no merchants, no chests), nothing explains it.
-    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: its name in `VWEEK_ONCE` (one week) or `VWEEK_TALES` (with its number of weeks), a picture in `VWEEK_ART` (`js/village-week-art.js`, foot at 0,0, 100 units = one cell), its place in `villageWeekItems`.
+    Look at any of them: `?fixture=village&weekly=snowman:3,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: its name in `VWEEK_ONCE` (one week) or `VWEEK_TALES` (with its number of weeks), a picture in `VWEEK_ART` (`js/village-week-art.js`, foot at 0,0, 100 units = one cell), its place in `villageWeekItems`.
 - **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
   edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.

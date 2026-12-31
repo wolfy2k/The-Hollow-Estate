@@ -30,10 +30,11 @@ const TUNE={
   dodgeThreshold:12, heavyDmgAbs:14, heavyDmgFrac:.28,
   skillLevels:[0,0,0,2,2,4], // hero level (0-based) opening each of a class's six skills; a hero carries four (heroPlaces)
   dazedRounds:2,           // after a lost turn: no new stun this round and the next, but stun combos still count
+  cureHeal:.1,             // a bandage or antivenom heals this share of the hero's max HP (cureHeal(); the words: PROVISIONS)
   lowHp:.5, blockMult:.5,  // "badly hurt" = under this share of max HP; a blocked blow does this share of its damage
   // foes answer the skills heroes gain on the way: from camp `from` on, +hp / +dmg per camp up to `cap` camps later (inside a fight only:
   // Fit reckons without it, because the party's new skills outweigh it; docs/DESIGN-SKILLS.md)
-  foeSkill:{from:4,hp:.018,dmg:.0135,cap:21}
+  foeSkill:{from:4,hp:.018,dmg:.0165,cap:21} // dmg: .0135 until bandages healed a share of max HP (cureHeal)
  },
  // big attacks announced by a shadow (js/combat-foes.js, docs/DESIGN-FOES.md): chance per foe turn when it has somebody to threaten;
  // from = the camp level at which each kind begins; windFront / windAll / hunt / dreadDmg / drag = damage of the blow (x a weapon hit)

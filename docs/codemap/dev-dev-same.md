@@ -1,2 +1,2 @@
-# dev/dev-same.js · 251 lines
+# dev/dev-same.js · 258 lines
 checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
