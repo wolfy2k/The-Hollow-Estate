@@ -166,7 +166,8 @@ function ladderHTML(start,at=null){
  const last=Math.max(runLastCamp(start),at||0),best=(G.path&&G.path.best)||0,n=last-start;
  const node=c=>{ const done=at!=null&&c<=at,cls=(c===(at==null?start:at)?' me':done?' ok':'')+(at!=null&&c===at+1?' nx':'');
   const say=c===start?Tx('Start: {place}',{place:c?Tx('Camp {x}',{x:c}):Tx('village edge')})
-   :Tx('Camp {x} pays {pay}',{x:c,pay:gFmt(campPay(c))})+(done?` · ${Tx('reached')}`:c>best?` · ${Tx('a new best camp')}: +1 ◆`:'');
+   :Tx('Camp {x} pays {pay}',{x:c,pay:gFmt(campPay(c))})+
+    (done?` · ${Tx('reached')}`:c>best?` · ${Tx('a new best camp')}: +${TUNE.exterior.newBestCrests} ◆`:'');
   const nb=!done&&c>best&&c>start?`<small class="ld-b">+${TUNE.exterior.newBestCrests} ${gems('◆')}</small>`:'';
   return `<span class="ld-c${done||c===start?' ok':''}${cls}" title="${say}" style="--k:${n>1?((c-start-1)/(n-1)).toFixed(2):1}">
    <span class="ld-g">${c===start?`<small>${Tx('start')}</small>`:gFmt(campPay(c))}</span>

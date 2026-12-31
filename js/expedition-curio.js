@@ -175,12 +175,12 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  if(LOOT_KINDS.includes(kind)){ const had=EXP.loot.length; extra=gainLoot(kind);
   if(kind==='trinket'&&EXP.loot.length===had)text=Tx('Another keepsake you have no use for. It will sell.');
   if(kind==='heirloom'&&EXP.crests===crests)text=outcome[3]; } // [2] tells of a crest, [3] of a bust
- else if(kind==='trap'||kind==='hurt'){ const d=RI(4,9); hurtHero(h,d); const s8=Math.round(addStress(h,8,'a trap'));
+ else if(kind==='trap'||kind==='hurt'){ const d=hurtHero(h,RI(4,9)),s8=Math.round(addStress(h,8,'a trap'));
   s.trapOnErrand=true;s.trapT=.9; // the spikes rise under the hero who triggered them
   s.recoilHero=h.id;s.recoilT=.7;
   SFX.trap();flash('255,60,40',.3);shake(3.6);
-  floater(hx,hy,Tx('−{d} HP',{d}),'#ff8a7a',32);
-  extra=Tx('{h} takes {d} damage and {s} stress.',{h:h.name,g:heroG(h),d,s:s8}); }
+  if(d)floater(hx,hy,Tx('−{d} HP',{d}),'#ff8a7a',32);
+  extra=!d?Tx('{h} is shaken: +{real} stress.',{h:h.name,g:heroG(h),real:s8}):Tx('{h} takes {d} damage and {s} stress.',{h:h.name,g:heroG(h),d,s:s8}); }
  else if(kind==='stress'){ const real=Math.round(addStress(h,RI(12,20),'a curio'));
   SFX.stress(); floater(hx,hy,Tx('+{real} stress',{real}),'#d8b8ff',28);
   burst(hx,hy+96,20,'160,120,220',120,.8,3);

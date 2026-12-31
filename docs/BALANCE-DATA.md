@@ -26,6 +26,7 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2026-12-31 · **Obvaz a protijed léčí přesně 2–4 HP**, jak se o nich píše (dřív k tomu připočítaly výcvik a trinkety hrdiny, nejvýš o 1–2 HP víc). Neměřeno, dopad zanedbatelný.
 - 2026-12-30 · **Superiorové a o 15 % silnější strašící nepřátelé** (`TUNE.superior`, `SUPERIORS`, `docs/DESIGN-FOES.md`). `npm run sim -- fun`, 120 nových kampaní na hráče (seedy od 7101, 7301, 7501), dnešní hra → se superiory:
   lehké souboje mezi Perkmistrem a Krakonošem neopatrný 59 % → 53 %, silný 61 % → 54 %; na začátku 57 → 55 a 59 → 56. Krakonoš padl neopatrnému v 75 → 72 kampaních ze 120, silnému v 109 → 113; mediány týdne podle seedů 49–51 → 47–49 a 42–43 → 41–43.
   Starší seedy (8001, 9501; 80 na hráče): neopatrný 54 → 44, silný 75 → 78. Dohromady neopatrný 129 → 116 z 200 (rozdíl může být náhoda, ale spíš je to o něco těžší).

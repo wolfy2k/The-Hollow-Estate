@@ -136,7 +136,7 @@ A visit's stress never pushes a hero to the breaking point (`visitStress`: 99 at
 | **Master carpenter** (`visits.who.carpenter`) | paid work is left to do | for gold: the running job, or else the next one (you still pay its price), stands at once and the builders are free for another | free: the next job costs `visits.who.carpenter.cut` less |
 | **Monk** (`visits.who.monk`) | two heroes have at least that much stress | less stress for all, but the builders start nothing paid this week (not while they are at work) | the same for busts, builders work on |
 | **Storekeeper** (`visits.who.thief`) | half of the shelves is at least `visits.who.thief.min` things and a hero can be spared; that half is stolen | a hero goes after the thief: all comes back and some crests, the hero rests until next week | the goods are lost |
-| **Family on the run** (`visits.who.family`) | there is a free place in the roster | for food: after some weeks their eldest joins free, one level below your best, with good quirks, no bad one and 0 stress, as soon as there is room (`visitHeir`) | gold |
+| **Family on the run** (`visits.who.family`) | there is a free place in the roster | for food: after some weeks their eldest joins free, one level below your best (never below the level promised when they were fed), with good quirks, no bad one and 0 stress, as soon as there is room (`visitHeir`) | gold |
 | **Merchant** (`visits.who.merchant`) | you have 2 crests or 2 busts | swap crests and busts one for one: `visits.who.merchant.max` at once, or two or four fewer | give a trinket nobody wears for one of `visits.who.merchant.wares` you do not have |
 | **Dice player** (`visits.who.dice`) | the Tavern stands | bet gold, `visits.who.dice.chance` to win | pay the heroes' debts: less stress for all |
 | **Old soldier** (`visits.who.soldier`) | the Blacksmith stands and somebody can train: ready (not resting, not at work) and not yet at the last level (`visitPupils`) | one hero: XP and stress (not if it would break them) | weapons and armour cheaper this week |
@@ -330,7 +330,7 @@ Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs 
 |---|---|---|
 | **Rations** | a meal: every hero 3 to 6 HP and −5 stress (`eatFood`) | inside places at any time but in a fight; on the road only at a camp. Hunger (chapter 19), one curio and some people take them too |
 | **Lantern Oil** | `torch.oilGain` light | anywhere, also in a fight; some curios and people take it |
-| **Bandages** | ends bleeding, heals 2 to 4 HP; also only to heal | in a fight, for the acting hero (`combatProv`); one curio and the Wounded traveller take one too |
+| **Bandages** | ends bleeding, heals 2 to 4 HP (nobody’s healing bonus counts); also only to heal | in a fight, for the acting hero (`combatProv`); one curio and the Wounded traveller take one too |
 | **Antivenom** | ends blight, heals 2 to 4 HP; only to heal when no bandage is left | the same |
 | **Skeleton Key** | opens locked curios safely | curios |
 | **Shovel** | digs out buried ones | curios |

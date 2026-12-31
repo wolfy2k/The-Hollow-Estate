@@ -92,7 +92,7 @@ function normalizeVisit(v){ const who=TUNE.visits.who,o=v&&typeof v==='object'?v
  if(o.hunt&&+o.hunt.until>0&&+o.hunt.camp>0)out.hunt={until:Math.floor(+o.hunt.until),camp:Math.floor(+o.hunt.camp)};
  if(o.bet&&typeof o.bet==='object')out.bet={won:!!o.bet.won,...(o.bet.trinket?{trinket:String(o.bet.trinket)}:{})};
  if(Array.isArray(o.failed)&&o.failed.length)out.failed=o.failed.filter(id=>MISSIONS.some(m=>m.id===id));
- for(const k of ['mass','smith','heir','gift','thanked','hunter','tax'])if(+o[k]>0)out[k]=Math.floor(+o[k]);
+ for(const k of ['mass','smith','heir','heirLv','gift','thanked','hunter','tax'])if(+o[k]>0)out[k]=Math.floor(+o[k]);
  return out; }
 function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.gold=Math.max(0,+g.gold||0); g.crests=Math.max(0,+g.crests||0); g.busts=Math.max(0,+g.busts||0); g.week=Math.max(1,+g.week||1);
@@ -198,7 +198,7 @@ function xpProgress(h){ if(h.level>=TUNE.expedition.xpLevels.length-1)return nul
 /** A change to the most HP a hero can have (a trinket, armour, a quirk): the wounds stay as they are, so who was whole stays whole. */
 function keepWounds(h,change){ const miss=Math.max(0,maxHp(h)-h.hp),down=h.hp<=0; change(); h.hp=down?0:clamp(maxHp(h)-miss,1,maxHp(h)); }
 /** Harm outside a fight never kills, and does not lift a hero who is already down either. */
-function hurtHero(h,n){ h.hp=Math.max(Math.min(1,h.hp),h.hp-n); }
+function hurtHero(h,n){ const was=h.hp; h.hp=Math.max(Math.min(1,was),was-n); return was-h.hp; }
 function maxHp(h){ const c=CLASSES[h.cls],m=modsOf(h);
  return Math.round((c.hp+h.level*4+h.armor*3)*(1+m.hpPct/100)); }
 function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);

@@ -182,7 +182,7 @@ Bleed and blight are shown for a Level 4 hero without upgrades. Ranks: from › 
 | Level | Skill | Ranks | What it does |
 | --- | --- | --- | --- |
 | 1 | Bloodglass ⇄ | 2-4 › 1-4 | x0.6 damage · 90% bleed: 4 HP a round, 3 rounds |
-| 1 | Stolen Minute | 2-4 › 1-3 | x0.75 damage · +50% damage to a bleeding foe · 60% of damage heals the most hurt ally · rests 1 round |
+| 1 | Stolen Minute | 2-4 › 1-3 | x0.75 damage · +50% damage to a bleeding foe · 60% of damage heals the most hurt hero · rests 1 round |
 | 1 | Turn the Glass ★ | 2-4 › ally | the ally acts again at once · rests 3 rounds |
 | 3 | Stopped Clock | 2-4 › 1-4 | x0.65 damage · 70% stun · rests 2 rounds |
 | 3 | The Last Hour | 2-4 › all foes | x0.35 damage · 80% bleed: 2 HP a round, 3 rounds · rests 2 rounds |
