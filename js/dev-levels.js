@@ -70,7 +70,7 @@ function devGo(id,camp){ const m=MISSIONS.find(x=>x.id===id),c=Math.max(0,+camp|
  if(m.mode==='exterior')G.path.best=Math.max(G.path.best||0,c);
  devReady(ids,m,c); DEVM.open=false;
  if(DEVL.gate){ G.party=ids; G.last=null; if(m.mode==='exterior'){ gotoEmbark(); UI.mission=m.id; pickStart(c); }else embarkQuest(m.id); }
- else { UI.party=[...ids]; UI.mission=m.id; UI.startCamp=c; UI.prov=fullPack(); startExpedition(); }
+ else { UI.party=[...ids]; UI.mission=m.id; UI.startCamp=c; UI.prov=suggestedPack(); startExpedition(); }
  save(); devMenuMount(); }
 /* ---------- the tab ---------- */
 const devShort=l=>l.n.replace(/^The /,'');

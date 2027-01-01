@@ -26,7 +26,7 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
  const start=[]; ['knight','warden','hunter','cantor'].forEach(c=>{const h=newHero(c);h.stress=0;start.push(h);G.roster.push(h);});
  G=keep;
  // an empty village: only the Road Gate stands; Stagecoach and Supplies are free to raise in Build mode
- return {v:1,gold:450,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:[],
+ return {v:1,gold:490,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:[],
   upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0,sanitarium:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
   stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},village:{houses:{},owned:[]},shopStock:rollShopStock([]),store:{},
   coach:[],reliefUsed:{tavern:0,abbey:0,sanitarium:0},expedition:null,seenIntro:false,path:{best:0},

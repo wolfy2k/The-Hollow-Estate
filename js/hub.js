@@ -160,9 +160,9 @@ function boardAdvice(){ const ready=G.roster.filter(heroReady),hs=villageHouses(
   ?Tx('{h} carries {x} stress. Leave them at home this week and take somebody calmer.',{...heroT(worn),x:Math.round(worn.stress)})
   :Tx('{h} carries {x} stress, and nobody calmer is ready. A short expedition is wiser than a long one.',
     {...heroT(worn),x:Math.round(worn.stress)});
- const ids=four.map(h=>h.id),fair=fairStart(ids,best);
- if(four.length===4&&fair<best)return fair<0?Tx('The road is hard for your best four. Better gear and higher levels come first.')
-  :fair?Tx('Camp {best} is still a hard start for your best four. Start at Camp {x}, or improve their gear first.',{best,x:fair})
+ const ids=four.map(h=>h.id),hard=four.length===4&&FIT_LABELS.indexOf(roadFitAt(ids,best).label)>1,start=advisedStart(ids,best);
+ if(hard)return !best?Tx('The road is hard for your best four. Better gear and higher levels come first.')
+  :start?Tx('Camp {best} is still a hard start for your best four. Start at Camp {x}, or improve their gear first.',{best,x:start})
   :Tx('Camp {best} is still a hard start for your best four. Start at the village edge, or improve their gear first.',{best});
  if(villagePlansReady().length||upgradesReady().length)
   return Tx('The builders are idle. Give them a job before you march: it is done when the week turns.');

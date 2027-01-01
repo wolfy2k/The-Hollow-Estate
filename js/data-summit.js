@@ -16,8 +16,8 @@ const SUMMIT_MISSIONS=[
  {id:'wolfroad',n:'The Wolf Road',tier:2,rooms:11,objective:'hunt',need:3,reward:650,
   d:'The White Alpha leads the pack that took the shepherds. Beat it three times:'
   +' it runs after every fight it loses, and waits for you higher up. Follow its tracks.'},
- {id:'storm',n:'Before the Storm',tier:3,rooms:13,objective:'race',need:10,reward:1000,
-  d:'Explore 10 clearings before the blizzard shuts the ridge. The storm grows with every clearing you walk to,'
+ {id:'storm',n:'Before the Storm',tier:3,rooms:13,objective:'race',need:9,reward:1000,
+  d:'Explore 9 clearings before the blizzard shuts the ridge. The storm grows with every clearing you walk to,'
   +' and so does what it costs the lantern.'},
  {id:'hermit',n:'The Hermit’s Cell',tier:2,rooms:9,objective:'captive',need:1,reward:900,
   foes:['footman','alpha','shade'], // the default group; each run draws from foeMix like The Chained Guest
@@ -135,6 +135,7 @@ PLACES.summit={
  relic:'A beacon burns on the ridge.',loot:'the mountain’s offerings',
  restTip:'Resting in the hermit’s shelter trims the lantern',
  restLine:'A stolen rest behind drystone, out of the wind. Wounds dressed, nerves mended, lantern trimmed.',
+ blocked:'A snow slide lies across the way.',
  trapHint:'⚠ the snow cornice groans…',trap:'A cornice breaks above {h}. The slope settles; the wind fills the hole.',
  hunger:'Hunger. The party eats with their backs to the wind, and the food freezes between bites.',collects:'The mountain collects.',
  stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',

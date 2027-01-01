@@ -75,7 +75,7 @@ Read `camps` as "camps reached on one run by a party that turns home on these ru
 limit between two camps; the fire then gives back most of what is missing (`restHeal`, 90 %).
 
 ## `npm run sim -- campaign`
-A whole campaign from `freshGame()` (450 gold, 4 ◆, 2 ♟, the four starting heroes with their random quirks), one expedition per week
+A whole campaign from `freshGame()` (490 gold, 4 ◆, 2 ♟, the four starting heroes with their random quirks), one expedition per week
 (`finishExpedition` passes the week: XP, quirks, coach, shop stock, relief beds), with ONE fixed policy (header of the table; each step
 is a real game function, details in the comment at the top of `tools/sim/campaign.mjs`):
 1. level up every hero who has the XP, then answer the visitor by one stated rule each (`--visits=0` = never answer; `--set=visits.chance=0` = only those who come for a reason, `js/village-visit-cause.js`); 2. raise houses strictly in `--build` order (default coach, shop, smith, tavern, guild, board,

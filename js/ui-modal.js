@@ -190,9 +190,11 @@ function helpRoad(){ return [
      +'you have seen. Rest by the fire once (it closes most wounds, eases stress and gives back a little light), use oil '
      +'and food, then ride home safely or press on. Now and then <b>somebody</b> stands by the road with an offer: light, a map, a path, a wager. '
      +'Take it or walk on. On the road you can eat only at a camp; in a place off it, hunger may take a ration between two rooms, '
-     +'or HP and nerve if there is none. '
+     +'or HP and nerve if there is none. Now and then the way is <b>blocked</b>: a shovel clears it; with bare hands it costs every hero '
+     +'HP and nerve, and the lantern light. The pack holds {space} things in all, so choose what this expedition needs. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
-     +'start there, at a lower camp, or from the village edge.'),
+     +'start there, at a lower camp, or from the village edge. The Road Gate recommends the furthest start that suits your party.',
+     {space:TUNE.shop.packSpace}),
    Tx('<b class="gold">The road pays by the camp:</b> every camp you reach puts gold in the pack, and each one pays more than the '
      +'last, as do the fights and finds beyond it. The foes grow with it. One expedition climbs {runCamps} camps from where it starts; a camp '
      +'you have reached is a place to start from next time.',{runCamps:TUNE.exterior.runCamps}),

@@ -46,7 +46,7 @@ if (cmd === 'fights') {
   for (const k of ['hp', 'feed', 'stress', 'maxCamps', 'oilAt', 'oilCamp']) if (f[k] !== undefined) pol[k] = +f[k];
   if (f.flee !== undefined) pol.flee = f.flee === 'avoid' ? 'avoid' : f.flee !== '0' && f.flee !== 'false';
   if (f.flare !== undefined) pol.flare = f.flare !== '0' && f.flare !== 'false';
-  const pack = Object.fromEntries(list(f.pack, ['food:4', 'oil:6', 'bandage:2', 'antivenom:2', 'key:1', 'shovel:2']).map(x => x.split(':'))
+  const pack = Object.fromEntries(list(f.pack, ['food:2', 'oil:4', 'bandage:4', 'antivenom:4', 'shovel:1']).map(x => x.split(':'))
     .map(([k, v]) => [k, +v]));
   print(await runRuns({ ...common, policy: pol, pack, detail: !!f.detail, from: list(f.from, ['0']).map(Number),
     parties: list(f.party, ['L2g2s1', 'L3g3s2', 'L4g4s4', 'L4g5s5']).map(parseParty), n: +(f.n ?? 40) }), t0);

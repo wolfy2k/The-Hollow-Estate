@@ -42,15 +42,15 @@ Houses and gear keep their price; care and provisions grow with the road (RULES 
 
 ## Provisions
 <!-- gen:provisions -->
-| Provision | Price at best camp 0 | In a pack | In the store | Usual pack | What it does |
-| --- | --- | --- | --- | --- | --- |
-| Rations | 32g | 4 | 8 | 3 | One meal: every hero gets +3–6 HP and −5 stress. On the road only at a camp |
-| Lantern Oil | 12g | 8 | 16 | 6 | +25 light for the lantern. Can be burned anywhere, also in a fight |
-| Bandages | 15g | 4 | 8 | 2 | Stops bleeding and heals 10% of max HP. Used in a fight |
-| Antivenom | 15g | 4 | 8 | 2 | Stops blight and heals 10% of max HP. Used in a fight |
-| Skeleton Key | 25g | 2 | 4 | 1 | Opens locked curios safely |
-| Shovel | 20g | 3 | 6 | 2 | Clears rubble and digs out what is buried at curios |
-| Signal Flare | 160g | 1 | 2 | 1 | Calls the carriage from a quiet crossroads: you go home with all you carry. Mountain Road only |
+| Provision | Price at best camp 0 | At most in a pack | In the store | Restock to | Road pack | Quest pack | Long quest | What it does |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Rations | 32g | 4 | 8 | 4 | 2 | 4 | 4 | One meal: every hero gets +3–6 HP and −5 stress. On the road only at a camp |
+| Lantern Oil | 12g | 8 | 16 | 4 | 4 | 2 | 4 | +25 light for the lantern. Can be burned anywhere, also in a fight |
+| Bandages | 15g | 4 | 8 | 4 | 4 | 4 | 3 | Stops bleeding and heals 10% of max HP. Used in a fight |
+| Antivenom | 15g | 4 | 8 | 4 | 4 | 4 | 3 | Stops blight and heals 10% of max HP. Used in a fight |
+| Skeleton Key | 25g | 2 | 4 | 0 | 0 | 0 | 0 | Opens locked curios safely |
+| Shovel | 20g | 3 | 6 | 2 | 1 | 2 | 2 | Clears rubble and digs out what is buried at curios |
+| Signal Flare | 160g | 1 | 2 | 1 | 1 | 0 | 0 | Calls the carriage from a quiet crossroads: you go home with all you carry. Mountain Road only |
 <!-- /gen -->
 
 ## Heroes

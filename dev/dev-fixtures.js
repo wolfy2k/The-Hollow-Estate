@@ -5,7 +5,7 @@
   const { q, sleep, waitFor, nums } = DEV;
 
   /** Old-style rich start for fixtures: every house raised and owned (default layout), 1200g, a full storehouse, two trinkets, recruits waiting.
-      Pass `empty=1` to a fixture to keep the real fresh start (empty village, 450g, no trinkets). */
+      Pass `empty=1` to a fixture to keep the real fresh start (empty village, 490g, no trinkets). */
   function buildAll(p) {
     if (p.empty) return;
     G.village = { houses: JSON.parse(JSON.stringify(VDEFAULT)), grid: VGRID, owned: VBUILD.map(b => b.id) };

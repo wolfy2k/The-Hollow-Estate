@@ -12,7 +12,8 @@
 - **The camp number sets everything** and a run has an end (owner 2026-12-23): why, `docs/DESIGN-ECONOMY.md` 8.
 - **Fleeing has a real price** (owner 2026-12-20; it was too cheap).
 - **No free rerolls**: an idle trip passes no week, and the crossroads you left from is kept until it is walked.
-- The start offered first is the best camp; where that is Hard or Brutal the picker says so clearly and offers the furthest Fair camp one tap away (owner 2026-12-26: the default stays).
+- The start offered first is the best camp; where that is Hard or Brutal the picker says so clearly and offers a better start one tap away (owner 2026-12-26: the default stays).
+- **The recommended start is far inside Comfortable** (`locations.fit.advised`, 2027-01-01). It used to be the furthest Fair camp: bots that followed it lost 33 to 46 % of their fights and beat Krakonoš in 2 of 48 campaigns; those who start at .6 in 45 of 48 when they play well, in 28 of 48 when careless. The word Fair is right for one fight, not for a trip.
 - XP comes mostly from fights (owner 2026-12-21; it was 3 for each trip).
 - Rest on the way is small on purpose; quiet tracks and the camp fire were halved (owner 2026-12-26), because a short trip rested a strained hero better than the Abbey. A Quiet Track is as long as any other way since 2026-12-25.
 - **The camp fire heals nearly all missing HP** (`exterior.restHeal`), the other half of sturdier foes (`docs/DESIGN-FOES.md`). The owner chose this over healing after every won fight.

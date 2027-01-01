@@ -140,11 +140,11 @@
       a.xp = 15; a.stress = 0; week(); if (a.xp !== 16 || a.work || s.last.home.why !== 'taught') return 'limit: ' + a.xp + ' ' + JSON.stringify(s.last);
       b.xp = 16; return /Too close/.test(workWhy(b, 'veterans')) || 'a hero at the limit may train';
     });
-    await step('works: 6 bandages and 6 antivenom fit the pack while a hunter works, 4 again once they come home', async () => {
+    await step('works: the pack holds 2 more, and up to 6 bandages and 6 antivenom, while a hunter works', async () => {
       const [a] = await setup(5, 5000); for (const k in PROVISIONS) G.store[k] = storeCap(k);
-      const pack = () => { const p = fullPack(); return [p.food, p.oil, p.bandage, p.antivenom].join(); };
-      if (pack() !== '4,8,4,4') return 'without a lodge: ' + pack(); put('lodge', a, 1, 'game'); if (pack() !== '4,8,6,6') return 'with a hunter: ' + pack();
-      const p = fullPack(); workRecall(a.id); const q = fitProv(p); return (q.bandage === 4 && q.antivenom === 4) || 'a pack over the limit marched';
+      const pack = () => { UI.mission = 'exterior'; for (const k in PROVISIONS) G.store[k] = storeCap(k); const p = suggestedPack(); return [goodsCount(p), p.bandage, p.antivenom].join(); };
+      if (pack() !== '16,4,4') return 'without a lodge: ' + pack(); put('lodge', a, 1, 'game'); if (pack() !== '18,6,4') return 'with a hunter: ' + pack();
+      const p = fitProv({ bandage: 6, antivenom: 6, oil: 6 }); if (goodsCount(p) !== 18) return 'six and six: ' + JSON.stringify(p); workRecall(a.id); const q = fitProv(p); return (q.bandage === 4 && q.antivenom === 4 && goodsCount(q) <= 16) || 'a pack over the limit marched';
     });
   }
 

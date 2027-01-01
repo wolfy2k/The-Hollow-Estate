@@ -49,7 +49,7 @@ at the Stagecoach; new trinkets are on sale; whoever visited and got no answer h
 ## 2. Money
 Three kinds: **gold**, **crests ◆** and **busts ♟** (crests and busts together are *heirlooms*). What a party finds is carried and is only yours once it comes home (chapter 23).
 
-**A new campaign** starts in week 1 with 450 gold, 4 crests, 2 busts, four heroes (knight, warden, hunter, cantor; stress 0) and an empty village: only the Road Gate stands (`freshGame`).
+**A new campaign** starts in week 1 with 490 gold, 4 crests, 2 busts, four heroes (knight, warden, hunter, cantor; stress 0) and an empty village: only the Road Gate stands (`freshGame`).
 
 **Gold comes from**
 - arriving at a camp not reached before on this trip: `exterior.campPay` + `exterior.campPayStep` × the camp's number, the same for every party (`campPay`, `campRecordArrival`);
@@ -274,7 +274,7 @@ A second health bar from 0 to `TUNE.stress.max=200`. **It never falls by itself*
 
 **Up, outside a fight** (`addStress`)
 - each crossroads or room walked below Bright: `torch.walkStress`;
-- a trap 6, hunger without food 8 each, curios: trap or injury 8, a fright 12 to 20, fever 10;
+- a trap 6, a blocked way without a shovel `expedition.blocked.stress` each, hunger without food 8 each, curios: trap or injury 8, a fright 12 to 20, fever 10;
 - some offers of people (chapter 16), the blizzard on the Summit (`summit.stormStress`), Retreat (`expedition.retreatStress`);
 - in the village: worksites and some visitors.
 
@@ -310,7 +310,7 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 
 **It burns down:**
 - each crossroads: `exterior.torchStep` (`extStepTorch`), with the old messenger along `people.messenger.light` more; each room inside a place, also going back: `torch.walkStep` (`corridorEvent`);
-- fleeing: `exterior.fleeTorch`; a weather cross lit from the lantern: `summit.beaconLight`; every step of the race with the storm, more each time (`summit.stormDrain`); the Perkmistr puts the lamps out at half his HP (light falls to 24); the Stray soldier takes `people.soldier.light` when you have neither the food nor the oil they ask for.
+- fleeing: `exterior.fleeTorch`; a blocked way without a shovel: `expedition.blocked.light`; a weather cross lit from the lantern: `summit.beaconLight`; every step of the race with the storm, more each time (`summit.stormDrain`); the Perkmistr puts the lamps out at half his HP (light falls to 24); the Stray soldier takes `people.soldier.light` when you have neither the food nor the oil they ask for.
 - A fight itself burns nothing.
 
 **It is filled:**
@@ -324,7 +324,10 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 **Code:** `torchBand` `torchEffects` `extStepTorch` `corridorEvent` `pourOil` `restLightGain` `restLightAfter` `signVeil` `darkKind` `doorSight` `darkScout` `intentVeil` `strayTarget` `roadLook` `boardLight` `bossTurn`
 
 ## 13. Provisions
-Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs of each; `storeCap`), packed at the Road Gate, at most one pack limit of each. Prices and limits: `docs/RULES-TABLES.md`.
+Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs of each; `storeCap`), packed at the Road Gate. Prices and limits: `docs/RULES-TABLES.md`.
+
+**The pack is shared:** it holds `TUNE.shop.packSpace=16` things in all, whatever they are, and of each at most its own limit (`packSpace`, `packMax`, `packRoom`). A worker at the Hunter’s Lodge adds `works.spaceBonus` spaces and raises the limits of bandages and antivenom by `works.packBonus`. People on the road sell only what still has a space.
+**The suggested pack** (`suggestedProv`, `shop.packs`) depends on the expedition: one for the road (`shop.packs.road`), one for quests and bosses (`shop.packs.quest`), one with more oil for quests of `shop.longRooms` rooms or more (`shop.packs.long`). What the store lacks is left out, and the space it leaves is filled with what else is there, in the order `shop.packFill` (`suggestedPack`).
 
 | | What it does | Where |
 |---|---|---|
@@ -333,18 +336,19 @@ Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs 
 | **Bandages** | ends bleeding, heals `TUNE.combat.cureHeal=0.1` of the hero's max HP (`cureHeal`; nobody’s healing bonus counts); also only to heal | in a fight, for the acting hero (`combatProv`); one curio and the Wounded traveller take one too |
 | **Antivenom** | ends blight, heals as much as a bandage; only to heal when no bandage is left | the same |
 | **Skeleton Key** | opens locked curios safely | curios |
-| **Shovel** | digs out buried ones | curios |
+| **Shovel** | digs out buried ones; clears a blocked way (chapter 19) | curios, and by itself on the way |
 | **Signal Flare** | calls the carriage: home with everything carried | only on the road, at a quiet crossroads past the village edge (chapter 23); it cannot be packed for a place |
 
-One thing a turn may be used in a fight, and it does not take the turn. What is left goes back to the store at the end; above the store's limit it is lost (`returnPack`). A lost party loses the pack. More bandages and antivenom with a worker at the Hunter’s Lodge.
+One thing a turn may be used in a fight, and it does not take the turn. What is left goes back to the store at the end; above the store's limit it is lost (`returnPack`). A lost party loses the pack.
 
-**Code:** `eatFood` `combatProv` `combatProvs` `cureHeal` `storeCap` `returnPack` `packCap` `provPrice` `buyProv`
+**Code:** `eatFood` `combatProv` `combatProvs` `cureHeal` `storeCap` `returnPack` `packCap` `packSpace` `packMax` `packRoom` `fitProv` `suggestedPack` `provPrice` `buyProv`
 
 ## 14. Setting out
 At the **Road Gate** you choose where, whom and what (`startExpedition`):
 - **Where:** the Mountain Road from the village edge or any camp ever reached (the best one is offered first; `startCampChoice`), or a posted quest of a discovered place. A camp's sign is a door too: from the road straight into the place (`enterGate`): the road trip ends first as if you rode home (chapter 23: spoils banked, XP, the week passes, unless the trip was idle), then the same party goes in with what is left in the pack (the flare goes home) and a full lantern. It must be four.
 - **Whom:** exactly four ready heroes. Rank 1 is the front. Ready parties (`partyPresets`): **Last** (the party of the last trip), **Strongest** (levels and gear), **Rested** (the same, but stress weighs heavily: every 25 as much as 2.5 levels). Both first look for somebody for every rank, then for a healer who is not more than about two levels weaker (`bestFour`); **Best ranks** puts the four where most of their skills work (`bestPartyOrder`). The line-up is remembered.
-- **What:** the pack is filled to the limit at first (**All that fits**); **Suggested** takes `shop.restock` (`suggestedProv`), **None** leaves all at home. Setting out without provisions is allowed.
+- **What:** the pack opens as **Suggested** for this expedition (chapter 13) and follows when you choose another one, unless you have packed for yourself (`chooseMission`); **None** leaves all at home. Setting out without provisions is allowed.
+- **The recommended start** (`advisedStart`): the furthest camp whose first fights have a Fit ratio of at most `TUNE.locations.fit.advised=0.6`, else the village edge. It is one tap away in the picker; where you start beyond it, a line says what to expect (`startWarnHTML`). It is far inside Comfortable on purpose: the word is about one fight, a trip is many.
 
 **Fit** says in one word how hard something is for *this* party (`fitAgainst`, `partyFit`, `roadFitAt`, `fitNow`): **Comfortable** below, **Fair** up to, **Hard** up to the limits in `locations.fit.bands`, **Brutal** above. It is
 (foes' HP × damage) to the power `locations.fit.exp`, divided by what the party can take: `locations.fit.base` + `locations.fit.perGear` × mean of weapon and armour + `locations.fit.perLevel` × levels above the first. Then harder:
@@ -352,9 +356,9 @@ At the **Road Gate** you choose where, whom and what (`startExpedition`):
 - for a longer quest, by the square root of its rooms ÷ `locations.fit.questRooms`; for a set piece by its foes' own weight against `locations.fit.setRef` and `locations.fit.setExp` (`setPieceWeight`); on the road by the board's swords (`locations.fit.road`) and the usual number of foes;
 - on the road signposts also for lost HP (`locations.fit.wornHp`), stress (`locations.fit.wornStress`) and missing heroes (`locations.fit.wornSize`).
 
-It does not know training, trinkets, quirks, the classes or the two additions to the foes' strength in chapter 21, and nothing depends on it but the words, the Stray soldier's help and XP (by gear and level only). The Road Gate warns on Hard and Brutal and offers the furthest camp that is Fair (`fairStart`). A quest's card also tells the advised level and warns when the party's mean level is below it (`levelWarnText`).
+It does not know training, trinkets, quirks, the classes or the two additions to the foes' strength in chapter 21, and nothing depends on it but the words, the Stray soldier's help and XP (by gear and level only). The Road Gate recommends a start by it (above). A quest's card also tells the advised level and warns when the party's mean level is below it (`levelWarnText`).
 
-**Code:** `startExpedition` `startCampChoice` `enterGate` `goThroughGate` `partyPresets` `bestFour` `bestPartyOrder` `suggestedProv` `fitAgainst` `fitNow` `partyFit` `roadFitAt` `lineupOdds` `setPieceWeight` `fairStart` `levelWarnText`
+**Code:** `startExpedition` `startCampChoice` `enterGate` `goThroughGate` `partyPresets` `bestFour` `bestPartyOrder` `suggestedProv` `fitAgainst` `fitNow` `partyFit` `roadFitAt` `lineupOdds` `setPieceWeight` `advisedStart` `startWarnHTML` `chooseMission` `levelWarnText`
 
 ## 15. The Mountain Road
 **One endless road, forward only.** Its measure is camps, not crossroads: Camp n is how hard and how rich the road is there.
@@ -369,7 +373,7 @@ It does not know training, trinkets, quirks, the classes or the two additions to
 and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` sure rolls for heirlooms (1 or 2 pieces each).
 
 **On the way** between two crossroads one of two things may happen: an **ambush**, at most one planned per stretch (`exterior.ambushChance`; never next to a signpost fight, into a turning or a camp; `planAmbush`, `isAmbushLeg`), or else a roadside find (`exterior.roadCurioChance`).
-An ambush is a normal group (⚔⚔) without extra purses.
+An ambush is a normal group (⚔⚔) without extra purses. Where neither happens, the road may be **blocked** (`expedition.blocked.chance`; chapter 19).
 
 **A camp** (`campRecordArrival`), each time it is reached beyond the one you set out from: gold `exterior.campPay` + `exterior.campPayStep` × camp (`campPay`), saved in the purse of the trip; the record (`G.path.best`) gives `exterior.newBestCrests` crests more; an open wager and the old messenger are settled; a place at this camp is discovered.
 At a camp: rest once (chapter 17; not at the one you started from), eat, march on, go into a place, or **Ride home** by carriage with everything. The road's only free way home.
@@ -392,7 +396,7 @@ The second column is always offered; the third only when you can pay nothing of 
 | Who | You give → you get | If you cannot |
 |---|---|---|
 | **Gambler** | a wager, see below | |
-| **Charcoal burner** | `people.charcoal.gold` gold, or `people.charcoal.food` ration → `people.charcoal.oil` oil, only while the pack has room (`PROVISIONS`) | |
+| **Charcoal burner** | `people.charcoal.gold` gold, or `people.charcoal.food` ration → `people.charcoal.oil` oil, only while the pack has room (`packMax`, `packSpace`) | |
 | **Wounded traveller** | `people.wounded.bandage` bandage, or `people.wounded.stress` stress for every hero → the map of the way to the next two camps | |
 | **Old messenger** | `people.messenger.light` more light per crossroads → `people.messenger.gold` gold and a crest at the next camp (`escortArrive`) | |
 | **Smuggler** (only with `people.smuggler.legs` crossroads or more to go) | `people.smuggler.gold` gold → a path straight to the next camp, one crossroads (`openPath`) | `people.smuggler.stress` stress for every hero |
@@ -478,7 +482,8 @@ You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 **Each walk to a room**, new or old (`corridorEvent`): light burns, the dark brings stress (chapter 12), then one roll:
 - below `expedition.trapChance`: a **trap** (new rooms only; on the way to a room you have been in it is hunger instead): one hero 3 to 7 HP and 6 stress;
 - else below `expedition.hungerMax`: **hunger**: a ration is eaten, which heals nothing; without one every hero loses 3 HP and takes 8 stress;
-- else below `expedition.scoutMax`: **scouting** (new rooms only): the rooms next to it are seen.
+- else below `expedition.scoutMax`: **scouting** (new rooms only): the rooms next to it are seen;
+- else, with `expedition.blocked.chance` (new rooms only): the way is **blocked** (`pathBlocked`), by rubble or a snow slide. A shovel in the pack clears it and is used up. Without one every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light. The road has the same between two crossroads. About once a trip.
 
 Entering a new room also scouts each neighbour with `expedition.roomScoutChance`; both less in the dark (`darkScout`). There are no wandering foes: fights stand in rooms.
 
@@ -488,7 +493,7 @@ Entering a new room also scouts each neighbour with `expedition.roomScoutChance`
 - `hunt`: beat the White Alpha as often as asked; it leads the foes of the marked rooms and runs off each time but the last (`alphaEscapes`, `huntWin`; `summit.huntSpare` marked rooms more than needed);
 - `race`: explore before the storm: step n costs n × `summit.stormDrain` light more; from step `summit.stormHard` it is a blizzard, `summit.stormStress` stress for all at each step (`summitStormStep`).
 
-**Code:** `genMap` `moveToRoom` `corridorEvent` `darkScout` `summitMapRules` `lightBeacon` `beaconPrice` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
+**Code:** `genMap` `moveToRoom` `corridorEvent` `pathBlocked` `darkScout` `summitMapRules` `lightBeacon` `beaconPrice` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
 
 ## 20. Fights
 **The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. The order a fight ends in stays for the rest of the trip, also after fleeing (`syncHeroesFromCombat`); outside a fight it cannot be changed. The Road Gate remembers the order you set out in.

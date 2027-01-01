@@ -72,8 +72,9 @@ const TUNE={
  // Tavern/Abbey/Sanitarium prices grow with the furthest camp reached the same way (late gold has somewhere to go)
  reliefScale:{perCamp:.05,cap:2},
  // Supplies house: rotating trinkets for sale and the gold → heirloom exchange
- // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: THE usual pack: what Restock tops up to and
- // what the Road Gate suggests, on the road and for quests alike (suggestedProv; the flare works on the road only)
+ // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: what Restock tops up to, enough for every pack below
+ // packSpace: how many items the pack holds in all. packs: what the Road Gate suggests (suggestedProv) on the road, for a quest, and for a
+ // long one (from longRooms rooms on); room left is filled in the order packFill (suggestedPack)
  shop:{shuffleStep:100,dismissPerLevel:50,recruitPerLevel:100,
   recruitMaxLevel:[1,2,3,4], // highest arrival level (0-based) per Stagecoach upgrade level (arrivalLevel; also <= roster best - 1)
   gearCap:7, // highest weapon / armour / skill level (0 = no cap; also where the Blacksmith and Guild Hall upgrades end)
@@ -81,7 +82,10 @@ const TUNE={
   gearPrice:[225,450,675,900,1125,1350,1575],
   gearLevelMult:[.6,.75,.9,1], // hero upgrade price × this, by the hero's level (a fresh recruit is cheap to equip)
   trinketPrice:700,trinketSlots:2,heirloomPrice:170,storeMult:2,
-  restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
+  restock:{food:4,oil:4,bandage:4,antivenom:4,shovel:2,flare:1},
+  packSpace:16,longRooms:11,packFill:['bandage','antivenom','food','oil','shovel','key'],
+  packs:{road:{food:2,oil:4,bandage:4,antivenom:4,shovel:1,flare:1},quest:{food:4,oil:2,bandage:4,antivenom:4,shovel:2},
+   long:{food:4,oil:4,bandage:3,antivenom:3,shovel:2}},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
   foeRooms:.45, // share of a location's rooms held by foes (at least two; the boss's room comes on top)
@@ -100,6 +104,9 @@ const TUNE={
   board:1250, // ms the party is seen setting off for the carriage before the summary comes up (campBoard)
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
+  // rubble or a snow slide across the way to a new room, or between two crossroads (pathBlocked): a shovel clears it; without one every
+  // hero loses `hp` of max HP and takes `stress`, and the lantern loses `light`
+  blocked:{chance:.12, hp:.08, stress:6, light:15},
   // XP on return: each battle won this run adds xpPerWin x its lesson (fightLesson: an easy fight for the party teaches little),
   // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only);
   // the first win over a location boss (its seal) adds xpBoss more
@@ -167,6 +174,9 @@ const TUNE={
   // x (4 / heroes left)^wornSize; a road foes board weighs road[threat - 1] x (mean group size / 4). Fitted the same way
   // (sim fights from 25-100% HP, 0-100 stress, 3 or 4 heroes; road camps 3-20 at all three threats).
   fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:525, setExp:.75, bands:[.85,1.15,1.5],
+   // the start the Road Gate recommends: the furthest camp whose first fights are at most this (advisedStart). Far inside Comfortable,
+   // because a trip is many fights: who starts where they are only Fair loses a third of them (measured 2027-01-01, docs/BALANCE-DATA.md)
+   advised:.6,
    // a quest is a row of fights: its ratio x sqrt(rooms / questRooms), so Comfortable = finished about 3 times of 4 or better, Fair about
    // half, Hard seldom. Fitted 2026-12-27 to 12 quests x 7 parties played whole; a boss or captors room counts as itself (its weight)
    questRooms:5.4,
@@ -211,8 +221,9 @@ const TUNE={
   plots:2,
   yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], goods:[4,8,10,12], // by h.level 0..3 (shown Level 1..4; higher levels use the last)
   // the lodge fills the emptiest of these shelves first; an item that fits nowhere becomes pelts (gold each); while anyone works there
-  // the party may carry packBonus more; the camp trains nobody past xpCap of the best hero's XP
-  goodsKinds:['food','bandage','antivenom','oil'], peltGold:20, packBonus:{bandage:2,antivenom:2}, xpCap:.8,
+  // the party may carry packBonus more of these and the pack holds spaceBonus more in all;
+  // the camp trains nobody past xpCap of the best hero's XP
+  goodsKinds:['food','bandage','antivenom','oil'], peltGold:20, packBonus:{bandage:2,antivenom:2}, spaceBonus:2, xpCap:.8,
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = ongoing); Stress limit
  },
  // people on the road (js/expedition-people.js): chance of one on a stretch, from the stretch behind Camp `from` on; gold x the

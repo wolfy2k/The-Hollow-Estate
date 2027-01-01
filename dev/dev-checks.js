@@ -450,9 +450,9 @@
 
   /** DESIGN-ECONOMY.md: empty start, paid building, charters, Supplies/Stagecoach rules, Tavern, Graveyard, smithy locks, shop. */
   async function smokeEconomy(step) {
-    await step('economy: empty start (no houses, 450g, no trinkets, no recruits)', async () => {
+    await step('economy: empty start (no houses, 490g, no trinkets, no recruits)', async () => {
       await toHub({ empty: 1 });
-      return (!Object.keys(villageHouses()).length && G.gold === 450 && !G.trinkets.length && !G.coach.length
+      return (!Object.keys(villageHouses()).length && G.gold === 490 && !G.trinkets.length && !G.coach.length
         && G.shopStock.length === TUNE.shop.trinketSlots) || `houses=${Object.keys(villageHouses())} gold=${G.gold}`;
     });
     await step('economy: a paid house is paid at once and stands next week, one job at a time; stopping it pays everything back', async () => {
@@ -503,29 +503,45 @@
       gotoEmbark(); UI.mission = 'exterior'; for (let i = 0; i < 30; i++) adjProv('bandage', 1);
       return (UI.prov.bandage === PROVISIONS.bandage.max && UI.prov.food === 0) || 'pack ' + UI.prov.bandage + '/' + UI.prov.food;
     });
-    await step('Road Gate: a restock leaves nothing to complain about; a start too hard names the furthest fair one, one tap away', async () => {
+    await step('Road Gate: a restock leaves nothing to complain about; a start too hard names the recommended one, one tap away', async () => {
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); G.gold = 5000; restockProv();
       G.path.best = 12; G.roster.forEach(h => { h.level = 0; h.weapon = 0; h.armor = 0; h.stress = 0; }); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render();
       const note = $('.store-note'), warn = () => $('.sp-warn'); if (note) return 'after a restock: ' + note.textContent;
-      UI.mission = 'exterior'; const packs = MISSIONS.map(suggestedProv); if (packs.some(p => Object.keys(p).some(k => (G.store[k] || 0) < p[k]))) return 'a quest suggests more than a restock buys';
+      UI.mission = 'exterior'; const packs = MISSIONS.map(suggestedProv); if (packs.some(p => Object.keys(p).some(k => (G.store[k] || 0) < p[k]) || goodsCount(p) > packSpace())) return 'a quest suggests more than a restock buys or a pack holds';
       if (startCampChoice() !== 12 || !warn()) return 'best camp not preselected, or no warning';
-      const at = fairStart(partyIds(), 12), b = /** @type {HTMLElement} */ (warn().querySelector('[data-act="pickStart"]')); b.click();
-      if (at >= 12 || startCampChoice() !== at || warn()) return `fair start ${at}, chosen ${startCampChoice()}`;
+      const at = advisedStart(partyIds(), 12), b = /** @type {HTMLElement} */ (warn().querySelector('[data-act="pickStart"]')); b.click();
+      if (at >= 12 || startCampChoice() !== at || warn()) return `recommended start ${at}, chosen ${startCampChoice()}`;
       if (!/hard start/.test(boardAdvice())) return 'advice: ' + boardAdvice(); G.roster[0].stress = 90;
       if (!/90 stress/.test(boardAdvice())) return 'advice for a strained hero: ' + boardAdvice(); closeModal(); return true;
+    });
+    await step('Road Gate: the pack holds so many things in all, its suggestion follows the expedition, your own pack stays', async () => {
+      await toHub({ estate: 1 }); for (const k in PROVISIONS) G.store[k] = storeCap(k); G.path.best = 12; gotoEmbark(); const max = packSpace(), P = TUNE.shop.packs, is = p => Object.keys(p).every(k => UI.prov[k] === p[k]);
+      pickDest('road'); if (!is(P.road) || goodsCount(UI.prov) !== max) return 'road: ' + JSON.stringify(UI.prov);
+      ACTIONS.pickMission('short'); if (!is(P.quest) || UI.prov.flare || goodsCount(UI.prov) !== max) return 'quest: ' + JSON.stringify(UI.prov);
+      G.quests.revealed.push('long'); ACTIONS.pickMission('long'); if (!is(P.long)) return 'long quest: ' + JSON.stringify(UI.prov);
+      adjProv('key', 1); if (UI.prov.key) return 'a 17th thing was packed'; if ($$('.pack-row [data-act="adjProv"][data-a2="1"]').some(b => !/** @type {HTMLButtonElement} */ (b).disabled)) return 'a full pack still offers +';
+      adjProv('oil', -2); adjProv('key', 5); if (UI.prov.key !== 2 || goodsCount(UI.prov) !== max) return 'keys: ' + JSON.stringify(UI.prov);
+      if (!$('.pack-space').textContent.includes(`${max} of ${max}`)) return 'the gate says ' + $('.pack-space').textContent; ACTIONS.pickMission('short'); if (UI.prov.key !== 2) return 'my own pack was thrown out';
+      UI.prov = fitProv(Object.fromEntries(Object.keys(PROVISIONS).map(k => [k, 99]))); return goodsCount(UI.prov) === max || 'over the space: ' + goodsCount(UI.prov);
+    });
+    await step('Road Gate: beyond the recommended start a line says so, at it there is none', async () => {
+      await toHub({}); G.path.best = 12; G.roster.forEach(h => { h.level = 3; h.weapon = h.armor = 3; h.stress = 0; }); gotoEmbark(); UI.mission = 'exterior'; const at = advisedStart(partyIds(), 12);
+      if (at < 1 || at > 11) return 'the test party is wrong: ' + at; if (roadFitAt(partyIds(), at).ratio > TUNE.locations.fit.advised || roadFitAt(partyIds(), at + 1).ratio <= TUNE.locations.fit.advised) return 'not the furthest: ' + at;
+      pickStart(12); const w = $('.sp-warn'), j = $(`.sp-jump [data-a1="${at}"]`); if (!w || !w.textContent.includes('Camp ' + at) || !j) return 'not told at camp 12'; j.click();
+      return (startCampChoice() === at && !$('.sp-warn')) || 'still warned at the recommended camp';
     });
     await step('economy: a restock the purse cannot cover says so', async () => {
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); G.gold = 20; render(); villageModal('shop');
       const b = $('#modal-root [data-act="restockProv"]').textContent; restockProv(); const t = $('#toast').textContent;
       if (!/Buy what you can/.test(b) || !/less than the usual/.test(t)) return b + ' / ' + t;
-      G.gold = 300; G.store = normalizeStore({}); restockProv(); const f = $('#toast').textContent; closeModal();
+      G.gold = 340; G.store = normalizeStore({}); restockProv(); const f = $('#toast').textContent; closeModal();
       return /but for a Signal Flare/.test(f) || 'pack without the flare: ' + f;
     });
     await step('economy: restock buys the usual pack; leftovers come home; a wipe loses the pack', async () => {
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); restockProv();
       const R = TUNE.shop.restock;
       if (Object.keys(R).some(k => k !== 'flare' && G.store[k] !== R[k])) return 'restock ' + JSON.stringify(G.store);
-      gotoEmbark(); UI.mission = 'exterior'; UI.prov = fullPack(); const packed = UI.prov.oil; startExpedition();
+      gotoEmbark(); UI.mission = 'exterior'; UI.prov = suggestedPack(); const packed = UI.prov.oil; startExpedition();
       if (G.store.oil !== R.oil - packed) return 'pack did not leave the store';
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       EXP.prov.oil = 2; finishExpedition(false, true); await sleep(120);
@@ -534,7 +550,7 @@
       const kept = G.store.oil; G.store.oil = storeCap('oil') - 2; EXP.prov.oil = 5; const told = packText(returnPack());
       if (Number(G.store.oil) !== storeCap('oil') || !/Supplies house: 2 Lantern Oil<br>No room left for: 3 Lantern Oil/.test(told)) return 'a full storehouse: ' + told;
       G.store.oil = kept;
-      const before = G.store.oil; gotoEmbark(); UI.mission = 'exterior'; UI.prov = fullPack(); startExpedition();
+      const before = G.store.oil; gotoEmbark(); UI.mission = 'exterior'; UI.prov = suggestedPack(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       finishExpedition(false, false); await sleep(120);
       return (G.store.oil === before - 2 && /the pack/.test($('#summary').innerHTML)) || 'wipe kept the pack: ' + G.store.oil;
