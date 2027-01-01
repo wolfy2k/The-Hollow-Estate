@@ -519,15 +519,15 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
  position:absolute;top:max(calc(12px + var(--edge-t)),env(safe-area-inset-top,0px));right:max(calc(12px + var(--edge)),env(safe-area-inset-right,0px));z-index:3;
  min-width:44px;padding:0;font-size:var(--bb-fs)}
 .title-ver{position:absolute;top:max(calc(12px + var(--edge-t)),env(safe-area-inset-top,0px));left:max(calc(14px + var(--edge)),env(safe-area-inset-left,0px));z-index:3;opacity:.75;line-height:1.3;pointer-events:none}
-/* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the dock while building on a phone.
+/* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the foot of a tall window, on the dock while building on a phone.
    Only the part of the camera cutout that no bar above it covers is padded */
 .toast{--np:max(16px,calc((100vw - var(--toast-l,0px) - var(--toast-r,0px))/2 - 310px));
  position:fixed;left:var(--toast-l,0px);right:var(--toast-r,0px);top:var(--toast-top,0px);z-index:150;display:grid;place-items:center;min-height:52px;
  padding-top:max(9px,calc(env(safe-area-inset-top,0px) - var(--toast-top,0px)));
  font-size:calc(16px*var(--ts,1));line-height:1.25;text-align:center;text-wrap:balance;
  opacity:0;pointer-events:none;transition:opacity .22s}
-.toast.on-dock{top:auto;bottom:var(--toast-bottom,0px);padding-top:9px;border-width:1px 0 0}
-.toast.show{opacity:1}
+.toast.on-dock{top:auto;bottom:var(--toast-bottom,0px);padding-top:9px;padding-bottom:max(9px,calc(env(safe-area-inset-bottom,0px) - var(--toast-bottom,0px)));border-width:1px 0 0}
+.toast.show{opacity:1;pointer-events:auto;cursor:pointer} /* a tap takes it away (toastTap, js/ui-toast.js) */
 /* THE tooltip (tipShow, js/ui-widgets.js): what a word explains, beside it; only where there is a mouse or a keyboard, a touch gets the strip */
 #tip{position:fixed;left:0;top:0;z-index:160;width:max-content;max-width:min(340px,calc(100vw - 16px));padding:8px 12px;color:var(--light);
  background:var(--bar-bg);border:1px solid var(--bar-line);border-radius:3px;box-shadow:0 6px 20px rgba(0,0,0,.6);

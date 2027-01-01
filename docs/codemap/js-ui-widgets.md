@@ -1,4 +1,4 @@
-# js/ui-widgets.js · 335 lines
-Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-Consts: BAR_ICONS:7 EMBLEM:126 RES_ICON:194 CLASS_ICON:315
-Functions: popRes:73 endStop:76 toast:77 toastHide:100 needText:102 foeFace:104 portraitHTML:108 roleLine:112 barIcon:124 emblem:144 provIcon:147 uiBtn:151 wasNow:166 fromTo:169 gems:172 uiOffer:177 uiPerson:188 resIcon:196 resHTML:198 pouchBtn:205 uiFoot:211 uiPageFoot:217 uiPick:220 uiX:223 uiHead:228 topbar:232 applyMute:245 bars:252 tellAttrs:260 tellIt:261 hasHover:263 tipShow:266 tipHide:274 tellOf:275 tellTagHTML:285 heroTags:287 levelBars:298 rankMarks:303 skillRanksHTML:309 conditionOf:317 heroCard:326
+# js/ui-widgets.js · 307 lines
+Small UI pieces: top bar, hero cards, bars, tags, portraits.
+Consts: BAR_ICONS:7 EMBLEM:98 RES_ICON:166 CLASS_ICON:287
+Functions: popRes:72 needText:74 foeFace:76 portraitHTML:80 roleLine:84 barIcon:96 emblem:116 provIcon:119 uiBtn:123 wasNow:138 fromTo:141 gems:144 uiOffer:149 uiPerson:160 resIcon:168 resHTML:170 pouchBtn:177 uiFoot:183 uiPageFoot:189 uiPick:192 uiX:195 uiHead:200 topbar:204 applyMute:217 bars:224 tellAttrs:232 tellIt:233 hasHover:235 tipShow:238 tipHide:246 tellOf:247 tellTagHTML:257 heroTags:259 levelBars:270 rankMarks:275 skillRanksHTML:281 conditionOf:289 heroCard:298

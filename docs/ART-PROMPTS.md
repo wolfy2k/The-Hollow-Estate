@@ -70,6 +70,9 @@ Gemini answered the code's sheet and a style picture four times with an error; w
 
 **The camp fire's flames** (2027-01-01) needed no prompt either: `python dev/make_fire.py` draws a flip-book of 20 pictures that closes in a loop (`assets/ink-fire.webp`), flat ink tones cut from a field of heat, so each picture follows from the one before. `FIRE_BOOK` and `inkFire` in `js/scene-camp-art.js` show it, for the camp, the lean-to and the Summit's two fires (`sumFire`).
 
+**The furniture of the rooms** (2027-01-01: sacks, crate, coffer, books, two coat stands) is one sheet of eight loose things on magenta, made from words alone: each thing in order, "flat side view, all at the same scale, two rows", the style lines of `dev/ink-props/prompt.txt`, "dark and quiet, they stand in the background".
+`python dev/make_ink_kit.py <sheet>` cuts it into `assets/ink-kit.webp`, darker than the finds (`DARK`, `DULL`), and writes the `kit-` lines of `js/data-ink.js` (run it again after `make_ink_props.py`). Strongroom, entrance hall, a prison's goods and office and the mine's ore vault use it (`INT_KIT`, `js/scene-interior-rooms.js`).
+
 **The blocked ways** (2027-01-01) needed no prompt: `python dev/make_ink_block.py` builds the snow slide and the rubble in five stages (whole to dug through) from the painted rubble and the cairn's boulder, draws the snow itself, and writes the `block-` lines of `js/data-ink.js` (run it again after `make_ink_props.py`).
 
 ## An old foe painted again

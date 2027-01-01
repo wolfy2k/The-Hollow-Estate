@@ -94,11 +94,22 @@ function intLectern(q,x,y,k){ intShadow(q,x,y,46*k); q.save(); q.translate(x,y);
  q.restore(); }
 
 /* ---- strongroom ---- */
+/** What of a room is painted in ink (assets/ink-kit.webp, dev/make_ink_kit.py); the code draws it until the picture is here. */
+const INT_KIT=['rack','sacks','crate','coats'];
+/** Does a room of this look hold any of them, and is their picture here? */
+function intKit(look){ const Q=INT_ROOMS[look]; return !!Q&&[...Q.wall,...Q.near].some(k=>INT_KIT.includes(k))&&inkHas('kit-crate'); }
+/** One of them, standing with the middle of its foot on (x,y). */
+function intKitPut(q,name,x,y,k){ return inkPut(q,'kit-'+name,x,y,k); }
+/** On a shelf, as high as h, but never wider than its place w. */
+function intKitShelf(q,name,x,y,w,h){ if(!inkHas('kit-'+name))return false; const p=INK_PROPS['kit-'+name];
+ return intKitPut(q,name,x,y,Math.min(h/p[8],w/p[7])); }
 /** Iron shelving: coffers, sacks, plate, and bare boards where someone got here first. */
 function intRack(q,g,it){ const H=g.J-g.T,w=it.w*1.08,h=g.U*.6,x=it.x,y=H-h,n=3,rh=h/n; q.fillStyle='rgba(2,3,6,.58)';
  q.fillRect(x-w/2,y,w,h);
  for(let j=0;j<n;j++){ const by=y+rh*(j+1)-5;
   for(let i=0;i<3;i++){ const v=extHash(it.seed+i*4.3+j*9.1),cx=x+(i-1)*w*.3,b=w*.25,bh=rh*(.36+.22*extHash(i+j*3+it.seed));
+   if(v<.58&&intKitShelf(q,v<.3?'coffer':bh>rh*.47?'sack':'sack2',cx,by,w*.29,bh*(v<.3?1:1.16)))continue;
+   if(v>=.58&&v<.66&&intKitShelf(q,'books',cx,by,w*.29,rh*.25))continue;
    if(v<.3){ intBox(q,cx,by-bh,b,bh,[92,64,42]); q.fillStyle='#394250'; q.fillRect(cx-b*.36,by-bh,3,bh); q.fillRect(cx+b*.28,by-bh,3,bh);
     q.fillStyle='#c19a4e'; q.fillRect(cx-3,by-bh*.6,6,6); }
    else if(v<.58){ q.beginPath(); q.moveTo(cx-b*.5,by); q.quadraticCurveTo(cx-b*.5,by-bh*.8,cx-3,by-bh); q.lineTo(cx+4,by-bh);
@@ -118,7 +129,7 @@ function intGrille(q,g,it){ const H=g.J-g.T,w=it.w*.9,h=g.U*.6,x=it.x,y=H-h; doo
  for(const f of [.3,.62,.94])bars.push([[x-w/2,y+h*f],[x+w/2,y+h*f]]); intBars(q,bars,4,'#39424f');
  q.restore(); q.beginPath(); q.rect(x+w*.1,y+h*.54,w*.2,h*.12); intInk(q,'#5a6474',1.6); q.fillStyle='#05070a';
   q.fillRect(x+w*.18,y+h*.57,4,h*.05); }
-function intSacks(q,x,y,k,sd){ intShadow(q,x,y,64*k);
+function intSacks(q,x,y,k,sd){ intShadow(q,x,y,64*k); if(intKitPut(q,'sacks',x,y,k))return;
  for(const [dx,s] of [[-26,1],[22,.86],[-2,1.14]]){ const X=x+dx*k,b=23*k*s,h=42*k*s; q.beginPath(); q.moveTo(X-b,y);
   q.bezierCurveTo(X-b*1.2,y-h*.7,X-b*.3,y-h*.8,X-b*.2,y-h);
   q.lineTo(X+b*.3,y-h*1.04); q.bezierCurveTo(X+b*.3,y-h*.8,X+b*1.2,y-h*.7,X+b,y); q.closePath(); intInk(q,s>1?'#6d5c46':'#574938',1.6);
@@ -126,7 +137,8 @@ function intSacks(q,x,y,k,sd){ intShadow(q,x,y,64*k);
   q.stroke(); }
  for(let i=0;i<9;i++){ q.beginPath(); q.ellipse(x+(34+extHash(sd+i)*40)*k,y-extHash(i*3+sd)*5*k,4.4*k,1.9*k,0,0,6.283);
   intInk(q,'#b8924a',.9); } }
-function intCrate(q,x,y,k){ intShadow(q,x,y,58*k); const w=74*k,h=46*k; intBox(q,x,y-h,w,h,[84,60,40]);
+function intCrate(q,x,y,k){ intShadow(q,x,y,58*k); if(intKitPut(q,'crate',x,y,k))return;
+ const w=74*k,h=46*k; intBox(q,x,y-h,w,h,[84,60,40]);
  for(let i=1;i<4;i++){ q.fillStyle='rgba(0,0,0,.5)'; q.fillRect(x-w/2,y-h+h*i/4,w,1.6); }
  for(const s of [-1,1]){ q.beginPath(); q.rect(x+s*w*.36-5*k,y-h-2,10*k,h+2); intInk(q,'#39424f',1.4); } }
 

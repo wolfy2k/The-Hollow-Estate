@@ -288,8 +288,9 @@ function intHeap(q,x,y,k,sd){ intShadow(q,x,y,66*k); q.save(); q.translate(x,y);
   pBlock(q,a+v(a)*6,b,w,h,.5+.3*v(b),sd+a,r+(v(w)-.5)*.2);
  for(let i=0;i<14;i++)sumStone(q,-62+v(i+20)*126,2+v(i+40)*4,1.6+v(i)*4,1.2+v(i+9)*2.6,i); sumSnow(q,-20,10,-41,4,sd);
   sumSnow(q,-44,-20,-30,3,3); q.restore(); }
-/** A coat stand: a greatcoat and a red cloak still hanging from it, a hat above them. */
-function intCoats(q,x,y,k){ intShadow(q,x,y,46*k); q.save(); q.translate(x,y); q.scale(k,k);
+/** A coat stand: a greatcoat and a red cloak still hanging from it, a hat above them. In ink the next one in the hall is nearly bare. */
+function intCoats(q,x,y,k,sd){ intShadow(q,x,y,46*k);
+ if(intKitPut(q,Math.floor(sd/26)%2?'coats2':'coats',x,y,k))return; q.save(); q.translate(x,y); q.scale(k,k);
  intBars(q,[[[0,0],[0,-160]],[[0,-10],[-22,0]],[[0,-10],[22,0]],[[-26,-144],[-20,-138],[0,-150],[20,-138],[26,-144]]],5,'#5e432e');
   q.beginPath(); q.arc(0,-163,4.6,0,6.283); intInk(q,'#7a583a',1.5);
  const coat=(a,c,n)=>{ const p=()=>{ q.beginPath(); q.moveTo(a-6,-142); q.quadraticCurveTo(a,-146,a+6,-142);
