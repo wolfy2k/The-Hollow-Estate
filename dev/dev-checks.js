@@ -575,6 +575,21 @@
       if (!$('.pack-space').textContent.includes(`${max} of ${max}`)) return 'the gate says ' + $('.pack-space').textContent; ACTIONS.pickMission('short'); if (UI.prov.key !== 2) return 'my own pack was thrown out';
       UI.prov = fitProv(Object.fromEntries(Object.keys(PROVISIONS).map(k => [k, 99]))); return goodsCount(UI.prov) === max || 'over the space: ' + goodsCount(UI.prov);
     });
+    await step('Road Gate: your own pack comes back for the same kind of expedition; the suggestion and a poor store do not spoil it', async () => {
+      await toHub({ estate: 1 }); const fill = () => { for (const k in PROVISIONS) G.store[k] = storeCap(k); }, now = () => JSON.stringify(UI.prov); fill(); G.packs = {};
+      const btn = l => /** @type {HTMLButtonElement} */ ($(`.pack-pick [data-act="${l}"]`)), on = l => btn(l).getAttribute('aria-pressed') === 'true';
+      const open = id => { gotoEmbark(); chooseMission(id); render(); }, last = 'applyLastProv', sug = 'applySuggestedProv';
+      open('exterior'); if (!on(sug) || !btn(last).disabled) return 'a last pack before there was one';
+      keepPack(); if (G.packs.road) return 'the suggested pack was kept as your own';
+      adjProv('bandage', -2); adjProv('key', 2); const mine = now(); keepPack();
+      open('short'); if (UI.prov.key || !on(sug)) return 'a quest opened with the pack of the road: ' + now();
+      open('exterior'); if (now() !== mine || !on(last)) return 'the road did not open with my pack: ' + now();
+      btn(sug).click(); if (UI.prov.key) return 'Suggested: ' + now(); btn(last).click(); if (now() !== mine) return 'Last: ' + now();
+      G.store.oil = 1; open('exterior'); if (UI.prov.oil !== 1) return 'more oil than the store has'; keepPack(); fill(); open('exterior');
+      if (now() !== mine) return 'a poor store made my pack smaller: ' + now();
+      const g = normalizeSave(JSON.parse(JSON.stringify({ ...G, packs: { road: G.packs.road, old: {} } }))); if (!g.packs.road || g.packs.old) return 'save: ' + JSON.stringify(g.packs);
+      applySuggestedProv(); keepPack(); return !G.packs.road || 'the suggestion did not take its place';
+    });
     await step('Road Gate: beyond the recommended start a line says so, at it there is none', async () => {
       await toHub({}); G.path.best = 12; G.roster.forEach(h => { h.level = 3; h.weapon = h.armor = 3; h.stress = 0; }); gotoEmbark(); UI.mission = 'exterior'; const at = advisedStart(partyIds(), 12);
       if (at < 1 || at > 11) return 'the test party is wrong: ' + at; if (roadFitAt(partyIds(), at).ratio > TUNE.locations.fit.advised || roadFitAt(partyIds(), at + 1).ratio <= TUNE.locations.fit.advised) return 'not the furthest: ' + at;

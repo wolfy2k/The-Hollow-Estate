@@ -48,5 +48,5 @@ function gateParty(go){ return go.party.filter(id=>G.roster.some(h=>h.id===id));
 /** From the camp into the chosen quest: the same heroes, the pack they carried (it went back to the storehouse and comes out again). */
 function goThroughGate(){ const go=UI.gateGo; UI.gateGo=null; const m=go&&MISSIONS.find(x=>x.id===go.mission),party=go?gateParty(go):[];
  if(!m||party.length!==4||!missionAvailable(m))return returnToVillage();
- resetSceneAfterRun(); EXP=null; UI.party=party; UI.mission=m.id; UI.prov=fitProv(go.prov); startExpedition(); }
+ resetSceneAfterRun(); EXP=null; UI.party=party; UI.mission=m.id; UI.prov=fitProv(go.prov); startExpedition(true); }
 registerFns({enterGate,pickGate,goThroughGate});

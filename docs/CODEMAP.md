@@ -23,7 +23,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/audio-players.js (168) Builds the notes of real players from numbers (assets/snd/players.js, measured by dev/measure_sound.py): several players at once, each with an own tuning, vibrato and unsteady hand, the …
 - js/audio-score.js (294) The music, written down: one waltz (D F A | Bb A | G E C# | D) that every place plays in its own way.
 - js/audio-music.js (193) The band: the instruments (INST, each note rendered once by the bakery of audio.js) and the player that reads the score (js/audio-score.js) a little ahead of the ear, bar by bar, lets …
-- js/state.js (231) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
+- js/state.js (233) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/skills.js (133) Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
 - js/locations.js (245) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/archive.js (57) The archivist's records (G.book): what happened in the village and on the road, week by week, and the foes the parties have met.
@@ -86,7 +86,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-visitor.js (127) A visit (js/village-visit.js) as the player meets it: the figure beside the Notice Board (by the gate fire while no board stands), the news, the window with the two choices, the reminder at …
 - js/village-guide.js (40) First steps in a new village, one at a time: raise the Stagecoach, raise Supplies, stock food, open the Road Gate.
 - js/village-ready.js (64) The village is shown when all of it is there, never house by house: which picture files its map needs, the order in which the game fetches its pictures, and the lantern the player sees who …
-- js/embark.js (222) Expedition preparation screen: objective and provisions; the party of four is js/embark-party.js.
+- js/embark.js (235) Expedition preparation screen: objective and provisions; the party of four is js/embark-party.js.
 - js/embark-party.js (173) Road Gate, step 3: the party of four, its ready-made choices and the heroes who stay behind.
 - js/embark-drag.js (82) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (230) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
@@ -162,7 +162,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-errand.js (79) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the current layout and a progress value.
 - js/scene-block.js (61) What a blocked way looks like: the snow slide across the road and the Summit's trail, the rubble before a door, each painted in five stages from the whole heap to the way dug through it …
 - js/expedition-input.js (199) Pointer/keyboard input inside expeditions and combat target cycling.
-- js/expedition.js (204) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
+- js/expedition.js (205) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (258) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
 - js/expedition-paths.js (80) The Mountain Road between two camps: the whole stretch is laid out at once.
 - js/expedition-people.js (202) People met on the Mountain Road (owner 2026-12-25): one at most between two camps, on the calm way, at a turning or among the foes of the short way, each with one offer; take it or walk on.
@@ -200,7 +200,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
 - dev/dev-archive.js (49) checks of the Archive (run inside smoke(); suite tag "economy").
-- dev/dev-checks.js (971) locations, quests, saves & responsive control regressions (run inside smoke()).
+- dev/dev-checks.js (986) locations, quests, saves & responsive control regressions (run inside smoke()).
 - dev/dev-clock.js (52) the clock of the smoke suite.
 - dev/dev-compare.js (135) differential canvas render test (?compare=drawBG,intDoorsDraw | all).
 - dev/dev-core.js (84) dev harness core (seeded RNG, error capture, async helpers, boot hook).
@@ -222,7 +222,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-visits.js (295) checks of the village visits (run inside smoke(); suite tag "visit").
 - dev/dev-wager.js (51) checks of the wagers by the camp fire (js/expedition-wager.js; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (362) worksite regression checks (run inside smoke(); suite tag "economy" / "works").
-- dev/types.d.ts (422) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:78 WorkSite:98 LangPack:106 Named:108 Skill:110 HeroClass:113 Curio:118 Unit:121 Provision:156 Mission:160 Place:169 RoadEvent:172 RoadLeg:173 Msg:179 GainChip:181 Omen:185 Combat:187 Room:199 Wager:225 PersonChoice:229 Person:230 Expedition:232 DevBug:275 Game:285 Book:332 BookWeek:333 BookTrip:335 FightLine:340 RouteStop:342 WayRecord:344 FightAct:349 FightRecord:352 Replay:358 BuildJob:365 VisitState:371 VisitRow:379 VisitOpt:380 Visitor:381 UIState:387
+- dev/types.d.ts (425) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:78 WorkSite:98 LangPack:106 Named:108 Skill:110 HeroClass:113 Curio:118 Unit:121 Provision:156 Mission:160 Place:169 RoadEvent:172 RoadLeg:173 Msg:179 GainChip:181 Omen:185 Combat:187 Room:199 Wager:225 PersonChoice:229 Person:230 Expedition:232 DevBug:275 Game:285 Book:335 BookWeek:336 BookTrip:338 FightLine:343 RouteStop:345 WayRecord:347 FightAct:352 FightRecord:355 Replay:361 BuildJob:368 VisitState:374 VisitRow:382 VisitOpt:383 Visitor:384 UIState:390
 
 ## css/
 - css/base.css (670) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -231,4 +231,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (998) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:115 · Over the map: plan tray, first steps:158 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):167 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:217 · Pages in modals:239 · Supplies page: storehouse list, curios beside the heirloom broker:336 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:365 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:910 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:920 · A recorded fight on the page of its week (js/replay-mini.js):960 · The way of an expedition on the page of its week (js/village-archive-way.js):979
 
-Total JS: 29569 lines in 193 files.
+Total JS: 29585 lines in 193 files.

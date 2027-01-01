@@ -135,6 +135,7 @@ between the `sim:report` markers of **`docs/BALANCE-DATA.md`**; everything else 
 - The choice of skills from Level 3 (`Hero.third` and `Hero.pick` stay on the default), the Archive (never built, it gives nothing), dismissing heroes, the Stagecoach shuffle, repeats of cleared quests, oil poured in a fight.
 - The bot's judgement: it does not plan a round ahead or set up combinations; on the road it plans only to the next camp and only over what the lantern has shown. It turns
   home and flees by fixed thresholds. Expect a human to do better; use the tools to compare settings, not to predict a player.
+- A pack of one's own (**Last** at the Road Gate): the bot always takes the suggested one, so a change of `shop.packs` moves its game more than a player's.
 - Stepping back into place: in mixed-up ranks (an ambush below Bright) the bot steps only when no skill works from where a hero stands. A bot that also stepped when it paid fled a little less (2027-01-01).
 - The campaign is ONE policy: a different build order or spending rule can change the curve a lot (try `--build`, `--ups`, `--broker`,
   `--reserve`, `--fit`, `--from`).

@@ -34,6 +34,8 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
   locations:defaultLocations(),quests:defaultQuests()}; }
 /** Storehouse limit of a provision: TUNE.shop.storeMult × its pack limit. */
 function storeCap(k){ return PROVISIONS[k].max*TUNE.shop.storeMult; }
+/** The player's own packs (keepPack): only kinds of expedition the game knows. */
+function normalizePacks(p){ return Object.fromEntries(Object.entries(p||{}).filter(([k,v])=>TUNE.shop.packs[k]&&v&&typeof v==='object')); }
 /** A clean storehouse: every provision a whole number between 0 and its storehouse limit. */
 /** Kept departure maps (G.path.depart): only camp numbers with a map that has rooms. */
 function normalizeDepart(d){ const out={}; if(!d||typeof d!=='object')return out;
@@ -102,7 +104,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.reliefUsed=Object.assign({tavern:0,abbey:0,sanitarium:0},g.reliefUsed||{});
  g.shopStock=Array.isArray(g.shopStock)?g.shopStock.filter(id=>TRINKETS.some(t=>t.id===id)):[];
  const preStore=!g.store||typeof g.store!=='object'; // saved before the storehouse: carried food was counted 4 to a meal
- g.store=normalizeStore(g.store);
+ g.store=normalizeStore(g.store); g.packs=normalizePacks(g.packs);
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0)),depart:normalizeDepart(g.path&&g.path.depart)};
  g.locations=defaultLocations(g.locations); g.works=normalizeWorks(g.works); g.visit=normalizeVisit(g.visit); g.book=normalizeBook(g.book);

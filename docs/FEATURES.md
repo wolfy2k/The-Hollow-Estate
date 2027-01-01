@@ -41,7 +41,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
   · lands of the road `village-lands` · ways to the places `village-ways` · trees `village-trees` · sounds of the houses in view `village-sound`
 
 ## Setting out
-- **Road Gate**: where to (the road from any camp reached, or a quest), a recommended start, a pack of 16 spaces suggested for each expedition, the party of four by drag or tap. RULES 14, VILLAGE · `embark` `embark-party` `embark-drag`
+- **Road Gate**: where to (the road from any camp reached, or a quest), a recommended start, a pack of 16 spaces suggested for each expedition or your own last one, the party of four by drag or tap. RULES 14, VILLAGE · `embark` `embark-party` `embark-drag`
 - **Ready parties**: Last, Strongest, Rested; best ranks. RULES 14 · `embark-party`
 - **Fit word** (Comfortable, Fair, Hard, Brutal): how hard it is for this very party; on the road's signposts it also counts wounds, stress and missing heroes, for a quest its length or its boss. RULES 14, DESIGN-LOCATIONS (how it was fitted) · `locations`
 - **Provisions**: food, oil, bandage, antivenom, key, shovel, Signal Flare; one shared pack. RULES 13 · `PROVISIONS` in `data`, `scene-supplies`

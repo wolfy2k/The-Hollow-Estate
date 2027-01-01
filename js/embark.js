@@ -10,7 +10,7 @@ function gotoEmbark(){ SFX.click(); toastHide(); UI.pgIdle=null; embDone();
  // the quest played last, whoever of that party is away now: a loss must not put the boss in its place
  const last=G.last&&MISSIONS.find(x=>x.id===G.last.mission); if(last&&missionAvailable(last))UI.mission=last.id;
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
- ensureMission(); UI.prov=suggestedPack(); embarkModal(); render(); }
+ ensureMission(); UI.prov=openingPack(); embarkModal(); render(); }
 /** Most of a provision the party may pack now: its pack limit (packMax), what the storehouse holds, no flare off the road. */
 function packCap(k){ const m=MISSIONS.find(x=>x.id===UI.mission);
  return k==='flare'&&(!m||m.mode!=='exterior')?0:Math.min(packMax(k),(G.store&&G.store[k])||0); }
@@ -21,15 +21,24 @@ function fitProv(p){ const out=/** @type {Record<string,number>} */({});
  for(const k of [...TUNE.shop.packFill].reverse())out[k]=Math.max(0,out[k]-Math.max(0,goodsCount(out)-packSpace()));
  return out; }
 /** What is good to take on this expedition (TUNE.shop.packs). */
-function suggestedProv(m){ const P=TUNE.shop.packs;
- return /** @type {Record<string,number>} */({...(m.mode==='exterior'?P.road:m.rooms>=TUNE.shop.longRooms?P.long:P.quest)}); }
+function suggestedProv(m){ return /** @type {Record<string,number>} */({...TUNE.shop.packs[packKind(m)]}); }
+/** The kind of expedition a pack is for: a key of TUNE.shop.packs, also of the player's own packs (G.packs). */
+function packKind(m){ return m.mode==='exterior'?'road':m.rooms>=TUNE.shop.longRooms?'long':'quest'; }
 /** The default pack: the suggested one as far as the storehouse has it, the space left filled with what else is there. */
 function suggestedPack(){ const out=fitProv(suggestedProv(MISSIONS.find(x=>x.id===UI.mission)));
  for(const k of TUNE.shop.packFill)out[k]+=Math.min(packRoom(out,k),packCap(k)-out[k]);
  return out; }
-/** Another expedition: its own suggested pack, unless the player has packed for themselves (then only the flare follows the road). */
-function chooseMission(id){ const own=UI.prov&&!eqProv(UI.prov,suggestedPack()); UI.mission=id;
- if(!own){ UI.prov=suggestedPack(); return; }
+/** What the player packed for themselves the last time on an expedition of this kind; null = they took the suggestion. */
+function lastProv(){ return (G.packs||{})[packKind(MISSIONS.find(x=>x.id===UI.mission))]||null; }
+/** The pack the Road Gate opens with: the player's own last one as far as the storehouse has it, else the suggested one. */
+function openingPack(){ const p=lastProv(); return p?fitProv(p):suggestedPack(); }
+/** Setting out: a pack of the player's own is remembered for its kind of expedition, the suggested one clears it. The last one taken
+    unchanged stays as it was, or a poor week in the storehouse would make it smaller for good. */
+function keepPack(){ const was=lastProv(),k=packKind(MISSIONS.find(x=>x.id===UI.mission)); if(was&&eqProv(UI.prov,fitProv(was)))return;
+ G.packs={...G.packs,[k]:eqProv(UI.prov,suggestedPack())?null:{...UI.prov}}; }
+/** Another expedition: the pack it opens with, unless this one was changed by hand (then only the flare follows the road). */
+function chooseMission(id){ const own=UI.prov&&!eqProv(UI.prov,openingPack()); UI.mission=id;
+ if(!own){ UI.prov=openingPack(); return; }
  UI.prov=fitProv(UI.prov); if(!UI.prov.flare&&goodsCount(UI.prov))UI.prov.flare=Math.min(packRoom(UI.prov,'flare'),packCap('flare')); }
 /** Embark → Supplies: switch to the Supplies modal (or close and toast if it is not built). */
 function embarkToSupplies(){ if(!villageHouses().shop)closeModal(); villageTab('shop'); }
@@ -129,6 +138,7 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=part
     }`}${tip?`<br>${tip}`:''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function applySuggestedProv(){ UI.prov=suggestedPack(); SFX.click(); render(); }
+function applyLastProv(){ const p=lastProv(); if(!p)return; UI.prov=fitProv(p); SFX.click(); render(); }
 function clearProv(){ UI.prov=fitProv({}); SFX.click(); render(); }
 function eqProv(a,b){ return Object.keys(PROVISIONS).every(k=>(a[k]||0)===(b[k]||0)); }
 function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior';
@@ -150,7 +160,7 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
  return w; }
 /** Embark step 4: pack from the storehouse (bought at Supplies), or a way there when it is empty. */
 function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys.some(k=>(G.store[k]||0)>0);
- const usual=suggestedProv(m);
+ const own=lastProv(),usual=own||suggestedProv(m),sug=eqProv(UI.prov,suggestedPack());
  const short=keys.filter(k=>(G.store[k]||0)<(usual[k]||0)).map(k=>PROVISIONS[k].n); // less than this trip usually needs
  const warn=empty?[]:provWarnings(m),toShop=uiBtn({size:'sm',label:Tx('Go to Supplies'),act:'embarkToSupplies'});
  const used=goodsCount(UI.prov),max=packSpace();
@@ -158,7 +168,10 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
  const head=`<div class="store-head emb-sec" id="prov-step"><h3 class="cz">4 · ${Tx('Pack')}</h3><span class="spacer"></span>
   ${empty?'':`<span class="small pack-space" ${tellAttrs(Tx('Everything you take fills one space, whatever it is'))}>${
    Tx('{used} of {max} spaces',{used:`<b>${used}</b>`,max})}</span>`
-   +uiPick([pick(Tx('Suggested'),'applySuggestedProv',eqProv(UI.prov,suggestedPack()),
+   +uiPick([{...pick(Tx('Last'),'applyLastProv',!!own&&!sug&&used>0&&eqProv(UI.prov,fitProv(own)),
+    own?Tx('What you packed yourself the last time on an expedition like this')
+     :Tx('Pack for yourself once, and the next expedition like this offers it here')),disabled:!own},
+   pick(Tx('Suggested'),'applySuggestedProv',sug,
     Tx('What this expedition is likely to need')),
    pick(Tx('None'),'clearProv',!used,Tx('Leave all supplies at home'))],Tx('Pack'),'pack-pick')}</div>`
   +`${warn.length?pgWhy('⚠ '+warn.join(' · ')):''}`;
@@ -217,5 +230,5 @@ function adjProv(k,d){
  if(!PROVISIONS[k])return;
  UI.prov[k]=clamp((UI.prov[k]||0)+Math.min(d,packRoom(UI.prov,k)),0,packCap(k)); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({adjProv, applySuggestedProv, clearProv, embarkAgain, embarkQuest, embarkTo, embarkToSupplies,
+registerFns({adjProv, applyLastProv, applySuggestedProv, clearProv, embarkAgain, embarkQuest, embarkTo, embarkToSupplies,
  gotoEmbark, pickDest, pickStart, stepStart});

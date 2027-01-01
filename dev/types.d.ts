@@ -324,7 +324,10 @@ interface Game {
   visit?: VisitState;
   /** The archivist's records (js/archive.js). */
   book: Book;
-  settings?: Record<string, any>; muted?: boolean; last?: any; /** The line-up kept at the Road Gate (front first, null = an empty place). */ party?: (string | null)[]; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
+  settings?: Record<string, any>; muted?: boolean; last?: any;
+  /** The player's own last pack by kind of expedition (packKind); none = they took the suggested one. */
+  packs?: Record<string, Record<string, number> | null>;
+  /** The line-up kept at the Road Gate (front first, null = an empty place). */ party?: (string | null)[]; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
 }
 
 /** The archivist's records: a page a week (ev = notes in the order they happened, trip = the expedition), pages paid for (read), foes met

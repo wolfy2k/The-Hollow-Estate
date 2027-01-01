@@ -44,12 +44,13 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  rooms.forEach(r=>{ if(r.type==='curio')r.curio=pick(curioTable(mission).filter(c=>!c.beacon)).key; });
  summitMapRules(mission,rooms,depth,far);
  return {rooms,edges:edgeList,adj,depth}; }
-function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
+/** Set out with what the Road Gate shows. carried: straight from the road into a place, so the pack is only what was left. */
+function startExpedition(carried=false){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  if(UI.screen==='expedition'&&EXP&&!EXP.over)return;
  const party=/** @type {string[]} */(UI.party.filter(Boolean));
  if(party.length!==4)return;
  UI.prov=fitProv(UI.prov); // never more than the pack limit or what the storehouse holds
- G.party=[...party]; G.last={party:[...party],prov:{...UI.prov},mission:UI.mission};
+ G.party=[...party]; G.last={party:[...party],mission:UI.mission}; if(carried!==true)keepPack();
  for(const k in UI.prov)G.store[k]=Math.max(0,(G.store[k]||0)-(UI.prov[k]||0)); // the pack leaves the storehouse
  audio();
  const isExt=mission.mode==='exterior';
