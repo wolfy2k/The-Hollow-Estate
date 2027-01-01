@@ -143,7 +143,9 @@
     await step('works: the pack holds 2 more, and up to 6 bandages and 6 antivenom, while a hunter works', async () => {
       const [a] = await setup(5, 5000); for (const k in PROVISIONS) G.store[k] = storeCap(k);
       const pack = () => { UI.mission = 'exterior'; for (const k in PROVISIONS) G.store[k] = storeCap(k); const p = suggestedPack(); return [goodsCount(p), p.bandage, p.antivenom].join(); };
-      if (pack() !== '16,4,4') return 'without a lodge: ' + pack(); put('lodge', a, 1, 'game'); if (pack() !== '18,6,4') return 'with a hunter: ' + pack();
+      const R = TUNE.shop.packs.road;
+      if (pack() !== [16, R.bandage, R.antivenom].join()) return 'without a lodge: ' + pack();
+      put('lodge', a, 1, 'game'); if (pack() !== [18, R.bandage + 2, R.antivenom].join()) return 'with a hunter: ' + pack();
       const p = fitProv({ bandage: 6, antivenom: 6, oil: 6 }); if (goodsCount(p) !== 18) return 'six and six: ' + JSON.stringify(p); workRecall(a.id); const q = fitProv(p); return (q.bandage === 4 && q.antivenom === 4 && goodsCount(q) <= 16) || 'a pack over the limit marched';
     });
   }

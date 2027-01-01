@@ -327,7 +327,7 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs of each; `storeCap`), packed at the Road Gate. Prices and limits: `docs/RULES-TABLES.md`.
 
 **The pack is shared:** it holds `TUNE.shop.packSpace=16` things in all, whatever they are, and of each at most its own limit (`packSpace`, `packMax`, `packRoom`). A worker at the Hunter’s Lodge adds `works.spaceBonus` spaces and raises the limits of bandages and antivenom by `works.packBonus`. People on the road sell only what still has a space.
-**The suggested pack** (`suggestedProv`, `shop.packs`) depends on the expedition: one for the road (`shop.packs.road`), one for quests and bosses (`shop.packs.quest`), one with more oil for quests of `shop.longRooms` rooms or more (`shop.packs.long`). What the store lacks is left out, and the space it leaves is filled with what else is there, in the order `shop.packFill` (`suggestedPack`).
+**The suggested pack** (`suggestedProv`, `shop.packs`) depends on the expedition: one for the road (`shop.packs.road`, with the most oil: the calm way is long), one for quests and bosses (`shop.packs.quest`), one with more oil for quests of `shop.longRooms` rooms or more (`shop.packs.long`). What the store lacks is left out, and the space it leaves is filled with what else is there, in the order `shop.packFill` (`suggestedPack`).
 
 | | What it does | Where |
 |---|---|---|

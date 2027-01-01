@@ -585,7 +585,7 @@
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); G.gold = 20; render(); villageModal('shop');
       const b = $('#modal-root [data-act="restockProv"]').textContent; restockProv(); const t = $('#toast').textContent;
       if (!/Buy what you can/.test(b) || !/less than the usual/.test(t)) return b + ' / ' + t;
-      G.gold = 340; G.store = normalizeStore({}); restockProv(); const f = $('#toast').textContent; closeModal();
+      G.gold = 390; G.store = normalizeStore({}); restockProv(); const f = $('#toast').textContent; closeModal();
       return /but for a Signal Flare/.test(f) || 'pack without the flare: ' + f;
     });
     await step('economy: restock buys the usual pack; leftovers come home; a wipe loses the pack', async () => {
