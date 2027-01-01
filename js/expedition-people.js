@@ -113,11 +113,14 @@ function personOnCalm(map,_cur,{calm},st){
 /** The end of a turning: rather in place of a lean-to than of a stash. */
 function personAtTurning(map,_cur,{turns},st){
  return turns.slice().sort((a,b)=>+(b.type==='rest')-+(a.type==='rest')).some(r=>personMoveIn(map,r,st)); }
-/** One more stop on the short way: before, between or behind its foes. It stays the shorter one, and a turning there keeps its place. */
-function personAmongFoes(map,cur,{calm,foes,stop,link},st){ const n=calm.length-1,d0=cur.depth||0,way=[cur,...foes];
- if(!foes.length||foes.length+2>=n||map.rooms.some(r=>r.turning&&r.y===LANE.shortTurn&&r.depth>d0))return false;
+/** One more stop on the short way: before or behind its foes. It stays the shorter one; where a turning
+    lies behind the foes, somebody stands before them. */
+function personAmongFoes(map,cur,{calm,foes,stop,link},st){ const n=calm.length-1,d0=cur.depth||0;
+ const turned=map.rooms.some(r=>r.turning&&r.y===LANE.shortTurn&&r.depth>d0);
+ if(!foes.length||foes.length+2>=n)return false;
+ const way=turned?[cur]:[cur,...foes];
  const camp=map.rooms.find(r=>r.type==='milestone'&&r.depth===d0+n+1);
- const gaps=way.map((a,i)=>[a,way[i+1]||camp]).filter(([a,b])=>b.x-a.x>=2);
+ const gaps=way.map((a,i)=>[a,turned?foes[0]:way[i+1]||camp]).filter(([a,b])=>b.x-a.x>=2);
  if(!gaps.length)return false; const [a,b]=pick(gaps),r=stop(Math.round((a.x+b.x)/2)-d0,LANE.short,'empty'),on=map.adj[a.id];
  on[on.indexOf(b.id)]=r.id; map.edges=map.edges.filter(e=>e[0]!==a.id||e[1]!==b.id); map.edges.push([a.id,r.id]); link(r,b);
  personMoveIn(map,r,st); return true; }

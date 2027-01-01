@@ -48,7 +48,9 @@ function boardPurse(threat){ const bl=TUNE.exterior.threat.bonusLoot[threat-1]; 
 /** Gold for winning a road foes board, [low, high]. */
 function roadBoardGold(r){ const k=extScale(r.depth||0).loot;
  return boardPurse(r.threat||2).map(v=>v*k); }
-function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
+/** HP of a board's or room's foes against others of their camp: Weak, Foes or Hard on the road; in a place more, but for the boss's. */
+function threatHpMul(room){ if(!room||room.type!=='battle')return 1;
+ return isExterior()?TUNE.exterior.threat.hp[(room.threat||2)-1]:TUNE.expedition.foeHp; }
 /** Camp level of a depth: the stretch being walked (0 = village edge to Camp 1). Enemy strength steps up once per camp. */
 function extLevel(depth){ return stretchOf(Math.max(0,depth||0)); }
 /** Endless enemy/loot scaling by camp level (numbers: TUNE.exterior.scale). hp and dmg are multipliers, loot scales find gold. */

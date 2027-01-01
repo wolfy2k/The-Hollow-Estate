@@ -6,6 +6,8 @@
 ## The road
 - The road is the core level and the only one of a new game. Forward only. Progress is counted in **camps**; `G.path.best` is the player's score and never drops.
 - **The stretch** (owner 2026-12-25) replaced boards rolled one crossroads at a time: the whole way to the next camp is laid out at once and always ends there. A long calm way, a short way with foes.
+- **Few fights, and hard ones** (owner 2027-01-01, "fix the disease"): half of all fights were easy, because there were too many of them and most boards were Weak. The short way now has one group, seldom Weak, instead of two Weak ones;
+  places hold fewer and sturdier foes and a won fight teaches more. Easy fights went from a half to a third, and a trip is as likely to succeed as before. A turning of the short way now lies behind the foes, so a stash there is earned.
   **The length of a way is its price**: every crossroads burns about the same light, and no way costs more than another. Do not add a separate price for a stop.
 - **Neither way may become the only answer.** Measured 2026-12-25 with a strong player: always calm = 4.2 camps, 2,050 g a week, 5 % of trips cut short, wagers lost; always short = 3.2, 3,060 g, 51 %; mixed = 3.6, 3,330 g, 35 %, and it wins most often. After changing a number of the stretch check both (`--boards=dodge`, `--boards=fight`).
 - One ambush a stretch at most (the hurdy-gurdy man can lure one), so that a stretch cannot always be walked without a fight. It was no promise of a board, so after fleeing from it another may come; foes on a signpost keep their crossroads.
@@ -58,7 +60,7 @@ The top bar's small line shows it, red when it is about to be lost; the Pack rep
 ## What was tried (simulated campaigns, 2026-12-25)
 Before, crossroads were rolled one at a time: avoiding fights was the best way to play, 26 % of crossroads were empty, stashes were one tap without risk and light was never a question.
 - **A map alone does not make fights worth it**; a sure prize on ⚔⚔⚔ does. With few fights and no price for the calm way, dodging wins again: hence the longer way and a thirstier lantern (tested: 1.5 times the old rate is hardly felt, twice was the prototype's, three times leaves a fifth of the calm way in Pitch Black; built was about 1.6 times, `exterior.torchStep`).
-- **The short way needs milder foes** than the old road had, or the weak player falls behind.
+- **The short way needs milder foes** than the old road had, or the weak player falls behind. True while it had two fights; with one it does not (2027-01-01).
 - **A stash at every turning is no choice** (taken 99 % of the time): hence the lean-to at some. One heirloom in a stash slowed everybody down: hence two.
 - The new road is a little slower for a careless player, who is not stuck: over 90 weeks as many beat Krakonoš as before.
 - **Turned down:** a price in light for a stop; boards the party cannot read yet drawn on the map; the map as old ink on dark paper.

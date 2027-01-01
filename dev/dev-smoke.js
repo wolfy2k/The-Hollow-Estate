@@ -36,8 +36,7 @@
     const raw = (DEV.q.get('smoke') || '1').trim().toLowerCase();
     const flt = raw === '1' || raw === 'all' || raw === 'true' ? '' : raw;
     /** @type {[string, boolean, string, number][]} */ const res = []; // name, passed, why not, ms
-    let forceSuite = false; TUNE.expedition.blocked.chance = 0; // no slide stops a step by chance; blockedCheck (dev-same.js) asks for it
-    DEV.roadEvent = roadEvent; /** @type {any} */ (window).roadEvent = () => DEV.event; // nor does anything befall a walk of the road unless a step asks: DEV.event
+    let forceSuite = false; calmWays();
     const step = async (name, fn) => {
       if (flt && !forceSuite && !name.toLowerCase().includes(flt)) return;
       if (flt && !forceSuite && !G) await toHub({});
@@ -104,6 +103,9 @@
     return report;
   }
 
+  /** Nothing stops or befalls a walk by chance, or a step would hang on a heap of rubble: blockedCheck (dev-same.js) asks for one, and a step
+      that wants something on the road names it in DEV.event. Also for the steps without a page (tools/quick.mjs). */
+  function calmWays() { TUNE.expedition.blocked.chance = 0; DEV.roadEvent = roadEvent; /** @type {any} */ (window).roadEvent = () => DEV.event; }
   /** Walk to a crossroads of the road; kind: what befalls the party on the way (null: nothing, as in every step that does not ask). */
   async function roadWalk(id, kind = null) { DEV.event = kind; try { await moveExteriorTo(id); } finally { DEV.event = null; } }
 
@@ -2088,5 +2090,5 @@
     });
   }
 
-  Object.assign(DEV, { autoPlay, smoke });
+  Object.assign(DEV, { autoPlay, calmWays, smoke });
 })(window.DEV);

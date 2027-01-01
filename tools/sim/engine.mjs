@@ -77,6 +77,8 @@ export function makeWorld(opts = {}) {
   for (const f of FILES) vm.runInContext(SRC[f], ctx, { filename: 'js/' + f + '.js' });
   // after load: the save is never written (it would cost a JSON round trip per turn), the summary is never drawn
   vm.runInContext('save=function(){}; snapshotCombat=function(){}; walkIn=async function(){}; resetSceneAfterRun=function(){};', ctx);
+  // what a hero brought into the fight: foes may strike before the bot first looks at it (watch in fight.mjs)
+  vm.runInContext('{const make=makeHeroUnit; makeHeroUnit=function(h,i){const u=make(h,i); u.simHp0=u.hp; return u;};}', ctx);
   // the game's `let` globals are script-scoped: give the host a property for each (ctx.G = ... writes the real binding)
   for (const k of ['G', 'EXP', 'UI'])
     vm.runInContext(`Object.defineProperty(globalThis,'${k}',{get(){return ${k};},set(v){${k}=v;}})`, ctx);

@@ -26,6 +26,12 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2027-01-01 · **Méně bojů, ale těžších** (`exterior.paths.threat`, `FOES_AT`, `expedition.foeRooms` .45 → .3, `expedition.foeHp`, `expedition.xpPerWin` .4 → .55). Kampaně 60 týdnů, 30 na hráče, stejné seedy, předtím → teď, lehké boje počítané už správně:
+  silný: bojů 186 → 134, lehkých 50 → 31 %, prohraných nebo útěků 6 → 12 %, Krakonoš 27 → 28 ze 30 v týdnu 43 → 44, padlých 2 → 2. Neopatrný: 241 → 163, 49 → 33 %, 7 → 12 %, 17 → 24 ze 30 v týdnu 52 → 51, padlých 4 → 3.
+  Výprava o pěti campech (300 her): bojů 6,7 → 4,6, lehkých 57 → 35 %, všech pět campů 77 → 80 %, zlato 5 667 → 5 751. Questy (150 her na quest): Comfortable 83 → 88 %, Fair 50 → 55 % splněných.
+  **Příčina nudy nebyla léčba u ohně:** i s `exterior.restHeal` .1 vstupuje parta do dalšího boje s 94 % životů (dnes 96 %) a lehkých bojů je stejně. Boj trval 3,3 kola a vzal 15 % životů, polovina se vyléčila ještě v něm. Silnější rány nepřátel (×1,25) ke kratším výpravám: 51 % lehkých, pět campů 70 %.
+  Zkoušeno a nepostaveno: světlo v lokacích 14–18 za místnost místo 8–11 (s olejem 83 % questů jako dnes, bez něj 76 %, The Weather Crosses 89 → 67 %); questy o dvě místnosti delší (77 %); pasti a závaly v lokacích podle světla (bez znatelného rozdílu, 86 % cest je tam v dobrém světle).
+  **Tabulky níž jsou starší** než tahle změna i než oprava počítání lehkých bojů.
 - 2027-01-01 · **Co potká partu mezi dvěma rozcestími, řídí světlo** (`exterior.events`, `exterior.trapHp`): nálezy, přepady, závaly a nové pasti. Výprava o pěti campech, 300 her na políčko (dvě neopatrné party, jedna silná, doporučený balíček na Cestu), dosavadní hra → nová:
   klidná cesta s 4 oleji: událostí 5,2 → 7,0, všech pět campů 47 % → 41–51 % (dvě měření, v mezích náhody); bez oleje 3,9 → 5,9 a 1 % → 1 %; kratší cesta s 4 oleji 3,2 → 3,0 a 76 % → 79 %. Zlato klidné cesty s olejem ~3 100, bez něj ~2 300.
   Neopatrný hráč, 40 kampaní: Krakonoš padl 26 → 28×, týden 51 → 48, padlých 3 → 3. Samotné závaly (12 % na každé cestě) předtím srazily klidnou cestu se 4 oleji ze 73 % na 47–53 %.

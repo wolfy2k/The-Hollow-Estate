@@ -14,8 +14,9 @@ Otevřené úkoly. Pravidla, která už platí, jsou v `docs/RULES.md`, proč js
 
 Četnost přepadů už řídí světlo (`exterior.events`). Zbývá rozhodnout, jestli mají být i **silnější**. Změřeno na kopii hry, nic z toho není postavené:
 - [ ] **Přepad ve tmě zaskočí partu v přeházeném pořadí** (pod Bright). Lehkých přepadů 44 → 22 %, těsných 7 → 26 %, mrtvých na 100 přepadů 1 → 10 (silný hráč), 4 → 16 (neopatrný). Je to stejně těžké jako nepřátelé o 30 % silnější, ale hráč má co řešit.
-- [ ] **Lehké boje ale dělají hlavně ⚔ rozcestníky** (skoro polovina všech lehkých) a místnosti v lokacích, ne přepady. Zkoušeno `exterior.paths.threat` [.35,.5,.15] místo [.65,.27,.08]: lehkých bojů v kampani asi o 2–6 bodů méně.
-- [ ] **Chyba měření:** `sim fun` počítá ztracené životy až od tahu prvního hrdiny (`watch` v `tools/sim/fight.mjs`), rány před ním chybí. Lehkých bojů proto hlásí víc, než jich je (62 % místo 48 % na stejných kampaních). Opravit a přeměřit dřív, než se podle těch čísel něco ladí.
+- [x] **Lehké boje dělaly hlavně ⚔ rozcestníky a místnosti v lokacích**: od 2027-01-01 méně bojů a těžších (`docs/BALANCE-DATA.md`).
+- [ ] **Opravdu těsných bojů je pořád málo** (asi 5 %). Dlouhé questy mají teď 3 až 4 prázdné místnosti.
+- [ ] **Celé měření je starší než tyhle změny** a `sim fun` v něm počítal lehkých bojů víc, než jich bylo (62 % místo 48 %, opraveno 2027-01-01): `npm run sim -- report`, až bude hotový celý blok změn.
 
 ---
 

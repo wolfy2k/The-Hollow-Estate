@@ -34,7 +34,8 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5).sort((a,b)=>+wide(b.id)-+wide(a.id));
  // foes never push out what the quest promises: two curios and a stash, or all the weather crosses, a stash and a rest
  const kept=mission.objective==='kindle'?mission.need+3:3;
- const battleCount=Math.max(2,Math.min(rest.length-kept,Math.round(n*TUNE.expedition.foeRooms)));
+ const least=mission.objective==='hunt'?mission.need+1:1; // the Alpha leads `need` packs: one more without it, or there is nothing to track
+ const battleCount=Math.max(least,Math.min(rest.length-kept,Math.round((n-+bossObjective(mission))*TUNE.expedition.foeRooms)));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';

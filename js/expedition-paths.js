@@ -6,9 +6,9 @@
 'use strict';
 /* Room.y is the lane a stop lies on (the map draws it, the signpost orders its boards by it); Room.x its place along the stretch. */
 const LANE={calmTurn:-2,calm:-1,mid:0,short:1,shortTurn:2};
-/** Where the foes of the short way may stand, by the number of calm stops of the stretch: fewer stops than the calm way has.
-    A stretch begun by an older save may be shorter than today's 4-6. @type {Record<number,number[][]>} */
-const FOES_AT={2:[[2]],3:[[2],[3]],4:[[2,4],[2],[3]],5:[[2,4],[3],[3,5],[2,5]],6:[[2,4],[3,5],[2,5],[3],[4]],7:[[2,5],[3,6],[3,5]]};
+/** Where the one group of foes on the short way may stand, by the number of calm stops of the stretch: fewer stops than the calm way has.
+    A stretch begun by an older save may be shorter than today's 4-6. @type {Record<number,number[]>} */
+const FOES_AT={2:[2],3:[2,3],4:[2,3],5:[2,3,4],6:[2,3,4,5],7:[2,3,4,5]};
 /** Index drawn from a list of weights that add up to 1. */
 function weightedIndex(ws){ let r=Math.random(); const i=ws.findIndex(w=>(r-=w)<0); return i<0?ws.length-1:i; }
 /** Lay out the stretch from this room to the next camp. Every way ends there; one of them never has foes on it. */
@@ -20,14 +20,14 @@ function layStretch(map,cur){
    visited:false,scouted:true,cleared:false,curio:type==='curio'?pick(EXT_CURIOS).key:null,...more};
   map.rooms.push(r); map.adj.push([]); map.depth.push(r.depth); return r; };
  const link=(a,b)=>{ map.adj[a.id].push(b.id); map.edges.push([a.id,b.id]); };
- const calm=[],at=n>1?pick(FOES_AT[Math.min(n,7)]):[]; let find=Math.random()<.5;
+ const calm=[],at=n>1?[pick(FOES_AT[Math.min(n,7)])]:[]; let find=Math.random()<.5;
  for(let d=1;d<=n;d++){ calm[d]=stop(d,LANE.calm,find?'curio':'empty'); find=Math.random()<P.alternate?!find:find; }
- const foes=at.map(d=>stop(d,LANE.short,'battle',{threat:1+weightedIndex(at.length===1?P.loneThreat:P.threat)}));
+ const foes=at.map(d=>stop(d,LANE.short,'battle',{threat:1+weightedIndex(P.threat)}));
  const camp=stop(n+1,LANE.mid,'milestone',{roadName:'Old Village Post-Road',camp:st+1,cleared:true,expanded:false});
  link(cur,calm[1]||camp); if(foes[0])link(cur,foes[0]);
  for(let d=1;d<=n;d++)link(calm[d],calm[d+1]||camp);
  foes.forEach((f,i)=>link(f,foes[i+1]||camp));
- crossWays(calm,foes,at,n,link); const turns=addTurnings(calm,foes,n,stop,link,d0);
+ crossWays(calm,foes,at,n,link); const turns=addTurnings(calm,foes,n,stop,link,d0,camp);
  wagerHardBoard(foes); placePerson(map,cur,{calm,foes,turns,stop,link},st);
 }
 /** Where one can change from one way to the other: some of the possible places, at least one. */
@@ -35,10 +35,11 @@ function crossWays(calm,foes,at,n,link){ const all=[];
  at.forEach((d,i)=>{ if(d<n)all.push([foes[i],calm[d+1]]); if(d>2)all.push([calm[d-2],foes[i]]); });
  const some=all.filter(()=>Math.random()<TUNE.exterior.paths.cross); if(!some.length&&all.length)some.push(pick(all));
  some.forEach(([a,b])=>link(a,b)); }
-/** Turnings: one stop off a way with a stash or a lean-to, back on the same way at its next stop. At most one on each way. */
-function addTurnings(calm,foes,n,stop,link,d0){ const P=TUNE.exterior.paths,free=[];
+/** Turnings: one stop off a way with a stash or a lean-to, back on the same way at its next stop (on the short way: behind the foes, then
+    the camp). At most one on each way. */
+function addTurnings(calm,foes,n,stop,link,d0,camp){ const P=TUNE.exterior.paths,free=[];
  if(n>1){ const k=RI(1,n-1); free.push([calm[k],calm[k+1],LANE.calmTurn]); }
- if(foes[1])free.push([foes[0],foes[1],LANE.shortTurn]);
+ if(foes[0])free.push([foes.at(-1),camp,LANE.shortTurn]);
  return free.sort(()=>Math.random()-.5).slice(0,weightedIndex(P.turnings)).map(([a,b,lane])=>{
   const t=stop((a.x+b.x)/2-d0,lane,Math.random()<P.leanTo?'rest':'treasure',{turning:true,depth:a.depth}); 
   link(a,t); link(t,b); return t; }); }

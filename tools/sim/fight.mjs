@@ -78,7 +78,7 @@ function slip(w, u) { const ctx = w.ctx, us = ctx.usableSkills(u); if (!us.lengt
   return { sk, slip: true, targets: ['self', 'allE', 'allA'].includes(sk.to) || sk.sweep ? ts : [ts[Math.floor(w.srand() * ts.length)]] }; }
 /** What `sim fun` keeps of a fight while it runs. */
 function watch(ctx, C) { const sum = f => C.heroes.reduce((a, u) => a + f(u), 0);
-  return { hs: [...C.heroes], hp0: sum(u => u.hp), max: sum(u => u.maxHp), dd: false, turns: [], foes: C.enemies.map(e => e.key), kinds: {}, opened: new Set(), omen: null }; }
+  return { hs: [...C.heroes], hp0: sum(u => u.simHp0), max: sum(u => u.maxHp), dd: false, turns: [], foes: C.enemies.map(e => e.key), kinds: {}, opened: new Set(), omen: null }; }
 function look(F, C) { for (const u of F.hs) if (u.dd || u.dead) F.dd = true;
   if (C.omen && C.omen !== F.omen) { F.omen = C.omen; F.kinds[C.omen.kind] = (F.kinds[C.omen.kind] || 0) + 1; }
   for (const e of C.enemies) if (e.open) F.opened.add(e.uid); }

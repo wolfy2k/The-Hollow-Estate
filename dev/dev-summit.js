@@ -86,7 +86,7 @@
           if (roomPropKind(p[0]) !== 'summitcross') return 'no cross at the top'; }
         if (id === 'crosses' && R.filter(r => r.type === 'curio' && findCurio(r.curio).beacon).length !== m.need + 1) return 'beacons';
         const foes = R.filter(r => r.type === 'battle').length, alpha = R.filter(r => r.alpha).length;
-        if (foes < 3 || !R.some(r => r.type === 'treasure')) return id + ': foe rooms ' + foes + ', or no stash'; // the beacons take neither
+        if (foes < (id === 'wolfroad' ? m.need + 1 : 2) || !R.some(r => r.type === 'treasure')) return id + ': foe rooms ' + foes + ', or no stash'; // the beacons take neither
         if (id === 'wolfroad' && (alpha < m.need || alpha >= foes)) return 'alpha rooms ' + alpha + ' of ' + foes;
         if (!summitProgress(m) || summitDone(m)) return id + ': progress';
       }

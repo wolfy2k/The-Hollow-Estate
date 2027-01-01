@@ -7,7 +7,7 @@
   function badStretch(m, n) {
     const ways = waysOf(m, 0), F = ways.map(w => w.filter(r => r.type === 'battle').length);
     if (!ways.length || ways.some(w => w.at(-1).type !== 'milestone')) return 'a way does not end at the camp';
-    if (Math.min(...F) !== 0 || Math.max(...F) > 2 || (n > 1 && Math.max(...F) < 1)) return 'foes on the ways: ' + F;
+    if (Math.min(...F) !== 0 || Math.max(...F) > 1 || (n > 1 && Math.max(...F) < 1)) return 'foes on the ways: ' + F;
     if (n > 3 && Math.min(...ways.map(w => w.length)) >= n) return 'the short way is not short';
     for (const [i, a] of m.adj.entries()) {
       const kids = a.map(j => m.rooms[j]), kinds = kids.map(r => r.type);
@@ -22,11 +22,13 @@
   }
 
   function shapeCheck() {
-    const shapes = new Set(), gaps = new Set();
+    const shapes = new Set(), gaps = new Set(), th = [0, 0, 0], behind = { treasure: 0, rest: 0 };
     for (let i = 0; i < 400; i++) {
       const m = genExteriorMap(i % 5), n = campDepthOf(i % 5 + 1, m) - campDepthOf(i % 5, m) - 1, bad = badStretch(m, n); if (bad) return bad;
-      gaps.add(n); shapes.add(JSON.stringify(m.adj));
+      gaps.add(n); shapes.add(JSON.stringify(m.adj)); m.rooms.forEach(r => { if (r.type === 'battle') th[r.threat - 1]++; if (r.turning && r.y === LANE.shortTurn) behind[r.type]++; });
     }
+    const P = TUNE.exterior.paths.threat, all = th[0] + th[1] + th[2]; if (P.some((p, i) => Math.abs(th[i] / all - p) > .1)) return `Weak / Foes / Hard: ${th}, not ${P}`;
+    if (!behind.treasure || !behind.rest) return 'no turning behind the foes of the short way: ' + JSON.stringify(behind);
     if (gaps.size < 3 || shapes.size < 60) return `stretches do not vary: ${gaps.size} lengths, ${shapes.size} shapes`;
     for (let left = 1; left <= 8; left++) for (let i = 0; i < 30; i++) { // a run saved on the older road goes on from any crossroads
       const m = /** @type {any} */ ({ rooms: [{ id: 0, type: 'empty', depth: 9 - left, x: 0, y: 0, expanded: false }], edges: [], adj: [[]], depth: [0], campDepths: [0, 9, 14] });

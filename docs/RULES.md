@@ -365,9 +365,9 @@ It does not know training, trinkets, quirks, the classes or the two additions to
 
 **A stretch** lies between two camps and is laid out at once (`layStretch`): `exterior.campGap` crossroads long (rolled for each stretch), so 4 to 6 stops and the camp.
 - **The calm way** never has a fight on a signpost: finds and quiet tracks, mostly in turn (`exterior.paths.alternate`).
-- **The short way** has one or two fights and fewer stops (`FOES_AT`); how big: `exterior.paths.threat`, a single fight `exterior.paths.loneThreat`.
+- **The short way** has one fight and far fewer stops (`FOES_AT`); how big: `exterior.paths.threat`, seldom Weak.
 - **Crossings** lead from one to the other (each possible one with `exterior.paths.cross`, at least one; `crossWays`).
-- **Turnings**: none, one or two (`exterior.paths.turnings`), at most one on each way (on the short way only between two fights): one crossroads more, for a stash or a lean-to (`exterior.paths.leanTo`), then back on the same way (`addTurnings`).
+- **Turnings**: none, one or two (`exterior.paths.turnings`), at most one on each way (on the short way behind the foes, before the camp): one crossroads more, for a stash or a lean-to (`exterior.paths.leanTo`), then back on the same way (`addTurnings`).
 
 **Boards** say what stands there: ⚔ to ⚔⚔⚔ foes, a find, a person, a quiet track, a camp. How much is readable depends on light (chapter 12): from Bright up the Fit word for *your* party as it is now and the gold stand beside the swords, in Dim light only Weak foes, Foes or Hard foes. Swords are the size of the group: foes more or fewer (`exterior.threat.foesAdj`), their HP (`exterior.threat.hp`; `threatHpMul`), extra purses (`exterior.threat.bonusLoot`),
 and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` sure rolls for heirlooms (1 or 2 pieces each).
@@ -395,7 +395,7 @@ A heavy group (a revenant, about one time in three a knight, and two others) com
 **Code:** `layStretch` `crossWays` `addTurnings` `roadEvent` `roadTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 
 ## 16. People and the wager
-**People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way among the foes: before, between or behind them (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices, and what the old messenger pays, grow with the road's gold and are rounded to 5 (`peoplePrice`).
+**People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way before or behind the foes (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices, and what the old messenger pays, grow with the road's gold and are rounded to 5 (`peoplePrice`).
 The second column is always offered; the third only when you can pay nothing of the second.
 
 | Who | You give → you get | If you cannot |
@@ -480,8 +480,8 @@ When the goal is reached you may **Return in triumph** or go on for more spoils;
 **Code:** `discoverAtCamp` `questExpeditionDone` `revealInitialQuests` `maybeOpenBoss` `missionScale` `locationCampFor` `missionReward` `claimFirstClear` `firstClearOf` `repeatClearOf` `assignCaptives` `freedHero` `prisonEmpty` `sealsHeld` `checkObjective` `levelWarnText`
 
 ## 19. Inside a place
-**The map** (`genMap`) is drawn anew each time: as many rooms as the quest says, at most `expedition.maxDoors` ways on from each besides the way back, one less where a curio, stash, bed or boss stands. `expedition.foeRooms` of the rooms have foes (at least two rooms, whatever the size); then come two curios, then one stash, then **one rest room if a room is still left**; any others are empty. The boss or the captors sit in the farthest room.
-**So there is no rest room** in quests of up to 8 rooms, nor with a boss or captors in up to 10; a prison (5 rooms) has two fights, one curio and the captors, no stash and no rest. In the Summit's quest of the weather crosses (`kindle`) these take the place of curios and empty rooms.
+**The map** (`genMap`) is drawn anew each time: as many rooms as the quest says, at most `expedition.maxDoors` ways on from each besides the way back, one less where a curio, stash, bed or boss stands. `expedition.foeRooms` of the rooms, the boss's or captors' room not counted, have foes (at least one; in the hunt for the White Alpha one more than the packs it leads). Few and hard: they have `expedition.foeHp` times the HP (`threatHpMul`; not in the room of a boss or captors); then come two curios, then one stash, then **one rest room if a room is still left**; any others are empty. The boss or the captors sit in the farthest room.
+**So every quest has a rest room** but the prisons: with 5 rooms they have one fight, two curios and the captors, no stash and no rest. In the Summit's quest of the weather crosses (`kindle`) these take the place of curios and empty rooms.
 You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 
 **Each walk to a room**, new or old (`corridorEvent`): light burns, the dark brings stress (chapter 12), then one roll:

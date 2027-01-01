@@ -88,7 +88,8 @@ const TUNE={
    long:{food:4,oil:4,bandage:3,antivenom:3,shovel:2}},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
-  foeRooms:.45, // share of a location's rooms held by foes (at least two; the boss's room comes on top)
+  foeRooms:.3, // share of a location's rooms held by foes, the boss's room aside (at least one; few and hard, 2027-01-01, was .45)
+  foeHp:1.3,   // ... and how much more HP they have there, but not in the boss's room (threatHpMul)
   victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.03, victoryRelicChance:.5,
   treasureTrinketChance:.05, treasureHeirloomChance:.6, trinketCarryCap:8,
   hintRuns:2, // "tap a door" and "tap to hurry" hints show until this many expeditions are done
@@ -113,7 +114,7 @@ const TUNE={
   // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only);
   // the first win over a location boss (its seal) adds xpBoss more
   // xpLevels: total XP needed for Level 1..6 (h.level 0..5); its length IS the level cap (maxHeroLevel)
-  xpWin:1, xpBoss:2, xpPerWin:.4, xpLevels:[0,6,16,30,48,70], returnQuirkChance:.4, returnPosQuirkChance:.55,
+  xpWin:1, xpBoss:2, xpPerWin:.55, xpLevels:[0,6,16,30,48,70], returnQuirkChance:.4, returnPosQuirkChance:.55,
   quirkCap:3,              // most positive and most negative quirks one hero can carry (each side)
  
   returnAfflictShakeChance:.3, retreatStress:10
@@ -244,11 +245,11 @@ const TUNE={
  wager:{from:3, weight:14, share:{quick:1,hard:1,whole:1}, rounds:3, campsPerRound:10, hardMore:2, hp:65},
  exterior:{
   // THE STRETCH between two camps (owner 2026-12-25, js/expedition-paths.js): a long calm way (campGap minus one stops) without foes on a
-  // signpost, a short way with one fight or two, places to cross between them, and turnings: one stop off a way, one more leg of light
+  // signpost, a short way with one fight, places to cross between them, and turnings: one stop off a way, one more leg of light
   paths:{
    alternate:.75,           // chance that a calm stop is not the same kind (curio / quiet track) as the one before it
    cross:.6,                // chance of each possible place to change from one way to the other (always at least one)
-   threat:[.65,.27,.08], loneThreat:[.35,.45,.2], // Weak / Foes / Hard: two fights on the short way, or one alone
+   threat:[.1,.5,.4],       // Weak / Foes / Hard: the one fight of the short way (2027-01-01: was two Weak ones as a rule)
    turnings:[.1,.45,.45], leanTo:.4, // 0 / 1 / 2 turnings; a lean-to at the end instead of a stash
    leanToHeal:.35,          // a lean-to gives back this share of the missing HP (on top of expedition.restHp), and no light
    stashHeirlooms:2, hardHeirlooms:2, // sure crests or busts: in a stash, and for beating Hard foes on a signpost
