@@ -16,6 +16,7 @@ const CAMP_WAY=[{pace:.9,breath:.1,linger:.36},{pace:.8,breath:.06,linger:.54},
 const CAMP_NEAR=3.2,CAMP_BLEND=2.4; // steps before the camp at which the march breaks up; steps over which he takes to his place's depth
 const CAMP_ROUND=[.8,.5]; // by rank: steps he walks past his place before he turns back to the fire (less at the edge of a phone)
 const CAMP_LIFT=.36,CAMP_LAMP=.5; // seconds of taking the lantern up; of setting it down
+const CAMP_TALL=.05; // so much taller the outermost stand at the fire, nearest to us (partyAhead prepares them for it)
 const CAMP_LAMP_AT=.3; // where he sets it down: before his feet, by this share of his height
 
 /** The camp number of a room, 0 = no camp. */
@@ -35,7 +36,7 @@ function campPlace(i,n){
  const x=campFireX()+(t*(PORTRAIT?1:1.05)+sg*(PORTRAIT?.12:.2))*sp,step=gaitStepPx();
  return {dx:x-partyPos(i).x,
   past:t>0?clamp(VW-L.sprite*.24-x,step*.3,step*(CAMP_ROUND[i]||.5)):0,
-  dy:14*(1-inner)-9*inner,k:1+.05*(1-inner)-.04*inner,turned:t>0};
+  dy:14*(1-inner)-9*inner,k:1+CAMP_TALL*(1-inner)-.04*inner,turned:t>0};
 }
 /** px the whole row stands ahead of its place on the screen. */
 const campOff=s=>s.partyOff*(PORTRAIT?.22:1);

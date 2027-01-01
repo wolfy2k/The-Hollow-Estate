@@ -68,7 +68,7 @@ function aheadProp(key,draw){ aheadJob('prop:'+key,()=>{ const s=scene(),n=s._li
  return list.map(b=>{ b.due=true; return{key:'bake:'+b.key,step:()=>campBakeStep(b)||(b.wide?null:false)}; }); }); }
 /** The party's own figures and the brushwork all objects share: lined up while the party packs, so the first steps are not disturbed. */
 function partyAhead(heroes){ if(!_layoutKey)setLayout(innerWidth,innerHeight); // before the first expedition: how tall will they stand?
- aheadJob('press',pressWarm); heroes.forEach(h=>pressAhead(`assets/h-${h.cls}.webp`,()=>pressFH(L.sprite,true)));
+ aheadJob('press',pressWarm); heroes.forEach(h=>pressAhead(`assets/h-${h.cls}.webp`,()=>pressFH(L.sprite*(1+CAMP_TALL),true)));
  aheadJob('brush',()=>paintTileStep()); }
 /** Line up all that may come next, soonest first. Call it whenever the party arrives somewhere, sets out or has won a fight.
  *  road: the find it will meet on the way; to: the room it walks to. */

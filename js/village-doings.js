@@ -28,7 +28,7 @@ const _vDoAt=/** @type {Map<string,number[]>} */(new Map());
 const vDoCell=k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; };
 const vDoFree=(key,at)=>!_vDoAt.has(key)&&[..._vDoAt.values()].every(([x,y])=>Math.hypot(x-at[0],y-at[1])>.42);
 /** A later step of a doing: nothing happens when the village was drawn anew meanwhile. */
-function vDoLater(gen,ms,f){ setTimeout(()=>{ if(gen===_vWalkGen&&$('#vworld'))f(); },ms); } // check-ok: real-time ambience, not game flow
+function vDoLater(gen,ms,f){ vWalkLater(()=>{ if(gen===_vWalkGen&&$('#vworld'))f(); },ms); }
 
 /** Somebody for a doing, the same person on the way there, at the spot and on the way on. */
 function vDoWho(kinds,hero=0){ const h=FR(0,1)<hero?villagePickHeroWalker():null;

@@ -71,7 +71,7 @@ function villageWalkFrames(geo,pts,speed,fade,fin=.36,fout=.36){
 function villageWalkDepth(el,rows,dur,delay,walk){ const ms=(+walk.currentTime||0)-delay; let z=rows[0][1],next=0;
  for(const [at,v] of rows){ if(at*dur<=ms+1)z=v; else if(at>0){ next=at; break; } }
  el.style.zIndex=String(z); if(!next)return;
- setTimeout(()=>{ if(el.isConnected)villageWalkDepth(el,rows,dur,delay,walk); },Math.max(16,next*dur-ms)); } // check-ok: ambience
+ vWalkLater(()=>{ if(el.isConnected)villageWalkDepth(el,rows,dur,delay,walk); },Math.max(16,next*dur-ms)); }
 
 /** Weighted pick of a walker kind (cosmetic RNG). */
 function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let r=FR(0,tot);
@@ -120,7 +120,11 @@ let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 const _vWalks=/** @type {Set<Animation>} */(new Set());
 /** End every walk: before the map is drawn anew and when the village is left. The walks of figures that are no longer on the
  *  page would run on unseen, and as nothing draws them for the compositor the page would update for them in every frame. */
-function villageWalksEnd(){ clearTimeout(_vWalkT); _vWalkGen++; _vWalks.forEach(a=>a.cancel()); _vWalks.clear(); }
+/** What the people of the village do later. Ends with their walks: a timer left waiting kept the whole old village in memory. */
+const _vWaits=/** @type {Set<any>} */(new Set());
+function vWalkLater(f,ms){ const t=setTimeout(()=>{ _vWaits.delete(t); f(); },ms); _vWaits.add(t); } // check-ok: real-time ambience
+function villageWalksEnd(){ clearTimeout(_vWalkT); _vWaits.forEach(t=>clearTimeout(t)); _vWaits.clear();
+ _vWalkGen++; _vWalks.forEach(a=>a.cancel()); _vWalks.clear(); }
 /** Populate the village immediately (some busy with something, the others mid-stroll), then send a new walker out every
  *  3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
@@ -206,7 +210,7 @@ function villageFireThenDepart(geo,gen,P,back){
  if(villageStill()){ _vAtFire.clear(); return 0; }
  villageHideWaiting(back); const last=villageFireHeroes(geo,gen,back),feast=villageMood().joy>1;
  villageGreet(geo,gen,P,last); const t=last+(feast?FR(11000,15000):FR(6000,9000)); // at their own feast they stay longer
- setTimeout(()=>{ if(gen===_vWalkGen&&!villageDepart(geo,gen,P)&&_vAfterLeft)_vAfterLeft(); },t); // check-ok: real-time ambience
+ vWalkLater(()=>{ if(gen===_vWalkGen&&!villageDepart(geo,gen,P)&&_vAfterLeft)_vAfterLeft(); },t);
  return back.length; }
 /** Resting / afflicted heroes about to walk to their house: their waiting figure there shows once they arrive. */
 function villageHideWaiting(ids){ ids.forEach(id=>{ const e=/** @type {HTMLElement|null} */($(`.vidle:not(.vfire-hero)[data-a1="${id}"]`));
@@ -240,5 +244,5 @@ function villageDepart(geo,gen,P){
    _vHeroOut.add(id); villageWalkOne(w,geo,pts,{hero:h,sz:1.03,sp:V_DEPART,fade:[1,0],done:()=>{
     const e=/** @type {HTMLElement|null} */($(`.vidle:not(.vfire-hero)[data-a1="${id}"]`)); if(e)e.style.opacity='1';
     if(--n===0&&gen===_vWalkGen&&_vAfterLeft)_vAfterLeft(); }},0,gen); };
-  n++; setTimeout(go,at0[i]); }); // check-ok: real-time ambience, not game flow
+  n++; vWalkLater(go,at0[i]); });
  return n; }
