@@ -207,7 +207,8 @@ function helpRoad(){ return [
 /** Help: ranks, shadows, fleeing, death. */
 function helpFight(){ return [
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
-     +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
+     +'certain ranks. Shuffles and pulls can ruin a formation — or save one; after the fight '
+     +'the party goes back to the order you set out in. A hero starts with <b>three '
      +'skills</b>. From <b>Level {l4}</b> it carries four and you choose two of them on the hero’s page; at Level {l5} a <b>master '
      +'skill</b> joins the choice (once per fight). '
      +'A gold <b>2×</b> on a skill means two uses left in this fight; a number alone means rounds of rest. Skills that hit marked, '
@@ -249,6 +250,7 @@ function helpLight(){ return [
      +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
      +'may lead you astray, +{x3} per crossroads or room. The darker it is, the more often something waits on the way: a '
      +'trap that hurts every hero, a blocked way, on the road an ambush or a find too; tap the lantern to see how often. '
+     +'Below Bright nobody sees an ambush coming, and it finds your ranks mixed up. '
      +'Lantern oil restores {oilGain} and can be burned anywhere. '
      +'Resting by a camp fire adds {restTorchGain}, or brings the lantern up to {restTorchFloor} (still Dim); a lean-to gives no light.',
      {x:stressRoad(TUNE.torch.walkStress[2]),roundStressLow:stressRoad(TUNE.torch.roundStressLow),x2:stressRoad(TUNE.torch.walkStress[1]),x3:stressRoad(TUNE.torch.walkStress[0]),oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,restTorchGain:TUNE.exterior.restTorchGain,

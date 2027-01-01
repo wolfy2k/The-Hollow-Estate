@@ -3,9 +3,12 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** After a fight (won or fled): the wounds go to the heroes, and whoever lives goes back to the order they set out in
+    (EXP.march; a save from before it keeps the order of the fight). */
 function syncHeroesFromCombat(){ const C=EXP.combat; if(!C)return;
  C.heroes.forEach(u=>{ if(!u.dead)u.hero.hp=Math.max(0,Math.round(u.hp)); });
- EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
+ const at=id=>{ const i=(EXP.march||[]).indexOf(id); return i<0?9:i; };
+ EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id).sort((a,b)=>at(a)-at(b)); }
 function healUnit(u,amt,source){ if(u.dead)return 0;
  const pct=source?unitStats(source).healPct:0;
  const before=u.hp,real=fate('heal',u,()=>Math.round(amt*(1+pct/100)));
