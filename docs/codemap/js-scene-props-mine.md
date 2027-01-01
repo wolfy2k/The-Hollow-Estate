@@ -1,3 +1,3 @@
-# js/scene-props-mine.js · 163 lines
+# js/scene-props-mine.js · 167 lines
 Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
-Functions: minePropBake:8 minePropFlame:11 propOreCart:18 propBarbara:26 propCanary:37 propWinch:54 propPowder:74 mineRock2:103 propSilverVein:110 propBrazier:128 propShiftBell:142
+Functions: minePropBake:8 minePropGlow:11 minePropFlame:15 propOreCart:20 propBarbara:28 propCanary:39 propWinch:56 propPowder:76 mineRock2:105 propSilverVein:112 propBrazier:130 propShiftBell:146

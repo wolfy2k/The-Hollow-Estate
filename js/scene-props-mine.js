@@ -7,11 +7,13 @@
 /** Bake `draw` (origin = ground centre, box w wide, h tall) and put it on (x,y). */
 function minePropBake(ctx,key,w,h,x,y,draw){ const sp=campBake('mine-'+key,w,h+20,g=>{ g.translate(w/2,h); draw(g); });
  ctx.drawImage(sp,x-w/2,y-h,sp.width/CAMP_PX,sp.height/CAMP_PX); }
-/** A small live flame with its halo at (x,y). */
-function minePropFlame(ctx,t,x,y,k,ph,r=70){ const f=flameFlicker(t,ph),R0=r*k*f; ctx.save(); ctx.globalCompositeOperation='screen';
+/** The halo of a live flame at (x,y); how high it burns now. */
+function minePropGlow(ctx,t,x,y,k,ph,r=70){ const f=flameFlicker(t,ph),R0=r*k*f; ctx.save(); ctx.globalCompositeOperation='screen';
  const g=ctx.createRadialGradient(x,y,1,x,y,R0); g.addColorStop(0,'rgba(255,196,104,.75)'); g.addColorStop(.35,'rgba(255,150,60,.22)');
- g.addColorStop(1,'rgba(255,130,40,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R0,0,6.283); ctx.fill(); ctx.restore();
- ctx.fillStyle='#ffe9b0'; ctx.beginPath(); ctx.ellipse(x+(reducedMotion()?0:Math.sin(t*5+ph)*.7),y,2.7*k,6.4*k*f,0,0,6.283); ctx.fill(); }
+ g.addColorStop(1,'rgba(255,130,40,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R0,0,6.283); ctx.fill(); ctx.restore(); return f; }
+/** A small live flame in it. */
+function minePropFlame(ctx,t,x,y,k,ph,r=70){ const f=minePropGlow(ctx,t,x,y,k,ph,r); ctx.fillStyle='#ffe9b0'; ctx.beginPath();
+ ctx.ellipse(x+(reducedMotion()?0:Math.sin(t*5+ph)*.7),y,2.7*k,6.4*k*f,0,0,6.283); ctx.fill(); }
 
 /* ---- curios ---- */
 /** Ore cart on its side across the rails, its load spilled. */
@@ -133,7 +135,9 @@ function propBrazier(ctx,t,x,y){ minePropBake(ctx,'brazier',270,150,x,y,g=>{ for
    intInk(g,'#2a2522',2.6);
   for(let i=0;i<9;i++){ const v=extHash(i*3.3); g.beginPath(); g.arc(-32+i*8,-92-v*6,8,0,6.283); intInk(g,v>.4?'#e8772e':'#5a2a1a',1.5);
    } intBars(g,[-24,-8,8,24].map(a=>[[a*1.5,-92],[a,-48]]),3.4,'#59636f'); g.beginPath(); g.rect(-46,-96,92,7); intInk(g,'#59636f',2); });
- const rm=reducedMotion(); ctx.save(); ctx.globalCompositeOperation='screen'; for(let i=0;i<5;
+ const rm=reducedMotion(); if(inkFire(ctx,t,x,y-82,112,70*(.94+.06*flameFlicker(t,.6)),rm)){
+  minePropGlow(ctx,t,x,y-106,1.4,.6,120); return; }
+ ctx.save(); ctx.globalCompositeOperation='screen'; for(let i=0;i<5;
   i++){ const f=flameFlicker(t,i*1.9),fx=x-22+i*11,h=(26+12*Math.sin(i*2.4))*f;
   ctx.fillStyle=i%2?'rgba(255,196,96,.7)':'rgba(255,130,50,.75)'; ctx.beginPath(); ctx.moveTo(fx-9,y-94);
    ctx.quadraticCurveTo(fx-8,y-94-h*.5,fx+(rm?0:Math.sin(t*4+i)*4),y-94-h*1.5); ctx.quadraticCurveTo(fx+9,y-94-h*.5,fx+9,y-94);

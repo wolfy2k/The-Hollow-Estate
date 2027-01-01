@@ -20,7 +20,8 @@ Object.assign(INT_ROOMS,{
  drift:{wall:['sidedrift','oreface','lagging','tools'],small:['lamp','sprags'],near:['spoil','timbers','cartnear'],lit:true},
  stope:{wall:['oreface','lagging','oreface','sidedrift'],small:['lamp','crystals'],near:['spoil','barrel'],lit:true},
  orevault:{wall:['bullion','oreface','bullion'],small:['lamp','crystals'],near:['ingots','crate'],lit:true},
- chapel:{wall:['altar','votives','lagging'],small:['lamp','votives'],near:['candles','candles'],lit:true},
+ chapel:{wall:['altar','votives','guildbanner','lagging','memorial','votives','guildbanner','lagging','memorial'],
+ small:['lamp','votives'],near:['candles','candles'],lit:true},
  sump:{wall:['pump','sidedrift','oreface'],small:['sprags','crystals'],near:['timbers','barrel'],lit:false},
  wheel:{wall:['oreface','pump','oreface'],small:['lamp','crystals'],near:['spoil'],lit:true}});
 /** Which look a chamber of the mine wears. */
@@ -74,21 +75,27 @@ function mineRoof(q,W,top,wood,U,seed){ const h=U*.085; q.fillStyle='#06080b'; q
   q.ellipse(x,top+h*.5,w*.12,h*.16,0,0,6.283); q.stroke(); }
  q.strokeStyle=INT_INK; q.lineWidth=1.8; q.strokeRect(-4,top,W+8,h);
  intFade(q,0,top+h,W,h*3,0,top+h,0,top+h*4,[[0,'rgba(2,3,7,.76)'],[1,'rgba(2,3,7,0)']]); }
-/** A seam of ore breaking down from (x,y): jagged wedges of metal in a dark split, thinning as they fork. */
-function mineSeam(q,x,y,len,col,sd,a=1){ /** @type {any[]} */ const br=[[x,y,1.35+extHash(sd)*.6,len,1]],runs=[];
- while(br.length&&runs.length<7){ let [bx,by,an,l,w]=br.shift(); const pts=[[bx,by,w]],n=6;
-  for(let i=1;i<=n;i++){ const b=an+(i%2?.5:-.5)*(.5+extHash(sd+runs.length*9.1+i*3.3)),st=l/n*(.7+.6*extHash(sd+i*5.9+runs.length));
-   bx+=Math.cos(b)*st; by+=Math.sin(b)*st; pts.push([bx,by,w*(1-i/n)]);
-   if(w>.5&&i>1&&i<n&&extHash(sd*2+runs.length*5.3+i*7.7)>.62)br.push([bx,by,an+(extHash(i+sd)>.5?.75:-.75),l*.45,w*.5]); }
+/** The way of a seam and its forks from (x,y), downward: [x, y, half its width] with pinches and swellings. */
+function mineSeamRuns(x,y,len,sd){ const r0=clamp(len*.017,1.7,4.4),runs=[],br=[[x,y,1.35+extHash(sd)*.5,len,1]];
+ while(br.length&&runs.length<9){ const [bx,by,an,l,w]=br.shift(),n=Math.max(6,Math.round(l/11)),m=runs.length*17.3+sd,pts=[];
+  let px=bx,py=by,a=an;
+  for(let i=0;i<=n;i++){ const u=i/n,h=extHash(m+i*3.7); pts.push([px,py,r0*w*Math.pow(1-u,.6)*(.3+1.25*h*h)]);
+   a+=(h-.5)*1.5+(an-a)*.42; const st=l/n*(.6+.8*extHash(m+i*5.9)); px+=Math.cos(a)*st; py+=Math.sin(a)*st;
+   if(w>.35&&i>1&&i<n-2&&extHash(m*2+i*7.7)>.83)br.push([px,py,an+(extHash(i+m)>.5?1:-1)*(.5+.5*h),l*(.25+.3*h),w*.6]); }
   runs.push(pts); }
- const R0=clamp(len*.034,3,8.5); q.save(); q.globalAlpha=a; q.lineJoin='miter';
- const wedge=(pts,k,o)=>{ q.beginPath(); pts.forEach((p,i)=>{ const r=R0*k*p[2]*(.55+.8*extHash(i*3.1+sd)); if(i)q.lineTo(p[0]-r+o,p[1]);
-  else q.moveTo(p[0]-r+o,p[1]); });
-  [...pts].reverse().forEach((p,i)=>q.lineTo(p[0]+R0*k*p[2]*(.55+.8*extHash(i*4.7+sd))+o,p[1])); q.closePath(); };
- for(const pts of runs){ wedge(pts,1.9,1.5); q.fillStyle='rgba(3,6,10,.72)'; q.fill(); }
- for(const pts of runs){ wedge(pts,1,0); q.fillStyle=`rgba(${col},.62)`; q.fill(); q.strokeStyle='rgba(4,10,14,.8)'; q.lineWidth=1.1;
-  q.stroke();
-  wedge(pts,.34,-R0*.2); q.fillStyle='rgba(240,252,255,.62)'; q.fill(); }
+ return runs; }
+/** A seam of ore in the rock: a dark split that wanders and forks, metal in it in broken lumps, flecks of it in the stone beside. */
+function mineSeam(q,x,y,len,col,sd,a=1){ const runs=mineSeamRuns(x,y,len,sd); q.save(); q.globalAlpha=a; q.lineJoin='round';
+ const band=(pts,k,o,e)=>{ q.beginPath(); pts.forEach((p,i)=>q[i?'lineTo':'moveTo'](p[0]-p[2]*k*(.7+.6*extHash(i*3.1+sd))-e+o,p[1]));
+  [...pts].reverse().forEach((p,i)=>q.lineTo(p[0]+p[2]*k*(.7+.6*extHash(i*4.7+sd))+e+o,p[1])); q.closePath(); q.fill(); };
+ q.fillStyle='rgba(3,6,10,.74)'; for(const pts of runs)band(pts,1.5,1,1.1);
+ runs.forEach((pts,r)=>{ for(let i=0;i<pts.length-1;){ const v=extHash(sd+r*9.1+i*2.3),n=2+Math.floor(v*4);
+  const lump=pts.slice(i,i+n); i+=n-(v>.3?1:0);
+  if(lump.length<2||v<.14)continue; q.fillStyle=`rgba(${col},${(.34+.34*v).toFixed(2)})`; band(lump,.95,0,.2);
+  if(v>.45){ q.fillStyle='rgba(240,252,255,.5)'; band(lump,.2,-lump[0][2]*.35,.1); } } });
+ for(let i=0;i<len/9;i++){ const pts=runs[i%runs.length],p=pts[Math.floor(extHash(sd+i*4.1)*pts.length)],s=.8+1.5*extHash(sd+i*6.3);
+  const fx=p[0]+(extHash(sd+i*2.9)-.5)*len*.17,fy=p[1]+(extHash(sd+i*8.3)-.5)*len*.07;
+  intPoly(q,[[fx-s,fy],[fx,fy-s*1.3],[fx+s*1.1,fy-.2],[fx+.2,fy+s]]); q.fillStyle=`rgba(${col},.42)`; q.fill(); }
  q.restore(); return runs; }
 /** Ore crystals growing from (x,y): inked facets fanning around `ang`. */
 function mineCrystals(q,x,y,r,ang,n,col,sd){ const C0=col.split(',').map(Number); q.save(); q.lineJoin='round';

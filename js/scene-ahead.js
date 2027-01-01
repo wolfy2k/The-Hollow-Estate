@@ -111,6 +111,10 @@ function savedAhead(){ const g=load(),exp=g&&g.expedition&&!g.expedition.over?g.
  aheadBehind('',[g,exp,exp?'expedition':'summary'],()=>UI.screen==='title',()=>exp?stageAhead():villageAhead());
  if(!exp)press(); } // Continue opens the village: its ground first, the figures of the road after it
 let _departAt='';
+/** While the party packs for a quest in a place: the pictures of its rooms, so the first of them is painted with them at once. */
+function placeAhead(m){ if(_departAt===m.id)return; _departAt=m.id; AHEAD.q=AHEAD.q.filter(j=>!j.key.startsWith('depart:'));
+ const exp=/** @type {any} */({mode:'interior',missionId:m.id,party:[]});
+ aheadBehind('depart:',[G,exp,'expedition'],()=>UI.screen==='hub'&&_departAt===m.id,inkAhead); }
 /** While the party packs for the road: the camp (0 = the village edge) it sets out from, so the first step finds it painted.
  *  Its map is only drawn when it leaves, so an unknown one is stood in for: the place itself does not hang on it. */
 function departAhead(camp){ const kept=(G.path.depart||{})[camp],at=[camp,!!kept,FLOOR,VW].join('|');

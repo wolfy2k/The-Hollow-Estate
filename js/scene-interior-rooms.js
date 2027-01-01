@@ -94,14 +94,22 @@ function intLectern(q,x,y,k){ intShadow(q,x,y,46*k); q.save(); q.translate(x,y);
  q.restore(); }
 
 /* ---- strongroom ---- */
-/** What of a room is painted in ink (assets/ink-kit.webp, dev/make_ink_kit.py); the code draws it until the picture is here. */
-const INT_KIT=['rack','sacks','crate','coats'];
-/** Does a room of this look hold any of them, and is their picture here? */
-function intKit(look){ const Q=INT_ROOMS[look]; return !!Q&&[...Q.wall,...Q.near].some(k=>INT_KIT.includes(k))&&inkHas('kit-crate'); }
+/** What of a room is painted in ink, and on which sheet (assets/ink-kit.webp, the mine's ink-pit.webp, both dev/make_ink_kit.py); the
+ *  code draws it until the picture is here. */
+const INT_KIT={rack:'kit',sacks:'kit',crate:'kit',coats:'kit',altar:'pit',votives:'pit',guildbanner:'pit',memorial:'pit',tools:'pit',
+ bullion:'pit',ingots:'pit',cartnear:'pit',timbers:'pit',barrel:'pit'};
+/** Does a room of this look hold any of them, and are their pictures here (all of them, so it is painted again only once)? */
+function intKit(look){ const Q=INT_ROOMS[look]; if(!Q||!INK_ON)return false;
+ const on=new Set([...Q.wall,...Q.small,...Q.near].map(k=>INT_KIT[k]).filter(Boolean));
+ return on.size>0&&[...on].every(s=>!!inkPic(s)); }
+/** The line of a thing in INK_PROPS; the two sheets share no name. */
+function intKitKey(name){ return (INK_PROPS['pit-'+name]?'pit-':'kit-')+name; }
 /** One of them, standing with the middle of its foot on (x,y). */
-function intKitPut(q,name,x,y,k){ return inkPut(q,'kit-'+name,x,y,k); }
+function intKitPut(q,name,x,y,k){ return inkPut(q,intKitKey(name),x,y,k); }
+/** The same, h high. */
+function intKitHigh(q,name,x,y,h){ return intKitPut(q,name,x,y,h/INK_PROPS[intKitKey(name)][8]); }
 /** On a shelf, as high as h, but never wider than its place w. */
-function intKitShelf(q,name,x,y,w,h){ if(!inkHas('kit-'+name))return false; const p=INK_PROPS['kit-'+name];
+function intKitShelf(q,name,x,y,w,h){ const p=INK_PROPS[intKitKey(name)];
  return intKitPut(q,name,x,y,Math.min(h/p[8],w/p[7])); }
 /** Iron shelving: coffers, sacks, plate, and bare boards where someone got here first. */
 function intRack(q,g,it){ const H=g.J-g.T,w=it.w*1.08,h=g.U*.6,x=it.x,y=H-h,n=3,rh=h/n; q.fillStyle='rgba(2,3,6,.58)';
@@ -283,7 +291,8 @@ function intChains(q,g,it){ const H=g.J-g.T,x=it.x,y=H-g.U*.62,d=Math.min(it.w*.
  q.strokeStyle='rgba(185,195,208,.3)'; q.lineWidth=1.5; q.beginPath(); for(let i=0;i<11;i++){ if(i%5===4)continue;
   q.moveTo(x-d*.6+i*5,y+g.U*.34); q.lineTo(x-d*.6+i*5-2,y+g.U*.38); }
  q.stroke(); } // days scratched into the stone
-function intBarrel(q,x,y,k){ intShadow(q,x,y,46*k); q.save(); q.translate(x,y); q.scale(k,k); q.beginPath(); q.moveTo(-23,0);
+function intBarrel(q,x,y,k){ intShadow(q,x,y,46*k); if(intKitPut(q,'barrel',x,y,k))return;
+ q.save(); q.translate(x,y); q.scale(k,k); q.beginPath(); q.moveTo(-23,0);
  q.quadraticCurveTo(-34,-35,-23,-70); q.lineTo(23,-70);
  q.quadraticCurveTo(34,-35,23,0); q.closePath(); const c=q.createLinearGradient(-30,0,30,0); c.addColorStop(0,'#7a5538');
   c.addColorStop(.5,'#573b27'); c.addColorStop(1,'#2a1c13');

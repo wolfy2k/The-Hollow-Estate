@@ -76,7 +76,7 @@ fight), the mountains of the next region and all foes `foePool` names.
 - **The figure press** (`pressWarm`) is made ready in the same line, from the title on, first of all (behind a saved village: after its ground): its programs are compiled beside the game and pressed once
   unseen. Its canvas gets its full size *before* its WebGL context (`pressRoom`) and only ever grows: setting `width` or `height` of a WebGL canvas makes the page wait until
   the graphics chip has done everything it was given so far (`PGL.grown` counts it, it should stay 0).
-- **The camp a party sets out from** is painted while it packs (`departAhead`), as if the party stood there already (`aheadBehind`).
+- **The camp a party sets out from** is painted while it packs (`departAhead`), as if the party stood there already (`aheadBehind`). For a quest in a place its ink pictures are fetched then (`placeAhead`).
 - **The saved game** is made ready while the title shows (`savedAhead`): the same jobs, run as if the save were loaded. **The village** is painted while the
   summary is read (`villageAhead`). **The summit** paints the landscape of the clearings next door (`summitAhead`), the road that of the next region (`extCountryAhead`).
 - A long piece of work is a generator: `yield` after every few milliseconds of it. `runSteps` does it all at once where that is really wanted.
