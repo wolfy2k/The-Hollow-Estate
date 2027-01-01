@@ -40,6 +40,8 @@ function drawRoomBlock(ctx,t,s){ const B=EXP.block,tr=s.transit; if(!B||tr&&(tr.
  if(live&&!s.busy&&!summitOn())extObjectLabel(ctx,t,blockName(),x,y,k,false,hover,s,A.h*A.k+34); }
 /** Centre and ground line of the heap now, on the road or in a place. */
 function blockSpot(){ return{x:isExterior()?objectX():blockX(),y:objY(),w:BLOCK_ART[blockKind()].w*blockScale()}; }
+/** How far (px) the party walks up to it: until the first of them stands before it; upright, where it lies above them, to the edge. */
+function blockReach(){ const g=errandGeom(0); return Math.max(0,PORTRAIT?Math.min(26,VW-4-g.hf-g.home.x):g.stop.x-g.home.x); }
 /** Snow or stone dust flies off it. */
 function blockDust(n){ const s=scene(),p=blockSpot(),col=BLOCK_ART[blockKind()].dust; if(reducedMotion())return;
  for(let i=0;i<n;i++)s.particles.push({k:'dust',x:p.x+FR(-.42,.42)*p.w,y:p.y-FR(0,70),vx:FR(-70,70),vy:FR(-110,-20),life:FR(.5,1.1),max:1.1,

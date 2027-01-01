@@ -105,7 +105,8 @@ const TUNE={
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // rubble or a snow slide across the way to a new room, or between two crossroads (expedition-block.js): one hero clears it with a
-  // shovel; by hand every hero loses `hp` of max HP and takes `stress`, and the lantern loses `light`. fall, dig: ms it takes to come
+  // shovel; by hand all of them dig, and every hero
+  // loses `hp` of max HP and takes `stress`, and the lantern loses `light`. fall, dig: ms it takes to come
   // down and ms of one stroke (4 with a shovel, 8 by hand)
   blocked:{chance:.12, hp:.08, stress:6, light:15, fall:900, dig:430},
   // XP on return: each battle won this run adds xpPerWin x its lesson (fightLesson: an easy fight for the party teaches little),

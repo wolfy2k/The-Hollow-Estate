@@ -15,7 +15,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
 - js/data-narration.js (213) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (65) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (315) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (316) Central balance, threshold, chance and combat-timing constants.
 - js/data-prisons.js (103) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares (the estate's, the mine's and the summit's too: place()).
 - js/data-summit.js (176) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that renders every note and effect once, beside the game, into a …
@@ -158,7 +158,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-camp.js (305) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own clearing, patched shelter tents, stacked expedition gear, a harnessed draft horse hitched …
 - js/scene-camp-gather.js (123) The party comes to a camp fire and leaves it again.
 - js/scene-errand.js (77) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the current layout and a progress value.
-- js/scene-block.js (59) What a blocked way looks like: the snow slide across the road and the Summit's trail, the rubble before a door, each painted in five stages from the whole heap to the way dug through it …
+- js/scene-block.js (61) What a blocked way looks like: the snow slide across the road and the Summit's trail, the rubble before a door, each painted in five stages from the whole heap to the way dug through it …
 - js/expedition-input.js (186) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (202) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (256) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
@@ -171,9 +171,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-map-land.js (111) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern.
 - js/expedition-map.js (61) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
 - js/expedition-map-plan.js (184) The map of a house, a prison, a mine and the summit.
-- js/expedition-walk.js (218) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-walk.js (220) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (51) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there (he takes whatever the outcome is), and walks back.
-- js/expedition-block.js (57) A blocked way: a snow slide lies across the road or the Summit's trail, the ceiling has come down before a door.
+- js/expedition-block.js (62) A blocked way: a snow slide lies across the road or the Summit's trail, the ceiling has come down before a door.
 - js/expedition-curio.js (261) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (110) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit): ascent = reach the summit cross (the far room, `peak`), kindle = light beacons …
 - js/expedition-finish.js (160) Expedition end: retreat, finish and summary, campaign recap, return to village.
@@ -213,7 +213,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-perf.js (421) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
 - dev/dev-replay.js (172) checks of recorded fights (run inside smoke(); suite tag "replay").
 - dev/dev-road.js (80) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
-- dev/dev-same.js (284) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
+- dev/dev-same.js (283) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
 - dev/dev-smoke.js (2100) scripted smoke suite (?smoke=1).
 - dev/dev-summit.js (291) Summit regression checks (run inside smoke(); suite tag "summit").
@@ -229,4 +229,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (989) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:115 · Over the map: plan tray, first steps:158 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):167 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:217 · Pages in modals:239 · Supplies page: storehouse list, curios beside the heirloom broker:336 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:365 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:901 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:911 · A recorded fight on the page of its week (js/replay-mini.js):951 · The way of an expedition on the page of its week (js/village-archive-way.js):970
 
-Total JS: 29183 lines in 191 files.
+Total JS: 29193 lines in 191 files.

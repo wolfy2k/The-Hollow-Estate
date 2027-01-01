@@ -147,7 +147,7 @@ async function walkRooms(id,back,onMid){ if(summitOn())return summitWalk(id,back
  s.walking=0; s.facing=1; }
 /** Up the summit the party walks like on the road: it stays where it stands while the land scrolls by; the old signpost
  *  slides out behind, the new one in ahead (scene-interior-summit-land.js). Going back they face back the whole way. */
-async function summitWalk(id,back,onMid){ const s=scene(),D=summitLeg(EXP.room,id,back),dir=back?-1:1;
+async function summitWalk(id,back,onMid){ const s=scene(),D=summitLeg(EXP.room,id,back),dir=back?-1:1,off0=s.partyOff;
  const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
  s.facing=dir; s.walking=dir;
  const tr=s.transit={from:EXP.room,to:id,back,dir,door:{id,kind:'right'},arrived:false,p:0,travelled:0,dist:D,
@@ -156,6 +156,7 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=summitLeg(EXP.room,i
  const past=back?gaitStepPx()*.9:0;
  await gaitTween(D+past,(e,p)=>{ const d=(D+past)*e; tr.p=p; tr.travelled=d;
   if(d>=D*.5&&!tr.arrived){ tr.arrived=true; if(onMid)onMid(); }
+  s.partyOff=s.partyOffT=off0*(1-Math.min(1,e*3)); // from a heap they dug away (partyUp), as on the road
   s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
  if(past){ s.facing=s.walking=1; const ph1=s.walkPhase; await gaitTween(past,e=>{ tr.travelled=D+past*(1-e);
   s.camX=cam0-D-past*(1-e); s.walkPhase=ph1+gaitPhase(past*e); stepTick(s,last); }); }
@@ -189,7 +190,8 @@ async function walkToRoom(id,roll){ const s=scene(),exp=EXP; s.busy=true;
  // walkSteps steps at a human cadence (up the summit more: summitLeg); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
  const behind=intBackAfter(id)??-1; // going back, the room they return to keeps the way back it had
- let met=Promise.resolve(); await walkRooms(id,id===intBackId(EXP.room),()=>{ met=corridorEvent(id,wasVisited,roll); });
+ let met=Promise.resolve(); await walkRooms(id,id===intBackId(EXP.room),()=>{ met=corridorEvent(id,wasVisited,roll);
+  if(!summitOn())s.partyOff=s.partyOffT=0; }); // they set off from the heap they dug away (partyUp): in the dark that is forgotten
  await met; // a trap has sprung before anybody meets them there
  to.parent=EXP.prevRoom=behind; EXP.room=id; EXP.turns++; EXP.block=null;
  s.transit=null; stageAhead();

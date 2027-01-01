@@ -190,7 +190,7 @@ function helpRoad(){ return [
      +'you have seen. Rest by the fire once (it closes most wounds, eases stress and gives back a little light), use oil '
      +'and food, then ride home safely or press on. Now and then <b>somebody</b> stands by the road with an offer: light, a map, a path, a wager. '
      +'Take it or walk on. On the road you can eat only at a camp; in a place off it, hunger may take a ration between two rooms, '
-     +'or HP and nerve if there is none. Now and then the way is <b>blocked</b>, and one hero has to clear it: with a shovel, or by hand, which costs every hero '
+     +'or HP and nerve if there is none. Now and then the way is <b>blocked</b>: one hero clears it with a shovel; by hand the whole party digs, which costs every hero '
      +'HP and nerve, and the lantern light. The pack holds {space} things in all, so choose what this expedition needs. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
      +'start there, at a lower camp, or from the village edge. The Road Gate recommends the furthest start that suits your party.',

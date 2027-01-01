@@ -214,7 +214,7 @@
     finally { [T.trapChance, T.hungerMax] = was; }
     return true;
   }
-  /** A blocked way stops the party until one hero has cleared it; it takes a shovel, or what the card and the line say: in a place and on the road. */
+  /** A blocked way stops the party until one hero has cleared it with a shovel or all of them by hand; it takes a shovel, or what the card and the line say: in a place and on the road. */
   async function blockedCheck() {
     const W = /** @type {any} */ (window), X = TUNE.expedition, B = X.blocked, was = [X.trapChance, X.hungerMax, X.scoutMax, B.chance, TUNE.exterior.roadCurioChance], num = (re, say) => +(re.exec(say) || [])[1], planned = W.isAmbushLeg; W.isAmbushLeg = () => false;
     try { for (const road of [false, true]) for (const [shovel, torch] of [[1, 80], [0, 80], [0, 0]]) {
@@ -228,10 +228,9 @@
       EXP.torch = torch; partyHeroes().forEach(h => { h.level = 0; h.quirks = []; h.trinkets = []; h.hp = maxHp(h); h.stress = 0; }); updateHUD();
       const card = $('#action-bar [data-act="clearBlock"][data-a1="false"]').textContent, spade = $('#action-bar [data-act="clearBlock"][data-a1="true"]'); if (spade.disabled === !!shovel) return at + 'the shovel card';
       if (!shovel) { const hp = partyHeroes()[0].hp; await approachObject(); if (!blockHere() || partyHeroes()[0].hp !== hp) return at + 'a stray tap digs by hand'; }
-      MSG.events.length = 0; let say = ''; const note = W.msgNote; W.msgNote = t => { say += t; return note(t); }; let went = false; const out = W.errandOut; W.errandOut = () => { went = true; return out(); };
-      let paid = /** @type {any} */ (null); const back = W.errandReturn; W.errandReturn = () => { const h = partyHeroes()[0]; paid = { hp: h.hp, stress: h.stress, torch: EXP.torch }; return back(); };
-      try { void clearBlock(true); if (!await waitFor(() => EXP.room === to && !s.busy, 20000)) return at + 'the party never walks on'; } finally { W.msgNote = note; W.errandOut = out; W.errandReturn = back; }
-      if (!went || !paid) return at + 'nobody walks up to it'; if (/undefined|NaN/.test(say + card) || !say) return at + say + card; if (EXP.block || EXP.roadLeg) return at + 'it is still noted';
+      MSG.events.length = 0; let say = '', paid = /** @type {any} */ (null); const note = W.msgNote; W.msgNote = t => { say += t; if (!paid) { const h = partyHeroes()[0]; paid = { hp: h.hp, stress: h.stress, torch: EXP.torch, up: scene().partyOff }; } return note(t); }; let went = false; const out = W.errandOut; W.errandOut = () => { went = true; return out(); };
+      try { void clearBlock(true); if (!await waitFor(() => EXP.room === to && !s.busy, 20000)) return at + 'the party never walks on'; } finally { W.msgNote = note; W.errandOut = out; }
+      if (!paid || went !== !!shovel || (paid.up > 0) === !!shovel) return `${at}one hero ${went}, the party ${paid && paid.up} px: who walks up?`; if (scene().partyOff) return at + 'the party does not stand in its place afterwards'; if (/undefined|NaN/.test(say + card) || !say) return at + say + card; if (EXP.block || EXP.roadLeg) return at + 'it is still noted';
       const max = maxHp(partyHeroes()[0]), pct = num(/−(\d+)% HP/, say), n = num(/\+(\d+) stress/, say), light = num(/−(\d+) light/, say) || 0;
       if (shovel ? EXP.prov.shovel || paid.hp !== max || paid.stress || paid.torch !== torch : paid.hp !== max - Math.round(max * pct / 100) || paid.stress !== n || paid.torch !== torch - light || light !== Math.min(torch, B.light))
         return `${at}${paid.hp}/${max} HP, ${paid.stress} stress, light ${paid.torch}; ${say}`;

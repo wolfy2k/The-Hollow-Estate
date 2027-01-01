@@ -489,7 +489,7 @@ You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 - **Use a shovel**: one is used up, nothing else is lost. A tap on the heap does the same; without a shovel a tap does nothing, so nobody pays by mistake.
 - **Dig by hand**: every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light (a dead one has none to lose). The card says the price first.
 
-Either way one living hero, drawn at random, walks up and clears it, in four strokes with a shovel or eight by hand (`expedition.blocked.dig` ms each, after a fall of `expedition.blocked.fall` ms), then the party walks on by itself. The way stays clear. A saved game comes back to the choice.
+With a shovel one living hero, drawn at random, walks up and clears it in four strokes; by hand the whole party steps up and digs in turn, eight strokes (`expedition.blocked.dig` ms each, after a fall of `expedition.blocked.fall` ms), then the party walks on by itself. The way stays clear. A saved game comes back to the choice.
 
 Entering a new room also scouts each neighbour with `expedition.roomScoutChance`; both less in the dark (`darkScout`). There are no wandering foes: fights stand in rooms.
 
