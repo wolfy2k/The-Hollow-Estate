@@ -82,7 +82,8 @@ function exteriorRoomFlavor(r){
 function extStepTorch(){
  EXP.torch=clamp(EXP.torch-RI(...TUNE.exterior.torchStep)-(EXP.escort?EXP.escort.light:0),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
-   Tx('The lantern is fading. In the dark, signposts tell less and stress gathers on the way. Burn oil any time.'));
+   Tx('The lantern is fading. In the dark, signposts tell less, stress gathers, and the road brings more ambushes, slides and traps. '
+     +'Burn oil any time.'));
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  updateHUD();
 }
@@ -141,7 +142,7 @@ function enterRoadAmbush(leg){
  EXP.foeDepth=EXP.depth||0; // the stretch this leg walks (a leg into a camp still belongs to the stretch before it)
  enterRoomCombat({roadAmbush:true});
 }
-/* Forward-only exterior travel with at most 1 roadside event per leg (a curio, a snow slide, or the stretch's one ambush). */
+/* Forward-only exterior travel with at most 1 roadside event per leg (roadEvent). */
 async function moveExteriorTo(nextId){
  const s=scene();
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
@@ -154,16 +155,13 @@ async function moveExteriorTo(nextId){
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk(true);
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
  s.zoomT=1; s.focusXT=VW/2; SFX.leave(); updateHUD();
- // optional hidden roadside find, ambush or snow slide (the other fights stand on the signposts): one thing on a leg at most
- /** @type {RoadLeg['eventKind']|null} */ let eventKind=null;
- let curioName='';
- if(isAmbushLeg(EXP.map,to,EXP.map.rooms[EXP.room]))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg)
- else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).key; }
- else if(Math.random()<TUNE.expedition.blocked.chance)eventKind='blocked';
+ extStepTorch(); // the light of this very walk decides what it brings
+ const eventKind=roadEvent(EXP.map,to,EXP.map.rooms[EXP.room]),curioName=eventKind==='curio'?pick(EXT_CURIOS).key:'';
  const thing=eventKind==='blocked'?BLOCK_KEY:curioName; if(thing===BLOCK_KEY){ s.blockFall=1; s.blockOpen=0; }
- extStepTorch(); stageAhead(thing);
- if(!eventKind){
-  await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:true});
+ stageAhead(thing);
+ if(!eventKind||eventKind==='trap'){ // a trap springs as they walk: nothing to stop for
+  const walk=walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:true});
+  if(eventKind)await roadTrap(); await walk;
   await arriveExterior(nextId);
   return;
  }
@@ -178,6 +176,20 @@ async function moveExteriorTo(nextId){
  else if(eventKind==='blocked')startRoadBlock(EXP.roadLeg);
  else enterRoadAmbush(EXP.roadLeg);
 }
+/** Stakes under the snow, somewhere in the middle of the walk: a warning a breath before, then every hero is hurt (never killed). */
+async function roadTrap(){ const s=scene(),exp=EXP;
+ while(s.transit&&s.transit.p<.35)await gsleep(30);
+ if(EXP!==exp)return; const mid=()=>(partyPos(0).x+partyPos(partyHeroes().length-1).x)/2,top=()=>partyPos(0).y-L.sprite;
+ floater(mid(),top()-30,Tx('⚠ the snow gives underfoot…'),'#ffd76a',21); const warn=s.floaters.at(-1);
+ SFX.creak(); await gsleep(620); if(EXP!==exp)return;
+ s.floaters=s.floaters.filter(x=>x!==warn); // the warning has come true: its words make way
+ s.trapSpots=partyHeroes().map((_h,i)=>partyPos(i)); s.trapCam=s.camX; s.trapOnErrand=false; s.trapT=.9; s.recoilHero='all'; s.recoilT=.7;
+ SFX.trap(); flash('255,60,40',.3); shake(3.6);
+ partyHeroes().forEach((h,i)=>{ const hp=hurtHero(h,Math.round(maxHp(h)*TUNE.exterior.trapHp)),p=partyPos(i);
+  burst(p.x,p.y-22,12,'255,120,90',220,.6,3.4); if(hp>0)floater(p.x,p.y-L.sprite-12,Tx('−{hp} HP',{hp}),'#ff8a7a',26); });
+ floater(mid(),top()-62,Tx('TRAP!'),'#ff8a7a',30);
+ const say=Tx('Stakes under the snow, set for wolves. Every hero: −{pct}% HP.',{pct:Math.round(TUNE.exterior.trapHp*100)});
+ msgNote(say); expLog(say); updateHUD(); }
 /* Complete the second half of a road leg after resolving a roadside find or ambush. */
 async function resumeExteriorLeg(){
  const s=scene(),leg=EXP.roadLeg;

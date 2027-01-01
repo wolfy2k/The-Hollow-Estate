@@ -62,15 +62,17 @@ function boardLight(r){ return Math.max(torchBand(),r&&r.known||0); }
 /** The way the party has come since the last camp: rooms, oldest first. */
 function roadTrail(base,map=EXP.map){ const out=[]; let r=map.rooms[EXP.room];
  while(r&&(r.depth||0)>=base&&!out.includes(r)){ out.unshift(r); r=map.rooms[r.parent??-1]; } return out; }
-/** Is the road leg into `to` the stretch's one ambush? Never into or out of a crossroads with foes, into a turning or a camp. */
-function isAmbushLeg(map,to,from){ if(!to||to.turning||to.type==='battle'||to.type==='milestone'||(from&&from.type==='battle'))return false;
- const st=stretchOf(to.depth||0,map); map.ambush=map.ambush||{};
- if(map.ambush[st]===undefined)planAmbush(map,st,campDepthOf(st,map)+1);
- return map.ambush[st]===to.depth; }
-/** Roll the stretch's ambush (0 = none) over its crossroads from fromDepth on, with ambushChance. */
-function planAmbush(map,st,fromDepth){ const end=campDepthOf(st+1,map)-1;
- map.ambush[st]=fromDepth<=end&&Math.random()<TUNE.exterior.ambushChance?RI(fromDepth,end):0; }
-/** After fleeing a roadside ambush: it was a random event, not a board promise, so it is rolled anew from this leg on
-    (it can strike again, at the normal odds). Foes on a signpost board are never re-rolled: they keep their crossroads. */
-function rerollAmbush(map,depth){ if(depth<=0||campAtDepth(depth,map))return;
- map.ambush=map.ambush||{}; planAmbush(map,stretchOf(depth,map),depth); }
+/** What befalls the party between two crossroads, in the light of this walk (TUNE.exterior.events): one roll, one thing at most.
+    An ambush never beside foes on a signpost, into a turning or a camp, and once a stretch (map.ambush: the stop where a lured one
+    waits, -1 once it has struck); a trap never beside foes. What may not happen here leaves a quiet walk. */
+function roadEvent(map,to,from,band=torchBand()){ const E=TUNE.exterior.events,st=stretchOf(to.depth||0,map),A=map.ambush=map.ambush||{};
+ const foes=to.type==='battle'||from.type==='battle',calm=!foes&&!to.turning&&to.type!=='milestone';
+ if(calm&&A[st]>0&&A[st]===to.depth){ A[st]=-1; return 'ambush'; }
+ let u=Math.random();
+ for(const k of /** @type {RoadEvent[]} */(['ambush','curio','blocked','trap'])){ if((u-=E[k][band])>=0)continue;
+  if(k==='ambush'){ if(!calm||A[st])return null; A[st]=-1; }
+  return k==='trap'&&foes?null:k; }
+ return null; }
+/** After fleeing a roadside ambush: it was a random event, not a board promise, so the stretch may bring another at the normal
+    odds. Foes on a signpost board are never rolled again: they keep their crossroads. */
+function forgetAmbush(map,depth){ if(map.ambush)delete map.ambush[stretchOf(depth,map)]; }

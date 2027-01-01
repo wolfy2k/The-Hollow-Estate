@@ -48,6 +48,32 @@
     return (all > dark && dark === 2 && ways === EXP.map.adj[0].length) || `map: ${all} stops seen, ${dark} in the dark, ${ways} ways`;
   }
 
+  /** Between two crossroads: what the Light panel says is what comes; ambushes and traps keep their distance from foes; one ambush a stretch. */
+  async function eventCheck() {
+    await toExterior({}); const E = TUNE.exterior.events, calm = { type: 'empty', depth: 2 }, foes = { type: 'battle', depth: 2 }, n = 6000;
+    const count = (to, from, band, map = () => ({ ...EXP.map, ambush: {} })) => { const c = { none: 0, ambush: 0, curio: 0, blocked: 0, trap: 0 }; for (let i = 0; i < n; i++) c[DEV.roadEvent(map(), to, from, band) || 'none']++; return c; };
+    for (const band of [0, 1, 2, 3, 4]) { const c = count(calm, calm, band);
+      for (const k in E) if (Math.abs(c[k] / n - E[k][band]) > .02) return `light ${band}: ${k} ${c[k] / n}, not ${E[k][band]}`; }
+    for (const [to, from] of [[foes, calm], [calm, foes]]) { const c = count(to, from, 0); if (c.ambush || c.trap || !c.blocked || !c.curio) return 'beside foes: ' + JSON.stringify(c); }
+    for (const to of [{ ...calm, turning: true }, { ...calm, type: 'milestone' }]) if (count(to, calm, 0).ambush) return 'an ambush into a turning or a camp';
+    const once = { ...EXP.map, ambush: {} }, c = count(calm, calm, 0, () => once); if (c.ambush !== 1) return c.ambush + ' ambushes on one stretch';
+    forgetAmbush(once, 2); if (!count(calm, calm, 0, () => once).ambush) return 'after a flight no ambush can come';
+    const lured = { ...EXP.map, ambush: { [stretchOf(2)]: 2 } }; if (DEV.roadEvent(lured, calm, calm, 4) !== 'ambush' || lured.ambush[stretchOf(2)] !== -1) return 'the lured ambush did not wait there';
+    EXP.torch = 30; scene().lightOpen = true; updateHUD(); const say = $$('#minimap .lt-row').map(r => r.textContent); scene().lightOpen = false; updateHUD();
+    return say.length === 5 && [4, 3, 2, 1, 0].every((b, i) => Object.keys(E).every(k => !E[k][b] || say[i].includes(Math.round(E[k][b] * 100) + '%')) && /Trap/.test(say[i]) === E.trap[b] > 0) || 'the Light panel: ' + say.join(' | ');
+  }
+
+  /** A trap springs on the walk: every hero loses what the line says, nobody dies, no stress, and the party walks on by itself. */
+  async function trapCheck() {
+    await toExterior({ depth: '1' }); const s = scene(), id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], W = /** @type {any} */ (window), note = W.msgNote; s.speed = 8; r.type = 'empty'; r.cleared = true; r.turning = false;
+    partyHeroes().forEach((h, i) => { h.hp = i ? maxHp(h) : 1; h.stress = 0; }); EXP.torch = 100; let say = '', spots = 0;
+    W.msgNote = t => { say += t; spots = (s.trapSpots || []).length; return note(t); }; DEV.event = 'trap';
+    try { await moveExteriorTo(id); } finally { W.msgNote = note; DEV.event = null; }
+    const pct = +(/−(\d+)% HP/.exec(say) || [])[1], hs = partyHeroes(); if (pct !== Math.round(TUNE.exterior.trapHp * 100) || spots !== hs.length) return `${spots} patches of stakes; ${say}`;
+    if (EXP.room !== id || EXP.roadLeg) return 'the party did not walk on';
+    return hs.every((h, i) => !h.stress && h.hp === (i ? maxHp(h) - Math.round(maxHp(h) * pct / 100) : 1)) || 'HP and stress: ' + hs.map(h => h.hp + '/' + maxHp(h) + ' ' + h.stress);
+  }
+
   /** The map is painted while the party stands, so opening it costs next to nothing; a road not seen is not in the picture at all. */
   async function mapAheadCheck() {
     await toExterior({}); EXP.torch = 30; EXP.map.rooms.forEach(r => { r.known = 0; }); updateHUD(); roadMapAhead();
@@ -73,6 +99,8 @@
     await step('road: every stretch has a calm way, a shorter one with foes, turnings that come back; no two alike; old saves go on', shapeCheck);
     await step('road: the lantern shows the stretch ahead, less in less light, and the map keeps what was seen', sightCheck);
     await step('road: the map is painted ahead, opens at once and holds no way nobody has seen', mapAheadCheck);
+    await step('road: what befalls a walk follows the light as the Light panel says; ambushes and traps keep away from foes', eventCheck);
+    await step('road: a trap hurts every hero as it says, kills nobody, and the party walks on', trapCheck);
     await step('road: a stash always holds an heirloom, Hard foes two; a lean-to heals a little and lights nothing', turningCheck);
   }
   Object.assign(DEV, { roadChecks });

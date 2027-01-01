@@ -52,9 +52,10 @@ Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
 - **Camps**: pay that grows, rest by the fire, a start for the next trip, Ride home. · `expedition-camp` `scene-camp-gather` `scene-camp-art`; its pictures in ink `scene-ink`
 - **Ways home**: Ride home, Signal Flare, Retreat (costs gold), a wipe (all lost); a trip that turned back at once costs no week. · `expedition-camp` `expedition-finish`
 - **People** with one offer each: Gambler (the **wager**), Charcoal burner, Wounded traveller, Old messenger, Smuggler, Scribe, Hurdy-gurdy man, Woman with a hook, Barber-surgeon, Stray soldier. · `expedition-people` `expedition-wager` `scene-exterior-people`
-- **Finds**: 13 roadside curios, some gambles no item makes safe, and stashes; **ambushes**. · `expedition-curio` `expedition-errand` (one hero walks up to it), table `EXT_CURIOS` in `data-missions`
+- **Finds**: 13 roadside curios, some gambles no item makes safe, and stashes. · `expedition-curio` `expedition-errand` (one hero walks up to it), table `EXT_CURIOS` in `data-missions`
 - **Blocked ways**: a snow slide or rubble stops the party until one hero clears it with a shovel or all of them dig by hand, on the road and in every place. RULES 19 · `expedition-block` `scene-block`
 - **Regions**: from Camp 3 each stretch has its own foes. RULES 15
+- **On the way** between two crossroads, the more often the darker the lantern: finds, **ambushes**, snow slides, **traps** that hurt everybody; the Light panel shows the chances. RULES 15 · `roadEvent` in `expedition-paths`, `roadTrap` in `expedition-exterior`
 - **Light is knowledge**: five bands decide what signposts, doors, maps and foes' shadows tell; walking in the dark costs stress; a will-o'-the-wisp in Pitch Black. The Light panel (L) with **light alerts**. RULES 12 · `expedition-dark` `scene-lantern`
 - **Maps** (M): uncovered by the lantern on the road, floor plans in houses, prisons and the mine, the ridge on the Summit. · `expedition-map` `expedition-map-land` `expedition-map-plan`
 

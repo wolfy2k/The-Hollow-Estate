@@ -44,11 +44,15 @@ function lightNextText(){ const band=torchBand(); if(band===0)return Tx('The lan
  const a=Math.max(1,Math.ceil(lose/hi)),b=Math.max(1,Math.ceil(lose/lo));
  const unit=ext?Tx('crossroads'):summitOn()?Txn(b,'clearing','clearings'):Txn(b,'room','rooms');
  return Tx('{torchLabel} in about {x} {unit} (−{lo} to −{hi} light each)',{torchLabel:torchLabel(band-1),x:a===b?a:a+'–'+b,unit,lo,hi}); }
+/** What a walk between two crossroads may bring in this light (TUNE.exterior.events): name and chance; what cannot happen is left out. */
+function roadOddsHTML(band){ const E=TUNE.exterior.events;
+ const all=/** @type {[string,RoadEvent][]} */([[Tx('Find'),'curio'],[Tx('Ambush'),'ambush'],[Tx('Slide'),'blocked'],[Tx('Trap'),'trap']]);
+ return `<span class="lt-odds">${all.filter(([,k])=>E[k][band]>0).map(([n,k])=>`<span>${esc(n)} <b>${Math.round(E[k][band]*100)}%</b></span>`).join('')}</span>`; }
 /** The lantern panel: every light level with its effects (the current one marked), the next level, oil. */
 function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.torch;
  const rows=[4,3,2,1,0].map(b=>`<div class="lt-row${b===band?' cur':''}" data-band="${b}">
   <b class="lt-n">${lightGauge(b)}${torchLabel(b)}</b>
-  <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}</span></div>`).join('');
+  <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}</span>${ext?roadOddsHTML(b):''}</div>`).join('');
  const oil=`${Tx('Lantern Oil +{x} light',{x:T.oilGain})}${ext&&!T.oilOnRoad?` · ${Tx('burn it at a camp')}`:''} · ${
    Tx('{oil} in supplies',{oil:EXP.prov.oil})}`;
  const X=TUNE.exterior,fire=ext?
@@ -58,7 +62,8 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
  mm.innerHTML=`${uiHead(Tx('Lantern · {x}/100',{x:Math.round(EXP.torch)}),
    {x:'toggleLight',tip:Tx('Close')+kbd('(L)',' ')})}
   <p class="small map-intro">${
-    Tx('The less light, the less you can read of what lies ahead, and the more stress the party gathers on the way.')}</p>
+    Tx('The less light, the less you can read of what lies ahead, and the more stress the party gathers on the way.')}${
+    ext?' '+Tx('In percent: what may happen on each walk between two crossroads.'):''}</p>
   <div class="lt-ladder">${rows}</div>
   <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
   <p class="small lt-oil">${esc(fire)}</p>

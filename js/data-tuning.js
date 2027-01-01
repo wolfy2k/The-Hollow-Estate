@@ -104,7 +104,7 @@ const TUNE={
   board:1250, // ms the party is seen setting off for the carriage before the summary comes up (campBoard)
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
-  // rubble or a snow slide across the way to a new room, or between two crossroads (expedition-block.js): one hero clears it with a
+  // rubble or a snow slide across the way to a new room (on the road: exterior.events; expedition-block.js): one hero clears it with a
   // shovel; by hand all of them dig, and every hero
   // loses `hp` of max HP and takes `stress`, and the lantern loses `light`. fall, dig: ms it takes to come
   // down and ms of one stroke (4 with a shovel, 8 by hand)
@@ -255,7 +255,12 @@ const TUNE={
    sight:[0,0,0,2,4]        // how far the lantern shows the road, by light (0 = the next stops only; Pitch Black shows none)
   },
   // on the road a stash or curio pays findGoldMult of a loot roll's gold (it holds the heirlooms); a won fight pays the whole roll
-  roadCurioChance:.06, findGoldMult:.5,
+  findGoldMult:.5,
+  // what may befall the party between two crossroads, one thing a walk at most (roadEvent): the chance of each by the light of the
+  // walk, from Pitch Black to Radiant. An ambush: once a stretch; it and a trap never beside foes on a signpost. trapHp: share of max
+  // HP every hero loses in a trap, and no stress (a slide dug by hand costs that; stress ended too many calm trips, 2027-01-01)
+  events:{curio:[.1,.09,.08,.06,.06],ambush:[.1,.08,.06,.04,.04],blocked:[.12,.09,.07,.05,.05],trap:[.14,.1,.06,0,0]},
+  trapHp:.12,
   plainLenMul:1.4,         // an ordinary leg with no roadside find or ambush on it: a little longer
   quietCalm:[2,4],         // a Quiet Track eases this much stress from every hero (owner 2026-12-26, was 5-9)
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
@@ -304,8 +309,6 @@ const TUNE={
   summitCamp:22,          // ... and the Summit
   campGap:[5,7],           // crossroads from camp to camp by the calm way, rolled anew each run
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
-  // per stretch: chance of ONE roadside ambush on a leg (never into a camp, a turning or beside foes; it can miss the short way)
-  ambushChance:.2,
   fleeGoldDrop:.15, fleeGoldMin:25, fleeTorch:10,
   // a flight, on or off the road, drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
   retreatGoldKeep:.6, depthBonusHeirloomAt:5,

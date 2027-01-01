@@ -293,7 +293,7 @@ a meal you choose to eat 5 (a ration taken by hunger calms nobody); some curios 
 **Code:** `stressFelt` `stressRoad` `addStress` `applyStress` `skillStress` `checkResolve` `settleBreaks` `heartAttack` `passTurn` `skillImpact` `nextRound`
 
 ## 12. Light
-The lantern holds 0 to 100; every expedition begins with 100. **Light is knowledge** (owner, 2026-12): it decides what you see ahead and how much stress the way costs. It changes no damage, accuracy, crit or loot.
+The lantern holds 0 to 100; every expedition begins with 100. **Light is knowledge** (owner, 2026-12): it decides what you see ahead and how much stress the way costs. It changes no damage, accuracy, crit or loot. On the Mountain Road it also decides how often something befalls you between two crossroads (chapter 15).
 
 | Band | From | On the road you see | Inside a place, doors show | Scouting | A big attack's shadow | Stress a step | Stress a fight round |
 |---|---|---|---|---|---|---|---|
@@ -319,9 +319,9 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 
 **In practice:** about five crossroads take a full lantern to Dim, and the calm way to the next camp is `exterior.campGap` long. One oil a stretch keeps only the first stretch Bright; over a whole trip it takes two a stretch, with a rest at every camp (calculated over five stretches, 2026-12-31: with one oil the third stretch is below Bright at 83 % of its crossroads, with two at 2 %).
 
-**On screen:** the lantern beside the map is the gauge; the Light panel (key L) says what the band does now, can pour oil, and holds the light alerts (setting `lightAlerts`: a word when the light falls to a lower band).
+**On screen:** the lantern beside the map is the gauge; the Light panel (key L) says what the band does now, can pour oil, and holds the light alerts (setting `lightAlerts`: a word when the light falls to a lower band). On the road it also shows, for every band, the chance of a find, an ambush, a slide and a trap on each walk (`roadOddsHTML`).
 
-**Code:** `torchBand` `torchEffects` `extStepTorch` `corridorEvent` `pourOil` `restLightGain` `restLightAfter` `signVeil` `darkKind` `doorSight` `darkScout` `intentVeil` `strayTarget` `roadLook` `boardLight` `bossTurn`
+**Code:** `torchBand` `torchEffects` `extStepTorch` `corridorEvent` `pourOil` `restLightGain` `restLightAfter` `signVeil` `darkKind` `doorSight` `darkScout` `intentVeil` `strayTarget` `roadLook` `boardLight` `roadOddsHTML` `bossTurn`
 
 ## 13. Provisions
 Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs of each; `storeCap`), packed at the Road Gate. Prices and limits: `docs/RULES-TABLES.md`.
@@ -372,8 +372,13 @@ It does not know training, trinkets, quirks, the classes or the two additions to
 **Boards** say what stands there: ⚔ to ⚔⚔⚔ foes, a find, a person, a quiet track, a camp. How much is readable depends on light (chapter 12): from Bright up the Fit word for *your* party as it is now and the gold stand beside the swords, in Dim light only Weak foes, Foes or Hard foes. Swords are the size of the group: foes more or fewer (`exterior.threat.foesAdj`), their HP (`exterior.threat.hp`; `threatHpMul`), extra purses (`exterior.threat.bonusLoot`),
 and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` sure rolls for heirlooms (1 or 2 pieces each).
 
-**On the way** between two crossroads one of two things may happen: an **ambush**, at most one planned per stretch (`exterior.ambushChance`; never next to a signpost fight, into a turning or a camp; `planAmbush`, `isAmbushLeg`), or else a roadside find (`exterior.roadCurioChance`).
-An ambush is a normal group (⚔⚔) without extra purses. Where neither happens, a snow slide may lie across the road (`expedition.blocked.chance`; **a blocked way**, chapter 19).
+**On the way** between two crossroads at most one thing befalls the party, rolled once a walk in the light that walk leaves (`roadEvent`). The darker, the more often; the chances are the lists `exterior.events`, from Pitch Black up:
+- a roadside **find** (`curio`), one of the 13 curios;
+- an **ambush**: a normal group (⚔⚔) without extra purses. At most one a stretch (after fleeing it another may come, `forgetAmbush`), never next to a signpost fight, into a turning or a camp;
+- a **snow slide** across the road (`blocked`; a blocked way, chapter 19);
+- a **trap** (`roadTrap`), only below Bright and never next to a signpost fight: stakes under the snow, every hero loses `exterior.trapHp` of max HP. It never kills, costs no stress and does not stop the party; a warning stands over them a breath before.
+
+What may not happen on a walk leaves it quiet: nothing else comes instead.
 
 **A camp** (`campRecordArrival`), each time it is reached beyond the one you set out from: gold `exterior.campPay` + `exterior.campPayStep` × camp (`campPay`), saved in the purse of the trip; the record (`G.path.best`) gives `exterior.newBestCrests` crests more; an open wager and the old messenger are settled; a place at this camp is discovered.
 At a camp: rest once (chapter 17; not at the one you started from), eat, march on, go into a place, or **Ride home** by carriage with everything. The road's only free way home.
@@ -387,7 +392,7 @@ foes' HP × (`exterior.scale.hpBase` + `exterior.scale.hpPerCamp` × e), damage 
 **Who lives there** (`extComposition`): size and pool by camp from `exterior.comp`, never fewer than `exterior.foeMin` or more than `exterior.foeMax`. From Camp 3 on `exterior.regionShare` of them come from the region (`exterior.regions`): woods 3, bog 6, quarries 9, graves 12, wolf ridge 15, dead water 17, giants' steps 19, haunted pass 21, the heights 23.
 A heavy group (a revenant, about one time in three a knight, and two others) comes with the chance in the row, × the region's `heavy`, never on a ⚔ board. Nothing announces a region.
 
-**Code:** `layStretch` `crossWays` `addTurnings` `planAmbush` `isAmbushLeg` `rerollAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
+**Code:** `layStretch` `crossWays` `addTurnings` `roadEvent` `roadTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 
 ## 16. People and the wager
 **People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way among the foes: before, between or behind them (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices, and what the old messenger pays, grow with the road's gold and are rounded to 5 (`peoplePrice`).
@@ -485,7 +490,7 @@ You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 - else below `expedition.scoutMax`: **scouting** (new rooms only): the rooms next to it are seen;
 - else, with `expedition.blocked.chance` (new rooms only): the way is **blocked**, see below.
 
-**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; about once a trip. In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`); on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
+**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; on the road by the light (chapter 15; about two on a calm trip of five camps, one on the short ways). In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`); on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
 - **Use a shovel**: one is used up, nothing else is lost. A tap on the heap does the same; without a shovel a tap does nothing, so nobody pays by mistake.
 - **Dig by hand**: every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light (a dead one has none to lose). The card says the price first.
 
@@ -516,7 +521,7 @@ A stun lasts one turn, then `combat.dazedRounds` rounds of being dazed, when no 
 A hero's crit calms the party, a foe's frightens it (chapter 11).
 
 **Fleeing** (`fleeCombat`): not from bosses' and captors' rooms. It works with `TUNE.combat.fleeChance=0.65`, always the same.
-- Works: `combat.fleeStressOk` stress each; `exterior.fleeGoldDrop` of the carried gold, at least `exterior.fleeGoldMin`, stays behind (never more than you carry); `exterior.fleeTorch` light. An open wager is lost. You are back where you came from. The foes stay: the dead stay dead, the others keep their wounds but get back `combat.fledHeal` of their full HP, and a superior is still one (`foesKept`). An ambush is left behind, but another may come (`rerollAmbush`).
+- Works: `combat.fleeStressOk` stress each; `exterior.fleeGoldDrop` of the carried gold, at least `exterior.fleeGoldMin`, stays behind (never more than you carry); `exterior.fleeTorch` light. An open wager is lost. You are back where you came from. The foes stay: the dead stay dead, the others keep their wounds but get back `combat.fledHeal` of their full HP, and a superior is still one (`foesKept`). An ambush is left behind, but another may come (`forgetAmbush`).
 - Fails: the turn is lost, `combat.fleeStressFail` stress each.
 
 **Winning** (`combatVictory`, `victorySpoils`): −`expedition.victoryStressHeal` stress for all, XP to bring home (chapter 8), a purse of gold and, for fights on signposts of the road, small ones by the board's swords (chapter 15), heirlooms with `expedition.victoryHeirloomChance` (× `locations.heirloomMult` in places), a trinket with `expedition.victoryTrinketChance`. HP stay as they are, unless a superior was beaten (chapter 21).

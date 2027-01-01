@@ -41,6 +41,8 @@ function devBlock(){ if(!devStill())return; const to=EXP.map.adj[EXP.room].find(
  if(to==null){ toast('DEV · no new way leads on from here'); return; } devMenuClose(); scene().curioChoice=false;
  if(!isExterior()){ blockFalls(to); return; }
  EXP.roadLeg={from:EXP.room,to,branchIdx:1,splitP:.52,eventKind:'blocked',resolved:false}; startRoadBlock(EXP.roadLeg); }
+/** A trap of the road springs under the party where it stands. */
+function devTrap(){ if(!devRoadReady())return; devMenuClose(); roadTrap(); }
 /* ---------- finds and people ---------- */
 /** The next stop of the road becomes this, and the party arrives there. */
 async function devStop(what){ if(!devRoadReady())return null; const r=EXP.map.rooms[(EXP.map.adj[EXP.room]||[]).find(id=>
@@ -80,14 +82,14 @@ const devEndHTML=()=>devSec('End the expedition',[['Success','endOk'],['Failure 
 /** What can be met here: on the road or inside a place. */
 function devHereHTML(scr){ const finds=list=>list.map(c=>[c.n,'curio_'+c.key]);
  if(scr==='road')return devSec('Road',[['Travel to next camp','nextCamp'],['Next crossroads','step'],['Ambush now','ambush'],
-  ['Blocked way','block']])
+  ['Blocked way','block'],['Trap now','trap']])
   +devLightHTML()+devEndHTML()+devPart('Meet at the next stop',`<div class="dev-tiles">${Object.keys(PEOPLE).map(k=>devTile({pic:'p-'+k,
    label:PEOPLE[k].n,act:'devDo',a1:'meet_'+k,fit:true})).join('')}</div>`)+devSec('Find at the next stop',finds(EXT_CURIOS));
  const m=mission(),rooms=Object.keys(DEV_ROOMS).filter(devRoomLeft).map(k=>[DEV_ROOMS[k][0],'room_'+k]);
  return devSec('Go to the next…',rooms)+devSec('Quest',[...(bossObjective(m)?[]:[['Objective done','obj']]),['Reveal map','reveal'],
   ['Fight in this room','fight'],['Blocked way','block'],...(m.objective==='race'?[['Blizzard now','storm']]:[])])
   +devLightHTML()+devEndHTML()+devSec('Curio in this room',finds(curioTable(m))); }
-Object.assign(DEV_ACTS,{obj:devObjective, block:devBlock, storm:devBlizzard, foesGo:devFoesFight, omen:devOmen,
+Object.assign(DEV_ACTS,{obj:devObjective, block:devBlock, trap:devTrap, storm:devBlizzard, foesGo:devFoesFight, omen:devOmen,
  ...Object.fromEntries(DEV_LIGHTS.map(([,k,n])=>[k,()=>devSetLight(n)])),
  ...Object.fromEntries(Object.keys(DEV_ROOMS).map(k=>['room_'+k,()=>devRoom(k)])),
  ...Object.fromEntries(Object.keys(PEOPLE).map(k=>['meet_'+k,()=>devStop({type:'person',who:k})])),

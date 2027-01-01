@@ -26,6 +26,10 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2027-01-01 · **Co potká partu mezi dvěma rozcestími, řídí světlo** (`exterior.events`, `exterior.trapHp`): nálezy, přepady, závaly a nové pasti. Výprava o pěti campech, 300 her na políčko (dvě neopatrné party, jedna silná, doporučený balíček na Cestu), dosavadní hra → nová:
+  klidná cesta s 4 oleji: událostí 5,2 → 7,0, všech pět campů 47 % → 41–51 % (dvě měření, v mezích náhody); bez oleje 3,9 → 5,9 a 1 % → 1 %; kratší cesta s 4 oleji 3,2 → 3,0 a 76 % → 79 %. Zlato klidné cesty s olejem ~3 100, bez něj ~2 300.
+  Neopatrný hráč, 40 kampaní: Krakonoš padl 26 → 28×, týden 51 → 48, padlých 3 → 3. Samotné závaly (12 % na každé cestě) předtím srazily klidnou cestu se 4 oleji ze 73 % na 47–53 %.
+  Zkoušeno: past, která bere i 6 stresu, se závaly 12 % ve každém světle: 25 %. Past za 10 % nebo 15 % životů vychází stejně, oheň v campu skoro všechno vrátí; rozhoduje stres.
 - 2027-01-01 · **Společný balíček na 16 věcí, zavalené cesty, doporučený start, Before the Storm 9 mýtin místo 10, začátek se 490 g** (`shop.packSpace`, `shop.packs`, `expedition.blocked`, `locations.fit.advised`).
   Kampaně 60 týdnů, 48 na hráče, stejné seedy, předtím → teď: Krakonoš padl neopatrnému (start .55) v 33 → 32, silnému (.6) v 47 → 45; Steward 17–18 / 15–17 → 17–19 / 15–16, Perkmistr 31–33 / 28–29 → 34–36 / 30, Krakonoš 52–54 / 41–43 → 51–52 / 43; mrtvých na kampaň 4,6 / 1,9 → 3,6 / 2,5.
   Before the Storm: neopatrný 48–53 % → 70 %, silný 60–68 % → 60 % (beze změny). Lehkých bojů nepatrně víc (53–60 % → 59–61 %). Neopatrný na doporučeném startu .6: Krakonoš 28 ze 48.

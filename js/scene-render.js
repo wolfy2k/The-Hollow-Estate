@@ -133,7 +133,7 @@ function sceneTimers(s,dt){
  s.flash=Math.max(0,s.flash-dt*2.4);
  if(s.enterT<1){ const here=partyHeroes().every(h=>pressHere(CLASSES[h.cls].img)); // little light until they are painted
   s.enterT=Math.min(1,s.enterT+dt*(here?1.4:.3)); }
- if(s.trapT>0)s.trapT-=dt;
+ if(s.trapT>0&&(s.trapT-=dt)<=0)s.trapSpots=null;
  if(s.recoilT>0)s.recoilT-=dt;
 }
 /* Camera framing: stage-band focus, short-landscape fit, composition shift. Returns the effective zoom and focus. */

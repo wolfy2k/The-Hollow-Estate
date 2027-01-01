@@ -8,7 +8,7 @@
 - **The stretch** (owner 2026-12-25) replaced boards rolled one crossroads at a time: the whole way to the next camp is laid out at once and always ends there. A long calm way, a short way with foes.
   **The length of a way is its price**: every crossroads burns about the same light, and no way costs more than another. Do not add a separate price for a stop.
 - **Neither way may become the only answer.** Measured 2026-12-25 with a strong player: always calm = 4.2 camps, 2,050 g a week, 5 % of trips cut short, wagers lost; always short = 3.2, 3,060 g, 51 %; mixed = 3.6, 3,330 g, 35 %, and it wins most often. After changing a number of the stretch check both (`--boards=dodge`, `--boards=fight`).
-- One planned ambush a stretch at most (the hurdy-gurdy man can lure another), so that a stretch cannot always be walked without a fight. It was no promise of a board, so fleeing from it rolls it anew; foes on a signpost keep their crossroads.
+- One ambush a stretch at most (the hurdy-gurdy man can lure one), so that a stretch cannot always be walked without a fight. It was no promise of a board, so after fleeing from it another may come; foes on a signpost keep their crossroads.
 - **The camp number sets everything** and a run has an end (owner 2026-12-23): why, `docs/DESIGN-ECONOMY.md` 8.
 - **Fleeing has a real price** (owner 2026-12-20; it was too cheap).
 - **No free rerolls**: an idle trip passes no week, and the crossroads you left from is kept until it is walked.
@@ -25,6 +25,13 @@
 - Crossroads walked below Bright (measured 2026-12-25, oil poured under 50): 54 % for who always walks calm, 28 % mixed, 15 % the short way.
 - **A breaking point outside fights** counts as in a fight; the roll comes on arrival, before any rest.
 - The map draws the stretch as the winter country of the map village (`js/expedition-map-land.js`, owner 2026-12-25): light uncovers snow, road and camps, footprints are a turning, the party is its lantern. What nobody has seen is plain dark forest and is not even painted. The next camp is always a faint mark.
+
+## What the dark brings (owner 2027-01-01)
+- The calm way was too predictable: finds, ambushes, slides and the new traps now come the more often the darker the lantern, so the light is worth its oil. Light still changes no fight.
+- **Bright is a little calmer than before, the dark busier.** Danger grows faster than finds, so the dark reads as a threat; more finds alone did not make walking in the dark pay (simulated, also at four times as many).
+- An ambush is rolled on the walk. Before, it was planned at one stop of the stretch and half of them were missed because the party took the other way.
+- **A trap only wounds.** With stress as well it was a second slide dug by hand, and stress is what ends most calm trips: with slides and stress from traps a quarter of them climbed five camps, now about as many as before (numbers: `docs/BALANCE-DATA.md`).
+- The chances stand in the Light panel, for all bands, as numbers: the player decides about the oil there.
 
 ## How it is told
 - **Reward is the number, difficulty is in the camp's number.** One picture everywhere, the ladder (`ladderHTML`: the run's camps with their pay, ✓ reached, the next one glowing, +1 ◆ beyond the best): Road Gate, road map, Ride home?. Foe strength is never a multiplier or a number; the Fit word stands only where the player chooses by it.

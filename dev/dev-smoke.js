@@ -37,6 +37,7 @@
     const flt = raw === '1' || raw === 'all' || raw === 'true' ? '' : raw;
     /** @type {[string, boolean, string, number][]} */ const res = []; // name, passed, why not, ms
     let forceSuite = false; TUNE.expedition.blocked.chance = 0; // no slide stops a step by chance; blockedCheck (dev-same.js) asks for it
+    DEV.roadEvent = roadEvent; /** @type {any} */ (window).roadEvent = () => DEV.event; // nor does anything befall a walk of the road unless a step asks: DEV.event
     const step = async (name, fn) => {
       if (flt && !forceSuite && !name.toLowerCase().includes(flt)) return;
       if (flt && !forceSuite && !G) await toHub({});
@@ -103,13 +104,8 @@
     return report;
   }
 
-  /** These steps test walking, not fighting: cancel the stretch's planned roadside ambush on the way to room `id`. */
-  /** Walk to a crossroads with nothing met on the way: no planned ambush, no random roadside curio. */
-  async function plainWalk(id) { const T = TUNE.exterior, chance = T.roadCurioChance; noAmbush(id); T.roadCurioChance = 0;
-    try { await moveExteriorTo(id); } finally { T.roadCurioChance = chance; } }
-  function noAmbush(id) {
-    const m = EXP.map; m.ambush = m.ambush || {}; m.ambush[stretchOf(m.rooms[id].depth || 0, m)] = -1;
-  }
+  /** Walk to a crossroads of the road; kind: what befalls the party on the way (null: nothing, as in every step that does not ask). */
+  async function roadWalk(id, kind = null) { DEV.event = kind; try { await moveExteriorTo(id); } finally { DEV.event = null; } }
 
   async function smokeCampaign(step) {
     await step('boot: title screen', () => UI.screen === 'title' || 'screen=' + UI.screen);
@@ -586,7 +582,7 @@
         // the first wait after the arrival is that breath: press every door while it lasts
         W.gsleep = ms => { if (EXP.room === id && !EXP.combat && !tries) { tries++; if (!scene().busy) tries = 99;
           for (const n of EXP.map.adj[id]) { goWay(n); moveToRoom(n); } retreat(); } return real(ms); };
-        try { if (kind === 'road') await plainWalk(id); else await moveToRoom(id); } finally { W.gsleep = real; }
+        try { if (kind === 'road') await roadWalk(id); else await moveToRoom(id); } finally { W.gsleep = real; }
         if (tries !== 1) return `${kind}: ${tries ? 'the way was free to a tap' : 'no breath before the fight'}`;
         if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000)) return `${kind}: no fight, the party stands in room ${EXP.room} of ${id}`;
         if (EXP.room !== id || EXP.combat.roomId !== id) return kind + ': the fight is in another room';
@@ -615,8 +611,7 @@
       const startAdj = EXP.map.adj[0];
       if (!startAdj || startAdj.length < 2) return 'no branches';
       const tgt = EXP.map.rooms[startAdj[0]]; tgt.type = 'rest'; tgt.cleared = true;
-      const oldCurio = TUNE.exterior.roadCurioChance; TUNE.exterior.roadCurioChance = 0;
-      try { await moveToRoom(tgt.id); } finally { TUNE.exterior.roadCurioChance = oldCurio; }
+      await moveToRoom(tgt.id);
       if (EXP.depth !== 1 || EXP.room !== tgt.id) return 'depth/room=' + EXP.depth + '/' + EXP.room;
       if (EXP.map.adj[EXP.room].includes(0)) return 'backtracking edge exists';
       toggleMap(); const backBtn = document.querySelector('#minimap button[data-a1="0"]'); toggleMap();
@@ -645,15 +640,15 @@
       devDo('hireAll'); return !devMissing().length && G.roster.length > 11 || 'missing: ' + devMissing();
     });
     await step('exterior: a leg split by a find or an ambush: long halves, one landmark at a time', async () => {
-      const T = TUNE.exterior, chance = T.roadCurioChance;
+      const T = TUNE.exterior;
       const watch = async (walk) => { // the walk's transit, and the fade of what is left behind at its start and end
         const done = walk(); await waitFor(() => scene().transit, 4000); const tr = scene().transit, first = extPartFade({ ...tr, travelled: 0 });
         const seen = { from: tr.from, part: tr.part, dist: tr.dist, first, last: extPartFade({ ...tr, travelled: tr.dist }) }; await done; return seen; };
       const bad = (w, min) => !w.part || w.dist < min - 1 || w.first < 1 || w.last > 0;
       await toExterior({}); const min = VW * T.partMin[PORTRAIT ? 'port' : 'land'];
-      const id = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i], EXP.map.rooms[EXP.room])); if (id == null) return 'no plain leg';
+      const id = EXP.map.adj[EXP.room][0];
       EXP.map.rooms[id].type = 'rest'; EXP.map.rooms[id].cleared = true; const home = EXP.room;
-      T.roadCurioChance = 1; let a; try { a = await watch(() => moveExteriorTo(id)); } finally { T.roadCurioChance = chance; }
+      const a = await watch(() => roadWalk(id, 'curio'));
       if (bad(a, min) || a.from !== home) return 'crossroads to find: ' + JSON.stringify(a);
       const b = await watch(() => resumeExteriorLeg()); if (bad(b, min) || b.from == null) return 'find to crossroads: ' + JSON.stringify(b);
       const nx = EXP.map.adj[EXP.room][0]; EXP.map.rooms[nx].type = 'rest'; EXP.map.rooms[nx].cleared = true;
@@ -704,14 +699,13 @@
     await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
       await toExterior({});
       const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;
-      const oldCurio = TUNE.exterior.roadCurioChance, oldFlee = TUNE.combat.fleeChance;
-      TUNE.exterior.roadCurioChance = 0; TUNE.combat.fleeChance = 1;
+      const oldFlee = TUNE.combat.fleeChance; TUNE.combat.fleeChance = 1;
       try {
         await moveToRoom(tgt.id);
         if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000)) return 'no fight at the Foes crossroads';
         fleeCombat();
         if (!await waitFor(() => !EXP.combat && !scene().busy, 10000)) return 'flight did not finish';
-      } finally { TUNE.exterior.roadCurioChance = oldCurio; TUNE.combat.fleeChance = oldFlee; }
+      } finally { TUNE.combat.fleeChance = oldFlee; }
       if (EXP.room !== 0 || EXP.depth !== 0) return 'stayed past the foes: room/depth=' + EXP.room + '/' + EXP.depth;
       return (tgt.fled && tgt.fled.length > 0 && !tgt.cleared && EXP.map.adj[0].includes(tgt.id)) || 'foes did not keep the crossroads';
     });
@@ -824,13 +818,13 @@
           was = { way: g.way, at }; look(g); if (done(g)) return true; }
         return false; };
       s.speed = 2; try {
-        plainWalk(id);
+        roadWalk(id);
         const all = await watch(g => g.way === 'in' && g.lamp >= 1 && g.men.every(m => m.rest >= 1), g => g.men.forEach((m, i) => { if (m.stage === 3 && came[i] == null) came[i] = performance.now(); }));
         if (bad || !all) return bad || 'they never all stood round the fire: ' + now4();
         if (new Set(came).size < n - 1) return 'they arrive together: ' + came.map(Math.round);
         for (let i = 0; i < n; i++) { const p = campHeroPos(i, n), c = campPlace(i, n); if (Math.abs(p.x - partyPos(i).x - c.dx) > .5 || p.flip !== c.turned) return 'hero ' + (i + 1) + ' is not at his place'; }
-        await waitFor(() => !s.busy, 4000); const next = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i], r)); Object.assign(EXP.map.rooms[next], { type: 'rest', cleared: true });
-        plainWalk(next); const off = await watch(g => g.way === 'out' && g.men.every(m => m.u === 0), () => {});
+        await waitFor(() => !s.busy, 4000); const next = EXP.map.adj[EXP.room][0]; Object.assign(EXP.map.rooms[next], { type: 'rest', cleared: true });
+        roadWalk(next); const off = await watch(g => g.way === 'out' && g.men.every(m => m.u === 0), () => {});
         return bad || (off && !s.gather.lamp && s.gather.men.every(m => !m.turned)) || 'they never fell into line: ' + now4();
       } finally { s.speed = sp; await waitFor(() => !s.busy, 8000); }
     });
@@ -854,13 +848,13 @@
       await toExterior({ camp: '1' }); const room0 = EXP.room, id = EXP.map.adj[room0][0];
       EXP.gold = 120; askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
       if (!/Ride home\?/.test(html) || !/primary[^>]*>Stay at camp/.test(html)) return 'ride-home panel missing or Stay not primary';
-      await plainWalk(id);
+      await roadWalk(id);
       if ($('#modal-root .modal')) return 'a board at a camp asked';
       await waitFor(() => EXP.room === id, 8000);
       if (EXP.room !== id) return 'board at a camp did not walk';
       await toExterior({ depth: '1' });
       const id2 = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle');
-      await plainWalk(id2);
+      await roadWalk(id2);
       return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
     });
     await step('camps: a fresh start from a camp has nothing at stake (boards walk, Ride Home says so)', async () => {
@@ -868,7 +862,7 @@
       if (EXP.gold || extStepsWalked()) return 'not a fresh start';
       askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
       if (!/carry nothing/.test(html) || /\+0g/.test(html)) return 'ride home panel not adapted';
-      await plainWalk(id);
+      await roadWalk(id);
       if ($('#modal-root .modal')) return 'board asked with nothing at stake';
       await waitFor(() => EXP.room === id, 8000);
       return EXP.room === id || 'board did not walk';
@@ -883,15 +877,14 @@
       gotoEmbark(); await sleep(60); UI.startCamp = 1; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !EXP.over && !scene().busy, 10000); hideGuide(); scene().enterT = 1;
       if (boards() !== first) return 'signpost rerolled: ' + first + ' vs ' + boards();
-      const id = EXP.map.adj[EXP.room][0]; await plainWalk(id); await waitFor(() => EXP.room === id, 8000);
+      const id = EXP.map.adj[EXP.room][0]; await roadWalk(id); await waitFor(() => EXP.room === id, 8000);
       return (!(G.path.depart || {})[1] && EXP.departed) || 'marching out did not spend the kept signpost';
     });
     await step('camps: a one-step march and retreat with no fight or spoils passes no week and keeps the signpost', async () => {
       await toExterior({ start: '1' });
       const week = G.week, key = JSON.stringify(EXP.map.rooms.map(r => r.type + r.roadName));
-      const id = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle'); noAmbush(id);
-      const chance = TUNE.exterior.roadCurioChance; TUNE.exterior.roadCurioChance = 0; // no hidden find mid-leg either
-      try { await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000); } finally { TUNE.exterior.roadCurioChance = chance; }
+      const id = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle');
+      await roadWalk(id); await waitFor(() => EXP.room === id, 8000);
       retreat(); await waitFor(() => EXP.over, 6000);
       if (!/Turned back/.test($('#summary').innerHTML) || G.week !== week) return 'one-step retreat passed a week ' + week + ' -> ' + G.week;
       const back = (G.path.depart || {})[1];

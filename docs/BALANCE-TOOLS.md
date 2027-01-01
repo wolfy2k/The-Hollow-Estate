@@ -54,7 +54,7 @@ the end (40 rounds = a stalemate, counted as lost). Not modelled: the light chan
 
 ## `npm run sim -- runs`
 One Mountain Road run per sample through the game's own road flow: `startExpedition`, the stretch to the next camp from `js/expedition-paths.js` (the real
-ways: long and calm or short with foes, turnings with a stash or a lean-to, `TUNE.exterior.paths`; `ambushChance`), the people by the road, road curios, `extStepTorch`, fights, the camp's `restAtCamp` (`TUNE.expedition.restHp` / `restHeal` / `restStressHeal`, the light floor), `eatFood`,
+ways: long and calm or short with foes, turnings with a stash or a lean-to, `TUNE.exterior.paths`), what befalls a walk by the light (`roadEvent`), the people by the road, road curios, `extStepTorch`, fights, the camp's `restAtCamp` (`TUNE.expedition.restHp` / `restHeal` / `restStressHeal`, the light floor), `eatFood`,
 `useOil`, `retreat`, `extractAtMilestone`, `finishExpedition`. Flags: `--party`, `--from=0,10` (start camp), `--n=40` runs per row,
 `--pack=food:4,oil:6,...` (clipped to pack limits as on the embark screen), `--detail` (per camp: heroes alive, HP, highest stress, light
 after camp care). The road policy:

@@ -142,7 +142,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene(),exp=EXP;
   SFX.run(-.4); await partyFlees(); if(EXP!==exp)return;
   if(replaying())return replayDone(); recEnd('fled');
   if(wasRoad){
-   if(EXP.roadLeg){ EXP.room=EXP.roadLeg.from; rerollAmbush(EXP.map,EXP.map.rooms[EXP.roadLeg.to].depth||0); }
+   if(EXP.roadLeg){ EXP.room=EXP.roadLeg.from; forgetAmbush(EXP.map,EXP.map.rooms[EXP.roadLeg.to].depth||0); }
    EXP.roadLeg=null; s.extRoadObj=null; s.extCurve=0;
   }else{
    const room=EXP.map.rooms[C.roomId];

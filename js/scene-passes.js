@@ -26,7 +26,8 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(isExterior())extCampPartyFire(ctx,t,s);
  // trap spikes
  if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,at=s.trapOnErrand?errandFootNow(s):null;
-  drawTrapSpikes(ctx,at?at.x:s.trapX,at?at.y:(s.trapY||FLOOR),p,s.trapT); }
+  if(s.trapSpots)for(const q of s.trapSpots)drawTrapSpikes(ctx,q.x-(s.camX-s.trapCam),q.y,p,s.trapT); // the road passes on under them
+  else drawTrapSpikes(ctx,at?at.x:s.trapX,at?at.y:(s.trapY||FLOOR),p,s.trapT); }
 }
 /** Iron spikes bursting through the snow: a dark split in the ground, staggered shaded spikes, flung ice and a red flash ring. */
 function drawTrapSpikes(ctx,tx,ty,p,left){
@@ -144,7 +145,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
   const legs=g&&!turned&&!man&&!mine&&s.facing<0?{...g,d:g.D-g.d}:g; // facing on, he steps backwards
   const pose=standPose(an,h,t,s,g,cx)||(legs&&A?walkPose(an,A,legs,mine||g.alone?0:i):null);
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
-  if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
+  if((s.recoilHero===h.id||s.recoilHero==='all')&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   show.push([x,pos.y,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
    {flip:turned||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id,over:order({p})>lampOrd}]);
   // (no floor ring while walking: in a fight a ring means "acting / targetable")

@@ -247,7 +247,9 @@ function helpLight(){ return [
      +'Dim: only the next signpost, without your chances against the foes or what it pays, '
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
      +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
-     +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. '
+     +'may lead you astray, +{x3} per crossroads or room. The darker the road, the more often something waits between two crossroads: an '
+     +'ambush, a snow slide, a trap, now and then a find; tap the lantern to see the chances. '
+     +'Lantern oil restores {oilGain} and can be burned anywhere. '
      +'Resting by a camp fire adds {restTorchGain}, or brings the lantern up to {restTorchFloor} (still Dim); a lean-to gives no light.',
      {x:stressRoad(TUNE.torch.walkStress[2]),roundStressLow:stressRoad(TUNE.torch.roundStressLow),x2:stressRoad(TUNE.torch.walkStress[1]),x3:stressRoad(TUNE.torch.walkStress[0]),oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,restTorchGain:TUNE.exterior.restTorchGain,
       far:TUNE.exterior.paths.sight[4],near:TUNE.exterior.paths.sight[3]})]; }
