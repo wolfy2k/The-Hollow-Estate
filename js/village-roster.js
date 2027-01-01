@@ -75,19 +75,18 @@ function rosterBack(){ SFX.click(); UI.rosOpen=false; UI.heroAsk=UI.trkPick=null
 /** The previous (-1) or next (+1) hero in the list's order, wrapping around. */
 function heroStep(d){ const s=rosterSorted(),i=s.findIndex(h=>h.id===UI.selHero); if(s.length<2)return;
  heroDetail(s[(i+(+d||1)+s.length)%s.length].id,'step'); }
-/* Left / right arrow keys step through the heroes while the Roster is open (or the pages of the Archive,
-   the arrivals of the Stagecoach). */
+/* Left / right arrow keys step through the heroes while the Roster, expedition hero view, Archive or Stagecoach is open. */
 document.addEventListener('keydown',e=>{ if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||!$('#modal-root .ros-detail'))return;
  const t=/** @type {any} */(e.target); if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
  e.preventDefault(); const d=e.key==='ArrowLeft'?-1:1;
- ($('#modal-root .arch')?archiveStep:$('#modal-root .coach')?coachStep:heroStep)(d); });
-/** The level block: XP towards the next level and what it gives; once enough XP is in, the Level up button. */
-function heroLevelHTML(h){ const p=xpProgress(h);
+ ($('#modal-root .exp-hero')?expHeroStep:$('#modal-root .arch')?archiveStep:$('#modal-root .coach')?coachStep:heroStep)(d); });
+/** The level block: XP towards the next level and what it gives; once enough XP is in, the Level up button. ro: read-only view. */
+function heroLevelHTML(h,ro=false){ const p=xpProgress(h);
  if(!p)return `<div class="hp-lvl max"><div class="hp-lvl-top"><b>★ ${
    Tx('Level {level}',{level:shownLevel(h)})}</b>${levelBars(shownLevel(h),maxHeroLevel()+1)}
   <span class="small">${Tx('Max level')}</span></div></div>`;
  const ready=levelReady(h),why=levelUpWhy(h),next=h.level+2;
- const btn=ready?uiBtn({label:Tx('Level up'),act:'levelUpHero',a1:h.id,size:'sm',tone:'primary',disabled:!!why,
+ const btn=!ro&&ready?uiBtn({label:Tx('Level up'),act:'levelUpHero',a1:h.id,size:'sm',tone:'primary',disabled:!!why,
   aria:Tx('Raise {h} to Level {next}',{...heroTF(h),next})}):'';
  const title=ready?Tx('Ready for Level {next}',{next}):Tx('Level {level}',{level:shownLevel(h)});
  const note=`${ready?'':`${Tx('At Level {next}:',{next})} `}${levelUpPreview(h).join(' · ')}`
@@ -97,13 +96,13 @@ function heroLevelHTML(h){ const p=xpProgress(h);
   <span class="pg-bar xp" role="img" aria-label="${
     Tx('{have} of {need} XP',{have:p.have,need:p.need})}"><i style="width:${Math.round(p.have/p.need*100)}%"></i></span>
   <span class="small">${Tx('{have}/{need} XP',{have:p.have,need:p.need})}</span>${btn}</div>
-  <span class="small hp-lvl-next">${note}${ready&&why?` · ${why}`:''}</span></div>`; }
+  <span class="small hp-lvl-next">${note}${!ro&&ready&&why?` · ${why}`:''}</span></div>`; }
 /** The head of a hero's page: the figure, the name and the state. n: how many there are to step through (`step`); `back`, `all`: the way
- *  back to their list on a phone; `more`: lines under the class. */
+ *  back to their list on a phone (omit when there is no list); `more`: lines under the class. */
 function heroHeadHTML(h,n,{step='heroStep',back='rosterBack',all=Tx('All heroes'),more=''}={}){ const c=CLASSES[h.cls];
  const nav=n>1?rosArrows(step,heroSays()):'';
- return `<div class="hp-head">${uiBtn({label:`‹ ${all}`,act:back,flat:true,cls:'ros-back',
-   aria:Tx('Back to the list')})}${nav}
+ const backBtn=back?uiBtn({label:`‹ ${all}`,act:back,flat:true,cls:'ros-back',aria:Tx('Back to the list')}):'';
+ return `<div class="hp-head">${backBtn}${nav}
    ${heroFigHTML(h)}<div class="hp-name"><h3>${esc(h.name)}</h3>
    <span class="hp-cls">${c.name}<span class="hp-dot"> · </span><span class="hp-lv">${
      Tx('Level {level} {levelBars}',{level:shownLevel(h),levelBars:levelBars(shownLevel(h),maxHeroLevel()+1)})}</span></span></div>
@@ -148,7 +147,7 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
  if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing skills of this hero restore this much more')));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
 /** Gear & training, read-only: level bars and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
-function heroGearHTML(h){ const st=heroStats(h);
+function heroGearHTML(h,ro=false){ const st=heroStats(h);
  const adds={weapon:z=>{ const d=hitRange(st),d0=hitRange(z); return Tx('+{x}–{x2} damage',{x:d[0]-d0[0],x2:d[1]-d0[1]}); },
   armor:z=>`${Tx('+{x} HP',{x:st.maxHp-z.maxHp})} · ${Tx('+{x} dodge',{x:st.dodge-z.dodge})} · ${
     Tx('+{x}% protection',{x:st.prot-z.prot})}`,
@@ -159,8 +158,8 @@ function heroGearHTML(h){ const st=heroStats(h);
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):Tx('Not upgraded yet')}</span></div>`; };
  const where=b=>{ const v=vBuildOf(b); return villageHouses()[b]?uiBtn({label:`${v.n} ›`,act:'hubTab',a1:b,size:'sm'})
   :`<span class="small">${Tx('{v} not built',{v:v.n})}</span>`; };
- return `<h3 class="cz hp-h">${Tx('Gear & training')}</h3><div class="hp-gear">${Object.keys(HERO_UP).map(row).join('')}</div>
-  <div class="hp-where"><span class="small">${Tx('Upgraded at')}</span>${where('smith')}${where('guild')}</div>`; }
+ return `<h3 class="cz hp-h">${Tx('Gear & training')}</h3><div class="hp-gear">${Object.keys(HERO_UP).map(row).join('')}</div>${
+  ro?'':`<div class="hp-where"><span class="small">${Tx('Upgraded at')}</span>${where('smith')}${where('guild')}</div>`}`; }
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${
@@ -169,4 +168,27 @@ function heroDismissHTML(h){ const c=dismissCost(h);
   ${uiBtn({size:'sm',label:Tx('Keep'),act:'dismissNo',a1:h.id})}
   ${uiBtn({label:`${Tx('Dismiss')} · ${gFmt(c)}`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}</div>`
   :`<div class="hp-foot">${uiBtn({label:Tx('Dismiss hero'),act:'dismissHero',a1:h.id,size:'sm',tone:'danger',disabled:!!h.work})}</div>`; }
-registerFns({heroDetail, heroStep, rosterBack});
+/** Living party heroes in expedition order, for stepping through them in the read-only hero view. */
+function expHeroParty(){ if(!EXP)return [];
+ return EXP.combat?EXP.combat.heroes.filter(u=>!u.dead&&u.hero).map(u=>u.hero):partyHeroes(); }
+/** Read-only hero view opened from a nameplate during an expedition (exploration or combat). */
+function expHeroOpen(id,from=''){ const party=expHeroParty(),h=party.find(x=>x.id===id)||party[0]; if(!h)return;
+ const old=$('#modal-root .exp-hero'),same=!!old&&old.dataset.hero===h.id;
+ if(from!=='again'){ SFX.click(); UI.skillAt=undefined; }
+ UI.expHero=h.id;
+ const u=EXP&&EXP.combat&&EXP.combat.heroes.find(x=>x.hero&&x.hero.id===h.id);
+ const view=u?{...h,hp:Math.max(0,Math.round(u.hp))}:h;
+ const detail=`${heroHeadHTML(view,party.length,{step:'expHeroStep',back:''})}${heroLevelHTML(view,true)}${
+  heroStatsHTML(view)}${heroKitHTML(view,true)}${heroGearHTML(view,true)}${heroTrinketsHTML(view,true)}`;
+ modal(`<div class="exp-hero${same?'':' ros-anim'}" data-hero="${h.id}">
+  ${uiHead(Tx('Hero'))}
+  <section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${detail}</section>
+  ${uiFoot([{label:Tx('Close'),act:'closeModal',tone:'primary'}],
+    {cls:'foot-up',info:party.length>1?`<span>${rosArrows('expHeroStep',heroSays())}</span>`:''})}</div>`);
+ const m=$('#modal-root .modal'); if(m&&!same)m.scrollTop=0;
+ const i=party.indexOf(h),n=party.length;
+ heroFigure(h,n>1?[party[(i+1)%n],party[(i+n-1)%n]]:[]); }
+/** Step to the previous (-1) or next (+1) party hero in the expedition read-only view. */
+function expHeroStep(d){ const party=expHeroParty(),i=party.findIndex(h=>h.id===UI.expHero); if(party.length<2)return;
+ expHeroOpen(party[(i+(+d||1)+party.length)%party.length].id,'step'); }
+registerFns({heroDetail, heroStep, rosterBack, expHeroStep});

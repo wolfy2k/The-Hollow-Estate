@@ -19,21 +19,25 @@ const RETREAT_TIP=Tx('Retreat (top right) works between fights. On the road, it 
   {pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)});
 function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||lookDrag(e))return;
  const p=toVirtual(cv,e.clientX,e.clientY),armed=s.hoverObj;
- s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false; s.hoverOnward=hitOnward(p);
+ s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverPlate=null; s.hoverObj=false; s.hoverOnward=hitOnward(p);
  if(!EXP.combat){ const onObj=s.objectRect&&p.x>=s.objectRect.x&&p.x<=s.objectRect.x+s.objectRect.w&&p.y>=s.objectRect.y&&p.y<=s.objectRect.y+s.objectRect.h;
   // a finger arms the object by its first tap, never by sliding
   s.hoverObj=s.curioChoice&&e.pointerType==='touch'?armed:!!onObj&&!s.hoverOnward;
-  const d=onObj?null:s.doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h);
+  const pl=!onObj&&!s.hoverOnward&&!s.busy?hitHeroPlate(p):null;
+  if(pl)s.hoverPlate=pl;
+  const d=onObj||pl?null:s.doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h);
   if(d){ s.hoverDoor=d.id; if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); }
-  cv.style.cursor=d||onObj||s.hoverOnward?'pointer':'default'; }
+  cv.style.cursor=d||onObj||pl||s.hoverOnward?'pointer':'default'; }
  else { const C=EXP.combat,targeting=C.phase==='player'&&C.selSkill!=null;
-  const u=pickUnit(p,targeting?validTargets(activeUnit(),curSkill()):allUnits());
+  const pl=!targeting&&C.phase!=='anim'?hitHeroPlate(p):null;
+  if(pl)s.hoverPlate=pl;
+  const u=pl?null:pickUnit(p,targeting?validTargets(activeUnit(),curSkill()):allUnits());
   if(u)s.hoverUid=u.uid;
-  cv.style.cursor=u&&(targeting||C.phase==='player')?'pointer':'default';
+  cv.style.cursor=pl||(u&&(targeting||C.phase==='player'))?'pointer':'default';
   if(targeting)renderPreview(); } }
 /** A lifted finger points at nothing: whatever it lit goes out (a mouse still rests there; an object the first tap armed stays so). */
 function canvasLetGo(e){ const s=scene(); if(e.pointerType!=='touch')return;
- s.hoverDoor=null; s.hoverUid=null; s.hoverOnward=false; if(!s.curioChoice)s.hoverObj=false; }
+ s.hoverDoor=null; s.hoverUid=null; s.hoverPlate=null; s.hoverOnward=false; if(!s.curioChoice)s.hoverObj=false; }
 /* A window the stage opens (a place's sign, the carriage) stands there before the browser sends the click of that same tap, and a touch
    click goes to whatever lies under the finger by then: the new window, which it would close or press. So a click whose press began
    on the stage reaches nothing else (a mouse click stays on the stage by itself; keyboard and scripted clicks have detail 0). */
@@ -56,16 +60,23 @@ function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended||z
   if(msgHolding()&&msgSkip())return; // paused in msgHold(): this tap ends the event without skipping what follows
   hurryTap(s); return; }
  try{ cv.setPointerCapture(e.pointerId); }catch(err){} // a release outside the canvas still arrives here
- let unit=null;
+ let unit=null,plate=null;
  if(EXP.combat){ const C=EXP.combat,targeting=C.phase==='player'&&C.selSkill!=null;
-  unit=pickUnit(p,targeting?validTargets(activeUnit(),curSkill()):allUnits());
+  plate=!targeting?hitHeroPlate(p):null;
+  unit=plate?null:pickUnit(p,targeting?validTargets(activeUnit(),curSkill()):allUnits());
   if(targeting&&unit){ s.hoverUid=unit.uid; s.selTargetUid=unit.uid; renderPreview(); } } // show the hit/crit preview while held
+ else plate=hitHeroPlate(p);
  if(s.curioChoice&&!hitObject(p))s.hoverObj=false; // tapping elsewhere disarms the object
- s.press={x:p.x,y:p.y,uid:unit?unit.uid:null,door:hitDoor(p),obj:hitObject(p),onward:hitOnward(p)}; }
+ s.press={x:p.x,y:p.y,uid:unit?unit.uid:null,plate,door:hitDoor(p),obj:hitObject(p),onward:hitOnward(p)}; }
 /** The "Continue road" marker beside a roadside find (drawn whenever the find stands on the road and the party is idle). */
 function hitOnward(p){ const s=scene(),o=s.busy?null:s.onwardRect; return !!o&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h; }
 function hitObject(p){ const o=scene().objectRect; return !!o&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h; }
 function hitDoor(p){ const d=scene().doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h); return d?d.id:null; }
+/** A hero's nameplate above their head (exploration or combat): returns the hero id, or null. */
+function hitHeroPlate(p){ const s=scene(); if(s.busy)return null;
+ if(EXP.combat){ for(const u of EXP.combat.heroes){ if(u.dead||!u.hero||!u._plate||!(u.plateA>.02))continue;
+  const r=u._plate; if(p.x>=r.x-r.w/2&&p.x<=r.x+r.w/2&&p.y>=r.top&&p.y<=r.bot)return u.hero.id; } return null; }
+ for(const r of s.heroPlates||[]){ if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)return r.id; } return null; }
 /** The browser took the touch over (a long slide): as if the finger had slid off, so the target it had marked is let go too. */
 function onCanvasCancel(e){ const s=scene(),pr=s.press; s.press=null; canvasLetGo(e); if(!EXP||!EXP.combat)return;
  if(pr&&pr.uid&&s.selTargetUid===pr.uid)s.selTargetUid=null; renderPreview(); }
@@ -78,6 +89,7 @@ function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=n
    if(u){ useSkillOn(u); return; }
    if(pr.uid){ s.hoverUid=null; s.selTargetUid=null; renderPreview(); return; } // slid off the target: cancel, keep the skill
    C.selSkill=null; s.selTargetUid=null; hint(''); updateHUD(); return; }
+  if(pr.plate&&hitHeroPlate(p)===pr.plate){ expHeroOpen(pr.plate); return; }
   const u=pickUnit(p,allUnits());
   if(u&&u.uid===pr.uid)unitInfo(u);
   return; }
@@ -88,6 +100,7 @@ function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=n
    if(s.hoverObj){ const c=activeCurio(); resolveCurio(!!(c&&c.item&&(EXP.prov[c.item]||0)>0)); return; } // mouse: label said "Click · Use"
    s.hoverObj=true; msgNote(Tx('Tap the object again to confirm, or choose below')); SFX.click(); return; } // touch: first tap arms it
   approachObject(); return; }
+ if(pr.plate&&hitHeroPlate(p)===pr.plate){ expHeroOpen(pr.plate); return; }
  const id=hitDoor(p);
  if(id!=null&&!pr.obj&&id===pr.door){ if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); moveToRoom(id); } }
 function expeditionKey(e){ if(UI.screen!=='expedition'||!EXP)return;

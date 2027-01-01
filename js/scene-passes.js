@@ -151,14 +151,16 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
   if(s.explorePlateA*(man?man.rest:1)>.02&&!moving)plates.push({x:pos.x,headY:pos.y-sprH,
-   label:h.name.split(' ')[0],
-   unit:{side:'hero',hero:h,hp:h.hp,dispHp:h.hp,maxHp:maxHp(h)},
+   label:h.name.split(' ')[0],unit:{side:'hero',hero:h,hp:h.hp,dispHp:h.hp,maxHp:maxHp(h)},
    chips:statusChips({side:'hero',hero:h,dots:{},buffs:[],stun:false,mark:0}),
-   alpha:s.explorePlateA*(man?man.rest:1)});
+   accent:s.hoverPlate===h.id?'rgba(232,163,61,.85)':null,alpha:s.explorePlateA*(man?man.rest:1)});
  });
  // equals together: the ground under all, the figures (lantern at its bearer's layer), the plates
- drawSprites(ctx,show,()=>exploreLantern(ctx,t,s)); for(const p of plates)drawPlate(ctx,p);
+ drawSprites(ctx,show,()=>exploreLantern(ctx,t,s)); explorePlates(ctx,s,plates);
 }
+/** Draw exploration hero nameplates and cache their hit boxes on scene.heroPlates. */
+function explorePlates(ctx,s,plates){ s.heroPlates=[];
+ for(const p of plates){ const r=drawPlate(ctx,p); s.heroPlates.push({id:p.unit.hero.id,x:r.x-r.w/2,y:r.top,w:r.w,h:r.bot-r.top}); } }
 /** The walk of the hero of rank i: those behind set off a little later (.15 of a step each) and stand still until then: by is how far
  *  each stays behind the row (px), made up for on the way. After a fight the ranks close up, so they have a little further to go. */
 function rankGait(g,i){ if(!g||g.alone)return g||null; const D=g.D+(g.gap||0)*i,off=Math.min(i*.15*gaitStepPx(),D*.4),at=g.d/g.D*D;

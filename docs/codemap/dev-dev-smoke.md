@@ -1,2 +1,2 @@
-# dev/dev-smoke.js · 2100 lines
+# dev/dev-smoke.js · 2121 lines
 scripted smoke suite (?smoke=1).

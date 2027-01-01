@@ -28,7 +28,8 @@ const heroFigAhead=h=>pressAhead(CLASSES[h.cls].img,()=>pressFH(heroFigAsk(),tru
 function heroFigReady(src){ const P=PAINTERS[src]; if(!P||!PGL.gl)return false; const J=PATLAS.get(pressName(src));
  return !!J&&!!J.t&&J.k>=Math.min(1,pressFH(heroFigAsk(),true)*1.1/P.F.h)*.85; }
 /** Draw the hero as he stands now. False: this is how he stays (nothing moves here, or he is gone). */
-function heroFigDraw(){ const {cv,id,an}=HFIG,h=anyHero(id); if(!cv||!cv.isConnected||!h||UI.screen!=='hub')return false;
+function heroFigDraw(){ const {cv,id,an}=HFIG,h=anyHero(id);
+ if(!cv||!cv.isConnected||!h||(UI.screen!=='hub'&&UI.screen!=='expedition'))return false;
  const B=heroFigBox(),k=cv.width/B.w,src=CLASSES[h.cls].img,ready=heroFigReady(src),g=cv.getContext('2d'); let more=true;
  const o=/** @type {any} */({slot:'page:'+src,rimDX:7,rimDY:0,grounded:true});
  if(ready){ o.pose=heroPose(an,h.cls,performance.now()/1000,{dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction}); more=!!o.pose;
