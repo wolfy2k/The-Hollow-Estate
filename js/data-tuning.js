@@ -141,7 +141,8 @@ const TUNE={
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
   roundBanner:450, win:2300, winSpoils:800, // the party takes in a won fight; its spoils are told as the weapons go up
   turnEnd:240,
-  quick:2, // Quick fights (Settings): a fight plays this many times as fast; messages keep their reading time
+  quick:2, // Quick fights (Settings): a fight and its messages go this many times as fast,
+  quickRead:1200, // but a message stays at least this long
   fleeRun:1350, fleeDark:420, fleeBreath:1300, fleeFail:950, // a flight: the run, the dark after it, a breath; one that fails is only told
   freed:{back:480,gate:750,slow:1.9,read:5200,rest:900}, // a rescue: he steps back, the gate swings, he comes slower than a march (times),
   // his name is read, a breath before the summary

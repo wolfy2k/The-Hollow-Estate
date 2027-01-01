@@ -1488,17 +1488,18 @@
       if (asked.length !== 1 || updating || !$('#modal-root .set-list')) return 'asked ' + asked.length + ', still updating: ' + updating;
       const said = $('#toast').textContent; closeModal(); return /server/.test(said) || 'said: ' + said;
     });
-    await step('settings: Quick fights speeds up a fight, not its messages, the way or a replay', async () => {
+    await step('settings: Quick fights speeds up a fight and its messages, not the way or a replay', async () => {
       await toCombat({ enemies: 'servant,servant' }); const s = scene(), base = s.speed, was = settings().quick;
-      const read = () => { msgReset(); showEvent('x'); const e = MSG.events[0].ms; msgLine('y'); return [e, MSG.line.ms].join(); };
+      const read = () => { msgReset(); showEvent('x'); const e = MSG.events[0].ms; msgLine('y'); const l = MSG.line.ms; msgReset(); showEvent('z', '', { ms: TUNE.ms.refuseHold }); return [e, l, MSG.events[0].ms].map(x => Math.round(x * s.speed)).join(); };
       try {
         setSetting('quick', false); const slow = read(); if (pace(s) !== base) return 'off, yet ' + pace(s);
         $('#modal-root [data-a1="quick"][data-a2="true"]').click(); if (pace(s) !== base * TUNE.ms.quick) return 'on: ' + pace(s) + ' of ' + base;
         if ($('#modal-root [data-a1="quick"][data-a2="true"]').getAttribute('aria-pressed') !== 'true') return 'the choice is not shown';
-        if (read() !== slow) return 'reading time changed: ' + slow + ' -> ' + read();
+        const T = TUNE.ms, want = [T.eventHold / T.quick, T.lineRead / T.quick, T.quickRead].join();
+        if (slow !== [T.eventHold, T.lineRead, T.refuseHold].join() || read() !== want) return 'messages: ' + slow + ' -> ' + read() + ', not ' + want;
         if (JSON.parse(localStorage.getItem('hollow-estate-settings')).quick !== true) return 'not kept';
         RP = /** @type {any} */ ({ paused: false }); const replay = pace(s); RP = null; if (replay !== base) return 'a replay plays at ' + replay;
-        const C = EXP.combat; EXP.combat = null; const way = pace(s); EXP.combat = C; return way === base || 'the way goes at ' + way;
+        const C = EXP.combat; EXP.combat = null; const way = pace(s), ms = fightRead(3000); EXP.combat = C; return (way === base && ms === 3000) || 'the way goes at ' + way + ', its messages ' + ms;
       } finally { RP = null; setSetting('quick', !!was); closeModal(); msgReset(); }
     });
     await step('settings: with Always run the party runs to the next crossroads without a tap, and stands still there', async () => {

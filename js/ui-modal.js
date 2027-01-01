@@ -122,7 +122,7 @@ function showSettings(){ SFX.click(); const st=settings(); if(!$('.set-list'))ch
   ${setRowHTML(Tx('Always run'),!!st.run,on=>({act:'setSetting',a1:'run',a2:on}),
     Tx('The party runs every way without a tap.'))}
   ${setRowHTML(Tx('Quick fights'),!!st.quick,on=>({act:'setSetting',a1:'quick',a2:on}),
-    Tx('Fights play twice as fast. Messages keep their reading time.'))}
+    Tx('Fights and their messages go twice as fast.'))}
   ${setRowHTML(Tx('First-time guidance'),!(st.tutOff||(G&&G.tutDone)),on=>({act:'setTutSetting',a1:on}),
     Tx('First steps in the village, prompts on the first expedition.'))}
   ${setRowHTML(Tx('Narration'),st.narration!==false,on=>({act:'setSetting',a1:'narration',a2:on}),
