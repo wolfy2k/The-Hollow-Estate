@@ -49,7 +49,7 @@ pictures, a flame is one picture stretched and leant over (the camp fire: one of
 | the road map | `roadLandCanvas`: one picture per state (`roadLandKey`), painted ahead by `roadMapAhead` while the party stands | `expedition-map-land.js` |
 | the maps of a house, prison, mine, the summit | the place once an expedition, ahead (`planMapAhead`); a new room or light only lays the light on it again (`planPicture`) | `expedition-map-plan.js` |
 | a villager who walks | `villageWalkOne`: a strip of 16 poses, painted once into a picture (`villageStride`), stepped through | `village-life.js` (the strip: `village-stride.js`) |
-| **one** hero standing in a village window | `heroFigHTML` / `heroFigure`: the press at 20 poses a second while it can be seen. Not for lists: four at once made 40 % of the frames late | `village-hero.js` |
+| **one** hero standing in a village window | `heroFigHTML` / `heroFigure`: the press at 20 poses a second while it can be seen. It keeps its own beat (`own`), whatever the stage behind the window draws. Not for lists: four at once made 40 % of the frames late | `village-hero.js` |
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
 | small pictures in a list drawn anew at every tap (the plans of Build) | a canvas of each, painted once while the village shows (`villageThumbs`) and put into its place after `innerHTML`. A new `<img>` is unpacked by a phone after the list shows: empty cells, then pictures | `village-build.js` |
 | something new on the village map | a piece `[name, html]` in `villagePieces`: after a tap only the pieces whose text is another are replaced | `village.js` (what is kept: `village-keep.js`) |
@@ -111,7 +111,8 @@ fight), the mountains of the next region and all foes `foePool` names.
 - Animating anything inside an SVG, or `z-index`, `box-shadow`, `background`, `width`: the page is styled and painted anew in every frame. **One** such
   animation wakes the whole page: every other animation is then updated on the main thread too.
 - `el.animate()` on an element that is then removed: it runs on, and nothing can draw it for the compositor, so it wakes the page as above until it
-  ends. Keep it in a set and cancel it (`villageWalksEnd`). The same for an animation whose keyframes are all alike.
+  ends. Keep it in a set and cancel it (`villageWalksEnd`). On a hidden page it runs on too, and the figure jumps on return: the village's go through
+  `vWalkAdd` and `vWalkLater`, which `villageHold` stops and starts again. The same for an animation whose keyframes are all alike.
 - A `requestAnimationFrame` loop that only looks whether it has work. Start it when there is some, let it end when there is none (`snowWake`, `tween`).
 - `ctx.filter`, `shadowBlur`, `getImageData` in a frame: the canvas leaves the GPU, or waits for it.
 - `innerHTML=` on a whole screen after a small change: the browser lays out and paints all of it, pictures too. The village did so on every tap in a window,

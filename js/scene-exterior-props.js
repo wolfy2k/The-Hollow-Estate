@@ -212,12 +212,13 @@ function paintSignPost(ctx,postX,topY,baseY,postH){
  ctx.beginPath(); ctx.ellipse(postX-1,topY,pw*.74,5.5,-.06,Math.PI,0); ctx.closePath(); ctx.fill();
 }
 /* Central hand-hewn crossroads signpost with forged iron fittings, frost crust & scrolled iron lantern. */
-function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
+/** held: how far it has stepped back behind the foes who hold it, 0..1 (drawHeldPost). */
+function drawSignpost(ctx,t,roomId,off,interactive,alpha=1,held=0){
  const s=scene();
  if(interactive){ s.doors=[]; s.doorLabelBottom=null; s.signBox=null; }
  if(alpha<=.01)return; const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
  if(!adj.length&&!(rm&&rm.type==='milestone'))return;
- const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0),baseY=vergeY(),rec=interactive?clamp(s.doorRec||0,0,1):0;
+ const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0),baseY=vergeY(),rec=interactive?clamp(s.doorRec||0,0,1):held;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
  ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);

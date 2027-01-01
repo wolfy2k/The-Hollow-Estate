@@ -79,7 +79,7 @@ function exploreExteriorProps(ctx,t,dt,s){
      drawExteriorObject(ctx,t,tr.from,rem,false,1,tr.enterRoadObj);
     }else if(tr.enterRoom&&tr.to!=null){
      drawSignpost(ctx,t,tr.to,rem,false,1);
-     drawExteriorObject(ctx,t,tr.to,rem,false,1);
+     drawExteriorObject(ctx,t,tr.to,rem,false,1); drawFoesAhead(ctx,t,tr.to,rem);
     }
    }
   }else if(s.extRoadObj){
@@ -90,7 +90,7 @@ function exploreExteriorProps(ctx,t,dt,s){
    const recT=approachRecede(s); // party at a curio: signpost recedes (never for the open map, which says to tap it)
    s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1); // camp art first: the boards must stay readable on top of tents
-   drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
+   drawSignpost(ctx,t,EXP.room,s.doorOff,true,1); drawFoesAhead(ctx,t,EXP.room,s.doorOff);
   }else{
    s.doors=[]; s.objectRect=null; s.objFoot=null; s.doorLabelBottom=null; s.signBox=null;
   }
@@ -100,8 +100,8 @@ function footPuff(s,x,y,dir=s.facing){ if(intOn()&&(s.transit&&s.transit.dark>.2
  s.particles.push({k:'dust',x:x+FR(-9,9),y:y-2,vx:FR(-14,14)-dir*22,vy:FR(-26,-8),
   life:FR(.3,.55),max:.55,col:'215,230,245',size:FR(1.6,3.2),grav:60}); }
 /** Does he look back? He turns with the first step of his own the other way, each rank with his, never standing: a painted figure
- *  is not to be squeezed or spun (owner). stepping: his own walk has begun. On a phone a single step back is taken facing on. */
-function heroBack(an,s,stepping){ if(an.back===undefined||!s.walking||stepping)an.back=s.facing<0&&(!PORTRAIT||!!s.flight||!!s.transit);
+ *  is not to be squeezed or spun (owner). stepping: his own walk has begun; on: he is on its last step, which he takes facing on. */
+function heroBack(an,s,stepping,on=false){ if(an.back===undefined||!s.walking||stepping)an.back=s.facing<0&&!on;
  return an.back; }
 /* Party hero figures and exploration nameplates. */
 function exploreParty(ctx,t,s,heroes,rmWalk){
@@ -143,8 +143,8 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
    facing:PORTRAIT?0:s.facing});
   const b=mine?(moving?0:1):man?man.rest:s.standBlend, mix=(g,v)=>g+(v-g)*b;
   const sway=mix(gaitLean,idle.sway);
-  const cx=PK_NL[h.cls]||h.cls,turned=heroBack(an,s,!!man||mine||!!g&&g.d>0);
-  const legs=g&&!turned&&!man&&!mine&&s.facing<0?{...g,d:g.D-g.d}:g; // facing on, he steps backwards
+  const cx=PK_NL[h.cls]||h.cls,{legs,on}=homeStep(g); // on his last step home he steps backwards
+  const turned=heroBack(an,s,!!man||mine||!!g&&g.d>0,on||mine); // who is on an errand: errandPose
   const pose=standPose(an,h,t,s,g,cx)||(legs&&A?walkPose(an,A,legs,mine||g.alone?0:i):null);
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if((s.recoilHero===h.id||s.recoilHero==='all')&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
@@ -212,7 +212,8 @@ function rankBadge(ctx,x,y,i,hero,col){ const front=i===0;
   const cx=PORTRAIT?x+17:(hero?x+17:x-17);
   if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';inkText(ctx,dir,cx,y+3.8);}
 }
-function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
+function drawCombat(ctx,t,dt){ drawHeldPost(ctx,t,dt);
+ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
  fxCritDark(ctx,s,dt); fxBack(ctx,s); // the light of the effects on wall and floor (scene-fx-aura.js)
  // rank badges on the floor: numbered diamonds, front rank brightest,
  // with a chevron pointing toward the opposing line

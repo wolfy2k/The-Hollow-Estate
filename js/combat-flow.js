@@ -332,8 +332,8 @@ function victorySpoils(room,ambush,lesson,heart=''){
  const more=!ambush&&isExterior()?TUNE.exterior.threat.bonusLoot[(room.threat||2)-1]+(heart?TUNE.superior.loot:0):0;
  for(let k=0;k<more;k++)msg+=' '+gainLoot('lootSmall',0,'fight');
  if(lesson<.5)msg+=` ${Tx('(an easy fight for this party: it taught them little)')}`;
- if(Math.random()<TUNE.expedition.victoryHeirloomChance*(EXP.locScale?TUNE.locations.heirloomMult:1))msg+=' '+gainLoot('heirloom');
- if(Math.random()<TUNE.expedition.victoryTrinketChance)msg+=' '+gainLoot('trinket');
+ if(Math.random()<TUNE.expedition.victoryHeirloomChance*(EXP.locScale?TUNE.locations.heirloomMult:1))msg+=' '+gainLoot('heirloom',0);
+ if(Math.random()<TUNE.expedition.victoryTrinketChance)msg+=' '+gainLoot('trinket',0);
  if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){ gainRelic();
   msg+=` ${Tx('A relic pried from cold fingers.')}`; }
  if(heart)msg+=' '+heart;

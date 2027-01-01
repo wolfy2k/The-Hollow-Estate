@@ -1,0 +1,3 @@
+# js/scene-foes-ahead.js · 27 lines
+Foes who hold a crossroads of the road or a clearing of the Summit, seen from afar: they stand by the signpost, come into view with the land as the party walks up, and the fight begins …
+Functions: foesAheadPlace:10 drawFoesAhead:16 drawHeldPost:23

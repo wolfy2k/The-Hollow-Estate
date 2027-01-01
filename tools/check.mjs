@@ -309,6 +309,12 @@ const budget = over.map(s => `js/${s.f}: ${s.lines} lines${s.lines > FILE_MAX ? 
   (s.wide ? `; ${s.wide} lines>${LINE_MAX}ch` : ''));
 
 for (const m of warns) console.log('WARN  ' + m);
+// what stands in the rooms of the estate, the mine and the prisons lies in one list (intItem, intNearArt): a name used twice would replace the other's
+for (const kind of ['PIECES', 'FLOOR_PIECES']) { const whose = {};
+  for (const f of jsFiles) for (const [, place, list] of src[f].matchAll(new RegExp(`const ([A-Z]+)_${kind}=\\(\\)=>\\(\\{([^}]*)\\}`, 'g')))
+    for (const [, k] of list.matchAll(/(\w+):/g)) { if (whose[k]) err(`js/${f}: ${place}_${kind} has '${k}', so has ${whose[k]}_${kind}: give it its own name`); whose[k] = place; }
+  if (new Set(Object.values(whose)).size < 3) err(`check: ${kind} of the estate, the mine and the prisons not found`); }
+
 for (const m of errors) console.log('ERROR ' + m);
 if (process.argv.includes('--sizes') || process.argv.includes('-v')) for (const b of budget) console.log('SIZE  ' + b);
 else if (budget.length) console.log(`SIZE  ${budget.length} file(s) over budget (run with --sizes for details; advisory only)`);

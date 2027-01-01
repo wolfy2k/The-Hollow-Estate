@@ -510,6 +510,8 @@ Entering a new room also scouts each neighbour with `expedition.roomScoutChance`
 ## 20. Fights
 **The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. After every fight, won or fled, the living go back to their marching order: the one you set out in (`Expedition.march`, `syncHeroesFromCombat`). Outside a fight it cannot be changed; the Road Gate remembers it for the next trip.
 
+**Who you meet** (`foesMade`): at a crossroads of the road or in a clearing of the Summit the foes stand by the signpost and are seen as the party walks up (`foesAwait`); the signpost stays behind them and its boards can be read once they are beaten. Ambushes, foes in rooms and bosses still come out of the dark. Seeing them changes nothing else: the way was chosen at the signpost before. A Stray soldier sent ahead (chapter 15) has weakened them by the time the fight starts (`foesTire`).
+
 **A round** (`nextRound`): effects count down, the dark brings stress, then everybody acts once, by speed + a roll up to `combat.initRollMax`. **A turn** (`advanceQueue`): bleeding, then blight hurts; a stunned one loses the turn; an afflicted hero may refuse. Then a hero does **one** of: a skill, a move by one rank (`moveActive`), Pass (−`combat.passStressHeal` stress), Flee. One bandage, antivenom or oil before it is free.
 
 **A blow** (`skillTarget`), in this order:
@@ -528,7 +530,7 @@ A hero's crit calms the party, a foe's frightens it (chapter 11).
 **Winning** (`combatVictory`, `victorySpoils`): −`expedition.victoryStressHeal` stress for all, XP to bring home (chapter 8), a purse of gold and, for fights on signposts of the road, small ones by the board's swords (chapter 15), heirlooms with `expedition.victoryHeirloomChance` (× `locations.heirloomMult` in places), a trinket with `expedition.victoryTrinketChance`. HP stay as they are, unless a superior was beaten (chapter 21).
 **Losing** means everybody is dead (chapter 22).
 
-**Code:** `enterRoomCombat` `foesKept` `executeSkill` `killEnemy` `nextRound` `advanceQueue` `tickRound` `moveActive` `passTurn` `combatProv` `skillTarget` `skillImpact` `healUnit` `damageUnit` `fleeCombat` `fleeCost` `fleeGoldLoss` `combatVictory` `victorySpoils` `syncHeroesFromCombat`
+**Code:** `enterRoomCombat` `foesMade` `foesAwait` `foesTire` `foesKept` `executeSkill` `killEnemy` `nextRound` `advanceQueue` `tickRound` `moveActive` `passTurn` `combatProv` `skillTarget` `skillImpact` `healUnit` `damageUnit` `fleeCombat` `fleeCost` `fleeGoldLoss` `combatVictory` `victorySpoils` `syncHeroesFromCombat`
 
 ## 21. Foes
 Every foe with its numbers and skills: `docs/RULES-TABLES.md`. Look and figures: `docs/DESIGN-FOES.md`.

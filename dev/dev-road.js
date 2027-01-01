@@ -119,7 +119,10 @@
     if (EXP.torch !== 20) return 'a lean-to lights the lantern';
     if (hs.some(h => h.hp <= 9 || h.hp > maxHp(h) * .75 || h.stress >= 40)) return 'a lean-to heals ' + hs.map(h => h.hp + '/' + maxHp(h));
     Object.assign(r, { type: 'treasure', cleared: false }); let had = held(); await openTreasure(); if (held() < had + P.stashHeirlooms) return 'a stash without a crest or a bust';
-    had = held(); victorySpoils({ type: 'battle', threat: 3 }, false, 1); return held() >= had + P.hardHeirlooms || 'Hard foes without their prize';
+    had = held(); const sparks = window.burst; let lit = 0; window.burst = () => { lit++; };
+    try { victorySpoils({ type: 'battle', threat: 3 }, false, 1); gainLoot('loot', 0, 'fight'); } finally { window.burst = sparks; }
+    if (lit) return 'sparks by the road after a fight, where nothing was found';
+    return held() >= had + P.hardHeirlooms || 'Hard foes without their prize';
   }
 
   /** An ambush below Bright mixes the ranks, never in good light; after the fight, won or fled, the living march as they set out. */
@@ -137,7 +140,25 @@
     return true;
   }
 
+  /** Foes who hold a crossroads are seen on the way there, by the signpost, and the fight begins where they stand. */
+  async function guardCheck() {
+    await toExterior({}); const s = scene(), id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], W = /** @type {any} */ (window), ev = W.roadEvent, draw = W.drawSprite, post = W.drawSignpost;
+    Object.assign(r, { type: 'battle', threat: 2, cleared: false, who: undefined, curio: null, fled: [{ key: 'ghoul', hp: 9 }, { key: 'servant', hp: 9999 }] });
+    const at = {}, jumps = [], posts = new Set(); let walk = 0;
+    W.roadEvent = () => ''; W.drawSignpost = (...a) => { if (EXP.combat) posts.add(a[2]); return post(...a); };
+    W.drawSprite = (g, src, x, y, h, o) => { if (/^u/.test(String(o && o.slot))) { const was = at[o.slot], now = { x, h, moving: !!s.transit }; if (now.moving) walk++;
+      if (was && (now.moving ? x > was.x + 1 : Math.abs(x - was.x) > (was.moving ? 60 : 3)) || was && Math.abs(h - was.h) > 1) jumps.push(`${Math.round(was.x)}/${Math.round(was.h)} to ${Math.round(x)}/${Math.round(h)}`);
+      at[o.slot] = now; } return draw(g, src, x, y, h, o); };
+    try { moveExteriorTo(id); if (!await waitFor(() => EXP.combat && !s.busy || EXP.combat && EXP.combat.round > 0, 20000)) return 'no fight'; }
+    finally { W.roadEvent = ev; W.drawSprite = draw; W.drawSignpost = post; }
+    const C = EXP.combat; if (!walk) return 'nobody is seen on the way'; if (Object.keys(at).length !== 2) return 'others fight than were seen: ' + Object.keys(at);
+    if (jumps.length) return 'they move as the fight begins: ' + jumps.slice(0, 3); if (!posts.has(id)) return 'the signpost is gone in the fight';
+    if (C.enemies.map(u => u.key).join() !== 'ghoul,servant' || C.enemies[0].hp >= C.enemies[0].maxHp) return 'not those it fled, with their wounds';
+    return !s.foesAhead || 'they still stand on the road too';
+  }
+
   async function roadChecks(step) {
+    await step('road: foes who hold a crossroads stand by its signpost as the party walks up, and the fight begins where they stand', guardCheck);
     await step('road: an ambush below Bright finds the ranks mixed up; after a fight the party is back in marching order', mixedCheck);
     await step('road: every stretch has a calm way, a shorter one with foes, turnings that come back; no two alike; old saves go on', shapeCheck);
     await step('road: the lantern shows the stretch ahead, less in less light, and the map keeps what was seen', sightCheck);

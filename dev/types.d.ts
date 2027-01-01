@@ -9,10 +9,10 @@ type SceneRect = { x: number; y: number; w: number; h: number };
 /** Who is where round a camp fire. trav: ground passed on this walk, dist: its length, pace: how fast they came (px/s), run: they came running, lamp: the
     lantern, 0 on the belt .. 1 on the snow, tr: the transit they leave by. */
 interface CampGathering { exp: any; way: 'in' | 'at' | 'out'; id: number; tr: any; men: CampMan[]; trav: number; dist: number; pace: number; run: boolean; lamp: number }
-/** u: px ahead of his place in the row, v: his speed over the ground, stage: 0 on his way .. 1 stands a step past
-    his place .. 2 steps back to it (back: px left) .. 3 there (or, leaving, in line again), turned: he faces back to the fire, near: 0 the row's depth and size .. 1 his
+/** u: px ahead of his place in the row, v: his speed over the ground, stage: 0 on his way, 1 there (or, leaving, in
+    line again), turned: he faces back to the fire, near: 0 the row's depth and size .. 1 his
     place's, rest: 0 walking .. 1 at ease, wait: s to go before he moves, from / near0: u, near as he left. */
-interface CampMan { u: number; v: number; stage: number; back: number; near: number; turned: boolean; rest: number; wait: number; from: number; near0: number }
+interface CampMan { u: number; v: number; stage: number; near: number; turned: boolean; rest: number; wait: number; from: number; near0: number }
 
 /** Canvas scene state returned by scene(); created once in scene-layout.js. */
 interface Scene {
@@ -40,10 +40,12 @@ interface Scene {
       a critical blow's dark blink 1..0 (js/scene-fx-aura.js) */
   auras?: any[]; stains?: any[]; stainsOf?: any; _fxL?: {x:number,y:number,c:string,a:number,r:number}[]; critT?: number;
   /** the errand hero (expedition-errand.js): u 0..1 along his route, dir 1 out / -1 back / 0 standing; drawn by errandPose() */
-  errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean}|null} | null;
+  errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean, turn?: number}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
-  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number, /** px of it past their place (returnWalk) */ past?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapOnErrand?: boolean; /** a trap on the way: one patch of stakes under each hero, and how far the land had slid by (landShift) */ trapSpots?: {x: number, y: number}[]|null; trapCam?: number;
+  /** the foes the party is walking up to, by the signpost of room id (foesAwait, js/scene-foes-ahead.js); heroes: who leads, for the layout */
+  foesAhead?: { id: number; exp: any; enemies: any[]; heroes: any[] } | null;
+  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number, /** px of it he takes facing on, at its end (homeStep) */ turn?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapOnErrand?: boolean; /** a trap on the way: one patch of stakes under each hero, and how far the land had slid by (landShift) */ trapSpots?: {x: number, y: number}[]|null; trapCam?: number;
   // --- flow flags
   busy: boolean; skip: boolean; run?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; /** the light level the lantern panel shows beside the present one; null: the next darker */ lightSee?: number | null; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
