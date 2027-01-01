@@ -579,15 +579,16 @@ body.reduce-motion .res .pop{animation:none}
  width:min(520px,calc(100% - 24px));padding:var(--mp)}
 .motion-ask p{margin-bottom:8px;font-size:var(--fs-meta)}
 /* ===== Dev Menu (js/dev-menu.js; off for players, ?devmenu=1) ===== */
-#dev-fabs{position:fixed;right:var(--dev-x,10px);z-index:170;bottom:var(--dev-y,20px);display:flex;gap:6px}
+#dev-fabs{position:fixed;right:var(--dev-x,10px);top:max(var(--dev-y,10px),env(safe-area-inset-top,0px));z-index:170;
+ display:flex;gap:6px}
 #dev-fabs>.btn{position:relative;opacity:.72;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 #dev-fabs>.btn[aria-pressed="true"]{opacity:1}
 @media (hover:hover) and (pointer:fine){#dev-fabs>.btn:hover{opacity:1}}
 #dev-bug-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
 #dev-fab.dev-testing::after{content:'';position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:var(--gold2)}
-/* the drawer opens upward from the pill, always as high as it may, so the tabs stay put; only its page scrolls */
-.dev-panel{position:fixed;right:max(10px,env(safe-area-inset-right,0px));z-index:171;bottom:calc(var(--dev-y,20px) + 50px);
- width:min(420px,calc(100vw - 20px));height:min(600px,calc(100dvh - var(--dev-y,20px) - 66px));display:flex;flex-direction:column;overflow:hidden}
+/* the drawer opens downward from the pill, always as high as it may, so the tabs stay put; only its page scrolls */
+.dev-panel{position:fixed;right:max(10px,env(safe-area-inset-right,0px));z-index:171;top:calc(var(--dev-y,10px) + 50px);
+ width:min(420px,calc(100vw - 20px));height:min(600px,calc(100dvh - var(--dev-y,10px) - 62px));display:flex;flex-direction:column;overflow:hidden}
 .dev-panel[hidden]{display:none}
 .dev-head{flex:none;padding:2px 4px 0 12px;border-bottom:1px solid var(--line)}
 .dev-top{display:flex;align-items:center;gap:10px}

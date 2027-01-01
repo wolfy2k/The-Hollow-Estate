@@ -294,12 +294,15 @@ document.addEventListener('click',e=>{ const t=/** @type {HTMLElement} */(e.targ
  DEVM.taps=[]; if(DEVM.on){ devHide(); return; }
  devShow(); devMenuMount(); toast('Dev menu on · three taps on the title hide it'); });
 /* While open, follow the game: a fight starting or ending switches the drawer to that screen's page. */
-/** Place the pill bottom right, above whatever owns the bottom edge (the village bar, the expedition dock and the message on it,
-    the Road Gate bar). Sets --dev-x / --dev-y (px from right / bottom). */
-function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)return;
- const dk=$('#vdock')||(UI.screen==='expedition'&&$('#dock')),m=$('#msg.show.low'),x=10;
- const y=dk?innerHeight-(m||dk).getBoundingClientRect().top+10:20;
- r.style.setProperty('--dev-x',Math.round(x)+'px'); r.style.setProperty('--dev-y',Math.round(y)+'px'); }
+/** Place the buttons top right, under the top bar, and under whatever else reaches that corner there: a window's head (its close cross
+ *  stays free), a row of choices below it, the road's message. Sets --dev-x / --dev-y (px from right / top). */
+function devPlace(){ const r=$('#dev-root'),fabs=$('#dev-fabs'); if(!r||!fabs)return;
+ const bar=$('.topbar')||$('#topbar'),x=10,left=innerWidth-x-fabs.offsetWidth,h=fabs.offsetHeight;
+ const under=bar?bar.getBoundingClientRect().bottom:0; let y=under?under+8:10;
+ for(const el of $$('.win-head,.title-fs,.btn-group,#msg.show')){ const q=el.getBoundingClientRect();
+  // only what sits near the top: a long page of choices further down does not push them after it
+  if(!el.closest('#dev-bug,#dev-root')&&q.height&&q.right>left&&q.top<under+150&&q.top<y+h&&q.bottom>y)y=q.bottom+6; }
+ r.style.setProperty('--dev-x',x+'px'); r.style.setProperty('--dev-y',Math.round(y)+'px'); }
 DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400);
  // check-ok (real-time UI poll)
 /* controls reachable via data-act (see core.js registerFns) */

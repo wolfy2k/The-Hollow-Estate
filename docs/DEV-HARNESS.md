@@ -93,7 +93,7 @@ Code: `dev/dev-fixtures.js`. Every fixture starts a new campaign with a rich vil
   `road=curio|ambush` with `curio=<name>`, `person=gambler|charcoal|wounded|messenger|smuggler|scribe|hurdy|ferry|surgeon|soldier` (stand before them).
 
 ## In-game Dev menu (`js/dev-menu.js`, `js/dev-levels.js`, `js/dev-stage.js`)
-A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a drawer with tabs: *Levels* and *Tools* everywhere, between them the cheats of the screen you are on. Off for players:
+A floating **Dev** pill (top right, under the top bar and any window head in that corner, every screen) opens a drawer with tabs: *Levels* and *Tools* everywhere, between them the cheats of the screen you are on. Off for players:
 **three quick taps on the title in the top bar** (village or expedition) turn it on and off, on the web copy too. Also: on with `?devmenu=1` or **Ctrl+Shift+D**, off with `?devmenu=0` or the drawer's *Hide Dev*. Remembered in localStorage.
 It never shows in `?fixture=/?smoke=/?compare=` runs unless the URL also says `devmenu=1`. The open tab is remembered while the page is open.
 
