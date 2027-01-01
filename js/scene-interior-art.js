@@ -31,9 +31,11 @@ function intRes(){ return Math.min(1.5,Math.max(1,devicePixelRatio||1)); }
 function* intShared(part,g,look){ const S=intRes(),key=part+'|'+g.key+look; if(_intParts.has(key))return intPart(key,26,null);
  const a=yield* (part==='floor'?intFloorArt(g,look,S):intSideArt(g,look,part==='left'?-1:1,S)); yield;
  return intPart(key,26,()=>a); }
-/** All baked layers of a room as entered from `back`: from the cache, else painted now, or what is left of it. */
+/** All baked layers of a room as entered from `back`: from the cache, else painted now, or what is left of it. A room painted before the
+ *  picture of its things came (intKit) stands on until it is painted again in the pauses. */
 function intRoomArt(roomId,back){ const k=intRoomKey(roomId,back),a=_intArt.get(k.key);
  if(a){ _intArt.delete(k.key); _intArt.set(k.key,a); return a; }
+ const plain=k.kit&&_intArt.get(k.plain); if(plain){ intAhead(roomId,back); return plain; }
  aheadLate('room '+roomId,_intJobs.has(k.key),/^room:/); for(const _ of intRoomJob(k)); return _intArt.get(k.key); }
 /** The one painting of a room that is under way: begun ahead (intAhead), finished by whoever needs it. */
 const _intJobs=/** @type {Map<string,any>} */(new Map());
@@ -41,15 +43,16 @@ function intRoomJob(k){ let j=_intJobs.get(k.key); if(j)return j;
  if(_intJobs.size>8)_intJobs.clear(); _intJobs.set(k.key,j=intRoomSteps(k)); return j; }
 function intRoomKey(roomId,back){ const g=intGeo(),r=EXP.map.rooms[roomId],look=intLook(r),seed=intSeed(roomId);
  const doors=intDoors(roomId,back),onWall=doors.filter(d=>d.kind==='wall'),ahead=doors.some(d=>d.kind!=='back');
- return{key:[g.key,look,seed,onWall.map(d=>d.x+':'+d.w).join(),ahead].join('|'),g,look,seed,onWall,ahead}; }
-function* intRoomSteps({key,g,look,seed,onWall,ahead}){
+ const plain=[g.key,look,seed,onWall.map(d=>d.x+':'+d.w).join(),ahead].join('|'),kit=intKit(look);
+ return{key:kit?plain+'|kit':plain,plain,kit,g,look,seed,onWall,ahead}; }
+function* intRoomSteps({key,kit,g,look,seed,onWall,ahead}){
  const floor=yield* intShared('floor',g,look),left=yield* intShared('left',g,look),right=yield* intShared('right',g,look);
  const S=intRes(),W=g.xR-g.xL,wall=intCanvas(W,g.J-g.T+2,S),/** @type {any} */ out={wins:[],flames:[],glints:[],wheel:null};
  const plan=intPlan(g,look,seed,onWall,!ahead);
  yield* intWallBase(wall.q,W,g,look,seed); yield; for(const it of plan){ intItem(wall.q,g,look,it,out); yield; }
  intWallFinish(wall.q,W,g,seed,INT_PAL[look].ice); yield;
  const near=intNearArt(g,look,seed,plan,S); out.flames.push(...near.flames); yield;
- const a={look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,guest:out.guest||null,near,
+ const a={look,seed,kit,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,guest:out.guest||null,near,
   pool:INT_PAL[look].rock?yield* minePool(g,look,seed,wall.c,S):null,
   floor,left,right};
  _intArt.set(key,a); if(_intArt.size>10)_intArt.delete(_intArt.keys().next().value); _intJobs.delete(key); }
