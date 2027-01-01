@@ -177,7 +177,7 @@ function extPeakSprite(h,band){
  // moonlit west face, shadowed east face (soft, curved terminator rather than a straight wedge)
  const snG=g.createLinearGradient(peakX-260,summitY,peakX+20,baseY);
  snG.addColorStop(0,'rgba(220,238,255,.24)'); snG.addColorStop(.6,'rgba(182,212,244,.08)'); snG.addColorStop(1,'rgba(140,176,216,0)');
- g.fillStyle=snG; g.fillRect(0,summitY,peakX+30,baseY-summitY);
+ g.fillStyle=snG; g.fillRect(0,summitY,peakW,baseY-summitY); // over the whole rock: a box that ended at its middle left a straight seam
  const shG=g.createLinearGradient(peakX-10,0,peakX+260,0);
  shG.addColorStop(0,'rgba(6,11,22,0)'); shG.addColorStop(.25,'rgba(6,11,22,.32)'); shG.addColorStop(1,'rgba(6,11,22,.2)');
  g.fillStyle=shG; g.fillRect(peakX-10,summitY,peakW-peakX+10,baseY-summitY);

@@ -9,7 +9,7 @@
  *  wood, the height of the wood; fade: how much of the second piece comes in softly. post, iron: virtual px per painted px. */
 const SIGN_INK={f:.43,pad:10,top:34,wood:200,fade:60,post:.16};
 /** Where the iron hangs in the lantern's own px (drawSignpostLantern): the hook and the ring meet at the point it swings from. */
-const SIGN_IRON={bracket:[-3.4,4,26.4,20.9],lamp:[-10.8,-18.2,21.5,35.9]};
+const SIGN_IRON={bracket:[-3.4,4,26.4,20.9],lamp:[-10.8,-18.2,21.5,35.9],flag:[1.6,-4,57.4,27.5]}; // the flag's: extCampSignDressing
 function signPart(key){ return (summitOn()?'trail-':'sign-')+key; }
 function signInk(){ return inkHas(signPart('a')); }
 /** A piece of the picture: its first `w` of the width and `h` of the height (in px of the picture), laid over a box. */

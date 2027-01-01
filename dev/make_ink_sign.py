@@ -1,8 +1,8 @@
 """The signposts in ink: cuts the painted sheets of their parts into assets/ink-sign.webp (the road: bare oak) and assets/ink-trail.webp
 (the Summit: the same oak gone grey, with snow on it) and writes their places into js/data-ink.js.
 
-    python dev/make_ink_sign.py <bare sheet> <snowy sheet>      # as they came from the painter, 2720 px wide, flat magenta behind;
-                                                                # the bare one is the snowy one with the snow taken off, part for part
+    python dev/make_ink_sign.py <bare sheet> <snowy sheet> <camp sheet>     # as they came from the painter, 2720 px wide, flat magenta behind; the
+    # bare one is the snowy one with the snow taken off, part for part; of the camp's (dev/make_camps.py) only the flag of its post is taken
 
 A board is kept in two pieces, so that it can be any length: the long left part and the tip, whose left edge fades in over it. Each kind
 of road has its own wood (TINT), drawn here once. `shade` is the bare outline: the shadow behind a board and the dark over it.
@@ -26,6 +26,7 @@ BOARDS = {'a': (725, 140, 2479, 481, 236), 'b': (725, 541, 2479, 882, 240)}     
 POST, POST_CUT, POST_LOW = (246, 82, 512, 1482), 1190, 860                      # upper piece to POST_CUT, lower one from POST_LOW
 BARE = {'a': (250, 480), 'b': (1240, 1480)}           # the painter gave both boards the same icicles: each loses one bunch
 STRAP, BRACKET, LAMP = (851, 952, 968, 1442), (1205, 976, 1761, 1415), (2023, 943, 2349, 1423)
+FLAG, SPEAR = (2012, 1030, 2650, 1336), (1964, 926, 2012, 1414)       # on the camp's sheet: the cloth, the rod it is laced to
 WINDOW = (2099, 1182, 2280, 1362)       # the lamp's amber window; it is made taller, for the party's flame is
 TINT = {'': (.64, .62, .60, None), 'hard': (.66, .46, .42, None), 'loc': (.52, .48, .86, (202, 182, 255)),
         'ms': (.80, .66, .42, (232, 196, 112)), 'hot': (1.08, .92, .66, (255, 215, 106)),
@@ -96,8 +97,10 @@ def post(out, mul, cut):
     out['post'], out['post-foot'] = c[:POST_CUT - y0], faded(c[POST_LOW - y0:], 0)
 
 
-def road(cut):
+def road(cut, camp):
     out = iron(cut)
+    for key, (x0, y0, x1, y1) in (('flag', FLAG), ('spear', SPEAR)):
+        out[key] = camp[y0:y1, x0:x1]
     for name, kind in KINDS + [('a', 'shade'), ('b', 'shade')]:
         two(out, name + (f'-{kind}' if kind else ''), board(oak(cut, name, False), kind))
     post(out, (.76, .76, .76), cut)
@@ -159,8 +162,8 @@ def sheet(group, out):
 
 
 def main():
-    bare, snowy_cut = (despill(keyed(Image.open(f).convert('RGB'), ink=True), ink=True) for f in sys.argv[1:3])
-    lines, data = sheet('sign', road(bare)) + sheet('trail', trail(snowy_cut)), ROOT / 'js/data-ink.js'
+    bare, snowy_cut, camp = (despill(keyed(Image.open(f).convert('RGB'), ink=True), ink=True) for f in sys.argv[1:4])
+    lines, data = sheet('sign', road(bare, camp)) + sheet('trail', trail(snowy_cut)), ROOT / 'js/data-ink.js'
     text = re.sub(r"^ '(sign|trail)-.*\n", '', data.read_text(encoding='utf-8'), flags=re.M)
     i = text.rindex('});')
     head = text[:i].rstrip('\n')
