@@ -65,11 +65,12 @@ function sumBar(g,x0,y0,x1,y1,w){ const dx=y1-y0,dy=x0-x1,l=Math.hypot(dx,dy)||1
  sumLit(g,Math.min(x0,x1)-w,0,Math.max(x0,x1)+w,0,SUM_IRON,.6); }
 
 /** An open fire (beacon basket, shelter): tongues of flame in layers, red to yellow, swaying, sparks rising, a warm glow. */
-function sumFire(ctx,t,x,y,s){ if(reducedMotion())t=0; ctx.save(); ctx.globalCompositeOperation='screen';
+function sumFire(ctx,t,x,y,s){ const rm=reducedMotion(); if(rm)t=0; ctx.save(); ctx.globalCompositeOperation='screen';
  const g=ctx.createRadialGradient(x,y-16*s,2,x,y-16*s,120*s); g.addColorStop(0,'rgba(255,170,80,.5)');
  g.addColorStop(.3,'rgba(255,130,50,.16)'); g.addColorStop(1,'rgba(255,110,40,0)'); ctx.fillStyle=g;
  ctx.fillRect(x-120*s,y-136*s,240*s,240*s); ctx.restore();
- for(let L=0;L<3;L++){ const sc=[1,.74,.44][L]; ctx.fillStyle=['rgba(196,58,22,.9)','rgba(255,138,40,.92)','rgba(255,228,150,.96)'][L];
+ if(!inkFire(ctx,t,x,y+5*s,74*s,58*s,rm))for(let L=0;L<3;L++){ const sc=[1,.74,.44][L]; // by code until the picture is here
+  ctx.fillStyle=['rgba(196,58,22,.9)','rgba(255,138,40,.92)','rgba(255,228,150,.96)'][L];
   for(let k=-2;k<=2;k++){ const w=9*s*sc*(1-.15*Math.abs(k)),h=(36-7*Math.abs(k))*s*sc*(.8+.25*Math.sin(t*7+k*1.7)),
    cx=x+k*7*s*sc,sw=Math.sin(t*5+k*1.3)*4*s; ctx.beginPath(); ctx.moveTo(cx-w,y);
    ctx.quadraticCurveTo(cx-w*.9,y-h*.55,cx+sw,y-h); ctx.quadraticCurveTo(cx+w*.9,y-h*.55,cx+w,y); ctx.fill(); } }

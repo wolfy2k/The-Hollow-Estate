@@ -145,12 +145,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-props.js (350) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (257) Estate curio, rest and boss room props (grave, dining table, confessional, rubble, cot, Steward's keys).
 - js/scene-props-mine.js (163) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
-- js/scene-props-summit.js (348) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs under the snow, the surveyor's iron box, the hay rack, the wayside …
+- js/scene-props-summit.js (349) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs under the snow, the surveyor's iron box, the hay rack, the wayside …
 - js/scene-exterior-people.js (19) The people of the road as they stand by the signpost: one painted picture each (assets/p-<id>.webp), swaying over planted feet as the foes do (idlePose), with the light they carry.
 - js/scene-signpost-ink.js (66) The signposts in ink, laid from their painted parts (made by dev/make_ink_sign.py): the road's oak one, bare (assets/ink-sign.webp), and the Summit's, grey and under snow …
 - js/scene-exterior-props.js (339) Central weathered wooden crossroads signpost with adaptive boards & scrolled iron lantern, plus the outdoor props.
 - js/scene-exterior-coach.js (186) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
-- js/scene-camp-art.js (212) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body are baked once into offscreen 2x sprites (heavy ink contours, wood grain, iron …
+- js/scene-camp-art.js (213) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body are baked once into offscreen 2x sprites (heavy ink contours, wood grain, iron …
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln, woodcutter's stack and hunter's high seat.
 - js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
 - js/scene-exterior-shrines.js (221) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
@@ -215,12 +215,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-road.js (80) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (283) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
-- dev/dev-smoke.js (2121) scripted smoke suite (?smoke=1).
+- dev/dev-smoke.js (2126) scripted smoke suite (?smoke=1).
 - dev/dev-summit.js (291) Summit regression checks (run inside smoke(); suite tag "summit").
 - dev/dev-visits.js (295) checks of the village visits (run inside smoke(); suite tag "visit").
 - dev/dev-wager.js (51) checks of the wagers by the camp fire (js/expedition-wager.js; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) worksite regression checks (run inside smoke(); suite tag "economy" / "works").
-- dev/types.d.ts (414) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:73 WorkSite:93 LangPack:101 Named:103 Skill:105 HeroClass:108 Curio:113 Unit:116 Provision:151 Mission:155 Place:164 RoadLeg:166 Msg:172 GainChip:174 Omen:178 Combat:180 Room:192 Wager:218 PersonChoice:222 Person:223 Expedition:225 DevBug:267 Game:277 Book:324 BookWeek:325 BookTrip:327 FightLine:332 RouteStop:334 WayRecord:336 FightAct:341 FightRecord:344 Replay:350 BuildJob:357 VisitState:363 VisitRow:371 VisitOpt:372 Visitor:373 UIState:379
+- dev/types.d.ts (416) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:75 WorkSite:95 LangPack:103 Named:105 Skill:107 HeroClass:110 Curio:115 Unit:118 Provision:153 Mission:157 Place:166 RoadLeg:168 Msg:174 GainChip:176 Omen:180 Combat:182 Room:194 Wager:220 PersonChoice:224 Person:225 Expedition:227 DevBug:269 Game:279 Book:326 BookWeek:327 BookTrip:329 FightLine:334 RouteStop:336 WayRecord:338 FightAct:343 FightRecord:346 Replay:352 BuildJob:359 VisitState:365 VisitRow:373 VisitOpt:374 Visitor:375 UIState:381
 
 ## css/
 - css/base.css (670) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -229,4 +229,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (998) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:115 · Over the map: plan tray, first steps:158 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):167 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:217 · Pages in modals:239 · Supplies page: storehouse list, curios beside the heirloom broker:336 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:365 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:910 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:920 · A recorded fight on the page of its week (js/replay-mini.js):960 · The way of an expedition on the page of its week (js/village-archive-way.js):979
 
-Total JS: 29256 lines in 191 files.
+Total JS: 29258 lines in 191 files.
