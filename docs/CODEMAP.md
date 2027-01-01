@@ -213,8 +213,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-road.js (80) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (258) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
-- dev/dev-smoke.js (2097) scripted smoke suite (?smoke=1).
-- dev/dev-smoke.js (2094) scripted smoke suite (?smoke=1).
+- dev/dev-smoke.js (2100) scripted smoke suite (?smoke=1).
 - dev/dev-summit.js (291) Summit regression checks (run inside smoke(); suite tag "summit").
 - dev/dev-visits.js (295) checks of the village visits (run inside smoke(); suite tag "visit").
 - dev/dev-wager.js (51) checks of the wagers by the camp fire (js/expedition-wager.js; run inside smoke(), suite tag "road" / "wager").
@@ -228,5 +227,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (987) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:334 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:363 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:899 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:909 · A recorded fight on the page of its week (js/replay-mini.js):949 · The way of an expedition on the page of its week (js/village-archive-way.js):968
 
-Total JS: 28896 lines in 188 files.
-Total JS: 28787 lines in 188 files.
+Total JS: 29000 lines in 189 files.
