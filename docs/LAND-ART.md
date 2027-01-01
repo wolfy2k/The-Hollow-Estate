@@ -7,7 +7,7 @@ Blender is a workshop tool only: a model is rendered, brought down to the look o
 
 **The owner's rule: gently.** A first version with painted rooms, objects and landscape was taken out again (2026-12-29): it was a different game. The backgrounds
 are quiet (flat shapes, fog, few details, much dark) and the heroes are the only thing painted in full. So:
-- two flat tones, no outline, no texture; snow is grey, not blue or white;
+- two flat tones, no outline, no texture; snow is grey, not blue or white (so is the drift at the foot of signs, coaches and finds, `extSnowBase`, which has the ink line of the bank beside it);
 - trees stand where, as high and as deep in the fog as the drawn ones did before them; clouds are faint;
 - where the drawn thing already has its own style, keep the hand and vary it: Blender trees and a Blender wall were turned down for the village map, the game's own
   trees in more kinds were taken (`docs/VILLAGE.md`, "The forest");
