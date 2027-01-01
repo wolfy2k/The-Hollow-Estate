@@ -232,26 +232,23 @@ function extCampWash(ctx,s,{amt,camp}){ const w=CAMP_MOODS[(Math.max(1,camp)-1)%
  const c=i=>`rgba(${w[i][0]},${w[i][1]},${w[i][2]},${w[i][3]*amt})`,gy=partyPos(0).y+8*clamp(L.walk/272,.52,1.08);
  const wash=ctx.createLinearGradient(0,L.stageTop,0,gy); wash.addColorStop(0,c(0)); wash.addColorStop(.7,c(1)); wash.addColorStop(1,c(2));
  ctx.fillStyle=wash; ctx.fillRect(-VW,-240,VW*3,VH+480); }
-/** Gothic camp signpost standard: forged-iron spike finial, notched crimson swallowtail banner, pine bough & iron ward bell. */
+/** A camp's own colours on its signpost: a torn red swallowtail with the camp's number, laced to an iron spear. */
 function extCampSignDressing(ctx,t,postX,topY,camp){ const sway=reducedMotion()?0:Math.sin(t*1.5)*2.2,py=Math.max(topY-32,L.stageTop+8);
- still(ctx,'camp.mast',String(topY-py),postX-8,py-16,42,topY-py+44,g=>campMast(g,postX,topY,py));
+ const ink=inkHas('sign-flag');
+ still(ctx,'camp.mast',String(topY-py),postX-8,py-16,20,topY-py+22,g=>campMast(g,postX,topY,py));
  ctx.save(); ctx.translate(postX,py); ctx.scale(1+sway/44,1); // the wind plays with its end
- sheetLay(ctx,'camp.pennant',-1,-6,52,31,campPennant); ctx.restore();
- still(ctx,'camp.no',String(camp||''),postX+1,py-1,32,22,g=>{ g.fillStyle='#fff0be'; g.font='700 12.5px Cinzel,serif'; g.textAlign='center';
-  g.fillText(String(camp||''),postX+17,py+14.5); });
-}
+ if(ink)inkSignIron(ctx,'flag'); else sheetLay(ctx,'camp.pennant',-1,-6,52,31,campPennant); ctx.restore();
+ still(ctx,'camp.no',String(camp||''),postX+1,py-1,40,22,g=>{ g.font='700 12.5px Cinzel,serif'; g.textAlign='center'; g.lineJoin='round';
+  const x=postX+(ink?22:17),n=String(camp||''); if(ink){ g.lineWidth=2.4; g.strokeStyle='rgba(20,5,6,.8)'; g.strokeText(n,x,py+14.5); }
+  g.fillStyle='#fff0be'; g.fillText(n,x,py+14.5); }); }
 function campPennant(g){ const c=g.createLinearGradient(0,0,44,22); c.addColorStop(0,'#6e2022'); c.addColorStop(1,'#3a1014');
  g.fillStyle=c; g.strokeStyle='#05070c'; g.lineWidth=2; g.beginPath(); g.moveTo(1,-2); g.lineTo(44,3); g.lineTo(35,10);
  g.lineTo(43,18); g.lineTo(1,21); g.closePath(); g.fill(); g.stroke();
  g.strokeStyle='rgba(216,176,96,.78)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(3,1.5); g.lineTo(36,5);
  g.moveTo(3,18); g.lineTo(35,15.5); g.stroke(); }
-/** What of the standard hangs still: the bough and the bell lashed to the collar, and the iron spear. */
+/** The iron spear the flag hangs on. */
 function campMast(ctx,postX,topY,py){
- ctx.strokeStyle='#05070c'; ctx.fillStyle='#193244'; ctx.lineWidth=1.8;
- ctx.beginPath(); ctx.moveTo(postX+6,topY+11); ctx.quadraticCurveTo(postX+22,topY+4,postX+28,topY+15);
- ctx.quadraticCurveTo(postX+16,topY+18,postX+6,topY+14); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.fillStyle='#b8944c'; ctx.beginPath(); ctx.moveTo(postX+17,topY+15); ctx.lineTo(postX+21,topY+23);
- ctx.lineTo(postX+13,topY+23); ctx.closePath(); ctx.fill(); ctx.stroke();
+ if(inkHas('sign-spear')){ ctx.imageSmoothingQuality='high'; signPiece(ctx,'spear',postX-2.2,py-13,4.4,topY-py+12); return; }
  ctx.strokeStyle='#0d1118'; ctx.lineWidth=2.8; ctx.beginPath(); ctx.moveTo(postX,topY); ctx.lineTo(postX,py-7); ctx.stroke();
  ctx.fillStyle='#26303e'; ctx.beginPath(); ctx.moveTo(postX,py-13); ctx.lineTo(postX-3.5,py-5); ctx.lineTo(postX+3.5,py-5);
  ctx.closePath(); ctx.fill(); }
