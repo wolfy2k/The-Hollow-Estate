@@ -293,7 +293,7 @@ a meal you choose to eat 5 (a ration taken by hunger calms nobody); some curios 
 **Code:** `stressFelt` `stressRoad` `addStress` `applyStress` `skillStress` `checkResolve` `settleBreaks` `heartAttack` `passTurn` `skillImpact` `nextRound`
 
 ## 12. Light
-The lantern holds 0 to 100; every expedition begins with 100. **Light is knowledge** (owner, 2026-12): it decides what you see ahead and how much stress the way costs. It changes no damage, accuracy, crit or loot. It also decides how often something befalls you on the way, between two crossroads (chapter 15) and to a new room of a place (chapter 19).
+The lantern holds 0 to 100; every expedition begins with 100. **Light is knowledge** (owner, 2026-12): it decides what you see ahead and how much stress the way costs. It changes no damage, accuracy, crit or loot. Whom you do not see coming finds you unready: an ambush below Bright mixes up your ranks (chapter 15). It also decides how often something befalls you on the way, between two crossroads (chapter 15) and to a new room of a place (chapter 19).
 
 | Band | From | On the road you see | Inside a place, doors show | Scouting | A big attack's shadow | Stress a step | Stress a fight round |
 |---|---|---|---|---|---|---|---|
@@ -374,7 +374,7 @@ and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` sure rolls for heirlooms (1 or 
 
 **On the way** between two crossroads at most one thing befalls the party, rolled once a walk in the light that walk leaves (`roadEvent`). The darker, the more often; the chances are the lists `exterior.events`, from Pitch Black up:
 - a roadside **find** (`curio`), one of the 13 curios;
-- an **ambush**: a normal group (⚔⚔) without extra purses. At most one a stretch (after fleeing it another may come, `forgetAmbush`), never next to a signpost fight, into a turning or a camp;
+- an **ambush**: a normal group (⚔⚔) without extra purses. At most one a stretch (after fleeing it another may come, `forgetAmbush`), never next to a signpost fight, into a turning or a camp. Below Bright nobody sees it coming: the heroes start that fight in a random order, never their own (`ranksMixed`; the chance by light is the list `exterior.ambushMix`);
 - a **snow slide** across the road (`blocked`; a blocked way, chapter 19);
 - a **trap** (`springTrap`), only below Bright and never next to a signpost fight: stakes under the snow. It is the same trap as in places: every hero loses `expedition.trapHp` of max HP. It never kills, costs no stress and does not stop the party; a warning stands over them a breath before.
 
@@ -392,7 +392,7 @@ foes' HP × (`exterior.scale.hpBase` + `exterior.scale.hpPerCamp` × e), damage 
 **Who lives there** (`extComposition`): size and pool by camp from `exterior.comp`, never fewer than `exterior.foeMin` or more than `exterior.foeMax`. From Camp 3 on `exterior.regionShare` of them come from the region (`exterior.regions`): woods 3, bog 6, quarries 9, graves 12, wolf ridge 15, dead water 17, giants' steps 19, haunted pass 21, the heights 23.
 A heavy group (a revenant, about one time in three a knight, and two others) comes with the chance in the row, × the region's `heavy`, never on a ⚔ board. Nothing announces a region.
 
-**Code:** `layStretch` `crossWays` `addTurnings` `roadEvent` `springTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
+**Code:** `layStretch` `crossWays` `addTurnings` `roadEvent` `ranksMixed` `springTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 
 ## 16. People and the wager
 **People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way before or behind the foes (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices, and what the old messenger pays, grow with the road's gold and are rounded to 5 (`peoplePrice`).
@@ -508,7 +508,7 @@ Entering a new room also scouts each neighbour with `expedition.roomScoutChance`
 **Code:** `genMap` `moveToRoom` `placeEvent` `corridorEvent` `springTrap` `walkToRoom` `blockFalls` `startRoadBlock` `clearBlock` `blockPrice` `blockPay` `darkScout` `summitMapRules` `lightBeacon` `beaconGain` `curioTool` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
 
 ## 20. Fights
-**The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. The order a fight ends in stays for the rest of the trip, also after fleeing (`syncHeroesFromCombat`); outside a fight it cannot be changed. The Road Gate remembers the order you set out in.
+**The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. After every fight, won or fled, the living go back to their marching order: the one you set out in (`Expedition.march`, `syncHeroesFromCombat`). Outside a fight it cannot be changed; the Road Gate remembers it for the next trip.
 
 **A round** (`nextRound`): effects count down, the dark brings stress, then everybody acts once, by speed + a roll up to `combat.initRollMax`. **A turn** (`advanceQueue`): bleeding, then blight hurts; a stunned one loses the turn; an afflicted hero may refuse. Then a hero does **one** of: a skill, a move by one rank (`moveActive`), Pass (−`combat.passStressHeal` stress), Flee. One bandage, antivenom or oil before it is free.
 

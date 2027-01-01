@@ -1629,6 +1629,21 @@
       if (b.left < w.left - 1 || b.right > w.right + 1) return 'the strip is wider than its window';
       const gap = f.height ? Math.abs(b.bottom - f.top) : 0; closeModal(); return gap < 2 || 'the strip does not stand on the foot';
     });
+    await step('notice: it never hides the head of a full window, a tap takes it away, fast taps on one button go on through it', async () => {
+      await toHub({}); modal(`${uiHead('Long')}<div style="height:3000px"></div>${uiFoot([{ label: 'Close', act: 'closeModal' }])}`, '', true);
+      const m = $('#modal-root .modal'); m.style.height = m.style.maxHeight = '100vh'; toast('A word about something'); await sleep(260);
+      const s = $('#toast'), b = s.getBoundingClientRect(), f = m.querySelector('.foot').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+      if (Math.abs(b.bottom - f.top) > 2) return `the strip ends ${Math.round(f.top - b.bottom)} px above the foot`;
+      if (document.elementFromPoint(x, y) !== s) return 'the strip does not take the tap';
+      s.click(); if (s.matches('.show') || !$('#modal-root .modal')) return 'a tap did not take away the strip alone';
+      closeModal(); G.gold = 5000; G.store = normalizeStore({}); villageModal('shop');
+      const buy = $('#modal-root [data-act="buyProv"][data-a1="oil"]:not([data-a2="fill"])'), r = buy.getBoundingClientRect();
+      const at = { bubbles: true, detail: 1, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+      buy.dispatchEvent(new MouseEvent('click', at)); const one = G.store.oil; s.dispatchEvent(new MouseEvent('click', at));
+      if (one < 1 || G.store.oil !== 2 * one) return 'the second fast tap did not buy';
+      await sleep(560); s.dispatchEvent(new MouseEvent('click', at)); const all = G.store.oil; closeModal();
+      return (all === 2 * one && !s.matches('.show')) || 'a later tap on the strip bought again';
+    });
     await step('focus frame: a house is framed for the keyboard only, not when its window was closed after a click', async () => {
       await toHub({}); const tap = () => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
       const house = () => /** @type {HTMLElement} */ ($('.vh[data-house="coach"]')), lit = () => { const c = getComputedStyle(house());

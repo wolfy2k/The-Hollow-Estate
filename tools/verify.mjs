@@ -57,6 +57,7 @@ const RULES = [
   [/^js\/state\.js$/, ['hub', 'combat', 'camp', 'location', 'village', 'save', 'economy', 'visit', 'skills']],
   [/^js\/ui-modal\.js$/, ['hub', 'village', 'keyboard', 'economy', 'visit', 'people', 'wager', 'replay', 'phone']],
   [/^js\/ui-widgets\.js$/, ['hub', 'combat', 'camp', 'village', 'keyboard', 'skills', 'economy', 'visit', 'phone']],
+  [/^js\/ui-toast\.js$/, ['hub', 'village', 'economy', 'visit', 'phone']],
   [/^js\/(core|i18n|init|ui|data[\w-]*)\.js$|^dev\/dev-(clock|core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
   [/^dev\/dev-checks\.js$/, ['location', 'control', 'save', 'economy']],
   [/^dev\/dev-skills\.js$/, ['skills']],

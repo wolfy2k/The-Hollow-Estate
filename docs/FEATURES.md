@@ -55,7 +55,7 @@ Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
 - **Finds**: 13 roadside curios, some gambles no item makes safe, and stashes. · `expedition-curio` `expedition-errand` (one hero walks up to it), table `EXT_CURIOS` in `data-missions`
 - **Blocked ways**: a snow slide or rubble stops the party until one hero clears it with a shovel or all of them dig by hand, on the road and in every place. RULES 19 · `expedition-block` `scene-block`
 - **Regions**: from Camp 3 each stretch has its own foes. RULES 15
-- **On the way** between two crossroads, the more often the darker the lantern: finds, **ambushes**, snow slides, **traps** that hurt everybody; the Light panel shows how often. RULES 15 · `roadEvent` in `expedition-paths`, `springTrap` in `expedition-walk`
+- **On the way** between two crossroads, the more often the darker the lantern: finds, **ambushes** (below Bright they find your ranks mixed up: `ranksMixed` in `combat`), snow slides, **traps** that hurt everybody; the Light panel shows how often. RULES 15 · `roadEvent` in `expedition-paths`, `springTrap` in `expedition-walk`
 - **On the way to a new room** the light decides too: traps (the same one, everybody is hurt) and blocked ways, the more often the darker; hunger and lucky scouting in any light. RULES 19 · `placeEvent` in `expedition-walk`
 - **Light is knowledge**: five bands decide what signposts, doors, maps and foes' shadows tell; walking in the dark costs stress; a will-o'-the-wisp in Pitch Black. The Light panel (L) with **light alerts**. RULES 12 · `expedition-dark` `scene-lantern`
 - **Maps** (M): uncovered by the lantern on the road, floor plans in houses, prisons and the mine, the ridge on the Summit. · `expedition-map` `expedition-map-land` `expedition-map-plan`
@@ -79,7 +79,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 - **First-time guidance**: one tip at a time, once each (`G.tut`, kept in the campaign), besides the village's first steps. Settings, First-time guidance Off and On again shows them all once more. · `ui-modal` `scene-message`
 - **How to play**: five chapters (Start, Road, Fights, Stress, Light): **change them when a rule changes**. · `ui-modal`
 - **One message panel** on expeditions: line, event, gain, tip. SUBSYSTEMS "Messages" · `scene-message`
-- **One look**: buttons, windows, tags, icons. DESIGN-SYSTEM · `ui-widgets`
+- **One look**: buttons, windows, tags, icons. DESIGN-SYSTEM · `ui-widgets` `ui-toast`
 - **Controls**: mouse, touch, all keys (README); pinch enlarges stage or map; phones upright and on their side; screen readers. SUBSYSTEMS · `core` `zoom` `expedition-input` `scene-ways` `scene-skillbar` `scene-hud`
 - **Languages**: only English is built in; everything is ready for more. TEXTS · `i18n`
 - **Installable, plays offline**, own version number per deploy, access key of the web copy. DEPLOY · `ui`

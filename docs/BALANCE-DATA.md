@@ -26,6 +26,10 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2027-01-01 · **Přepad pod Bright zaskočí partu v přeházeném pořadí, po každém boji se vrací pochodové pořadí** (`exterior.ambushMix`, `Expedition.march`). Klidná cesta se 4 oleji, 1 200 výprav na variantu (tři party, silný a neopatrný hráč, stejné seedy), předtím → teď: přepady ve tmě lehké 24 → 18 %, těsné 8 → 13 %, útěky 4 → 13 %,
+  mrtvých na 100 takových přepadů 1,2 → 3,3; za světla beze změny; všech pět campů 41 → 34 %, zlato 2 864 → 2 683. Kampaně (40 na hráče, kopie hry): beze změny v mezích náhody, přepadů ve tmě jsou v nich asi dva. Na kratší cestě přepady skoro nejsou (asi 4 na 100 výprav).
+  Nová parta Levelu 1: 7–10 mrtvých na 100 přepadů ve tmě (dřív 0–1), potká ho asi v každé druhé kampani za prvních šest týdnů.
+  Zkoušeno a nepostaveno (pod Bright): nepřátelé o 30 % silnější (lehkých 9 %, útěků 21 %, pět campů 31 %), nepřátelé hrají první (beze změny), první a poslední si vymění místo (stejně těžké, některé party to ničí vždy), k přeházení i 1,5× častější přepady (pět campů 22 %). Pochodové pořadí po boji samo výsledky nemění.
 - 2027-01-01 · **Světlo v lokacích** (`torch.walkStep` 8–11 → 14–18, `expedition.events` místo stálých 15 % pastí a 12 % závalů, `expedition.trapHp`: past zraní všechny, na Cestě i uvnitř, `summit.beaconLight`: kříž světlo dává, dřív ho bral 15). 21 questů × 60 her, předtím → teď:
   Comfortable s olejem 85 → 84 % splněných, bez oleje 83 → 79 %; Fair 57 → 55 % a 55 → 52 %. Stres na konci (Comfortable) 18 → 25 s olejem, 27 → 40 bez něj. Cest pod Bright 3 → 11 % a 25 → 40 %, pastí a závalů na quest 1,4 → 1,4 a 1,4 → 1,6. Past za 8 nebo 10 % místo 12 % výsledek neměnila.
   Bez oleje nejvíc trpí Vrchol (The Wolf Road 67 → 40 %, 60 her). Kampaně (30 na hráče, stejné seedy): neopatrný Krakonoš 20 → 20 ze 30, týden 51 → 49, padlých 4 → 3; silný 30 → 29, týden 44 → 44, padlých 2 → 2.
