@@ -275,6 +275,7 @@ A note keeps ids, keys and names, never a sentence. The notes on foes are for re
 Every page: the house picture and name stay fixed at the top (the purse is in the top bar, which stays in use: `docs/DESIGN-SYSTEM.md`, "One frame"), fact chips
 under it (never what the intro line or a button already says), compact rows, the reason buttons are off said once (`pgWhy`), and the
 house's own upgrade on one bar under the chips, above the heroes (`pgUpgrade`: pips up to `upMax`, `UPGRADES[].next(l)` = what the next level really gives).
+The house's painting (`assets/place-<id>.webp`, `pgScene`, `.vm-scene`) fills what the page leaves free; under 150 px there is none.
 Heroes a house has nothing to do for (calm, nothing to treat) are one line with Show (`pgIdle`, `UI.pgIdle`). A page takes the keyboard focus
 itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` and `TUNE.stress.near`.
 A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
