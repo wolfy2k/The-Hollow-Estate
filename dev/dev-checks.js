@@ -446,34 +446,47 @@
       localStorage.setItem(SAVE_KEY, '{not json'); localStorage.setItem(SAVE_KEY + '-backup', '{also bad');
       const g = load(); localStorage.clear(); return g === null || 'returned a game';
     });
-    await noteChecks(step);
+    await bugChecks(step);
   }
 
-  /** The Dev menu's notes (js/dev-notes.js): write one by its button, lose the page, open the note. */
-  async function noteChecks(step) {
+  /** The Dev menu's bug reports (js/dev-bugs.js): report by the button, lose the page, open the bug; the list and Hand over. */
+  async function bugChecks(step) {
     const key = k => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
-    const write = text => { /** @type {HTMLElement} */ ($('#dev-note-btn')).click(); const box = /** @type {HTMLTextAreaElement} */ ($('#dev-note textarea'));
-      if (!box || !stageHeld) return false; box.value = text; box.focus(); key('Enter'); return !$('#dev-note') && !stageHeld; };
+    const tap = s => /** @type {HTMLElement} */ ($(s)).click(), box = () => /** @type {HTMLTextAreaElement} */ ($('#dev-bug textarea'));
+    const write = text => { tap('#dev-bug-btn'); if (!box() || !stageHeld) return false; box().value = text; box().focus(); key('Enter');
+      return !$('#dev-bug') && !stageHeld; };
     const on = () => { DEVM.on = true; devMenuMount(); };
-    const reload = async () => { closeModal(); G.gold = 1; save(); exitToTitle(); G = null; await devNoteShow(devNotes().pop()); };
-    const done = () => { devNoteClose(); DEVM.on = false; devMenuMount(); localStorage.removeItem(DEVN_KEY); };
-    await step('dev note: nothing of it without the Dev menu; in the village it is kept, and opens with the same window and values', async () => {
-      localStorage.removeItem(DEVN_KEY); await toVillage({ freeze: '1' }); key('n'); if ($('#dev-note-btn') || $('#dev-note')) return 'there for a player';
+    const reload = async () => { closeModal(); G.gold = 1; save(); exitToTitle(); G = null; await devBugShow(devBugs().pop()); };
+    const done = () => { devBugClose(true); DEVM.on = false; devMenuMount(); localStorage.removeItem(DEVB_KEY); };
+    await step('dev bug: nothing of it without the Dev menu; in the village it is kept, and opens with the same window and values', async () => {
+      localStorage.removeItem(DEVB_KEY); await toVillage({ freeze: '1' }); key('b'); if ($('#dev-bug-btn') || $('#dev-bug')) return 'there for a player';
       try { on(); G.gold = 1234; save(); villageModal('tavern'); const save0 = localStorage.getItem(SAVE_KEY);
-        key('n'); if (!$('#dev-note')) return 'N did not open it'; key('Escape'); if ($('#dev-note') || !$('#modal-root .modal')) return 'Escape closed the wrong window';
+        key('b'); if (!$('#dev-bug')) return 'B did not open it'; key('Escape'); if ($('#dev-bug') || !$('#modal-root .modal')) return 'Escape closed the wrong window';
         if (!write('the tavern looks odd')) return 'the window did not save';
         if (!$('#modal-root [data-vh="tavern"]') || localStorage.getItem(SAVE_KEY) !== save0) return 'the game changed';
-        const n = devNotes()[0]; if (devNotes().length !== 1 || n.screen !== 'village' || !devNotesText().includes('"the tavern looks odd"')) return 'kept: ' + JSON.stringify(n && n.where);
+        const b = devBugs()[0]; if (devBugs().length !== 1 || b.screen !== 'village' || !devBugText('x.json').includes('"the tavern looks odd"')) return 'kept: ' + JSON.stringify(b && b.where);
         await reload(); return UI.screen === 'hub' && G.gold === 1234 && !!$('#modal-root [data-vh="tavern"]') || `screen ${UI.screen}, gold ${G.gold}`;
       } finally { done(); closeModal(); }
     });
-    await step('dev note: on the road and in a fight the same place, run and foes come back', async () => {
+    await step('dev bug: All bugs keeps the words begun, deletes on the second tap, Hand over saves a file its text names', async () => {
+      const click = HTMLAnchorElement.prototype.click; let file = '';
+      try { await toVillage({ freeze: '1' }); on(); if (!write('one') || !write('two')) return 'not saved';
+        tap('#dev-bug-btn'); box().value = 'half'; tap('#dev-bug [data-act="devBugShowList"]'); if ($$('.dev-bug-row').length !== 2) return 'list';
+        key('Escape'); if (!box() || box().value !== 'half') return 'the words begun are gone';
+        tap('#dev-bug [data-act="devBugShowList"]'); tap('.dev-bug-row [data-act="devBugDel"]'); if (devBugs().length !== 2) return 'deleted at once';
+        tap('.dev-bug-row [data-act="devBugDel"]'); if (devBugs().length !== 1 || devBugs()[0].text !== 'two') return 'the wrong one went';
+        HTMLAnchorElement.prototype.click = function () { file = this.download; }; tap('#dev-bug [data-act="devBugHand"]'); await sleep(100);
+        if (!/^hollow-bugs-[\d-]+\.json$/.test(file)) return 'no file: ' + file;
+        tap('#dev-bug [data-a1="all"]'); tap('#dev-bug [data-a1="all"]'); return !devBugs().length || 'delete all';
+      } finally { HTMLAnchorElement.prototype.click = click; done(); }
+    });
+    await step('dev bug: on the road and in a fight the same place, run and foes come back', async () => {
       const run = () => JSON.stringify([EXP.mode, EXP.room, EXP.depth, Math.round(EXP.torch), EXP.gold, EXP.prov, EXP.party]);
       const fight = () => JSON.stringify([EXP.combat.round, EXP.combat.enemies.map(u => [u.key, u.hp]), unitByUid(EXP.combat.activeUid).name]);
       try { await toExterior({ depth: '3' }); on(); EXP.torch = 61; save(); const was = run(); if (!write('road')) return 'no window on the road';
         await reload(); if (!EXP || run() !== was) return `road: ${EXP && run()} / ${was}`;
         await toCombat({}); on(); const foes = fight(); if (!write('fight')) return 'no window in the fight';
-        if (!devNotes().pop().facts.some(l => l.startsWith('Fight: round'))) return 'the fight is not told';
+        if (!devBugs().pop().facts.some(l => l.startsWith('Fight: round'))) return 'the fight is not told';
         await reload(); return !!(EXP && EXP.combat) && fight() === foes || `fight: ${EXP && EXP.combat && fight()} / ${foes}`;
       } finally { done(); }
     });

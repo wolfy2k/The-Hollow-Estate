@@ -6,7 +6,7 @@ interface Window {
   DEV?: any;
   __dev?: any;
   __fixtureReady?: boolean;
-  /** the note `npm run shot -- --note=` opens (?fixture=note) */ __devNote?: any;
+  /** the report `npm run shot -- --bug=` opens (?fixture=bug) */ __devBug?: any;
   __smoke?: any;
   __compare?: any;
   __baseline?: string[];

@@ -99,7 +99,7 @@ const RULES = [
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
   [/^js\/dev-(stats|sound)\.js$/, ['perf']],
-  [/^js\/dev-notes\.js$/, ['save']],
+  [/^js\/dev-bugs\.js$/, ['save']],
   [/^js\/dev-(menu|levels|stage)\.js$/, ['location', 'exterior']],
   [/^js\/(audio[\w-]*)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^sw\.js$|^[\w.-]+\.(md|json|webmanifest|ya?ml)$|^\./, []],
 ];

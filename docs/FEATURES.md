@@ -90,7 +90,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 
 ## Tools for whoever works on it
 - **Dev menu** in the game (any quest, camp, visitor, person, foe, light): DEV-HARNESS · `dev-menu` `dev-levels` `dev-stage` `dev-stats` `dev-sound`
-- **Notes** while playing (Dev menu: the Note button or N): each remark with the exact state of the game, copied for a chat or saved, and opened again by `npm run shot -- --note=`: DEV-HARNESS · `dev-notes`
+- **Bug reports** while playing (Dev menu: the bug button or B): each remark with the exact state of the game; Hand over saves a file and copies a text for a chat, `npm run shot -- --bug=` opens a bug again: DEV-HARNESS · `dev-bugs`
 - **Checks, smoke tests, screenshots, fixtures**: DEV-HARNESS. **Balance simulator**: BALANCE-TOOLS, what it measured: BALANCE-DATA. **Sound without ears**: SOUND. **Deploy**: DEPLOY.
 - **The rulebook check** (`npm run rules`): every rule stands in RULES, and a changed rule function asks for its chapter to be read again. RULES, last section.
 - All numbers: `data-tuning`.
