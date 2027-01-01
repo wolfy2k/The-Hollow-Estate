@@ -228,7 +228,8 @@ Village: `TUNE.growth.stages[1]={charters:6,levels:4}`, Town: `TUNE.growth.stage
   the level-0 canvas size, footprint, door and chimney, so `VDOOR_X`, `VSMOKE` and the forge/horse/waiting spots stay per house (`<id>-<n>` keys may override
   door/smoke). Each needs a `VWIN` entry keyed `'<id>-<n>'`: run `python tools/winfind.py assets/v-<id>-<n>.webp` and paste its line (`npm run check` enforces it).
   All 18 are delivered. Guild Hall, Abbey and Sanitarium: today's old art is **level 2** (`v-<id>-2.webp`); their level 0, 1 and 3 are new. Pictures are cut with
-  `python tools/cutout.py --canvas in.png out.webp W H` (keeps the canvas margin, so a small building stays small). `VSMOKE`/`VDOOR_X` take `'<id>-<n>'` overrides (0 = no smoke).
+  `python tools/cutout.py --canvas --ground in.png out.webp W H` (keeps the canvas margin, so a small building stays small;
+  without `--ground` the snow is sliced off in a straight line at 84 % of the height, as it was until 2027-01-01). `VSMOKE`/`VDOOR_X` take `'<id>-<n>'` overrides (0 = no smoke).
   **Construction** (`js/village-construct.js`, CSS "Construction" in `css/village.css`): during the builders' week the scaffold and two builders stand round the house (`.vh.vjob`;
   a new house, `.vsite`, shows only the first courses of its walls). Back in the village after the week `villageJobNews` (state `G.village.done`, saved until shown) plays the finish
   (5.4 s, one less when the scaffold already stands; only that house is redrawn, so the party walking home is not disturbed). A free house plays all of it. The finish scrolls to the house and plays scaffolding, dust, sparks and a hammer (`SFX.hammer`) while the new picture rises out of the old one (or out of bare ground)

@@ -82,18 +82,22 @@ In a fight Muse's figures looked out of place (owner): all blue-green, no black 
 picture 1 is only the style; keep every figure, pose, outline, face and weapon of picture 2; change lines (strong black ink), shapes (fewer, bigger), light (clear steps) and colour (each material its own dull colour, each figure one dark colour of its own;
 who wears ice keeps it, icy blue); a wide gap, no weapon or gown over another figure; no pink or purple. Cut with `--ink`.
 Done: all forty foes (sheets 1 to 8).
-**A figure from a sheet is small** (five or six on one picture: 170 to 410 px each, blurred in a fight). So each was drawn once more alone: its cut picture enlarged on magenta (756 x 1344, a beast 1344 x 1008), a new chat with "Create image" for each, shape 9:16 (beast 4:3), resolution 2K, and:
-"Redraw this game character as a sharp, high-resolution picture. The attached picture is a small, blurred enlargement of finished art; your picture is the same drawing at full quality", then what to keep, the ink style and the magenta ground (whole prompt: `dev/foe-ink/prompt-one.txt`).
+**A figure from a sheet is small** (five or six on one picture: 170 to 410 px each, blurred in a fight). So each was drawn once more alone: its cut picture enlarged on magenta (756 x 1344, a beast 1344 x 1008), a new chat with "Create image" for each, shape 9:16 (beast 4:3), resolution 2K:
+```
+Redraw this game character as a sharp, high-resolution picture. The attached picture is a small, blurred enlargement of finished art; your picture is the same drawing at full quality.
+KEEP exactly: the figure, its pose, its side view facing LEFT, its outline and proportions, its face, clothes, weapons, everything it holds or wears, and all its colours. Add nothing, leave nothing out, make nobody prettier, cleaner, more muscular or friendlier.
+STYLE: grim gothic graphic novel in ink: strong rough black ink outlines, large solid black ink shadows, hard-edged light in clear steps, dull worn colours painted flat. No photo, no 3D, no smooth gradients.
+SHARPER: crisp clean ink lines, readable face, hands and weapon.
+PICTURE: only this one figure, whole, same place and size in the picture as in the attached one, same picture shape, highest resolution. Nothing touches the edge. Perfectly flat pure magenta background (#FF00FF). No ground, no shadow on the background, no glow, no white outline, no text. No magenta, pink or purple on the figure.
+```
 It comes back 1530 x 2720 with the same pose, face and colours, all 23 at the first try. Its frost is already in the picture: no line in `FROST`.
 
 ## After a foe is painted
 1. Two figures that touch are parted by hand first. Then cut the sheet, one row, keys from left to right: `python dev/make_foes_chroma.py <sheet> ghoul,steward,wolf-sup` writes `assets/e-<key>.webp`, at most 720 x 900 px. Magenta mixed into the paint (veils, beards) is taken out (`despill`; a foe with nothing warm on it belongs in `COLD`, a cold lamp in `LAMP`; finished pictures: `--despill key,key`). An inked sheet from Gemini: `--ink` (cleans only the edge, so red and violet cloth stay; `FROST` gives cold back to a frozen foe). A superior's key ends in `-sup`; the first part of it goes into `SUP_ART` (`js/data-enemies.js`).
-   A sheet on white, if there must be one: `dev/make_foes.py` (rows parted by `/`; mist needs a line in `MIST`, a pale figure one in `PAPER` and `HOLE`), superiors `dev/make_superiors.py` (two rows of four).
 2. `python dev/make_shades.py <key> ...` (`<key>-sup` for a superior), its numbers into `SHADES` (`js/scene-omens.js`); a four-legged one also needs `BEASTS` in the script and its eye in `SHADE_EYE`, measured on the shade, not on the painting. The Servant has no shade.
 3. Its head for the small portraits (turn order, Archive): `FOE_FACE` (`js/data-enemies.js`), measured on the new picture. The test says only when it is missing, not when it is old.
 4. A wider picture makes a foe smaller on the stage: `maxW` in `js/data-enemies.js`; `tall` sets the height.
-5. Commit the pictures. If they look flat beside the heroes: `python dev/foe_contrast.py <that commit> key,key` (tones only; always from the commit, never from its own result).
-6. Look at it large on a dark ground (holes, white specks, fringe), then in a fight: `npm run shot -- "?fixture=combat&enemies=ghoul,ghoul,widow,widow&sup=1"`. `npm run smoke -- foes` says what is missing. A new kind of foe: `docs/DESIGN-FOES.md`, "A new foe".
+5. Commit the pictures, look at each large on a dark ground (holes, white specks, fringe), then in a fight: `npm run shot -- "?fixture=combat&enemies=ghoul,ghoul,widow,widow&sup=1"`. `npm run smoke -- foes` says what is missing. A new kind of foe: `docs/DESIGN-FOES.md`, "A new foe".
 
 ## A person on the road
 Painted like the **heroes** (clear outline, worn colours), never like the foes (black rags, teal glow). One picture each, they only stand. In the game it is about 650 px high for a grown person (603 to 674 today; `PERSON_PX`, `js/scene-exterior-people.js`, turns px into size): cut the painting down to that.

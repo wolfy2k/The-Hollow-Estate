@@ -4,7 +4,7 @@ Every push to `main` runs `.github/workflows/deploy.yml` and goes to https://wol
 Repository setting it needs, once: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 1. `npm run check`. When it fails, nothing is deployed and the last good version stays online. Smoke suites do not run here (`npm run verify`, by hand).
-2. `node tools/site.mjs <version>` copies the tracked files (not those whose name starts with a dot; `docs/`, `dev/` and `tools/` are published too) to `.tmp/site` and changes only that copy. No commit is made, `main` stays as it is.
+2. `node tools/site.mjs <version>` copies only the tracked runtime files (`index.html`, `manifest.webmanifest`, `sw.js`, `css/`, `js/`, `assets/`) to `.tmp/site` and changes only that copy. No commit is made, `main` stays as it is.
    - `<meta name="game-version">` in `index.html` gets the number (in the repository it says `dev`), `game-built` the time of the deploy in UTC.
    - Every `<script src>` and `<link rel="stylesheet">` gets `?v=<print of its content>`: a new page never runs an old script, and only changed files
      download again. Pictures and fonts have no print; they follow the host's 10 minutes, or Settings → Update (with the kept copy: below).
