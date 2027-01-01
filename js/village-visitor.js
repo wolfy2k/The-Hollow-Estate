@@ -58,7 +58,7 @@ function visitSpot(geo){ const b=villageHouses().board,up=geo.portrait;
 /** The visitor on the map: the figure and a plate with the name; the whole piece opens the window. */
 function visitHTML(geo){ const now=visitNow(); if(!now)return '';
  const n=VISITORS[now.k].n,[x,y]=visitSpot(geo),cs=geo.cs;
- return `<button class="vvisit" data-act="villageVisit" style="left:${(x*cs).toFixed(1)}px;top:${(y*cs).toFixed(1)}px"
+ return `<button class="vvisit" data-act="villageVisit" style="left:${Math.round(x*cs)}px;top:${Math.round(y*cs)}px"
   aria-label="${Tx('{n}, waiting for an answer',{n})}"><i class="vwk-glow" style="--wg:255,196,104"></i>${visitFigures(now.k)}
   <span class="vl"><span>${VISITORS[now.k].s||n}&nbsp;<b class="visit-mark">!</b></span></span></button>`; }
 /** After an answer they walk down the road and out of sight (the storekeeper just goes back to work). */

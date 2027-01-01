@@ -167,6 +167,21 @@
       s.errand = { id: hs[0].id, u: 1, dir: 0 }; s.busy = false; s.curioChoice = false;
       return (await waitFor(() => !s.errand, 4000)) || 'stuck errand not dropped';
     });
+    await step('errand: passing hero draws in front of the lantern bearer\'s lantern', async () => {
+      const { s } = await curioRoom('curio'); const hs = partyHeroes(), g = document.createElement('canvas').getContext('2d');
+      const wasDS = window.drawSprite, wasEL = window.exploreLantern, wasEr = s.errand;
+      const run = idx => { const log = []; s.errand = { id: hs[idx].id, u: .5, dir: 1 };
+        window.drawSprite = (_c, _src, _x, _y, _h, o) => { log.push(o.slot); };
+        window.exploreLantern = () => { log.push('lantern'); };
+        try { exploreParty(g, 0, s, hs, false); } finally { window.drawSprite = wasDS; window.exploreLantern = wasEL; s.errand = wasEr; }
+        return log; };
+      return underLayout(1280, 720, () => {
+        const a = run(2), lA = a.indexOf('lantern'), h0 = a.indexOf('h' + hs[0].id), h2 = a.indexOf('h' + hs[2].id);
+        if (!(h0 >= 0 && lA > h0 && h2 > lA)) return 'passing hero behind lantern: ' + a.join(',');
+        const b = run(0), lB = b.indexOf('lantern'), b0 = b.indexOf('h' + hs[0].id);
+        return (b0 >= 0 && lB > b0) || 'bearer covers own lantern: ' + b.join(',');
+      });
+    });
   }
   Object.assign(DEV, { smokeErrand });
 })(window.DEV);

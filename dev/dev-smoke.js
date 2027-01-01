@@ -668,6 +668,37 @@
       if (ran > .8 || !kept) return 'hurried walk: ' + ran.toFixed(2) + ' of its time, run kept for the next part: ' + kept;
       return !still || 'a tap while the party stands started a run';
     });
+    await step('hurry: non-held events and notes never swallow a hurry tap; msgHold events still take it', async () => {
+      await toExterior({}); const s = scene(), cv = $('#game'), r = cv.getBoundingClientRect();
+      const tap = () => onCanvasTap(/** @type {any} */ ({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1 }));
+      s.busy = true; s.walking = 1; s.skip = false; s.run = false; msgReset();
+      try {
+        showEvent('Notice', 'Non-held event'); tap();
+        if (!s.skip || !s.run) return 'non-held showEvent blocked hurry tap';
+        s.skip = false; s.run = false; msgNote('Quick note'); tap();
+        if (!s.skip || !s.run) return 'msgNote blocked hurry tap';
+        s.skip = false; s.run = false; showEvent('Hold', 'Waiting', { icon: 'skull' }); const h = msgHold(); tap();
+        if (s.skip || s.run) return 'msgHold tap skipped instead of dismissing';
+        await h; return true;
+      } finally { msgReset(); s.busy = false; s.walking = 0; s.skip = false; s.run = false; }
+    });
+    await step('exterior & floaters: no stale signpost mid-roadLeg and expired floaters never flash back', async () => {
+      await toExterior({}); const s = scene(), g = document.createElement('canvas').getContext('2d');
+      const oldLeg = EXP.roadLeg, oldTr = s.transit, oldObj = s.extRoadObj, oldFl = s.floaters, oldInk = window.inkText;
+      let draws = 0;
+      try {
+        EXP.roadLeg = { from: EXP.room, to: EXP.map.adj[EXP.room][0], branchIdx: 0, splitP: .5, eventKind: 'ambush', resolved: false };
+        s.transit = null; s.extRoadObj = null; s.doors = [{ id: 99 }]; s.signBox = { x: 0, r: 1, y: 0 };
+        exploreExteriorProps(g, 0, .016, s);
+        if (s.doors.length || s.signBox !== null) return 'stale signpost drawn during roadLeg';
+        s.floaters = [{ x: VW / 2, y: FLOOR - 80, text: '2 BLEED', col: '#ff6a5c', size: 28, t: 1.34, life: 1.35 }];
+        window.inkText = () => { draws++; };
+        fxFloaters(g, .03, s);
+        return (!s.floaters.length && !draws) || `expired floater drew ${draws} times, kept ${s.floaters.length}`;
+      } finally {
+        EXP.roadLeg = oldLeg; s.transit = oldTr; s.extRoadObj = oldObj; s.floaters = oldFl; window.inkText = oldInk;
+      }
+    });
     await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
       await toExterior({});
       const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;
@@ -809,6 +840,9 @@
       if (!r.cleared) return 'camp room holds a fight';
       await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
       if (!/Camp 1 reached/.test($('#summary').innerHTML)) return 'summary lacks "Camp 1 reached"';
+      const s = scene(), oldOff = s.partyOff, fx0 = extCampFireX(s);
+      s.partyOff = 120; const fx1 = extCampFireX(s); s.partyOff = oldOff;
+      if (Math.abs(fx1 - fx0) > .01) return `camp fire moved with partyOff: ${fx0} -> ${fx1}`;
       returnToVillage(); await sleep(150);
       const g = load();
       const shown = !!$('.vcamp[data-a1="1"]:not(.dim)') && !!$('.vcamp[data-a1="2"].dim');
@@ -1123,6 +1157,14 @@
     await step('map village: world renders, house page, build/move/demolish/plan, deterministic decor, camp embark', async () => {
       await toHub({}); G.path.best = 3; settings().village = 'map'; render();
       if (!$('#vworld') || $$('.vh').length !== VBUILD.length || !$('.vgate') || $$('.vcamp').length < 3) return 'map did not render';
+      const svg = villageWalkerSVG('traveller', '#2a4d5c', 0), raw = svg.slice(0, svg.indexOf('</svg>') + 6);
+      const sw = Math.round(VF_CELL[0] * 2.5), sh = Math.round(VF_CELL[1] * 2.5);
+      const sheet = decodeURIComponent(villageStrideSVG(raw, sw, sh));
+      if (!sheet.includes(`width="${sw * VF_POSES}" height="${sh}" viewBox="0 0 ${VF_CELL[0] * VF_POSES} ${VF_CELL[1]}"`))
+        return 'villageStrideSVG missing scaled viewBox';
+      villageStride(raw, 60);
+      const badK = [..._vfWalks.keys()].find(k => Number(k.split('|')[0]) < 2.5);
+      if (badK) return 'villageStride scale too low: ' + badK.split('|')[0];
       const key = t => [t.t, t.x.toFixed(3), t.y.toFixed(3), t.k].join();
       const g3 = villageGeo(), f3 = [...vForestTrees(g3), ...vRoadSideItems(g3)].map(key); G.path.best = 6;
       const g6 = villageGeo(), f6 = new Set([...vForestTrees(g6), ...vRoadSideItems(g6)].map(key)); G.path.best = 3;

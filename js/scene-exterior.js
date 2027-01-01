@@ -45,7 +45,7 @@ function extSceneLights(s){
    if(tr.enterRoom&&tr.to!=null)addProp(tr.to,(tr.dist||0)-trav);
   }else if(s.extRoadObj){
    if(/Shrine/.test(s.extRoadObj.name||''))out.push({x:objectX(),r:68,a:.42,col:'255,210,118'});
-  }else{
+  }else if(!EXP.roadLeg){
    addProp(EXP.room,s.doorOff||0);
   }
  }

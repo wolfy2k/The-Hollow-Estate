@@ -139,8 +139,8 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 .game-shell:has(#minimap:not([hidden])) #msg.m-event{z-index:8}
 @media (orientation:landscape){.game-shell:has(#minimap:not([hidden])) #msg.m-event{--np:16px;top:auto;bottom:var(--dock-h,0px);
  left:min(calc(var(--mm-w,400px) + 18px),calc(100vw - 280px));border-width:1px 0 0}} /* beside the panel, never over its foot */
-#msg.show:is(.m-event,.m-gain,.m-tip){pointer-events:auto;cursor:pointer}
-#msg.show.m-tip{cursor:default}
+#msg.show:is(.m-event,.m-gain){pointer-events:auto;cursor:pointer}
+#msg.show.m-tip .btn{pointer-events:auto}
 #msg.bad{border-color:#b8463c;background:rgba(40,12,12,.88)}
 #msg.m-line{justify-content:center;text-align:center}
 #msg p{margin:0;font-size:calc(17.5px*var(--ts,1));line-height:1.25;text-wrap:balance}

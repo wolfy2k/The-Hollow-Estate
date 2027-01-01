@@ -22,12 +22,7 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(Math.abs(standT-s.standBlend)<.01)s.standBlend=standT;
  if(isExterior())campGather(s,dt); else s.gather=null;
  drawFreed(ctx,t,s);
- exploreParty(ctx,t,s,heroes,rmWalk);
- // hand lantern on the front hero's belt, on the side they face. It hangs
- // and sways like something carried — a slow, small pendulum (a couple
- // of px, ~2 degrees) rather than bouncing — and its halo and flame
- // track torch level with the scene glow. Reduced motion: still.
- exploreLantern(ctx,t,s);
+ exploreParty(ctx,t,s,heroes,rmWalk); // also draws the hand lantern at its bearer's depth (exploreLantern)
  if(isExterior())extCampPartyFire(ctx,t,s);
  // trap spikes
  if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,at=s.trapOnErrand?errandFootNow(s):null;
@@ -88,11 +83,13 @@ function exploreExteriorProps(ctx,t,dt,s){
    s.doors=[]; s.doorRec=1;
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);
    if(!s.busy&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio')extOnwardMarker(ctx,t,s); // a way past the find, drawn on the road itself
-  }else{
+  }else if(!EXP.roadLeg){
    const recT=approachRecede(s); // party at a curio: signpost recedes (never for the open map, which says to tap it)
    s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1); // camp art first: the boards must stay readable on top of tents
    drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
+  }else{
+   s.doors=[]; s.objectRect=null; s.objFoot=null; s.doorLabelBottom=null; s.signBox=null;
   }
 }
 /** A few small snow puffs kicked up where a hero's foot lands. */
@@ -112,6 +109,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
   if(er&&er.id===h.id)errandPose(i,er.u,er.dir).parts.forEach(p=>items.push({h,i,p,moving:er.dir!==0}));
   else items.push({h,i,p:null,moving:false}); });
  const order=it=>it.p&&!it.p.front?-1:it.p?1:0;
+ const lampOrd=er&&heroes[0]&&er.id===heroes[0].id?(errandMainPart(errandPose(0,er.u,er.dir)).front?1:-1):0;
  items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
   const rim=figureRim(i),ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length),mine=!!p;
@@ -148,7 +146,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   show.push([x,pos.y,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
-   {flip:turned||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
+   {flip:turned||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id,over:order({p})>lampOrd}]);
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
@@ -158,8 +156,8 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
    chips:statusChips({side:'hero',hero:h,dots:{},buffs:[],stun:false,mark:0}),
    alpha:s.explorePlateA*(man?man.rest:1)});
  });
- // equals together: the ground under all, the figures, the plates
- drawSprites(ctx,show); for(const p of plates)drawPlate(ctx,p);
+ // equals together: the ground under all, the figures (lantern at its bearer's layer), the plates
+ drawSprites(ctx,show,()=>exploreLantern(ctx,t,s)); for(const p of plates)drawPlate(ctx,p);
 }
 /** The walk of the hero of rank i: those behind set off a little later (.15 of a step each) and stand still until then: by is how far
  *  each stays behind the row (px), made up for on the way. After a fight the ranks close up, so they have a little further to go. */
@@ -239,9 +237,11 @@ function drawEffects(ctx,t,dt){ const s=scene();
 }
 /* Damage, heal and state floating text. */
 function fxFloaters(ctx,dt,s){
- // floaters
+ // floaters: advance before pruning so a finished floater never sets negative globalAlpha (Canvas2D ignores <0, leaving 1)
+ s.floaters.forEach(f=>{ f.t+=dt; });
  s.floaters=s.floaters.filter(f=>f.t<(f.life||1.35));
- s.floaters.forEach(f=>{ f.t+=dt; if(f.t<0)return; const p=f.t/(f.life||1.35);
+ s.floaters.forEach(f=>{ if(f.t<0)return; const p=f.t/(f.life||1.35);
+  const alpha=clamp(p>.72?1-(p-.72)/.28:1,0,1); if(alpha<=0)return;
   const scale=p<.18?.6+p*2.6:1.07-Math.max(0,p-.18)*.12;
   ctx.font=`900 ${f.size}px Cinzel,serif`;
   // keep the whole floater on screen in SCREEN space (the camera zoom
@@ -258,7 +258,7 @@ function fxFloaters(ctx,dt,s){
   const fy2=Math.max(fyLo+(f.floorOff||0),f.y-p*(SHORT?18:56));
   ctx.save();ctx.translate(fx,fy2);ctx.scale(scale,scale);
   ctx.textAlign='center';
-  ctx.globalAlpha=p>.72?1-(p-.72)/.28:1;
+  ctx.globalAlpha=alpha;
   if(f.size<22&&!f.note){ const tw=ctx.measureText(f.text).width,ph=f.size*1.15; // small tags sit on a dark pill so they read over any art
    ctx.fillStyle='rgba(8,10,16,.66)'; ctx.beginPath(); ctx.roundRect(-tw/2-7,-ph*.82,tw+14,ph,ph/2); ctx.fill(); }
   ctx.lineWidth=f.note?2.5:f.quiet?4:5;ctx.strokeStyle='rgba(0,0,0,.85)';

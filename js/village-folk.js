@@ -24,8 +24,8 @@ function villageWaitingHTML(houses,cs){ const at=villageWaiting(houses),offs=[-.
   const gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
   out.push(`<i class="vwk vhero vidle" data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}`
    +`${h.affliction?' ('+esc(moodName(h.affliction))+')':` (${restWord(h)})`}"`
-   +` style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,`
-   +`${(y*cs).toFixed(1)}px);z-index:${12+hy};animation-delay:-${(j*1.3).toFixed(1)}s">`
+   +` style="--wk:.98;opacity:1;transform:translate(${Math.round(x*cs)}px,`
+   +`${Math.round(y*cs)}px);z-index:${12+hy};animation-delay:-${(j*1.3).toFixed(1)}s">`
    +`${glow}<i class="vwk-flip" style="transform:scaleX(${off<0?1:-1})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`); });
  return out.join(''); }
 /** No walking figures: reduced motion from the OS or the game's own setting. */

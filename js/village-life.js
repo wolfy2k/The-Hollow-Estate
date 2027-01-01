@@ -164,7 +164,7 @@ function villageFireSeat(geo,i){ const [fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]),o=(g
 function villageFireEl(w,geo,h,i){ const S=villageFireSeat(geo,i),gl=villageHeroLight(h.cls),cs=geo.cs;
  w.insertAdjacentHTML('beforeend',`<i class="vwk vhero vidle vfire-hero" data-act="villageHero" data-a1="${h.id}"`
   +` title="${esc(h.name)}, ${CLASSES[h.cls].name}" style="--wk:1.03;--bob:.67s;opacity:1;`
-  +`transform:translate(${(S.to[0]*cs).toFixed(1)}px,${(S.to[1]*cs).toFixed(1)}px);z-index:${12+Math.floor(S.to[1]-VMARGIN)};`
+  +`transform:translate(${Math.round(S.to[0]*cs)}px,${Math.round(S.to[1]*cs)}px);z-index:${12+Math.floor(S.to[1]-VMARGIN)};`
   +`animation-delay:-${(i*1.3).toFixed(1)}s">${gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:''}`
   +`<i class="vwk-flip" style="transform:scaleX(${S.face})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`);
  return /** @type {HTMLElement} */(w.lastElementChild); }

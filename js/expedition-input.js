@@ -41,6 +41,10 @@ let _stagePress=false;
 document.addEventListener('pointerdown',e=>{ _stagePress=e.target===$('#game'); },true);
 document.addEventListener('click',e=>{ const own=_stagePress&&e.detail>0&&e.target!==$('#game'); _stagePress=false;
  if(own){ e.preventDefault(); e.stopPropagation(); } },true);
+/** Start hurrying (skip current anim / run during a walk) and reset the debounce timer so rapid taps extend it cleanly. */
+let _skipT=0;
+function hurryTap(s){ s.skip=true; startRun(s); clearTimeout(_skipT);
+ _skipT=setTimeout(()=>{ s.skip=false; },420); } // check-ok: real-time input debounce
 /** Press: skipping animations acts at once; every other tap only records what was pressed (and previews it).
     Release commits it, so sliding a finger off a target cancels. */
 function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended||zoomHeld())return; lookPress(e);
@@ -49,9 +53,8 @@ function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended||z
  const p=toVirtual(cv,e.clientX,e.clientY);
  if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){
   if(freedNow()){ s.skip=true; return; } // a rescue runs to its end (freePrisoner lets go of it)
-  if(msgSkip())return; // the tap ended an event
-  s.skip=true; startRun(s);
-  setTimeout(()=>s.skip=false,420); return; } // check-ok: real-time input debounce
+  if(msgHolding()&&msgSkip())return; // paused in msgHold(): this tap ends the event without skipping what follows
+  hurryTap(s); return; }
  try{ cv.setPointerCapture(e.pointerId); }catch(err){} // a release outside the canvas still arrives here
  let unit=null;
  if(EXP.combat){ const C=EXP.combat,targeting=C.phase==='player'&&C.selSkill!=null;
@@ -87,7 +90,7 @@ function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=n
   approachObject(); return; }
  const id=hitDoor(p);
  if(id!=null&&!pr.obj&&id===pr.door){ if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); moveToRoom(id); } }
-document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)return;
+function expeditionKey(e){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),C=EXP.combat;
  // a modal owns the keyboard; a focused button keeps its own Enter/Space
  if($('#modal-root').innerHTML&&e.key!=='Escape')return;
@@ -103,7 +106,13 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
  if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;} if(s.lightOpen){toggleLight();return;} if(s.lootOpen){toggleLoot();return;}
   if(s.retreatConfirm){cancelRetreat();return;} }
  // an event is read; on the player's turn Space and Enter belong to the chosen skill
- if((e.key==='Escape'||((e.key===' '||e.key==='Enter')&&!(C&&C.phase==='player')))&&msgSkip()){ e.preventDefault(); return; }
+ if(e.key==='Escape'&&msgSkip()){ e.preventDefault(); return; }
+ if((e.key===' '||e.key==='Enter')&&!(C&&C.phase==='player')){
+  if(s.busy||(C&&C.phase==='anim')){
+   e.preventDefault(); if(freedNow()){ s.skip=true; return; }
+   if(msgHolding()&&msgSkip())return;
+   if(!e.repeat)hurryTap(s); return; }
+  if(msgSkip()){ e.preventDefault(); return; } }
  if(e.key==='Escape'){
   if(C&&C.selSkill!=null){C.selSkill=null;hint('');updateHUD();return;}
   if(!msgTap())hideGuide(); return; } // then the panel: a gain or a tip
@@ -123,7 +132,8 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
    // at a camp Enter never rides home (that ends the run): it highlights a board, a second Enter marches there
    if(extAtCamp()&&!s.curioChoice&&!hasRoadObj){ cycleDoor(1); return; }
    if(s.curioChoice||hasRoadObj||(roomHasThing(room)&&!room.cleared))approachObject();} }
-});
+}
+document.addEventListener('keydown',expeditionKey);
 /** ↑/↓ outside combat: highlight the next signpost board / door (every board is reachable, not only the outer two);
     Enter then marches there. The choice is announced for screen readers. */
 function cycleDoor(dir){ const s=scene(),ids=(s.doors||[]).map(d=>d.id); if(!ids.length)return;

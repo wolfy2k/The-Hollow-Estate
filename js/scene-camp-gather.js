@@ -24,7 +24,7 @@ function campOf(id){ const r=EXP&&EXP.map&&EXP.map.rooms[id]; return r&&r.type==
 /** Where the camp fire finally stands: a little ahead (right) of the party's resting row, which walks over to it. */
 function campFireX(){
  const n=partyHeroes().length||1; let sum=0; for(let i=0;i<n;i++)sum+=partyPos(i).x;
- return sum/n+(PORTRAIT?0:VW*.012); // only a little ahead: the outer hero must stay clear of the camp signpost
+ return sum/n-campOff(scene())+(PORTRAIT?0:VW*.012); // only a little ahead: the outer hero must stay clear of the camp signpost
 }
 /** Place i of n in the half circle round the fire, against his place in the row: dx, dy px, size k, turned: he looks back at it,
  *  past: px he first walks beyond it.
@@ -34,7 +34,7 @@ function campPlace(i,n){
  // keep the road's left-to-right order around the fire (rank 1 on the right in both layouts)
  const j=n-1-i,t=j-(n-1)/2,m=Math.max(1,(n-1)/2),sg=Math.sign(t),inner=1-Math.abs(t)/m;
  const x=campFireX()+(t*(PORTRAIT?1:1.05)+sg*(PORTRAIT?.12:.2))*sp,step=gaitStepPx();
- return {dx:x-partyPos(i).x,
+ return {dx:x-(partyPos(i).x-campOff(scene())),
   past:t>0?clamp(VW-L.sprite*.24-x,step*.3,step*(CAMP_ROUND[i]||.5)):0,
   dy:14*(1-inner)-9*inner,k:1+CAMP_TALL*(1-inner)-.04*inner,turned:t>0};
 }

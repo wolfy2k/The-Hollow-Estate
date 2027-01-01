@@ -167,7 +167,7 @@ interface RoadLeg {
 }
 
 /** One message of the panel (scene-message.js). ms: how long it is read once shown; until: when that ends (set on first show). */
-interface Msg { kind: 'line'|'event'|'gain'|'tip'; tone: string; ms: number; html: string; until?: number; at?: number; note?: boolean; here?: boolean | 'pick'; /** a tip that stood on the panel long enough */ read?: boolean }
+interface Msg { kind: 'line'|'event'|'gain'|'tip'; tone: string; ms: number; html: string; until?: number; at?: number; note?: boolean; here?: boolean | 'pick'; /** a tip that stood on the panel long enough */ read?: boolean; /** a fight or scene is currently paused in msgHold() waiting for this event */ hold?: boolean }
 /** One thing won or found: k its kind, n how many, t the words on its chip. */
 interface GainChip { k: 'gold'|'crest'|'bust'|'trinket'|'relic'; n: number; t: string; id?: string }
 

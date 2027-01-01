@@ -94,15 +94,17 @@ function spriteGround(ctx,w){
  softGlow(ctx,RAMP_FEETDARK,0,4,w*.42,w*.084,.82);
 }
 /** A whole party, [x, y, h, src, o of drawSprite] each: all pools of light, then all shadows, then the figures. Drawn one by one each
- *  of them would be three jobs for the GPU instead of three for all. */
-function drawSprites(ctx,all){ const list=all.filter(([,,h,src,o])=>{ o.fig=pressFigure(src,o,h); return o.fig||!o.waits; });
+ *  of them would be three jobs for the GPU instead of three for all. Optional `mid` runs right before the first figure marked `over`. */
+function drawSprites(ctx,all,mid){ const list=all.filter(([,,h,src,o])=>{ o.fig=pressFigure(src,o,h); return o.fig||!o.waits; });
  const lit=.09*(.35+.65*clamp((EXP?EXP.torch:100)/100,0,1)),o=ctx.globalAlpha,op=ctx.globalCompositeOperation;
  const each=f=>{ for(const [x,y,h,src,s] of list){ const im=IMG[src]; if(!im||!im.complete||!im.naturalWidth)continue;
   ctx.globalAlpha=s.alpha;
   f(x,y,h*im.naturalWidth/im.naturalHeight); } };
  ctx.globalCompositeOperation='screen'; each((x,y,w)=>softGlow(ctx,RAMP_FEETLIGHT,x,y+6,w*.52,w*.156,lit));
  ctx.globalCompositeOperation=op; each((x,y,w)=>softGlow(ctx,RAMP_FEETDARK,x,y+4,w*.42,w*.084,.82)); ctx.globalAlpha=o;
- for(const [x,y,h,src,s] of list)drawSprite(ctx,src,x,y,h,{...s,grounded:true}); }
+ let done=!mid;
+ for(const [x,y,h,src,s] of list){ if(!done&&s.over){ mid(); done=true; } drawSprite(ctx,src,x,y,h,{...s,grounded:true}); }
+ if(!done)mid(); }
 /* Cast shadow: the figure's shape laid on the ground, away from the lantern light (o.rimDX: the lit side) and toward the
    viewer, so it never falls over a neighbour's legs. */
 function spriteCast(ctx,S,h,o){ const k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;

@@ -45,7 +45,7 @@ function villageKneelSVG(art){ const at=art.indexOf('>')+1,end=art.lastIndexOf('
 /** Markup of somebody standing at `at` (feet, world cells), looking right (face 1) or left (-1), doing `k`. */
 function vDoHTML(cs,who,at,face,k,cls=''){ const h=who.hero,gl=h?villageHeroLight(h.cls):villageWalkerLight(who.kind,who.v),art=vDoArt(who);
  return `<i class="vwk vdoes vdo-${k}${h?' vhero':''}${cls}" style="--wk:${who.sz};opacity:1;--dd:-${(at[0]*1.7%2).toFixed(2)}s;`
-  +`transform:translate(${(at[0]*cs).toFixed(1)}px,${(at[1]*cs).toFixed(1)}px);z-index:${10+(who.over||0)
+  +`transform:translate(${Math.round(at[0]*cs)}px,${Math.round(at[1]*cs)}px);z-index:${10+(who.over||0)
    +Math.max(0,Math.floor(at[1]-VMARGIN-1.45))}"`
   +(h?` data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}"`:'')
   +`>${gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:''}<i class="vwk-flip" style="transform:scaleX(${face})">`

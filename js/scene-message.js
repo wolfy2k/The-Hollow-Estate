@@ -81,7 +81,9 @@ function showEvent(title,sub='',o={}){ if(!$('#msg'))return; const C=EXP&&EXP.co
  msgSync(); }
 /** The fight waits until the last event is read or tapped away. */
 function msgHold(){ const e=MSG.events.filter(m=>m.kind==='event').pop(),t0=performance.now(),on=stageNow(); if(!e)return Promise.resolve();
- return new Promise(r=>{ (function chk(){ if(on!==stageNow())return; if(!MSG.events.includes(e)||!$('#msg')||performance.now()-t0>12000)r();
+ e.hold=true;
+ return new Promise(r=>{ (function chk(){ if(on!==stageNow()){ e.hold=false; return; }
+  if(!MSG.events.includes(e)||!$('#msg')||performance.now()-t0>12000){ e.hold=false; r(); }
   else setTimeout(chk,24); })(); }); } // check-ok: waits for reading time, already speed-scaled
 /** A short answer to a tap that did nothing ("The lantern is full"): a quiet line that comes at once. */
 function msgNote(say){ const M=MSG,text=endStop(say),html=`<p>${text}</p>`,was=M.events.find(m=>m.html===html); srSay(text);
@@ -120,7 +122,9 @@ function howTo(text){ return G&&G.missionsDone>=TUNE.expedition.hintRuns?'':text
 function msgTap(){ const M=MSG,c=M.cur; if(!c||c.kind==='tip')return false;
  if(M.events.includes(c))M.events=M.events.filter(m=>m!==c); else if(M.gain===c)M.gain=null; else return false;
  msgSync(); return true; }
-/** A tap on the scene while things move ends the event being read; nothing else on the panel stands in the way of hurrying. */
+/** True while a fight or scene is paused in msgHold() waiting for an event to be read or dismissed. */
+function msgHolding(){ return MSG.events.some(m=>m.hold); }
+/** End the event being read (hurry taps yield to this only while msgHolding() is true). */
 function msgSkip(){ return MSG.events.includes(/** @type {Msg} */(MSG.cur))&&msgTap(); }
 /* ---- tips ---- */
 /** A first-run tip: waits for its turn and stays until "Got it", a tap on the scene or the player's next move (tipDone).
