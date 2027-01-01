@@ -29,7 +29,7 @@ Measured with the canvas really on the GPU (Chrome, below), 40 to 200 of each in
 | **a line or an outline** (`stroke`), a clip that is not a plain box | **90 µs** |
 
 So small things live together on one sheet (`scene-sheet.js`), equals are drawn after each other, and nothing small is stroked live: a lantern is three
-pictures, a flame is one picture stretched and leant over, a spark a dot pulled long. A canvas or an `ImageBitmap` makes no difference.
+pictures, a flame is one picture stretched and leant over (the camp fire: one of 20 of a flip-book), a spark a dot pulled long. A canvas or an `ImageBitmap` makes no difference.
 
 ## Which tool
 | To draw | Use | Where |

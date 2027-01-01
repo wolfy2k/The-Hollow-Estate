@@ -77,6 +77,7 @@ function coachPick(id){ const m=$('#modal-root .modal'); SFX.click(); if(m&&!UI.
 function coachBack(){ SFX.click(); UI.coachOpen=false; villageModal('coach'); }
 /** The previous (-1) or next (+1) arrival, wrapping around. */
 function coachStep(d){ const l=G.coach,h=coachSel(); if(l.length>1)coachPick(l[(l.indexOf(h)+(+d||1)+l.length)%l.length].id); }
-/** Draw the page a hero is on again: the Roster for your own, the Stagecoach for an arrival. */
-function heroAgain(id){ if(heroById(id))heroDetail(id,'again'); else villageModal('coach'); }
+/** Draw the page a hero is on again: the expedition view, the Roster for your own, or the Stagecoach for an arrival. */
+function heroAgain(id){ if($('#modal-root .exp-hero'))expHeroOpen(id,'again');
+ else if(heroById(id))heroDetail(id,'again'); else villageModal('coach'); }
 registerFns({coachPick,coachBack,coachStep});

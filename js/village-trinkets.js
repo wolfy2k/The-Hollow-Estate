@@ -54,12 +54,15 @@ function trinketSay(h,pick,spare){ const tap=tapVerb();
   :`<span>${!spare?'':h.trinkets.length<2
    ?Tx('{tap} a trinket below to wear it.',{tap})
    :Tx('{tap} a trinket below to swap it in.',{tap})}</span>`}</div>`; }
-/** Trinkets: the two slots (they stay in view while the page scrolls), the spare ones, and those other heroes wear, folded away. */
-function heroTrinketsHTML(h){ const worn=h.trinkets.map(trinketOf).filter(Boolean),mine=new Set(h.trinkets);
+/** Trinkets: the two slots (they stay in view while the page scrolls), the spare ones, and those other heroes wear, folded away.
+ *  ro: read-only expedition view (only the two worn slots, non-interactive). */
+function heroTrinketsHTML(h,ro=false){ const worn=h.trinkets.map(trinketOf).filter(Boolean),mine=new Set(h.trinkets);
+ const head=`<h3 class="cz hp-h">${Tx('Trinkets')} <span class="small">${Tx('{length}/2 worn',{length:worn.length})}</span></h3>`;
+ if(ro){ const slot=t=>t?`<div class="btn-tile trk-ro">${trinketFace(t,t.mod)}</div>`:`<div class="trk-empty">${Tx('Empty slot')}</div>`;
+  return `${head}<div class="trk-slots">${[0,1].map(i=>slot(worn[i])).join('')}</div>`; }
  const owner=id=>G.roster.find(x=>x!==h&&x.trinkets.includes(id)),rest=G.trinkets.filter(id=>!mine.has(id)&&trinketOf(id));
  const spare=rest.filter(id=>!owner(id)),away=rest.filter(owner);
  const pick=worn.length>1&&spare.includes(UI.trkPick||'')?trinketOf(UI.trkPick):null;
- const head=`<h3 class="cz hp-h">${Tx('Trinkets')} <span class="small">${Tx('{length}/2 worn',{length:worn.length})}</span></h3>`;
  if(!worn.length&&!rest.length)return head+pgList([],
   Tx('None yet. The party may find one on an expedition, and the Supplies house sells them for {price}g.',{price:TUNE.shop.trinketPrice}));
  const box=spare.map(id=>{ const t=trinketOf(id); return uiBtn({size:'tile',act:'pickTrinket',a1:h.id,a2:id,

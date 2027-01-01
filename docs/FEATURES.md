@@ -20,7 +20,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
 - **Stress**: a second HP bar that never falls by itself; what raises it, what eases it, the breaking point at 100, the heart attack at 200. RULES 11 · `combat-effects` `expedition-curio`
 - **Quirks** (good and bad), **afflictions** and **virtues** (from breaking under stress), Death's Door, permanent death. RULES 10 and 22, RULES-TABLES · `data`
 - **Trinkets**: two worn per hero; found, bought in Supplies, one from each boss. RULES 10, RULES-TABLES · `village-trinkets`, table `TRINKETS` in `data`
-- **Roster and hero page**: sorting, stats, skills, gear, trinkets, dismissing (severance pay); room for 10 heroes, more with the Stagecoach. RULES 7, VILLAGE · `village-roster` `village-hero`
+- **Roster and hero page**: sorting, stats, skills, gear, trinkets, dismissing (severance pay); room for 10 heroes, more with the Stagecoach; clicking a hero’s nameplate during an expedition opens their hero page in read-only mode. RULES 7, VILLAGE · `village-roster` `village-hero` `expedition-input`
 
 ## The village (map)
 - **The map** itself: one world from the village to the last camp reached, build mode by drag, tap or keyboard, moving and demolishing. VILLAGE · `village-state` `village-build` `village-keys` `village-keep` `village-ready` `village-ground` `village-deco` `village-art`

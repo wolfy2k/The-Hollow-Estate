@@ -255,6 +255,7 @@
       await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000);
     }
     updateHUD(); await sleep(80);
+    if (p.hero != null) { const h = partyHeroes()[parseInt(p.hero, 10) || 0]; if (h) expHeroOpen(h.id); await sleep(120); }
   }
 
   /** Stand before somebody: the first calm stop ahead becomes theirs (?fixture=exterior&start=5&person=smuggler). */

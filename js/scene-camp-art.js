@@ -160,8 +160,17 @@ function campTongue(g,f,i){ const [,hk,,wk]=CAMP_TONGUES[i],wd=f.wd*wk,ht=f.ht*h
  c.addColorStop(0,f.c0); c.addColorStop(.3,f.c0); c.addColorStop(1,f.c1); g.fillStyle=c;
  g.beginPath(); g.moveTo(0,-3); g.bezierCurveTo(-wd*1.5,-3-ht*.08,-wd*.9,-ht*.55,0,-ht);
  g.bezierCurveTo(wd*.6,-ht*.6,wd*1.5,-3-ht*.1,0,-3); g.closePath(); g.fill(); }
-/** The flames: every tongue is painted once, then only stretched and leant over. */
-function campFlames(ctx,t,fl,rm){
+/** The flames in ink: a flip-book that closes in a loop (made by dev/make_fire.py), n pictures, `row` of them in a row, each w x h px;
+ *  k: local px per painted px, `wide` times as much across; foot: how far they reach below the hearth's middle;
+ *  fps: pictures a second. */
+const FIRE_BOOK={n:20,row:10,w:120,h:150,k:.41,wide:1.38,foot:1.5,fps:13};
+function campFlames(ctx,t,fl,rm){ const P=INK_ON&&inkPic('fire'),B=FIRE_BOOK;
+ if(!P){ campTongues(ctx,t,fl,rm); return; }
+ const i=rm?0:Math.floor(t*B.fps)%B.n,w=B.w*B.k*B.wide,h=B.h*B.k*(.94+.06*fl);
+ ctx.drawImage(P,i%B.row*B.w,Math.floor(i/B.row)*B.h,B.w,B.h,-w/2,B.foot-h,w,h);
+ ctx.save(); ctx.globalCompositeOperation='lighter'; softGlow(ctx,'0:255,220,150:1 1:255,140,50:0',0,-8,24,15,.3*fl); ctx.restore(); }
+/** The same by code, until the picture is here: every tongue is painted once, then only stretched and leant over. */
+function campTongues(ctx,t,fl,rm){
  for(const f of CAMP_FLAMES)for(let i=0;i<f.n;i++){ const [ox,hk,ph,wk]=CAMP_TONGUES[i],ht=f.ht*hk*FLAME_REST,w=f.wd*wk*1.2+1;
   const lick=rm?1:.82+.22*Math.sin(t*(7.3+i*.9)+ph),sway=rm?0:Math.sin(t*5.2+ph*1.7)*5*hk;
   ctx.save(); ctx.transform(1,0,-sway/ht,lick*fl/FLAME_REST,ox*(f.wd/14),-3); ctx.translate(0,3);
@@ -176,8 +185,8 @@ function campFireArt(ctx,t,x,y,sc){
  ctx.save(); ctx.globalCompositeOperation='screen';
  softGlow(ctx,'0:255,210,112:1 .45:255,128,48:.467 1:255,100,30:0',0,-24,142*fl,142*fl,.9); ctx.restore();
  still(ctx,'hearth|'+sc.toFixed(2),'',-34,-26,68,36,campHearth);
- ctx.fillStyle=`rgba(255,126,42,${.8*fl})`; ctx.beginPath(); // the glowing ends of the logs
- for(const [x0,y0] of CAMP_LOGS){ ctx.moveTo(x0+2.7,y0); ctx.arc(x0,y0,2.7,0,6.283); } ctx.fill();
+ if(!inkHas('camp-hearth')){ ctx.fillStyle=`rgba(255,126,42,${.8*fl})`; ctx.beginPath(); // the glowing ends of the logs
+  for(const [x0,y0] of CAMP_LOGS){ ctx.moveTo(x0+2.7,y0); ctx.arc(x0,y0,2.7,0,6.283); } ctx.fill(); }
  campFlames(ctx,t,fl,rm);
  if(!rm){
   for(let i=0;i<7;i++){ const ph=(t*.55+i/7)%1;

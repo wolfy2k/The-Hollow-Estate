@@ -1,5 +1,6 @@
 """The signposts in ink: cuts the painted sheets of their parts into assets/ink-sign.webp (the road: bare oak) and assets/ink-trail.webp
-(the Summit: the same oak gone grey, with snow on it) and writes their places into js/data-ink.js.
+(the Summit: the same oak gone grey, with snow on it) and writes their places into js/data-ink.js. Of the bare sheet's iron lamp it also
+makes the party's own lantern in old brass: assets/ink-lantern.webp (js/scene-lantern-art.js).
 
     python dev/make_ink_sign.py <bare sheet> <snowy sheet> <camp sheet>     # as they came from the painter, 2720 px wide, flat magenta behind; the
     # bare one is the snowy one with the snow taken off, part for part; of the camp's (dev/make_camps.py) only the flag of its post is taken
@@ -28,6 +29,8 @@ BARE = {'a': (250, 480), 'b': (1240, 1480)}           # the painter gave both bo
 STRAP, BRACKET, LAMP = (851, 952, 968, 1442), (1205, 976, 1761, 1415), (2023, 943, 2349, 1423)
 FLAG, SPEAR = (2012, 1030, 2650, 1336), (1964, 926, 2012, 1414)       # on the camp's sheet: the cloth, the rod it is laced to
 WINDOW = (2099, 1182, 2280, 1362)       # the lamp's amber window; it is made taller, for the party's flame is
+LANTERN = .7                            # px kept of the party's lantern: on the loading screen it is large
+BRASS = (10, 7, 4), (72, 48, 20), (140, 99, 44), (222, 184, 112)               # from its ink to its glints
 TINT = {'': (.64, .62, .60, None), 'hard': (.66, .46, .42, None), 'loc': (.52, .48, .86, (202, 182, 255)),
         'ms': (.80, .66, .42, (232, 196, 112)), 'hot': (1.08, .92, .66, (255, 215, 106)),
         'back': (.50, .66, .98, None), 'frost': (.64, .80, 1.14, None)}
@@ -134,7 +137,17 @@ def iron(cut):
     return out
 
 
-def small(a):
+def lantern(cut):
+    """The party's lantern: the same lamp in old brass, its iron's greys turned into browns and golds; the window is empty and dark."""
+    a = iron(cut)['lamp']
+    glass = (a[..., :3] == (14, 10, 6)).all(-1)
+    lum = np.clip(a[..., :3].astype(float).min(2) / 150, 0, 1)                  # min: the amber glints of the old window go dark
+    for i, col in enumerate(zip(*BRASS)):
+        a[..., i] = np.where(glass, a[..., i], np.interp(lum, (0, .3, .62, 1), col))
+    small(a, LANTERN).save(ROOT / 'assets/ink-lantern.webp', quality=88, method=6)
+
+
+def small(a, F=F):
     """Scaled down with the colour weighed by its alpha: no dark or pink rim."""
     f = a.astype(float)
     f[..., :3] *= f[..., 3:] / 255
@@ -163,6 +176,7 @@ def sheet(group, out):
 
 def main():
     bare, snowy_cut, camp = (despill(keyed(Image.open(f).convert('RGB'), ink=True), ink=True) for f in sys.argv[1:4])
+    lantern(bare)
     lines, data = sheet('sign', road(bare, camp)) + sheet('trail', trail(snowy_cut)), ROOT / 'js/data-ink.js'
     text = re.sub(r"^ '(sign|trail)-.*\n", '', data.read_text(encoding='utf-8'), flags=re.M)
     i = text.rindex('});')
