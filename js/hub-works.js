@@ -13,7 +13,8 @@ const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:str
  lodge:{n:Tx('Hunter’s Lodge'),img:'v-lodge',d:Tx('Food, oil and bandages while a hero works there'),
   plans:{game:Tx('Supply the road'),pelts:Tx('Trap for pelts')},
   about:Tx('A hunter works the woods for the Supplies house: meat, tallow for the lamps, bandages and herbs, always what is shortest. What '
-    +'finds no room is sold as pelts. While a hunter works here, the party may carry {bandage} bandages and {antivenom} antivenom.',{
+    +'finds no room is sold as pelts. While a hunter works here, the pack holds {n} more, and up to {bandage} bandages '
+    +'and {antivenom} antivenom.',{n:TUNE.works.spaceBonus,
     bandage:PROVISIONS.bandage.max+TUNE.works.packBonus.bandage,antivenom:PROVISIONS.antivenom.max+TUNE.works.packBonus.antivenom})},
  mine:{n:Tx('Gold Mine'),img:'v-goldmine',
   d:Tx('{a}–{b}g a week while a hero works there',{a:MINE_GOLD[0],b:MINE_GOLD[1]}),
@@ -63,6 +64,10 @@ function shareGoods(n){ const T=TUNE.works,goods=/** @type {Record<string,number
 function goodsCount(g){ return Object.values(g||{}).reduce((a,n)=>a+n,0); }
 /** Most of a provision a party may carry: its pack limit, and more bandages and antivenom while someone works at the lodge. */
 function packMax(k){ return PROVISIONS[k].max+(workerAt('lodge')&&TUNE.works.packBonus[k]||0); }
+/** How many items the pack holds in all, whatever they are: more while someone works at the lodge. */
+function packSpace(){ return TUNE.shop.packSpace+(workerAt('lodge')?TUNE.works.spaceBonus:0); }
+/** How many more of a provision fit into pack `p`: its own limit and the space the others leave. */
+function packRoom(p,k){ return Math.max(0,Math.min(packMax(k)-(p[k]||0),packSpace()-goodsCount(p))); }
 /** Gold for a worksite now (the master carpenter's advice counts). */
 function workCost(id){ return jobPrice(TUNE.works.sites[id].cost); }
 /** Why a worksite cannot be built now ('' = it can). */

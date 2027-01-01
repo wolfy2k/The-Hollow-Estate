@@ -1,7 +1,7 @@
 # Plan: campaign pace (four options)
 
 Status: **proposals, not built** (2026-12-23; still so on 2026-12-30). What came instead of option D, change 1: the picker still opens at the best camp, but warns and offers the furthest
-fair one (`startWarnHTML`, `fairStart`). All numbers here are older than the reworked heroes, the stronger Krakonoš, the new road and the stress of ×1.3: measure again before deciding
+fair one; since 2027-01-01 it recommends a start at a Fit ratio of .6 (`advisedStart`), close to change 1. All numbers here are older than the reworked heroes, the stronger Krakonoš, the new road and the stress of ×1.3: measure again before deciding
 (today's pace: `docs/BALANCE-DATA.md`). `bossOwn` is gone; a boss's strength is his own `hp` / `dmg` in `ENEMIES`. Option A = the lord's hold (kept in mind), option B = the siege,
 option C = wounds + siege, option D = existing numbers only, no new system (at the end; its change 1 was the recommended one, and the warning now does part of that job). Tested in the simulator on a scratch copy of the game; numbers are drafts.
 

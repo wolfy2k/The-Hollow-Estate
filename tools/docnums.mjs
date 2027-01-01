@@ -60,8 +60,8 @@ const GEN = {
   /** Provisions: price, limits, what they do. */
   provisions() {
     const S = TUNE.shop;
-    return table(['Provision', 'Price at best camp 0', 'In a pack', 'In the store', 'Usual pack', 'What it does'], Object.entries(get('PROVISIONS')).map(([k, p]) =>
-      [p.n, p.price + 'g', p.max, p.max * S.storeMult, S.restock[k] || 0, p.d]));
+    return table(['Provision', 'Price at best camp 0', 'At most in a pack', 'In the store', 'Restock to', 'Road pack', 'Quest pack', 'Long quest', 'What it does'], Object.entries(get('PROVISIONS')).map(([k, p]) =>
+      [p.n, p.price + 'g', p.max, p.max * S.storeMult, S.restock[k] || 0, S.packs.road[k] || 0, S.packs.quest[k] || 0, S.packs.long[k] || 0, p.d]));
   },
   /** The classes' own numbers, before levels and gear. */
   classes() {

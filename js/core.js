@@ -48,9 +48,7 @@ const ACTIONS={
  closeModalRender:()=>{ closeModal(); render(); },
  mapMove:id=>{ toggleMap(); moveToRoom(id); },
  setSort:k=>{ UI.sort=k; render(); },
- pickMission:id=>{ UI.mission=id; const mm=MISSIONS.find(x=>x.id===id);
-  if(mm&&mm.mode!=='exterior'&&UI.prov&&UI.prov.flare)UI.prov.flare=0;
-  SFX.click(); render(); },
+ pickMission:id=>{ chooseMission(id); SFX.click(); render(); },
  backToVillage:()=>{ UI.screen='hub'; render(); window.scrollTo(0,0); }};
 /* The browser may drop the pixels of every canvas at once (a phone clearing out background tabs, a graphics driver reset).
    A canvas repainted each frame heals by itself; a file that keeps painted canvases empties its cache here, so they are

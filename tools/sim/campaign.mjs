@@ -209,7 +209,7 @@ async function week(w, P, road, bot) {
   const m = pickQuest(ctx, ids, P); let what;
   if (process.env.SIM_TRACE) process.stderr.write(`  trip ${m ? m.id : 'road'}\n`);
   if (m) {
-    const store = { ...G.store }; ctx.UI.party = [...ids]; ctx.UI.mission = m.id; ctx.UI.prov = ctx.fitProv(store);
+    ctx.UI.party = [...ids]; ctx.UI.mission = m.id; ctx.UI.prov = ctx.suggestedPack();
     const r = await playMission(w, bot, road.flee, road.feed); what = `${m.id} ${r.result}`;
     if (r.result !== 'win') P.failed[m.id] = G.week;
   } else {
@@ -217,7 +217,7 @@ async function week(w, P, road, bot) {
       : P.from === 'par' ? parCamp(ctx, ids, P.par) : P.from === 'push' ? pushCamp(ctx, ids, P.fit, P.par)
       : P.from === 'best' ? best : P.from.startsWith('best-') ? Math.max(0, best - +P.from.slice(5)) : Math.min(best, +P.from);
     ctx.UI.mission = 'exterior';
-    const r = await playRoad(w, ids, from, ctx.fullPack(), road, bot);
+    const r = await playRoad(w, ids, from, ctx.suggestedPack(), road, bot);
     what = `road ${from}>${from + r.camps} ${r.why}`;
     // adapt: starts w.back camps below the best; a run that lost a hero (or the party) backs off 3 camps (at most 8), a clean run of 3+ camps
     // comes 1 camp closer again (2 below at the closest)

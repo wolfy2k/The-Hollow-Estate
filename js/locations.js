@@ -202,10 +202,11 @@ function fitNow(s,ids,w=1){ const hs=ids.map(id=>heroById(id)).filter(Boolean); 
     like the signposts. Null = nobody. */
 function roadFitAt(ids,c,now=false){ const hs=ids.map(id=>heroById(id)).filter(Boolean),row=extCompRow(c); if(!hs.length)return null;
  const s=extScaleAt(c),w=TUNE.locations.fit.road[1]*(row.size[0]+row.size[1])/8; return now?fitNow(s,ids,w):fitAgainst(s,hs,w); }
-/** The furthest camp up to `from` whose first fights are Fair or easier for heroes ids (-1 = not even the village edge). */
-function fairStart(ids,from){
- for(let c=from;c>=0;c--){ const f=roadFitAt(ids,c); if(f&&FIT_LABELS.indexOf(f.label)<2)return c; }
- return -1; }
+/** The start recommended to heroes ids: the furthest camp up to `from` they can set out from for a whole trip (fit.advised), else the
+    village edge. */
+function advisedStart(ids,from){
+ for(let c=from;c>0;c--){ const f=roadFitAt(ids,c); if(f&&f.ratio<=TUNE.locations.fit.advised)return c; }
+ return 0; }
 /** XP multiple from a FRESH-party Fit (gear and level, not wounds or the line-up): gear / xpAt within xpMin..xpMax. */
 function fitLesson(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.gear/F.xpAt,F.xpExp),F.xpMin,F.xpMax):1; }
 /** How much a won fight in room r teaches this party (easy fights little, hard ones more). */

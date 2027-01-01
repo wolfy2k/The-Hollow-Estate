@@ -92,6 +92,18 @@ async function walkIn(to=0){ const s=scene(),off0=s.partyOff,gap0=s.rankGap||0; 
  *  not play out in a dark doorway. */
 async function partyInSight(){ const s=scene(),seen=()=>partyHeroes().every((_h,i)=>{ const x=partyPos(i).x; return x>18&&x<VW-18; });
  while(s.transit&&s.transit.p<1&&(s.transit.dark>.3||!seen()))await gsleep(30); }
+/** Rubble or a snow slide across the way (TUNE.expedition.blocked): a shovel clears it; without one the party digs with its hands. */
+function pathBlocked(){ const B=TUNE.expedition.blocked,what=isExterior()?Tx('A snow slide lies across the road.'):place().blocked;
+ SFX.trap(); shake(1.6);
+ if(EXP.prov.shovel>0){ EXP.prov.shovel--; msgNote(`${what} ${Tx('The party digs through. −1 shovel.')}`); }
+ else{ const lit=Math.round(EXP.torch); EXP.torch=Math.max(0,EXP.torch-B.light);
+  partyHeroes().forEach((h,i)=>{ const pp=partyPos(i),hp=hurtHero(h,Math.round(maxHp(h)*B.hp)); addStress(h,B.stress,'a blocked way');
+   if(hp>0)floater(pp.x,pp.y-L.sprite-30,Tx('−{hp} HP',{hp}),'#ff8a7a',26); });
+  flash('120,90,200',.16);
+  const light=lit-Math.round(EXP.torch); // a dead lantern has nothing to lose
+  msgNote(`${what} ${Tx('No shovel, only hands. Every hero: −{pct}% HP and +{n} stress.',
+   {pct:Math.round(B.hp*100),n:stressRoad(B.stress)})}${light?' '+Tx('The lantern: −{light} light.',{light}):''}`); }
+ expLog(what); }
 async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
@@ -124,7 +136,7 @@ async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight
   let seen=0; EXP.map.adj[id].forEach(n=>{ const r=EXP.map.rooms[n]; // the dark hides even luck
    if(Math.random()<darkScout(1)){ if(!r.scouted&&!r.visited)seen++; r.scouted=true; } });
   if(seen){ SFX.sparkle(); narrate(Tx('Scouted! The way ahead is briefly, mercifully clear.'),3200); }
- }
+ } else if(!wasVisited&&roll<TUNE.expedition.scoutMax+TUNE.expedition.blocked.chance)pathBlocked();
  updateHUD(); }
 /* The estate's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
    over the same ground as the old corridor; the room changes while it is dark. The camera follows a little (pan), so every

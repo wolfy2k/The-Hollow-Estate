@@ -30,14 +30,15 @@ const PEOPLE=/** @type {Record<string,Person>} */({
  charcoal:{n:Tx('Charcoal burner'),
   say:Tx('“Forty winters I made fire out of trees. It is a long dark from here, dear. Take some light along.”'),
   opts:()=>{ const T=TUNE.people.charcoal,x=peoplePrice(T.gold),have=EXP.prov.oil||0,to=have+T.oil,
-    full=to>PROVISIONS.oil.max?Tx('The pack holds {n} oil at most: burn some first',{n:PROVISIONS.oil.max}):'',
+    full=food=>to>packMax('oil')?Tx('The pack holds {n} oil at most: burn some first',{n:packMax('oil')})
+     :packSpace()-goodsCount(EXP.prov)+food<T.oil?Tx('No room in the pack'):'', // the bread she takes makes room
     gain=['+',Tx('Lantern Oil in the pack: {x}',{x:fromTo(have,to)}),Tx('+{n} light each',{n:TUNE.torch.oilGain})],
     run=pay=>{ pay(); EXP.prov.oil=to;
      return Txn(T.oil,'She fills a flask for your pack. Burn it when the road gets dark.',
       'She fills {n} flasks for your pack. Burn them when the road gets dark.'); };
-   return [{t:Tx('Buy oil from her can'),fx:[gain,peopleGold(x)],why:full||peopleShort(x),
+   return [{t:Tx('Buy oil from her can'),fx:[gain,peopleGold(x)],why:full(0)||peopleShort(x),
      run:()=>run(()=>{ EXP.gold-=x; })},
-    {t:Tx('Share your bread'),fx:[gain,peopleFood(T.food)],why:full||peopleNeeds('food',T.food),
+    {t:Tx('Share your bread'),fx:[gain,peopleFood(T.food)],why:full(T.food)||peopleNeeds('food',T.food),
      run:()=>run(()=>{ EXP.prov.food-=T.food; })}]; }},
  wounded:{n:Tx('Wounded traveller'),say:Tx('“I drew the whole road. Every turn of it. Then it bit me.”'),
   opts:()=>{ const T=TUNE.people.wounded,map=['+',Tx('His map: the whole way to the next two camps')],
@@ -78,7 +79,7 @@ function surgeonOpts(h,T){ const x=peoplePrice(T.gold),left=maxHp(h)-h.hp,half=M
 /** He always sells a bandage as well, for later (`side`: it does not hide what he does for who cannot pay for the cure). */
 function surgeonSale(x){ const have=EXP.prov.bandage||0;
  return {side:true,t:Tx('Buy a bandage'),fx:[['+',Tx('Bandages in the pack: {x}',{x:fromTo(have,have+1)})],peopleGold(x)],
-  why:have>=packMax('bandage')?Tx('No room for more bandages'):peopleShort(x),
+  why:packRoom(EXP.prov,'bandage')<1?Tx('No room for more bandages'):peopleShort(x),
   run:()=>{ EXP.gold-=x; EXP.prov.bandage=have+1; return Tx('He looks you over once more, clearly disappointed.'); }}; }
 /** No food for the soldier: he takes oil from the pack, and only without any the light of the lantern itself. */
 function soldierAlt(T){ const oil=EXP.prov.oil||0,at=Math.round(EXP.torch),taken=EXP.vanguard?Tx('Somebody already walks ahead of you'):'';

@@ -31,7 +31,7 @@
   /** Stand before somebody with a full pack, half stressed, in Dim light. */
   async function meet(who) {
     await toExterior({ start: '5' }); const r = DEV.meetPerson(who);
-    partyHeroes().forEach(h => { h.stress = 50; h.hp = maxHp(h); }); Object.assign(EXP.prov, { food: 4, bandage: 3, oil: 3 }); EXP.torch = 40;
+    partyHeroes().forEach(h => { h.stress = 50; h.hp = maxHp(h); }); Object.assign(EXP.prov, { food: 4, bandage: 3, oil: 3, antivenom: 0 }); EXP.torch = 40;
     if (who === 'scribe') EXP.wins = 1;
     if (who === 'surgeon') partyHeroes()[2].hp = 4;
     updateHUD(); return r;
@@ -98,6 +98,8 @@
     await meet('soldier'); EXP.prov.food = EXP.prov.oil = 0; const lit = EXP.torch; personTake(1); if (!EXP.vanguard || EXP.torch !== lit - TUNE.people.soldier.light) return 'without oil he takes no light';
     await meet('surgeon'); EXP.gold = peoplePrice(TUNE.people.surgeon.bandage); if (personOpts('surgeon').filter(o => !o.why).length !== 2) return 'a bandage one can pay hides the free cure';
     await meet('charcoal'); EXP.prov.oil = PROVISIONS.oil.max; if (personOpts('charcoal').some(o => !o.why)) return 'she sells oil into a full pack';
+    await meet('charcoal'); EXP.prov.antivenom += packSpace() - goodsCount(EXP.prov); if (personOpts('charcoal').some(o => !o.why)) return 'she sells oil where no space is left';
+    EXP.prov.antivenom -= TUNE.people.charcoal.oil - TUNE.people.charcoal.food; if (personOpts('charcoal').map(o => !!o.why).join() !== 'true,false') return 'her bread does not make room';
     await meet('surgeon'); partyHeroes()[2].hp = maxHp(partyHeroes()[2]); const n = EXP.prov.bandage; personTake(0);
     if (EXP.prov.bandage !== n + 1) return 'with nobody hurt he sells no bandage';
     const sells = have => { EXP.prov.bandage = have; return !surgeonSale(1).why; }, max = PROVISIONS.bandage.max, h = G.roster.find(x => !EXP.party.includes(x.id)) || G.roster[G.roster.push(newHero('knight')) - 1], was = h.work;

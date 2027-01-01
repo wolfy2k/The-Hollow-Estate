@@ -5,7 +5,7 @@ This file says what was decided, why, and what was tried and refused. Read it be
 
 ## 1. An empty village at the start
 - **Only the Road Gate stands.** The player tries Build without any risk, because Stagecoach and Supplies are free.
-- Little gold at the start on purpose: enough for the usual pack and one of the cheapest houses, or for the Tavern with a thin pack. The dearer houses are earned on the road. No trinkets (there were two once).
+- Little gold at the start on purpose: enough for the usual pack and one of the cheapest houses (490 g since 2027-01-01, when the usual pack grew), or for the Tavern with a thin pack. The dearer houses are earned on the road. No trinkets (there were two once).
 - Guidance: the opening window and the first steps (`js/village-guide.js`), then the advice of the Notice Board. Setting out with an empty store is allowed; the Road Gate shows the way to Supplies.
 - The Stagecoach brings this week's recruits as soon as it stands (2026-12-17), once a week (`G.coachWeek`), so pulling it down and putting it up does not roll new ones.
 
@@ -58,8 +58,11 @@ No new houses are added; the owner's one exception was the Archive (2026-12-27).
 ## 7. Provisions
 - **Bought at Supplies, packed at the Road Gate, the rest comes back** (2026-12-17). Before, food was counted four to a meal.
 - **Lantern Oil is a real resource** since 2026-12-22: it can be burnt anywhere, the camp fire adds only a little and brings a dark lantern no higher than Dim, and the dark hides what lies ahead. Price and limit stayed (owner).
-- **The usual pack is the same for road and quests** (owner 2026-12-26; quests used to ask for more).
-- **Bandages and antivenom heal a share of max HP** (`combat.cureHeal`, owner 2026-12-31), once 2 to 4 HP: the same for a recruit, but at Level 6 that was only 4 % of a hero. Price, limit and the usual pack stayed: twice the price changed no campaign. So that the game did not get easier (owner), foes further up the road hit a little harder (`combat.foeSkill.dmg`).
+- **The pack is shared** (owner 2027-01-01): every item used to have only its own limit, so "all that fits" was always right and nothing was a choice; without shovels or keys a trip went as well as with them. Now there are 16 spaces and a suggestion for each kind of expedition, because the owner wants one tap to be enough.
+- **16 spaces, not 12 or 14:** at 16 any sensible pack does about equally well; at 12 leaving the oil at home drops The Wolf Road from 54 to 32 %. Start gentle.
+- **Blocked ways** (owner 2027-01-01) make the shovel needed, as in Darkest Dungeon: it costs something to go without. It is used by itself, like a ration in hunger: the decision is at the Road Gate.
+- **Restock fills up to the largest suggestion** of each item. The lodge gives spaces too, or its bandages would only push out something else.
+- **Bandages and antivenom heal a share of max HP** (`combat.cureHeal`, owner 2026-12-31), once 2 to 4 HP: the same for a recruit, but at Level 6 that was only 4 % of a hero. Price and limit stayed: twice the price changed no campaign. So that the game did not get easier (owner), foes further up the road hit a little harder (`combat.foeSkill.dmg`).
 - Fewer keys than shovels fit, because fewer finds want one. One flare, because it ends the trip.
 - **Prices follow the best camp** (`supplyScale`), since at the shop nobody knows yet where the trip goes. Gentle rate, a ceiling, and a store that a lost party does not touch: that is the insurance after a defeat.
 - **Care grows too** (`reliefScale`, 2026-12), so that late gold has somewhere to go.

@@ -160,6 +160,7 @@ async function moveExteriorTo(nextId){
  if(isAmbushLeg(EXP.map,to,EXP.map.rooms[EXP.room]))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg)
  else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).key; }
  extStepTorch(); stageAhead(eventKind==='curio'?curioName:'');
+ if(!eventKind&&Math.random()<TUNE.expedition.blocked.chance)pathBlocked(); // one thing on a leg at most
  if(!eventKind){
   await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:true});
   await arriveExterior(nextId);

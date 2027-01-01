@@ -82,6 +82,7 @@ PLACES.prison={
  freedTitle:'The prisoner is free',relic:'A set of keys recovered.',loot:'the confiscated goods',
  restTip:'Resting in the guardroom trims the lantern',
  restLine:'A stolen rest by the guards’ own stove. Wounds dressed, nerves mended, lantern trimmed.',
+ blocked:'Rubble chokes the passage, and nobody was told to clear it.',
  trapHint:'⚠ a chain hangs across the dark…',trap:'A chain snaps tight about the ankles of {h}. Somewhere a bell notes the attempt.',
  hunger:'Hunger. The party eats on its feet, out of reach of the bars.',collects:'The prison collects.',
  stirs:'Keys jingle in the dark…',resume:'The prison kept your place. It is what it does best.',
