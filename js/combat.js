@@ -147,24 +147,54 @@ function ranksMixed(hs,band=torchBand()){ if(hs.length<2||Math.random()>=TUNE.ex
 function heroLine(ambush){ const march=partyHeroes(),line=ambush?ranksMixed(march):march,mixed=line!==march,heroes=line.map(makeHeroUnit);
  if(mixed)heroes.forEach(u=>{ const p=partyPos(march.indexOf(u.hero)); u.x=p.x; u.y=p.y; });
  return {heroes,mixed}; }
+/** The foes of a room, as they stand when the party comes. One it fled keeps the same foes and their wounds, less fledHeal of max HP:
+ *  no free rerolls, no chip-and-return. */
+function foesMade(room,ambush=false){ const kept=!ambush&&room.fled&&room.fled.length?room.fled:null;
+ const comp=ambush?enemyComposition({type:'battle'}):kept?kept.map(f=>f.key):enemyComposition(room);
+ const hpMul=ambush?1:threatHpMul(room)*(isExterior()&&room.eased||1),enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));
+ if(kept)foesKept(enemies,kept); else if(ambush||room.type!=='boss')supRise(enemies);
+ return enemies; }
+/** Do foes wait in the open there, by a signpost? Then the party sees them from afar (scene-foes-ahead.js); a boss makes his entrance. */
+const foesInSight=r=>!!r&&r.type==='battle'&&!r.cleared&&(isExterior()||summitOn());
+/** The party sets out for room `id`: whoever waits there is made now, so that he can come into view with the land. */
+function foesAwait(id){ const s=scene(),r=EXP.map.rooms[id],d=EXP.foeDepth; s.foesAhead=null; if(!foesInSight(r))return;
+ if(isExterior()&&r.depth!=null)EXP.foeDepth=r.depth; // as strong as arriveExterior would have them
+ s.foesAhead={id,exp:EXP,enemies:foesMade(r),heroes:[]}; EXP.foeDepth=d; omenWarm(s.foesAhead.enemies); }
+/** The party is there: if it did not walk up (a game opened again), they stand there all the same. */
+function foesStand(id){ const A=scene().foesAhead; if(!A||A.exp!==EXP||A.id!==id)foesAwait(id); }
+/** Those the party has seen standing in this room; null: nobody yet. */
+function foesSeen(room){ const s=scene(),A=s.foesAhead; s.foesAhead=null;
+ return A&&A.exp===EXP&&A.id===EXP.room&&foesInSight(room)?A.enemies:null; }
+/** A fed soldier went before them (expedition-people.js): foes made before the party got there lose the HP he took from them. */
+function foesTire(enemies,k){ enemies.forEach(u=>{ u.maxHp=Math.round(u.maxHp*k); u.hp=u.dispHp=clamp(Math.round(u.hp*k),1,u.maxHp); }); }
+/** They come out of the dark, from ahead. */
+async function foesCome(enemies){
+ const starts=enemies.map((u,i)=>{
+  if(u.key==='doll')return{x:u.homeX,y:u.homeY};            // fades in, already watching
+  if(u.key==='widow')return{x:u.homeX,y:L.stageTop-40-i*30}; // descends
+  if(PORTRAIT)return{x:u.homeX+(i%2?VW*.55:-VW*.55),y:u.homeY-30};
+  return{x:VW+120+i*80,y:u.homeY};});
+ enemies.forEach((u,i)=>{u.x=starts[i].x;u.y=starts[i].y;u.alpha=0;});
+ await tween(1150,e=>{ enemies.forEach((u,i)=>{
+   const st=clamp(e*1.25-i*.09,0,1),ee=1-Math.pow(1-st,3);
+   u.x=starts[i].x+(u.homeX-starts[i].x)*ee;
+   u.y=starts[i].y+(u.homeY-starts[i].y)*ee;
+   u.alpha=Math.min(1,st*1.7); }); });
+ enemies.forEach(u=>{u.x=u.homeX;u.y=u.homeY;u.alpha=1;}); }
+/** The party has seen them stand here all the way: they only take their places (a wide window may shift them a little). */
+async function foesReady(enemies){ const from=enemies.map(u=>u.x); enemies.forEach(u=>{ u.alpha=1; u.plateA=0; });
+ await tween(500,e=>{ enemies.forEach((u,i)=>{ u.x=from[i]+(u.homeX-from[i])*e; u.y=u.homeY; }); }); }
 async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
  roadPanelsOff(); // a map opened on the way would cover the fight, and a phone has no Map button there to close it
  s.busy=true; s.curioChoice=false; lookWhole(); narrRelease(); hint(''); resolveQueue.length=0; guideReset(); // the road's words are stale once a fight starts
  const roadAmbush=!!(opts&&opts.roadAmbush);
  const room=EXP.map.rooms[EXP.room],{heroes,mixed}=heroLine(roadAmbush);
- // a room the party fled keeps the same enemies and their wounds, less fledHeal of max HP: no free rerolls, no chip-and-return
- const comp=roadAmbush?enemyComposition({type:'battle'})
-  :(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room));
- // a fed soldier went before them (expedition-people.js) and weakened whoever stands here: foesEase
- const onBoard=!roadAmbush&&isExterior(),ahead=onBoard&&!!EXP.vanguard&&!room.eased;
- if(ahead){ room.eased=foesEase(room,roadBoardFit(room,true).ratio); EXP.vanguard=false;
-  (room.fled||[]).forEach(f=>{ f.hp=Math.max(1,Math.round(f.hp*room.eased)); }); }
- const hpMul=roadAmbush?1:threatHpMul(room)*(onBoard&&room.eased||1);
- const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul)),kept=!roadAmbush&&room.fled&&room.fled.length?room.fled:null;
- if(kept)foesKept(enemies,kept); else if(roadAmbush||room.type!=='boss')supRise(enemies);
+ const seen=roadAmbush?null:foesSeen(room),enemies=seen||foesMade(room,roadAmbush);
+ const ahead=!roadAmbush&&isExterior()&&!!EXP.vanguard&&!room.eased;
+ if(ahead){ room.eased=foesEase(room,roadBoardFit(room,true).ratio); EXP.vanguard=false; foesTire(enemies,room.eased); }
  if(!roadAmbush)room.fled=null;
- bookMeet(comp); EXP.fought=true; // the trip now counts (see tripWasIdle)
+ bookMeet(enemies.map(u=>u.key)); EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
   selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush,sup:(enemies.find(u=>u.sup)||{key:null}).key};
  recStart(EXP.combat); layoutCombat(); omenWarm(enemies); snapshotCombat([]); save(); // closed right here, the same foes wait
@@ -183,19 +213,7 @@ async function enterRoomCombat(opts){ const s=scene();
   if(boss&&!mission().foeName)narrate(pickNarr('boss'),0,true);
  }
  updateHUD();
- // enemies emerge from darkness, heroes take formation
- const starts=enemies.map((u,i)=>{
-  if(u.key==='doll')return{x:u.homeX,y:u.homeY};            // fades in, already watching
-  if(u.key==='widow')return{x:u.homeX,y:L.stageTop-40-i*30}; // descends
-  if(PORTRAIT)return{x:u.homeX+(i%2?VW*.55:-VW*.55),y:u.homeY-30};
-  return{x:VW+120+i*80,y:u.homeY};});
- enemies.forEach((u,i)=>{u.x=starts[i].x;u.y=starts[i].y;u.alpha=0;});
- await tween(1150,e=>{ enemies.forEach((u,i)=>{
-   const st=clamp(e*1.25-i*.09,0,1),ee=1-Math.pow(1-st,3);
-   u.x=starts[i].x+(u.homeX-starts[i].x)*ee;
-   u.y=starts[i].y+(u.homeY-starts[i].y)*ee;
-   u.alpha=Math.min(1,st*1.7); }); });
- enemies.forEach(u=>{u.x=u.homeX;u.y=u.homeY;u.alpha=1;});
+ await (seen?foesReady(enemies):foesCome(enemies));
  if(room.type==='boss'){ const st=enemies.find(u=>BOSS_ACTS[u.key]),act=st&&BOSS_ACTS[st.key];
   if(st){ shake(3); flash(act.flash,.22); SFX.roar(.3);
    groundRing(st,act.col);

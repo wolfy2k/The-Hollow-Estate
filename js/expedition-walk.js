@@ -176,7 +176,7 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=summitLeg(EXP.room,i
 /** Does a fight begin as the party walks into room r? */
 function foesWait(r){ return (r.type==='battle'||r.type==='boss')&&!r.cleared; }
 /** The breath between stepping in and the fight. The scene stays busy: with a door open to a tap, the party could walk past any foe. */
-async function foesStir(r){ const s=scene(),exp=EXP; s.busy=true; s.run=false;
+async function foesStir(r){ const s=scene(),exp=EXP; s.busy=true; s.run=false; foesStand(r.id);
  await gsleep(r.type==='boss'?900:420); if(EXP!==exp||exp.over)return;
  s.busy=false; enterRoomCombat(); }
 async function moveToRoom(id){ const s=scene();
@@ -195,7 +195,7 @@ async function moveToRoom(id){ const s=scene();
 /** The walk to the next room; kind: see corridorEvent. */
 async function walkToRoom(id,kind){ const s=scene(),exp=EXP; s.busy=true;
  const to=EXP.map.rooms[id];
- const wasVisited=to.visited; stageAhead('',id);
+ const wasVisited=to.visited; stageAhead('',id); foesAwait(id);
  s.zoomT=1; s.focusXT=VW/2; // camera holds still; the world does the moving
  SFX.leave(); updateHUD();
  // walkSteps steps at a human cadence (up the summit more: summitLeg); torch/event cost is per transition (corridorEvent, in the

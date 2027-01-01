@@ -79,7 +79,7 @@ function exploreExteriorProps(ctx,t,dt,s){
      drawExteriorObject(ctx,t,tr.from,rem,false,1,tr.enterRoadObj);
     }else if(tr.enterRoom&&tr.to!=null){
      drawSignpost(ctx,t,tr.to,rem,false,1);
-     drawExteriorObject(ctx,t,tr.to,rem,false,1);
+     drawExteriorObject(ctx,t,tr.to,rem,false,1); drawFoesAhead(ctx,t,tr.to,rem);
     }
    }
   }else if(s.extRoadObj){
@@ -90,7 +90,7 @@ function exploreExteriorProps(ctx,t,dt,s){
    const recT=approachRecede(s); // party at a curio: signpost recedes (never for the open map, which says to tap it)
    s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1); // camp art first: the boards must stay readable on top of tents
-   drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
+   drawSignpost(ctx,t,EXP.room,s.doorOff,true,1); drawFoesAhead(ctx,t,EXP.room,s.doorOff);
   }else{
    s.doors=[]; s.objectRect=null; s.objFoot=null; s.doorLabelBottom=null; s.signBox=null;
   }
@@ -212,7 +212,8 @@ function rankBadge(ctx,x,y,i,hero,col){ const front=i===0;
   const cx=PORTRAIT?x+17:(hero?x+17:x-17);
   if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';inkText(ctx,dir,cx,y+3.8);}
 }
-function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
+function drawCombat(ctx,t,dt){ drawHeldPost(ctx,t,dt);
+ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
  fxCritDark(ctx,s,dt); fxBack(ctx,s); // the light of the effects on wall and floor (scene-fx-aura.js)
  // rank badges on the floor: numbered diamonds, front rank brightest,
  // with a chevron pointing toward the opposing line

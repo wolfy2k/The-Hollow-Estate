@@ -49,6 +49,7 @@ const RULES = [
   [/^js\/data-tuning\.js$/, ['campaign', 'location', 'economy']],
   /* Files used nearly everywhere: the suites that lean on them most, not all. The rest is caught by the --full run before a push. */
   [/^js\/data-prisons\.js$/, ['location', 'errand', 'village', 'save']],
+  [/^js\/scene-foes-ahead\.js$/, ['exterior', 'summit', 'combat', 'people', 'frames']],
   [/^js\/data-ink\.js$/, ['road', 'errand', 'mine', 'summit', 'combat', 'finds', 'frames']],
   [/^js\/data-summit\.js$/, ['summit', 'errand', 'location', 'foes', 'finds']],
   [/^js\/data-enemies\.js$/, ['combat', 'replay', 'foes', 'skills', 'motion', 'mine', 'summit', 'people', 'location', 'economy']],
