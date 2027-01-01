@@ -5,7 +5,8 @@
    and must load in the order listed in index.html. */
 'use strict';
 const MINE_PIECES=()=>({lamp:mineLamp,sprags:mineSprags,crystals:mineCluster,sidedrift:mineSideDrift,oreface:mineOreFace,
- lagging:mineLagging,tools:mineTools,tallies:mineTallies,bullion:mineBullion,altar:mineAltar,votives:mineVotives,pump:minePump,
+ lagging:mineLagging,tools:mineTools,tallies:mineTallies,bullion:mineBullion,altar:mineAltar,votives:mineVotives,
+ banner:mineBanner,memorial:mineMemorial,pump:minePump,
  wheelslot:mineWheelSlot,cavein:mineCaveIn,post:minePost});
 const MINE_FLOOR_PIECES=()=>({cartnear:mineCartNear,timbers:mineTimbers,spoil:mineSpoil,ingots:mineIngots});
 /** Round timber lit from the left, inked: from (x0,y0) to (x1,y1), `w` thick. */
@@ -39,13 +40,14 @@ function mineCluster(q,g,it,out,pal){ const r=it.w*.5,x=it.x,y=g.J-g.T-g.U*(.3+.
  q.fillStyle='rgba(3,5,9,.7)'; q.fill(); mineCrystals(q,x,y+4,r,-1.57+(extHash(it.seed)-.5)*.5,5,pal.vein,it.seed);
   out.glints.push({x:g.xL+x,y:g.T+y-r*.4,r:r*1.3}); }
 /** The ore face: a thick seam running through broken rock with crystals at its heart. */
-function mineOreFace(q,g,it,out,pal){ const U=g.U,x=it.x,w=it.w,y=g.top-g.T+U*.2,sd=it.seed,h=U*.56;
+function mineOreFace(q,g,it,out,pal){ const U=g.U,x=it.x,w=it.w,y=g.top-g.T+U*.2,sd=it.seed,h=U*.56,H=g.J-g.T;
  q.save(); q.beginPath(); for(let i=0;i<=14;i++){ const a=i/14*6.283,r=.78+.3*extHash(sd+(i%14)*2.7);
   const px=x+Math.cos(a)*w*.58*r,py=y+h*.5+Math.sin(a)*h*.54*r;
   if(i)q.lineTo(px,py); else q.moveTo(px,py); } q.closePath(); q.fillStyle='rgba(3,6,10,.5)'; q.fill(); q.clip();
    // a pocket cut into the wall
  runSteps(mineRock(q,x-w*.7,w*1.4,y-10,y+h+20,intRockDeep(pal.rock),U*.05,sd+11)); q.restore();
- mineSeam(q,x-w*.2,y+h*.04,h*.95,pal.vein,sd,1); mineSeam(q,x+w*.22,y+h*.1,h*.7,pal.vein,sd+5,.85);
+ q.save(); q.beginPath(); q.rect(x-w*.66,0,w*1.32,H); q.clip(); // no fork of it runs over the racks and planks beside
+ mineSeam(q,x-w*.2,y+h*.04,h*.95,pal.vein,sd,1); mineSeam(q,x+w*.22,y+h*.1,h*.7,pal.vein,sd+5,.85); q.restore();
  mineCrystals(q,x+w*.04,y+h*.64,w*.3,-1.3,5,pal.vein,sd); mineCrystals(q,x-w*.26,y+h*.4,w*.19,-2.1,4,pal.vein,sd+3);
   mineCrystals(q,x+w*.28,y+h*.3,w*.15,-.8,3,pal.vein,sd+6);
  out.glints.push({x:g.xL+x+w*.04,y:g.T+y+h*.5,r:w*.42},{x:g.xL+x-w*.26,y:g.T+y+h*.32,r:w*.24},{x:g.xL+x+w*.26,y:g.T+y+h*.2,r:w*.2}); }
@@ -77,8 +79,10 @@ function mineLagging(q,g,it,_o,pal){ const H=g.J-g.T,w=it.w*1.04,h=g.U*.6,x=it.x
  for(let r=0;r<2;r++)for(let i=0;i<3+r;i++){ const bx=x-w*.36+i*w*.19,by=y+h*(.22+.2*r); for(let k=0;k<4;k++){ q.moveTo(bx+k*4.4,by);
   q.lineTo(bx+k*4.4-1,by+13); } q.moveTo(bx-3,by+11); q.lineTo(bx+17,by+2); } q.stroke();
  for(const s of [-1,1])mineLog(q,x+s*w*.42,H+2,x+s*w*.4,y-g.U*.04,g.U*.036); }
-/** Picks, a shovel and a coil of rope on a peg rail. */
-function mineTools(q,g,it){ const H=g.J-g.T,w=it.w,x=it.x,y=H-g.U*.58,k=g.U/330; q.beginPath(); q.rect(x-w/2,y,w,g.U*.03);
+/** Picks, a shovel and a coil of rope on a peg rail; in ink two rails take turns. */
+function mineTools(q,g,it){ const H=g.J-g.T,w=it.w,x=it.x,y=H-g.U*.58,k=g.U/330;
+ const name=(it.n||0)%2?'tools':'tools2',p=INK_PROPS['pit-'+name];
+ if(intKitPut(q,name,x,y+p[8]*w*.96/p[7],w*.96/p[7]))return; q.beginPath(); q.rect(x-w/2,y,w,g.U*.03);
  intInk(q,'#57402c',1.7);
  const haft=(dx,l,r)=>{ q.save(); q.translate(x+dx,y+6); q.rotate(r); q.scale(k,k); mineLog(q,0,0,0,l,5.5,[120,90,62]);
   return()=>q.restore(); };
@@ -97,7 +101,9 @@ function mineTallies(q,g,it){ const w=it.w*.9,h=g.U*.32,x=it.x,y=g.J-g.T-g.U*.7;
 /** Barred rack of cast silver. */
 function mineBullion(q,g,it,out){ const H=g.J-g.T,w=it.w*1.02,h=g.U*.6,x=it.x,y=H-h; q.fillStyle='#07090d'; q.fillRect(x-w/2,y,w,h);
  const n=4,rh=h/n;
- for(let r=0;r<n;r++){ const by=y+rh*(r+1)-4; for(let k=0;k<2;k++)for(let i=0;i<5-k;i++){ if(extHash(it.seed+r*5.1+i*3.3+k)>.84)continue;
+ for(let r=0;r<n;r++){ const by=y+rh*(r+1)-4,v=extHash(it.seed+r*7.7);
+  const ink=intKitShelf(q,v>.3?'bars':'bars2',x,by+1,w*(v>.3?.9:.66),rh*.72);
+  for(let k=0;!ink&&k<2;k++)for(let i=0;i<5-k;i++){ if(extHash(it.seed+r*5.1+i*3.3+k)>.84)continue;
   const bw=w*.17,bx=x-w*.43+i*w*.18+k*w*.09,yy=by-k*rh*.26;
    intPoly(q,[[bx,yy],[bx+bw*.14,yy-rh*.24],[bx+bw*.86,yy-rh*.24],[bx+bw,yy]]);
     intInk(q,intMix([176,190,206],.62+.44*extHash(i+r*3)),1.3); q.fillStyle='rgba(255,255,255,.55)';
@@ -113,7 +119,8 @@ function mineAltar(q,g,it,out){ const H=g.J-g.T,w=it.w*.86,h=g.U*.64,x=it.x,y=H-
  q.fillStyle='#0b0d12'; q.fill(); q.strokeStyle=INT_INK; q.lineWidth=9; q.stroke(); q.strokeStyle='#8a7c69'; q.lineWidth=5; q.stroke();
  const hg=q.createRadialGradient(x,y+h*.24,2,x,y+h*.3,w*.6); hg.addColorStop(0,'rgba(255,208,130,.5)');
   hg.addColorStop(1,'rgba(255,170,80,0)'); q.fillStyle=hg; q.fillRect(x-w*.46,y,w*.92,b-y);
- mineSaint(q,x,b,(b-y)*.8); q.beginPath(); q.rect(x-w*.6,b,w*1.2,g.U*.035); intInk(q,'#948673',2); q.beginPath();
+ if(!intKitHigh(q,'saint',x,b+1,(b-y)*.93))mineSaint(q,x,b,(b-y)*.8);
+ q.beginPath(); q.rect(x-w*.6,b,w*1.2,g.U*.035); intInk(q,'#948673',2); q.beginPath();
   q.rect(x-w*.5,b+g.U*.035,w,H-b-g.U*.035+2); intInk(q,'#5d5346',2);
  q.fillStyle='#7a2430'; q.fillRect(x-w*.2,b,w*.4,g.U*.1); q.fillStyle='#c9a45c'; q.fillRect(x-w*.2,b+g.U*.088,w*.4,2.4);
   q.strokeStyle='#c9a45c'; q.lineWidth=2; q.beginPath(); q.moveTo(x-6,b+g.U*.07); q.lineTo(x+6,b+g.U*.03); q.moveTo(x+6,b+g.U*.07);
@@ -163,8 +170,12 @@ function mineSaint(q,x,y,h){ q.save(); q.translate(x,y); q.scale(h/100,h/100); c
   intInk(q,lit(-8,8,['#ffe39a','#c9973e','#6e4c1c']),1.1); for(const a of [-4,0,4]){ q.fillStyle=a?'#3f6f9a':'#a02a34'; q.beginPath();
   q.arc(a,-89.4,1.1,0,6.283); q.fill(); }
  q.restore(); }
+/** The guild's torn banner on its pole, and the board with the lamps of those who never came up (planks and votives stand in). */
+function mineBanner(q,g,it,out,pal){ const H=g.J-g.T; if(!intKitHigh(q,'banner',it.x,H+2,g.U*.6))mineLagging(q,g,it,out,pal); }
+function mineMemorial(q,g,it){ const H=g.J-g.T; if(!intKitHigh(q,'memorial',it.x,H+2,g.U*.55))mineVotives(q,g,it); }
 /** Silver votives nailed to a board: hands, hearts and lamps. */
-function mineVotives(q,g,it){ const w=Math.max(34,it.w*.8),h=g.U*.36,x=it.x,y=g.J-g.T-g.U*.68; intBox(q,x,y,w,h,[92,66,44],2);
+function mineVotives(q,g,it){ if(intKitHigh(q,'votives',it.x,g.J-g.T-g.U*.24,g.U*.44))return;
+ const w=Math.max(34,it.w*.8),h=g.U*.36,x=it.x,y=g.J-g.T-g.U*.68; intBox(q,x,y,w,h,[92,66,44],2);
  intTexture(q,x-w/2,y,w,h,.5); const n=Math.max(2,Math.round(w/26));
  for(let r=0;r<4;r++)for(let i=0;i<n;i++){ const v=extHash(it.seed+r*5.7+i*3.1),px=x-w*.5+w*(i+.5)/n,py=y+h*(.16+.23*r);
   if(v>.86)continue; q.beginPath(); if(v<.32){ q.moveTo(px,py+6); q.bezierCurveTo(px-11,py-2,px-5,py-9,px,py-3);
@@ -201,7 +212,8 @@ function mineCaveIn(q,g,it,out){ const H=g.J-g.T,w=it.w,h=g.U*.62,x=it.x,sd=it.s
  out.flames.push({x:g.xL+x-w*.3,y:g.T+H-12,k:.6,r:130}); q.beginPath(); q.rect(x-w*.3-6,H-10,12,11); intInk(q,'#6c5330',1.6); }
 
 /* ---- on the floor ---- */
-function mineCartNear(q,x,y,k,sd){ intShadow(q,x,y,78*k); q.save(); q.translate(x,y); q.scale(k*.92,k*.92); mineCartBody(q,sd);
+function mineCartNear(q,x,y,k,sd){ intShadow(q,x,y,78*k); if(intKitPut(q,'cart',x,y,k))return;
+ q.save(); q.translate(x,y); q.scale(k*.92,k*.92); mineCartBody(q,sd);
  q.restore(); }
 /** Ore cart standing on (0,0), about 120 px wide: wheels, riveted tub, a load of ore. Shared with the curio prop. */
 function mineCartBody(q,sd){ for(const s of [-1,1]){ q.beginPath(); q.arc(s*34,-13,13,0,6.283); intInk(q,'#39404b',2.2); q.beginPath();
@@ -215,12 +227,14 @@ function mineCartBody(q,sd){ for(const s of [-1,1]){ q.beginPath(); q.arc(s*34,-
   q.fill(); } q.beginPath(); q.rect(-65,-82,130,8); intInk(q,'#59616c',2);
  q.fillStyle='rgba(225,235,245,.45)'; q.fillRect(-63,-81,126,1.6); for(const a of [-46,-16,16,46]){ doorStud(q,a,-68);
   doorStud(q,a*.86,-35); } }
-function mineTimbers(q,x,y,k,sd){ intShadow(q,x,y,84*k); for(const [a,b,r] of [[-64,-7,0],[-58,-7,0],[-52,-21,.02],[-40,-34,-.03]]){
+function mineTimbers(q,x,y,k,sd){ intShadow(q,x,y,84*k); if(intKitPut(q,'timbers',x,y,k))return;
+ for(const [a,b,r] of [[-64,-7,0],[-58,-7,0],[-52,-21,.02],[-40,-34,-.03]]){
  const l=(a===-58?0:118)*k; if(l)mineLog(q,x+a*k,y+b*k,x+a*k+l,y+(b+r*100)*k,14*k,[96+extHash(sd+b)*18,72,50]); }
  for(const [dx,dy] of [[66,-7],[68,-21]]){ q.beginPath(); q.ellipse(x+(dx-12)*k,y+dy*k,5*k,7*k,0,0,6.283); intInk(q,'#a8845c',1.4); } }
 function mineSpoil(q,x,y,k,sd){ intHeap(q,x,y,k*1.15,sd); mineCrystals(q,x-14*k,y-16*k,30*k,-1.75,4,'170,222,230',sd);
  mineCrystals(q,x+30*k,y-8*k,19*k,-1.1,3,'170,222,230',sd+4); }
-function mineIngots(q,x,y,k){ intShadow(q,x,y,62*k); for(let r=0;r<3;r++)for(let i=0;i<4-r;
+function mineIngots(q,x,y,k){ intShadow(q,x,y,62*k); if(intKitPut(q,'ingots',x,y,k))return;
+ for(let r=0;r<3;r++)for(let i=0;i<4-r;
  i++){ const bx=x+(-62+i*31+r*15.5)*k,by=y-r*13*k; intPoly(q,[[bx,by],[bx+5*k,by-13*k],[bx+25*k,by-13*k],[bx+30*k,by]]);
   intInk(q,intMix([178,192,208],.66+.36*extHash(i+r*4)),1.5); q.fillStyle='rgba(255,255,255,.6)'; q.fillRect(bx+6*k,by-12.4*k,18*k,1.4);
    } }

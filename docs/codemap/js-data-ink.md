@@ -1,3 +1,3 @@
-# js/data-ink.js · 145 lines
+# js/data-ink.js · 157 lines
 Where each inked object lies on its sheet assets/ink-<group>.webp (x, y, w, h in px) and where it goes in its sprite (x, y, w, h in virtual px); 1: it stands indoors or on bare ground and …
 Consts: INK_PROPS:6
