@@ -319,7 +319,7 @@ function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
   const hover=!!s.hoverObj;
   let label=room.type==='curio'?findCurio(room.curio).n:place().rooms[room.type];
   if(s.curioChoice&&hover){
-   const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
+   const curio=activeCurio(),hasItem=toolReady(curio);
    label=hasItem?`${tapVerb()} · ${Tx('Use {n}',{n:PROVISIONS[curio.item].n})}`:`${tapVerb()} · ${Tx('Search bare-handed')}`;
   }
   // measured to fit the screen, and kept clear of the door plaques above

@@ -105,7 +105,8 @@
 
   /** Nothing stops or befalls a walk by chance, or a step would hang on a heap of rubble: blockedCheck (dev-same.js) asks for one, and a step
       that wants something on the road names it in DEV.event. Also for the steps without a page (tools/quick.mjs). */
-  function calmWays() { TUNE.expedition.blocked.chance = 0; DEV.roadEvent = roadEvent; /** @type {any} */ (window).roadEvent = () => DEV.event; }
+  function calmWays() { const W = /** @type {any} */ (window), place = placeEvent; DEV.roadEvent = roadEvent; W.roadEvent = () => DEV.event; DEV.placeEvent = place;
+    W.placeEvent = known => { const k = DEV.event != null ? DEV.event : place(known); return k === 'blocked' && DEV.event !== k ? '' : k; }; }
   /** Walk to a crossroads of the road; kind: what befalls the party on the way (null: nothing, as in every step that does not ask). */
   async function roadWalk(id, kind = null) { DEV.event = kind; try { await moveExteriorTo(id); } finally { DEV.event = null; } }
 
@@ -484,11 +485,11 @@
       } finally { TUNE.combat.fleeChance = chance; s.speed = speed; }
     });
     await step('off the road a flight falls back a room: the foes hold theirs, and it counts as explored once they are beaten', async () => {
-      const chance = TUNE.combat.fleeChance, trap = TUNE.expedition.trapChance, hunger = TUNE.expedition.hungerMax;
+      const chance = TUNE.combat.fleeChance;
       const calm = () => waitFor(() => !EXP.combat && !scene().busy, 15000), fight = () => waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000);
       try {
         for (const mission of ['short', 'adit', 'steps']) {
-          await toExplore({ mission }); TUNE.combat.fleeChance = 1; TUNE.expedition.trapChance = TUNE.expedition.hungerMax = 0;
+          await toExplore({ mission }); TUNE.combat.fleeChance = 1; DEV.event = '';
           const M = EXP.map, R = M.rooms, home = EXP.room, mid = M.adj[home].find(id => M.adj[id].some(x => x !== home)), end = M.adj[mid].find(x => x !== home);
           for (const id of [mid, end]) Object.assign(R[id], { type: id === end ? 'battle' : 'empty', cleared: false, curio: null, peak: false });
           await moveToRoom(mid); await calm(); const seen = EXP.explored, at = mission + ': ';
@@ -507,7 +508,7 @@
           if (EXP.room !== end || EXP.explored !== seen + 1 || R[end].owed) return `${at}won, explored ${EXP.explored} (wanted ${seen + 1})`;
         }
         return true;
-      } finally { TUNE.combat.fleeChance = chance; TUNE.expedition.trapChance = trap; TUNE.expedition.hungerMax = hunger; }
+      } finally { TUNE.combat.fleeChance = chance; DEV.event = null; }
     });
     await step('fight to victory (auto-play)', async () => {
       await toCombat({ enemies: 'servant,doll' });
@@ -767,12 +768,10 @@
       await toExterior({ depth: '2' }); await waitFor(() => !scene().busy, 4000);
       for (const [from, gain] of [[90, 10], [40, 25]]) { EXP.torch = from; EXP.prov.oil = 2; useOil();
         const f = scene().floaters.at(-1); if (!f || f.text !== `+${gain} light`) return `from ${from}: ` + JSON.stringify(f && f.text); }
-      await toExplore(); const T = TUNE.expedition, id = EXP.map.rooms.findIndex((r, i) => EXP.map.adj[i].some(n => !EXP.map.rooms[n].visited)), was = [T.trapChance, T.hungerMax, T.scoutMax];
-      const heard = async torch => { EXP.torch = torch; EXP.map.rooms.forEach(r => { r.scouted = false; }); msgReset(); await corridorEvent(id, false);
+      await toExplore(); const id = EXP.map.rooms.findIndex((r, i) => EXP.map.adj[i].some(n => !EXP.map.rooms[n].visited));
+      const heard = async torch => { EXP.torch = torch; EXP.map.rooms.forEach(r => { r.scouted = false; }); msgReset(); await corridorEvent(id, false, 'scout');
         return !!MSG.line && /Scouted!/.test(MSG.line.html); };
-      [T.trapChance, T.hungerMax, T.scoutMax] = [0, 0, 1];
-      try { if (await heard(5)) return 'Scouted! in Pitch Black'; return await heard(100) || 'no Scouted! in full light'; }
-      finally { [T.trapChance, T.hungerMax, T.scoutMax] = was; }
+      if (await heard(5)) return 'Scouted! in Pitch Black'; return await heard(100) || 'no Scouted! in full light';
     });
     await step('a wipe loses everything carried, on the road and in the estate', async () => {
       for (const go of [() => toExterior({ depth: '2' }), () => toExplore()]) {

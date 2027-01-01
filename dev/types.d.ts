@@ -42,7 +42,7 @@ interface Scene {
   errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
-  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number, /** px of it past their place (returnWalk) */ past?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean; /** a trap of the road: one patch of stakes under each hero, and where the camera stood */ trapSpots?: {x: number, y: number}[]|null; trapCam?: number;
+  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number, /** px of it past their place (returnWalk) */ past?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapOnErrand?: boolean; /** a trap on the way: one patch of stakes under each hero, and how far the land had slid by (landShift) */ trapSpots?: {x: number, y: number}[]|null; trapCam?: number;
   // --- flow flags
   busy: boolean; skip: boolean; run?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;

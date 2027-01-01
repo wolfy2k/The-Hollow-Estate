@@ -99,24 +99,24 @@
       if (summitProgress(mission()).cur >= ascentTop()) return 'another clearing reads as the top'; summitEnter(p);
       return (summitDone(mission()) && summitProgress(mission()).cur === ascentTop()) || 'not done at the cross';
     });
-    await step('summit: a beacon lit from the lantern costs light, from oil costs nothing more', async () => {
+    await step('summit: a lit beacon feeds the lantern; oil is asked for only when that is out', async () => {
       const b = SUMMIT_CURIOS.find(c => c.beacon);
       for (const use of [false, true]) {
         await DEV.toExplore({ mission: 'crosses' }); scene().speed = 8; const room = EXP.map.rooms[EXP.room];
-        room.type = 'curio'; room.curio = b.n; room.cleared = false; _intSlots.clear(); EXP.prov.oil = 2; EXP.torch = 80;
-        await resolveCurio(use);
+        room.type = 'curio'; room.curio = b.n; room.cleared = false; _intSlots.clear(); EXP.prov.oil = 2; EXP.torch = use ? 0 : 50;
+        if (toolReady(activeCurio()) !== use) return 'oil wanted: ' + !use; await resolveCurio(use);
         if (EXP.goal !== 1 || !room.cleared) return 'not lit (' + use + ')';
-        if (EXP.torch !== (use ? 80 : 80 - TUNE.summit.beaconLight) || EXP.prov.oil !== (use ? 1 : 2)) return 'cost ' + EXP.torch + ' ' + use;
+        if (EXP.torch !== (use ? 0 : 50) + TUNE.summit.beaconLight || EXP.prov.oil !== (use ? 1 : 2)) return 'cost ' + EXP.torch + ' ' + use;
       }
       return true;
     });
-    await step('summit: a lantern that is out lights no beacon, one that is nearly out gives what it has', async () => {
+    await step('summit: a lantern that is out lights no beacon, one that is nearly out does, and burns up again', async () => {
       const b = SUMMIT_CURIOS.find(c => c.beacon); await DEV.toExplore({ mission: 'crosses' }); scene().speed = 8;
       const room = EXP.map.rooms[EXP.room]; room.type = 'curio'; room.curio = b.key; room.cleared = false; _intSlots.clear();
       EXP.prov.oil = 1; EXP.torch = 0; scene().curioChoice = true; updateHUD(); const cards = $$('.curio-btn');
       if (!cards[0].disabled || cards[1].disabled || !/is out/.test(cards[0].textContent)) return 'cards: ' + cards.map(c => c.textContent + c.disabled);
       await resolveCurio(false); if (EXP.goal || room.cleared) return 'lit from a dead lantern';
-      EXP.torch = 4; await resolveCurio(false); return (EXP.goal === 1 && EXP.torch === 0) || 'not lit from the last light: ' + EXP.torch;
+      EXP.torch = 4; await resolveCurio(false); return (EXP.goal === 1 && EXP.torch === 4 + TUNE.summit.beaconLight) || 'not lit from the last light: ' + EXP.torch;
     });
     await step('summit: when the hunt is won the Alpha is nowhere: no tracks, no fight, no pay', async () => {
       await DEV.toExplore({ mission: 'wolfroad' }); const r = EXP.map.rooms.find(a => a.alpha);
@@ -266,12 +266,12 @@
       }
       return true;
     });
-    await step('curio cards: a weather cross says it always lights and what it costs, a quirk counts on both sides', async () => {
+    await step('curio cards: a weather cross says it always lights and what it gives, a quirk counts on both sides', async () => {
       await DEV.toExplore({ mission: 'crosses' }); const room = EXP.map.rooms[EXP.room]; room.type = 'curio'; room.curio = SUMMIT_CURIOS.find(c => c.beacon).key;
-      room.cleared = false; EXP.prov.oil = 2; EXP.torch = 80; scene().curioChoice = true; updateHUD();
-      const t = $$('.curio-btn').map(b => b.textContent), n = TUNE.summit.beaconLight;
+      room.cleared = false; EXP.prov.oil = 2; scene().curioChoice = true; const n = TUNE.summit.beaconLight, cards = torch => { EXP.torch = torch; updateHUD(); return $$('.curio-btn').map(b => b.textContent); };
+      const lit = cards(50); if (lit.length !== 1 || !lit[0].includes(`+${n} light`)) return 'a burning lantern: ' + lit.join(' | '); const t = cards(0);
       if (t.length !== 2 || t.some(x => !x.includes('Lights the beacon') || /Reward|Harm/.test(x))) return 'cards: ' + t.join(' | ');
-      if (!t[0].includes('−' + n) || !t[1].includes('keeps its light')) return 'the price is not said: ' + t.join(' | ');
+      if (!t[0].includes('lantern is out') || !t[1].includes(`+${n} light`)) return 'the gain is not said: ' + t.join(' | ');
       const odds = curioOdds([['stress', .5, ''], ['quirk', .5, '']]).join(); return odds === 'possible,likely' || 'a quirk left out: ' + odds;
     });
     await step('a seal is told once: on the summary, or in the village when the game was closed there', async () => {

@@ -66,18 +66,17 @@ function summitStormStep(){ if(mission().objective!=='race')return; const T=TUNE
  if(n===T.stormHard)showEvent(Tx('Blizzard'),
   Tx('The storm has come. Every clearing you walk to now costs stress as well as light.'),{icon:'skull',bad:true});
  if(n>=T.stormHard)partyHeroes().forEach(h=>addStress(h,T.stormStress,'the blizzard')); }
-/** The light a beacon lit from the lantern costs now: TUNE.summit.beaconLight, or all that is left. 0 = the lantern is out and has no
- *  fire to give (only oil lights the basket then). */
-function beaconPrice(){ return Math.min(TUNE.summit.beaconLight,Math.round(EXP.torch)); }
-/** Bare hands have nothing to light this curio with. */
-function beaconDead(curio){ return !!curio&&!!curio.beacon&&beaconPrice()<=0; }
-/** A beacon lit: from the lantern (beaconPrice) or from oil (costs nothing more). Returns the text to add. */
-function lightBeacon(fromLantern){ const m=mission(),L0=beaconPrice(); EXP.goal=(EXP.goal||0)+1;
- if(fromLantern)EXP.torch=Math.max(0,EXP.torch-L0); SFX.sparkle();
+/** The light the fire of a beacon gives the lantern now: TUNE.summit.beaconLight, or what it still holds. */
+function beaconGain(){ return Math.min(TUNE.summit.beaconLight,100-Math.round(EXP.torch)); }
+/** Bare hands have nothing to light this curio with: the lantern is out and has no fire to give (only oil lights the basket then). */
+function beaconDead(curio){ return !!curio&&!!curio.beacon&&Math.round(EXP.torch)<=0; }
+/** A beacon lit, from the lantern or, if that is out, with oil: the blaze feeds the lantern. Returns the text to add. */
+function lightBeacon(){ const m=mission(),n=beaconGain(); EXP.goal=(EXP.goal||0)+1;
+ EXP.torch=clamp(EXP.torch+n,0,100); SFX.sparkle();
  burst(objectX(),objY()-L.sprite*.9,40,'255,196,96',220,1,3.4);
- const n=m.objective==='kindle'?` ${Math.min(EXP.goal,m.need)}/${m.need}`:'';
- floater(objectX(),objTopY(16),Tx('Beacon{n}',{n}),'#ffd278',28);
- return fromLantern?Tx('The lantern gives up {L0} light.',{L0}):Tx('The lantern keeps its light.'); }
+ const done=m.objective==='kindle'?` ${Math.min(EXP.goal,m.need)}/${m.need}`:'';
+ floater(objectX(),objTopY(16),Tx('Beacon{n}',{n:done}),'#ffd278',28);
+ return n>0?Tx('The lantern gains {n} light.',{n}):Tx('The lantern is full.'); }
 /** The White Alpha still leads the foes of this room: a hunt, not yet won. The map, the signposts and the fight all ask here. */
 function alphaWaits(r){ return !!r.alpha&&mission().objective==='hunt'&&!summitDone(mission()); }
 /** Foes of a room on The Wolf Road that holds the White Alpha: the pack with the Alpha at its head. Null = not such a room. */

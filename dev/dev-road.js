@@ -65,15 +65,26 @@
     return say.length === 5 && [4, 3, 2, 1, 0].every((b, i) => say[i].includes(`Random events ${Math.round(Object.values(E).reduce((a, l) => a + l[b], 0) * 100)}%`) && /traps too/.test(say[i]) === E.trap[b] > 0) || 'the Light panel: ' + say.join(' | ');
   }
 
-  /** A trap springs on the walk: every hero loses what the line says, nobody dies, no stress, and the party walks on by itself. */
-  async function trapCheck() {
-    await toExterior({ depth: '1' }); const s = scene(), id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], W = /** @type {any} */ (window), note = W.msgNote; s.speed = 8; r.type = 'empty'; r.cleared = true; r.turning = false;
+  /** A trap springs on the walk, on the road and in a place alike: every hero loses what the line says, nobody dies, no stress, and the party walks on by itself. */
+  async function trapCheck(place) {
+    if (place) await DEV.toExplore(); else await toExterior({ depth: '1' }); hideGuide(); const s = scene(), id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], W = /** @type {any} */ (window), note = W.msgNote; s.speed = 8; r.type = 'empty'; r.cleared = true; r.turning = false;
     partyHeroes().forEach((h, i) => { h.hp = i ? maxHp(h) : 1; h.stress = 0; }); EXP.torch = 100; let say = '', spots = 0;
     W.msgNote = t => { say += t; spots = (s.trapSpots || []).length; return note(t); }; DEV.event = 'trap';
-    try { await moveExteriorTo(id); } finally { W.msgNote = note; DEV.event = null; }
-    const pct = +(/−(\d+)% HP/.exec(say) || [])[1], hs = partyHeroes(); if (pct !== Math.round(TUNE.exterior.trapHp * 100) || spots !== hs.length) return `${spots} patches of stakes; ${say}`;
+    try { await moveToRoom(id); } finally { W.msgNote = note; DEV.event = null; }
+    const pct = +(/−(\d+)% HP/.exec(say) || [])[1], hs = partyHeroes(); if (pct !== Math.round(TUNE.expedition.trapHp * 100) || spots !== hs.length) return `${spots} patches of stakes; ${say}`;
     if (EXP.room !== id || EXP.roadLeg) return 'the party did not walk on';
     return hs.every((h, i) => !h.stress && h.hp === (i ? maxHp(h) - Math.round(maxHp(h) * pct / 100) : 1)) || 'HP and stress: ' + hs.map(h => h.hp + '/' + maxHp(h) + ' ' + h.stress);
+  }
+
+  /** placeEvent against its settings, in each light; a known room brings nothing but hunger; the panel's line is the same sum. */
+  async function placeEventCheck() {
+    await DEV.toExplore(); hideGuide(); const X = TUNE.expedition, N = 4000, light = [0, 10, 40, 60, 100], bad = [];
+    for (let b = 0; b < 5; b++) { EXP.torch = light[b]; const n = /** @type {Record<string, number>} */ ({}); for (let i = 0; i < N; i++) { const k = DEV.placeEvent(false); n[k] = (n[k] || 0) + 1; }
+      for (const [k, p] of /** @type {[string, number][]} */ ([['trap', X.events.trap[b]], ['blocked', X.events.blocked[b]], ['hunger', X.hunger], ['scout', X.scout]])) if (Math.abs((n[k] || 0) / N - p) > .035) bad.push(`${k} in light ${light[b]}: ${n[k]}`);
+      if (b && X.events.trap[b] > X.events.trap[b - 1]) bad.push('more traps in more light'); }
+    for (let i = 0; i < 300; i++) if (!['', 'hunger'].includes(DEV.placeEvent(true))) bad.push('a known room brings more than hunger');
+    for (let b = 0; b < 5; b++) { const pct = Math.round((X.events.trap[b] + X.events.blocked[b]) * 100); if (!walkOddsHTML(b).includes(`Random events ${pct}%<`)) bad.push('the panel: ' + walkOddsHTML(b)); }
+    return !bad.length || bad.slice(0, 4).join('; ');
   }
 
   /** The map is painted while the party stands, so opening it costs next to nothing; a road not seen is not in the picture at all. */
@@ -102,7 +113,8 @@
     await step('road: the lantern shows the stretch ahead, less in less light, and the map keeps what was seen', sightCheck);
     await step('road: the map is painted ahead, opens at once and holds no way nobody has seen', mapAheadCheck);
     await step('road: what befalls a walk follows the light as the Light panel says; ambushes and traps keep away from foes', eventCheck);
-    await step('road: a trap hurts every hero as it says, kills nobody, and the party walks on', trapCheck);
+    await step('road: a trap hurts every hero as it says, kills nobody, and the party walks on', async () => { const r = await trapCheck(false); return r === true ? trapCheck(true) : r; });
+    await step('in a place: what the walk brings follows the light, and the Light panel says how often', placeEventCheck);
     await step('road: a stash always holds an heirloom, Hard foes two; a lean-to heals a little and lights nothing', turningCheck);
   }
   Object.assign(DEV, { roadChecks });

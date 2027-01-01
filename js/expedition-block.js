@@ -40,7 +40,7 @@ async function clearBlock(shovel){ const s=scene(),exp=EXP; if(s.busy||!blockHer
  const who=errandHero(),say=blockPay(tool,who?who.h:partyHeroes()[0]); msgNote(say); expLog(say);
  if(EXP.block){ EXP.block.done=true; EXP.map.rooms[EXP.block.to].dug=true; } else if(EXP.roadLeg)EXP.roadLeg.resolved=true;
  save(); updateHUD(); await gsleep(500); if(tool)await errandReturn(); if(EXP!==exp||EXP.over)return;
- s.busy=false; if(isExterior())await resumeExteriorLeg(); else if(EXP.block)await walkToRoom(EXP.block.to,1); }
+ s.busy=false; if(isExterior())await resumeExteriorLeg(); else if(EXP.block)await walkToRoom(EXP.block.to,''); }
 /** The work itself: the heap goes down stage by stage. Bare hands take two goes for each, the heroes in turn. */
 async function digThrough(tool){ const s=scene(),B=TUNE.expedition.blocked,who=errandHero(),hs=who?[who.h]:partyHeroes(),goes=tool?1:2;
  for(let i=1,n=0;i<BLOCK_STAGES;i++){ for(let g=0;g<goes;g++){

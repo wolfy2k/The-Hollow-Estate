@@ -44,14 +44,16 @@ function lightNextText(){ const band=torchBand(); if(band===0)return Tx('The lan
  const a=Math.max(1,Math.ceil(lose/hi)),b=Math.max(1,Math.ceil(lose/lo));
  const unit=ext?Tx('crossroads'):summitOn()?Txn(b,'clearing','clearings'):Txn(b,'room','rooms');
  return Tx('{torchLabel} in about {x} {unit} (−{lo} to −{hi} light each)',{torchLabel:torchLabel(band-1),x:a===b?a:a+'–'+b,unit,lo,hi}); }
-/** How often something befalls a walk between two crossroads in this light: all of TUNE.exterior.events in one number (owner 2027-01-01). */
-function roadOddsHTML(band){ const E=TUNE.exterior.events,pct=Math.round(Object.values(E).reduce((a,l)=>a+l[band],0)*100);
- return `<span class="lt-odds">${E.trap[band]>0?Tx('Random events {pct}%, traps too',{pct}):Tx('Random events {pct}%',{pct})}</span>`; }
+/** How often something befalls a walk in this light, all of it in one number (owner 2027-01-01): between two crossroads
+ *  (exterior.events), or to a new room (expedition.events). On the road a trap waits only below Bright, so it is named there. */
+function walkOddsHTML(band){ const ext=isExterior(),E=ext?TUNE.exterior.events:TUNE.expedition.events;
+ const pct=Math.round(Object.values(E).reduce((a,l)=>a+l[band],0)*100);
+ return `<span class="lt-odds">${ext&&E.trap[band]>0?Tx('Random events {pct}%, traps too',{pct}):Tx('Random events {pct}%',{pct})}</span>`; }
 /** The lantern panel: every light level with its effects (the current one marked), the next level, oil. */
 function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.torch;
  const rows=[4,3,2,1,0].map(b=>`<div class="lt-row${b===band?' cur':''}" data-band="${b}">
   <b class="lt-n">${lightGauge(b)}${torchLabel(b)}</b>
-  <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}${ext?roadOddsHTML(b):''}</span></div>`).join('');
+  <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}${walkOddsHTML(b)}</span></div>`).join('');
  const oil=`${Tx('Lantern Oil +{x} light',{x:T.oilGain})}${ext&&!T.oilOnRoad?` · ${Tx('burn it at a camp')}`:''} · ${
    Tx('{oil} in supplies',{oil:EXP.prov.oil})}`;
  const X=TUNE.exterior,fire=ext?

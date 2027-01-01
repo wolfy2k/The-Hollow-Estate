@@ -161,7 +161,7 @@ async function moveExteriorTo(nextId){
  stageAhead(thing);
  if(!eventKind||eventKind==='trap'){ // a trap springs as they walk: nothing to stop for
   const walk=walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:true});
-  if(eventKind)await roadTrap(); await walk;
+  if(eventKind)await springTrap(); await walk;
   await arriveExterior(nextId);
   return;
  }
@@ -176,20 +176,6 @@ async function moveExteriorTo(nextId){
  else if(eventKind==='blocked')startRoadBlock(EXP.roadLeg);
  else enterRoadAmbush(EXP.roadLeg);
 }
-/** Stakes under the snow, somewhere in the middle of the walk: a warning a breath before, then every hero is hurt (never killed). */
-async function roadTrap(){ const s=scene(),exp=EXP;
- while(s.transit&&s.transit.p<.35)await gsleep(30);
- if(EXP!==exp)return; const mid=()=>(partyPos(0).x+partyPos(partyHeroes().length-1).x)/2,top=()=>partyPos(0).y-L.sprite;
- floater(mid(),top()-30,Tx('⚠ the snow gives underfoot…'),'#ffd76a',21); const warn=s.floaters.at(-1);
- SFX.creak(); await gsleep(620); if(EXP!==exp)return;
- s.floaters=s.floaters.filter(x=>x!==warn); // the warning has come true: its words make way
- s.trapSpots=partyHeroes().map((_h,i)=>partyPos(i)); s.trapCam=s.camX; s.trapOnErrand=false; s.trapT=.9; s.recoilHero='all'; s.recoilT=.7;
- SFX.trap(); flash('255,60,40',.3); shake(3.6);
- partyHeroes().forEach((h,i)=>{ const hp=hurtHero(h,Math.round(maxHp(h)*TUNE.exterior.trapHp)),p=partyPos(i);
-  burst(p.x,p.y-22,12,'255,120,90',220,.6,3.4); if(hp>0)floater(p.x,p.y-L.sprite-12,Tx('−{hp} HP',{hp}),'#ff8a7a',26); });
- floater(mid(),top()-62,Tx('TRAP!'),'#ff8a7a',30);
- const say=Tx('Stakes under the snow, set for wolves. Every hero: −{pct}% HP.',{pct:Math.round(TUNE.exterior.trapHp*100)});
- msgNote(say); expLog(say); updateHUD(); }
 /* Complete the second half of a road leg after resolving a roadside find or ambush. */
 async function resumeExteriorLeg(){
  const s=scene(),leg=EXP.roadLeg;

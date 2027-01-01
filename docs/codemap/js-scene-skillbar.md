@@ -1,3 +1,3 @@
-# js/scene-skillbar.js · 219 lines
+# js/scene-skillbar.js · 218 lines
 Expedition dock: action bar, combat skill cards and target/retreat preview.
-Functions: curioOdds:7 curioCard:13 beaconWords:18 setHTML:23 combatBelt:25 roomCards:36 renderActionBar:55 skillDisabledReason:84 skillCardHTML:93 renderSkillBar:110 fxText:136 syncMid:139 setPreview:141 targetPreview:143 previewTarget:153 retreatAsk:156 aimLine:167 fitPreview:179 renderPreview:188 cancelTargeting:215
+Functions: curioOdds:7 curioCard:13 beaconWords:18 setHTML:22 combatBelt:24 roomCards:35 renderActionBar:54 skillDisabledReason:83 skillCardHTML:92 renderSkillBar:109 fxText:135 syncMid:138 setPreview:140 targetPreview:142 previewTarget:152 retreatAsk:155 aimLine:166 fitPreview:178 renderPreview:187 cancelTargeting:214

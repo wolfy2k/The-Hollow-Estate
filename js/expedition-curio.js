@@ -70,6 +70,10 @@ function activeCurio(){
  const room=EXP.map.rooms[EXP.room];
  return findCurio(room?room.curio:'');
 }
+/** The supply that helps with this curio, or '': a weather cross needs its oil only when the lantern is out. */
+function curioTool(curio){ return curio&&curio.item&&(!curio.beacon||beaconDead(curio))?curio.item:''; }
+/** That supply is in the pack. */
+function toolReady(curio){ const k=curioTool(curio); return !!k&&(EXP.prov[k]||0)>0; }
 /** Does something wait in this room to be worked, opened, rested at or spoken to? */
 function roomHasThing(r){ return ['curio','treasure','rest','person'].includes(r.type); }
 async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
@@ -78,8 +82,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(blockHere())return blockTap();
  if(s.curioChoice){
   const curio=activeCurio();
-  const useItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
-  resolveCurio(useItem);
+  resolveCurio(toolReady(curio));
   return;
  }
  if(isExterior()&&!isRoadCurio&&room.type==='milestone'){
@@ -98,7 +101,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(isRoadCurio||room.type==="curio"){ s.curioChoice=true; s.hoverObj=true; updateHUD(); // armed on arrival: one tap on the object acts
   const curio=activeCurio();
   narrate(curio.d,Infinity);
-  const useItem=!!(curio.item&&(EXP.prov[curio.item]||0)>0);
+  const useItem=toolReady(curio);
   const actTxt=useItem?PROVISIONS[curio.item].n:'bare-handed';
   hint(G.seenCurio?Tx('Tap {curio} ({actTxt}) or choose below',{curio:curio.n,actTxt}):
     Tx('Curios reward the prepared — tap the object or choose below'));
@@ -186,7 +189,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
   SFX.stress(); floater(hx,hy,Tx('+{real} stress',{real}),'#d8b8ff',28);
   burst(hx,hy+96,20,'160,120,220',120,.8,3);
   extra=Tx('{h} is shaken: +{real} stress.',{h:h.name,g:heroG(h),real}); }
- else if(kind==='beacon')extra=lightBeacon(!useItem);
+ else if(kind==='beacon')extra=lightBeacon();
  else if(kind==='stressHeal'){ const n=Math.round(Math.min(h.stress,18)); h.stress=Math.max(0,h.stress-18);
   SFX.heal(); if(n)floater(hx,hy,Tx('−{sh} stress',{sh:n}),'#bfe3ff',28);
   motes(hx,hy+96,22,'160,220,255'); extra=n?Tx('{h} breathes easier: −{n} stress.',{h:h.name,g:heroG(h),n})

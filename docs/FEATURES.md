@@ -55,7 +55,8 @@ Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
 - **Finds**: 13 roadside curios, some gambles no item makes safe, and stashes. · `expedition-curio` `expedition-errand` (one hero walks up to it), table `EXT_CURIOS` in `data-missions`
 - **Blocked ways**: a snow slide or rubble stops the party until one hero clears it with a shovel or all of them dig by hand, on the road and in every place. RULES 19 · `expedition-block` `scene-block`
 - **Regions**: from Camp 3 each stretch has its own foes. RULES 15
-- **On the way** between two crossroads, the more often the darker the lantern: finds, **ambushes**, snow slides, **traps** that hurt everybody; the Light panel shows how often. RULES 15 · `roadEvent` in `expedition-paths`, `roadTrap` in `expedition-exterior`
+- **On the way** between two crossroads, the more often the darker the lantern: finds, **ambushes**, snow slides, **traps** that hurt everybody; the Light panel shows how often. RULES 15 · `roadEvent` in `expedition-paths`, `springTrap` in `expedition-walk`
+- **On the way to a new room** the light decides too: traps (the same one, everybody is hurt) and blocked ways, the more often the darker; hunger and lucky scouting in any light. RULES 19 · `placeEvent` in `expedition-walk`
 - **Light is knowledge**: five bands decide what signposts, doors, maps and foes' shadows tell; walking in the dark costs stress; a will-o'-the-wisp in Pitch Black. The Light panel (L) with **light alerts**. RULES 12 · `expedition-dark` `scene-lantern`
 - **Maps** (M): uncovered by the lantern on the road, floor plans in houses, prisons and the mine, the ridge on the Summit. · `expedition-map` `expedition-map-land` `expedition-map-plan`
 
@@ -63,7 +64,7 @@ Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
 Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at their camp; quests are posted over time; the sign at the camp is a door too (`expedition-gate`). Words: `data-places` `data-prisons` `data-summit`, quests `data-missions`.
 - **The Hollow Estate** (Steward), **The Drowned Mine** (Perkmistr), **The Summit** (Krakonoš; clearings out of doors).
 - **Three prisons**: The Toll Gaol, The Bridewell, The Cold Keep: one short rescue each; the freed hero is seen walking out. · `scene-freed`
-- **Kinds of quests**: explore, gather, rescue, boss; on the Summit also reach the cross, light the weather crosses, hunt the White Alpha, a race with the storm. · `expedition-summit`
+- **Kinds of quests**: explore, gather, rescue, boss; on the Summit also reach the cross, light the weather crosses (their fire feeds the lantern), hunt the White Alpha, a race with the storm. · `expedition-summit`
 - **Summary**: one window for every end of an expedition. SUBSYSTEMS "The summary" · `expedition-summary`
 
 ## Fights

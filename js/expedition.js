@@ -11,10 +11,15 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  for(let i=0;i<n;i++)rooms.push({id:i,x:(i%cols)+R(-.22,.22),y:Math.floor(i/cols)+R(-.22,.22),
   type:'empty',visited:false,scouted:false,cleared:false,curio:null});
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ // foes never push out what the quest promises: two curios and a stash, or all the weather crosses, a stash and a rest
+ const kept=mission.objective==='kindle'?mission.need+3:3,goal=+(bossObjective(mission)||mission.objective==='ascent');
+ const least=mission.objective==='hunt'?mission.need+1:1; // the Alpha leads `need` packs: one more without it, or there is nothing to track
+ const battleCount=Math.max(least,Math.min(n-1-goal-kept,Math.round((n-+bossObjective(mission))*TUNE.expedition.foeRooms)));
  // A room has at most maxDoors ways on besides the one back (the entrance has none back). Where a thing stands there is a door less:
- // so only two rooms get them all (wide), and those are given to foes below.
+ // so only two rooms get them all (wide), and those are given to foes below (one where there is only one room of foes).
  const most=TUNE.expedition.maxDoors,ways=Array(n).fill(0),wide=i=>i>0&&ways[i]>most;
- const fits=(...ids)=>ids.every(i=>ways[i]<(i?most+1:most))&&ids.filter(i=>i&&ways[i]===most).length+ways.filter((_w,i)=>wide(i)).length<=2;
+ const fits=(...ids)=>ids.every(i=>ways[i]<(i?most+1:most))
+  &&ids.filter(i=>i&&ways[i]===most).length+ways.filter((_w,i)=>wide(i)).length<=Math.min(2,battleCount);
  const join=(a,b)=>{ edges.add(Math.min(a,b)+'-'+Math.max(a,b)); ways[a]++; ways[b]++; };
  const inTree=new Set([0]);
  while(inTree.size<n){ let best=null,bd=1e9;
@@ -32,10 +37,6 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  if(bossObjective(mission))rooms[far].type='boss';
  if(mission.objective==='ascent')rooms[far].peak=true; // the summit cross stays an empty clearing
  const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5).sort((a,b)=>+wide(b.id)-+wide(a.id));
- // foes never push out what the quest promises: two curios and a stash, or all the weather crosses, a stash and a rest
- const kept=mission.objective==='kindle'?mission.need+3:3;
- const least=mission.objective==='hunt'?mission.need+1:1; // the Alpha leads `need` packs: one more without it, or there is nothing to track
- const battleCount=Math.max(least,Math.min(rest.length-kept,Math.round((n-+bossObjective(mission))*TUNE.expedition.foeRooms)));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';

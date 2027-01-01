@@ -33,6 +33,7 @@
 - **Bright is a little calmer than before, the dark busier.** Danger grows faster than finds, so the dark reads as a threat; more finds alone did not make walking in the dark pay (simulated, also at four times as many).
 - An ambush is rolled on the walk. Before, it was planned at one stop of the stretch and half of them were missed because the party took the other way.
 - **A trap only wounds.** With stress as well it was a second slide dug by hand, and stress is what ends most calm trips: with slides and stress from traps a quarter of them climbed five camps, now about as many as before (numbers: `docs/BALANCE-DATA.md`).
+- **The same rule in places** (owner 2027-01-01): the darker, the more traps and blocked ways, and one trap for the whole game, which hurts every hero. The numbers differ on purpose: a quest is about 6 walks, a trip about 32, so a place burns more light a walk and is busier in good light too, or it would stand empty.
 - The Light panel says it in one line for each band ("Random events 27%, traps too"): the player decides about the oil there. Four separate chances were too much (owner).
 
 ## How it is told

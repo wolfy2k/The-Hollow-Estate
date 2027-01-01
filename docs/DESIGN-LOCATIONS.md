@@ -25,6 +25,10 @@ As on the road the party falls back to where it came from (`fleeBack`) and the f
 The share of rooms with foes (`expedition.foeRooms`) was 36 % for a day to make up for it, but that made the whole game easier for a careless player (owner 2026-12-28), so it went up to 45 %. Since 2027-01-01 it is lower than ever, and the foes of those rooms have more HP (`expedition.foeHp`): fewer fights, harder ones, as many quests won.
 The boss's room does not count in the share, or the prisons would keep two fights and get the sturdier foes on top (The Cold Keep fell from 69 to 52 % won).
 
+## Light in places (owner 2027-01-01)
+Oil did not matter inside: quests are short and the lantern starts full, so most walks were in good light. Now a room burns more (`torch.walkStep`), and traps and blocked ways follow the light (`expedition.events`). With the usual oil as many quests are won as before, without it the party pays in stress, on the Summit in quests too.
+Burning faster had made The Weather Crosses much too hard without oil (71 to 30 % won), because each cross also cost light. So the rule was changed and not the Summit exempted: **a lit cross gives light**. A lower chance of events in good light was tried and left the places empty (a third fewer events).
+
 ## The prisons: six rescues, six heroes (2026-12-27)
 Owner's idea: small prison quests between the big places, and a prison look for every rescue. In road order `tollgaol`, `captive` (estate), `bridewell`, `lastshift` (mine), `coldkeep`, `hermit` (Summit). Each was meant to be harder than the one before; **today that does not hold**: the captors' fight
 costs a Level 4 party with +4 gear 5, 14, 33, 16, 87 and 23 % of its HP (150 fights each, 2026-12-31), so the bridewell and the Cold Keep are harder than the rescues after them. Not changed, the owner has not decided.

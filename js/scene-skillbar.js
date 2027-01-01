@@ -10,13 +10,12 @@ function curioOdds(table){ const odd=table.filter(o=>o[0]==='quirk').reduce((a,o
  const word=p=>p>=.95?Tx('certain'):p>=.7?Tx('likely'):p>=.45?Tx('even odds'):p>=.2?Tx('possible'):p>0?Tx('unlikely'):Tx('none');
  return [word(gp),word(bp)]; }
 /** One curio choice as a card: the medallion shows what you reach in with, the two lines what it may bring. */
-function curioCard(o){ const [gp,bp]=curioOdds(o.table),fire=o.table[0][0]==='beacon';
+function curioCard(o){ const [gp,bp]=curioOdds(o.table),fire=o.table[0][0]==='beacon',glad=fire?!o.disabled:bp===Tx('none');
  const [good,bad]=fire?beaconWords(o.a1==='true'):[Tx('Reward {gp}',{gp}),Tx('Harm {bp}',{bp})];
  return actCard({...o,cls:'curio-btn '+(o.cls||''),title:`${good} · ${bad}`,
-  sub:`<span class="od-good">${good}</span><span class="${fire?o.a1==='true'?'od-good':'od-bad':bp===Tx('none')?'od-good':'od-bad'}">${bad}</span>`}); }
-/** A weather cross is no gamble: it always catches, and the choice is who pays for the fire (lightBeacon). */
-function beaconWords(oil){ return [Tx('Lights the beacon'),oil?Tx('Lantern keeps its light')
- :beaconPrice()>0?Tx('Lantern −{n} light',{n:beaconPrice()}):Tx('The lantern is out')]; }
+  sub:`<span class="od-good">${good}</span><span class="${glad?'od-good':'od-bad'}">${bad}</span>`}); }
+/** A weather cross is no gamble: it always catches, and its fire feeds the lantern (lightBeacon). */
+function beaconWords(oil){ return [Tx('Lights the beacon'),!oil&&EXP.torch<.5?Tx('The lantern is out'):Tx('Lantern +{n} light',{n:beaconGain()})]; }
 const _htmlLast=new WeakMap();
 /** Write a piece of the HUD only when it really changes: no parsing and no new layout for nothing, and the rise-in of new buttons
  *  plays once per set, never on a HUD tick. */
@@ -67,10 +66,10 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  if(blockHere())h=blockCards();
  else if(s.curioChoice){
   const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
-  const n=curio.item?EXP.prov[curio.item]||0:0;
+  const tool=curioTool(curio),n=tool?EXP.prov[tool]||0:0;
   h=curioCard({art:'hand',act:'resolveCurio',a1:'false',label:Tx('Bare-handed'),table:curio.bare,disabled:beaconDead(curio),
-    cls:curio.item?'':'curio-wide'})
-   +(curio.item?curioCard({art:curio.item,act:'resolveCurio',a1:'true',label:curio.itemLabel,n,disabled:n<=0,
+    cls:tool?'':'curio-wide'})
+   +(tool?curioCard({art:tool,act:'resolveCurio',a1:'true',label:curio.itemLabel,n,disabled:n<=0,
     table:curio.withItem||curio.bare}):'')
    +uiBtn({act:'leaveCurio',flat:true,cls:'dock-leave',label:Tx('Leave it be')});
  } else if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj){ // mid-road no supply works: no belt

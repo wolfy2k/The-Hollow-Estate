@@ -20,7 +20,7 @@ function heroPose(an,cls,t,st){ if(!PK_RIGGED.has(cls)||reducedMotion())return n
  return st.hurt>0?{hit:1-st.hurt}:{idle:an.poseQ}; }
 /** Pose of an exploring hero who stands (g: the walk he is on, or null), null when he has none to show. */
 function standPose(an,h,t,s,g,cls=h.cls){ if(g){ an.poseQ=0; return null; } // he comes to rest at the start of a breath
- const hurt=s.recoilHero===h.id?clamp(s.recoilT/.7,0,1):0; // a trap or a curio's sting
+ const hurt=s.recoilHero===h.id||s.recoilHero==='all'?clamp(s.recoilT/.7,0,1):0; // a trap or a curio's sting
  return heroPose(an,cls,t,{hurt,dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction,
   rank:partyHeroes().indexOf(h),spent:!!s.winded||heroSpent(h,h.hp)}); }
 /* ---- a strike ---- */

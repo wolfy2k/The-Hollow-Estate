@@ -41,8 +41,8 @@ function devBlock(){ if(!devStill())return; const to=EXP.map.adj[EXP.room].find(
  if(to==null){ toast('DEV · no new way leads on from here'); return; } devMenuClose(); scene().curioChoice=false;
  if(!isExterior()){ blockFalls(to); return; }
  EXP.roadLeg={from:EXP.room,to,branchIdx:1,splitP:.52,eventKind:'blocked',resolved:false}; startRoadBlock(EXP.roadLeg); }
-/** A trap of the road springs under the party where it stands. */
-function devTrap(){ if(!devRoadReady())return; devMenuClose(); roadTrap(); }
+/** A trap springs under the party where it stands. */
+function devTrap(){ if(!devStill())return; devMenuClose(); springTrap(); }
 /* ---------- finds and people ---------- */
 /** The next stop of the road becomes this, and the party arrives there. */
 async function devStop(what){ if(!devRoadReady())return null; const r=EXP.map.rooms[(EXP.map.adj[EXP.room]||[]).find(id=>
@@ -87,7 +87,7 @@ function devHereHTML(scr){ const finds=list=>list.map(c=>[c.n,'curio_'+c.key]);
    label:PEOPLE[k].n,act:'devDo',a1:'meet_'+k,fit:true})).join('')}</div>`)+devSec('Find at the next stop',finds(EXT_CURIOS));
  const m=mission(),rooms=Object.keys(DEV_ROOMS).filter(devRoomLeft).map(k=>[DEV_ROOMS[k][0],'room_'+k]);
  return devSec('Go to the next…',rooms)+devSec('Quest',[...(bossObjective(m)?[]:[['Objective done','obj']]),['Reveal map','reveal'],
-  ['Fight in this room','fight'],['Blocked way','block'],...(m.objective==='race'?[['Blizzard now','storm']]:[])])
+  ['Fight in this room','fight'],['Blocked way','block'],['Trap now','trap'],...(m.objective==='race'?[['Blizzard now','storm']]:[])])
   +devLightHTML()+devEndHTML()+devSec('Curio in this room',finds(curioTable(m))); }
 Object.assign(DEV_ACTS,{obj:devObjective, block:devBlock, trap:devTrap, storm:devBlizzard, foesGo:devFoesFight, omen:devOmen,
  ...Object.fromEntries(DEV_LIGHTS.map(([,k,n])=>[k,()=>devSetLight(n)])),

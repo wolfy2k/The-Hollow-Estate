@@ -73,11 +73,11 @@
   /** On the way into a room nothing befalls the party in the dark of the doorway. */
   async function doorwayCheck() {
     await inEstate(); EXP.map.rooms.forEach(r => { if (r.id !== EXP.room) r.type = 'empty'; }); EXP.prov.food = 5;
-    const s = scene(), note = W.msgNote, roll = Math.random; let seen = '';
+    const s = scene(), note = W.msgNote; let seen = '';
     W.msgNote = (...a) => { const off = partyHeroes().filter((_h, i) => { const x = partyPos(i).x; return x < 0 || x > VW; }).length;
       seen = s.transit && s.transit.dark > .5 ? 'in the dark' : off ? `with ${off} of them out of sight` : 'ok'; return note(...a); };
-    try { Math.random = () => TUNE.expedition.trapChance + .001; moveToRoom(EXP.map.adj[EXP.room][0]); await waitFor(() => seen, 15000); }
-    finally { W.msgNote = note; Math.random = roll; }
+    try { DEV.event = 'hunger'; moveToRoom(EXP.map.adj[EXP.room][0]); await waitFor(() => seen, 15000); }
+    finally { W.msgNote = note; DEV.event = null; }
     await waitFor(() => !s.busy, 8000); return seen === 'ok' || (seen ? 'the party eats ' + seen : 'the party never ate');
   }
 

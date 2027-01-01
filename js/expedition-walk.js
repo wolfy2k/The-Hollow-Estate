@@ -92,35 +92,47 @@ async function walkIn(to=0){ const s=scene(),off0=s.partyOff,gap0=s.rankGap||0; 
  *  not play out in a dark doorway. */
 async function partyInSight(){ const s=scene(),seen=()=>partyHeroes().every((_h,i)=>{ const x=partyPos(i).x; return x>18&&x<VW-18; });
  while(s.transit&&s.transit.p<1&&(s.transit.dark>.3||!seen()))await gsleep(30); }
-/** roll: what the walk brings (moveToRoom drew it as the party set off); a blocked way was that already. */
-async function corridorEvent(id,wasVisited,roll=Math.random()){ const s=scene(); await partyInSight();
+/** What the walk to another room brings, one thing at most, drawn as the party sets off and by the light it sets off in
+ *  (TUNE.expedition.events): 'trap', 'hunger', 'scout', 'blocked' or ''. known: a room it has been in. */
+function placeEvent(known){ const X=TUNE.expedition,b=torchBand(); let u=Math.random();
+ if(known)return u<X.hungerBack?'hunger':'';
+ const may=/** @type {[string,number][]} */([['trap',X.events.trap[b]],['hunger',X.hunger],
+  ['scout',X.scout],['blocked',X.events.blocked[b]]]);
+ for(const [k,p] of may)if((u-=p)<0)return k;
+ return ''; }
+/** A trap springs under the party as it walks, on the road and in a place alike: a warning a breath before, then every hero is hurt
+ *  (never killed), and they walk on. */
+async function springTrap(){ const s=scene(),exp=EXP,road=isExterior(),pct=Math.round(TUNE.expedition.trapHp*100);
+ while(s.transit&&s.transit.p<.35)await gsleep(30);
+ if(EXP!==exp)return; const mid=()=>(partyPos(0).x+partyPos(partyHeroes().length-1).x)/2,top=()=>partyPos(0).y-L.sprite;
+ floater(mid(),top()-30,road?Tx('⚠ the snow gives underfoot…'):place().trapHint,'#ffd76a',21); const warn=s.floaters.at(-1);
+ SFX.creak(); await gsleep(620); if(EXP!==exp)return;
+ s.floaters=s.floaters.filter(x=>x!==warn); // the warning has come true: its words make way
+ s.trapSpots=partyHeroes().map((_h,i)=>partyPos(i)); s.trapCam=landShift(s);
+ s.trapOnErrand=false; s.trapT=.9; s.recoilHero='all'; s.recoilT=.7;
+ SFX.trap(); flash('255,60,40',.3); shake(3.6);
+ partyHeroes().forEach((h,i)=>{ const hp=hurtHero(h,Math.round(maxHp(h)*TUNE.expedition.trapHp)),p=partyPos(i);
+  burst(p.x,p.y-22,12,'255,120,90',220,.6,3.4); if(hp>0)floater(p.x,p.y-L.sprite-12,Tx('−{hp} HP',{hp}),'#ff8a7a',26); });
+ floater(mid(),top()-62,Tx('TRAP!'),'#ff8a7a',30);
+ const say=road?Tx('Stakes under the snow, set for wolves. Every hero: −{pct}% HP.',{pct}):place().trap.replace('{pct}',pct);
+ msgNote(say); expLog(say); updateHUD(); }
+/** kind: what the walk brings (placeEvent; moveToRoom drew it as the party set off); a blocked way was that already. */
+async function corridorEvent(id,wasVisited,kind=placeEvent(wasVisited)){ await partyInSight();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
    Tx('The lantern is fading. The darker it burns, the less you see ahead and the more stress the party gathers on the way. '
      +'Burn oil any time; in a fight it is free once per turn.'));
  summitStormStep();
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
- if(!wasVisited&&roll<TUNE.expedition.trapChance){ // trap — telegraphed a breath before it springs
-  const heroes=partyHeroes(),idx=RI(0,heroes.length-1),h=heroes[idx];
-  const wp=partyPos(idx);
-  floater(wp.x,wp.y-L.sprite-30,place().trapHint,'#ffd76a',21); const hint=s.floaters.at(-1);
-  SFX.creak(); await gsleep(620);
-  const tp=partyPos(idx); s.trapX=tp.x; s.trapY=tp.y; s.trapOnErrand=false; s.trapT=.9; s.recoilHero=h.id; s.recoilT=.7;
-  SFX.trap(); flash('255,60,40',.3); shake(3.6);
-  const dmg=hurtHero(h,RI(3,7)); addStress(h,6,'a trap'); // what it really took: a trap never kills
-  s.floaters=s.floaters.filter(f=>f!==hint); // the warning has come true: its words make way
-  floater(s.trapX,s.trapY-L.sprite-42,dmg?Tx('TRAP! −{dmg} HP',{dmg}):Tx('TRAP!'),'#ff8a7a',30);
-  burst(s.trapX,s.trapY-22,26,'255,120,90',220,.6,3.4);
-  narrate(place().trap.replace('{h}',h.name),3600);
-  expLog(Tx('Trap: {h} takes {dmg}.',{...heroTF(h),dmg}));
- } else if(roll<TUNE.expedition.hungerMax){ // hunger
+ if(kind==='trap')await springTrap();
+ else if(kind==='hunger'){
   if(EXP.prov.food>=1){ EXP.prov.food--;
    msgNote(Tx('Hunger. The party eats one ration, just to go on.'));
    partyHeroes().forEach((h,i)=>{const pp=partyPos(i);motes(pp.x,pp.y-L.sprite*.55,8,'255,220,160');});
   } else { partyHeroes().forEach(h=>{hurtHero(h,3);addStress(h,8,'hunger');}); const n=stressRoad(8);
    SFX.stress(); flash('120,90,200',.22);
    msgNote(Tx('Hunger, and no rations left. Every hero: −3 HP and +{n} stress.',{n})); }
- } else if(!wasVisited&&roll<TUNE.expedition.scoutMax){ // scout
+ } else if(kind==='scout'){
   let seen=0; EXP.map.adj[id].forEach(n=>{ const r=EXP.map.rooms[n]; // the dark hides even luck
    if(Math.random()<darkScout(1)){ if(!r.scouted&&!r.visited)seen++; r.scouted=true; } });
   if(seen){ SFX.sparkle(); narrate(Tx('Scouted! The way ahead is briefly, mercifully clear.'),3200); }
@@ -178,11 +190,10 @@ async function moveToRoom(id){ const s=scene();
  // if they were up at a curio, they first walk back to staging facing
  // that way — the forward leg then starts clean, never drifting back
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk(true);
- const to=EXP.map.rooms[id],X=TUNE.expedition,roll=to.dug?1:Math.random();
- if(!to.visited&&roll>=X.scoutMax&&roll<X.scoutMax+X.blocked.chance)return blockFalls(id);
- return walkToRoom(id,roll); }
-/** The walk to the next room; roll: see corridorEvent. */
-async function walkToRoom(id,roll){ const s=scene(),exp=EXP; s.busy=true;
+ const to=EXP.map.rooms[id],kind=to.dug?'':placeEvent(to.visited);
+ return kind==='blocked'?blockFalls(id):walkToRoom(id,kind); }
+/** The walk to the next room; kind: see corridorEvent. */
+async function walkToRoom(id,kind){ const s=scene(),exp=EXP; s.busy=true;
  const to=EXP.map.rooms[id];
  const wasVisited=to.visited; stageAhead('',id);
  s.zoomT=1; s.focusXT=VW/2; // camera holds still; the world does the moving
@@ -190,7 +201,7 @@ async function walkToRoom(id,roll){ const s=scene(),exp=EXP; s.busy=true;
  // walkSteps steps at a human cadence (up the summit more: summitLeg); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
  const behind=intBackAfter(id)??-1; // going back, the room they return to keeps the way back it had
- let met=Promise.resolve(); await walkRooms(id,id===intBackId(EXP.room),()=>{ met=corridorEvent(id,wasVisited,roll);
+ let met=Promise.resolve(); await walkRooms(id,id===intBackId(EXP.room),()=>{ met=corridorEvent(id,wasVisited,kind);
   if(!summitOn())s.partyOff=s.partyOffT=0; }); // they set off from the heap they dug away (partyUp): in the dark that is forgotten
  await met; // a trap has sprung before anybody meets them there
  to.parent=EXP.prevRoom=behind; EXP.room=id; EXP.turns++; EXP.block=null;

@@ -85,7 +85,7 @@ function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=n
  // exploration: the curio object stands in front of the door row, so the object wins; press and release must agree
  if(pr.obj&&hitObject(p)){ // the first touch tap only arms the object (label shows the action), the second confirms
   if(s.curioChoice){
-   if(s.hoverObj){ const c=activeCurio(); resolveCurio(!!(c&&c.item&&(EXP.prov[c.item]||0)>0)); return; } // mouse: label said "Click · Use"
+   if(s.hoverObj){ resolveCurio(toolReady(activeCurio())); return; } // mouse: label said "Click · Use"
    s.hoverObj=true; msgNote(Tx('Tap the object again to confirm, or choose below')); SFX.click(); return; } // touch: first tap arms it
   approachObject(); return; }
  const id=hitDoor(p);

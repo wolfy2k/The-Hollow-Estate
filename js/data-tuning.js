@@ -9,7 +9,7 @@ const TUNE={
   // the light is knowledge (js/expedition-dark.js): it changes no damage, crit or loot, only what you can read and your nerve
   roundStressDark:4, roundStressDim:2, // per fight round: Pitch Black / Flickering (below dim)
   roundStressLow:1,                     // per fight round in Dim light (dim..bright): the light costs nerve before it is critical
-  walkStep:[8,11], oilGain:25, // walkStep: light lost per room walked inside a location (was 6-9)
+  walkStep:[14,18], oilGain:25, // walkStep: light lost per room walked inside a location (was 8-11: it never ran low there)
   walkStress:[10,5,2,0,0], // stress per step (a road leg or a room walked) by light band: Pitch Black, Flickering, Dim, Bright, Radiant
   oilOnRoad:true,             // oil can be poured anywhere on the road (else only at a camp)
   strayChance:.25             // Pitch Black on the road: a will-o'-wisp leads the party to another board than the one chosen
@@ -104,12 +104,18 @@ const TUNE={
   // (scene-camp-gather.js)
   board:1250, // ms the party is seen setting off for the carriage before the summary comes up (campBoard)
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
-  trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
-  // rubble or a snow slide across the way to a new room (on the road: exterior.events; expedition-block.js): one hero clears it with a
+  // what the walk to another room of a place may bring, one thing at most (placeEvent). events: by the light the party sets off in, from
+  // Pitch Black to Radiant, as on the road (exterior.events); hunger and scout in any light. Into a room it knows only hunger: hungerBack
+  events:{trap:[.26,.22,.18,.15,.15],blocked:[.2,.17,.14,.12,.12]},
+  hunger:.1, hungerBack:.25, scout:.19, roomScoutChance:.4,
+  // a trap, on the road and in places (springTrap): the share of max HP every hero loses, and no stress (a slide dug by hand costs
+  // that; stress ended too many calm trips, 2027-01-01)
+  trapHp:.12,
+  // rubble or a snow slide across the way (expedition-block.js): one hero clears it with a
   // shovel; by hand all of them dig, and every hero
   // loses `hp` of max HP and takes `stress`, and the lantern loses `light`. fall, dig: ms it takes to come
   // down and ms of one stroke (4 with a shovel, 8 by hand)
-  blocked:{chance:.12, hp:.08, stress:6, light:15, fall:900, dig:430},
+  blocked:{hp:.08, stress:6, light:15, fall:900, dig:430},
   // XP on return: each battle won this run adds xpPerWin x its lesson (fightLesson: an easy fight for the party teaches little),
   // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only);
   // the first win over a location boss (its seal) adds xpBoss more
@@ -192,11 +198,12 @@ const TUNE={
    // easy for this party (gear and level; wounds do not count) teaches little, a hard one more. Gold never looks at the party:
    // the camp alone sets it (exterior.campPay, scale.lootPerCamp).
    xpAt:.6, xpExp:3, xpMin:.1, xpMax:1.3}},
- // the Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
- // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
+ // the Summit's own quest kinds (js/expedition-summit.js): beaconLight = light the fire of a lit beacon gives back to the lantern
+ // (2027-01-01, it used to cost 15); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light,
+ // and from stormHard on
  // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha):
  // 0, so that one of the hunt's four foe rooms is an ordinary pack
- summit:{beaconLight:15, stormDrain:1.1, stormHard:8, stormStress:3, huntSpare:0,
+ summit:{beaconLight:20, stormDrain:1.1, stormHard:8, stormStress:3, huntSpare:0,
   legMin:.85}, // wide screen: a walk between two clearings is at least this many screen widths (upright: summitLeg)
  // visits (js/village-visit.js): from week `from`, in a week without a visit just before it, somebody comes with `chance`. Gold here grows
  // with the road like the Tavern's prices (reliefScale). cut = share off a price; thief.min = supplies stolen that make a visit worth it
@@ -258,10 +265,8 @@ const TUNE={
   // on the road a stash or curio pays findGoldMult of a loot roll's gold (it holds the heirlooms); a won fight pays the whole roll
   findGoldMult:.5,
   // what may befall the party between two crossroads, one thing a walk at most (roadEvent): the chance of each by the light of the
-  // walk, from Pitch Black to Radiant. An ambush: once a stretch; it and a trap never beside foes on a signpost. trapHp: share of max
-  // HP every hero loses in a trap, and no stress (a slide dug by hand costs that; stress ended too many calm trips, 2027-01-01)
+  // walk, from Pitch Black to Radiant. An ambush: once a stretch; it and a trap never beside foes on a signpost
   events:{curio:[.1,.09,.08,.06,.06],ambush:[.1,.08,.06,.04,.04],blocked:[.12,.09,.07,.05,.05],trap:[.14,.1,.06,0,0]},
-  trapHp:.12,
   plainLenMul:1.4,         // an ordinary leg with no roadside find or ambush on it: a little longer
   quietCalm:[2,4],         // a Quiet Track eases this much stress from every hero (owner 2026-12-26, was 5-9)
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops

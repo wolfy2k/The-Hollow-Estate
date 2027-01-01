@@ -293,7 +293,7 @@ a meal you choose to eat 5 (a ration taken by hunger calms nobody); some curios 
 **Code:** `stressFelt` `stressRoad` `addStress` `applyStress` `skillStress` `checkResolve` `settleBreaks` `heartAttack` `passTurn` `skillImpact` `nextRound`
 
 ## 12. Light
-The lantern holds 0 to 100; every expedition begins with 100. **Light is knowledge** (owner, 2026-12): it decides what you see ahead and how much stress the way costs. It changes no damage, accuracy, crit or loot. On the Mountain Road it also decides how often something befalls you between two crossroads (chapter 15).
+The lantern holds 0 to 100; every expedition begins with 100. **Light is knowledge** (owner, 2026-12): it decides what you see ahead and how much stress the way costs. It changes no damage, accuracy, crit or loot. It also decides how often something befalls you on the way, between two crossroads (chapter 15) and to a new room of a place (chapter 19).
 
 | Band | From | On the road you see | Inside a place, doors show | Scouting | A big attack's shadow | Stress a step | Stress a fight round |
 |---|---|---|---|---|---|---|---|
@@ -310,18 +310,18 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 
 **It burns down:**
 - each crossroads: `exterior.torchStep` (`extStepTorch`), with the old messenger along `people.messenger.light` more; each room inside a place, also going back: `torch.walkStep` (`corridorEvent`);
-- fleeing: `exterior.fleeTorch`; a blocked way dug by hand: `expedition.blocked.light`; a weather cross lit from the lantern: `summit.beaconLight`; every step of the race with the storm, more each time (`summit.stormDrain`); the Perkmistr puts the lamps out at half his HP (light falls to 24); the Stray soldier takes `people.soldier.light` when you have neither the food nor the oil they ask for.
+- fleeing: `exterior.fleeTorch`; a blocked way dug by hand: `expedition.blocked.light`; every step of the race with the storm, more each time (`summit.stormDrain`); the Perkmistr puts the lamps out at half his HP (light falls to 24); the Stray soldier takes `people.soldier.light` when you have neither the food nor the oil they ask for.
 - A fight itself burns nothing.
 
 **It is filled:**
 - **Lantern Oil**: `TUNE.torch.oilGain=25`, anywhere and at any time, also in a fight (once a turn, free; `pourOil`; on the road too: `torch.oilOnRoad`);
-- **a camp fire**: `exterior.restTorchGain`, or up to `exterior.restTorchFloor` if that is more, so a nearly dead lantern comes back to Dim and no further (`restLightAfter`); **a rest room** in a place: `expedition.restTorchGain`; a lean-to nothing.
+- **a camp fire**: `exterior.restTorchGain`, or up to `exterior.restTorchFloor` if that is more, so a nearly dead lantern comes back to Dim and no further (`restLightAfter`); **a rest room** in a place: `expedition.restTorchGain`; **a weather cross** you light on the Summit: `summit.beaconLight` (chapter 19); a lean-to nothing.
 
 **In practice:** about five crossroads take a full lantern to Dim, and the calm way to the next camp is `exterior.campGap` long. One oil a stretch keeps only the first stretch Bright; over a whole trip it takes two a stretch, with a rest at every camp (calculated over five stretches, 2026-12-31: with one oil the third stretch is below Bright at 83 % of its crossroads, with two at 2 %).
 
-**On screen:** the lantern beside the map is the gauge; the Light panel (key L) says what the band does now, can pour oil, and holds the light alerts (setting `lightAlerts`: a word when the light falls to a lower band). On the road it also shows, for every band, how often something befalls a walk: the chances of a find, an ambush, a slide and a trap in one number, and whether traps are among them (`roadOddsHTML`).
+**On screen:** the lantern beside the map is the gauge; the Light panel (key L) says what the band does now, can pour oil, and holds the light alerts (setting `lightAlerts`: a word when the light falls to a lower band). For every band it also shows how often something befalls a walk, in one number (`walkOddsHTML`): on the road the chances of a find, an ambush, a slide and a trap, and whether traps are among them; in a place those of a trap and a blocked way.
 
-**Code:** `torchBand` `torchEffects` `extStepTorch` `corridorEvent` `pourOil` `restLightGain` `restLightAfter` `signVeil` `darkKind` `doorSight` `darkScout` `intentVeil` `strayTarget` `roadLook` `boardLight` `roadOddsHTML` `bossTurn`
+**Code:** `torchBand` `torchEffects` `extStepTorch` `corridorEvent` `pourOil` `restLightGain` `restLightAfter` `signVeil` `darkKind` `doorSight` `darkScout` `intentVeil` `strayTarget` `roadLook` `boardLight` `walkOddsHTML` `bossTurn`
 
 ## 13. Provisions
 Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs of each; `storeCap`), packed at the Road Gate. Prices and limits: `docs/RULES-TABLES.md`.
@@ -376,7 +376,7 @@ and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` sure rolls for heirlooms (1 or 
 - a roadside **find** (`curio`), one of the 13 curios;
 - an **ambush**: a normal group (⚔⚔) without extra purses. At most one a stretch (after fleeing it another may come, `forgetAmbush`), never next to a signpost fight, into a turning or a camp;
 - a **snow slide** across the road (`blocked`; a blocked way, chapter 19);
-- a **trap** (`roadTrap`), only below Bright and never next to a signpost fight: stakes under the snow, every hero loses `exterior.trapHp` of max HP. It never kills, costs no stress and does not stop the party; a warning stands over them a breath before.
+- a **trap** (`springTrap`), only below Bright and never next to a signpost fight: stakes under the snow. It is the same trap as in places: every hero loses `expedition.trapHp` of max HP. It never kills, costs no stress and does not stop the party; a warning stands over them a breath before.
 
 What may not happen on a walk leaves it quiet: nothing else comes instead.
 
@@ -392,7 +392,7 @@ foes' HP × (`exterior.scale.hpBase` + `exterior.scale.hpPerCamp` × e), damage 
 **Who lives there** (`extComposition`): size and pool by camp from `exterior.comp`, never fewer than `exterior.foeMin` or more than `exterior.foeMax`. From Camp 3 on `exterior.regionShare` of them come from the region (`exterior.regions`): woods 3, bog 6, quarries 9, graves 12, wolf ridge 15, dead water 17, giants' steps 19, haunted pass 21, the heights 23.
 A heavy group (a revenant, about one time in three a knight, and two others) comes with the chance in the row, × the region's `heavy`, never on a ⚔ board. Nothing announces a region.
 
-**Code:** `layStretch` `crossWays` `addTurnings` `roadEvent` `roadTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
+**Code:** `layStretch` `crossWays` `addTurnings` `roadEvent` `springTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 
 ## 16. People and the wager
 **People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way before or behind the foes (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices, and what the old messenger pays, grow with the road's gold and are rounded to 5 (`peoplePrice`).
@@ -484,13 +484,14 @@ When the goal is reached you may **Return in triumph** or go on for more spoils;
 **So every quest has a rest room** but the prisons: with 5 rooms they have one fight, two curios and the captors, no stash and no rest. In the Summit's quest of the weather crosses (`kindle`) these take the place of curios and empty rooms.
 You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 
-**Each walk to a room**, new or old (`corridorEvent`): light burns, the dark brings stress (chapter 12), then one roll:
-- below `expedition.trapChance`: a **trap** (new rooms only; on the way to a room you have been in it is hunger instead): one hero 3 to 7 HP and 6 stress;
-- else below `expedition.hungerMax`: **hunger**: a ration is eaten, which heals nothing; without one every hero loses 3 HP and takes 8 stress;
-- else below `expedition.scoutMax`: **scouting** (new rooms only): the rooms next to it are seen;
-- else, with `expedition.blocked.chance` (new rooms only): the way is **blocked**, see below.
+**Each walk to a room**, new or old (`corridorEvent`): light burns, the dark brings stress (chapter 12). What else it brings, one thing at most, is rolled as the party sets off (`placeEvent`). On the way to a new room:
+- a **trap** or a **blocked way** (see below), the more often the darker the light they set off in: the lists `expedition.events`, from Pitch Black up. The trap is that of the road (`springTrap`, chapter 15), only in any light: every hero is hurt;
+- **hunger** (`expedition.hunger`): a ration is eaten, which heals nothing; without one every hero loses 3 HP and takes 8 stress;
+- **scouting** (`expedition.scout`): the rooms next to it are seen.
 
-**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; on the road by the light (chapter 15; about two on a calm trip of five camps, one on the short ways). In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`); on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
+On the way to a room you have been in only hunger can come (`expedition.hungerBack`).
+
+**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; by the light (on the road chapter 15; about two on a calm trip of five camps, one on the short ways). In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`); on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
 - **Use a shovel**: one is used up, nothing else is lost. A tap on the heap does the same; without a shovel a tap does nothing, so nobody pays by mistake.
 - **Dig by hand**: every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light (a dead one has none to lose). The card says the price first.
 
@@ -500,11 +501,11 @@ Entering a new room also scouts each neighbour with `expedition.roomScoutChance`
 
 **The Summit** (js/expedition-summit.js) is out of doors: clearings and signposts instead of rooms and doors, wisps in Pitch Black. Its quests:
 - `ascent`: reach the summit cross, which is known from the start;
-- `kindle`: light weather crosses (one more stands there than needed): from the lantern for `summit.beaconLight` light, or what is left (a dead lantern cannot), or with one oil for no light at all (`lightBeacon`);
+- `kindle`: light weather crosses (one more stands there than needed): the lantern gives the fire and loses nothing; the blaze gives it `summit.beaconLight` light (`lightBeacon`). Only when the lantern is out it takes one oil (`curioTool`);
 - `hunt`: beat the White Alpha as often as asked; it leads the foes of the marked rooms and runs off each time but the last (`alphaEscapes`, `huntWin`; `summit.huntSpare` marked rooms more than needed);
 - `race`: explore before the storm: step n costs n × `summit.stormDrain` light more; from step `summit.stormHard` it is a blizzard, `summit.stormStress` stress for all at each step (`summitStormStep`).
 
-**Code:** `genMap` `moveToRoom` `corridorEvent` `walkToRoom` `blockFalls` `startRoadBlock` `clearBlock` `blockPrice` `blockPay` `darkScout` `summitMapRules` `lightBeacon` `beaconPrice` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
+**Code:** `genMap` `moveToRoom` `placeEvent` `corridorEvent` `springTrap` `walkToRoom` `blockFalls` `startRoadBlock` `clearBlock` `blockPrice` `blockPay` `darkScout` `summitMapRules` `lightBeacon` `beaconGain` `curioTool` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
 
 ## 20. Fights
 **The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. The order a fight ends in stays for the rest of the trip, also after fleeing (`syncHeroesFromCombat`); outside a fight it cannot be changed. The Road Gate remembers the order you set out in.

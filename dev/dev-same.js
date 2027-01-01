@@ -207,22 +207,21 @@
     return true;
   }
   async function hungerCheck() {
-    const T = TUNE.expedition, was = [T.trapChance, T.hungerMax]; await DEV.toExplore(); hideGuide();
-    try { [T.trapChance, T.hungerMax] = [0, 1]; for (const food of [2, 0]) { const id = EXP.map.adj[EXP.room][0]; EXP.torch = 100; EXP.prov.food = food; partyHeroes().forEach(h => { h.level = 0; h.quirks = []; h.trinkets = []; h.hp = 20; h.stress = 0; });
-      MSG.events.length = 0; await corridorEvent(id, true); const say = MSG.events.map(e => e.html).join(' '), h = partyHeroes()[0], n = (/\+(\d+) stress/.exec(say) || [])[1];
-      if (!/Hunger/.test(say)) return 'hunger does not say its name: ' + say; if (food ? EXP.prov.food !== food - 1 || h.hp !== 20 : h.hp !== 17 || h.stress !== +n) return `hunger with ${food} rations: ${h.hp} HP, ${h.stress} stress; ${say}`; } }
-    finally { [T.trapChance, T.hungerMax] = was; }
+    await DEV.toExplore(); hideGuide();
+    for (const food of [2, 0]) { const id = EXP.map.adj[EXP.room][0]; EXP.torch = 100; EXP.prov.food = food; partyHeroes().forEach(h => { h.level = 0; h.quirks = []; h.trinkets = []; h.hp = 20; h.stress = 0; });
+      MSG.events.length = 0; await corridorEvent(id, true, 'hunger'); const say = MSG.events.map(e => e.html).join(' '), h = partyHeroes()[0], n = (/\+(\d+) stress/.exec(say) || [])[1];
+      if (!/Hunger/.test(say)) return 'hunger does not say its name: ' + say; if (food ? EXP.prov.food !== food - 1 || h.hp !== 20 : h.hp !== 17 || h.stress !== +n) return `hunger with ${food} rations: ${h.hp} HP, ${h.stress} stress; ${say}`; }
     return true;
   }
   /** A blocked way stops the party until one hero has cleared it with a shovel or all of them by hand; it takes a shovel, or what the card and the line say: in a place and on the road. */
   async function blockedCheck() {
-    const W = /** @type {any} */ (window), X = TUNE.expedition, B = X.blocked, was = [X.trapChance, X.hungerMax, X.scoutMax, B.chance], num = (re, say) => +(re.exec(say) || [])[1];
+    const W = /** @type {any} */ (window), B = TUNE.expedition.blocked, num = (re, say) => +(re.exec(say) || [])[1];
     try { for (const road of [false, true]) for (const [shovel, torch] of [[1, 80], [0, 80], [0, 0]]) {
       const at = `${road ? 'road' : 'place'}, ${shovel} shovel, light ${torch}: `; if (road) await DEV.toExterior({ camp: '2' }); else await DEV.toExplore(); hideGuide(); const s = scene(); s.speed = 8;
-      [X.trapChance, X.hungerMax, X.scoutMax, B.chance] = [0, 0, 0, 1]; DEV.event = 'blocked'; EXP.torch = 100; EXP.prov.shovel = shovel;
+      DEV.event = 'blocked'; EXP.torch = 100; EXP.prov.shovel = shovel;
       const from = EXP.room, to = EXP.map.adj[from].find(id => !EXP.map.rooms[id].visited), r = EXP.map.rooms[to]; r.type = 'empty'; r.cleared = true; r.fled = null; moveToRoom(to);
       if (!await waitFor(() => blockHere() && !s.busy, 15000)) return at + 'nothing blocks the way';
-      B.chance = 0; DEV.event = null; if (EXP.room !== from) return at + 'the party walked past it'; await moveToRoom(to); if (EXP.room !== from || !blockHere()) return at + 'a second tap walks through it';
+      DEV.event = null; if (EXP.room !== from) return at + 'the party walked past it'; await moveToRoom(to); if (EXP.room !== from || !blockHere()) return at + 'a second tap walks through it';
       if (shovel) { scene().blockOpen = 0; G = /** @type {Game} */ (normalizeSave(JSON.parse(JSON.stringify(G)))); EXP = G.expedition; render(); hideGuide(); scene().speed = 8;
         if (!await waitFor(() => blockHere() && !scene().busy, 8000) || !$('#action-bar [data-act="clearBlock"]')) return at + 'a saved game forgets what blocks the way'; }
       EXP.torch = torch; partyHeroes().forEach(h => { h.level = 0; h.quirks = []; h.trinkets = []; h.hp = maxHp(h); h.stress = 0; }); updateHUD();
@@ -235,7 +234,7 @@
       if (shovel ? EXP.prov.shovel || paid.hp !== max || paid.stress || paid.torch !== torch : paid.hp !== max - Math.round(max * pct / 100) || paid.stress !== n || paid.torch !== torch - light || light !== Math.min(torch, B.light))
         return `${at}${paid.hp}/${max} HP, ${paid.stress} stress, light ${paid.torch}; ${say}`;
       if (!shovel && (num(/−(\d+)% HP/, card) !== pct || num(/\+(\d+) stress/, card) !== n || (num(/−(\d+) light/, card) || 0) !== light)) return `${at}the card says ${card}, the line ${say}`; } }
-    finally { [X.trapChance, X.hungerMax, X.scoutMax, B.chance] = was; DEV.event = null; }
+    finally { DEV.event = null; }
     return true;
   }
   /** A bandage heals what it says in the fight and in the shop, whoever ties it, and never over the full HP. */

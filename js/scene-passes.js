@@ -26,9 +26,11 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(isExterior())extCampPartyFire(ctx,t,s);
  // trap spikes
  if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,at=s.trapOnErrand?errandFootNow(s):null;
-  if(s.trapSpots)for(const q of s.trapSpots)drawTrapSpikes(ctx,q.x-(s.camX-s.trapCam),q.y,p,s.trapT); // the road passes on under them
-  else drawTrapSpikes(ctx,at?at.x:s.trapX,at?at.y:(s.trapY||FLOOR),p,s.trapT); }
+  if(s.trapSpots)for(const q of s.trapSpots)drawTrapSpikes(ctx,q.x-(landShift(s)-s.trapCam),q.y,p,s.trapT); // the land passes on under them
+  else if(at)drawTrapSpikes(ctx,at.x,at.y,p,s.trapT); }
 }
+/** How far the land has slid by under the party, px: out of doors with the camera, in a building the little a room slides. */
+function landShift(s){ return isExterior()||summitOn()?s.camX:s.transit?s.transit.pan||0:0; }
 /** Iron spikes bursting through the snow: a dark split in the ground, staggered shaded spikes, flung ice and a red flash ring. */
 function drawTrapSpikes(ctx,tx,ty,p,left){
  const q=clamp(p,0,1); if(q<=.01)return;
