@@ -88,11 +88,6 @@ body.reduce-motion :is(.lb-fill,.lb-ghost){transition:none}
 @keyframes torchFlick{0%,100%{opacity:1}50%{opacity:.55}}
 body.reduce-motion .torch-line .tl-i{animation:none!important}
 /* the lantern panel draws the same light band as four small panes */
-.lg-g{display:inline-flex;gap:2px;flex:none}
-.lg-p{width:5px;height:12px;border-radius:1px;border:1px solid #6b5a3a;background:#17150f}
-.lg-p.on{background:#e8a33d;border-color:#ffcf7a}
-[data-band="4"] .lg-p.on{background:#f3d27a;border-color:#fff0c2}
-[data-band="1"] .lg-p.on,[data-band="0"] .lg-p.on{background:#d0573a;border-color:#ff9a7a}
 .turn-chips{display:flex;gap:4px;align-items:center;margin:0 auto;flex:none}
 .turn-chips:empty{display:none}
 .chip{width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);position:relative;flex:none;background:#0c0b0a}
@@ -287,18 +282,32 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .skill-card .sk-key{position:absolute;top:4px;right:7px;font-size:calc(11px*var(--ts,1));color:var(--dim);font-family:Cinzel,serif}
 #minimap{position:absolute;top:calc(var(--top-h,52px) + 8px);left:10px;z-index:7;width:min(400px,90vw);max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px) - 16px)}
 #minimap[hidden]{display:none}
-/* the lantern panel shares the map's panel: every light level, the current one framed like the open Map/Light button */
+/* the lantern panel shares the map's panel: a meter, oil, and the light now beside another level */
 #minimap.lantern{width:min(420px,92vw)}
 #minimap .ld-g{font-size:calc((12px + 3px*var(--k))*var(--ts,1))}#minimap .wide .ld-g{font-size:calc((10.5px + 2px*var(--k))*var(--ts,1))}
-.lt-ladder{display:grid;gap:3px;margin:8px 0}
-.lt-row{display:grid;grid-template-columns:calc(126px*var(--ts,1)) 1fr;gap:4px 10px;align-items:center;padding:6px 8px;color:var(--dim)}
-.lt-row.cur{color:var(--light)}
-.lt-n{display:inline-flex;align-items:center;gap:7px;font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));white-space:nowrap}
-.lt-fx{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:calc(12.5px*var(--ts,1))}
-.lt-fx b{font-weight:600}
-.lt-odds{flex:1 0 100%;color:var(--soft);font-variant-numeric:tabular-nums}
-.lt-fx b.good{color:var(--good)}.lt-fx b.bad{color:var(--bad)}.lt-fx b.none{color:#aab4c2;font-weight:400}
-.lt-row:not(.cur) .lt-fx b{filter:saturate(.55) brightness(.85)}
+.lt-body{--lamp:var(--amber)}.lt-body[data-band="4"]{--lamp:#f3d27a}.lt-body[data-band="1"],.lt-body[data-band="0"]{--lamp:#e0694a}
+.lt-name{color:var(--lamp)}
+.lt-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:var(--fs-body);color:var(--light);font-variant-numeric:tabular-nums}
+.lt-top b{font:700 calc(22px*var(--ts,1))/1.2 Cinzel,serif}
+.lt-bar{position:relative;height:14px;margin:8px 0 4px;background:#17150f;border:1px solid #6b5a3a;border-radius:2px}
+.lt-bar i{position:absolute;inset:0 auto 0 0;background:var(--lamp)}.lt-bar .lt-goes{opacity:.42}
+.lt-bar u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--soft)}
+.lt-marks{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:var(--fs-micro);color:var(--dim)}
+.lt-marks .cur{color:var(--light);font-weight:600}
+.lt-burn{display:flex;flex-wrap:wrap;width:100%;justify-content:space-between;align-items:center;gap:0 10px;margin-top:12px;text-align:left}
+.lt-burn small{font-size:inherit;color:var(--dim)}
+.lt-to{font-family:'Crimson Pro',serif;font-size:calc(16px*var(--ts,1));letter-spacing:0;color:var(--light)}
+.lt-fire{margin:6px 0 10px;color:var(--soft)}
+.lt-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;border-top:1px solid var(--bar-rule);padding-top:6px}
+.lt-col{display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:52px}
+.lt-col small{display:block;font-size:var(--fs-meta);line-height:1.2;color:var(--dim)}
+.lt-col b{font:700 calc(15px*var(--ts,1))/1.25 Cinzel,serif}.lt-see b{color:var(--light)}
+.lt-see{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center}
+.lt-arrow{padding:0;font-size:calc(22px*var(--ts,1));color:var(--gold2)}
+.lt-what{grid-column:1/-1;margin-top:5px;padding-top:5px;border-top:1px solid var(--bar-rule);font-size:var(--fs-meta);line-height:1.2;color:var(--dim)}
+.lt-say{font-size:calc(15px*var(--ts,1));line-height:1.25;color:var(--light)}
+.lt-say.bad{color:var(--bad)}.lt-say.good{color:var(--good)}.lt-say.same{color:var(--dim)}
+.lt-body .set-row{margin-top:10px}
 /* spoils panel: the map dialog's frame; gold as the headline, three medallions like the map's room nodes, then named finds */
 .lt-gold{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:calc(26px*var(--ts,1));line-height:1.1;color:var(--amber);margin:10px 0}
 .lt-gold span{color:var(--amber);font-size:.7em}.lt-gold small{font-family:'Crimson Pro',serif;font-weight:400;font-size:calc(13px*var(--ts,1));color:var(--dim)}
@@ -320,7 +329,6 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .lt-find i{font-style:normal;color:var(--gold2)}.lt-find .trk-pic{flex:none;width:22px;height:22px}
 .m-chip .trk-pic{width:1.25em;height:1.25em;vertical-align:-.25em}
 .lt-empty{margin:0 0 4px}.lt-risk{margin-top:10px;padding-top:10px;border-top:1px solid var(--bar-rule)}.lt-risk b{color:var(--bad);font-weight:600}
-.lt-next{color:var(--warn);margin-top:6px}.lt-oil{color:var(--soft)}.lt-oil+.set-row{margin-top:10px}
 /* ===== Expedition Summary Overlay ===== */
 #summary{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(3,5,8,.86);padding:14px}
 #summary[hidden]{display:none}

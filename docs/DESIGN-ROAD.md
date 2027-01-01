@@ -37,7 +37,8 @@
 - **After every fight the party is back in marching order** (owner 2027-01-01; before, the order a fight ended in stayed for the whole trip). Else one ambush would leave them mixed up to the end, with no way to put it right.
 - **A trap only wounds.** With stress as well it was a second slide dug by hand, and stress is what ends most calm trips: with slides and stress from traps a quarter of them climbed five camps, now about as many as before (numbers: `docs/BALANCE-DATA.md`).
 - **The same rule in places** (owner 2027-01-01): the darker, the more traps and blocked ways, and one trap for the whole game, which hurts every hero. The numbers differ on purpose: a quest is about 6 walks, a trip about 32, so a place burns more light a walk and is busier in good light too, or it would stand empty.
-- The Light panel says it in one line for each band ("Random events 27%, traps too"): the player decides about the oil there. Four separate chances were too much (owner).
+- The Light panel says it in one number for each band ("27% chance of a find, an ambush, a snow slide or a trap"): the player decides about the oil there. Four separate chances were too much (owner).
+- **The Light panel compares now with next, in whole sentences** (owner 2027-01-01). A list of all five levels read like a rulebook, and a table had to shorten them to codes nobody understood ("Next, kind only"); pictures of signposts were turned down for text. Light alerts stay in this panel, not in Settings.
 
 ## How it is told
 - **Reward is the number, difficulty is in the camp's number.** One picture everywhere, the ladder (`ladderHTML`: the run's camps with their pay, ✓ reached, the next one glowing, +1 ◆ beyond the best): Road Gate, road map, Ride home?. Foe strength is never a multiplier or a number; the Fit word stands only where the player chooses by it.

@@ -61,8 +61,22 @@
     const once = { ...EXP.map, ambush: {} }, c = count(calm, calm, 0, () => once); if (c.ambush !== 1) return c.ambush + ' ambushes on one stretch';
     forgetAmbush(once, 2); if (!count(calm, calm, 0, () => once).ambush) return 'after a flight no ambush can come';
     const lured = { ...EXP.map, ambush: { [stretchOf(2)]: 2 } }; if (DEV.roadEvent(lured, calm, calm, 4) !== 'ambush' || lured.ambush[stretchOf(2)] !== -1) return 'the lured ambush did not wait there';
-    EXP.torch = 30; scene().lightOpen = true; updateHUD(); const say = $$('#minimap .lt-row').map(r => r.textContent); scene().lightOpen = false; updateHUD();
-    return say.length === 5 && [4, 3, 2, 1, 0].every((b, i) => say[i].includes(`Random events ${Math.round(Object.values(E).reduce((a, l) => a + l[b], 0) * 100)}%`) && /traps too/.test(say[i]) === E.trap[b] > 0) || 'the Light panel: ' + say.join(' | ');
+    EXP.torch = 30; scene().lightOpen = true; updateHUD(); const say = $$('#minimap .lt-say').map(r => r.textContent), odds = [4, 3, 2, 1, 0].map(walkOdds); scene().lightOpen = false; updateHUD();
+    return say.length === 10 && say[8] === odds[2] && say[9] === odds[3] && odds.every((o, i) => o.startsWith(`${Math.round(Object.values(E).reduce((a, l) => a + l[4 - i], 0) * 100)}% `) && /trap/.test(o) === E.trap[4 - i] > 0) || 'the Light panel: ' + say.join(' | ') + ' / ' + odds.join(' | ');
+  }
+
+  /** The Light panel: what it says comes true (the next level after that many crossroads), its arrows, and its oil on the road and in a fight. */
+  async function lightPanelCheck() {
+    await toExterior({ depth: '2' }); hideGuide(); const btn = () => /** @type {HTMLButtonElement} */($('#minimap .lt-burn')), see = () => $('#minimap .lt-see').textContent, T = TUNE.torch;
+    EXP.escort = null; EXP.torch = 58; EXP.prov.oil = 1; toggleLight(); if (!see().includes('At the next crossroads') || !see().includes(torchLabel(2))) return 'at 58: ' + see();
+    EXP.torch = 100; updateHUD(); if (!see().includes('In 3 crossroads') || !btn().disabled) return 'full: ' + see() + btn().textContent;
+    EXP.torch = 72; EXP.escort = /** @type {any} */({ light: 30 }); updateHUD(); const fast = see(); EXP.escort = null; if (!fast.includes('At the next crossroads')) return 'with the messenger: ' + fast;
+    EXP.torch = 58; updateHUD(); $('#minimap [data-act="lanternLook"][data-a1="1"]').click(); if (!see().includes('With 1 oil') || !see().includes(torchLabel(4))) return 'brighter: ' + see();
+    btn().click(); if (EXP.torch !== 58 + T.oilGain || Number(EXP.prov.oil) !== 0 || !btn().disabled) return `oil: light ${EXP.torch}, ${EXP.prov.oil} left`;
+    EXP.torch = 0; updateHUD(); const out = $('#minimap').textContent; toggleLight(); if (!/wrong track/.test(out) || !/no warning/.test(out)) return 'Pitch Black: ' + out;
+    await DEV.toCombat({}); hideGuide(); if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 8000)) return 'no turn of ours';
+    EXP.torch = 40; EXP.prov.oil = 2; EXP.combat.provUsed = false; toggleLight(); btn().click(); const spent = Number(EXP.prov.oil) === 1 && EXP.combat.provUsed, twice = !btn().disabled; toggleLight();
+    return spent && !twice || `in a fight: ${EXP.prov.oil} oil left, ${twice ? 'twice a turn' : 'once'}`;
   }
 
   /** A trap springs on the walk, on the road and in a place alike: every hero loses what the line says, nobody dies, no stress, and the party walks on by itself. */
@@ -83,7 +97,7 @@
       for (const [k, p] of /** @type {[string, number][]} */ ([['trap', X.events.trap[b]], ['blocked', X.events.blocked[b]], ['hunger', X.hunger], ['scout', X.scout]])) if (Math.abs((n[k] || 0) / N - p) > .035) bad.push(`${k} in light ${light[b]}: ${n[k]}`);
       if (b && X.events.trap[b] > X.events.trap[b - 1]) bad.push('more traps in more light'); }
     for (let i = 0; i < 300; i++) if (!['', 'hunger'].includes(DEV.placeEvent(true))) bad.push('a known room brings more than hunger');
-    for (let b = 0; b < 5; b++) { const pct = Math.round((X.events.trap[b] + X.events.blocked[b]) * 100); if (!walkOddsHTML(b).includes(`Random events ${pct}%<`)) bad.push('the panel: ' + walkOddsHTML(b)); }
+    for (let b = 0; b < 5; b++) { const pct = Math.round((X.events.trap[b] + X.events.blocked[b]) * 100); if (!walkOdds(b).startsWith(`${pct}% `)) bad.push('the panel: ' + walkOdds(b)); }
     return !bad.length || bad.slice(0, 4).join('; ');
   }
 
@@ -128,6 +142,7 @@
     await step('road: every stretch has a calm way, a shorter one with foes, turnings that come back; no two alike; old saves go on', shapeCheck);
     await step('road: the lantern shows the stretch ahead, less in less light, and the map keeps what was seen', sightCheck);
     await step('road: the map is painted ahead, opens at once and holds no way nobody has seen', mapAheadCheck);
+    await step('road: the Light panel tells when the next level comes, compares levels and burns oil, in a fight once a turn', lightPanelCheck);
     await step('road: what befalls a walk follows the light as the Light panel says; ambushes and traps keep away from foes', eventCheck);
     await step('road: a trap hurts every hero as it says, kills nobody, and the party walks on', async () => { const r = await trapCheck(false); return r === true ? trapCheck(true) : r; });
     await step('in a place: what the walk brings follows the light, and the Light panel says how often', placeEventCheck);
