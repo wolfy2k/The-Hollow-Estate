@@ -25,22 +25,39 @@ import { git as gitText, treeNow, usesOf } from './uses.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
 /* The tags of a suite's parts (dev/dev-smoke.js, `suites`). */
-const FILTER = { campaign: ['hub', 'combat', 'replay'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes', 'motion', 'legs'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
+const FILTER = { campaign: ['hub', 'combat', 'replay'], village: ['vtown', 'vlife'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes', 'motion', 'legs'], perf: ['ahead', 'frames', 'finds'] }; // a long suite runs in its parts, side by side
 /* The longest first, so that none of them is left running alone at the end (seconds: `npm run smoke -- <suite> --steps`). */
-const LONG = ['ahead', 'village', 'combat', 'phone', 'frames', 'summit', 'camp', 'economy', 'finds', 'mine', 'people', 'location', 'exterior', 'wager', 'motion', 'legs', 'foes'];
+const LONG = ['phone', 'location', 'ahead', 'vtown', 'vlife', 'summit', 'combat', 'frames', 'summit', 'camp', 'economy', 'finds', 'mine', 'people', 'exterior', 'wager', 'motion', 'legs', 'foes'];
 const partsOf = s => FILTER[s] || [s], PARTS = ALL.flatMap(partsOf);
-/* The files that hold several suites: only the parts whose functions were edited run (testParts below). An edit anywhere else in them
+/* The files that serve several suites: only the parts whose functions were edited run (testParts below). An edit anywhere else in them
    (the runner, a shared helper) falls through to RULES. */
 const TESTS = {
-  'dev/dev-smoke.js': { smokeCampaign: 'hub', smokeFights: 'combat', smokeRoad: 'exterior', smokeCamps: 'camp', smokeVillage: 'village' },
+  'dev/dev-smoke.js': { smokeCampaign: 'hub', smokeFights: 'combat', smokeRoad: 'exterior', smokeCamps: 'camp', smokeVillage: 'vtown', smokeVillageLife: 'vlife' },
   'dev/dev-checks.js': { smokeLocationsAndQuests: 'location', smokeSaves: 'save', smokeEconomy: 'economy', controlChecks: 'keyboard',
     combatItemsCheck: 'keyboard', turnedCheck: 'keyboard', phoneFightCheck: 'phone', expeditionLayoutCheck: 'keyboard', portraitControlsCheck: 'keyboard' },
+  /* A fixture: the suites that start from it most. What all of them share (runFixture, buildAll) is not here, so it runs every suite. */
+  'dev/dev-fixtures.js': { toVillage: ['hub', 'village', 'economy', 'visit'], jobFixture: ['village', 'economy'], moodFixture: ['village'], restFixture: ['village'],
+    visitFixture: ['village', 'visit'], bookFixture: ['village', 'economy'], worksFixture: ['village', 'economy'], estateState: ['hub', 'village'],
+    mineState: ['village', 'mine'], toHub: ['hub', 'village', 'location', 'economy', 'save', 'mine'], toEmbark: ['hub', 'exterior'], swapParty: ['location'],
+    prisonState: ['location'], toRescue: ['location', 'save'], toExplore: ['location', 'errand', 'mine', 'summit', 'finds'], toSummary: ['hub'],
+    toCombat: ['combat', 'keyboard', 'skills', 'foes', 'motion'], toExterior: ['exterior', 'camp', 'ways', 'people', 'wager', 'keyboard'],
+    meetPerson: ['people'], toCurio: ['exterior'], toStash: ['exterior'] },
 };
 /* First matching rule wins. [pattern, suites or parts of them it needs]. [] = check only. */
 const RULES = [
   /* balance numbers only: fights, week economy, locations; the rest is caught by the one --full run before a push */
   [/^js\/data-tuning\.js$/, ['campaign', 'location', 'economy']],
-  [/^js\/(core|i18n|state|skills|init|ui[\w-]*|data[\w-]*)\.js$|^dev\/dev-(clock|core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
+  /* Files used nearly everywhere: the suites that lean on them most, not all. The rest is caught by the --full run before a push. */
+  [/^js\/data-prisons\.js$/, ['location', 'errand', 'village', 'save']],
+  [/^js\/data-ink\.js$/, ['road', 'errand', 'mine', 'summit', 'combat', 'finds', 'frames']],
+  [/^js\/data-summit\.js$/, ['summit', 'errand', 'location', 'foes', 'finds']],
+  [/^js\/data-enemies\.js$/, ['combat', 'replay', 'foes', 'skills', 'motion', 'mine', 'summit', 'people', 'location', 'economy']],
+  [/^js\/data-classes\.js$/, ['hub', 'combat', 'replay', 'skills', 'foes', 'motion', 'legs', 'keyboard', 'village', 'save', 'exterior']],
+  [/^js\/skills\.js$/, ['hub', 'combat', 'replay', 'skills', 'foes', 'keyboard', 'village', 'save']],
+  [/^js\/state\.js$/, ['hub', 'combat', 'camp', 'location', 'village', 'save', 'economy', 'visit', 'skills']],
+  [/^js\/ui-modal\.js$/, ['hub', 'village', 'keyboard', 'economy', 'visit', 'people', 'wager', 'replay', 'phone']],
+  [/^js\/ui-widgets\.js$/, ['hub', 'combat', 'camp', 'village', 'keyboard', 'skills', 'economy', 'visit', 'phone']],
+  [/^js\/(core|i18n|init|ui|data[\w-]*)\.js$|^dev\/dev-(clock|core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
   [/^dev\/dev-checks\.js$/, ['location', 'control', 'save', 'economy']],
   [/^dev\/dev-skills\.js$/, ['skills']],
   [/^dev\/dev-foes\.js$/, ['foes']],
@@ -58,7 +75,7 @@ const RULES = [
   [/^dev\/dev-perf\.js$/, ['perf']],
   [/^tools\/browser\.mjs$/, ['perf', 'economy']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
-  [/^js\/(data-prisons|scene-interior-prison|scene-freed)\.js$/, ['location', 'errand', 'village']],
+  [/^js\/(scene-interior-prison|scene-freed)\.js$/, ['location', 'errand', 'village']],
   [/^js\/expedition-summary\.js$/, ['location', 'errand', 'village', 'exterior', 'mine', 'summit']],
   [/^dev\/dev-summit\.js$|^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['summit', 'errand']],
   [/^js\/(record|record-store|replay|replay-mini)\.js$/, ['campaign', 'control', 'economy', 'save']],
@@ -77,7 +94,7 @@ const RULES = [
   [/^js\/scene-(press|paint|poses|footwork|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand', 'control']],
   [/^js\/(pictures|scene-(still|sheet|ahead|bg|bg-fx|quality|render|plates|passes|fx|lantern-art))\.js$/,
     ['perf', 'campaign', 'road', 'errand', 'mine', 'legs']],
-  [/^js\/(scene|data)-ink\.js$|^assets\/ink-/, ['road', 'errand', 'mine', 'summit', 'campaign', 'perf']],
+  [/^js\/scene-ink\.js$|^assets\/ink-/, ['road', 'errand', 'mine', 'summit', 'campaign', 'perf']],
   [/^js\/scene-ways\.js$/, ['campaign', 'road', 'location', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
@@ -117,7 +134,7 @@ function testParts(f) {
     let j = i, step = ''; const head = /^  (?:async )?function (\w+)/;
     while (j >= 0 && !head.test(lines[j]) && !(j < i && lines[j] === '  }')) { if (!step && /^    await step\(/.test(lines[j])) step = lines[j]; j--; }
     const name = j >= 0 && (head.exec(lines[j]) || [])[1]; if (!name || !map[name]) return null;
-    out.add(map[name]); if (step.includes('upright phone')) out.add('phone'); }
+    [map[name]].flat().forEach(p => out.add(p)); if (step.includes('upright phone')) out.add('phone'); }
   return [...out];
 }
 

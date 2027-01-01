@@ -38,7 +38,7 @@ const filter = (process.argv.find(a => a.startsWith('--filter='))?.slice(9))
   || wordsOf(process.argv.slice(2).filter(a => !a.startsWith('--'))) || '1';
 /* Suites that ask what happens, not how it looks: the stage is painted at half its sharpness, which saves a quarter of their time. The
    perf and phone runs, single steps and --show stay sharp (--sharp: all do). */
-const PLAIN = ['campaign', 'hub', 'combat', 'road', 'exterior', 'camp', 'ways', 'people', 'wager', 'village', 'location', 'control', 'keyboard', 'skills',
+const PLAIN = ['campaign', 'hub', 'combat', 'road', 'exterior', 'camp', 'ways', 'people', 'wager', 'village', 'vtown', 'vlife', 'location', 'control', 'keyboard', 'skills',
   'foes', 'motion', 'errand', 'mine', 'summit', 'save', 'economy', 'visit'];
 const soft = process.argv.includes('--soft'), gl = soft || process.argv.includes('--gl') || ['legs', 'perf', 'ahead', 'frames'].includes(filter); // without it they have nothing to see
 const px = PLAIN.includes(filter) && !['--show', '--phone', '--gl', '--sharp'].some(a => process.argv.includes(a)) ? '&px=.5' : '';

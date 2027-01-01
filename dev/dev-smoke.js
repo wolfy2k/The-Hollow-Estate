@@ -54,7 +54,8 @@
       [['campaign', 'replay'], () => DEV.replayChecks(step)],
       [['road', 'exterior'], async () => { await smokeRoad(step); await DEV.roadLooks(step); await DEV.roadSame(step); }],
       [['road', 'camp'], () => smokeCamps(step)],
-      [['village', 'vworld'], async () => { await smokeVillage(step); await DEV.villageLooks(step); await DEV.villageSame(step); }],
+      [['village', 'vtown'], () => smokeVillage(step)],
+      [['village', 'vlife'], async () => { await smokeVillageLife(step); await DEV.villageLooks(step); await DEV.villageSame(step); }],
       [['location', 'quest', 'estate'], async () => { await DEV.smokeLocationsAndQuests(step, embarkOffer); await DEV.stageLooks(step); }],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
       [['control', 'skills'], async () => { await DEV.skillChecks(step); await DEV.fightSame(step); }],
@@ -1691,6 +1692,10 @@
       }
       return true;
     });
+  }
+
+  /** The second half of the village steps: life on the map. Runs beside smokeVillage (`suites`), so it sets out by itself. */
+  async function smokeVillageLife(step) {
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });
       const at = () => $$($('#modal-root .modal') ? ':is(#modal-root,#vdock) .vg-hi' : '.vg-hi');

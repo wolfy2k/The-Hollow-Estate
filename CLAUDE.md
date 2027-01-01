@@ -26,9 +26,11 @@ Tables between `<!-- gen:... -->` marks (skills, prices, quests, foes ...) are w
    - **Once, when the task is finished and before its commit: `npm run verify`** (10 s to ~80 s). It tests what changed since its last green run, committed or not, and skips suites whose files are unchanged.
      Not after every edit, and never again "to be sure": a repeat proves nothing (`--again` forces one).
    - **Right before a push, if code changed: `npm run verify -- --full`** (~80 s). Never for docs-only changes.
+   **Nobody waits for a test**: start `verify` in the background (the shell tool's own background run, never `sleep` and never asking again and again whether it is done) and meanwhile do what touches no `js/`, `dev/`, `css/` or `index.html`:
+   the docs, the commit message, reading for the next step. Edit one of those while it runs and it does not count as green. With nothing left to do, say what is done and that the tests still run. Commit only when it is green.
    When a step fails, run that step alone (`npm run smoke -- <words of its name>`) until it passes, then `verify` once. Never the unfiltered `npm run smoke`.
    **`used elsewhere`**: `verify` lists who else uses the functions you edited. Read those places before you call the task done; `is GONE, still named in` is a bug until you have shown it is none. `npm run uses` prints the list alone.
-   The file-to-suite map is `RULES` in `tools/verify.mjs`: add new `js/` files there.
+   The file-to-suite map is `RULES` in `tools/verify.mjs`: add new `js/` files there. Files used nearly everywhere (`state.js`, `ui-modal.js`, `data-enemies.js` ...) run the suites that lean on them most; the `--full` run before a push has the rest.
    **Looking at the game**: one picture per finished visual change, before the owner sees it: **`npm run shot`** (a contact sheet: `npm run shot -- village`; one view: `npm run shot -- "?fixture=..."`), and a second one only if the first showed a fault.
    No clicking through the game in a browser, by hand, by script or by subagent, unless the owner asks or a fault shows only in play; the owner judges the look. Styling or art only (CSS, terrain, pictures): a picture instead of smoke.
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.

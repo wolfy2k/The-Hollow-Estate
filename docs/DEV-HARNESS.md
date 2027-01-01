@@ -13,7 +13,9 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 - `--full` runs all 12 suites (~80 s on the owner's computer, longer in a cloud container), `--dry` prints the plan, extra words name suites to add.
 - **used elsewhere** (`tools/uses.mjs`, alone: `npm run uses`): which files outside the change name the functions it edited, gave new arguments or removed, `index.html` and `tools/` included, which `tsc` never reads.
   A new call of an old function is not in it.
-- A `js/` file with no rule runs every suite and prints a note; `index.html` with only script lines changed runs `hub` and `exterior`. Editing steps in `dev/dev-smoke.js` or `dev/dev-checks.js` runs only the parts edited (`TESTS`); editing the runner or a shared helper there runs every suite (`dev-smoke.js`) or location, control, save and economy (`dev-checks.js`).
+- Files used nearly everywhere (`state`, `skills`, `ui-modal`, `ui-widgets`, `data-enemies`, `data-classes` ...) run the suites that lean on them most, not all: what shows only elsewhere is found by `--full`.
+  The first rule that matches counts, so a narrow rule stands above a broad one.
+- A `js/` file with no rule runs every suite and prints a note; `index.html` with only script lines changed runs `hub` and `exterior`. Editing steps in `dev/dev-smoke.js` or `dev/dev-checks.js`, or one fixture in `dev/dev-fixtures.js`, runs only the parts concerned (`TESTS`); editing the runner or a shared helper there runs every suite (`dev-smoke.js`) or location, control, save and economy (`dev-checks.js`).
 
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=8&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
@@ -27,7 +29,7 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
   how long it waited. Before that, two full runs froze each other for up to a minute and steps failed that were fine (2027-01-01).
 - WebGL runs on the graphics chip where there is one (Windows, Mac): emulated, one page took all 16 threads of a computer and `frames` 155 s
   instead of 18. `--soft` emulates it all the same, as a cloud container does: try a new perf step with it too.
-- Long suites run in parts side by side: `hub` + `combat` + `replay` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control), `ahead` + `frames` + `finds` (perf); `legs`, `ahead` and `frames` always have WebGL (`--gl`). Every part must set out by itself.
+- Long suites run in parts side by side: `vtown` + `vlife` (village), `hub` + `combat` + `replay` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control), `ahead` + `frames` + `finds` (perf); `legs`, `ahead` and `frames` always have WebGL (`--gl`). Every part must set out by itself.
 - Time runs up to eight times as fast as on the wall (`--rate=8`, with `--sharp` 4; `dev/dev-clock.js`), but never more than 34 ms a frame, and Chrome draws frames as
   fast as it can: the game sees the frames of a busy computer, only sooner. CSS animations are sped up by as much through the DevTools protocol.
   `--show` runs at the pace of the wall. A page opened by hand with `?smoke=` does too.
