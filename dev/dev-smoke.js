@@ -918,12 +918,15 @@
     });
     await step('dark: boards, planks, the road map and spoken names tell the same in every light', async () => {
       await toExterior({ depth: '2' }); const id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], was = { ...r }, key = '⚔✦◆✧·?';
-      const plank = o => { Object.assign(r, was, { type: 'empty', curio: null, threat: 0, visited: false, turning: false, known: 0 }, o);
+      if (!await waitFor(() => signInk(), 5000).then(() => 1, () => 0)) return 'the painted signpost did not come';
+      const piece = window.signPiece; let laid = '', bad = ''; // a picture from a file may not be read back: its pieces are noted instead
+      const plank = o => { laid = ''; Object.assign(r, was, { type: 'empty', curio: null, threat: 0, visited: false, turning: false, known: 0 }, o);
         const c = document.createElement('canvas'); c.width = 320; c.height = 80;
-        STILL.inside++; drawSignBoard(c.getContext('2d'), r, 40, 40, 0, 44, 220, false, 0, false, scene()); STILL.inside--; // painted, not kept
-        return c.toDataURL(); };
+        window.signPiece = (g, ...at) => { laid += at.join() + ';'; }; STILL.inside++;
+        try { drawSignBoard(c.getContext('2d'), r, 40, 40, 0, 44, 220, false, 0, false, scene()); } // painted, not kept
+        finally { STILL.inside--; window.signPiece = piece; }
+        if (!laid) bad = 'the painted board was not laid'; return c.toDataURL() + laid; };
       const kinds = [{ type: 'battle', threat: 1 }, { type: 'battle', threat: 3 }, { type: 'curio', curio: CURIOS[0].n }, { type: 'treasure' }, {}];
-      let bad = '';
       for (const [band, t] of [0, 10, 30, 60, 90].entries()) { EXP.torch = t; if (torchBand() !== band) bad = 'band ' + band;
         const p = kinds.map(plank);
         if (band === 0 && new Set(p).size !== 1) bad = 'Pitch Black planks differ';

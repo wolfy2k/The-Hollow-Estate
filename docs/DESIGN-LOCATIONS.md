@@ -85,7 +85,8 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   spruces (námraza) behind the trail, thinning as you climb to bare quartzite scree, waymark poles and cairns;
   `-snow.js`: snow ghosts, the trodden trail and the drifted slope below it, shapes dim in the cloud higher up, drifts passing in
   front). Curios and the lightning-struck spruce of the boss clearing (`scene-props-summit.js`) are drawn in the same soft, unlined style. Each layer is a baked tile
-  scrolled by `camX`. Its ways out are plates on a steel trail sign (the road's `drawSignpost`, restyled when `summitOn()`;
+  scrolled by `camX`. Its ways out are boards on a signpost of frost-grey oak under snow, where the road's stands bare (the road's `drawSignpost` with its own wood when `summitOn()`; sheet iron was tried and
+  looked like slate, trail marks on the boards told nobody anything: owner, 2027-01-01;
   text from `summitSignInfo`, names `summitTrail`). The party walks like on the road: it stays put while the land scrolls
   (`summitWalk`), and as on the road one landmark at a time: upright, the clearing left behind is off the screen before the next one
   shows (`summitLeg`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band

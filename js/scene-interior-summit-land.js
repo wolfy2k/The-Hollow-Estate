@@ -73,9 +73,8 @@ function summitBackBoard(ctx,r,postX,by,rec,interactive,s,lit){ const {w,h,left}
  sceneLight(x0+w/2,by,w*(.62+.16*k),h*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
  const word=rec<.85?Tx('Back'):'';
  still(ctx,`stub|${r.id}`,[hover?1:0,k.toFixed(2),word].join('|'),x0-8,y0-12,w+16,h+28,g=>paintBackBoard(g,x0,y0,hover,k,word)); }
-function paintBackBoard(ctx,x0,y0,hover,k,word){ const {w,h,left,tip}=SUMMIT_STUB,x1=x0+w,y1=y0+h,by=y0+h/2; ctx.save();
- ctx.translate(x0+left,by); ctx.rotate(.022); ctx.translate(-x0-left,-by);
- ctx.save(); ctx.translate(x0+x1,0); ctx.scale(-1,1); // painted pointing right like every plank, then turned
+/** Its wood drawn in code, until the picture is here. */
+function codeBackBoard(ctx,x0,y0,hover,k){ const {w,h,tip}=SUMMIT_STUB,x1=x0+w,y1=y0+h;
  ctx.fillStyle='rgba(2,4,9,.6)'; signPlankPath(ctx,x0-1,y0+4,w+2,h,tip); ctx.fill();
  signPlankPath(ctx,x0,y0,w,h,tip); const pg=ctx.createLinearGradient(0,y0,0,y1);
  (hover?['#72542b','#4c3518','#281a0b']:['#4a515c','#30363f','#191d24']).forEach((c,i)=>pg.addColorStop(i/2,c));
@@ -85,7 +84,11 @@ function paintBackBoard(ctx,x0,y0,hover,k,word){ const {w,h,left,tip}=SUMMIT_STU
  ctx.lineTo(x1-tip-2,y0+2.6); ctx.lineTo(x0+4,y0+2.6); ctx.closePath(); ctx.fill();
  ctx.fillStyle='rgba(190,224,252,.5)'; ctx.beginPath(); ctx.moveTo(x0+w*.28,y1); ctx.lineTo(x0+w*.3,y1+6); ctx.lineTo(x0+w*.32,y1);
  ctx.closePath(); ctx.fill();
- if(k<1){ ctx.fillStyle=`rgba(3,6,13,${.5*(1-k)})`; signPlankPath(ctx,x0,y0-4,w,h+8,tip); ctx.fill(); }
+ if(k<1){ ctx.fillStyle=`rgba(3,6,13,${.5*(1-k)})`; signPlankPath(ctx,x0,y0-4,w,h+8,tip); ctx.fill(); } }
+function paintBackBoard(ctx,x0,y0,hover,k,word){ const {w,h,left,tip}=SUMMIT_STUB,x1=x0+w,by=y0+h/2; ctx.save();
+ ctx.translate(x0+left,by); ctx.rotate(.022); ctx.translate(-x0-left,-by);
+ ctx.save(); ctx.translate(x0+x1,0); ctx.scale(-1,1); // painted pointing right like every plank, then turned
+ if(signInk())inkBackBoard(ctx,x0,y0,w,h,hover,k); else codeBackBoard(ctx,x0,y0,hover,k);
  ctx.restore();
  const nails=[x0+tip+4,x1-9];
  for(const x of nails)for(const [c,y,r] of /** @type {[string,number,number][]} */([['#0a0d13',by+.6,2.8],['#76839a',by,1.8]])){
