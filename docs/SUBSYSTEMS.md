@@ -65,7 +65,7 @@ Every file with its purpose: `docs/CODEMAP.md` (generated). Here only how they b
 - **Light & dark**: `sceneDarkness` (scene-render.js) lays one offscreen veil over the scene; the lantern's reach shrinks with `EXP.torch`,
   and the signpost lantern and its boards dim with it (`signpostLight`; camps, always-read boards and the one pointed at stay bright; its glass is the party's `lanternGlass`).
   Anything that must stay readable in the dark (lamps, clickable boards/doors/objects, camp fires) calls `sceneLight(x,y,rx,ry,a)` in world
-  coords while drawing; figures call `sceneFigureLight` (one pool per side, one more for a hero on an errand). The lantern (`js/scene-lantern-art.js`: chain, brass, flame) and its glass (`lanternGlass`, four panes = light bands) is
+  coords while drawing; figures call `sceneFigureLight` (one pool per side, one more for a hero on an errand). The lantern (`js/scene-lantern-art.js`: chain, flame; its brass is a picture the file fetches itself, as the loading screen draws it first) and its glass (`lanternGlass`, four panes = light bands) is
   the light gauge, carried or set down at camp (`lanternBody`); the Light button beside Map (4-pane gauge = band +
   what the light does now, `torchEffects(band)`) opens the lantern panel, which shares the map's `#minimap` panel (`s.lightOpen`, key L).
 - **Who stands where in a blow**: whoever struck goes home while the last one he struck falls or a boss rises (`blowOver` -> `strikeHome`), not after the words on

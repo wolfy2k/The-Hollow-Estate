@@ -285,7 +285,8 @@ document.addEventListener('scroll',()=>{ // the keyboard brought the word into v
 function tellTagHTML(cls,name,d){ return d?`<span class="tag tell ${cls}" ${tellAttrs(d,name)}>${name}</span>`
  :`<span class="tag ${cls}">${name}</span>`; }
 function heroTags(h){ let s='';
- const mood=(k,cls)=>{ const m=byKey(AFFLICTIONS,k)||byKey(VIRTUES,k); return tellTagHTML(cls,moodName(k),m?m.d:''); };
+ const mood=(k,cls)=>{ const m=byKey(AFFLICTIONS,k)||byKey(VIRTUES,k),g=cls==='aff'?'✶ ':'✦ ';
+  return tellTagHTML(cls,g+moodName(k),m?m.d:''); };
  if(h.affliction)s+=mood(h.affliction,'aff');
  if(h.virtue)s+=mood(h.virtue,'vir');
  if(h.resting)s+=restTag(h);

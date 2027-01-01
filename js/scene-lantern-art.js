@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/scene-lantern-art.js
-   The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
+   The party's lantern as drawn in the world: a brass frame (assets/ink-lantern.webp), smoked glass whose lit panes are the
    light gauge (four panes = the four light bands), a living flame, and the chain it hangs from on a hero's belt.
    Shared by the carried lantern (exploreLantern, scene-passes.js) and the one he sets down by the camp fire.
    Cosmetic only. Classic script (not a module): all js/ files share one global scope
@@ -8,6 +8,11 @@
 /** How its unchanging parts get onto the canvas: painted anew (the loading screen, before anything else is there), or, once the stage's
  *  sheet has set it (scene-sheet.js), as pictures painted once. draw(g) paints the box x,y,w,h. */
 let lanternKeep=(ctx,key,x,y,w,h,draw)=>draw(ctx);
+/** Its metal in ink (made by dev/make_ink_sign.py), fetched here by itself because the loading screen needs it before all else; until it is
+ *  here, and with ?ink=0, the drawn one shows. LANT_BOX: where it lies around the glass centre; its window is LANT_WIDE times as wide. */
+const LANT_PIC=new Image(),LANT_BOX=[-13.6,-30.4,27.2,45.4],LANT_WIDE=1.17;
+if(!/[?&]ink=0/.test(location.search)){ LANT_PIC.fetchPriority='high'; LANT_PIC.src='assets/ink-lantern.webp'; }
+function lanternInk(){ return LANT_PIC.complete&&LANT_PIC.naturalWidth>0; }
 const LANT_CHAIN=6,LANT_DROP=31; // chain length; ring top to glass centre: the glass hangs LANT_CHAIN+LANT_DROP below the hand
 
 /** Brass: lit on the left, dark on the right, like the rest of the figures (the lantern's own light adds the warm edge). */
@@ -15,16 +20,13 @@ function lanternBrass(ctx,x0,x1){ const g=ctx.createLinearGradient(x0,0,x1,0);
  g.addColorStop(0,'#a8802f'); g.addColorStop(.35,'#cfa64a'); g.addColorStop(1,'#46300f'); return g; }
 
 /** The chain from the belt hook (0,0) down to the ring at (0,LANT_CHAIN), and the leather loop on the belt that holds it. */
-function lanternChain(ctx){ lanternKeep(ctx,'lantern.chain',-4,-6,8,14,lanternChainArt); }
-function lanternChainArt(ctx){
- ctx.save(); ctx.lineCap='butt';
- ctx.strokeStyle='rgba(120,92,48,.95)'; ctx.lineWidth=2.1; ctx.setLineDash([2.4,1.1]);
- ctx.beginPath(); ctx.moveTo(0,1); ctx.lineTo(0,LANT_CHAIN); ctx.stroke();
- ctx.strokeStyle='rgba(226,196,126,.9)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(-.4,1); ctx.lineTo(-.4,LANT_CHAIN); ctx.stroke();
- ctx.setLineDash([]); ctx.restore();
- ctx.fillStyle='#4a2f1a'; ctx.strokeStyle='rgba(20,12,6,.9)'; ctx.lineWidth=.7; // leather loop on the belt, a brass hook through it
+function lanternChain(ctx){ lanternKeep(ctx,'lantern.chain',-4,-6,8,17,lanternChainArt); }
+function lanternChainArt(ctx){ ctx.save();
+ ctx.fillStyle='#4a2f1a'; ctx.strokeStyle='#0a0704'; ctx.lineWidth=.8; // leather loop on the belt
  ctx.beginPath(); ctx.roundRect(-2.1,-4.6,4.2,6.4,1.2); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='#c9a44e'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(0,1.9,1.7,0,6.283); ctx.stroke(); }
+ for(const [y,rx,ry] of [[2.4,1.9,2.4],[6.3,1.3,2.5]])for(const [col,w] of [['#0a0704',2.2],['#a07636',1.1]]){ // two links
+  ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); ctx.ellipse(0,y,rx,ry,0,0,6.283); ctx.stroke(); }
+ ctx.restore(); }
 
 /** Bail, ring, roof and chimney cap, drawn around the glass centre (0,0) of the local frame. */
 function lanternTop(ctx){
@@ -90,8 +92,10 @@ function lanternTear(ctx){ const g=ctx.createLinearGradient(0,0,0,-13); g.addCol
 function lanternHang(ctx,torchL,t,rmL){ lanternChain(ctx); lanternBody(ctx,0,LANT_CHAIN+LANT_DROP,torchL,t,rmL); }
 /** The lantern itself, its glass centred on (lx,ly); its base stands at ly+15 (shared by the carried and the camp one). */
 function lanternBody(ctx,lx,ly,torchL,t,rmL){
- ctx.save(); ctx.translate(lx,ly); lanternKeep(ctx,'lantern.metal',-14,-34,28,51,g=>{ lanternTop(g); lanternFrame(g); });
- lanternGlass(ctx,0,0,torchL,t,rmL);
+ const ink=lanternInk(),[x,y,w,h]=LANT_BOX; ctx.save(); ctx.translate(lx,ly);
+ if(ink)lanternKeep(ctx,'lantern.ink',-14,-34,28,51,g=>{ g.imageSmoothingQuality='high'; g.drawImage(LANT_PIC,x,y,w,h); });
+ else lanternKeep(ctx,'lantern.metal',-14,-34,28,51,g=>{ lanternTop(g); lanternFrame(g); });
+ ctx.save(); if(ink)ctx.scale(LANT_WIDE,1); lanternGlass(ctx,0,0,torchL,t,rmL); ctx.restore();
  ctx.globalCompositeOperation='screen'; ctx.globalAlpha*=.2*torchL; // the glass lights the brass around it
  lanternKeep(ctx,'lantern.shine',-15,-11,30,30,lanternShine); ctx.restore(); }
 function lanternShine(ctx){ const g=ctx.createRadialGradient(0,4,1,0,4,15); g.addColorStop(0,'rgba(255,190,90,1)');
@@ -102,4 +106,5 @@ function lanternWait(cv,D,lit,t,still){ const c=cv.getContext('2d'),a=.1+.32*lit
  c.setTransform(D,0,0,D,0,0); c.clearRect(0,0,280,280);
  g.addColorStop(0,'rgba(255,200,100,'+a+')'); g.addColorStop(.35,'rgba(255,160,60,'+a*.38+')'); g.addColorStop(1,'rgba(255,140,40,0)');
  c.fillStyle=g; c.fillRect(0,0,280,280);
+ if(!LANT_PIC.complete)return; // only the glow until its picture is here (or failed): never one lantern, then the other
  c.translate(140,40); c.rotate(still?0:Math.sin(t*1.5)*.06); c.scale(3,3); lanternHang(c,lit,t,still); }

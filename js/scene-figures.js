@@ -243,7 +243,9 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
   return; }
  (s._plateQ=s._plateQ||[]).push(()=>{ if(u.plateA>.02){
   const label=unitLabel(u)+(u.dd?'  ☠':'');
-  const accent=isTarget?(u.side==='hero'?'#6effbe':'#ff7a5c'):threatened?'#ff5a4a':isActive?'#ffd76a':u.dd?'#ff5040':null;
+  const hovPl=u.side==='hero'&&u.hero&&s.hoverPlate===u.hero.id&&C.selSkill==null;
+  const accent=isTarget?(u.side==='hero'?'#6effbe':'#ff7a5c'):threatened?'#ff5a4a':isActive?'#ffd76a':u.dd?'#ff5040'
+   :hovPl?'rgba(232,163,61,.85)':null;
   const lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
   const hiStr=u.side==='hero'&&u.hero&&(u.hero.stress>=100||!!u.hero.affliction);
   const danger=lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null;

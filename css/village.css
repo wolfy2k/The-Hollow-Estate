@@ -856,6 +856,15 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 }
 body.reduce-motion .coach .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.coach .ros-detail{animation:none}}
+/* read-only hero view opened from a nameplate during an expedition (expHeroOpen, js/village-roster.js) */
+.exp-hero .ros-detail{overflow:visible;scrollbar-gutter:auto;border-left:0;margin-left:0;padding:0 0 8px}
+.exp-hero .trk-ro{cursor:default}
+@media (max-width:760px){
+ .exp-hero .hp-head{grid-template-areas:"pt name prev next" "pt sum sum sum"}
+}
+@media (max-width:620px) and (orientation:portrait){
+ .exp-hero .hp-head{grid-template-areas:"pt name name name" "pt sum sum sum"}
+}
 /* the four skills of the hero page (js/village-skills.js): the places as in a fight, the open one runs into the panel under it */
 .sk-kit{container-type:inline-size;scroll-margin:12px}
 .sk-belt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--bar-line)}

@@ -1,4 +1,4 @@
-# js/scene-lantern-art.js · 106 lines
-The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the light gauge (four panes = the four light bands), a living flame, and …
-Consts: LANT_CHAIN:11 LANT_DROP:11
-Functions: lanternKeep:10 lanternBrass:14 lanternChain:18 lanternChainArt:19 lanternTop:30 lanternFrame:44 lanternGlass:51 lanternPanes:55 lanternLit:58 lanternLight:63 lanternBars:68 lanternFlame:78 lanternTear:84 lanternHang:90 lanternBody:92 lanternShine:97 lanternWait:101
+# js/scene-lantern-art.js · 111 lines
+The party's lantern as drawn in the world: a brass frame (assets/ink-lantern.webp), smoked glass whose lit panes are the light gauge (four panes = the four light bands), a living flame, and …
+Consts: LANT_PIC:13 LANT_BOX:13 LANT_WIDE:13 LANT_CHAIN:16 LANT_DROP:16
+Functions: lanternKeep:10 lanternInk:15 lanternBrass:19 lanternChain:23 lanternChainArt:24 lanternTop:32 lanternFrame:46 lanternGlass:53 lanternPanes:57 lanternLit:60 lanternLight:65 lanternBars:70 lanternFlame:80 lanternTear:86 lanternHang:92 lanternBody:94 lanternShine:101 lanternWait:105

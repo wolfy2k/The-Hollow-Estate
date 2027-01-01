@@ -681,6 +681,27 @@
         await h; return true;
       } finally { msgReset(); s.busy = false; s.walking = 0; s.skip = false; s.run = false; }
     });
+    await step('nameplate: clicking a hero plate opens read-only hero view in exploration and combat', async () => {
+      await toExterior({}); const s = scene();
+      if (!await waitFor(() => (s.heroPlates || []).length > 1, 2000)) return 'no exploration hero plates';
+      const clickAt = (vx, vy) => { const r = $('#game').getBoundingClientRect();
+        const e = /** @type {any} */ ({ clientX: r.left + vx / VW * r.width, clientY: r.top + vy / VH * r.height, pointerId: 1 });
+        onCanvasTap(e); onCanvasRelease(e); };
+      const p0 = s.heroPlates[0]; clickAt(p0.x + p0.w / 2, p0.y + p0.h / 2);
+      const badActs = '[data-act="pickSkill"],[data-act="skillShow"],[data-act="levelUpHero"],[data-act="dismissHero"],[data-act="hubTab"],[data-act="unequipTrinket"],[data-act="pickTrinket"]';
+      if (!$('#modal-root .exp-hero') || $('#modal-root .exp-hero').dataset.hero !== p0.id) return 'exploration plate did not open hero view';
+      if ($(`#modal-root .exp-hero ${badActs}`)) return 'read-only hero view exposed edit controls';
+      $('#modal-root .exp-hero [data-act="skillPlace"]').click();
+      if (!$('#modal-root .exp-hero') || $('#modal-root .ros')) return 'skillPlace left read-only hero view';
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      if ($('#modal-root .exp-hero').dataset.hero === p0.id) return 'ArrowRight did not step to next party hero';
+      closeModal();
+      await toCombat({}); EXP.combat.selSkill = null; const u = EXP.combat.heroes[0];
+      if (!await waitFor(() => !!u._plate, 2000)) return 'no combat hero plate';
+      clickAt(u._plate.x, (u._plate.top + u._plate.bot) / 2);
+      const ok = $('#modal-root .exp-hero') && $('#modal-root .exp-hero').dataset.hero === u.hero.id;
+      closeModal(); return ok || 'combat plate did not open hero view';
+    });
     await step('exterior & floaters: no stale signpost mid-roadLeg and expired floaters never flash back', async () => {
       await toExterior({}); const s = scene(), g = document.createElement('canvas').getContext('2d');
       const oldLeg = EXP.roadLeg, oldTr = s.transit, oldObj = s.extRoadObj, oldFl = s.floaters, oldInk = window.inkText;
