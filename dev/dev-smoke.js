@@ -684,9 +684,9 @@
     });
     await step('nameplate: clicking a hero plate opens read-only hero view in exploration and combat', async () => {
       await toExterior({}); const s = scene();
-      if (!await waitFor(() => (s.heroPlates || []).length > 1, 2000)) return 'no exploration hero plates';
-      const clickAt = (vx, vy) => { const r = $('#game').getBoundingClientRect();
-        const e = /** @type {any} */ ({ clientX: r.left + vx / VW * r.width, clientY: r.top + vy / VH * r.height, pointerId: 1 });
+      if (!await waitFor(() => (s.heroPlates || []).length > 1 && !s.busy && s.explorePlateA > .99, 8000)) return 'no exploration hero plates';
+      const clickAt = (vx, vy) => { const cv = $('#game'), r = cv.getBoundingClientRect(), c = /** @type {any} */ (scene()), k = stageK(cv) * (r.width / cv.clientWidth || 1); // toVirtual the other way round
+        const e = /** @type {any} */ ({ clientX: r.left + ((vx - c._camX) * c._camZoom + VW / 2) * k, clientY: r.top + ((vy - c._camY) * c._camZoom + (L.stageTop + L.stageBot) / 2) * k, pointerId: 1 });
         onCanvasTap(e); onCanvasRelease(e); };
       const p0 = s.heroPlates[0]; clickAt(p0.x + p0.w / 2, p0.y + p0.h / 2);
       const badActs = '[data-act="pickSkill"],[data-act="skillShow"],[data-act="levelUpHero"],[data-act="dismissHero"],[data-act="hubTab"],[data-act="unequipTrinket"],[data-act="pickTrinket"]';

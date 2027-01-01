@@ -112,7 +112,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-fx-draw.js (169) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by element (skillElem); what flies is js/scene-fx-shots.js.
 - js/scene-fx-shots.js (81) What flies in a fight: the `look` of a skill (js/data-classes.js, js/data-enemies.js) as a bolt, flask, shard of ice, cry, orb, stone, net, thread, spit or cloud, and the wake behind it.
 - js/scene-fx-aura.js (156) Combat effects as sources of light: a flying flask or orb and a landed spell light the wall, the floor and the figures round them (fxLights, fxSpot), what an element does to whoever it …
-- js/scene-passes.js (271) Canvas exploration, combat and particle/floater render passes.
+- js/scene-passes.js (273) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (252) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal exterior renderer: distinct depth-band winter skies, prominent grounded the mountain chain, organic conifer skylines, …
 - js/scene-land.js (32) The trees and clouds of the road and the Summit: one picture, assets/land.webp, made by dev/land_art.py (docs/LAND-ART.md).
 - js/scene-ink.js (34) The camp and the finds in ink: pictures painted in the heroes' own hand (assets/ink-<group>.webp, made by dev/make_ink_props.py, docs/ART-PROMPTS.md).
@@ -159,10 +159,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-camp-gather.js (123) The party comes to a camp fire and leaves it again.
 - js/scene-errand.js (77) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the current layout and a progress value.
 - js/scene-block.js (61) What a blocked way looks like: the snow slide across the road and the Summit's trail, the rubble before a door, each painted in five stages from the whole heap to the way dug through it …
-- js/expedition-input.js (186) Pointer/keyboard input inside expeditions and combat target cycling.
-- js/expedition.js (204) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-input.js (199) Pointer/keyboard input inside expeditions and combat target cycling.
-- js/expedition.js (203) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
+- js/expedition.js (204) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (258) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
 - js/expedition-paths.js (80) The Mountain Road between two camps: the whole stretch is laid out at once.
 - js/expedition-people.js (202) People met on the Mountain Road (owner 2026-12-25): one at most between two camps, on the calm way, at a turning or among the foes of the short way, each with one offer; take it or walk on.
@@ -217,13 +215,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-road.js (122) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (282) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
-- dev/dev-smoke.js (2094) scripted smoke suite (?smoke=1).
-- dev/dev-smoke.js (2116) scripted smoke suite (?smoke=1).
+- dev/dev-smoke.js (2115) scripted smoke suite (?smoke=1).
 - dev/dev-summit.js (291) Summit regression checks (run inside smoke(); suite tag "summit").
 - dev/dev-visits.js (295) checks of the village visits (run inside smoke(); suite tag "visit").
 - dev/dev-wager.js (51) checks of the wagers by the camp fire (js/expedition-wager.js; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) worksite regression checks (run inside smoke(); suite tag "economy" / "works").
-- dev/types.d.ts (416) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:73 WorkSite:93 LangPack:101 Named:103 Skill:105 HeroClass:108 Curio:113 Unit:116 Provision:151 Mission:155 Place:164 RoadEvent:167 RoadLeg:168 Msg:174 GainChip:176 Omen:180 Combat:182 Room:194 Wager:220 PersonChoice:224 Person:225 Expedition:227 DevBug:269 Game:279 Book:326 BookWeek:327 BookTrip:329 FightLine:334 RouteStop:336 WayRecord:338 FightAct:343 FightRecord:346 Replay:352 BuildJob:359 VisitState:365 VisitRow:373 VisitOpt:374 Visitor:375 UIState:381
+- dev/types.d.ts (418) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:75 WorkSite:95 LangPack:103 Named:105 Skill:107 HeroClass:110 Curio:115 Unit:118 Provision:153 Mission:157 Place:166 RoadEvent:169 RoadLeg:170 Msg:176 GainChip:178 Omen:182 Combat:184 Room:196 Wager:222 PersonChoice:226 Person:227 Expedition:229 DevBug:271 Game:281 Book:328 BookWeek:329 BookTrip:331 FightLine:336 RouteStop:338 WayRecord:340 FightAct:345 FightRecord:348 Replay:354 BuildJob:361 VisitState:367 VisitRow:375 VisitOpt:376 Visitor:377 UIState:383
 
 ## css/
 - css/base.css (670) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -232,5 +229,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (998) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:115 · Over the map: plan tray, first steps:158 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):167 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:217 · Pages in modals:239 · Supplies page: storehouse list, curios beside the heirloom broker:336 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:365 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:910 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:920 · A recorded fight on the page of its week (js/replay-mini.js):960 · The way of an expedition on the page of its week (js/village-archive-way.js):979
 
-Total JS: 29235 lines in 191 files.
-Total JS: 29289 lines in 191 files.
+Total JS: 29298 lines in 191 files.
