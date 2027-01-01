@@ -1,6 +1,6 @@
 /* The copy of the game that goes on the web: node tools/site.mjs <version>, written to .tmp/site (emptied first)
    Run by .github/workflows/deploy.yml; the repository itself is never changed. Guide: docs/DEPLOY.md
-   1. Copies every file git tracks, except dotfiles (.github, .claude ..).
+   1. Copies only the tracked runtime files (index.html, manifest.webmanifest, sw.js, css/, js/, assets/).
    2. Writes <version> and the time (UTC) into <meta name="game-version"> and <meta name="game-built"> of index.html
       (the game reads them with gameVersion() and gameBuilt(), js/ui.js).
    3. Gives each script and style sheet of index.html the print of its content (js/core.js?v=1a2b3c4d5e), so a browser never runs
@@ -18,7 +18,7 @@ const fail = m => { console.error('site: ' + m); process.exit(1); };
 if (!/^\d+\.\d+$/.test(version)) fail('usage: node tools/site.mjs <major.minor>');
 
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 })
-  .split('\0').filter(f => f && !/(^|\/)\./.test(f));
+  .split('\0').filter(f => /^(js|css|assets)\/|^(index\.html|manifest\.webmanifest|sw\.js)$/.test(f));
 rmSync(out, { recursive: true, force: true });
 for (const f of files) { mkdirSync(dirname(join(out, f)), { recursive: true }); cpSync(join(ROOT, f), join(out, f)); }
 
@@ -38,6 +38,6 @@ writeFileSync(page, html);
 /* after the page is written: its own print is in the list */
 const worker = join(out, 'sw.js'), sw = readFileSync(worker, 'utf8').split('const FILES={};');
 if (sw.length !== 2) fail('sw.js has no "const FILES={};" to fill');
-const game = files.filter(f => /^(js|css|assets)\/|^(index\.html|manifest\.webmanifest)$/.test(f));
+const game = files.filter(f => f !== 'sw.js');
 writeFileSync(worker, sw.join(`const FILES=${JSON.stringify(Object.fromEntries(game.map(f => [f, print(f)])))};`));
 console.log(`site: version ${version}, ${files.length} files, ${prints} prints, ${game.length} kept offline -> ${OUT}`);

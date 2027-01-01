@@ -66,8 +66,7 @@ Saint Barbara's silver mine, flooded in one night with the last shift below; the
 - Foes: its own pools (`foes`, `heavy`): frozen miners, permoníci (small thieves of the dark, `permonik`) and the road's dead. Boss **Perkmistr**: at half HP
   "The lamps go out" drops the lantern to `BOSS_ACTS.perkmistr.torch` once; oil brings the light back, so packing oil is the counterplay.
 - Curios (`MINE_CURIOS`): ore cart, Saint Barbara's niche, canary cage, flooded winch, powder store, vein of silver. Trinket `t17` The Perkmistr's Lamp.
-- The Perkmistr and the permoník are made from other paintings by `python dev/make_mine_art.py`. The pit-head on the map (`assets/v-mine.webp`) and `assets/loc-mine.webp` (the wheel chamber) are painted.
-  **Do not run the script as it is:** it would write its old placeholder over the painted pit-head (`village()` in it).
+- Art: the Perkmistr, frozen miner and permoník are painted in ink (`assets/e-*.webp`), as are the pit-head on the map (`assets/v-mine.webp`) and `assets/loc-mine.webp` (the wheel chamber).
 
 ## The Summit
 The third location and the first one out of doors (owner's go-ahead 2026-12): the pilgrim way above the forest line, weather crosses,
@@ -94,5 +93,5 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
   and the boss; the storm quest by `EXP.storm`; the Pilgrim Steps get low cloud higher up but never the blizzard (at the cross the whole valley is seen). On a walk the next
   clearing's weather comes over the old one (`summitMix`, `sumOver`), never at a stroke; how hard it snows is `summitWind` (`sumFlurry`).
   The stash is the weather hut (`propWeatherHut`), a rest is a shelter. Beside a find the boards are short (`extPostObj`), so they never reach it. Room objects: `js/scene-props-summit.js`.
-- Art: the map peak and Krakonoš are painted (2026-12-27); the White Alpha is a recoloured wolf (`python dev/make_summit_art.py`); `assets/loc-summit.webp` (he before
-  his seat) and `loc-summit-end.webp` (the seat empty) are painted too. A new place: `docs/ART-PROMPTS.md`.
+- Art: the map peak, Krakonoš, the White Alpha, `assets/loc-summit.webp` (he before
+  his seat) and `loc-summit-end.webp` (the seat empty) are all painted. A new place: `docs/ART-PROMPTS.md`.
