@@ -79,7 +79,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 - **First-time guidance**: one tip at a time, once each (`G.tut`, kept in the campaign), besides the village's first steps. Settings, First-time guidance Off and On again shows them all once more. · `ui-modal` `scene-message`
 - **How to play**: five chapters (Start, Road, Fights, Stress, Light): **change them when a rule changes**. · `ui-modal`
 - **One message panel** on expeditions: line, event, gain, tip. SUBSYSTEMS "Messages" · `scene-message`
-- **One look**: buttons, windows, tags, icons. DESIGN-SYSTEM · `ui-widgets`
+- **One look**: buttons, windows, tags, icons. DESIGN-SYSTEM · `ui-widgets` `ui-toast`
 - **Controls**: mouse, touch, all keys (README); pinch enlarges stage or map; phones upright and on their side; screen readers. SUBSYSTEMS · `core` `zoom` `expedition-input` `scene-ways` `scene-skillbar` `scene-hud`
 - **Languages**: only English is built in; everything is ready for more. TEXTS · `i18n`
 - **Installable, plays offline**, own version number per deploy, access key of the web copy. DEPLOY · `ui`

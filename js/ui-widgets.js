@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/ui-widgets.js
-   Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
+   Small UI pieces: top bar, hero cards, bars, tags, portraits.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -68,36 +68,8 @@ const BAR_ICONS={
  gate:'<path d="M3.5 20.5V7.5L6 4l2.5 3.5v13M15.5 20.5V7.5L18 4l2.5 3.5v13M8.5 20.5V13a3.5 3.5 0 0 1 7 0v7.5M2 20.5h20"/>',
  cross:'<path d="M12 3v18M7 8.5h10M9 21h6"/>',flag:'<path d="M6 21V4h12l-3.5 4 3.5 4H6"/>'};
 /* Spend feedback. popRes() flags resources that just changed so the next
-   topbar() paints a one-shot pop on them; toast() is a short polite
-   status line (aria-live) that never takes focus. */
+   topbar() paints a one-shot pop on them. */
 function popRes(...keys){ UI.pop=UI.pop||{}; keys.forEach(k=>UI.pop[k]=1); }
-let _toastT=0;
-/** What the message strip says ends like a sentence, whoever wrote it: a full stop where there is no mark yet. */
-const endStop=s=>/[\p{L}\p{N}%)]$/u.test(String(s).replace(/(<[^>]+>|\s)+$/,''))?s+'.':s;
-function toast(msg){ let el=$('#toast'); msg=endStop(msg);
- // an expedition has its own panel for this
- if(UI.screen==='expedition'&&$('#msg')&&!scene().ended&&!$('#modal-root .modal')){ msgNote(gems(esc(msg))); return; }
- if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
-  el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
- el.classList.remove('show'); el.innerHTML=gems(esc(msg));
- // where the strip belongs: under the top bar; in a window between the village's bars at its lower edge (on its foot, if it has
- // one), where it does not hide the facts it has just changed (a visitor's low sheet: under its header); while building on a
- // phone, on the dock
- const win=$('#modal-root .modal'),head=$('#modal-root .over-bar .win-head')||(!boardBeside()&&$('.vboard-panel:not([hidden]) .win-head'));
- const low=head&&!$('#modal-root .person-win')&&
-  ([...head.parentElement.querySelectorAll('.foot')].find(f=>f.getClientRects().length)||$('#vdock'));
- const bar=win?$('#modal-root .over-bar')&&head:head||$('.topbar'),dock=low||!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
- el.classList.toggle('on-dock',!!dock); if(dock)el.style.setProperty('--toast-bottom',innerHeight-dock.getBoundingClientRect().top+'px');
- // and no wider than what it stands on: over a window or the board it keeps to its width
- // (the board pinned beside the map keeps its header)
- const on=head&&(!win||bar)?head.getBoundingClientRect():null,page=document.documentElement.clientWidth;
- const side=!win&&boardBeside()&&/** @type {HTMLElement|null} */($('#vboard-panel:not([hidden])'));
- el.style.setProperty('--toast-l',(on?on.left:0)+'px'); el.style.setProperty('--toast-r',(on?page-on.right:side?side.offsetWidth:0)+'px');
- el.style.setProperty('--toast-top',(bar?Math.round(bar.getBoundingClientRect().bottom):0)+'px');
- void el.offsetWidth; el.classList.add('show');
- clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),clamp(1200+String(msg).length*50,2200,9500)); }
-/** Take the message away at once (its page was closed or another opened). */
-function toastHide(){ const el=$('#toast'); clearTimeout(_toastT); if(el)el.classList.remove('show'); }
 /* Visible reason under a disabled spend button (touch has no tooltips). */
 function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</span>`:''; }
 /** A foe's picture framed on its head (FOE_FACE), for a small box that hides what sticks out; img = 'assets/e-<name>.webp'. */
