@@ -24,6 +24,7 @@ interface Scene {
   hitStop: number; resolveZoom: number; celebrate: number; /** how far the party is into a flight, 0 = it does not flee (partyFlees); winded: it gets its breath back */ flight: number; winded: boolean; bgBlur: number; vig?: number; stageShift?: number;
   /** celebrate: how far the party is into taking in a won fight, 0..1, 0 = it is not (partyWins). rankGap: px each rank stands further
       behind the next than on the walk, while the party leaves a fight (leaveFight) */ rankGap?: number;
+  /** px each rank of the party still stands beside its place, while they go back to their marching order after a fight (leaveFight) */ reform?: number[] | null;
   /** just out of a fight: the figures' height there (px of rank 1) and how far they are to the height they walk at, 0..1 */ sizing?: { h: number; u: number } | null;
   /** the party on its way to ('in'), round ('at') or away from ('out') the fire of camp room id (js/scene-camp-gather.js) */
   gather?: CampGathering | null;
@@ -231,6 +232,7 @@ interface Expedition {
   /** Foe/loot scale of a location mission fixed at departure (see missionScale); null/absent = mission-tier rules. */
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
+  /** The order they set out in, rank 1 first: after every fight the living go back to it (syncHeroesFromCombat; absent on older saves). */ march?: string[];
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
   /** The hero this rescue frees, once the last cell is opened (freedHero, js/locations.js). */ freed?: Hero;
   /** Its recorded fights and the stops of its way so far (js/record.js). */ fights?: FightLine[]; route?: RouteStop[];

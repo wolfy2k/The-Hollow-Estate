@@ -111,7 +111,23 @@
     return held() >= had + P.hardHeirlooms || 'Hard foes without their prize';
   }
 
+  /** An ambush below Bright mixes the ranks, never in good light; after the fight, won or fled, the living march as they set out. */
+  async function mixedCheck() {
+    await toExterior({}); const E = EXP, march = [...E.party], hs = partyHeroes(), heads = new Set(), names = l => l.map(h => h.id).join();
+    for (let i = 0; i < 300; i++) for (const band of [0, 1, 2, 3, 4]) { const l = ranksMixed(hs, band);
+      if (new Set(l).size !== 4) return 'somebody is missing or twice'; if (band > 2 !== (names(l) === names(hs))) return `light ${band}: ${names(l)}`; heads.add(l[0].id); }
+    if (heads.size !== 4) return 'not everybody can find himself in front'; if (ranksMixed([hs[0]], 0).length !== 1) return 'one hero alone';
+    for (const [torch, mixed] of /** @type {Array<[number, boolean]>} */([[90, false], [10, true]])) { E.torch = torch; E.party = [...march];
+      enterRoomCombat({ roadAmbush: true }); const C = E.combat; if (!C) return 'no fight';
+      const first = C.heroes.map(u => u.hero.id).join(); if (!await waitFor(() => C.phase === 'player', 15000)) return 'the fight did not start';
+      if ((first !== march.join()) !== mixed) return `light ${torch}: ${mixed ? 'nobody is out of place' : 'the ranks are mixed'}`;
+      C.heroes.reverse(); C.heroes[1].dead = true; const fell = C.heroes[1].hero.id; syncHeroesFromCombat(); E.combat = null; E.combatState = null; scene().busy = false;
+      if (E.party.join() !== march.filter(id => id !== fell).join()) return 'after the fight: ' + E.party; }
+    return true;
+  }
+
   async function roadChecks(step) {
+    await step('road: an ambush below Bright finds the ranks mixed up; after a fight the party is back in marching order', mixedCheck);
     await step('road: every stretch has a calm way, a shorter one with foes, turnings that come back; no two alike; old saves go on', shapeCheck);
     await step('road: the lantern shows the stretch ahead, less in less light, and the map keeps what was seen', sightCheck);
     await step('road: the map is painted ahead, opens at once and holds no way nobody has seen', mapAheadCheck);

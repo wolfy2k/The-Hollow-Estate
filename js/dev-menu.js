@@ -155,10 +155,11 @@ function devSetClass(cls){ const s=scene();
  const hs=partyHeroes(),i=Math.min(DEVM.slot,hs.length-1),old=hs[i]; if(!old||!CLASSES[cls])return;
  const j=hs.findIndex(h=>h.cls===cls);
  if(j===i)return;
- if(j>=0){ [EXP.party[i],EXP.party[j]]=[EXP.party[j],EXP.party[i]]; devDone(`ranks ${i+1} and ${j+1} swapped`); return; }
+ if(j>=0){ [EXP.party[i],EXP.party[j]]=[EXP.party[j],EXP.party[i]]; EXP.march=[...EXP.party];
+  devDone(`ranks ${i+1} and ${j+1} swapped`); return; }
  const nh=newHero(cls,old.level); nh.xp=old.xp; nh.stress=old.stress; nh.hp=maxHp(nh);
  const k=G.roster.findIndex(h=>h.id===old.id); if(k>=0)G.roster[k]=nh; else G.roster.push(nh);
- EXP.party[i]=nh.id; devDone(`rank ${i+1}: ${CLASSES[cls].name}`); }
+ EXP.party[i]=nh.id; EXP.march=[...EXP.party]; devDone(`rank ${i+1}: ${CLASSES[cls].name}`); }
 function devLineupHTML(){ const hs=partyHeroes(),slot=Math.min(DEVM.slot,hs.length-1),inParty=new Set(hs.map(h=>h.cls));
  const ranks=hs.map((h,i)=>devTile({pic:'pt-'+h.cls,label:`${i+1} · Lv ${shownLevel(h)}`,act:'devSlot',a1:i,on:i===slot}));
  const classes=Object.keys(CLASSES).map(c=>devTile({pic:'pt-'+c,label:CLASSES[c].name,act:'devSetClass',a1:c,on:inParty.has(c)}));

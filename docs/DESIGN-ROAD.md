@@ -29,9 +29,12 @@
 - The map draws the stretch as the winter country of the map village (`js/expedition-map-land.js`, owner 2026-12-25): light uncovers snow, road and camps, footprints are a turning, the party is its lantern. What nobody has seen is plain dark forest and is not even painted. The next camp is always a faint mark.
 
 ## What the dark brings (owner 2027-01-01)
-- The calm way was too predictable: finds, ambushes, slides and the new traps now come the more often the darker the lantern, so the light is worth its oil. Light still changes no fight.
+- The calm way was too predictable: finds, ambushes, slides and the new traps now come the more often the darker the lantern, so the light is worth its oil. Light still changes no blow.
 - **Bright is a little calmer than before, the dark busier.** Danger grows faster than finds, so the dark reads as a threat; more finds alone did not make walking in the dark pay (simulated, also at four times as many).
 - An ambush is rolled on the walk. Before, it was planned at one stop of the stretch and half of them were missed because the party took the other way.
+- **An ambush below Bright finds the ranks mixed up** (owner 2027-01-01, `exterior.ambushMix`). Cause: an ambush was a normal fight without a signpost, and being surprised cost nothing. It fits "light is knowledge", and it is a thing to solve; sturdier foes were as hard but nothing new to do, foes acting first changed nothing.
+  Not oftener as well: with 1.5 x the chance in the dark 22 % of calm trips climbed five camps instead of 33 %. The same swap every time (first and last) was tried too: it always hit the same parties.
+- **After every fight the party is back in marching order** (owner 2027-01-01; before, the order a fight ended in stayed for the whole trip). Else one ambush would leave them mixed up to the end, with no way to put it right.
 - **A trap only wounds.** With stress as well it was a second slide dug by hand, and stress is what ends most calm trips: with slides and stress from traps a quarter of them climbed five camps, now about as many as before (numbers: `docs/BALANCE-DATA.md`).
 - **The same rule in places** (owner 2027-01-01): the darker, the more traps and blocked ways, and one trap for the whole game, which hurts every hero. The numbers differ on purpose: a quest is about 6 walks, a trip about 32, so a place burns more light a walk and is busier in good light too, or it would stand empty.
 - The Light panel says it in one line for each band ("Random events 27%, traps too"): the player decides about the oil there. Four separate chances were too much (owner).

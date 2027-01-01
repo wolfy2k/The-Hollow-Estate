@@ -56,7 +56,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  const sc=isExt?startCampChoice():0; // Endless Path: chosen start camp (0 = village edge)
  const map=isExt?departureMap(sc):genMap(mission),d0=isExt?map.rooms[0].depth||0:0;
  EXP={missionId:mission.id,mode:isExt?'exterior':'interior',tier:isExt?1:mission.tier,locScale:isExt?null:missionScale(mission),
-  party:[...party],prov:Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},UI.prov),
+  party:[...party],march:[...party],prov:Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},UI.prov),
   torch:100,room:0,map,loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,goal:0,storm:0,
   objectiveDone:false,log:[],over:false,combat:null,turns:0,prevRoom:-1,
   depth:d0,maxDepth:d0,foeDepth:d0,startCamp:sc,camp:sc,newBest:false,roadLeg:null,extractedBy:null,

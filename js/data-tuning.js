@@ -267,6 +267,8 @@ const TUNE={
   // what may befall the party between two crossroads, one thing a walk at most (roadEvent): the chance of each by the light of the
   // walk, from Pitch Black to Radiant. An ambush: once a stretch; it and a trap never beside foes on a signpost
   events:{curio:[.1,.09,.08,.06,.06],ambush:[.1,.08,.06,.04,.04],blocked:[.12,.09,.07,.05,.05],trap:[.14,.1,.06,0,0]},
+  // an ambush finds the party with its ranks mixed up (ranksMixed): the chance by light, from Pitch Black to Radiant (owner 2027-01-01)
+  ambushMix:[1,1,1,0,0],
   plainLenMul:1.4,         // an ordinary leg with no roadside find or ambush on it: a little longer
   quietCalm:[2,4],         // a Quiet Track eases this much stress from every hero (owner 2026-12-26, was 5-9)
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops

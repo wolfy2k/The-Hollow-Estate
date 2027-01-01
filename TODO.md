@@ -6,14 +6,13 @@ Otevřené úkoly. Pravidla, která už platí, jsou v `docs/RULES.md`, proč js
 2. **Specializace domů:** nápad, zatím nerozhodnuto.
 3. **Putující Lucerna, Teplo / Mráz:** starší námět, z větší části překonaný (dole jen zkráceně).
 4. **Tempo kampaně:** čtyři návrhy, žádný není postavený: `docs/PLAN-PACE.md`. Nová čísla (2026-12-30): `docs/BALANCE-DATA.md`.
-5. **Přepady a nudné boje** (owner 2027-01-01: připomenout později, dole).
+5. **Přepady a nudné boje** (přepady hotové 2027-01-01, zbytek dole).
 
 ---
 
 # TODO — Přepady a příliš lehké boje (owner 2027-01-01: vrátit se k tomu později)
 
-Četnost přepadů už řídí světlo (`exterior.events`). Zbývá rozhodnout, jestli mají být i **silnější**. Změřeno na kopii hry, nic z toho není postavené:
-- [ ] **Přepad ve tmě zaskočí partu v přeházeném pořadí** (pod Bright). Lehkých přepadů 44 → 22 %, těsných 7 → 26 %, mrtvých na 100 přepadů 1 → 10 (silný hráč), 4 → 16 (neopatrný). Je to stejně těžké jako nepřátelé o 30 % silnější, ale hráč má co řešit.
+- [x] **Přepad ve tmě zaskočí partu v přeházeném pořadí** (pod Bright, `exterior.ambushMix`): hotovo 2027-01-01, čísla v `docs/BALANCE-DATA.md`. Častější přepady ne: ubíraly výpravy.
 - [x] **Lehké boje dělaly hlavně ⚔ rozcestníky a místnosti v lokacích**: od 2027-01-01 méně bojů a těžších (`docs/BALANCE-DATA.md`).
 - [ ] **Opravdu těsných bojů je pořád málo** (asi 5 %). Dlouhé questy mají teď 3 až 4 prázdné místnosti.
 - [ ] **Celé měření je starší než tyhle změny** a `sim fun` v něm počítal lehkých bojů víc, než jich bylo (62 % místo 48 %, opraveno 2027-01-01): `npm run sim -- report`, až bude hotový celý blok změn.

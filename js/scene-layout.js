@@ -163,7 +163,8 @@ function heroPos(i){ if(PORTRAIT)return{x:L.centerX+(1.5-i)*L.spacing, // rank 1
 function enemyPos(i){ if(PORTRAIT)return{x:L.centerX+(i-1.5)*L.spacing,
    y:L.efloor||EFLOOR,scale:RANK_SCALE[i]};
  return{x:L.centerX+L.gap/2+i*L.spacing,y:FLOOR,scale:RANK_SCALE[i]}; }
-function partyPos(i){ const s=scene(),rx=s.transit&&s.transit.partyX||0; // rx: the walk across an estate room
+function partyPos(i){ const s=scene();
+ const rx=(s.transit&&s.transit.partyX||0)+(s.reform&&s.reform[i]||0); // the walk across an estate room, back to their places
  if(PORTRAIT){const p=heroPos(i);
   return{x:p.x+s.partyOff*.22+rx,y:FLOOR,scale:p.scale};}
  return{x:VW*.445-i*(L.spacing*.94+(s.rankGap||0))+s.partyOff+rx,

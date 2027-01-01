@@ -63,6 +63,10 @@ function winBreath(s,w){ const d=s.facing,k=w.H/240; for(let i=0;i<6;i++)
 function leaveFight(){ const s=scene(); s.partyOff=0; s.rankGap=0; s.explorePlateA=1; // the plates fade as they set off
  if(!PORTRAIT){ s.partyOff=Math.min(0,heroPos(0).x-partyPos(0).x); s.rankGap=L.spacing-(partyPos(0).x-partyPos(1).x); }
  s.partyOffT=s.partyOff; const z=s.sizing={h:UH(EXP.combat.heroes[0]),u:0}; // the walk may show them larger (upright phones)
+ const at=partyHeroes().map(h=>EXP.combat.heroes.find(u=>u.hero===h)),live=EXP.combat.heroes.filter(u=>!u.dead);
+ if(at.some((u,i)=>u!==live[i])){ s.reform=null; // back to marching order
+  const from=at.map((u,i)=>u?u.homeX-partyPos(i).x:0),mine=s.reform=[...from];
+  tween(700,e=>{ from.forEach((d,i)=>{ mine[i]=d*(1-e); }); }).then(()=>{ if(s.reform===mine)s.reform=null; }); }
  tween(450,e=>{ z.u=e; }).then(()=>{ if(s.sizing===z)s.sizing=null; }); }
 /* ---- a flight ---- */
 const FLEE_PACE=2.6; // a flight's speed: heights of the figure per second

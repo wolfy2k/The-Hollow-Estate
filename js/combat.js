@@ -138,13 +138,21 @@ const FIGHT_INTRO=1900;
 /** The foes the party fled from: the same wounds, less what they healed, and the same superior. */
 function foesKept(enemies,kept){ enemies.forEach((u,i)=>{ if(kept[i].sup)supMake(u);
  u.hp=Math.min(u.maxHp,kept[i].hp+Math.round(u.maxHp*TUNE.combat.fledHeal)); u.dispHp=u.hp; }); }
+/** The ranks an ambush finds the party in: below Bright nobody saw it coming and they stand in any order but their own
+    (TUNE.exterior.ambushMix); else as they marched. */
+function ranksMixed(hs,band=torchBand()){ if(hs.length<2||Math.random()>=TUNE.exterior.ambushMix[band])return hs;
+ let out=hs; do{ out=[...hs]; for(let i=out.length-1;i>0;i--){ const j=RI(0,i); [out[i],out[j]]=[out[j],out[i]]; } }
+ while(out.every((h,i)=>h===hs[i])); return out; }
+/** The heroes of the fight that begins, each still where he walked. */
+function heroLine(ambush){ const march=partyHeroes(),line=ambush?ranksMixed(march):march,mixed=line!==march,heroes=line.map(makeHeroUnit);
+ if(mixed)heroes.forEach(u=>{ const p=partyPos(march.indexOf(u.hero)); u.x=p.x; u.y=p.y; });
+ return {heroes,mixed}; }
 async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
  roadPanelsOff(); // a map opened on the way would cover the fight, and a phone has no Map button there to close it
  s.busy=true; s.curioChoice=false; lookWhole(); narrRelease(); hint(''); resolveQueue.length=0; guideReset(); // the road's words are stale once a fight starts
  const roadAmbush=!!(opts&&opts.roadAmbush);
- const room=EXP.map.rooms[EXP.room];
- const heroes=partyHeroes().map(makeHeroUnit);
+ const room=EXP.map.rooms[EXP.room],{heroes,mixed}=heroLine(roadAmbush);
  // a room the party fled keeps the same enemies and their wounds, less fledHeal of max HP: no free rerolls, no chip-and-return
  const comp=roadAmbush?enemyComposition({type:'battle'})
   :(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room));
@@ -164,7 +172,8 @@ async function enterRoomCombat(opts){ const s=scene();
  s.suppressAuto=-1; s.transit=null;
  SFX.fight(!roadAmbush&&room.type==='boss'); shake(1.8);
  if(roadAmbush){
-  showEvent(Tx('Roadside ambush'),pickNarr('extAmbush'),{icon:'swords',bad:true,ms:FIGHT_INTRO});
+  showEvent(Tx('Roadside ambush'),mixed?Tx('Nobody saw them coming in the dark: your ranks are mixed up.')
+   :pickNarr('extAmbush'),{icon:'swords',bad:true,ms:FIGHT_INTRO});
  }else{ const boss=room.type==='boss'; // no ambush: these foes hold their ground after a flight
   showEvent(boss?(mission().foeName||place().bossBanner):byPlace(Tx('Foes ahead'),Tx('Foes in the clearing'),Tx('Foes in the room')),
    boss?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
