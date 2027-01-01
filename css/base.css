@@ -300,12 +300,12 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .modal{cursor:auto;max-width:660px;width:100%;max-height:calc(100dvh - var(--bar-t,0px) - 28px)}
 /* Chromium: a slim gold thumb. Never give these a `scrollbar-width` or `scrollbar-color` outside the @supports below: either one turns
    ::-webkit-scrollbar off and the browser's own white bar comes back */
-:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar{width:12px}
-:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-track{background:transparent}
-:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-thumb{background:rgba(201,164,92,.42);border-radius:6px;
+:is(.modal,.dev-scroll,.bl-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar{width:12px}
+:is(.modal,.dev-scroll,.bl-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-track{background:transparent}
+:is(.modal,.dev-scroll,.bl-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-thumb{background:rgba(201,164,92,.42);border-radius:6px;
  border:4px solid transparent;background-clip:padding-box}
-@media (hover:hover) and (pointer:fine){:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-thumb:hover{background-color:rgba(201,164,92,.7)}}
-@supports not selector(::-webkit-scrollbar){:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box){scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.42) transparent}}
+@media (hover:hover) and (pointer:fine){:is(.modal,.dev-scroll,.bl-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-thumb:hover{background-color:rgba(201,164,92,.7)}}
+@supports not selector(::-webkit-scrollbar){:is(.modal,.dev-scroll,.bl-scroll,.vboard-panel,.vtray,#minimap,.sum-box){scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.42) transparent}}
 @media(max-width:820px){.topbar{gap:6px;--pl:10px;--pr:4px;--pv:4px}.topbar .brand{font-size:calc(14px*var(--ts,1))}.res{gap:9px;font-size:calc(13px*var(--ts,1))}}
 .tale{text-align:center}.narrator.tale{padding:14px 6px;font-size:calc(21px*var(--ts,1));line-height:1.35}
 /* a phone on its side is short */
@@ -322,7 +322,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
  body .vboard-panel{inset:0;width:auto;border-width:0}
  body #minimap,body #minimap.lantern{left:0;transform:none;width:100%;top:var(--top-h,52px);border-width:0 0 1px;border-radius:0;
   max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px))}
- :is(.modal,.vboard-panel,#minimap,.sum-box,.ros-list,.ros-detail)::-webkit-scrollbar{width:0}
+ :is(.modal,.vboard-panel,#minimap,.sum-box,.ros-list,.ros-detail,.bl-scroll)::-webkit-scrollbar{width:0}
  .win-full{height:var(--win-h)}
  body .over-bar .modal{--foot-x:0px;--foot-pad:0px;max-width:none;height:100%;border-width:1px 0 0}
  .foot-up{display:flex}
@@ -642,7 +642,8 @@ body #dev-bug .modal{display:flex;flex-direction:column;width:100%;max-width:540
 .bl-new{flex:none;margin:12px 14px 0;border:1px solid var(--bar-line);border-radius:6px;background:rgba(255,255,255,.025)}
 .bl-new:focus-within{box-shadow:0 0 0 3px rgba(201,164,92,.16)}
 #dev-bug .bl-new textarea{display:block;width:100%;box-sizing:border-box;margin:0;border:0;background:none;resize:none;outline:0;
- padding:12px 14px 4px;color:var(--light);font-family:inherit;font-size:calc(17px*var(--ts,1))}
+ padding:12px 14px 4px;color:var(--light);font-family:inherit;font-size:calc(17px*var(--ts,1));line-height:1.35;
+ field-sizing:content;min-height:calc(2lh + 16px);max-height:min(calc(7lh + 16px),30vh)} /* grows with the words, then scrolls */
 .bl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px 8px 10px}
 .bl-meta .sp{flex:1}
 .bl-meta kbd{margin-left:8px;opacity:.6;font:calc(11px*var(--ts,1)) ui-monospace,Consolas,monospace}

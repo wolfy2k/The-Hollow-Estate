@@ -91,7 +91,7 @@ function devBugWhen(at){ const [day,time]=at.split(' '),on=t=>devBugStamp(new Da
 const devBugChip=(icon,text)=>`<span class="bl-chip">${barIcon(icon)}<span>${text}</span></span>`;
 /** The field with what is known about the moment (or which saved bug is being reworded). */
 function devBugField(l){ const old=l.find(b=>b.id===DEVB.edit),week=DEVB.bug.state.save&&DEVB.bug.state.save.week;
- return `<div class="bl-new"><textarea rows="2" aria-label="What is wrong?" placeholder="What is wrong?"></textarea>
+ return `<div class="bl-new"><textarea class="bl-scroll" rows="2" aria-label="What is wrong?" placeholder="What is wrong?"></textarea>
   <div class="bl-meta">${old?devBugChip('tip',`Editing bug ${old.no} · Esc leaves it`)
    :devBugChip('door',esc(DEVB.bug.where))+(week?devBugChip('moon','Week '+week):'')}<span class="sp"></span>${
    uiBtn({label:(old?'Update':'Save')+kbd('<kbd>Enter</kbd>',''),act:'devBugKeep',tone:'primary',size:'chip'})}</div></div>`; }
@@ -106,12 +106,12 @@ function devBugListHTML(l){ if(!l.length)return '<p class="dev-info bl-none">No 
  const clear=l.some(b=>b.sent)?uiBtn({label:DEVB.ask==='sent'?'Sure?':'Clear handed over',act:'devBugDel',a1:'sent',size:'chip',flat:true,
   tone:DEVB.ask==='sent'?'danger':'quiet'}):'';
  return `<div class="bl-h"><span>Saved · ${l.length}</span>${clear}</div>
-  <ul class="bl-list">${[...l].reverse().map(devBugRow).join('')}</ul>`; }
+  <ul class="bl-list bl-scroll">${[...l].reverse().map(devBugRow).join('')}</ul>`; }
 function devBugHTML(){ const l=devBugs(),n=l.filter(b=>!b.sent).length;
  const label=n?`Hand over ${n} new ${n===1?'bug':'bugs'}`:`Hand over all ${l.length} again`;
  return `<div class="modal bl" role="dialog" aria-modal="true" aria-label="Bug log" tabindex="-1">
   <header class="win-head"><span class="bl-med">${barIcon('bug')}</span><h2>Bug log</h2>${uiX('devBugClose')}</header>
-  ${devBugField(l)}${devBugListHTML(l)}${DEVB.copy&&`<textarea class="dev-report" readonly rows="5">${esc(DEVB.copy)}</textarea>`}
+  ${devBugField(l)}${devBugListHTML(l)}${DEVB.copy&&`<textarea class="dev-report bl-scroll" readonly rows="5">${esc(DEVB.copy)}</textarea>`}
   ${l.length?uiFoot([{label,act:'devBugHand',tone:'primary'}]):''}</div>`; }
 /** Draw the window anew; the words typed and the place in the list stay. toField: the cursor goes to the field (a phone's keyboard
  *  comes up with it, so not after a Delete). */
