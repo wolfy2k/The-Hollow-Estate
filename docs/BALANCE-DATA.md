@@ -26,6 +26,9 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2027-01-01 · **Čtyři tvary úseku místo jednoho** (`exterior.paths.layouts`, `exterior.paths.bothFrom`, `exterior.paths.small`, `LAYOUTS`). Kampaně 60 týdnů, neopatrný, tři sady seedů, dohromady 178 na variantu, předtím → teď: Krakonoš padl ve 112 → 114, medián týdne 50–52 → 50–52, padlých 3–4 → 3–4, lehkých bojů 33–36 → 32–33 %.
+  Silný (40): 38 → 37 ze 40, týden 43 → 43. Jednotlivé sady skákaly 33 → 19 ze 40 a 26 → 36 ze 48: z jedné sady nic nevyvozuj. Jedna výprava (700 her na políčko, čte cedule): campů od vesnice 4,0 → 3,9, od campu 5 3,5 → 3,2, od campu 10 3,4 → 3,0; zlato 2 470 → 2 472, 2 990 → 2 838, 4 624 → 4 177.
+  Zkoušeno a nepostaveno: slabší menší skupiny (půl na půl Weak) a dřívější rozcestí výpravu neprodloužily; dvě cesty, které se v půli sejdou (od campu 5 1,7 campu místo 3,3).
 - 2027-01-01 · **Přepad pod Bright zaskočí partu v přeházeném pořadí, po každém boji se vrací pochodové pořadí** (`exterior.ambushMix`, `Expedition.march`). Klidná cesta se 4 oleji, 1 200 výprav na variantu (tři party, silný a neopatrný hráč, stejné seedy), předtím → teď: přepady ve tmě lehké 24 → 18 %, těsné 8 → 13 %, útěky 4 → 13 %,
   mrtvých na 100 takových přepadů 1,2 → 3,3; za světla beze změny; všech pět campů 41 → 34 %, zlato 2 864 → 2 683. Kampaně (40 na hráče, kopie hry): beze změny v mezích náhody, přepadů ve tmě jsou v nich asi dva. Na kratší cestě přepady skoro nejsou (asi 4 na 100 výprav).
   Nová parta Levelu 1: 7–10 mrtvých na 100 přepadů ve tmě (dřív 0–1), potká ho asi v každé druhé kampani za prvních šest týdnů.

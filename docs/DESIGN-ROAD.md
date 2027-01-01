@@ -9,6 +9,9 @@
 - **Few fights, and hard ones** (owner 2027-01-01, "fix the disease"): half of all fights were easy, because there were too many of them and most boards were Weak. The short way now has one group, seldom Weak, instead of two Weak ones;
   places hold fewer and sturdier foes and a won fight teaches more. Easy fights went from a half to a third, and a trip is as likely to succeed as before. A turning of the short way now lies behind the foes, so a stash there is earned.
   **The length of a way is its price**: every crossroads burns about the same light, and no way costs more than another. Do not add a separate price for a stop.
+- **Four layouts instead of one** (owner 2027-01-01). Cause: every stretch was the same map with its details shuffled, and its first signpost asked "foes or no foes?" in 82 % of 3,000 stretches. Now the party chooses late, or among three ways, or which foes.
+  **Changed for it:** "one way never has foes" no longer holds in the layout **both** (rare, and not near the village: walking round every fight costs such a player almost a camp a trip if it comes always), and a signpost may show two fights, never two of the same size.
+  Turned down: **the Narrows**, two ways that meet half-way and part again: with normal foes a trip from Camp 5 fell from 3.3 camps to 1.7, with Weak ones it was a row of easy fights again. Softer foes in the new layouts changed nothing: what they cost is the longer walk.
 - **Neither way may become the only answer.** Measured 2026-12-25 with a strong player: always calm = 4.2 camps, 2,050 g a week, 5 % of trips cut short, wagers lost; always short = 3.2, 3,060 g, 51 %; mixed = 3.6, 3,330 g, 35 %, and it wins most often. After changing a number of the stretch check both (`--boards=dodge`, `--boards=fight`).
 - One ambush a stretch at most (the hurdy-gurdy man can lure one), so that a stretch cannot always be walked without a fight. It was no promise of a board, so after fleeing from it another may come; foes on a signpost keep their crossroads.
 - **The camp number sets everything** and a run has an end (owner 2026-12-23): why, `docs/DESIGN-ECONOMY.md` 8.
@@ -44,7 +47,7 @@
 - The camp nudges the player to stay and risk: "Ride home?" shows the ladder, then Press on +X beside Ride home Y; Stay at camp is the main button, at the last camp Ride home is. Leaving by a signpost never asks. With nothing carried Ride home says so.
 - The camp's message (owner 2026-12-23) shows the pay as chips and says only what is not on screen: worn heroes, how far the next camp is, that the run ends here. New foes and regions are never announced (owner 2026-12-24).
 - **Foes guard the signpost** (owner, 2027-01-01): they used to slide in from the right after the party had stopped at an empty signpost, which vanished as the fight began: two scenes, one after the other. Now they stand there and come into view with the land, and the signpost waits behind them, dimmed. It was chosen over a signpost that appears after the win (from where?) and foes who step out of the dark (every fight later).
-- One signpost never says the same thing twice. **No tags or notes on boards**: "⚔ −1", "1 foe fewer" and "soldier included" all left the owner guessing.
+- One signpost never says the same thing twice (two fights only of different size). **No tags or notes on boards**: "⚔ −1", "1 foe fewer" and "soldier included" all left the owner guessing.
 - A curio's board shows what the road shows from afar (`EXT_SIGN_HINTS`; risky ones sound ominous); a stash or a lean-to says that it is a turning.
 - One landmark at a time: a way stopped by a find or an ambush is walked in two parts, and what is left behind fades before the next thing enters the screen (`extPartFade`). Length on screen costs nothing.
 

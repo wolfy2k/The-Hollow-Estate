@@ -621,7 +621,7 @@
     await step('exterior: forward-only move + 1-step map', async () => {
       await toExterior({});
       const startAdj = EXP.map.adj[0];
-      if (!startAdj || startAdj.length < 2) return 'no branches';
+      if (!startAdj || startAdj.length < (EXP.map.layout === 'late' ? 1 : 2)) return 'no branches'; // a late fork begins with one road
       const tgt = EXP.map.rooms[startAdj[0]]; tgt.type = 'rest'; tgt.cleared = true;
       await moveToRoom(tgt.id);
       if (EXP.depth !== 1 || EXP.room !== tgt.id) return 'depth/room=' + EXP.depth + '/' + EXP.room;

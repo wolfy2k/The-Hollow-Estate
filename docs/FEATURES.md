@@ -48,7 +48,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
 
 ## The Mountain Road
 Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
-- **Stretches between numbered camps**: a long calm way and a short one with foes that cross, turnings with a stash or a lean-to. · `expedition` `expedition-exterior` `expedition-paths` `expedition-walk`
+- **Stretches between numbered camps**: four layouts (two ways that cross, a late fork, three ways, foes on both), turnings with a stash or a lean-to. · `expedition` `expedition-exterior` `expedition-paths` `expedition-walk`
 - **Camps**: pay that grows, rest by the fire, a start for the next trip, Ride home. · `expedition-camp` `scene-camp-gather` `scene-camp-art`; its pictures in ink `scene-ink`
 - **Ways home**: Ride home, Signal Flare, Retreat (costs gold), a wipe (all lost); a trip that turned back at once costs no week. · `expedition-camp` `expedition-finish`
 - **People** with one offer each: Gambler (the **wager**), Charcoal burner, Wounded traveller, Old messenger, Smuggler, Scribe, Hurdy-gurdy man, Woman with a hook, Barber-surgeon, Stray soldier. · `expedition-people` `expedition-wager` `scene-exterior-people`
