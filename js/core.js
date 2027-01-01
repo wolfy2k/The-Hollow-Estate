@@ -83,6 +83,11 @@ document.addEventListener('click',e=>{
  if(typeof fn==='function'){ const n=sndAsked; fn(actArg(el.dataset.a1),actArg(el.dataset.a2),el,e);
   if(n===sndAsked&&name!=='modalBackdrop'&&el.matches('button,[role="button"]'))SFX.click(); } // no control is mute
  if(e.detail>0&&TAP_ONCE.has(name))_tap={t:performance.now(),x:e.clientX,y:e.clientY}; });
+/* Who moves by keyboard sees what has the focus (css: `.by-key`), until the next press of a mouse or a finger. */
+const movesByKey=()=>document.documentElement.classList.contains('by-key');
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab'||e.key.startsWith('Arrow'))document.documentElement.classList.add('by-key'); },true);
+document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('by-key'),true);
 /* Keyboard activation for the card-style controls (real <button>s get
    Enter/Space natively, which lands in the click listener above). */
 document.addEventListener('keydown',e=>{

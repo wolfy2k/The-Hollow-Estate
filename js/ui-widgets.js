@@ -85,6 +85,11 @@ function toast(msg){ let el=$('#toast'); msg=endStop(msg);
   ([...head.parentElement.querySelectorAll('.foot')].find(f=>f.getClientRects().length)||$('#vdock'));
  const bar=win?$('#modal-root .over-bar')&&head:head||$('.topbar'),dock=low||!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
  el.classList.toggle('on-dock',!!dock); if(dock)el.style.setProperty('--toast-bottom',innerHeight-dock.getBoundingClientRect().top+'px');
+ // and no wider than what it stands on: over a window or the board it keeps to its width
+ // (the board pinned beside the map keeps its header)
+ const on=head&&(!win||bar)?head.getBoundingClientRect():null,page=document.documentElement.clientWidth;
+ const side=!win&&boardBeside()&&/** @type {HTMLElement|null} */($('#vboard-panel:not([hidden])'));
+ el.style.setProperty('--toast-l',(on?on.left:0)+'px'); el.style.setProperty('--toast-r',(on?page-on.right:side?side.offsetWidth:0)+'px');
  el.style.setProperty('--toast-top',(bar?Math.round(bar.getBoundingClientRect().bottom):0)+'px');
  void el.offsetWidth; el.classList.add('show');
  clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),clamp(1200+String(msg).length*50,2200,9500)); }
@@ -246,10 +251,34 @@ function bars(h){ const mh=maxHp(h);
  <div class="bar hpbar"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></div>
  <div class="bar-label"><span>↯ ${Tx('Stress')}</span><span>${Math.round(h.stress)}/200</span></div>
  <div class="bar stressbar ${h.stress>=100?'hot':''}"><i style="width:${clamp(h.stress/2,0,100)}%"></i></div>`; }
-/** Attributes of a fact that explains itself on hover and on a tap (a phone has no hover): `say`, after `name:` if given.
+/** Attributes of a fact that explains itself: with a mouse or the keyboard a tooltip at the word (tipShow), on a touch screen a tap and the
+ *  notice strip, which says `say` after `name:` if given.
  *  Only for what the player decides by, never inside something that is itself a button (docs/DESIGN-SYSTEM.md, Tell). */
-function tellAttrs(say,name=''){ return `title="${say}" tabindex="0" role="button" data-act="tellIt" data-a1="${name}"`; }
-function tellIt(name,_,el){ toast(name?`${name}: ${el.title}`:el.title); }
+function tellAttrs(say,name=''){ return `data-say="${say}" tabindex="0" role="button" data-act="tellIt" data-a1="${name}"`; }
+function tellIt(name,_,el){ const say=el.dataset.say; if(hasHover())tipShow(el); else toast(name?`${name}: ${say}`:say); }
+/** Is the main pointer a mouse? */
+const hasHover=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+let _tipAt=/** @type {HTMLElement|null} */(null);
+/** THE tooltip: what the word `el` has to say, over it (under it where there is no room), never past the edge of the screen. */
+function tipShow(el){ let t=$('#tip');
+ if(!t){ t=document.createElement('div'); t.id='tip'; t.setAttribute('role','tooltip'); document.body.appendChild(t); }
+ if(_tipAt!==el)tipHide(); _tipAt=el; el.setAttribute('aria-describedby','tip');
+ t.innerHTML=gems(esc(endStop(el.dataset.say)));
+ const words=document.createRange(); words.selectNodeContents(el); const r=words.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+ t.style.left=clamp(r.left+r.width/2-w/2,8,Math.max(8,innerWidth-w-8))+'px';
+ t.style.top=(r.top-h-8<8?r.bottom+8:r.top-h-8)+'px';
+ t.classList.add('show'); }
+function tipHide(){ if(!_tipAt)return; _tipAt.removeAttribute('aria-describedby'); _tipAt=null; $('#tip').classList.remove('show'); }
+const tellOf=e=>/** @type {HTMLElement|null} */(e.target.closest?e.target.closest('[data-say]'):null);
+document.addEventListener('pointerover',e=>{ if(e.pointerType==='touch')return;
+ const el=tellOf(e); if(!el)tipHide(); else if(el!==_tipAt)tipShow(el); });
+document.documentElement.addEventListener('pointerleave',tipHide);
+document.addEventListener('pointerdown',e=>{ if(tellOf(e)!==_tipAt)tipHide(); });
+document.addEventListener('focusin',e=>{ const el=tellOf(e); if(el&&hasHover()&&movesByKey())tipShow(el); });
+document.addEventListener('focusout',e=>{ if(tellOf(e)===_tipAt)tipHide(); });
+document.addEventListener('keydown',tipHide,true);
+document.addEventListener('scroll',()=>{ // the keyboard brought the word into view: the tooltip goes with it
+ if(_tipAt&&_tipAt===document.activeElement&&movesByKey())tipShow(_tipAt); else tipHide(); },true);
 function tellTagHTML(cls,name,d){ return d?`<span class="tag tell ${cls}" ${tellAttrs(d,name)}>${name}</span>`
  :`<span class="tag ${cls}">${name}</span>`; }
 function heroTags(h){ let s='';

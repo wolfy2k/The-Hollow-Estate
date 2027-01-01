@@ -140,7 +140,7 @@ ins{color:var(--good);font-weight:700;text-decoration:none}ins.worse{color:var(-
    bar) is the only thing a screen decides. The words keep a readable width in the middle. */
 #msg,.toast,.vguide{--np:max(16px,calc(50vw - 310px));left:0;right:0;box-sizing:border-box;padding:9px var(--np);color:var(--light);background:var(--bar-bg);
  border:0 solid var(--bar-line);border-bottom-width:1px}
-.modal,.vboard-panel,#minimap,#summary .sum-box{--mp:16px;scrollbar-width:thin;padding:var(--mp);overflow:auto;overscroll-behavior:contain}
+.modal,.vboard-panel,#minimap,#summary .sum-box{--mp:16px;padding:var(--mp);overflow:auto;overscroll-behavior:contain}
 .panel,.pg-list,.pg-up,.store-list,.shop-item,.nb-card,.vb-needs .need,.hp-tile,.hp-gear-t,.hp-lvl,.ws-plan,.cc-side,.gate-foot,.emb-party,
 .sum-hero,.stat-grid .stat,.emb-drop-empty{border:0;border-top:1px solid var(--bar-rule);border-radius:0;background:none}
 .pg-row,.store-row{border-top:1px solid var(--bar-rule)}
@@ -159,8 +159,11 @@ ins{color:var(--good);font-weight:700;text-decoration:none}ins.worse{color:var(-
 .tag,.cond,.mc-fit,.rank-fit,.nb-new{display:inline-block;padding:0;border:0;background:none;font-size:calc(13px*var(--ts,1));line-height:1.5}
 .tag{margin-right:12px}.tell{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.cond{margin-left:8px;vertical-align:2px}
 .nb-new{color:var(--amber);font-family:Cinzel,serif;font-weight:700;letter-spacing:.1em}
-button:focus-visible,.hero-card:focus-visible,.mission-card:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
-button.btn-flat:focus-visible{outline-offset:-3px}
+/* the frame of what has the focus is for who moves by keyboard (.by-key on <html>, js/core.js), never after a click: a window that closes gives
+   the focus back to its house by script, and the browser would frame that too. Write every one as `:focus-visible:where(.by-key *)` */
+:focus-visible:not(.by-key *,input,textarea,select){outline:none}
+button:focus-visible:where(.by-key *),.hero-card:focus-visible:where(.by-key *),.mission-card:focus-visible:where(.by-key *){outline:3px solid #ffd76a;outline-offset:2px}
+button.btn-flat:focus-visible:where(.by-key *){outline-offset:-3px}
 
 .cond.ready{color:var(--good)}.cond.warn{color:var(--warn)}.cond.bad{color:var(--bad)}.cond.rest{color:#bfe3ff}
 .class-ico{color:var(--gold2);margin-right:5px}
@@ -292,13 +295,17 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 /* a full window with room to spare keeps its foot at the bottom */
 .win-full:not(:has(.ros)),.win-full:not(:has(.ros))>.vmodal{display:flex;flex-direction:column}.win-full>.vmodal{flex:1 0 auto}
 .win-full>*{flex-shrink:0}.win-full .foot{margin-top:auto}
+/* and a long one keeps the last row off its foot; the Stagecoach's columns have the room inside, their line goes on down */
+.win-full>.vmodal:not(.ros,.coach,.person-win)>:has(+.foot){margin-bottom:16px}
 .modal{cursor:auto;max-width:660px;width:100%;max-height:calc(100dvh - var(--bar-t,0px) - 28px)}
-/* Chromium: a slim gold thumb (standard scrollbar-color would disable this) */
-.modal::-webkit-scrollbar,.dev-scroll::-webkit-scrollbar,.vboard-panel::-webkit-scrollbar{width:12px}
-.modal::-webkit-scrollbar-track,.dev-scroll::-webkit-scrollbar-track,.vboard-panel::-webkit-scrollbar-track{background:transparent}
-.modal::-webkit-scrollbar-thumb,.dev-scroll::-webkit-scrollbar-thumb,.vboard-panel::-webkit-scrollbar-thumb{background:rgba(201,164,92,.42);border-radius:6px;border:4px solid transparent;background-clip:padding-box}
-@media (hover:hover) and (pointer:fine){.modal::-webkit-scrollbar-thumb:hover,.dev-scroll::-webkit-scrollbar-thumb:hover,.vboard-panel::-webkit-scrollbar-thumb:hover{background-color:rgba(201,164,92,.7)}}
-@supports not selector(::-webkit-scrollbar){.modal,.dev-scroll,.vboard-panel{scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.42) transparent}}
+/* Chromium: a slim gold thumb. Never give these a `scrollbar-width` or `scrollbar-color` outside the @supports below: either one turns
+   ::-webkit-scrollbar off and the browser's own white bar comes back */
+:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar{width:12px}
+:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-track{background:transparent}
+:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-thumb{background:rgba(201,164,92,.42);border-radius:6px;
+ border:4px solid transparent;background-clip:padding-box}
+@media (hover:hover) and (pointer:fine){:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box)::-webkit-scrollbar-thumb:hover{background-color:rgba(201,164,92,.7)}}
+@supports not selector(::-webkit-scrollbar){:is(.modal,.dev-scroll,.vboard-panel,.vtray,#minimap,.sum-box){scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.42) transparent}}
 @media(max-width:820px){.topbar{gap:6px;--pl:10px;--pr:4px;--pv:4px}.topbar .brand{font-size:calc(14px*var(--ts,1))}.res{gap:9px;font-size:calc(13px*var(--ts,1))}}
 .tale{text-align:center}.narrator.tale{padding:14px 6px;font-size:calc(21px*var(--ts,1));line-height:1.35}
 /* a phone on its side is short */
@@ -422,7 +429,7 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 /* destinations: a compact tab strip (embark step 1): the road, discovered places and a veiled rumour */
 .dest-tabs{display:flex;flex-wrap:wrap;gap:8px} /* no sideways strip: every way out stays in sight */
 .dest-tab{flex:1 1 0;min-width:170px;max-width:340px;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;cursor:pointer}
-.dest-tab:focus-visible{outline:3px solid #ffd76a;outline-offset:-3px}
+.dest-tab:focus-visible:where(.by-key *){outline:3px solid #ffd76a;outline-offset:-3px}
 .dest-tab .dt-art{flex:none;width:46px;height:46px;object-fit:cover;border-radius:3px}
 .dest-tab .dt-art{background:#101a26}
 .dest-road .dt-art{object-fit:contain}
@@ -514,12 +521,19 @@ body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .title-ver{position:absolute;top:max(calc(12px + var(--edge-t)),env(safe-area-inset-top,0px));left:max(calc(14px + var(--edge)),env(safe-area-inset-left,0px));z-index:3;opacity:.75;line-height:1.3;pointer-events:none}
 /* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the dock while building on a phone.
    Only the part of the camera cutout that no bar above it covers is padded */
-.toast{position:fixed;top:var(--toast-top,0px);z-index:150;display:grid;place-items:center;min-height:52px;
+.toast{--np:max(16px,calc((100vw - var(--toast-l,0px) - var(--toast-r,0px))/2 - 310px));
+ position:fixed;left:var(--toast-l,0px);right:var(--toast-r,0px);top:var(--toast-top,0px);z-index:150;display:grid;place-items:center;min-height:52px;
  padding-top:max(9px,calc(env(safe-area-inset-top,0px) - var(--toast-top,0px)));
  font-size:calc(16px*var(--ts,1));line-height:1.25;text-align:center;text-wrap:balance;
  opacity:0;pointer-events:none;transition:opacity .22s}
 .toast.on-dock{top:auto;bottom:var(--toast-bottom,0px);padding-top:9px;border-width:1px 0 0}
 .toast.show{opacity:1}
+/* THE tooltip (tipShow, js/ui-widgets.js): what a word explains, beside it; only where there is a mouse or a keyboard, a touch gets the strip */
+#tip{position:fixed;left:0;top:0;z-index:160;width:max-content;max-width:min(340px,calc(100vw - 16px));padding:8px 12px;color:var(--light);
+ background:var(--bar-bg);border:1px solid var(--bar-line);border-radius:3px;box-shadow:0 6px 20px rgba(0,0,0,.6);
+ font-size:calc(15px*var(--ts,1));line-height:1.35;text-wrap:pretty;visibility:hidden;opacity:0;pointer-events:none}
+#tip.show{visibility:visible;opacity:1;transition:opacity .12s .12s}
+@media (hover:hover) and (pointer:fine){[data-act="tellIt"][data-say][role=button]{cursor:help}}
 body.reduce-motion .toast{transition:none}
 .res .pop{animation:resPop .6s ease}
 @keyframes resPop{35%{transform:scale(1.2);color:#fff;text-shadow:0 0 12px rgba(255,200,80,.8)}}
@@ -591,7 +605,7 @@ body.reduce-motion .res .pop{animation:none}
 .dev-tile,.dev-line{border-radius:3px;background:var(--cell);cursor:pointer}
 @media (hover:hover) and (pointer:fine){:is(.dev-tile,.dev-line):hover{background:var(--cell-hi)}}
 :is(.dev-tile,.dev-line):active{background:var(--cell-hi)}
-:is(.dev-tile,.dev-line):focus-visible{outline:3px solid #ffd76a;outline-offset:-3px}
+:is(.dev-tile,.dev-line):focus-visible:where(.by-key *){outline:3px solid #ffd76a;outline-offset:-3px}
 .dev-tile.picked{background:var(--on);box-shadow:var(--on-line)}
 .dev-tile{display:flex;flex-direction:column;overflow:hidden;text-align:center;font-size:var(--fs-micro);line-height:1.15}
 .dev-tile img{width:100%;height:48px;object-fit:cover;object-position:50% 25%}

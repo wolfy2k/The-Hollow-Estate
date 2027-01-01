@@ -20,6 +20,9 @@
     return !(EXP && EXP.combat);
   }
 
+  /** What a word said when it was pressed: its tooltip where there is a mouse, else the strip with its name in front. */
+  const toldBy = e => (hasHover() ? e.getAttribute('aria-describedby') === 'tip' && $('#tip.show') || { textContent: 'no tooltip' } : $('#toast')).textContent;
+
   /** Embark offer as one list: quests of each listed location, then 'exterior' for the road card. */
   function embarkOffer() {
     const dests = $$('[data-act="pickDest"]').map(b => b.dataset.a1), q = [];
@@ -192,7 +195,7 @@
       if (one().dataset.hero !== b.id || !$('#modal-root .ros-row.sel[data-a1="' + b.id + '"]')) return 'pick did not select';
       if ($('#modal-root [data-act="upWeapon"], #modal-root [data-act="upArmor"], #modal-root [data-act="upSkill"]')) return 'hero page sells upgrades';
       if ($$('#modal-root .hp-tile').length < 8) return 'hero stats missing';
-      for (const t of $$('#modal-root .hp-tile')) { t.click(); if (!t.title || $('#toast').textContent !== endStop(`${t.dataset.a1}: ${t.title}`)) return 'a tap on a stat says nothing: ' + t.textContent; }
+      for (const t of $$('#modal-root .hp-tile')) { t.click(); if (!t.dataset.say || !toldBy(t).includes(endStop(t.dataset.say))) return 'a tap on a stat says nothing: ' + t.textContent; }
       $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
       b.level = 4; heroDetail(b.id, 'again'); const place = p => $(`#modal-root [data-act="skillPlace"][data-a2="${p}"]`).click();
       const can = i => $(`#modal-root [data-act="pickSkill"][data-a2="${i}"]`); place(3); can(4).click();
@@ -211,7 +214,7 @@
       b.level = 1; b.pick = 3; b.xp = xpForLevel(2); heroDetail(b.id, 'again'); if (!/Gear and training cost 20% more/.test($('#modal-root .hp-lvl').textContent)) return 'dearer gear is not told';
       const det = $('#modal-root .ros-detail'); levelUpHero(b.id); const row = $('#modal-root .sk-open').getBoundingClientRect(), box = $('#modal-root .ros-detail').getBoundingClientRect();
       if (!det || row.top < box.top - 2 || row.top > box.bottom || !/yours to choose/.test($('#toast').textContent)) return 'the new skill choice is not shown';
-      b.quirks = [QUIRKS_NEG[0].key]; heroDetail(b.id, 'again'); $('#modal-root .tag.tell').click(); if (!$('#toast').textContent.includes(QUIRKS_NEG[0].d)) return 'a tap on a flaw says nothing';
+      b.quirks = [QUIRKS_NEG[0].key]; heroDetail(b.id, 'again'); $('#modal-root .tag.tell').click(); if (!toldBy($('#modal-root .tag.tell')).includes(QUIRKS_NEG[0].d)) return 'a tap on a flaw says nothing';
       b.quirks = []; heroDetail(b.id, 'again'); $('#modal-root .ros-detail').scrollTop = 0;
       heroStep(1); const c = rosterSorted()[2]; if (one().dataset.hero !== c.id) return 'next did not step';
       if ($('#modal-root .ros-detail').scrollTop !== 0) return 'a new hero did not open at the top';
@@ -225,7 +228,7 @@
     await step('tell: Stress, missing crests or busts and pack items explain themselves on a tap; the Sanitarium says what an affliction does', async () => {
       await toHub({ up: 1 }); const h = G.roster[0], a = AFFLICTIONS[0]; h.affliction = a.key; h.stress = 109; G.crests = G.busts = 0;
       const tap = (sel, want) => { const e = $('#modal-root ' + sel); if (!e) return 'nothing to tap: ' + sel; toast('-'); e.click();
-        return $('#toast').textContent.includes(want) ? '' : `${sel} says: ${$('#toast').textContent}`; };
+        return toldBy(e).includes(want) ? '' : `${sel} says: ${toldBy(e)}`; };
       heroDetail(h.id); let bad = tap('.pg-stat .tell', String(TUNE.stress.resolve)); if (bad) return bad;
       villageModal('sanitarium'); bad = tap('.pg-up .need .tell', 'Supplies'); if (bad) return bad;
       const page = () => $('#modal-root .pg-list').textContent, cure = /Cure also lowers stress to 60/;
@@ -1543,6 +1546,31 @@
         }
         return true;
       } finally { window.boardBeside = wide; G.village.houses = JSON.parse(houses); UI.vBoardOpen = false; save(); render(); }
+    });
+    await step('tooltip and notice: with a mouse a word explains itself beside it, on touch in the strip, which is as wide as its window', async () => {
+      await toHub({}); villageHouse('coach'); const e = $('#modal-root .pg-chip .tell');
+      const over = el => el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+      toastHide(); over(e); const t = $('#tip'), r = t.getBoundingClientRect(), a = e.getBoundingClientRect();
+      if (!t.matches('.show') || !/four ready heroes/.test(t.textContent)) return 'no tooltip';
+      if (r.left < 0 || r.right > innerWidth || Math.min(Math.abs(r.bottom - a.top), Math.abs(r.top - a.bottom)) > 14) return 'the tooltip is not at its word';
+      if (e.title || $('.toast.show')) return 'it is said twice';
+      over($('#modal-root h2')); if (t.matches('.show')) return 'the tooltip stays';
+      const has = window.matchMedia;
+      try { window.matchMedia = /** @type {any} */ (() => ({ matches: false })); e.click(); } finally { window.matchMedia = has; }
+      const s = $('#toast'), b = s.getBoundingClientRect(), w = $('#modal-root .modal').getBoundingClientRect(), f = $('#modal-root .coach .foot').getBoundingClientRect();
+      if (!s.matches('.show') || !/four ready heroes/.test(s.textContent)) return 'a tap says nothing';
+      if (b.left < w.left - 1 || b.right > w.right + 1) return 'the strip is wider than its window';
+      const gap = f.height ? Math.abs(b.bottom - f.top) : 0; closeModal(); return gap < 2 || 'the strip does not stand on the foot';
+    });
+    await step('focus frame: a house is framed for the keyboard only, not when its window was closed after a click', async () => {
+      await toHub({}); const tap = () => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+      const house = () => /** @type {HTMLElement} */ ($('.vh[data-house="coach"]')), lit = () => { const c = getComputedStyle(house());
+        return c.outlineStyle !== 'none' || getComputedStyle(house().querySelector('.vl')).boxShadow !== 'none'; };
+      const round = () => { house().focus(); house().click(); closeWindow(); return document.activeElement === house(); };
+      try { tap(); if (!round()) return 'the focus does not go back to the house'; if (lit()) return 'the house stays lit after a click';
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); round(); if (!movesByKey()) return 'Tab is not noticed';
+        return !house().matches(':focus-visible') || lit() || 'no frame for the keyboard'; } // a headless page has no focus to frame
+        finally { tap(); }
     });
     await step('one frame: every village window fills the room between the two bars, both stay in use, Close in the bar shuts it', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const x = act => /** @type {HTMLElement} */ ($(`:is(#vdock,.topbar) [data-act="${act}"]`));

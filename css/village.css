@@ -30,9 +30,9 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vh.v1 img{width:calc(var(--cs)*1.24)}
 /* the global button:hover plate (dark gradient, border, shadow) must never paint behind a map piece */
 @media (hover:hover) and (pointer:fine){button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:hover:not(:disabled),button.vloc:hover:not(:disabled){background:none;border:0;box-shadow:none;color:inherit}}
-.vh:focus-visible img,.vloc:focus-visible img,.vgate:focus-visible .vgate-art,.vcamp:focus-visible .vcamp-art{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
+.vh:focus-visible:where(.by-key *) img,.vloc:focus-visible:where(.by-key *) img,.vgate:focus-visible:where(.by-key *) .vgate-art,.vcamp:focus-visible:where(.by-key *) .vcamp-art{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
 @media (hover:hover) and (pointer:fine){.vh:hover img,.vloc:hover img,.vgate:hover .vgate-art,.vcamp:not(.dim):hover .vcamp-art{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}}
-.vh:focus-visible,.vgate:focus-visible,.vcamp:focus-visible,.vloc:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
+.vh:focus-visible:where(.by-key *),.vgate:focus-visible:where(.by-key *),.vcamp:focus-visible:where(.by-key *),.vloc:focus-visible:where(.by-key *){outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
 .vgate-art,.vcamp-art,.vrumour-art{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;
  filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.12) rgba(2,5,11,.76));transition:filter .18s}
 .village:not(.vport) .vgate-art{left:50%;top:48%;transform:translate(-50%,-50%);width:calc(var(--cs)*1.74);height:auto}
@@ -50,17 +50,17 @@ body.bg-village{overflow:hidden;background:#060b13}
  filter:drop-shadow(0 calc(var(--cs)*.08) calc(var(--cs)*.14) rgba(2,5,12,.78));transition:filter .18s}
 .vloc.rumour .vrumour-art{left:50%;bottom:calc(var(--cs)*.06);transform:translateX(-50%);width:100%;height:94%;object-fit:contain;
  filter:saturate(.82) brightness(.9) drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.12) rgba(2,5,12,.75)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(164,196,232,.32))}
-.vloc.rumour:focus-visible .vrumour-art{filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}
+.vloc.rumour:focus-visible:where(.by-key *) .vrumour-art{filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}
 @media (hover:hover) and (pointer:fine){.vloc.rumour:hover .vrumour-art{filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}}
 .vcamp.dim{opacity:.52;cursor:default}
 .vws,.vplot{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .vws img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:center 50%;pointer-events:none;-webkit-user-drag:none;
  filter:drop-shadow(0 calc(var(--cs)*.08) calc(var(--cs)*.14) rgba(2,5,12,.78));transition:filter .18s}
 @media (hover:hover) and (pointer:fine){button.vws:hover:not(:disabled){background:none;border:0;box-shadow:none;color:inherit}}
-.vws:focus-visible img,.vws.sel img{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
+.vws:focus-visible:where(.by-key *) img,.vws.sel img{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
 @media (hover:hover) and (pointer:fine){.vws:hover img{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}}
 .vws.sel img{filter:drop-shadow(0 0 calc(var(--cs)*.16) rgba(255,215,106,.95)) brightness(1.1)}
-.vws:focus-visible,.vplot:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
+.vws:focus-visible:where(.by-key *),.vplot:focus-visible:where(.by-key *){outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
 .vws .vl{bottom:calc(var(--cs)*.1)}
 /* portrait: room for bigger plates; a worksite by the screen edge breaks its name in two lines instead of running off */
 .vport{--vl-min:9.5px;--vl-sub:9px}.vport .vws .vl{white-space:normal;width:min-content;text-align:center}.vport .vws .vl small{white-space:nowrap}
@@ -72,7 +72,7 @@ body.bg-village{overflow:hidden;background:#060b13}
  animation:vplot-pulse 1.8s ease-in-out infinite}
 .vplot span{font-family:Cinzel,serif;font-weight:700;font-size:calc(clamp(10px,var(--cs)*.2,15px)*var(--ts,1));letter-spacing:.06em;color:var(--light);
  text-shadow:0 1px 3px #000;background:rgba(14,13,12,.86);border-radius:3px;padding:3px 10px}
-.vplot:focus-visible{background:rgba(127,212,160,.22);border-color:#7fd4a0}
+.vplot:focus-visible:where(.by-key *){background:rgba(127,212,160,.22);border-color:#7fd4a0}
 @media (hover:hover) and (pointer:fine){.vplot:hover{background:rgba(127,212,160,.22);border-color:#7fd4a0}}
 @keyframes vplot-pulse{0%,100%{opacity:0}50%{opacity:1}}
 body.reduce-motion .vplot::before{animation:none;opacity:0}
@@ -87,7 +87,7 @@ body.reduce-motion .vplot{animation:none}
 .vl small.warn{color:var(--bad)}.vl small.rest{color:#c3c9d6}
 .vup{font-style:normal;color:var(--crest);margin-right:.3em;font-size:.8em;text-shadow:0 0 6px rgba(127,212,201,.6)}
 /* pointed at or chosen: warm with an amber line under it, like a chosen button and the labels in the scene (tagPlate) */
-:is(.vh,.vws,.vgate,.vcamp:not(.dim),.vloc):is(:active,:focus-visible,.sel) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
+:is(.vh,.vws,.vgate,.vcamp:not(.dim),.vloc):is(:active,:focus-visible:where(.by-key *),.sel) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
 @media (hover:hover) and (pointer:fine){:is(.vh,.vws,.vgate,.vcamp:not(.dim),.vloc):hover .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}}
 /* plates that would collide are slid apart by villageLabelsApart(); sideways the board stands right beside the gate */
 .village:not(.vport) .vh[data-a1="board"]{z-index:40}
@@ -295,6 +295,8 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .slot-info>.btn{flex:none}.si-next{color:var(--amber);font-size:calc(14px*var(--ts,1))}
 /* the others: the whole card is the button */
 .emb-roster{border-top:1px solid var(--bar-rule);padding-top:10px}
+/* everybody marches: nothing to list, so no line of its own above the one of the next step */
+.emb-roster:not(:has(.emb-list>*,>:not(.emb-list,.emb-drop-empty))){border-top:0;padding-top:0}
 .emb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(160px*var(--ts,1))),1fr));gap:6px}
 .emb-row{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .emb-row .portrait.pg-pt{width:46px;height:64px}.emb-meta{display:flex;align-items:center;gap:0 10px;flex-wrap:wrap}
@@ -677,7 +679,7 @@ body.reduce-motion .vdoes .vwk-fig{animation:none}
 .vport .vvisit .vl{white-space:normal;width:min-content;text-align:center}
 @media (pointer:coarse){ .vvisit .vl::after{content:'';position:absolute;inset:0 -8px -12px} }
 .visit-mark{color:var(--amber)}
-.vvisit:is(:active,:focus-visible) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
+.vvisit:is(:active,:focus-visible:where(.by-key *)) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
 @media (hover:hover) and (pointer:fine){.vvisit:hover .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}}
 @media (hover:hover) and (pointer:fine){.vvisit:hover svg{filter:drop-shadow(0 0 calc(var(--cs)*.09) rgba(255,216,142,.96))}}
 body.reduce-motion .visit-p{animation:none}
@@ -778,7 +780,7 @@ body.reduce-motion .vbreath{animation:none}
 .ros-list{display:flex;flex-direction:column;padding-right:2px}
 .ros-list .ros-sort{margin-bottom:4px}
 .ros-row{display:flex;align-items:center;gap:10px;padding:10px 8px;cursor:pointer}.ros-row+.ros-row{border-top:1px solid var(--bar-rule)}
-.ros-row:focus-visible{background:var(--cell-hi);outline:none}
+.ros-row:focus-visible:where(.by-key *){background:var(--cell-hi);outline:none}
 .ros-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .ros-txt b{color:#fff;font-family:Cinzel,serif;font-size:var(--fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ros-txt .small{color:var(--soft)}
@@ -838,12 +840,12 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .coach-split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;border-top:1px solid var(--bar-rule)}
 .coach-split :is(.ros-list,.ros-detail){overflow:visible;scrollbar-gutter:auto}
 .coach-split .ros-list{position:sticky;top:calc(53px - var(--mp));align-self:start;padding-bottom:4px}
-.coach-split .ros-detail{padding-right:0;animation:rosFade .18s ease-out}
+.coach-split .ros-detail{padding-right:0;padding-bottom:16px;animation:rosFade .18s ease-out}
 .coach .role-line{margin:0}.coach .foot-info .warn{cursor:default}
 @media (max-width:760px){
  .coach:not(.open) :is(.ros-detail,.foot),.coach.open .ros-list,.coach.open>:not(.win-head,.coach-split,.foot){display:none}
  .coach-split{grid-template-columns:minmax(0,1fr)}.coach.open .coach-split{border-top:0}
- .coach-split .ros-list{position:static;padding:0}.coach-split .ros-detail{padding:0 0 0 var(--mp);animation-name:rosSlide}
+ .coach-split .ros-list{position:static;padding:0}.coach-split .ros-detail{padding:0 0 16px var(--mp);animation-name:rosSlide}
 }
 .coach .foot .ph{display:none}
 @media (max-width:620px) and (orientation:portrait){ /* arrows, the way back and Recruit in one row at the foot */
@@ -932,6 +934,7 @@ body.reduce-motion .hp-skill{transition:none}
 .arch-hint{margin:6px 0 8px;color:var(--dim)}
 .arch-fights{display:flex;flex-direction:column;align-items:flex-start}
 .arch-fight{display:flex;align-items:center;gap:12px;align-self:stretch;min-height:52px;padding:6px 0;border-bottom:1px solid var(--bar-rule)}
+.arch-fight:last-child{border-bottom:0} /* the next heading has its own line */
 .arch-fight .ros-txt{flex:1;min-width:0}.arch-fight .ros-txt b{white-space:normal;line-height:1.25}.arch-fight.boss b{color:var(--gold2)}
 .arch-fight .btn{flex:none;min-width:44px;min-height:40px}
 .arch-fact{display:grid;grid-template-columns:calc(96px*var(--ts,1)) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--bar-rule);
@@ -969,15 +972,15 @@ body.reduce-motion .hp-skill{transition:none}
  border:1px solid rgba(201,164,92,.45);border-radius:50%;background:rgba(12,13,17,.86);color:var(--wc);opacity:.6;transition:opacity .4s}
 .way-b.btn::after{content:'';position:absolute;inset:-9px}.way-b.btn>*{flex:none;margin:0}.way-b .wm .bi{width:16px;height:16px}
 .way-b.btn.gone{border-color:var(--gold2);opacity:1}.way-b.btn.plain,.way-b.btn.camp{border-color:transparent;background:none;box-shadow:none}
-.way-b.btn[aria-pressed=true]:not(.camp){opacity:0}.way-b.btn.plain:focus-visible,.way-b.btn[aria-pressed=true]:focus-visible{opacity:1}
+.way-b.btn[aria-pressed=true]:not(.camp){opacity:0}.way-b.btn.plain:focus-visible:where(.by-key *),.way-b.btn[aria-pressed=true]:focus-visible:where(.by-key *){opacity:1}
 .way-b.btn.camp{width:52px;height:40px;margin:-22px 0 0 -26px}.way-b.btn[aria-pressed=true].camp{background:none;box-shadow:none}
 .way-camp{position:absolute;left:50%;top:calc(100% - 5px);transform:translateX(-50%);min-width:18px;padding:1px 5px;border-radius:2px;background:rgba(12,13,17,.86);
  color:var(--gold2);font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));line-height:1.2}
 .way-fell{position:absolute;top:-12px;right:-7px;color:var(--bad);font-style:normal;font-weight:700;font-size:calc(17px*var(--ts,1));text-shadow:0 0 3px #000,0 0 3px #000}
-.way-now{margin-bottom:16px;padding:10px 0 4px;border-bottom:1px solid var(--bar-rule)}.way-now .arch-top{align-items:center;margin-bottom:8px}
+.way-now{margin-bottom:6px;padding:10px 0 4px}.way-now .arch-top{align-items:center;margin-bottom:8px}
 .way-name{color:#fff;font-family:Cinzel,serif;font-size:var(--fs-h3)}
 .way-party{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px}.way-party>span{display:flex;flex-direction:column;gap:3px;min-width:0}
 .way-party b{overflow:hidden;font-size:var(--fs-meta);text-overflow:ellipsis}.way-party .small{color:var(--dim)}
 .way-hp{display:block;height:5px;background:#3a2624}.way-hp>i{display:block;height:100%;background:#c93a3a;transform-origin:0 50%}
-.way-ev{padding-top:8px}.way-ev p{margin:6px 0;line-height:1.45}.way-ev .arch-fight:last-child{border-bottom:0}
+.way-ev{padding-top:8px}.way-ev p{margin:6px 0;line-height:1.45}
 @media (max-width:620px){.way-party{grid-template-columns:repeat(2,minmax(0,1fr))}}
