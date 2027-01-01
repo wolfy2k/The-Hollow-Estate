@@ -629,12 +629,39 @@ body.reduce-motion .res .pop{animation:none}
 #dev-stats{position:fixed;left:6px;top:calc(104px + env(safe-area-inset-top,0px));z-index:169;margin:0;padding:4px 7px;pointer-events:none;
  max-width:calc(100vw - 12px);overflow:hidden;contain:content;background:rgba(4,7,12,.78);color:#bfe3c4;border-radius:4px;
  font:calc(10.5px*var(--ts,1))/1.35 ui-monospace,Menlo,Consolas,monospace;font-size:calc(10.5px*var(--ts,1));white-space:pre}
-.dev-bug-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bar-rule);font-size:var(--fs-micro)}
-.dev-bug-row span{flex:1;min-width:0;overflow-wrap:anywhere}.dev-bug-row b{display:block;color:var(--dim)}
-/* the bug window lies over everything, an open window of the game too; high on the screen, clear of a phone's keyboard */
-#dev-bug{position:fixed;inset:0;z-index:190;display:flex;align-items:flex-start;justify-content:center;padding:12vh 12px 12px;
+/* the bug log (js/dev-bugs.js) lies over everything, an open window of the game too; high on the screen, clear of a phone's keyboard */
+#dev-bug{position:fixed;inset:0;z-index:190;display:flex;align-items:flex-start;justify-content:center;padding:max(8px,6vh) 8px 8px;
  background:rgba(3,5,8,.55)}
-body #dev-bug .modal{max-width:440px;overflow:auto;height:auto;max-height:100%;border-radius:3px}
-#dev-bug textarea{margin:6px 0;resize:vertical;font-family:inherit;font-size:calc(16px*var(--ts,1));padding:8px}
+body #dev-bug .modal{display:flex;flex-direction:column;width:100%;max-width:540px;height:auto;max-height:100%;padding:0;overflow:hidden;
+ border-width:1px;border-radius:6px}
+#dev-bug .win-head{position:static;flex:none;flex-wrap:nowrap;gap:12px;margin:0;padding:8px 10px 8px 14px;border-bottom:1px solid var(--bar-rule)}
+#dev-bug .win-head .x-btn{margin:0}
+.bl-med{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold2);
+ border:1px solid var(--bar-line);background:radial-gradient(circle,rgba(201,164,92,.22),transparent 70%)}
+.bl-new{flex:none;margin:12px 14px 0;border:1px solid var(--bar-line);border-radius:6px;background:rgba(255,255,255,.025)}
+.bl-new:focus-within{box-shadow:0 0 0 3px rgba(201,164,92,.16)}
+#dev-bug .bl-new textarea{display:block;width:100%;box-sizing:border-box;margin:0;border:0;background:none;resize:none;outline:0;
+ padding:12px 14px 4px;color:var(--light);font-family:inherit;font-size:calc(17px*var(--ts,1))}
+.bl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px 8px 10px}
+.bl-meta .sp{flex:1}
+.bl-meta kbd{margin-left:8px;opacity:.6;font:calc(11px*var(--ts,1)) ui-monospace,Consolas,monospace}
+.bl-chip{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;padding:3px 9px;border-radius:999px;background:var(--cell);
+ color:var(--soft);font-size:var(--fs-micro)}
+.bl-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bl-chip .bi{width:13px;height:13px}
+.bl-h{flex:none;display:flex;justify-content:space-between;align-items:center;min-height:36px;margin:10px 14px 0 18px;color:var(--gold);
+ font-size:var(--fs-micro);letter-spacing:.1em;text-transform:uppercase}
+.bl-list{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:0 8px 8px}
+.bl-list li{display:flex;align-items:center;gap:12px;padding:6px 4px 6px 8px;border-top:1px solid var(--bar-rule)}
+.bl-list li.editing{background:var(--on)}
+.bl-words{flex:1;min-width:0;padding:4px 0;cursor:pointer;overflow-wrap:anywhere}
+.bl-words p{margin:0;color:var(--light);line-height:1.3}
+.bl-words small{color:var(--dim);font-size:var(--fs-micro)}.bl-words em{color:var(--good);font-style:normal}
+.bl-no{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--on);
+ color:var(--gold2);font-size:var(--fs-micro)}
+.bl-list li.sent p{color:var(--soft)}.bl-list li.sent .bl-no{background:var(--cell);color:var(--dim)}
+.bl-del{flex:none;min-width:40px}
+.bl-none{text-align:center;margin:14px}
+#dev-bug .dev-report{flex:none;width:auto;margin:0 14px 8px}
+#dev-bug .foot{position:static;flex:none;margin:0;padding:10px 12px 12px;border-top:1px solid var(--bar-rule)}
 .dev-report{width:100%;box-sizing:border-box;background:rgba(4,7,12,.6);color:inherit;border:1px solid var(--line);
  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(11px*var(--ts,1))}

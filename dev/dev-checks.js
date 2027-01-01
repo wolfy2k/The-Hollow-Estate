@@ -457,7 +457,7 @@
       return !$('#dev-bug') && !stageHeld; };
     const on = () => { DEVM.on = true; devMenuMount(); };
     const reload = async () => { closeModal(); G.gold = 1; save(); exitToTitle(); G = null; await devBugShow(devBugs().pop()); };
-    const done = () => { devBugClose(true); DEVM.on = false; devMenuMount(); localStorage.removeItem(DEVB_KEY); };
+    const done = () => { devBugClose(); DEVM.on = false; devMenuMount(); localStorage.removeItem(DEVB_KEY); };
     await step('dev bug: nothing of it without the Dev menu; in the village it is kept, and opens with the same window and values', async () => {
       localStorage.removeItem(DEVB_KEY); await toVillage({ freeze: '1' }); key('b'); if ($('#dev-bug-btn') || $('#dev-bug')) return 'there for a player';
       try { on(); G.gold = 1234; save(); villageModal('tavern'); const save0 = localStorage.getItem(SAVE_KEY);
@@ -468,16 +468,23 @@
         await reload(); return UI.screen === 'hub' && G.gold === 1234 && !!$('#modal-root [data-vh="tavern"]') || `screen ${UI.screen}, gold ${G.gold}`;
       } finally { done(); closeModal(); }
     });
-    await step('dev bug: All bugs keeps the words begun, deletes on the second tap, Hand over saves a file its text names', async () => {
+    await step('dev bug: one window: numbered list, rewording, Delete on the second tap, Hand over marks what it saved', async () => {
       const click = HTMLAnchorElement.prototype.click; let file = '';
+      const open = () => tap('#dev-bug-btn'), words = () => devBugs().map(b => b.no + ':' + b.text).join();
+      const row = (no, part) => `#dev-bug .bl-list li:nth-child(${devBugs().length + 1 - no}) ${part}`;
+      const hand = () => $('#dev-bug [data-act="devBugHand"]').textContent;
       try { await toVillage({ freeze: '1' }); on(); if (!write('one') || !write('two')) return 'not saved';
-        tap('#dev-bug-btn'); box().value = 'half'; tap('#dev-bug [data-act="devBugShowList"]'); if ($$('.dev-bug-row').length !== 2) return 'list';
-        key('Escape'); if (!box() || box().value !== 'half') return 'the words begun are gone';
-        tap('#dev-bug [data-act="devBugShowList"]'); tap('.dev-bug-row [data-act="devBugDel"]'); if (devBugs().length !== 2) return 'deleted at once';
-        tap('.dev-bug-row [data-act="devBugDel"]'); if (devBugs().length !== 1 || devBugs()[0].text !== 'two') return 'the wrong one went';
-        HTMLAnchorElement.prototype.click = function () { file = this.download; }; tap('#dev-bug [data-act="devBugHand"]'); await sleep(100);
-        if (!/^hollow-bugs-[\d-]+\.json$/.test(file)) return 'no file: ' + file;
-        tap('#dev-bug [data-a1="all"]'); tap('#dev-bug [data-a1="all"]'); return !devBugs().length || 'delete all';
+        open(); box().value = 'half'; box().dispatchEvent(new Event('input', { bubbles: true }));
+        if ($$('#dev-bug .bl-list li').length !== 2 || $('#dev-bug .bl-no').textContent !== '2') return 'newest not first';
+        tap(row(1, '.bl-words')); if (box().value !== 'one') return 'the words did not come to the field'; box().value = 'One'; key('Enter');
+        if (words() !== '1:One,2:two' || !$('#dev-bug') || box().value !== 'half') return 'reworded: ' + words() + ' / ' + (box() && box().value);
+        tap(row(1, '.bl-words')); key('Escape'); if (!$('#dev-bug') || box().value !== 'half') return 'Esc did not only leave the rewording';
+        HTMLAnchorElement.prototype.click = function () { file = this.download; };
+        if (!hand().includes('2 new')) return hand(); tap('#dev-bug [data-act="devBugHand"]'); await sleep(100);
+        if (!/^hollow-bugs-[\d-]+\.json$/.test(file) || !devBugs().every(b => b.sent) || !hand().includes('all 2')) return `file ${file}, ${hand()}`;
+        tap(row(2, '.bl-del')); if (devBugs().length !== 2) return 'deleted at once';
+        tap(row(2, '.bl-del')); if (words() !== '1:One') return 'wrong one went: ' + words();
+        tap('#dev-bug [data-a1="sent"]'); tap('#dev-bug [data-a1="sent"]'); return !devBugs().length && !!box() || 'handed over ones stay';
       } finally { HTMLAnchorElement.prototype.click = click; done(); }
     });
     await step('dev bug: on the road and in a fight the same place, run and foes come back', async () => {

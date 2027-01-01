@@ -120,11 +120,13 @@ The other tabs, by screen:
 - *Tools*: animation speed on expeditions, performance (stats on screen, copy report, start over, a test tone: `js/dev-stats.js`, `js/dev-sound.js`:
   `docs/SOUND.md`; how to read them: `docs/PERFORMANCE.md`), music, delete save, hide.
 
-**Bug reports** (`js/dev-bugs.js`), for whatever is noticed while playing: the **bug** button beside the pill (with the count), or **B**, opens a window
-with one text field and the game waits (`stageHeld`, `js/scene-fx.js`); Enter or Save keeps it (Shift+Enter: a new line), Esc leaves. A bug holds the
-words, date, screen and open window, screen size, settings, game version, the campaign and run in words, and the state itself. They live in
-localStorage `hollow-dev-bugs`, never in the save. *All bugs* (in that window) lists them: delete one or all (the second tap does it), and **Hand over**
-saves a JSON file with the states to the downloads and copies a readable block per bug that names the file, to paste into a chat.
+**Bug reports** (`js/dev-bugs.js`), for whatever is noticed while playing: the **bug** button beside the pill (with the count of bugs not handed over
+yet), or **B**, opens the one window, *Bug log*, and the game waits (`stageHeld`, `js/scene-fx.js`). On top the field: Enter or Save keeps the bug and
+goes back to the game (Shift+Enter: a new line; Esc leaves). A bug holds its number, the words, date, screen and open window, screen size, settings,
+game version, the campaign and run in words, and the state itself. They live in localStorage `hollow-dev-bugs`, never in the save. Below the field the
+saved ones, newest first: a tap on the words rewords them, the bin deletes (second tap). **Hand over** saves a JSON file with the states of the bugs
+not handed over yet (all, if none is new) to the downloads, copies a readable block per bug that names the file, to paste into a chat, and marks them;
+*Clear handed over* removes the marked ones. No screenshot is taken (the canvas cannot be read from `file://`): the picture comes from reopening.
 **Opening a bug** (for whoever got the text or the file): `npm run shot -- --bug=<file.json>#<n>` prints the bugs and the facts of number n and writes
 `.tmp/shot-bug.webp`: that moment, on a screen of the same size, with the same settings and language. It is `?fixture=bug` with the report put in
 `window.__devBug`; add `--eval="<js>"` to look further. What comes back is what closing and reopening the game would give: in a fight the start of that turn

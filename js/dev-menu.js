@@ -189,7 +189,7 @@ function devWipeSave(){ confirmModal('DEV: delete the saved campaign and go back
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); localStorage.removeItem(DEVL_KEY);
  G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); },'Delete it'); }
 function devShow(){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(e){} }
-function devHide(){ dstatOn(false); devBugClose(true); try{ localStorage.removeItem(DEVM_KEY); }catch(e){}
+function devHide(){ dstatOn(false); devBugClose(); try{ localStorage.removeItem(DEVM_KEY); }catch(e){}
  DEVM.on=false; DEVM.open=false; devMenuMount();
  toast('Dev menu hidden · bring it back with three taps on the title'); }
 /** Hear one theme wherever you are ('' = the music of the place again). */

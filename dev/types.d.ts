@@ -260,7 +260,7 @@ interface Expedition {
 
 /** A bug reported in the Dev menu with the moment it was seen (js/dev-bugs.js); localStorage, never the save. */
 interface DevBug {
-  id: string; at: string; text: string; screen: string; where: string; version: string; lang: string;
+  id: string; /** the number it is called by */ no: number; /** handed over already */ sent?: boolean; at: string; text: string; screen: string; where: string; version: string; lang: string;
   /** the saved state is the last safe point before the moment (a fight: the start of that turn) */ safe: boolean;
   view: { w: number; h: number; dpr: number; touch: boolean };
   /** the campaign and the run in words, as they were at the moment */ facts: string[];

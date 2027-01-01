@@ -5,7 +5,7 @@
      npm run shot                              -> 2x2 Village contact sheet (.tmp/shot-village.webp)
      npm run shot -- village                   -> same 2x2 Village contact sheet
      npm run shot -- sprites                   -> dark-backdrop cutout sheet of all assets/v-*.webp (.tmp/shot-sprites.webp)
-     npm run shot -- --bug=<file.json>[#n]     -> the moment bug n (default 1) of the Dev menu's handed over bugs was reported, on a screen
+     npm run shot -- --bug=<file.json>[#n]     -> the moment bug n (none: the first) of the Dev menu's handed over bugs was reported, on a screen
                                                  of the same size and with the same settings (.tmp/shot-bug.webp)
      npm run shot -- "?fixture=village&best=5&scroll=far" [--size=1280x800] [--max=1024] [--out=.tmp/shot.webp]
      [--eval="<js>"]: an expression run (and awaited) in the page once the fixture is ready, just before the capture,
@@ -31,14 +31,14 @@ const targetArg = args.find(a => !a.startsWith('--')) || 'village';
 const [defW, defH] = opt('size', '1280x800').split('x').map(Number);
 const maxW = Number(opt('max', '1280')) || 1280;
 
-/** --bug=<file>#<n>: one report of the file the Dev menu saves (js/dev-bugs.js); n = its number in the list, or its id. */
+/** --bug=<file>#<n>: one report of the file the Dev menu saves (js/dev-bugs.js); n = the number it is called by (none: the first in the file). */
 function readBug(arg) {
-  const [, file, which = '1'] = arg.match(/^(.*?)(?:#(\w+))?$/);
+  const [, file, which] = arg.match(/^(.*?)(?:#(\w+))?$/);
   let bugs;
   try { bugs = JSON.parse(readFileSync(file, 'utf8')).bugs; } catch (e) { console.log('SHOT ERROR cannot read ' + file + ': ' + e.message); process.exit(2); }
-  const bug = bugs?.find((b, i) => String(i + 1) === which || b.id === which);
-  if (!bug) { console.log(`SHOT ERROR no bug ${which} in ${file} (it holds ${bugs?.length || 0})`); process.exit(2); }
-  bugs.forEach((b, i) => console.log(`${b === bug ? '>' : ' '} ${i + 1}. ${b.where}: ${b.text.replace(/\s+/g, ' ')}`));
+  const bug = which ? bugs?.find(b => String(b.no) === which || b.id === which) : bugs?.[0];
+  if (!bug) { console.log(`SHOT ERROR no bug ${which || ''} in ${file} (it holds ${bugs?.length || 0})`); process.exit(2); }
+  bugs.forEach(b => console.log(`${b === bug ? '>' : ' '} ${b.no}. ${b.where}: ${b.text.replace(/\s+/g, ' ')}`));
   console.log(['', ...bug.facts].join('\n  '));
   return bug;
 }

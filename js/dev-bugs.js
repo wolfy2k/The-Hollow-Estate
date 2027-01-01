@@ -1,16 +1,17 @@
 /* The Hollow Estate · js/dev-bugs.js
    Dev menu, bug reports: with the menu on, the bug button (or B) opens a small window, the game waits, and the remark is kept together
-   with the exact state of the game (localStorage DEVB_KEY, never the save). "All bugs" lists them; Hand over saves a JSON file with
-   the states and copies a text for a chat that names it; `npm run shot -- --bug=<file>#<n>` opens a state again (docs/DEV-HARNESS.md).
+   with the exact state of the game (localStorage DEVB_KEY, never the save). The same window lists them; Hand over saves a JSON file
+   with the states and copies a text for a chat that names it; `npm run shot -- --bug=<file>#<n>` opens a state again (docs/DEV-HARNESS.md).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html (after js/dev-menu.js, before js/dev-stage.js, which builds the menu). */
 'use strict';
 const DEVB_KEY='hollow-dev-bugs';
-/** The open window: the report captured when it opened, its element, where the focus was; list = "All bugs" is shown, draft = the words
-    typed so far, ask = the Delete that waits for its second tap (a bug's id or 'all'), copy = text the browser would not copy. */
-let DEVB=/** @type {{bug:DevBug,el:HTMLElement,focus:any,list:boolean,draft:string,ask:string,copy:string}|null} */(null);
+/** The open window: the moment captured when it opened, its element, where the focus was; draft = the words of the new bug, edit = the
+    saved bug being reworded (its id, words), ask = the Delete that waits for its second tap, copy = text the browser would not copy. */
+let DEVB=/** @type {{bug:DevBug,el:HTMLElement,focus:any,draft:string,edit:string,words:string,ask:string,copy:string}|null} */(null);
 /** @returns {DevBug[]} */
-function devBugs(){ try{ const l=JSON.parse(localStorage.getItem(DEVB_KEY)||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
+function devBugs(){ try{ const l=JSON.parse(localStorage.getItem(DEVB_KEY)||'[]'); if(!Array.isArray(l))return [];
+  l.forEach((b,i)=>{ b.no=b.no||i+1; }); return l; }catch(e){ return []; } }
 /** False = the browser has no room. */
 function devBugsPut(l){ try{ localStorage.setItem(DEVB_KEY,JSON.stringify(l)); return true; }catch(e){ return false; } }
 const devBugStamp=(d=new Date())=>{ const p=n=>String(n).padStart(2,'0');
@@ -73,66 +74,97 @@ function devBugFacts(){ if(!G)return [];
 function devBugTake(){ const scr=replaying()?'replay':devScreen(),win=devBugWin(scr),panel=devBugPanel(),c=devBugCampaign();
  const C=EXP&&EXP.combat,when=gameBuilt();
  return {id:'b'+Date.now().toString(36)+FRI(0,46655).toString(36),at:devBugStamp(),text:'',screen:scr,where:devBugWhere(scr,win,panel),
-  version:gameVersion()+(when?` (${when})`:''),safe:c.safe,lang:LANG,
+  no:0,version:gameVersion()+(when?` (${when})`:''),safe:c.safe,lang:LANG,
   view:{w:innerWidth,h:innerHeight,dpr:devicePixelRatio,touch:matchMedia('(pointer:coarse)').matches},facts:devBugFacts(),
   state:{save:c.save,ui:devBugUI(),settings:{...settings(),muted},win,panel,skill:C&&C.selSkill!=null?C.selSkill:null}}; }
-/* ---------- the window ---------- */
+/* ---------- the window: the words on top, the saved bugs below, Hand over at the foot ---------- */
 function devBugOpen(){ if(DEVB||!DEVM.on)return;
  const bug=devBugTake(),el=document.createElement('div'),focus=document.activeElement; el.id='dev-bug';
  if(replayMini())replayDrop(); // the small replay takes every press outside it: it would eat the spaces typed here
- DEVB={bug,el,focus,list:false,draft:'',ask:'',copy:''}; document.body.appendChild(el); stageHeld=true; devBugDraw(); }
-const devBugBox=(title,body,foot)=>`<div class="modal" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1">${
- uiHead(title,{x:'devBugClose'})}${body}${foot?uiFoot(foot):''}</div>`;
-function devBugForm(l){ return devBugBox('Report bug',`<p class="dev-info">${esc(DEVB.bug.where)}</p>
-  <textarea class="dev-report" rows="4" aria-label="What is wrong?" placeholder="What is wrong?"></textarea>`,
- [{label:`All bugs · ${l.length}`,act:'devBugShowList',disabled:!l.length},{label:'Save',act:'devBugKeep',tone:'primary'}]); }
-function devBugList(l){ const sure=(id,label)=>DEVB.ask===String(id)?'Sure?':label;
- const rows=l.map((b,i)=>`<div class="dev-bug-row"><span><b>${i+1}. ${esc(b.where)}</b>${esc(b.text)}</span>${
-  uiBtn({label:sure(b.id,'Delete'),act:'devBugDel',a1:b.id,size:'chip',tone:'danger'})}</div>`).join('');
- return devBugBox(`All bugs · ${l.length}`,(rows||'<p class="dev-info">None left.</p>')
-   +(DEVB.copy&&`<textarea class="dev-report" readonly rows="8">${esc(DEVB.copy)}</textarea>`),
-  l.length&&[{label:sure('all','Delete all'),act:'devBugDel',a1:'all',tone:'danger'},
-   {label:'Hand over',act:'devBugHand',tone:'primary'}]); }
-function devBugDraw(){ const B=DEVB,l=devBugs(); B.el.innerHTML=B.list?devBugList(l):devBugForm(l);
- const box=B.el.querySelector('textarea'); if(!B.list){ box.value=B.draft; box.focus(); }
+ DEVB={bug,el,focus,draft:'',edit:'',words:'',ask:'',copy:''};
+ el.addEventListener('input',e=>{ const v=/** @type {HTMLTextAreaElement} */(e.target).value;
+  if(DEVB.edit)DEVB.words=v; else DEVB.draft=v; });
+ document.body.appendChild(el); stageHeld=true; devBugDraw(true); }
+/** When a bug was saved, as short as can be: the time today, else the day too. */
+function devBugWhen(at){ const [day,time]=at.split(' '),on=t=>devBugStamp(new Date(t)).split(' ')[0];
+ return day===on(Date.now())?time:day===on(Date.now()-864e5)?'yesterday '+time:day.slice(5)+' '+time; }
+const devBugChip=(icon,text)=>`<span class="bl-chip">${barIcon(icon)}<span>${text}</span></span>`;
+/** The field with what is known about the moment (or which saved bug is being reworded). */
+function devBugField(l){ const old=l.find(b=>b.id===DEVB.edit),week=DEVB.bug.state.save&&DEVB.bug.state.save.week;
+ return `<div class="bl-new"><textarea rows="2" aria-label="What is wrong?" placeholder="What is wrong?"></textarea>
+  <div class="bl-meta">${old?devBugChip('tip',`Editing bug ${old.no} · Esc leaves it`)
+   :devBugChip('door',esc(DEVB.bug.where))+(week?devBugChip('moon','Week '+week):'')}<span class="sp"></span>${
+   uiBtn({label:(old?'Update':'Save')+kbd('<kbd>Enter</kbd>',''),act:'devBugKeep',tone:'primary',size:'chip'})}</div></div>`; }
+function devBugRow(b){ const ask=DEVB.ask===b.id;
+ return `<li class="${b.sent?'sent':''}${DEVB.edit===b.id?' editing':''}"><b class="bl-no">${b.no}</b>
+  <div class="bl-words" role="button" tabindex="0" data-act="devBugEdit" data-a1="${b.id}" title="Edit the words"><p>${esc(b.text)}</p>
+   <small>${esc(b.where)} · ${devBugWhen(b.at)}${b.sent?' · <em>handed over</em>':''}</small></div>${
+  uiBtn({label:ask?'Delete?':barIcon('trash'),act:'devBugDel',a1:b.id,flat:!ask,tone:ask?'danger':'quiet',size:'chip',cls:'bl-del',
+   aria:`Delete bug ${b.no}`})}</li>`; }
+/** The saved bugs, newest first. */
+function devBugListHTML(l){ if(!l.length)return '<p class="dev-info bl-none">No bugs saved yet.</p>';
+ const clear=l.some(b=>b.sent)?uiBtn({label:DEVB.ask==='sent'?'Sure?':'Clear handed over',act:'devBugDel',a1:'sent',size:'chip',flat:true,
+  tone:DEVB.ask==='sent'?'danger':'quiet'}):'';
+ return `<div class="bl-h"><span>Saved · ${l.length}</span>${clear}</div>
+  <ul class="bl-list">${[...l].reverse().map(devBugRow).join('')}</ul>`; }
+function devBugHTML(){ const l=devBugs(),n=l.filter(b=>!b.sent).length;
+ const label=n?`Hand over ${n} new ${n===1?'bug':'bugs'}`:`Hand over all ${l.length} again`;
+ return `<div class="modal bl" role="dialog" aria-modal="true" aria-label="Bug log" tabindex="-1">
+  <header class="win-head"><span class="bl-med">${barIcon('bug')}</span><h2>Bug log</h2>${uiX('devBugClose')}</header>
+  ${devBugField(l)}${devBugListHTML(l)}${DEVB.copy&&`<textarea class="dev-report" readonly rows="5">${esc(DEVB.copy)}</textarea>`}
+  ${l.length?uiFoot([{label,act:'devBugHand',tone:'primary'}]):''}</div>`; }
+/** Draw the window anew; the words typed and the place in the list stay. toField: the cursor goes to the field (a phone's keyboard
+ *  comes up with it, so not after a Delete). */
+function devBugDraw(toField){ const B=DEVB,list=B.el.querySelector('.bl-list'),top=list?list.scrollTop:0;
+ B.el.innerHTML=devBugHTML(); if(B.el.querySelector('.bl-list'))B.el.querySelector('.bl-list').scrollTop=top;
+ const box=B.el.querySelector('textarea'); box.value=B.edit?B.words:B.draft;
+ if(toField){ box.focus(); box.setSelectionRange(box.value.length,box.value.length); }
  else /** @type {HTMLElement} */(B.el.querySelector('.modal')).focus(); }
-/** The cross and Esc. From the list back to a report already begun; else the window goes and the game runs on (force: always). */
-function devBugClose(force){ if(!DEVB)return;
- if(!force&&DEVB.list&&DEVB.draft.trim()){ DEVB.list=false; DEVB.ask=''; devBugDraw(); return; }
- const f=DEVB.focus; DEVB.el.remove(); DEVB=null; stageHeld=false;
+/** The window goes and the game runs on. */
+function devBugClose(){ if(!DEVB)return; const f=DEVB.focus; DEVB.el.remove(); DEVB=null; stageHeld=false;
  // never back onto the dev buttons: Space in a fight would press the bug again
  if(f&&f.isConnected&&f!==document.body&&!f.closest('#dev-root'))f.focus({preventScroll:true}); }
-function devBugKeep(){ if(!DEVB||DEVB.list)return; const box=DEVB.el.querySelector('textarea'),text=box.value.trim();
+/** Save: a new bug, and back to the game; or the new words of a saved one (it counts as not handed over again). */
+function devBugKeep(){ if(!DEVB)return; const box=DEVB.el.querySelector('textarea'),text=box.value.trim(),l=devBugs();
  if(!text){ box.focus(); return; }
- const l=[...devBugs(),{...DEVB.bug,text}];
- if(!devBugsPut(l)){ toast('DEV · no room: hand the bugs over, then delete them'); return; }
- devBugClose(true); devMenuMount(); toast(`DEV · bug ${l.length} kept`); }
-/* ---------- all bugs ---------- */
-function devBugShowList(){ if(!DEVB)return; DEVB.draft=DEVB.el.querySelector('textarea').value; DEVB.list=true; devBugDraw(); }
-/** The first tap asks (the button says "Sure?"), the second deletes. No window of the game is touched. */
-function devBugDel(id){ if(!DEVB)return; const key=String(id);
- if(DEVB.ask!==key){ DEVB.ask=key; devBugDraw(); return; }
- devBugsPut(key==='all'?[]:devBugs().filter(b=>b.id!==key)); DEVB.ask=''; devBugDraw(); devMenuMount(); }
+ const old=l.find(b=>b.id===DEVB.edit),no=old?old.no:l.reduce((a,b)=>Math.max(a,b.no),0)+1;
+ if(old){ old.text=text; delete old.sent; }else l.push({...DEVB.bug,no,text});
+ if(!devBugsPut(l)){ toast('DEV · no room: hand the bugs over, then clear them'); return; }
+ if(old){ devBugEditStop(); return; }
+ devBugClose(); devMenuMount(); toast(`DEV · bug ${no} saved`); }
+function devBugEdit(id){ if(!DEVB)return; const b=devBugs().find(x=>x.id===id); if(!b)return;
+ DEVB.edit=id; DEVB.words=b.text; DEVB.ask=''; devBugDraw(true); }
+function devBugEditStop(){ DEVB.edit=''; DEVB.words=''; devBugDraw(true); }
+/** The first tap asks, the second deletes: one bug by its id, or 'sent' = all handed over. No window of the game is touched. */
+function devBugDel(id){ if(!DEVB)return;
+ if(DEVB.ask!==id){ DEVB.ask=id; devBugDraw(); return; }
+ const l=devBugs().filter(b=>id==='sent'?!b.sent:b.id!==id); devBugsPut(l); DEVB.ask='';
+ if(!l.some(b=>b.id===DEVB.edit)){ DEVB.edit=''; DEVB.words=''; }
+ devBugDraw(); devMenuMount(); }
+/* ---------- handing over ---------- */
 /** One block per bug, for a chat. file: where their states are. */
-function devBugText(file,l=devBugs()){ const block=(b,i)=>{ const v=b.view,st=b.state.settings;
-  return [`Bug ${i+1} · ${b.at} · version ${b.version}`,`"${b.text}"`,`Screen: ${b.where}`,
+function devBugText(file,l=devBugs()){ const block=b=>{ const v=b.view,st=b.state.settings;
+  return [`Bug ${b.no} · ${b.at} · version ${b.version}`,`"${b.text}"`,`Screen: ${b.where}`,
    `View: ${v.w}×${v.h} ${v.w<v.h?'portrait':'landscape'}${v.touch?', touch':''}, text ×${st.text||1}, motion ${
     st.motion?'reduced':'on'}, narration ${st.narration===false?'off':'on'}, language ${b.lang}`,
    ...(b.safe?['Saved state: the last safe point (in a fight, the start of that turn); the lines below are the moment itself.']:[]),
    ...b.facts,...(b.state.win?['Window says: '+b.state.win.text]:[])].join('\n'); };
  return [`The Hollow Estate: ${l.length} bugs. States: ${file} (in Downloads). Open bug n: npm run shot -- --bug=<path>#<n>`,
   ...l.map(block)].join('\n\n'); }
-/** Hand over: the file with the states is saved and the text that names it is copied (shown, where the browser forbids that). */
-function devBugHand(){ const l=devBugs(),a=document.createElement('a'),d=new Date();
- const file=`hollow-bugs-${devBugStamp(d).replace(/[: ]/g,'-')}-${String(d.getSeconds()).padStart(2,'0')}.json`,text=devBugText(file,l);
+/** Hand over what is new (nothing new: everything): the file with the states is saved, the text that names it is copied (shown,
+ *  where the browser forbids that), and those bugs are marked. */
+function devBugHand(){ const l=devBugs(),fresh=l.filter(b=>!b.sent),send=fresh.length?fresh:l; if(!send.length)return;
+ const a=document.createElement('a'),d=new Date(),secs=String(d.getSeconds()).padStart(2,'0');
+ const file=`hollow-bugs-${devBugStamp(d).replace(/[: ]/g,'-')}-${secs}.json`,text=devBugText(file,send);
  const byHand=()=>{ if(DEVB){ DEVB.copy=text; devBugDraw(); } toast(`DEV · ${file} is in your downloads; copy the text yourself`); };
  const done=()=>toast(`DEV · ${file} is in your downloads, the text is copied: paste it into the chat`);
  if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,byHand); else byHand();
- a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'hollow-bugs',v:1,bugs:l},null,1)],{type:'application/json'}));
- a.download=file; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
-const devBugButton=()=>{ const n=devBugs().length;
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'hollow-bugs',v:1,bugs:send},null,1)],{type:'application/json'}));
+ a.download=file; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ send.forEach(b=>{ b.sent=true; }); devBugsPut(l); if(DEVB)devBugDraw(); }
+const devBugButton=()=>{ const n=devBugs().filter(b=>!b.sent).length;
  return uiBtn({label:barIcon('bug')+(n?`<b>${n}</b>`:''),act:'devBugOpen',size:'bar',round:true,id:'dev-bug-btn',
-  aria:'Report a bug',title:'Report a bug (B)'}); };
+  aria:'Bug log',title:'Bug log (B)'}); };
 /* ---------- a bug opened again ---------- */
 /** The window of a bug, opened again where the game can do it (a question or a story card cannot: its words are in the report). */
 function devBugReopen(w){ if(!w||!w.kind||$('#modal-root [data-vh="victory"],#modal-root [data-vh="seal"]'))return;
@@ -146,7 +178,7 @@ function devBugReopen(w){ if(!w||!w.kind||$('#modal-root [data-vh="victory"],#mo
  *  @param {DevBug} n */
 async function devBugShow(n){ const S=JSON.parse(JSON.stringify(n.state));
  const until=async ok=>{ for(let i=0;i<300&&!ok();i++)await new Promise(r=>setTimeout(r,50)); };
- devBugClose(true); closeModal(); stageCut(); resetSceneAfterRun(); G=null; EXP=null; UI.screen='title';
+ devBugClose(); closeModal(); stageCut(); resetSceneAfterRun(); G=null; EXP=null; UI.screen='title';
  window._set=S.settings; muted=!!S.settings.muted; localStorage.setItem('hollow-estate-settings',JSON.stringify(S.settings));
  applySettings();
  if(!S.save){ render(); return; }
@@ -161,10 +193,11 @@ async function devBugShow(n){ const S=JSON.parse(JSON.stringify(n.state));
 /* While the window is open every key is its own (the game below must not hear them); otherwise B opens it. */
 window.addEventListener('keydown',e=>{ const t=/** @type {HTMLElement} */(e.target);
  if(DEVB){ e.stopImmediatePropagation();
-  if(e.key==='Escape'){ e.preventDefault(); devBugClose(); }
-  else if(e.key==='Enter'&&!e.shiftKey&&t.tagName==='TEXTAREA'&&!DEVB.list){ e.preventDefault(); devBugKeep(); }
+  if(e.key==='Escape'){ e.preventDefault(); if(DEVB.edit)devBugEditStop(); else devBugClose(); }
+  else if(e.key==='Enter'&&!e.shiftKey&&t.tagName==='TEXTAREA'){ e.preventDefault(); devBugKeep(); }
+  else if((e.key==='Enter'||e.key===' ')&&t.matches('[role="button"]')){ e.preventDefault(); t.click(); }
   return; }
  if(!DEVM.on||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.key.toLowerCase()!=='b')return;
  if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||''))return;
  e.preventDefault(); devBugOpen(); },true);
-registerFns({devBugOpen,devBugClose,devBugKeep,devBugShowList,devBugDel,devBugHand});
+registerFns({devBugOpen,devBugClose,devBugKeep,devBugEdit,devBugDel,devBugHand});
