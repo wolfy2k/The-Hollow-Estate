@@ -38,8 +38,12 @@
   Object.assign(W, {
     setTimeout: (f, ms, ...a) => add(f, ms, a, false), setInterval: (f, ms, ...a) => add(f, ms, a, true), clearTimeout: drop, clearInterval: drop,
     requestAnimationFrame: f => real.raf(ts => { begin(ts); f(at); }),
-    /** For a test that measures real work: a clock that never stands still and runs as fast as the wall's; false = back to the tests' own. */
-    __clockReal: on => { at = now(); frame = real.now(); over = 0; CAP = on ? 1e9 : 34; rate = on ? 1 : RATE; } });
+    /** For a test that measures real work: a clock that never stands still and runs as fast as the wall's; false = back to the tests' own.
+     *  The time of the animations too: tools/smoke.mjs speeds it up, with it the time stamps of the frames, and a frame of 650 ms was one of
+     *  2600 (js/dev-stats.js). */
+    __clockReal: on => { at = now(); frame = real.now(); over = 0; CAP = on ? 1e9 : 34; rate = on ? 1 : RATE;
+      if (on) Object.defineProperty(document.timeline, 'currentTime', { configurable: true, get: () => at });
+      else delete /** @type {any} */ (document.timeline).currentTime; } });
   // when a tap was made, by this clock (js/core.js tapRepeat)
   const made = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get;
   Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get() { return at + Math.min(CAP, (made.call(this) - frame) * rate); } });

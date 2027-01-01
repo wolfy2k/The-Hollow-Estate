@@ -7,10 +7,11 @@
      --warm=ms wait after the fixture is ready (figures are drawn at idle moments for ~10 s on a throttled CPU)
      --soft    --disable-gpu, for the software-raster comparison */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { endBrowser } from './browser.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -39,7 +40,7 @@ const chrome = spawn(exe, [`--window-size=${W + 16},${H + 120}`, ...(soft ? ['--
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
   '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const done = code => { try { chrome.kill(); } catch {} setTimeout(() => { try { rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(code); }, 300); };
+const done = code => { endBrowser(chrome, prof).then(() => process.exit(code)); };
 const stat = a => { if (!a || !a.length) return '-'; const s = [...a].sort((x, y) => x - y);
   return `avg ${(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)}  p95 ${s[Math.floor(s.length * .95)].toFixed(2)}  max ${s[s.length - 1].toFixed(1)}`; };
 

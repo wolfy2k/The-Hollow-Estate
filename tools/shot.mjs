@@ -9,10 +9,11 @@
      [--eval="<js>"]: an expression run (and awaited) in the page once the fixture is ready, just before the capture,
      e.g. start a walk and wait: --eval="(async()=>{scene().speed=1;moveToRoom(EXP.map.adj[EXP.room][0]);await gsleep(2500)})()" */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { endBrowser } from './browser.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const candidates = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
@@ -48,8 +49,7 @@ const chrome = spawn(exe, ['--headless=new', '--disable-gpu', '--hide-scrollbars
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const done = (code, msg) => {
   if (msg) console.log(msg);
-  try { chrome.kill(); } catch {}
-  setTimeout(() => { try { rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(code); }, 200);
+  endBrowser(chrome, prof).then(() => process.exit(code));
 };
 
 (async () => {

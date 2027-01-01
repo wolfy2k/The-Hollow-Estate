@@ -40,6 +40,10 @@
     await sleep(0); // a last look, after every timer that is due by now: the clock may have jumped past the end between two of them
     try { return !!fn(); } catch (e) { return false; }
   }
+  /** Wait for something the game works for in its pauses (scene-ahead.js), like a new ground, by doing that work now. Waiting for the pauses
+   *  takes seconds of real work, and the clock of the tests (dev-clock.js) runs four times as fast: it was over before the work was. */
+  async function waitWork(fn, ms = 60000) { const t0 = +new Date(); // `new Date` is not on the clock of the tests
+    while (!fn()) { if (+new Date() - t0 > ms) return false; if (!AHEAD.q.length || !aheadStep(30)) await sleep(10); } return true; }
   const nums = s => (s || '').split(',').filter(x => x !== '').map(Number);
 
   /** @type {any} */
@@ -52,7 +56,7 @@
     for (let i = 1; i <= 8; i++) { const now = pts(from + (to - from) * i / 8); now.forEach(p => point('pointermove', p)); touch('touchmove', now); }
     const end = pts(to); point('pointerup', end[0]); touch('touchend', [end[1]]); point('pointerup', end[1]); touch('touchend', []);
   };
-  const DEV = /** @type {any} */ (window.DEV = { q, reseed, pageErrors, sleep, waitFor, nums, pinch });
+  const DEV = /** @type {any} */ (window.DEV = { q, reseed, pageErrors, sleep, waitFor, waitWork, nums, pinch });
 
   window.addEventListener('load', () => {
     if (!q.has('pace')) QUAL.off = true; // tests and pictures always in full sharpness (?pace=1: as players get it)

@@ -1,5 +1,5 @@
 /* The Hollow Estate: what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
-   Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked. */
+   Figure press: with WebGL only (npm run smoke -- perf; npm run verify does), elsewhere that step passes unchecked. */
 'use strict';
 (function (DEV) {
   const { sleep, waitFor, toCombat } = DEV;
@@ -264,7 +264,7 @@
       const id = Object.keys(TUNE.works.sites).find(i => !worksBuildWhy(i)); if (!id) return 'nothing to build';
       villageBuildOn(true); villagePick(id); await drain(); const old = $('.vterrain'), key = _vTer.key; worksPlot(worksFreePlots()[0]);
       if (!villageJob()) return 'not built'; if ($('.vterrain') !== old || _vTer.key !== key) return 'the whole ground was painted at once';
-      if (!await waitFor(() => $('.vterrain') !== old, 8000)) return 'the new ground never came';
+      if (!await DEV.waitWork(() => $('.vterrain') !== old)) return 'the new ground never came';
       const fits = _vTer.key === villageTerrainKey(villageGeo()) && $('.vterrain') === _vTer.cv;
       return fits && $$('.vterrain').length === 1 || 'not the ground of this village'; });
     await step('a long road: only the ground in view is painted at once, in sheets of one size however many camps there are', async () => {
@@ -366,10 +366,13 @@
       // The report reads the browser's own frame times. By the tests' clock, four times as fast, 250 ms of work were a frame of 62: no stutter on a busy computer.
       wall(true); dstatOn(true); await sleep(700);
       const real = window.updateHUD; try { DSTAT_WORK.drawRain = () => 'a test'; /** @type {any} */ (window).drawRain = () => { const t = performance.now(); while (performance.now() < t + 250); took = performance.now() - t; };
-        dstatWrap('drawRain', DSTAT_WORK.drawRain); requestAnimationFrame(() => /** @type {any} */ (window).drawRain()); await sleep(900);
-        const text = dstatReport(), told = +(/ \| a test (\d+)/.exec(text) || [])[1]; if (!(Math.abs(told - took) < 20)) return `the slow frame of ${took.toFixed(0)} ms is not told: ` + text.slice(0, 900);
-        const slow = async () => { requestAnimationFrame(() => /** @type {any} */ (window).drawRain()); await sleep(600); };
-        dstatReset(); $('#hud-title').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await slow();
+        dstatWrap('drawRain', DSTAT_WORK.drawRain); requestAnimationFrame(() => /** @type {any} */ (window).drawRain());
+        // its books are closed by the next frame; on a busy computer that one has begun already, and the work stands under 'frame before'
+        const seen = () => waitFor(() => DSTAT.hits.some(h => [...h.notes, ...h.before].some(x => x[0] === 'a test')), 9000); await seen(); await sleep(600);
+        // the list of the worst, not the table above it, which counts stutters: 'a test 1'
+        const text = dstatReport(), told = +(/ a test (\d+)/.exec(text.slice(text.indexOf('WORST'))) || [])[1]; if (!(Math.abs(told - took) < 20)) return `the slow frame of ${took.toFixed(0)} ms is not told: ` + text.slice(0, 900);
+        const slow = async (first = () => {}) => { requestAnimationFrame(() => { first(); /** @type {any} */ (window).drawRain(); }); await sleep(600); };
+        dstatReset(); await slow(() => $('#hud-title').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await seen();
         if (!/depth \d+, \d\.\d s after #hud-title/.test(dstatReport())) return 'the touch before a stutter is not told: ' + dstatReport().slice(0, 900);
         dstatReset(); DEVM.open = true; await slow(); DEVM.open = false; if (DSTAT.hits.length) return 'the drawer of the dev menu counts as the game';
         if (!/fps/.test($('#dev-stats').textContent)) return 'nothing on screen'; if (!/\nSOUND: /.test(text) || !DSND.timer) return 'no word about the sound'; if (window.updateHUD === DSTAT.back.updateHUD) return 'not wrapped: ' + !!real;

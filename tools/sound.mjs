@@ -7,10 +7,11 @@
    Columns: LUFS (integrated loudness, gated), peak dBFS after the limiter, crest (peak over loudness), centre (Hz, how bright), side %.
    Targets: docs/SOUND.md. */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir, cpus } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { endBrowser } from './browser.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exe = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -59,7 +60,7 @@ const chrome = spawn(exe, ['--headless=new', '--no-sandbox', '--disable-gpu', '-
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
   '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const done = (code, msg) => { if (msg) console.log(msg); try { chrome.kill(); } catch {} setTimeout(() => { try { rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(code); }, 200); };
+const done = (code, msg) => { if (msg) console.log(msg); endBrowser(chrome, prof).then(() => process.exit(code)); };
 (async () => {
   let port, page; const t0 = Date.now();
   while (!port && Date.now() - t0 < 15000) { await sleep(100); try { port = readFileSync(join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }

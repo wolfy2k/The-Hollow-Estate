@@ -1801,7 +1801,8 @@
         const m = $$('#vworld > .vwk')[before]; if (!m.classList.contains('vclimb')) return 'he does not climb';
         if (!await waitFor(() => !m.classList.contains('vclimb'), 2500)) return 'he never gets up';
         if (!await waitFor(() => !m.isConnected && $$('#vworld > .vwk').length > before, 4000)) return 'he does not walk on';
-        await DEV.toVillage({ houses: '8', levels: '3' }); UI.vBox = null; _vAtFire.clear(); _vPage = null; render(); // the heroes have just come: the lanes are theirs
+        await DEV.toVillage({ houses: '8', levels: '3' }); UI.vBox = null; G.stats.expeditions = 1; _vAtFire.clear(); UI.vReturn = G.roster.slice(0, 2).map(h => h.id);
+        _vPage = null; render(); // the heroes have just come: the lanes are theirs
         if (!$('.vfire-hero,.vwk.vhero')) return 'no heroes at the fire'; if (!$('#vworld > .vdoes .vtoil-arm') || $('.vdo-sweep')) return 'nobody at work while the heroes come in, or in their way';
         if (_vWalkN > villageWalkMax()) return 'too many people while the heroes come in: ' + _vWalkN;
         await DEV.toVillage({ houses: '8', levels: '3', mood: 'death' });
@@ -1819,7 +1820,7 @@
       villagePlanList(); if (!UI.vTray || !bar()) return 'the list'; villagePlanList(); if (UI.vTray || !bar()) return 'the list put away'; render(); if (!bar()) return 'the bar after a render';
       UI.vSel = 'smith'; villageBarRefresh(); if (marked() !== 'smith') return 'not marked'; UI.vSel = null; renderVillage(); if (marked()) return 'still marked: ' + marked();
       const spot = vFirstSpot('tavern'); if (!spot || !villagePlace('tavern', spot[0], spot[1])) return 'no room to move a house'; _vAtFire.add(G.roster[0].id);
-      const old = $('.vterrain'); renderVillage(); if (!await waitFor(() => $('.vterrain') !== old, 8000)) return 'no new ground after a house moved';
+      const old = $('.vterrain'); renderVillage(); if (!await DEV.waitWork(() => $('.vterrain') !== old)) return 'no new ground after a house moved';
       if (!people().length || !people().every(e => e.classList.contains('vcame'))) return 'nobody after a house moved'; if (!$('.vfire-hero') || !_vFireHeld) return 'the hero at the fire did not wait';
       vGhost(1, 1, true, vHouseImg('smith'), [2, 2]); villageBuild(); if (!$('#vghost').hidden || $('.vgrid') || page.classList.contains('vbuild') || !page.isConnected) return 'Build mode left something behind';
       return !_vFireHeld || 'the hero at the fire still waits'; });

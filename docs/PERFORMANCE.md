@@ -149,7 +149,7 @@ A new heavy function gets its name in `DSTAT_WORK`.
 ## What guards it
 - `npm run check` fails on an endless CSS animation of anything but `transform` / `opacity`, or one with a filter or blend mode (exception: `/* check-ok */`
   on the first line of the rule).
-- `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints (road, find, room, fight, idle village), what all canvases weigh, and that nothing comes on stage which was not lined up
+- `npm run smoke -- perf` (part of `npm run verify` for the files concerned) counts what a frame paints (road, find, room, fight, idle village), what all canvases weigh, and that nothing comes on stage which was not lined up
   ahead (`AHEAD.missed`). The names of its steps say the rest: `grep "step('" dev/dev-perf.js`. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
   not fail it. Over budget: find the layer that lost its rest (its key changes each frame) before raising the number. `&cost=1` in a `?smoke=perf` URL logs the numbers.
 - A place lets go of the picture sheets the others need (`inkAhead`, `js/scene-ink.js`; the trees of `land.webp` in `stageAhead`): a new sheet of objects needs its place in that list, or it stays unpacked for good.

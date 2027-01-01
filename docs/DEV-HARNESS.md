@@ -1,6 +1,6 @@
 # Dev harness: smoke test, fixtures and headless screenshots
 
-Code: `dev/dev-clock.js` (the clock of the tests), `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.js`, `dev/dev-checks.js`, `dev/dev-compare.js`, `tools/smoke.mjs`, `tools/shot.mjs`.
+Code: `dev/dev-clock.js` (the clock of the tests), `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.js`, `dev/dev-checks.js`, `dev/dev-compare.js`, `tools/smoke.mjs`, `tools/shot.mjs`, `tools/browser.mjs` (what all tools with a hidden browser share).
 The other `dev/dev-*.js` hold the steps of one area each (road, people, wager, mine, summit, works, visits, archive, replay, skills, foes, perf ...).
 
 ## Verify (`npm run verify`): the default after an edit
@@ -10,11 +10,16 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=8&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
 - Targeted suite/step (one step ~3 s, a suite up to about a minute): `npm run smoke -- <filter>` (e.g. `village`, `visit`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
-- `npm run smoke -- perf --gl`: what a frame may cost (budgets: `docs/PERFORMANCE.md`), the pace keeper and, with the emulated GPU of `--gl`, the figure press.
+- `npm run smoke -- perf`: what a frame may cost (budgets: `docs/PERFORMANCE.md`), the pace keeper and, with WebGL, the figure press.
 - Flags: `npm run smoke -- <filter> --steps` runs the suite and then lists every step with its seconds (look here first when a suite gets slow; without a filter it runs everything); `--show` keeps a visible window open; `--speed=N` overrides `speed=8`, the most the game takes (`DEV_SPEED`, `js/core.js`).
 - `--slow=6` gives the page a sixth of the processor. A step that fails only then would fail now and then on a busy computer: run it so before trusting a new one.
-- A run fails when one step gets nowhere for two minutes (it names that step), or after 15 minutes in all; `--slow` stretches both.
-- Long suites run in parts side by side: `hub` + `combat` + `replay` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control; `legs` always runs with `--gl`), `ahead` + `frames` (both `--gl`) + `finds` (perf). Every part must set out by itself.
+- A run fails when one step gets nowhere for two minutes (it names that step), when its page does not answer for five, or after 15 minutes in all;
+  `--slow` stretches them. The message tells which: "the page answers, its step waits" is a fault of the step or the game, "did not answer" a busy computer.
+- At most four test browsers (`SLOTS`) run at once on a computer, whoever starts them: two chats that test at the same time take turns, a run says
+  how long it waited. Before that, two full runs froze each other for up to a minute and steps failed that were fine (2027-01-01).
+- WebGL runs on the graphics chip where there is one (Windows, Mac): emulated, one page took all 16 threads of a computer and `frames` 155 s
+  instead of 18. `--soft` emulates it all the same, as a cloud container does: try a new perf step with it too.
+- Long suites run in parts side by side: `hub` + `combat` + `replay` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control), `ahead` + `frames` + `finds` (perf); `legs`, `ahead` and `frames` always have WebGL (`--gl`). Every part must set out by itself.
 - Time runs up to four times as fast as on the wall (`--rate=4`, `dev/dev-clock.js`), but never more than 34 ms a frame, and Chrome draws frames as
   fast as it can: the game sees the frames of a busy computer, only sooner. CSS animations are sped up by as much through the DevTools protocol.
   `--show` runs at the pace of the wall. A page opened by hand with `?smoke=` does too.
@@ -28,6 +33,8 @@ With `?smoke=` time passes only while frames are drawn (`dev/dev-clock.js`): a b
 - Never measure how long code takes. Count what it does (calls, strokes, boxes) and hold that against a budget.
 - Look at a state that ends an animation with `waitFor`, not in the very moment the next thing starts: the two may be a frame apart.
 - A frame budget goes through `steady()` (`dev/dev-perf.js`): a cost of every frame is over it in three looks, a picture painted once is not.
+- What the game works for in its pauses (a new ground) takes as long as the computer needs, not the clock of the tests: `DEV.waitWork(() => ...)` does that
+  work at once and then looks.
 - To measure real work (the stats of the dev menu) call `__clockReal(true)` and `__clockReal(false)` in a `finally`: the clock then never stands still and runs as fast as the wall's, not up to four times as fast.
 - Test what the game says or does, not that a window opened: every fixture already proves that. A step that tries dozens of cases sets the state back instead of starting a new campaign for each (`setups`, `dev/dev-works.js`).
 - After changing a step, break the game on purpose once and see the step fail.

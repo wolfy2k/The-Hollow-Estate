@@ -12,7 +12,7 @@
    Output: one line per task, then "verify: OK" or the failing output. Exit 0 = pass. */
 import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 
@@ -50,6 +50,7 @@ const RULES = [
   [/^dev\/dev-visits\.js$/, ['visit']],
   [/^dev\/dev-replay\.js$/, ['replay']],
   [/^dev\/dev-perf\.js$/, ['perf']],
+  [/^tools\/browser\.mjs$/, ['perf', 'economy']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
   [/^js\/(data-prisons|scene-interior-prison|scene-freed)\.js$/, ['location', 'errand', 'village']],
   [/^js\/expedition-summary\.js$/, ['location', 'errand', 'village', 'exterior', 'mine', 'summit']],
@@ -122,12 +123,15 @@ if (flag('--full')) ALL.forEach(s => suites.add(s));
 const wanted = PARTS.filter(p => suites.has(p) || ALL.some(s => suites.has(s) && partsOf(s).includes(p)));
 
 const tasks = [];
-if (needTypes && !flag('--no-types')) tasks.push({ name: 'types', cmd: 'npx', argv: ['tsc', '-p', 'tsconfig.json'], shell: true });
+/** The installed TypeScript: of this checkout, or of the one a git worktree was made from (npx would fetch another version there). */
+const tsc = [ROOT, join(resolve(ROOT, git(['rev-parse', '--git-common-dir'])[0]), '..')].map(d => join(d, 'node_modules/typescript/bin/tsc')).find(existsSync);
+if (needTypes && !flag('--no-types')) tasks.push({ name: 'types', ...(tsc ? { cmd: process.execPath, argv: [tsc, '-p', 'tsconfig.json'] }
+  : { cmd: 'npx', argv: ['tsc', '-p', 'tsconfig.json'], shell: true }) });
 tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] }, { name: 'balance', cmd: process.execPath, argv: ['tools/balance.mjs'] });
 for (const part of wanted) tasks.push({ name: 'smoke ' + (!ALL.includes(part) ? ALL.find(s => partsOf(s).includes(part)) + ' ' : '') + part,
-  cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(part === 'ahead' || part === 'frames' ? ['--gl'] : [])], smoke: true });
+  cmd: process.execPath, argv: ['tools/smoke.mjs', part], smoke: true });
 if (['phone', 'road', 'visit', 'perf'].some(s => suites.has(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
 
 const rank = t => { const i = LONG.findIndex(n => t.name.endsWith(n)); return t.smoke ? (i < 0 ? LONG.length : i) : -1; };

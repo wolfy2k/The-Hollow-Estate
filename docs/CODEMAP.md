@@ -56,7 +56,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-figures.js (350) Map village figures: hand-inked gothic watercolor miniatures for villagers, hounds, and heroes. 3/4 side view facing right in a 38x56 box (feet at y 52).
 - js/village-stride.js (54) How the map village's little people move without costing a repaint: the breath of a figure (js/village-figures.js) is a layer over it, and its walk a strip of poses painted once from the …
 - js/village-fire.js (83) The fire outside the Road Gate, where the heroes gather.
-- js/village-life.js (245) Map village life: drifting mist, gentle nocturnal snowfall, and villagers & heroes (with the odd child or hound in tow, and warm lantern pools on the snow) strolling between doorways and …
+- js/village-life.js (249) Map village life: drifting mist, gentle nocturnal snowfall, and villagers & heroes (with the odd child or hound in tow, and warm lantern pools on the snow) strolling between doorways and …
 - js/village-horse.js (108) The draft horse that waits at the Stagecoach: standing, facing right, 120 x 104, its hooves at 96.
 - js/village-folk.js (66) Map village folk: your campaign, shown in the village.
 - js/village-toil.js (116) People at work in the map village (owner 2026-12-31: "more alive"): masons at the scaffolds of the wall, a man at the stakes of the Hamlet, somebody at the woodpile, at the kettle over the …
@@ -155,7 +155,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-shrines.js (221) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
 - js/scene-exterior-life.js (81) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and interior dust/fog.
 - js/scene-exterior-camp.js (308) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own clearing, patched shelter tents, stacked expedition gear, a harnessed draft horse hitched …
-- js/scene-camp-gather.js (122) The party comes to a camp fire and leaves it again.
+- js/scene-camp-gather.js (123) The party comes to a camp fire and leaves it again.
 - js/scene-errand.js (76) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the current layout and a progress value.
 - js/expedition-input.js (176) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (202) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
@@ -195,9 +195,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
 - dev/dev-archive.js (49) checks of the Archive (run inside smoke(); suite tag "economy").
 - dev/dev-checks.js (904) locations, quests, saves & responsive control regressions (run inside smoke()).
-- dev/dev-clock.js (48) the clock of the smoke suite.
+- dev/dev-clock.js (52) the clock of the smoke suite.
 - dev/dev-compare.js (135) differential canvas render test (?compare=drawBG,intDoorsDraw | all).
-- dev/dev-core.js (64) dev harness core (seeded RNG, error capture, async helpers, boot hook).
+- dev/dev-core.js (68) dev harness core (seeded RNG, error capture, async helpers, boot hook).
 - dev/dev-errand.js (173) errand regression checks (run inside smoke()).
 - dev/dev-fixtures.js (303) dev URL fixtures (?fixture=hub|village|embark|explore|combat|exterior|summary|curio|stash).
 - dev/dev-foes.js (170) checks of how foes think, the regions of the road and the big attacks announced by a shadow (js/combat-foes.js; run inside smoke(), suite tag "control" / "foes").
@@ -206,12 +206,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-mine.js (136) Drowned Mine regression checks (run inside smoke(); suite tag "mine").
 - dev/dev-motion.js (179) checks of how things move: what a foe's attack looks like, who stands where while a blow is told, the way to a new rank, on whose legs, how they turn, the walk from the fire (run inside …
 - dev/dev-people.js (163) checks of the people met on the road (js/expedition-people.js; run inside smoke(), suite "road" / "people").
-- dev/dev-perf.js (418) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
+- dev/dev-perf.js (421) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
 - dev/dev-replay.js (172) checks of recorded fights (run inside smoke(); suite tag "replay").
 - dev/dev-road.js (80) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (258) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
-- dev/dev-smoke.js (2020) scripted smoke suite (?smoke=1).
+- dev/dev-smoke.js (2021) scripted smoke suite (?smoke=1).
 - dev/dev-summit.js (291) Summit regression checks (run inside smoke(); suite tag "summit").
 - dev/dev-visits.js (295) checks of the village visits (run inside smoke(); suite tag "visit").
 - dev/dev-wager.js (51) checks of the wagers by the camp fire (js/expedition-wager.js; run inside smoke(), suite tag "road" / "wager").
@@ -225,4 +225,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (984) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:897 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:907 · A recorded fight on the page of its week (js/replay-mini.js):946 · The way of an expedition on the page of its week (js/village-archive-way.js):965
 
-Total JS: 28626 lines in 187 files.
+Total JS: 28631 lines in 187 files.
