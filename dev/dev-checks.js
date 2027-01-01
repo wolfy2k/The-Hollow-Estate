@@ -2,7 +2,7 @@
    Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling. */
 'use strict';
 (function (DEV) {
-  const { sleep, waitFor, pageErrors, toHub, prisonState, toExplore, toCombat, toExterior } = DEV;
+  const { sleep, waitFor, pageErrors, toHub, toVillage, prisonState, toExplore, toCombat, toExterior } = DEV;
 
   /** What is wrong with the summary of a rescue on the screen, or ''. */
   function rescueSummaryBad() {
@@ -445,6 +445,37 @@
     await step('corrupt save + corrupt backup falls back to null', async () => {
       localStorage.setItem(SAVE_KEY, '{not json'); localStorage.setItem(SAVE_KEY + '-backup', '{also bad');
       const g = load(); localStorage.clear(); return g === null || 'returned a game';
+    });
+    await noteChecks(step);
+  }
+
+  /** The Dev menu's notes (js/dev-notes.js): write one by its button, lose the page, open the note. */
+  async function noteChecks(step) {
+    const key = k => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    const write = text => { /** @type {HTMLElement} */ ($('#dev-note-btn')).click(); const box = /** @type {HTMLTextAreaElement} */ ($('#dev-note textarea'));
+      if (!box || !stageHeld) return false; box.value = text; box.focus(); key('Enter'); return !$('#dev-note') && !stageHeld; };
+    const on = () => { DEVM.on = true; devMenuMount(); };
+    const reload = async () => { closeModal(); G.gold = 1; save(); exitToTitle(); G = null; await devNoteShow(devNotes().pop()); };
+    const done = () => { devNoteClose(); DEVM.on = false; devMenuMount(); localStorage.removeItem(DEVN_KEY); };
+    await step('dev note: nothing of it without the Dev menu; in the village it is kept, and opens with the same window and values', async () => {
+      localStorage.removeItem(DEVN_KEY); await toVillage({ freeze: '1' }); key('n'); if ($('#dev-note-btn') || $('#dev-note')) return 'there for a player';
+      try { on(); G.gold = 1234; save(); villageModal('tavern'); const save0 = localStorage.getItem(SAVE_KEY);
+        key('n'); if (!$('#dev-note')) return 'N did not open it'; key('Escape'); if ($('#dev-note') || !$('#modal-root .modal')) return 'Escape closed the wrong window';
+        if (!write('the tavern looks odd')) return 'the window did not save';
+        if (!$('#modal-root [data-vh="tavern"]') || localStorage.getItem(SAVE_KEY) !== save0) return 'the game changed';
+        const n = devNotes()[0]; if (devNotes().length !== 1 || n.screen !== 'village' || !devNotesText().includes('"the tavern looks odd"')) return 'kept: ' + JSON.stringify(n && n.where);
+        await reload(); return UI.screen === 'hub' && G.gold === 1234 && !!$('#modal-root [data-vh="tavern"]') || `screen ${UI.screen}, gold ${G.gold}`;
+      } finally { done(); closeModal(); }
+    });
+    await step('dev note: on the road and in a fight the same place, run and foes come back', async () => {
+      const run = () => JSON.stringify([EXP.mode, EXP.room, EXP.depth, Math.round(EXP.torch), EXP.gold, EXP.prov, EXP.party]);
+      const fight = () => JSON.stringify([EXP.combat.round, EXP.combat.enemies.map(u => [u.key, u.hp]), unitByUid(EXP.combat.activeUid).name]);
+      try { await toExterior({ depth: '3' }); on(); EXP.torch = 61; save(); const was = run(); if (!write('road')) return 'no window on the road';
+        await reload(); if (!EXP || run() !== was) return `road: ${EXP && run()} / ${was}`;
+        await toCombat({}); on(); const foes = fight(); if (!write('fight')) return 'no window in the fight';
+        if (!devNotes().pop().facts.some(l => l.startsWith('Fight: round'))) return 'the fight is not told';
+        await reload(); return !!(EXP && EXP.combat) && fight() === foes || `fight: ${EXP && EXP.combat && fight()} / ${foes}`;
+      } finally { done(); }
     });
   }
 

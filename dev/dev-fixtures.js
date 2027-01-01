@@ -287,7 +287,14 @@
     await Promise.all(EXP.combat.enemies.map(killEnemy)); checkCombatEnd();
   }
 
-  const FIXTURES = { rescue: toRescue, curio: toCurio, stash: toStash, hub: toHub, village: toVillage, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
+  /** ?fixture=note: the moment a note of the Dev menu was taken (npm run shot -- --note=<file>#<n> puts it in window.__devNote).
+      Without one nothing is touched: every fixture replaces the campaign of the browser it runs in. */
+  async function toNote() {
+    const n = window.__devNote; if (!n) throw new Error('no note: open one with npm run shot -- --note=<file>#<n>');
+    localStorage.clear(); await devNoteShow(n); await waitFor(() => $$('img').every(im => im.complete), 2500); await sleep(600);
+  }
+
+  const FIXTURES = { note: toNote, rescue: toRescue, curio: toCurio, stash: toStash, hub: toHub, village: toVillage, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
   async function runFixture(name, p) {
     window.__fixtureReady = false;
     const f = FIXTURES[name];

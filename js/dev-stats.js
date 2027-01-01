@@ -140,12 +140,8 @@ function dstatReport(){ const D=DSTAT,sec=v=>(v/1000).toFixed(0),mem=/** @type {
  out.push('','MOST WORK | times | ms in all | longest');
  for(const [n,[c,ms,max]] of Object.entries(D.work).sort((a,b)=>b[1][1]-a[1][1]).slice(0,14))out.push(line(n,c,ms,max.toFixed(1)));
  return [...out,...dsndReport()].join('\n'); }
-/** Put the report on the clipboard; where the browser forbids that, show it to be copied by hand. */
-function dstatCopy(){ if(!DSTAT.on){ toast('DEV · turn the stats on first, then play a while'); return; } const s=dstatReport();
- const byHand=()=>modal(`<h2>Performance report</h2><textarea class="dev-report" readonly rows="12">${esc(s)}</textarea>
-  ${uiFoot([{label:'Close',act:'closeModal'}])}`);
- if(!navigator.clipboard){ byHand(); return; }
- navigator.clipboard.writeText(s).then(()=>toast('DEV · report copied, paste it anywhere'),byHand); }
+function dstatCopy(){ if(!DSTAT.on){ toast('DEV · turn the stats on first, then play a while'); return; }
+ devCopy('Performance report',dstatReport(),'DEV · report copied, paste it anywhere'); }
 Object.assign(DEV_ACTS,{stats:()=>{ dstatOn(!DSTAT.on); devMenuRender(); }, statsCopy:dstatCopy,
  statsNew:()=>{ dstatReset(); dsndReset(); toast('DEV · measuring from now on'); }});
 window.addEventListener('load',()=>{ try{ if(DEVM.on&&localStorage.getItem(DSTAT_KEY)==='1')dstatOn(true); }catch(e){} });

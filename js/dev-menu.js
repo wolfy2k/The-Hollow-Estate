@@ -188,8 +188,15 @@ function devSpeed(v){ scene().speed=v; devDone('animation speed ×'+v); }
 function devWipeSave(){ confirmModal('DEV: delete the saved campaign and go back to the title screen?',()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); localStorage.removeItem(DEVL_KEY);
  G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); },'Delete it'); }
+/** Text on the clipboard; where the browser forbids that, shown to be copied by hand. */
+function devCopy(title,s,done){
+ const byHand=()=>modal(`<h2>${title}</h2><textarea class="dev-report" readonly rows="12">${esc(s)}</textarea>
+  ${uiFoot([{label:'Close',act:'closeModal'}])}`);
+ if(!navigator.clipboard){ byHand(); return; }
+ navigator.clipboard.writeText(s).then(()=>toast(done),byHand); }
 function devShow(){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(e){} }
-function devHide(){ dstatOn(false); try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
+function devHide(){ dstatOn(false); devNoteClose(); try{ localStorage.removeItem(DEVM_KEY); }catch(e){}
+ DEVM.on=false; DEVM.open=false; devMenuMount();
  toast('Dev menu hidden · bring it back with three taps on the title'); }
 /** Hear one theme wherever you are ('' = the music of the place again). */
 const devMusic=k=>{ if(k==='win'||k==='warn')musicSting(k); else { MUS.force=k; delete MUS.at[k]; MUS.place=''; soundTick(); } };
@@ -211,7 +218,7 @@ const DEV_ACTS={
 function devIsOn(k){ if(/^lt\d$/.test(k))return UI.screen==='expedition'&&!!EXP&&torchBand()===+k[2];
  if(/^sp\d$/.test(k))return scene().speed===+k[2]; return k.startsWith('mus_')?(MUS.force||'')===k.slice(4):null; }
 const devChip=(label,key)=>uiBtn({label,act:'devDo',a1:key,size:'chip',pressed:devIsOn(key),
- tone:['lose','endBad','wipe'].includes(key)?'danger':''});
+ tone:['lose','endBad','wipe','notesClear'].includes(key)?'danger':''});
 /** A picture with a word under it: a place, a hero, a foe, somebody on the road. */
 function devTile({pic,label,act,a1,a2=null,on=false,fit=false}){
  const cls=`dev-tile${on?' picked':''}${fit?' whole':''}${pic.startsWith('pt-')?' face':''}`;
@@ -239,7 +246,8 @@ function devFightTab(){ return devSec('This fight',[['Win now','win'],['Kill one
 function devPartyTab(){ return devSec('Party',[['Heal & calm party','phealth'],['+2 of each provision','pack'],
   ['+250 gold carried','pgold']])
  +devLineupHTML(); }
-function devToolsTab(){ return (UI.screen==='expedition'?devSec('Animation speed',[['×1','sp1'],['×2','sp2'],['×4','sp4']]):'')
+function devToolsTab(){ return devNotesHTML()
+ +(UI.screen==='expedition'?devSec('Animation speed',[['×1','sp1'],['×2','sp2'],['×4','sp4']]):'')
  +devSec('Performance',DSTAT.on?[['Stats off','stats'],['Copy report','statsCopy'],['Start over','statsNew'],['Test tone','sndTone']]
   :[['Stats on screen','stats']])
  +devSec('Music',[['As the place','mus_'],...Object.keys(THEMES).map(k=>[k,'mus_'+k])])
@@ -274,8 +282,9 @@ function devMenuMount(){
  let root=$('#dev-root');
  if(!DEVM.on){ if(root)root.remove(); return; }
  if(!root){ root=document.createElement('div'); root.id='dev-root'; document.body.appendChild(root); }
- root.innerHTML=uiBtn({label:'Dev',act:'devToggle',size:'bar',round:true,id:'dev-fab',pressed:DEVM.open,cls:devKept()?'dev-testing':'',
-  aria:'Developer menu',title:'Developer menu (Ctrl+Shift+D)'})
+ root.innerHTML=`<div id="dev-fabs">${devNoteButton()}${
+  uiBtn({label:'Dev',act:'devToggle',size:'bar',round:true,id:'dev-fab',pressed:DEVM.open,cls:devKept()?'dev-testing':'',
+   aria:'Developer menu',title:'Developer menu (Ctrl+Shift+D)'})}</div>`
   +`<aside id="dev-panel" class="dev-panel" aria-label="Developer menu"${DEVM.open?'':' hidden'}></aside>`;
  devPlace(); devMenuRender(); }
 function devToggle(){ DEVM.open=!DEVM.open; devMenuMount(); }

@@ -5,6 +5,8 @@
      npm run shot                              -> 2x2 Village contact sheet (.tmp/shot-village.webp)
      npm run shot -- village                   -> same 2x2 Village contact sheet
      npm run shot -- sprites                   -> dark-backdrop cutout sheet of all assets/v-*.webp (.tmp/shot-sprites.webp)
+     npm run shot -- --note=<file.json>[#n]    -> the moment note n (default 1) of a Dev menu's saved notes was taken, on a screen
+                                                 of the same size and with the same settings (.tmp/shot-note.webp)
      npm run shot -- "?fixture=village&best=5&scroll=far" [--size=1280x800] [--max=1024] [--out=.tmp/shot.webp]
      [--eval="<js>"]: an expression run (and awaited) in the page once the fixture is ready, just before the capture,
      e.g. start a walk and wait: --eval="(async()=>{scene().speed=1;moveToRoom(EXP.map.adj[EXP.room][0]);await gsleep(2500)})()" */
@@ -29,6 +31,20 @@ const targetArg = args.find(a => !a.startsWith('--')) || 'village';
 const [defW, defH] = opt('size', '1280x800').split('x').map(Number);
 const maxW = Number(opt('max', '1280')) || 1280;
 
+/** --note=<file>#<n>: one note of the file the Dev menu saves (js/dev-notes.js); n = its number in the list, or its id. */
+function readNote(arg) {
+  const [, file, which = '1'] = arg.match(/^(.*?)(?:#(\w+))?$/);
+  let notes;
+  try { notes = JSON.parse(readFileSync(file, 'utf8')).notes; } catch (e) { console.log('SHOT ERROR cannot read ' + file + ': ' + e.message); process.exit(2); }
+  const note = notes?.find((n, i) => String(i + 1) === which || n.id === which);
+  if (!note) { console.log(`SHOT ERROR no note ${which} in ${file} (it holds ${notes?.length || 0})`); process.exit(2); }
+  notes.forEach((n, i) => console.log(`${n === note ? '>' : ' '} ${i + 1}. ${n.where}: ${n.text.replace(/\s+/g, ' ')}`));
+  console.log(['', ...note.facts].join('\n  '));
+  return note;
+}
+const noteArg = opt('note', '');
+const note = noteArg ? readNote(noteArg) : null;
+
 const PRESETS = {
   village: [
     { label: '1. Desktop · Village & Gate (1280x800)', w: 1280, h: 800, q: 'fixture=village&best=4&up=1&freeze=1' },
@@ -38,8 +54,9 @@ const PRESETS = {
   ]
 };
 const isSprites = targetArg === 'sprites';
-const panels = PRESETS[targetArg] || (isSprites ? [] : [{ label: targetArg, w: defW || 1280, h: defH || 800, q: targetArg.replace(/^\?/, '') }]);
-const outRel = opt('out', `.tmp/shot-${PRESETS[targetArg] || isSprites ? targetArg : 'single'}.webp`);
+const panels = note ? [{ label: 'note', w: note.view.w, h: note.view.h, touch: note.view.touch, q: 'fixture=note' }]
+  : PRESETS[targetArg] || (isSprites ? [] : [{ label: targetArg, w: defW || 1280, h: defH || 800, q: targetArg.replace(/^\?/, '') }]);
+const outRel = opt('out', `.tmp/shot-${note ? 'note' : PRESETS[targetArg] || isSprites ? targetArg : 'single'}.webp`);
 const outPath = join(ROOT, outRel);
 mkdirSync(dirname(outPath), { recursive: true });
 
@@ -67,9 +84,16 @@ const done = (code, msg) => {
     ws.send(JSON.stringify({ id: i, method, params }));
   });
 
+  if (note) { // before any script of the page: the language is read from the settings as it loads
+    await cdp('Page.enable');
+    await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.__devNote=${JSON.stringify(note)};
+      try{localStorage.setItem('hollow-estate-settings',JSON.stringify(window.__devNote.state.settings))}catch(e){}` });
+    if (note.view.touch) await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  }
+
   const shots = [];
   for (const p of panels) {
-    await cdp('Emulation.setDeviceMetricsOverride', { width: p.w, height: p.h, deviceScaleFactor: 1, mobile: p.w < 600 });
+    await cdp('Emulation.setDeviceMetricsOverride', { width: p.w, height: p.h, deviceScaleFactor: 1, mobile: p.touch ?? p.w < 600 });
     const qs = p.q.includes('dev=') ? p.q : `dev=1&speed=4&seed=1&${p.q}`;
     await cdp('Page.navigate', { url: `${baseHref}?${qs}` });
     const t1 = Date.now();
@@ -84,6 +108,10 @@ const done = (code, msg) => {
       const r = await cdp('Runtime.evaluate', { expression: evalJs, awaitPromise: true, returnByValue: true });
       if (r.exceptionDetails) console.log('SHOT eval error:', r.exceptionDetails.exception?.description || r.exceptionDetails.text);
       else if (r.result?.value !== undefined) console.log('SHOT eval =', typeof r.result.value === 'string' ? r.result.value : JSON.stringify(r.result.value));
+    }
+    if (note) {
+      const r = await cdp('Runtime.evaluate', { expression: 'window.__fixtureReady ? "" : document.title', returnByValue: true });
+      if (r.result?.value) console.log('SHOT note did not open:', r.result.value);
     }
     const cap = await cdp('Page.captureScreenshot', { format: 'png' });
     shots.push({ ...p, b64: cap.data });

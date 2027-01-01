@@ -579,10 +579,10 @@ body.reduce-motion .res .pop{animation:none}
  width:min(520px,calc(100% - 24px));padding:var(--mp)}
 .motion-ask p{margin-bottom:8px;font-size:var(--fs-meta)}
 /* ===== Dev Menu (js/dev-menu.js; off for players, ?devmenu=1) ===== */
-#dev-fab{position:fixed;right:var(--dev-x,10px);z-index:170;
- bottom:var(--dev-y,20px);opacity:.72;box-shadow:0 4px 14px rgba(0,0,0,.6)}
-#dev-fab[aria-pressed="true"]{opacity:1}
-@media (hover:hover) and (pointer:fine){#dev-fab:hover{opacity:1}}
+#dev-fabs{position:fixed;right:var(--dev-x,10px);z-index:170;bottom:var(--dev-y,20px);display:flex;gap:6px}
+#dev-fabs>.btn{position:relative;opacity:.72;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#dev-fabs>.btn[aria-pressed="true"]{opacity:1}
+@media (hover:hover) and (pointer:fine){#dev-fabs>.btn:hover{opacity:1}}
 #dev-fab.dev-testing::after{content:'';position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:var(--gold2)}
 /* the drawer opens upward from the pill, always as high as it may, so the tabs stay put; only its page scrolls */
 .dev-panel{position:fixed;right:max(10px,env(safe-area-inset-right,0px));z-index:171;bottom:calc(var(--dev-y,20px) + 50px);
@@ -628,5 +628,13 @@ body.reduce-motion .res .pop{animation:none}
 #dev-stats{position:fixed;left:6px;top:calc(104px + env(safe-area-inset-top,0px));z-index:169;margin:0;padding:4px 7px;pointer-events:none;
  max-width:calc(100vw - 12px);overflow:hidden;contain:content;background:rgba(4,7,12,.78);color:#bfe3c4;border-radius:4px;
  font:calc(10.5px*var(--ts,1))/1.35 ui-monospace,Menlo,Consolas,monospace;font-size:calc(10.5px*var(--ts,1));white-space:pre}
+.dev-note-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bar-rule);font-size:var(--fs-micro)}
+.dev-note-row span{flex:1;min-width:0;overflow-wrap:anywhere}.dev-note-row b{display:block;color:var(--dim)}
+.dev-note-row+.dev-row{margin-top:8px}
+/* the note window lies over everything, an open window of the game too; high on the screen, clear of a phone's keyboard */
+#dev-note{position:fixed;inset:0;z-index:190;display:flex;align-items:flex-start;justify-content:center;padding:12vh 12px 12px;
+ background:rgba(3,5,8,.55)}
+body #dev-note .modal{max-width:440px;height:auto;max-height:100%;border-radius:3px}
+#dev-note textarea{margin:6px 0;resize:vertical;font-family:inherit;font-size:calc(16px*var(--ts,1));padding:8px}
 .dev-report{width:100%;box-sizing:border-box;background:rgba(4,7,12,.6);color:inherit;border:1px solid var(--line);
  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(11px*var(--ts,1))}

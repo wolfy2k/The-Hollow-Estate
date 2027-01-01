@@ -63,8 +63,9 @@ window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().
  transit:()=>{const s=scene(),tr=s.transit;
   return tr?{p:tr.p,dir:tr.dir,dist:tr.dist,travelled:tr.travelled||0,
    doorOff:s.doorOff,pan:tr.pan||0}:null;}};
-/** How fast the game's time runs: a replay can stand still. */
-const pace=s=>RP&&RP.paused?0:s.speed;
+/** How fast the game's time runs: a replay can stand still, and so can the whole game (the note window of the dev menu). */
+let stageHeld=false;
+const pace=s=>stageHeld||RP&&RP.paused?0:s.speed;
 /* What waits here (gsleep, tween, msgHold) belongs to what is on stage now: when a replay is closed or jumps (another RP) or the
    player leaves for the title (stageCut), the old flow never goes on. */
 let stageNo={};

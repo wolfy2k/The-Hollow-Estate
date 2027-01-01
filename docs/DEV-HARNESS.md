@@ -56,6 +56,7 @@ With `?smoke=` time passes only while frames are drawn (`dev/dev-clock.js`): a b
 - 4-panel Village contact sheet (~6 s, a single view ~2 s; `.tmp/shot-village.webp`): `npm run shot` or `npm run shot -- village`.
 - Village sprite cutout contact sheet (`.tmp/shot-sprites.webp`, over `#060b13` + dark checker): `npm run shot -- sprites`.
 - Single fixture view: `npm run shot -- "?fixture=village&best=5&estate=1&scroll=far" --size=1280x800 --max=1024 --out=.tmp/road.webp`.
+- A note of the Dev menu: `npm run shot -- --note=<file.json>#<n>` (see *Notes* below).
 
 ## Balance simulator (`npm run sim`)
 Deterministic tables from the real game rules in a Node vm (no browser, no drawing): `npm run sim -- fights` (single fights per party
@@ -117,7 +118,17 @@ The other tabs, by screen:
   the lineup. *Foes*: any four of them, bosses too.
 - *Fight* (on your turn): win now, kill one foe, foes to 1 HP, lose (the party dies), a foe casts its shadow, heal, +40 stress (resolve test), light.
 - *Tools*: animation speed on expeditions, performance (stats on screen, copy report, start over, a test tone: `js/dev-stats.js`, `js/dev-sound.js`:
-  `docs/SOUND.md`; how to read them: `docs/PERFORMANCE.md`), music, delete save, hide.
+  `docs/SOUND.md`; how to read them: `docs/PERFORMANCE.md`), music, delete save, hide. Its first part is the list of notes.
+
+**Notes** (`js/dev-notes.js`), for remarks made while playing: the **Note** button beside the pill, or **N**, opens a window with one text field
+and the game waits (`stageHeld`, `js/scene-fx.js`); Enter or Save keeps it (Shift+Enter: a new line), Esc leaves. A note holds the words, date, screen
+and open window, screen size, settings, game version, the campaign and run in words, and the state itself. They live in localStorage `hollow-dev-notes`,
+never in the save. *Tools* lists them (delete one or all), **Copy all** gives a readable block each, **Save as file** a JSON with the states.
+**Opening a note** (for whoever got the file): `npm run shot -- --note=<file.json>#<n>` prints the notes and the facts of number n and writes
+`.tmp/shot-note.webp`: that moment, on a screen of the same size, with the same settings and language. It is `?fixture=note` with the note put in
+`window.__devNote`; add `--eval="<js>"` to look further. What comes back is what closing and reopening the game would give: in a fight the start of that turn
+(the live HP, stress and statuses are in the facts), on a walk the last safe point. A question, a story card and the summary are not reopened: their
+words are in the note. Animations, weather and the dice from there on differ.
 
 Places, quests, camps, visitors, worksites, people, finds and foes are read from the game's tables: a new one shows up by itself.
 Add an action: a function in one of the three files, a key in `DEV_ACTS`, a `[label, key]` in a `devSec` of its tab (`devTabs`); pictures: `devTile`. Checks: `npm run smoke -- "dev menu"`.

@@ -258,6 +258,16 @@ interface Expedition {
   keptMap?: any;
 }
 
+/** A remark kept by the Dev menu with the moment it was made (js/dev-notes.js); localStorage, never the save. */
+interface DevNote {
+  id: string; at: string; text: string; screen: string; where: string; version: string; lang: string;
+  /** the saved state is the last safe point before the moment (a fight: the start of that turn) */ safe: boolean;
+  view: { w: number; h: number; dpr: number; touch: boolean };
+  /** the campaign and the run in words, as they were at the moment */ facts: string[];
+  state: { save: any; ui: any; settings: any; panel: string | null; skill: number | null;
+    win: { kind: string; ch?: string; title: string; text: string; scroll: number } | null };
+}
+
 /** The campaign (this is the save file; `v` is the save version). */
 interface Game {
   v: number; gold: number; crests: number; busts: number; week: number; roster: Hero[]; coach: Hero[]; graveyard: any[];
