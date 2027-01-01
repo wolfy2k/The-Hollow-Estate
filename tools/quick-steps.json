@@ -1,5 +1,5 @@
 [
- "economy: empty start (no houses, 450g, no trinkets, no recruits)",
+ "economy: empty start (no houses, 490g, no trinkets, no recruits)",
  "economy: no Stagecoach = no recruits; raising it calls them at once, once a week",
  "economy: storehouse prices follow the furthest camp (capped); store and pack limits hold",
  "economy: restock buys the usual pack; leftovers come home; a wipe loses the pack",
@@ -25,7 +25,7 @@
  "works: a full storehouse takes what fits; pelts pay for the rest and the plan goes on",
  "works: pelts pay gold with no storehouse room needed; a changed plan takes effect next week",
  "works: the camp teaches +2 / +3 XP, never past 80% of the best hero, and sends home whoever has nothing left to learn",
- "works: 6 bandages and 6 antivenom fit the pack while a hunter works, 4 again once they come home",
+ "works: the pack holds 2 more, and up to 6 bandages and 6 antivenom, while a hunter works",
  "works: a worker is not ready: not in the embark party, not at the Abbey, Sanitarium or dismissal; Call home frees them",
  "works: \"Turned back\" (no week passes) changes nothing; demolishing sends the worker home, the plot stays cleared",
  "works: a worksite can move to any other empty plot (clearing it) and keeps its worker and ledger",

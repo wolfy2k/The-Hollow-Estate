@@ -5,8 +5,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## js/ (load order)
 - js/scene-lantern-art.js (106) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the light gauge (four panes = the four light bands), a living flame, and …
-- js/core.js (101) Helpers, dev-speed flag, and the delegated data-act input dispatch.
-- js/core.js (94) Helpers, dev-speed flag, and the delegated data-act input dispatch.
+- js/core.js (99) Helpers, dev-speed flag, and the delegated data-act input dispatch.
 - js/pictures.js (53) Picture files that are painted onto a canvas (the snow of the road map, the people of the road, the shades of the foes): each is unpacked once, beside the game, and kept on a canvas of its …
 - js/i18n.js (73) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
 - js/data.js (100) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
@@ -32,8 +31,6 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/record-store.js (32) Where the records of fights and ways lie (js/record.js): the browser's IndexedDB, apart from the save, which has little room.
 - js/ui.js (196) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen, the update button.
 - js/ui-widgets.js (334) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-- js/ui-modal.js (278) Modals, settings, tutorial guide card, help.
-- js/ui-widgets.js (302) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (280) Modals, settings, tutorial guide card, help.
 - js/zoom.js (91) Pinch to look closer: two fingers (or a trackpad, or Ctrl + wheel) zoom the picture under them, the village map or the stage of an expedition, and never the page around it: bars, buttons …
 - js/hub.js (219) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
@@ -199,10 +196,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
 - dev/dev-archive.js (49) checks of the Archive (run inside smoke(); suite tag "economy").
-- dev/dev-checks.js (955) locations, quests, saves & responsive control regressions (run inside smoke()).
+- dev/dev-checks.js (971) locations, quests, saves & responsive control regressions (run inside smoke()).
 - dev/dev-clock.js (52) the clock of the smoke suite.
-- dev/dev-checks.js (920) locations, quests, saves & responsive control regressions (run inside smoke()).
-- dev/dev-clock.js (48) the clock of the smoke suite.
 - dev/dev-compare.js (135) differential canvas render test (?compare=drawBG,intDoorsDraw | all).
 - dev/dev-core.js (84) dev harness core (seeded RNG, error capture, async helpers, boot hook).
 - dev/dev-errand.js (188) errand regression checks (run inside smoke()).
@@ -212,10 +207,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-looks.js (162) checks of what the player sees (run inside smoke(), suite tags "village", "location", "exterior"): signs, names and messages that cover something, words cut short, and what happens on stage …
 - dev/dev-mine.js (136) Drowned Mine regression checks (run inside smoke(); suite tag "mine").
 - dev/dev-motion.js (179) checks of how things move: what a foe's attack looks like, who stands where while a blow is told, the way to a new rank, on whose legs, how they turn, the walk from the fire (run inside …
-- dev/dev-people.js (163) checks of the people met on the road (js/expedition-people.js; run inside smoke(), suite "road" / "people").
-- dev/dev-perf.js (421) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
 - dev/dev-people.js (165) checks of the people met on the road (js/expedition-people.js; run inside smoke(), suite "road" / "people").
-- dev/dev-perf.js (418) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
+- dev/dev-perf.js (421) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
 - dev/dev-replay.js (172) checks of recorded fights (run inside smoke(); suite tag "replay").
 - dev/dev-road.js (80) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (270) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
@@ -234,5 +227,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (987) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:334 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:363 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:899 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:909 · A recorded fight on the page of its week (js/replay-mini.js):949 · The way of an expedition on the page of its week (js/village-archive-way.js):968
 
-Total JS: 29000 lines in 189 files.
-Total JS: 28544 lines in 185 files.
+Total JS: 29046 lines in 189 files.
