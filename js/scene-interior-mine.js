@@ -20,7 +20,7 @@ Object.assign(INT_ROOMS,{
  drift:{wall:['sidedrift','oreface','lagging','tools'],small:['lamp','sprags'],near:['spoil','timbers','cartnear'],lit:true},
  stope:{wall:['oreface','lagging','oreface','sidedrift'],small:['lamp','crystals'],near:['spoil','barrel'],lit:true},
  orevault:{wall:['bullion','oreface','bullion'],small:['lamp','crystals'],near:['ingots','crate'],lit:true},
- chapel:{wall:['altar','votives','banner','lagging','memorial','votives','banner','lagging','memorial'],
+ chapel:{wall:['altar','votives','guildbanner','lagging','memorial','votives','guildbanner','lagging','memorial'],
  small:['lamp','votives'],near:['candles','candles'],lit:true},
  sump:{wall:['pump','sidedrift','oreface'],small:['sprags','crystals'],near:['timbers','barrel'],lit:false},
  wheel:{wall:['oreface','pump','oreface'],small:['lamp','crystals'],near:['spoil'],lit:true}});

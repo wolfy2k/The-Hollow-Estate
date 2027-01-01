@@ -6,7 +6,7 @@
 'use strict';
 const MINE_PIECES=()=>({lamp:mineLamp,sprags:mineSprags,crystals:mineCluster,sidedrift:mineSideDrift,oreface:mineOreFace,
  lagging:mineLagging,tools:mineTools,tallies:mineTallies,bullion:mineBullion,altar:mineAltar,votives:mineVotives,
- banner:mineBanner,memorial:mineMemorial,pump:minePump,
+ guildbanner:mineBanner,memorial:mineMemorial,pump:minePump,
  wheelslot:mineWheelSlot,cavein:mineCaveIn,post:minePost});
 const MINE_FLOOR_PIECES=()=>({cartnear:mineCartNear,timbers:mineTimbers,spoil:mineSpoil,ingots:mineIngots});
 /** Round timber lit from the left, inked: from (x0,y0) to (x1,y1), `w` thick. */
