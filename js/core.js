@@ -14,10 +14,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sleep=ms=>new Promise(r=>setTime
    (?seed=) plays out the same whatever the viewport size or frame rate. */
 const fxRandom=/** @type {any} */(window).__fxRandom||Math.random.bind(Math), FR=(a,b)=>a+fxRandom()*(b-a), FRI=(a,b)=>Math.floor(FR(a,b+1));
 let UID=1; const uid=()=>'u'+(UID++)+'_'+Date.now().toString(36);
-/* Animation speed is a testing aid only, not a player control: players
-   always run at 1× (tap-to-skip still hurries walks and animations).
-   Test sessions can opt in with ?dev=1 (2×, or &speed=N), or from the
-   console via HOLLOW_DEV.setSpeed(2). Nothing about it is saved. */
+/* The speed of a test session: ?dev=1 (2×, or &speed=N), or from the console
+   HOLLOW_DEV.setSpeed(2). Never saved. The player's own choice (Settings,
+   Animation speed) is playSpeed in scene-fx.js; the two multiply. */
 const DEV_PARAMS=new URLSearchParams(location.search);
 const DEV_SPEED=DEV_PARAMS.get('dev')==='1'
  ?clamp(parseFloat(DEV_PARAMS.get('speed'))||2,.25,8):1;

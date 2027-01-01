@@ -1488,6 +1488,19 @@
       if (asked.length !== 1 || updating || !$('#modal-root .set-list')) return 'asked ' + asked.length + ', still updating: ' + updating;
       const said = $('#toast').textContent; closeModal(); return /server/.test(said) || 'said: ' + said;
     });
+    await step('settings: Animation speed moves the stage at once, never the reading time, and outlives a replay', async () => {
+      const C = await toCombat({ enemies: 'servant,servant' }), was = settings().speed, read = () => { msgReset(); showEvent('x'); const e = MSG.events[0].ms; msgLine('y'); return [e, MSG.line.ms].join(); };
+      try {
+        setSetting('speed', 1); const one = read(), base = scene().speed; showSettings();
+        $('#modal-root [data-a1="speed"][data-a2="2"]').click(); if (scene().speed !== base * 2) return 'speed ' + scene().speed + ', was ' + base;
+        if ($('#modal-root [data-a1="speed"][data-a2="2"]').getAttribute('aria-pressed') !== 'true') return 'the choice is not shown';
+        if (read() !== one) return 'reading time changed: ' + one + ' -> ' + read();
+        if (JSON.parse(localStorage.getItem('hollow-estate-settings')).speed !== 2) return 'not kept';
+        const real = G; RP = /** @type {any} */ ({ G: real, rec: {} }); scene().speed = base; applySettings(); if (scene().speed !== base) { RP = null; return 'the setting reached into a replay'; }
+        const e = EXP; replayDrop(); EXP = e; UI.screen = 'expedition'; if (scene().speed !== base * 2) return 'after a replay: ' + scene().speed;
+        settings().speed = 7; if (playSpeed() !== 1) return 'an unknown speed is taken'; return !!C;
+      } finally { closeModal(); msgReset(); setSetting('speed', was || 1); closeModal(); }
+    });
     await step('settings: the version row offers Update only when the server has a newer one', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const w = /** @type {any} */ (window), real = [w.fetch, w.updateAvailable];
       const meta = /** @type {HTMLMetaElement} */ ($('meta[name="game-version"]')), was = meta.content, out = [];

@@ -119,6 +119,9 @@ function showSettings(){ SFX.click(); const st=settings(); if(!$('.set-list'))ch
     pressed:Math.abs((st.text||1)-v)<.01})),Tx('Text size'),'set-wide')}</div>
   ${setRowHTML(Tx('Reduced motion'),!!st.motion,on=>({act:'setSetting',a1:'motion',a2:on}),
     Tx('Calms snow, shake and drifting art.'))}
+  <div class="set-row"><span class="set-lab">${Tx('Animation speed')}</span>${uiPick(PLAY_SPEEDS.map(v=>({label:'×'+v,
+   act:'setSetting',a1:'speed',a2:v,pressed:playSpeed()===v})),Tx('Animation speed'),'set-three')}
+   <span class="small set-note">${Tx('How fast fights and walks play. Messages keep their reading time.')}</span></div>
   ${setRowHTML(Tx('First-time guidance'),!(st.tutOff||(G&&G.tutDone)),on=>({act:'setTutSetting',a1:on}),
     Tx('First steps in the village, prompts on the first expedition.'))}
   ${setRowHTML(Tx('Narration'),st.narration!==false,on=>({act:'setSetting',a1:'narration',a2:on}),
@@ -179,8 +182,8 @@ function helpStart(){ return [
    Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In a fight, choose a '
      +'skill{kbd2}, then tap a glowing target. {kbd3} With no skill chosen, tap any figure '
      +'to read about it. The preview shows damage, hit and crit chances before you commit. Tap during an '
-     +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
-     +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),
+     +'animation or a walk to hurry it along; Settings can make them all faster. The ⛶ button{kbd4} toggles fullscreen '
+     +'where the browser allows it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),
        kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})]; }
 /** Help: camps, their pay, the ways home. */
 function helpRoad(){ return [
