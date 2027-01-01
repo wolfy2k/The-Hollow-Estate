@@ -141,7 +141,7 @@ function enterRoadAmbush(leg){
  EXP.foeDepth=EXP.depth||0; // the stretch this leg walks (a leg into a camp still belongs to the stretch before it)
  enterRoomCombat({roadAmbush:true});
 }
-/* Forward-only exterior travel with at most 1 roadside event per leg (a curio, or the stretch's one ambush). */
+/* Forward-only exterior travel with at most 1 roadside event per leg (a curio, a snow slide, or the stretch's one ambush). */
 async function moveExteriorTo(nextId){
  const s=scene();
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
@@ -154,13 +154,14 @@ async function moveExteriorTo(nextId){
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk(true);
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
  s.zoomT=1; s.focusXT=VW/2; SFX.leave(); updateHUD();
- // optional hidden roadside find or ambush (the other fights stand on the signposts)
- /** @type {'curio'|'ambush'|null} */ let eventKind=null;
+ // optional hidden roadside find, ambush or snow slide (the other fights stand on the signposts): one thing on a leg at most
+ /** @type {RoadLeg['eventKind']|null} */ let eventKind=null;
  let curioName='';
  if(isAmbushLeg(EXP.map,to,EXP.map.rooms[EXP.room]))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg)
  else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).key; }
- extStepTorch(); stageAhead(eventKind==='curio'?curioName:'');
- if(!eventKind&&Math.random()<TUNE.expedition.blocked.chance)pathBlocked(); // one thing on a leg at most
+ else if(Math.random()<TUNE.expedition.blocked.chance)eventKind='blocked';
+ const thing=eventKind==='blocked'?BLOCK_KEY:curioName; if(thing===BLOCK_KEY){ s.blockFall=1; s.blockOpen=0; }
+ extStepTorch(); stageAhead(thing);
  if(!eventKind){
   await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:true});
   await arriveExterior(nextId);
@@ -171,16 +172,18 @@ async function moveExteriorTo(nextId){
   splitP,eventKind,curioName:curioName||undefined,resolved:false};
  save();
  await walkExteriorLeg(0,splitP,dir,EXP.room,nextId,
-  eventKind==='curio'?{enterRoadObj:curioName}:{});
+  thing?{enterRoadObj:thing}:{});
  s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.busy=false;
  if(eventKind==='curio')startRoadCurio(EXP.roadLeg);
+ else if(eventKind==='blocked')startRoadBlock(EXP.roadLeg);
  else enterRoadAmbush(EXP.roadLeg);
 }
 /* Complete the second half of a road leg after resolving a roadside find or ambush. */
 async function resumeExteriorLeg(){
  const s=scene(),leg=EXP.roadLeg;
  if(!leg||!EXP||EXP.over||s.ended)return;
- const leaving=leg.eventKind==='curio'?(leg.curioName||null):null;
+ const leaving=leg.eventKind==='curio'?(leg.curioName||null):leg.eventKind==='blocked'?BLOCK_KEY:null;
+ if(leaving===BLOCK_KEY){ s.blockFall=1; s.blockOpen=BLOCK_STAGES-1; } // also after a reload: the way is dug
  leg.resolved=true; s.extRoadObj=null; s.curioChoice=false; s.busy=true;
  const dir=(leg.branchIdx!=null?leg.branchIdx:1)-1;
  const fromP=clamp(leg.splitP||.5,.2,.8),rem=Math.max(.25,1-fromP);

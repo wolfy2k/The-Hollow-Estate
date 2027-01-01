@@ -75,6 +75,7 @@ function roomHasThing(r){ return ['curio','treasure','rest','person'].includes(r
 async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  const isRoadCurio=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj);
  if(s.busy||EXP.combat)return;
+ if(blockHere())return blockTap();
  if(s.curioChoice){
   const curio=activeCurio();
   const useItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);

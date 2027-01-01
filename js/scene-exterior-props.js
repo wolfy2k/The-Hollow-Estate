@@ -253,7 +253,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
  let kind='',label='',active=false,spent=false;
  if(roadObj){
-  kind=extPropKind(roadObj.name); label=findCurio(roadObj.name).n; active=true;
+  kind=extPropKind(roadObj.name); label=kind==='slide'?blockName():findCurio(roadObj.name).n; active=true;
  }else if(room){
   if(room.type==='milestone'){ kind='milestone'; active=true;
    // portrait: a longer plate runs under the boards; the flag there names the camp
@@ -271,7 +271,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  if(x<-240||x>VW+240)return;
  const fit=kind==='person'?(y-L.stageTop-58)/personTop(room.who):9; // room for his name over him
  const k=Math.min(clamp(L.sprite/272,.52,1.08),Math.max(.2,fit));
- const rise=kind==='person'?personTop(room.who)+22:250; // a name hangs over a hat, not on it
+ const rise=kind==='person'?personTop(room.who)+22:kind==='slide'?236:250; // a name hangs over a hat, not on it
  const lyTop=Math.max(L.stageTop+28,y-rise*k);
  sceneLight(x,y-125*k,150*k,175*k,ctx.globalAlpha*alpha);
  if(interactive&&!spent){
@@ -296,7 +296,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  softGlow(ctx,RAMP_OBJSHADE,x,y+8,118,118*.18,.74);
  drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent);
  ctx.restore();
- if(interactive&&!spent)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s,rise);
+ if(interactive&&!spent&&!(kind==='slide'&&s.busy))extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s,rise);
  ctx.restore();
 }
 /* Dispatch to the specific outdoor curio, shelter or camp art renderer. */
@@ -317,9 +317,11 @@ function drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent=false){
  else if(kind==='bell')extPropBell(ctx,t,x,y);
  else if(kind==='scarecrow')extPropScarecrow(ctx,t,x,y);
  else if(kind==='icehole')extPropIceHole(ctx,t,x,y);
+ else if(kind==='slide')drawBlockHeap(ctx,x,y,'slide');
  else { propChest(ctx,x,y,t,spent); extSnowBase(ctx,x,y,88); }
 }
 function extPropKind(name){
+ if(name===BLOCK_KEY)return 'slide';
  if(/Coach/.test(name))return 'coach';
  if(/Shrine/.test(name))return 'shrine';
  if(/Well/.test(name))return 'well';

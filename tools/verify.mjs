@@ -86,6 +86,7 @@ const RULES = [
   [/^js\/zoom\.js$/, ['village', 'exterior', 'combat', 'keyboard', 'economy']],
   [/^js\/embark(-drag|-party)?\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
+  [/^js\/(expedition|scene)-block\.js$|^assets\/ink-(slide|rubble)/, ['errand', 'exterior', 'mine', 'summit']],
   [/^js\/(expedition-(exterior|camp|paths|people|map-land|dark|gate|curio|walk|finish|map|map-plan|wager)|locations|scene-exterior[\w-]*|scene-land|scene-camp-gather)\.js$/, ['road', 'location', 'mine', 'summit', 'perf', 'legs']],
   [/^js\/expedition-summit\.js$/, ['summit', 'campaign', 'location']],
   [/^js\/(combat[\w-]*|scene-omens|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],

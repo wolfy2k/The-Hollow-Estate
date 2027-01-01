@@ -274,7 +274,7 @@ A second health bar from 0 to `TUNE.stress.max=200`. **It never falls by itself*
 
 **Up, outside a fight** (`addStress`)
 - each crossroads or room walked below Bright: `torch.walkStress`;
-- a trap 6, a blocked way without a shovel `expedition.blocked.stress` each, hunger without food 8 each, curios: trap or injury 8, a fright 12 to 20, fever 10;
+- a trap 6, a blocked way dug by hand `expedition.blocked.stress` each, hunger without food 8 each, curios: trap or injury 8, a fright 12 to 20, fever 10;
 - some offers of people (chapter 16), the blizzard on the Summit (`summit.stormStress`), Retreat (`expedition.retreatStress`);
 - in the village: worksites and some visitors.
 
@@ -310,7 +310,7 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 
 **It burns down:**
 - each crossroads: `exterior.torchStep` (`extStepTorch`), with the old messenger along `people.messenger.light` more; each room inside a place, also going back: `torch.walkStep` (`corridorEvent`);
-- fleeing: `exterior.fleeTorch`; a blocked way without a shovel: `expedition.blocked.light`; a weather cross lit from the lantern: `summit.beaconLight`; every step of the race with the storm, more each time (`summit.stormDrain`); the Perkmistr puts the lamps out at half his HP (light falls to 24); the Stray soldier takes `people.soldier.light` when you have neither the food nor the oil they ask for.
+- fleeing: `exterior.fleeTorch`; a blocked way dug by hand: `expedition.blocked.light`; a weather cross lit from the lantern: `summit.beaconLight`; every step of the race with the storm, more each time (`summit.stormDrain`); the Perkmistr puts the lamps out at half his HP (light falls to 24); the Stray soldier takes `people.soldier.light` when you have neither the food nor the oil they ask for.
 - A fight itself burns nothing.
 
 **It is filled:**
@@ -336,7 +336,7 @@ Bought in the Supplies house, kept in its store (at most `shop.storeMult` packs 
 | **Bandages** | ends bleeding, heals `TUNE.combat.cureHeal=0.1` of the hero's max HP (`cureHeal`; nobody’s healing bonus counts); also only to heal | in a fight, for the acting hero (`combatProv`); one curio and the Wounded traveller take one too |
 | **Antivenom** | ends blight, heals as much as a bandage; only to heal when no bandage is left | the same |
 | **Skeleton Key** | opens locked curios safely | curios |
-| **Shovel** | digs out buried ones; clears a blocked way (chapter 19) | curios, and by itself on the way |
+| **Shovel** | digs out buried ones; clears a blocked way (chapter 19) | curios, a blocked way |
 | **Signal Flare** | calls the carriage: home with everything carried | only on the road, at a quiet crossroads past the village edge (chapter 23); it cannot be packed for a place |
 
 One thing a turn may be used in a fight, and it does not take the turn. What is left goes back to the store at the end; above the store's limit it is lost (`returnPack`). A lost party loses the pack.
@@ -373,7 +373,7 @@ It does not know training, trinkets, quirks, the classes or the two additions to
 and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` sure rolls for heirlooms (1 or 2 pieces each).
 
 **On the way** between two crossroads one of two things may happen: an **ambush**, at most one planned per stretch (`exterior.ambushChance`; never next to a signpost fight, into a turning or a camp; `planAmbush`, `isAmbushLeg`), or else a roadside find (`exterior.roadCurioChance`).
-An ambush is a normal group (⚔⚔) without extra purses. Where neither happens, the road may be **blocked** (`expedition.blocked.chance`; chapter 19).
+An ambush is a normal group (⚔⚔) without extra purses. Where neither happens, a snow slide may lie across the road (`expedition.blocked.chance`; **a blocked way**, chapter 19).
 
 **A camp** (`campRecordArrival`), each time it is reached beyond the one you set out from: gold `exterior.campPay` + `exterior.campPayStep` × camp (`campPay`), saved in the purse of the trip; the record (`G.path.best`) gives `exterior.newBestCrests` crests more; an open wager and the old messenger are settled; a place at this camp is discovered.
 At a camp: rest once (chapter 17; not at the one you started from), eat, march on, go into a place, or **Ride home** by carriage with everything. The road's only free way home.
@@ -483,7 +483,13 @@ You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 - below `expedition.trapChance`: a **trap** (new rooms only; on the way to a room you have been in it is hunger instead): one hero 3 to 7 HP and 6 stress;
 - else below `expedition.hungerMax`: **hunger**: a ration is eaten, which heals nothing; without one every hero loses 3 HP and takes 8 stress;
 - else below `expedition.scoutMax`: **scouting** (new rooms only): the rooms next to it are seen;
-- else, with `expedition.blocked.chance` (new rooms only): the way is **blocked** (`pathBlocked`), by rubble or a snow slide. A shovel in the pack clears it and is used up. Without one every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light. The road has the same between two crossroads. About once a trip.
+- else, with `expedition.blocked.chance` (new rooms only): the way is **blocked**, see below.
+
+**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; about once a trip. In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`); on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
+- **Use a shovel**: one is used up, nothing else is lost. A tap on the heap does the same; without a shovel a tap does nothing, so nobody pays by mistake.
+- **Dig by hand**: every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light (a dead one has none to lose). The card says the price first.
+
+Either way one living hero, drawn at random, walks up and clears it, in four strokes with a shovel or eight by hand (`expedition.blocked.dig` ms each, after a fall of `expedition.blocked.fall` ms), then the party walks on by itself. The way stays clear. A saved game comes back to the choice.
 
 Entering a new room also scouts each neighbour with `expedition.roomScoutChance`; both less in the dark (`darkScout`). There are no wandering foes: fights stand in rooms.
 
@@ -493,7 +499,7 @@ Entering a new room also scouts each neighbour with `expedition.roomScoutChance`
 - `hunt`: beat the White Alpha as often as asked; it leads the foes of the marked rooms and runs off each time but the last (`alphaEscapes`, `huntWin`; `summit.huntSpare` marked rooms more than needed);
 - `race`: explore before the storm: step n costs n × `summit.stormDrain` light more; from step `summit.stormHard` it is a blizzard, `summit.stormStress` stress for all at each step (`summitStormStep`).
 
-**Code:** `genMap` `moveToRoom` `corridorEvent` `pathBlocked` `darkScout` `summitMapRules` `lightBeacon` `beaconPrice` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
+**Code:** `genMap` `moveToRoom` `corridorEvent` `walkToRoom` `blockFalls` `startRoadBlock` `clearBlock` `blockPrice` `blockPay` `darkScout` `summitMapRules` `lightBeacon` `beaconPrice` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
 
 ## 20. Fights
 **The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. The order a fight ends in stays for the rest of the trip, also after fleeing (`syncHeroesFromCombat`); outside a fight it cannot be changed. The Road Gate remembers the order you set out in.

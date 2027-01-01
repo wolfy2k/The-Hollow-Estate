@@ -64,7 +64,9 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  if(s.busy){setHTML(bar,'');syncMid();return;} // walking/animating: no stale room actions linger
  // exploration actions
  let h='';
- if(s.curioChoice){ const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
+ if(blockHere())h=blockCards();
+ else if(s.curioChoice){
+  const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
   const n=curio.item?EXP.prov[curio.item]||0:0;
   h=curioCard({art:'hand',act:'resolveCurio',a1:'false',label:Tx('Bare-handed'),table:curio.bare,disabled:beaconDead(curio),
     cls:curio.item?'':'curio-wide'})

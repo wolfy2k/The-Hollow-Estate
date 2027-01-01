@@ -171,7 +171,7 @@ function partyPos(i){ const s=scene(),rx=s.transit&&s.transit.partyX||0; // rx: 
 function objectX(){ const s=scene();
  if(isExterior()){ const roadObj=!!s.extRoadObj;
   return (PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+s.doorOff; }
- return roomObjX(EXP?EXP.map.rooms[EXP.room].type:'curio')+s.doorOff; }
+ return (EXP&&EXP.block?blockX():roomObjX(EXP?EXP.map.rooms[EXP.room].type:'curio'))+s.doorOff; }
 /* Enemy ranks spread by each figure's drawn width: adjacent figures overlap
    at most ~15% of the narrower one. Landscape: the front enemy stays at the
    centre gap and the row grows outward; if it would leave the screen it

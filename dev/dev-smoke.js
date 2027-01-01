@@ -36,7 +36,7 @@
     const raw = (DEV.q.get('smoke') || '1').trim().toLowerCase();
     const flt = raw === '1' || raw === 'all' || raw === 'true' ? '' : raw;
     /** @type {[string, boolean, string, number][]} */ const res = []; // name, passed, why not, ms
-    let forceSuite = false;
+    let forceSuite = false; TUNE.expedition.blocked.chance = 0; // no slide stops a step by chance; blockedCheck (dev-same.js) asks for it
     const step = async (name, fn) => {
       if (flt && !forceSuite && !name.toLowerCase().includes(flt)) return;
       if (flt && !forceSuite && !G) await toHub({});

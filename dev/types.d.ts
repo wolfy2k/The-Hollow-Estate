@@ -53,6 +53,8 @@ interface Scene {
   heartT: number; torchBand?: number | null; /* light band 0..3, see torchBand() */ levelPulse?: boolean; /* camp track flashes a new camp level once */
   // --- exterior 2.5D perspective
   extZ?: number; extCurve?: number; extTurn?: number;
+  /** a blocked way (scene-block.js): how far it has come down 0..1, how far it is dug away 0..4 */
+  blockFall?: number; blockOpen?: number;
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
   doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; wayLit?: boolean; hoverObj?: boolean; onwardRect?: SceneRect | null; hoverOnward?: boolean; selTargetUid: string | null;
@@ -163,7 +165,7 @@ interface Place { rooms: Record<string, string>; flavor: Record<string, string>;
 
 interface RoadLeg {
   from: number; to: number; branchIdx: number; splitP: number;
-  eventKind: 'ambush' | 'curio'; curioName?: string; resolved: boolean;
+  eventKind: 'ambush' | 'curio' | 'blocked'; curioName?: string; resolved: boolean;
 }
 
 /** One message of the panel (scene-message.js). ms: how long it is read once shown; until: when that ends (set on first show). */
@@ -189,6 +191,7 @@ interface Combat {
 
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
+  /** What blocked the way to it has been cleared (js/expedition-block.js). */ dug?: boolean;
   fled?: Array<{ key: string; hp: number; sup?: boolean }> | null;
   /** Entered, but its foes still stand: it counts as explored once they are beaten. */ owed?: boolean;
   /** What a soldier gone ahead left of these foes' HP and damage (foesEase). */ eased?: number;
@@ -245,6 +248,8 @@ interface Expedition {
   foundHere?: boolean;
   /** Absolute depth the current fight scales by (road ambush = depth + 1); unset = depth. */
   foeDepth?: number;
+  /** In a place: what blocks the way to room `to`; done: cleared, the party is about to walk on (js/expedition-block.js). */
+  block?: { to: number; done?: boolean } | null;
   roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
   /** Summit quests: progress (ascent 0/1, beacons lit, the Alpha beaten) and the storm of a race (+1 per room walked). */
   goal?: number; storm?: number;

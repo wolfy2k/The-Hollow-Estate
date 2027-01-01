@@ -131,6 +131,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
     ex.torch=clamp(+ex.torch||0,0,100); ex.loot=Array.isArray(ex.loot)?ex.loot:[];
     ex.prov=Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},ex.prov);
     if(preStore)ex.prov.food=Math.ceil((+ex.prov.food||0)/4); // old food units → rations
+    if(ex.block&&(ex.block.done||!rooms[ex.block.to]||!ex.map.adj[ex.room].includes(ex.block.to)))ex.block=null; // cleared: they walk on
     if(ex.mode==='exterior'){
      ex.depth=Math.max(0,+ex.depth||rooms[ex.room].depth||0);
      ex.maxDepth=Math.max(ex.depth,+ex.maxDepth||0);
@@ -138,7 +139,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
      rooms.forEach(r=>{ if(r.type==='milestone'&&!(r.camp>0))r.camp=Math.max(1,Math.floor((r.depth||0)/TUNE.exterior.campInterval)); });
      const rl=ex.roadLeg;
      if(rl&&(!Number.isInteger(rl.from)||!Number.isInteger(rl.to)||!rooms[rl.from]||!rooms[rl.to]
-       ||(rl.eventKind!=='ambush'&&rl.eventKind!=='curio')))ex.roadLeg=null;
+       ||!['ambush','curio','blocked'].includes(rl.eventKind)))ex.roadLeg=null;
     }
    }
    if(!ex.party.length)g.expedition=null;

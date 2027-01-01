@@ -92,26 +92,14 @@ async function walkIn(to=0){ const s=scene(),off0=s.partyOff,gap0=s.rankGap||0; 
  *  not play out in a dark doorway. */
 async function partyInSight(){ const s=scene(),seen=()=>partyHeroes().every((_h,i)=>{ const x=partyPos(i).x; return x>18&&x<VW-18; });
  while(s.transit&&s.transit.p<1&&(s.transit.dark>.3||!seen()))await gsleep(30); }
-/** Rubble or a snow slide across the way (TUNE.expedition.blocked): a shovel clears it; without one the party digs with its hands. */
-function pathBlocked(){ const B=TUNE.expedition.blocked,what=isExterior()?Tx('A snow slide lies across the road.'):place().blocked;
- SFX.trap(); shake(1.6);
- if(EXP.prov.shovel>0){ EXP.prov.shovel--; msgNote(`${what} ${Tx('The party digs through. −1 shovel.')}`); }
- else{ const lit=Math.round(EXP.torch); EXP.torch=Math.max(0,EXP.torch-B.light);
-  partyHeroes().forEach((h,i)=>{ const pp=partyPos(i),hp=hurtHero(h,Math.round(maxHp(h)*B.hp)); addStress(h,B.stress,'a blocked way');
-   if(hp>0)floater(pp.x,pp.y-L.sprite-30,Tx('−{hp} HP',{hp}),'#ff8a7a',26); });
-  flash('120,90,200',.16);
-  const light=lit-Math.round(EXP.torch); // a dead lantern has nothing to lose
-  msgNote(`${what} ${Tx('No shovel, only hands. Every hero: −{pct}% HP and +{n} stress.',
-   {pct:Math.round(B.hp*100),n:stressRoad(B.stress)})}${light?' '+Tx('The lantern: −{light} light.',{light}):''}`); }
- expLog(what); }
-async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight();
+/** roll: what the walk brings (moveToRoom drew it as the party set off); a blocked way was that already. */
+async function corridorEvent(id,wasVisited,roll=Math.random()){ const s=scene(); await partyInSight();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
    Tx('The lantern is fading. The darker it burns, the less you see ahead and the more stress the party gathers on the way. '
      +'Burn oil any time; in a fight it is free once per turn.'));
  summitStormStep();
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
- const roll=Math.random();
  if(!wasVisited&&roll<TUNE.expedition.trapChance){ // trap — telegraphed a breath before it springs
   const heroes=partyHeroes(),idx=RI(0,heroes.length-1),h=heroes[idx];
   const wp=partyPos(idx);
@@ -136,7 +124,7 @@ async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight
   let seen=0; EXP.map.adj[id].forEach(n=>{ const r=EXP.map.rooms[n]; // the dark hides even luck
    if(Math.random()<darkScout(1)){ if(!r.scouted&&!r.visited)seen++; r.scouted=true; } });
   if(seen){ SFX.sparkle(); narrate(Tx('Scouted! The way ahead is briefly, mercifully clear.'),3200); }
- } else if(!wasVisited&&roll<TUNE.expedition.scoutMax+TUNE.expedition.blocked.chance)pathBlocked();
+ }
  updateHUD(); }
 /* The estate's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
    over the same ground as the old corridor; the room changes while it is dark. The camera follows a little (pan), so every
@@ -178,17 +166,22 @@ function foesWait(r){ return (r.type==='battle'||r.type==='boss')&&!r.cleared; }
 async function foesStir(r){ const s=scene(),exp=EXP; s.busy=true; s.run=false;
  await gsleep(r.type==='boss'?900:420); if(EXP!==exp||exp.over)return;
  s.busy=false; enterRoomCombat(); }
-async function moveToRoom(id){ const s=scene(),exp=EXP;
+async function moveToRoom(id){ const s=scene();
  if(typeof id==='string'&&id.startsWith('loc:'))return openLocationGate(id.slice(4));
  if(String(id)==='end')return askRideHome(); // the closed board of the run's last camp
  if(isExterior())return moveExteriorTo(id);
- if(s.busy||EXP.combat||EXP.over||s.ended)return;
+ if(s.busy||EXP.combat||EXP.over||s.ended||EXP.block)return; // a blocked way is cleared first (clearBlock)
  if(!EXP.map.adj[EXP.room].includes(id))return;
  id=strayTarget(id); // the summit in Pitch Black: a will-o'-wisp
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; lookWhole(); hint(howTo(Tx('Walking on… tap to hurry'))); narrRelease();
  // if they were up at a curio, they first walk back to staging facing
  // that way — the forward leg then starts clean, never drifting back
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk(true);
+ const to=EXP.map.rooms[id],X=TUNE.expedition,roll=to.dug?1:Math.random();
+ if(!to.visited&&roll>=X.scoutMax&&roll<X.scoutMax+X.blocked.chance)return blockFalls(id);
+ return walkToRoom(id,roll); }
+/** The walk to the next room; roll: see corridorEvent. */
+async function walkToRoom(id,roll){ const s=scene(),exp=EXP; s.busy=true;
  const to=EXP.map.rooms[id];
  const wasVisited=to.visited; stageAhead('',id);
  s.zoomT=1; s.focusXT=VW/2; // camera holds still; the world does the moving
@@ -196,9 +189,9 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  // walkSteps steps at a human cadence (up the summit more: summitLeg); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
  const behind=intBackAfter(id)??-1; // going back, the room they return to keeps the way back it had
- let met=Promise.resolve(); await walkRooms(id,id===intBackId(EXP.room),()=>{ met=corridorEvent(id,wasVisited); });
+ let met=Promise.resolve(); await walkRooms(id,id===intBackId(EXP.room),()=>{ met=corridorEvent(id,wasVisited,roll); });
  await met; // a trap has sprung before anybody meets them there
- to.parent=EXP.prevRoom=behind; EXP.room=id; EXP.turns++;
+ to.parent=EXP.prevRoom=behind; EXP.room=id; EXP.turns++; EXP.block=null;
  s.transit=null; stageAhead();
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;

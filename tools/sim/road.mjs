@@ -125,6 +125,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
         snap(ctx, rec); await ctx.useFlare(); await w.settle(); if (E.over) rec.why = 'flare'; }
       continue; }
     const s = ctx.scene();
+    if (ctx.blockHere()) { await ctx.clearBlock(true); await w.settle(); continue; } // the shovel, else bare hands
     if (E.roadLeg && E.roadLeg.eventKind === 'curio' && !E.roadLeg.resolved) { // a road curio stands in the way
       if (takes(w, p, ctx.findCurio(E.roadLeg.curioName))) { await ctx.approachObject(); await w.settle(); ctx.approachObject(); }
       else ctx.resumeExteriorLeg();

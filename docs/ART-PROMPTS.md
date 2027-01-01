@@ -66,6 +66,8 @@ Save the sheet to `dev/ink-props/out/`, say in `dev/ink-props/layout.json` where
 To change one thing in a finished picture open it in Gemini's own editor (tap the picture) and say what goes and "CHANGE NOTHING ELSE": every part stayed within a pixel.
 Gemini answered the code's sheet and a style picture four times with an error; words alone (each part, its place on the sheet, its proportions, "flat side view", the style lines of `dev/ink-props/prompt.txt`) worked at once.
 
+**The blocked ways** (2027-01-01) needed no prompt: `python dev/make_ink_block.py` builds the snow slide and the rubble in five stages (whole to dug through) from the painted rubble and the cairn's boulder, draws the snow itself, and writes the `block-` lines of `js/data-ink.js` (run it again after `make_ink_props.py`).
+
 ## An old foe painted again
 The owner wants **the originals, only better painted** (2026-12-31). New designs, lighter colours and soft light were turned down: "I preferred the original ones, they looked darker, more gothic". So attach the old pictures (five in a row, not ten: each comes out about twice as big) and say what stays:
 ```

@@ -214,15 +214,29 @@
     finally { [T.trapChance, T.hungerMax] = was; }
     return true;
   }
-  /** A blocked way takes a shovel, or what its line says: in a place and on the road. */
+  /** A blocked way stops the party until one hero has cleared it; it takes a shovel, or what the card and the line say: in a place and on the road. */
   async function blockedCheck() {
-    for (const road of [false, true]) { if (road) await DEV.toExterior({ camp: '5' }); else await DEV.toExplore(); hideGuide(); const B = TUNE.expedition.blocked;
-      for (const shovel of [1, 0]) { EXP.prov.shovel = shovel; EXP.torch = 80; partyHeroes().forEach(h => { h.level = 0; h.quirks = []; h.trinkets = []; h.hp = maxHp(h); h.stress = 0; }); MSG.events.length = 0; pathBlocked();
-        const say = MSG.events.map(e => e.html).join(' '), h = partyHeroes()[0], num = re => +(re.exec(say) || [])[1], n = num(/\+(\d+) stress/), pct = num(/−(\d+)% HP/), light = num(/−(\d+) light/);
-        if (/undefined/.test(say) || !say) return 'the line: ' + say;
-        if (shovel ? EXP.prov.shovel || h.hp !== maxHp(h) || h.stress || EXP.torch !== 80 : h.stress !== n || h.hp !== maxHp(h) - Math.round(maxHp(h) * pct / 100) || EXP.torch !== 80 - light || light !== B.light)
-          return `${road ? 'road' : 'place'}, ${shovel} shovel: ${h.hp}/${maxHp(h)} HP, ${h.stress} stress, light ${EXP.torch}; ${say}`; }
-      EXP.torch = 0; MSG.events.length = 0; pathBlocked(); if (MSG.events.some(e => /lantern/.test(e.html))) return 'a dead lantern loses light'; }
+    const W = /** @type {any} */ (window), X = TUNE.expedition, B = X.blocked, was = [X.trapChance, X.hungerMax, X.scoutMax, B.chance, TUNE.exterior.roadCurioChance], num = (re, say) => +(re.exec(say) || [])[1], planned = W.isAmbushLeg; W.isAmbushLeg = () => false;
+    try { for (const road of [false, true]) for (const [shovel, torch] of [[1, 80], [0, 80], [0, 0]]) {
+      const at = `${road ? 'road' : 'place'}, ${shovel} shovel, light ${torch}: `; if (road) await DEV.toExterior({ camp: '2' }); else await DEV.toExplore(); hideGuide(); const s = scene(); s.speed = 8;
+      [X.trapChance, X.hungerMax, X.scoutMax, B.chance, TUNE.exterior.roadCurioChance] = [0, 0, 0, 1, 0]; EXP.torch = 100; EXP.prov.shovel = shovel;
+      const from = EXP.room, to = EXP.map.adj[from].find(id => !EXP.map.rooms[id].visited), r = EXP.map.rooms[to]; r.type = 'empty'; r.cleared = true; r.fled = null; moveToRoom(to);
+      if (!await waitFor(() => blockHere() && !s.busy, 15000)) return at + 'nothing blocks the way';
+      B.chance = 0; if (EXP.room !== from) return at + 'the party walked past it'; await moveToRoom(to); if (EXP.room !== from || !blockHere()) return at + 'a second tap walks through it';
+      if (shovel) { scene().blockOpen = 0; G = /** @type {Game} */ (normalizeSave(JSON.parse(JSON.stringify(G)))); EXP = G.expedition; render(); hideGuide(); scene().speed = 8;
+        if (!await waitFor(() => blockHere() && !scene().busy, 8000) || !$('#action-bar [data-act="clearBlock"]')) return at + 'a saved game forgets what blocks the way'; }
+      EXP.torch = torch; partyHeroes().forEach(h => { h.level = 0; h.quirks = []; h.trinkets = []; h.hp = maxHp(h); h.stress = 0; }); updateHUD();
+      const card = $('#action-bar [data-act="clearBlock"][data-a1="false"]').textContent, spade = $('#action-bar [data-act="clearBlock"][data-a1="true"]'); if (spade.disabled === !!shovel) return at + 'the shovel card';
+      if (!shovel) { const hp = partyHeroes()[0].hp; await approachObject(); if (!blockHere() || partyHeroes()[0].hp !== hp) return at + 'a stray tap digs by hand'; }
+      MSG.events.length = 0; let say = ''; const note = W.msgNote; W.msgNote = t => { say += t; return note(t); }; let went = false; const out = W.errandOut; W.errandOut = () => { went = true; return out(); };
+      let paid = /** @type {any} */ (null); const back = W.errandReturn; W.errandReturn = () => { const h = partyHeroes()[0]; paid = { hp: h.hp, stress: h.stress, torch: EXP.torch }; return back(); };
+      try { void clearBlock(true); if (!await waitFor(() => EXP.room === to && !s.busy, 20000)) return at + 'the party never walks on'; } finally { W.msgNote = note; W.errandOut = out; W.errandReturn = back; }
+      if (!went || !paid) return at + 'nobody walks up to it'; if (/undefined|NaN/.test(say + card) || !say) return at + say + card; if (EXP.block || EXP.roadLeg) return at + 'it is still noted';
+      const max = maxHp(partyHeroes()[0]), pct = num(/−(\d+)% HP/, say), n = num(/\+(\d+) stress/, say), light = num(/−(\d+) light/, say) || 0;
+      if (shovel ? EXP.prov.shovel || paid.hp !== max || paid.stress || paid.torch !== torch : paid.hp !== max - Math.round(max * pct / 100) || paid.stress !== n || paid.torch !== torch - light || light !== Math.min(torch, B.light))
+        return `${at}${paid.hp}/${max} HP, ${paid.stress} stress, light ${paid.torch}; ${say}`;
+      if (!shovel && (num(/−(\d+)% HP/, card) !== pct || num(/\+(\d+) stress/, card) !== n || (num(/−(\d+) light/, card) || 0) !== light)) return `${at}the card says ${card}, the line ${say}`; } }
+    finally { [X.trapChance, X.hungerMax, X.scoutMax, B.chance, TUNE.exterior.roadCurioChance] = was; W.isAmbushLeg = planned; }
     return true;
   }
   /** A bandage heals what it says in the fight and in the shop, whoever ties it, and never over the full HP. */

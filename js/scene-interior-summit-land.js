@@ -32,8 +32,8 @@ function summitBand(id=EXP.room,on=0){ const m=mission(),T=TUNE.summit;
 /** The clearing's object and its signpost. On a walk both slide with the ground: the old ones out behind, the new ones in. */
 function summitProps(ctx,t,s){ const tr=s.transit;
  if(tr){ s.objectRect=null; s.objFoot=null; s.doors=[]; const d=tr.travelled||0,D=tr.dist||1,dir=tr.dir||1;
-  for(const [id,off] of [[tr.from,-dir*d],[tr.to,dir*(D-d)]])summitPlace(ctx,t,id,off,D); return; }
- drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s)); }
+  for(const [id,off] of [[tr.from,-dir*d],[tr.to,dir*(D-d)]])summitPlace(ctx,t,id,off,D); drawRoomBlock(ctx,t,s); return; }
+ drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s)); drawRoomBlock(ctx,t,s); }
 /** From where to where a clearing's signpost and object reach across the screen, the party at rest there: [left, right]. */
 function summitReach(r){ const x=extPostX(r),obj=extPostObj(r); return [x-SUMMIT_STUB.left-4,
  obj?roomObjX(r.type)+130*clamp(L.sprite/272,.52,1.08):x+signBoardW(false)]; }

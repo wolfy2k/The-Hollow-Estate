@@ -50,6 +50,7 @@ export async function playMission(w, bot, flee = true, feed = 0) {
       if (r.stalemate && !E.over) { ctx.finishExpedition(false); } continue; }
     if (E.objectiveDone) { await feedBeforeHome(w, feed); ctx.finishExpedition(true); await w.settle(); break; }
     const s = ctx.scene(), room = E.map.rooms[E.room];
+    if (ctx.blockHere()) { await ctx.clearBlock(true); await w.settle(); continue; } // the shovel, else bare hands
     if (s.curioChoice) { ctx.approachObject(); await w.settle(); continue; }
     const curio = room.type === 'curio' && !room.cleared && ctx.findCurio(room.curio);
     const want = curio && ((curio.beacon && (E.torch > 0 || E.prov.oil > 0)) || m.objective === 'gather' || (w.can && w.can.has('curios') && curioWorth(ctx, curio)));

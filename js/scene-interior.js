@@ -160,7 +160,7 @@ function intMotes(s,dt){ if(reducedMotion()||fxRandom()>.09*dt*60||s.particles.l
 
 /** The room's object and the signs over the doors (the doors themselves are drawn with the walls). */
 function intProps(ctx,t,s){ if(summitOn())return summitProps(ctx,t,s); if(s.transit){ s.objectRect=null; s.objFoot=null; }
- drawRoomObject(ctx,t,intStage(s).room,intObjOff(intPan(s)),!s.transit); intDoorSigns(ctx); }
+ drawRoomObject(ctx,t,intStage(s).room,intObjOff(intPan(s)),!s.transit); drawRoomBlock(ctx,t,s); intDoorSigns(ctx); }
 
 /* ---- in front of the heroes ---- */
 /** Pillars and hanging drapery nearest the camera, and the dark of the doorway while the party passes through it. */

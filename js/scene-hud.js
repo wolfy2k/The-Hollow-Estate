@@ -65,9 +65,11 @@ function renderExpedition(){ const s=scene(); s.ended=false; UI.vZoom=1;
   const leg=EXP.roadLeg;
   if(leg.resolved){ setTimeout(()=>{ if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')resumeExteriorLeg(); },250); return; }
   if(leg.eventKind==='curio'){ startRoadCurio(leg); return; }
+  if(leg.eventKind==='blocked'){ startRoadBlock(leg); return; }
   if(leg.eventKind==='ambush'){ s.busy=true; setTimeout(()=>{ s.busy=false;
  if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')enterRoadAmbush(leg); },450); return; }
  }
+ if(blockHere()){ blockAsk(); return; }
  if(!EXP.combat)hint(howTo(roomHasThing(room)&&!room.cleared
   ?(isExterior()?Tx('Tap what waits by the road, or follow the signpost'):Tx('Tap the glowing object to investigate')):(isExterior()?Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${
     Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost to walk on'):
