@@ -94,7 +94,7 @@ const RULES = [
   [/^js\/scene-(press|paint|poses|footwork|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand', 'control']],
   [/^js\/(pictures|scene-(still|sheet|ahead|bg|bg-fx|quality|render|plates|passes|fx|lantern-art))\.js$/,
     ['perf', 'campaign', 'road', 'errand', 'mine', 'legs']],
-  [/^js\/scene-ink\.js$|^assets\/ink-/, ['road', 'errand', 'mine', 'summit', 'campaign', 'perf']],
+  [/^js\/(scene|data)-ink\.js$|^js\/scene-signpost-ink\.js$|^assets\/ink-/, ['road', 'errand', 'mine', 'summit', 'campaign', 'perf']],
   [/^js\/scene-ways\.js$/, ['campaign', 'road', 'location', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],

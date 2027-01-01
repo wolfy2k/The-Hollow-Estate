@@ -26,7 +26,7 @@ function inkPut(g,key,ox=0,oy=0,k=1){ if(!inkHas(key))return false; const [gr,sx
 function inkDraw(key){ const k=inkKey(key); return !inkHas(k)||/^chest-/.test(key)?null:g=>{ inkPut(g,k); }; }
 /** First of all that is made ready for a place: the pictures of its objects. Those of other places are let go with all that was painted
  *  from them (up to 30 MB a place). */
-function inkAhead(){ const own=['chest',...isExterior()?['camp','road']:mineOn()?['mine']:summitOn()?['summit']:['room']];
+function inkAhead(){ const own=['chest',...isExterior()?['camp','road','sign']:mineOn()?['mine']:summitOn()?['summit','trail']:['room']];
  if(prisonOn())own.push('prison');
  for(const g in INK_PICS)if(!own.includes(g)&&INK_PICS[g]){ INK_PICS[g]=null; PICS.delete(`assets/ink-${g}.webp`); inkDrop(g); }
  if(INK_ON)for(const g of own)picAhead('ink:'+g,()=>inkPic(g)); }

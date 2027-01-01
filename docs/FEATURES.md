@@ -84,7 +84,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 
 ## How it is drawn
 - **Figures**: heroes and foes posed live on the GPU, walking, running, striking, winning. FIGURES, PARTS-SHEET · `scene-paint*` `scene-press*` `scene-figures` `scene-sprites` `scene-poses` `scene-footwork` `scene-errand` `scene-plates`
-- **Places**: estate, prisons, mine, Summit `scene-interior*` `scene-props*` `scene-doors`; the camp and all finds in ink (`assets/ink-*`) `scene-ink` `data-ink`; road `scene-exterior*` `scene-bg*`; trees and clouds `scene-land` (LAND-ART). SUBSYSTEMS
+- **Places**: estate, prisons, mine, Summit `scene-interior*` `scene-props*` `scene-doors`; the camp and all finds in ink (`assets/ink-*`) `scene-ink` `data-ink`, the signposts of the road and the Summit too `scene-signpost-ink`; road `scene-exterior*` `scene-bg*`; trees and clouds `scene-land` (LAND-ART). SUBSYSTEMS
 - **Effects and light**: `scene-fx*`. SUBSYSTEMS
 - **Frame and speed**: `scene-layout` `scene-render` `scene-passes` `scene-still` `scene-sheet` `scene-ahead` `scene-quality` `pictures`. PERFORMANCE
 
