@@ -319,7 +319,7 @@ The lantern holds 0 to 100; every expedition begins with 100. **Light is knowled
 
 **In practice:** about five crossroads take a full lantern to Dim, and the calm way to the next camp is `exterior.campGap` long. One oil a stretch keeps only the first stretch Bright; over a whole trip it takes two a stretch, with a rest at every camp (calculated over five stretches, 2026-12-31: with one oil the third stretch is below Bright at 83 % of its crossroads, with two at 2 %).
 
-**On screen:** the lantern beside the map is the gauge; the Light panel (key L) says what the band does now, can pour oil, and holds the light alerts (setting `lightAlerts`: a word when the light falls to a lower band). On the road it also shows, for every band, the chance of a find, an ambush, a slide and a trap on each walk (`roadOddsHTML`).
+**On screen:** the lantern beside the map is the gauge; the Light panel (key L) says what the band does now, can pour oil, and holds the light alerts (setting `lightAlerts`: a word when the light falls to a lower band). On the road it also shows, for every band, how often something befalls a walk: the chances of a find, an ambush, a slide and a trap in one number, and whether traps are among them (`roadOddsHTML`).
 
 **Code:** `torchBand` `torchEffects` `extStepTorch` `corridorEvent` `pourOil` `restLightGain` `restLightAfter` `signVeil` `darkKind` `doorSight` `darkScout` `intentVeil` `strayTarget` `roadLook` `boardLight` `roadOddsHTML` `bossTurn`
 

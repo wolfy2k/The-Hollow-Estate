@@ -62,7 +62,7 @@
     forgetAmbush(once, 2); if (!count(calm, calm, 0, () => once).ambush) return 'after a flight no ambush can come';
     const lured = { ...EXP.map, ambush: { [stretchOf(2)]: 2 } }; if (DEV.roadEvent(lured, calm, calm, 4) !== 'ambush' || lured.ambush[stretchOf(2)] !== -1) return 'the lured ambush did not wait there';
     EXP.torch = 30; scene().lightOpen = true; updateHUD(); const say = $$('#minimap .lt-row').map(r => r.textContent); scene().lightOpen = false; updateHUD();
-    return say.length === 5 && [4, 3, 2, 1, 0].every((b, i) => Object.keys(E).every(k => !E[k][b] || say[i].includes(Math.round(E[k][b] * 100) + '%')) && /Trap/.test(say[i]) === E.trap[b] > 0) || 'the Light panel: ' + say.join(' | ');
+    return say.length === 5 && [4, 3, 2, 1, 0].every((b, i) => say[i].includes(`Random events ${Math.round(Object.values(E).reduce((a, l) => a + l[b], 0) * 100)}%`) && /traps too/.test(say[i]) === E.trap[b] > 0) || 'the Light panel: ' + say.join(' | ');
   }
 
   /** A trap springs on the walk: every hero loses what the line says, nobody dies, no stress, and the party walks on by itself. */

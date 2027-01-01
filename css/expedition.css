@@ -296,8 +296,7 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .lt-n{display:inline-flex;align-items:center;gap:7px;font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));white-space:nowrap}
 .lt-fx{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:calc(12.5px*var(--ts,1))}
 .lt-fx b{font-weight:600}
-.lt-odds{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 14px;color:var(--soft);font-size:calc(12.5px*var(--ts,1))}
-.lt-odds b{color:inherit;font-variant-numeric:tabular-nums}
+.lt-odds{flex:1 0 100%;color:var(--soft);font-variant-numeric:tabular-nums}
 .lt-fx b.good{color:var(--good)}.lt-fx b.bad{color:var(--bad)}.lt-fx b.none{color:#aab4c2;font-weight:400}
 .lt-row:not(.cur) .lt-fx b{filter:saturate(.55) brightness(.85)}
 /* spoils panel: the map dialog's frame; gold as the headline, three medallions like the map's room nodes, then named finds */

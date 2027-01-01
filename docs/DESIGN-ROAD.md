@@ -33,7 +33,7 @@
 - **Bright is a little calmer than before, the dark busier.** Danger grows faster than finds, so the dark reads as a threat; more finds alone did not make walking in the dark pay (simulated, also at four times as many).
 - An ambush is rolled on the walk. Before, it was planned at one stop of the stretch and half of them were missed because the party took the other way.
 - **A trap only wounds.** With stress as well it was a second slide dug by hand, and stress is what ends most calm trips: with slides and stress from traps a quarter of them climbed five camps, now about as many as before (numbers: `docs/BALANCE-DATA.md`).
-- The chances stand in the Light panel, for all bands, as numbers: the player decides about the oil there.
+- The Light panel says it in one line for each band ("Random events 27%, traps too"): the player decides about the oil there. Four separate chances were too much (owner).
 
 ## How it is told
 - **Reward is the number, difficulty is in the camp's number.** One picture everywhere, the ladder (`ladderHTML`: the run's camps with their pay, ✓ reached, the next one glowing, +1 ◆ beyond the best): Road Gate, road map, Ride home?. Foe strength is never a multiplier or a number; the Fit word stands only where the player chooses by it.
