@@ -2,6 +2,7 @@
 js/data-ink.js (run it again after make_ink_props.py, which writes that file anew).
 
     python dev/make_ink_kit.py kit <sheet>                  # as it came from the painter, flat magenta behind: the estate's rooms
+    python dev/make_ink_kit.py hall <wall> <floor>          # servants' room, gallery, Steward's room, empty room
     python dev/make_ink_kit.py pit <chapel> <mine>          # the Drowned Mine: the saint's chapel; tools, cart, timber, silver
 
 A thing stands on (0, 0) of its sprite, the middle of its foot; `high` is its height in virtual px. They are kept darker and duller than
@@ -31,7 +32,11 @@ GROUPS = {'kit': [{'coats': ((386, 500), 172, 0), 'coats2': ((1050, 500), 168, -
                    'votives': ((2319, 765), 170, 0)},
                   {'tools': ((391, 298), 84, 0), 'tools2': ((1015, 298), 92, 0), 'cart': ((1681, 510), 78, 0),
                    'barrel': ((2322, 496), 66, 0), 'timbers': ((405, 1191), 52, 0), 'ingots': ((1020, 1219), 42, 0, .8),
-                   'bars': ((1667, 1276), 34, 0, .94), 'bars2': ((2333, 1247), 42, 0, .9)}]}
+                   'bars': ((1667, 1276), 34, 0, .94), 'bars2': ((2333, 1247), 42, 0, .9)}],
+          'hall': [{'dresser': ((386, 1158), 290, 0), 'clock': ((911, 1251), 300, 0), 'keybanner': ((1293, 600), 290, 0, .84),
+                    'pegs': ((1735, 577), 140, 0), 'pegs2': ((2362, 577), 100, 0)},
+                   {'chair': ((595, 460), 66, 0, .76), 'table': ((1153, 344), 78, 0, .74), 'frame': ((2074, 367), 100, 0),
+                    'sheet': ((456, 1112), 104, 0, .6), 'sheet2': ((2269, 1065), 74, 0, .6)}]}
 
 
 def things(sheet, table):

@@ -350,12 +350,23 @@
       for (const [name, go] of places) { await go(); hideGuide(); if (!PORTRAIT) return true; // checked with --phone (npm run verify does)
         const seen = new Set(), s = scene(); let before = 0, fight = 0, after = 0; Object.assign(EXP.map.rooms[EXP.room], { type: 'battle', cleared: false });
         await waitFor(() => !s.busy, 4000); await sleep(500);
+        // a player's pictures come while the party packs; the test jumps in without them, and the room is painted again once when they are here
+        if (name === 'room' && !await waitFor(() => intRoomArt(EXP.room, intBackId(EXP.room)).kit, 9000)) bad.push('room: its furniture never came');
+        await sleep(300);
         W.drawScene = (...a) => { const r = real(...a); seen.add(RESTS[name]); if (EXP.combat) fight++; else if (fight) after++; else before++; return r; };
         try { await waitFor(() => before > 3, 4000); enterRoomCombat(); await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 20000); await sleep(300);
           DEV_ACTS.win(); await waitFor(() => fight && !EXP.combat && !s.busy, 20000); await waitFor(() => after > 5, 4000); } finally { W.drawScene = real; }
         if (before < 3 || fight < 3 || after < 3) bad.push(`${name}: nothing tested (${before}, ${fight}, ${after} frames)`);
         if (seen.size !== 1) bad.push(`${name}: painted for ${seen.size} different states: ${[...seen].slice(0, 2).join(' then ')}`); }
       return !bad.length || bad.join('; '); });
+    await step('upright phone: furniture whose picture comes in the middle of a fight waits for its end', async () => {
+      await DEV.toExplore({}); hideGuide(); if (!PORTRAIT) return true; // checked with --phone (npm run verify does)
+      const W = /** @type {any} */ (window), real = W.inkPic, art = () => intRoomArt(EXP.room, intBackId(EXP.room)), s = scene(); W.inkPic = g => g === 'hall' ? null : real(g);
+      try { Object.assign(EXP.map.rooms[EXP.room], { type: 'battle', cleared: false }); await waitFor(() => !s.busy, 4000); await sleep(300); enterRoomCombat();
+        if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 20000)) return 'no fight'; await sleep(300); } finally { W.inkPic = real; }
+      const was = RESTS.room, plain = !art().kit; if (!await waitFor(() => inkPic('hall'), 9000)) return 'the picture never came'; stillsAgain(); await sleep(1200);
+      const same = RESTS.room === was && !art().kit; DEV_ACTS.win(); await waitFor(() => !EXP.combat && !s.busy, 20000); const then = await waitFor(() => art().kit, 9000);
+      return (plain && same && !!then) || JSON.stringify({ plain, same, then: !!then, was, is: RESTS.room }); });
     await step('made ready ahead: a slow phone gets on with it too, a smooth one is not disturbed', async () => {
       const keep = { ...AHEAD }, run = frame => { Object.assign(AHEAD, { share: 4, beat: 17, busy: 17, last: 0, did: 0, hush: 0 }); let t = 1000;
         for (let i = 0; i < 400; i++) { const work = i % 4 > 1; if (work) AHEAD.did = 1; aheadPace(t += frame(i, work)); } return +AHEAD.share.toFixed(1); };

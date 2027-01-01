@@ -94,21 +94,26 @@ function intLectern(q,x,y,k){ intShadow(q,x,y,46*k); q.save(); q.translate(x,y);
  q.restore(); }
 
 /* ---- strongroom ---- */
-/** What of a room is painted in ink, and on which sheet (assets/ink-kit.webp, the mine's ink-pit.webp, both dev/make_ink_kit.py); the
- *  code draws it until the picture is here. */
-const INT_KIT={rack:'kit',sacks:'kit',crate:'kit',coats:'kit',altar:'pit',votives:'pit',guildbanner:'pit',memorial:'pit',tools:'pit',
+/** What of a room is painted in ink, and on which sheet (assets/ink-hall.webp, ink-kit.webp, the mine's ink-pit.webp:
+ *  dev/make_ink_kit.py); the code draws it until the picture is here. */
+const INT_KIT={dresser:'hall',pegs:'hall',banner:'hall',clock:'hall',ghost:'hall',chair:'hall',table:'hall',sheet:'hall',
+ rack:'kit',sacks:'kit',crate:'kit',coats:'kit',altar:'pit',votives:'pit',
+ guildbanner:'pit',memorial:'pit',tools:'pit',
  bullion:'pit',ingots:'pit',cartnear:'pit',timbers:'pit',barrel:'pit'};
 /** Does a room of this look hold any of them, and are their pictures here (all of them, so it is painted again only once)? */
 function intKit(look){ const Q=INT_ROOMS[look]; if(!Q||!INK_ON)return false;
  const on=new Set([...Q.wall,...Q.small,...Q.near].map(k=>INT_KIT[k]).filter(Boolean));
  return on.size>0&&[...on].every(s=>!!inkPic(s)); }
-/** The line of a thing in INK_PROPS; the two sheets share no name. */
-function intKitKey(name){ return (INK_PROPS['pit-'+name]?'pit-':'kit-')+name; }
+/** The line of a thing in INK_PROPS; the sheets share no name. */
+function intKitKey(name){ return (['pit-','hall-'].find(s=>INK_PROPS[s+name])||'kit-')+name; }
 /** One of them, standing with the middle of its foot on (x,y). */
 function intKitPut(q,name,x,y,k){ return inkPut(q,intKitKey(name),x,y,k); }
 /** The same, h high. */
 function intKitHigh(q,name,x,y,h){ return intKitPut(q,name,x,y,h/INK_PROPS[intKitKey(name)][8]); }
-/** On a shelf, as high as h, but never wider than its place w. */
+/** Hanging from y, its middle at x, w wide. */
+function intKitHang(q,name,x,y,w){ const p=INK_PROPS[intKitKey(name)]; if(!p)return false; const k=w/p[7];
+ return intKitPut(q,name,x-(p[5]+p[7]/2)*k,y+p[8]*k,k); }
+/** In a place w wide (on a shelf, between two hearths): h high, or less where it would be wider than its place. */
 function intKitShelf(q,name,x,y,w,h){ const p=INK_PROPS[intKitKey(name)];
  return intKitPut(q,name,x,y,Math.min(h/p[8],w/p[7])); }
 /** Iron shelving: coffers, sacks, plate, and bare boards where someone got here first. */
@@ -151,11 +156,13 @@ function intCrate(q,x,y,k){ intShadow(q,x,y,58*k); if(intKitPut(q,'crate',x,y,k)
  for(const s of [-1,1]){ q.beginPath(); q.rect(x+s*w*.36-5*k,y-h-2,10*k,h+2); intInk(q,'#39424f',1.4); } }
 
 /* ---- servants' room ---- */
-/** The one fire still burning in the house. */
+/** The one fire still burning in the house: the camp fire's flames (intFlames); till their picture is here three small ones. */
 function intFire(q,g,it,out){ intHearth(q,g,{...it,lit:true}); const H=g.J-g.T,h=g.U*.37,k=clamp(g.U/390,.6,1.15);
- for(const [dx,dy,s] of [[-.1,.16,1.7],[.08,.15,1.9],[0,.2,2.4]])out.flames.push({x:g.xL+it.x+it.w*dx,y:g.T+H-h*dy,k:k*s,r:s>2?95:34}); }
+ for(const [dx,dy,s] of [[-.1,.16,1.7],[.08,.15,1.9],[0,.2,2.4]])out.flames.push({x:g.xL+it.x+it.w*dx,y:g.T+H-h*dy,k:k*s,r:s>2?95:34,
+  hearth:s>2?{w:it.w*.74,y:g.T+H-h*.04}:{w:0,y:0}}); }
 /** Kitchen dresser: plates on edge, jugs, a cupboard below. */
-function intDresser(q,g,it){ const H=g.J-g.T,w=it.w*1.04,h=g.U*.64,x=it.x,y=H-h,lo=h*.4,c=[92,66,45]; q.fillStyle='rgba(2,3,6,.45)';
+function intDresser(q,g,it){ const H=g.J-g.T; if(intKitShelf(q,'dresser',it.x,H+2,it.w*1.2,g.U*.64))return;
+ const w=it.w*1.04,h=g.U*.64,x=it.x,y=H-h,lo=h*.4,c=[92,66,45]; q.fillStyle='rgba(2,3,6,.45)';
  q.fillRect(x-w/2-4,y,w+10,h);
  intBox(q,x,y,w,h-lo,[62,44,31]);
  for(let j=0;j<2;j++){ const by=y+(h-lo)*(j?.94:.47),r=h*.085;
@@ -168,7 +175,8 @@ function intDresser(q,g,it){ const H=g.J-g.T,w=it.w*1.04,h=g.U*.64,x=it.x,y=H-h,
  for(const s of [-1,1]){ q.strokeStyle='rgba(8,6,5,.8)'; q.lineWidth=1.4; q.strokeRect(x+s*w*.25-w*.2,H-lo*.8,w*.4,lo*.66);
   q.fillStyle='#b4975c'; q.fillRect(x+s*w*.07-2,H-lo*.5,4,4); } }
 /** Peg rail: aprons, a ladle, bundles of dry herbs. */
-function intPegs(q,g,it){ const H=g.J-g.T,w=it.w,x=it.x,y=H-g.U*.64,n=Math.max(2,Math.round(w/34)),st=w/n; q.beginPath();
+function intPegs(q,g,it){ const H=g.J-g.T,rail=Math.floor((it.n+1)/4)%2?'pegs2':'pegs'; // in turn
+ if(intKitHang(q,rail,it.x,H-g.U*.64,it.w))return; const w=it.w,x=it.x,y=H-g.U*.64,n=Math.max(2,Math.round(w/34)),st=w/n; q.beginPath();
  q.rect(x-w/2,y,w,7); intInk(q,'#5c412c',1.5);
  for(let i=0;i<n;i++){ const px=x-w/2+st*(i+.5),v=extHash(it.seed+i*4.7),l=g.U*(.13+.1*extHash(i+it.seed)); q.fillStyle='#2a1c12';
   q.fillRect(px-2,y+3,4,9);
@@ -200,7 +208,9 @@ function intBucket(q,x,y,k){ intShadow(q,x,y,38*k); q.save(); q.translate(x,y); 
 
 /* ---- the Steward's hall ---- */
 /** Household banner: black cloth, the Steward's key, a rotten hem. */
-function intBanner(q,g,it){ const w=Math.min(it.w*.6,g.U*.2),h=g.U*.6,x=it.x,y=g.top-g.T+g.U*.12,hw=w/2,n=7;
+function intBanner(q,g,it){ if(intKitHang(q,'keybanner',it.x,g.top-g.T+g.U*.1,
+  Math.min(it.w*1.04,g.U*.35)))return;
+ const w=Math.min(it.w*.6,g.U*.2),h=g.U*.6,x=it.x,y=g.top-g.T+g.U*.12,hw=w/2,n=7;
  q.strokeStyle=INT_INK; q.lineWidth=7; q.beginPath(); q.moveTo(x-hw-8,y); q.lineTo(x+hw+8,y); q.stroke(); q.strokeStyle='#8a6c38';
   q.lineWidth=4; q.stroke();
  const hem=()=>{ q.beginPath(); q.moveTo(x-hw,y); q.lineTo(x+hw,y);
@@ -214,7 +224,8 @@ function intBanner(q,g,it){ const w=Math.min(it.w*.6,g.U*.2),h=g.U*.6,x=it.x,y=g
   q.lineTo(x,ky+r*4.2);
  q.moveTo(x,ky+r*3.3); q.lineTo(x+r*1.1,ky+r*3.3); q.moveTo(x,ky+r*4.1); q.lineTo(x+r*1.1,ky+r*4.1); q.stroke(); }
 /** Tall-case clock, stopped. */
-function intClock(q,g,it){ const H=g.J-g.T,w=Math.min(it.w*.46,g.U*.17),h=g.U*.72,x=it.x,y=H-h,r=w*.36; q.fillStyle='rgba(2,3,6,.5)';
+function intClock(q,g,it){ const H=g.J-g.T; if(intKitHigh(q,'clock',it.x,H+2,g.U*.75))return;
+ const w=Math.min(it.w*.46,g.U*.17),h=g.U*.72,x=it.x,y=H-h,r=w*.36; q.fillStyle='rgba(2,3,6,.5)';
  q.fillRect(x-w/2-4,y,w+12,h);
  const c=[70,42,30]; intBox(q,x,y+h*.26,w*.74,h*.52,c,1.8); intBox(q,x,H-h*.24,w,h*.24+2,c,1.8); intBox(q,x,y,w,h*.28,[86,54,38],1.8);
  intPoly(q,[[x-w*.58,y],[x-w*.36,y-h*.06],[x,y-h*.1],[x+w*.36,y-h*.06],[x+w*.58,y]]); intInk(q,'#5c3a28',1.8);
@@ -238,12 +249,15 @@ function intGhost(q,g,it){ const w=it.w*.6,h=w*1.35,x=it.x,y=g.top-g.T+g.U*.17; 
  q.fillRect(x-w/2,y,w,h);
  q.strokeStyle='rgba(6,8,12,.4)'; q.lineWidth=2; q.strokeRect(x-w/2,y,w,h); q.fillStyle='#0b0d11'; q.beginPath();
   q.arc(x,y-5,2.4,0,6.283); q.fill();
- if(extHash(it.seed*3)<.4)return; const H=g.J-g.T; q.translate(x+w*.1,H-3); q.rotate(-.13); q.strokeStyle=INT_INK; q.lineWidth=10;
+ if(extHash(it.seed*3)<.4)return; const H=g.J-g.T; if(intKitHigh(q,'frame',x+w*.1,H+1,h*.8))return;
+ q.translate(x+w*.1,H-3); q.rotate(-.13); q.strokeStyle=INT_INK; q.lineWidth=10;
   q.strokeRect(-w*.45,-h*.72,w*.9,h*.7);
  q.strokeStyle='#5e4a28'; q.lineWidth=7; q.strokeRect(-w*.45,-h*.72,w*.9,h*.7); q.fillStyle='rgba(8,8,10,.72)';
   q.fillRect(-w*.41,-h*.69,w*.82,h*.64); }
 /** Furniture under a dust sheet. */
-function intSheet(q,x,y,k,sd){ intShadow(q,x,y,72*k); q.save(); q.translate(x,y); q.scale(extHash(sd)>.5?k:-k,k); q.beginPath();
+function intSheet(q,x,y,k,sd){ intShadow(q,x,y,72*k);
+ if(intKitPut(q,Math.floor(sd/26)%2?'sheet2':'sheet',x,y,k))return;
+ q.save(); q.translate(x,y); q.scale(extHash(sd)>.5?k:-k,k); q.beginPath();
  q.moveTo(-50,0);
  q.bezierCurveTo(-46,-30,-46,-80,-34,-94); q.quadraticCurveTo(-12,-104,0,-92); q.bezierCurveTo(6,-66,12,-56,36,-54);
   q.quadraticCurveTo(48,-50,54,0);

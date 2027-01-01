@@ -248,7 +248,8 @@ function intBars(q,lines,lw,col){ const run=(w,c,o)=>{ q.strokeStyle=c; q.lineWi
   lines.forEach(p=>p.forEach(([a,b],i)=>i?q.lineTo(a+o,b+o):q.moveTo(a+o,b+o))); q.stroke(); }; run(lw+2.6,INT_INK,0); run(lw,col,0);
  if(lw>2.4){ run(lw*.34,'rgba(0,0,0,.38)',lw*.24); run(lw*.22,'rgba(255,226,180,.3)',-lw*.24); } }
 /** A carved chair thrown on its back, its red velvet split. */
-function intChair(q,x,y,k){ const oak=[98,68,46]; intShadow(q,x,y,58*k); q.save(); q.translate(x,y-12*k); q.rotate(1.45); q.scale(k,k);
+function intChair(q,x,y,k){ const oak=[98,68,46]; intShadow(q,x,y,58*k); if(intKitPut(q,'chair',x,y,k))return;
+ q.save(); q.translate(x,y-12*k); q.rotate(1.45); q.scale(k,k);
  // toppled
  intBars(q,[[[-13,-6],[-14,-36]],[[21,-4],[21,-36]]],4.4,'#33231a'); pBoard(q,-19,-92,5,94,oak,3,true,1.5);
   pBoard(q,14,-92,5,94,oak,5,true,1.5);
@@ -262,7 +263,8 @@ function intChair(q,x,y,k){ const oak=[98,68,46]; intShadow(q,x,y,58*k); q.save(
  pBoard(q,-22,-40,45,6,oak,9,false,1.5); q.beginPath(); q.moveTo(-20,-41); q.quadraticCurveTo(0,-52,21,-41); q.closePath();
   intInk(q,'#7c2a33',1.5); pBoard(q,-17,-18,34,4,oak,11,false,1.2); q.restore(); }
 /** A dining table with one end broken down: thick planks, turned legs, a pewter plate sliding off. */
-function intTable(q,x,y,k){ const oak=[112,78,50]; intShadow(q,x,y,104*k); q.save(); q.translate(x,y); q.scale(k,k);
+function intTable(q,x,y,k){ const oak=[112,78,50]; intShadow(q,x,y,104*k); if(intKitPut(q,'table',x,y,k))return;
+ q.save(); q.translate(x,y); q.scale(k,k);
  intBars(q,[[[-40,-4],[-38,-48]],[[30,-3],[42,-26]]],8,'#2c1e15');
  for(const [a,b,h] of [[-60,-2,50],[56,-1,22]]){ pBoard(q,a-5,b-h,10,h,oak,a,true,1.7); q.beginPath();
   q.ellipse(a,b-h*.45,7.6,h*.14,0,0,6.283); intInk(q,intMix(oak,.95),1.5); q.beginPath(); q.ellipse(a,b-2,7,3.6,0,0,6.283);
