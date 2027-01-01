@@ -58,6 +58,8 @@ interface Scene {
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
   doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; wayLit?: boolean; hoverObj?: boolean; onwardRect?: SceneRect | null; hoverOnward?: boolean; selTargetUid: string | null;
+  /** The hero whose nameplate the mouse is on; where the nameplates stood when last drawn on the walk (explorePlates). */
+  hoverPlate?: string | null; heroPlates?: Array<SceneRect & { id: string }>;
   doorLabelBottom?: number | null;
   signBox?: {x: number, r: number, y: number} | null; /* the boards of the signpost: left, right, top */
   // --- plates / draw bookkeeping

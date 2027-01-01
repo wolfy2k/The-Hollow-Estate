@@ -23,6 +23,15 @@
   /** What a word said when it was pressed: its tooltip where there is a mouse, else the strip with its name in front. */
   const toldBy = e => (hasHover() ? e.getAttribute('aria-describedby') === 'tip' && $('#tip.show') || { textContent: 'no tooltip' } : $('#toast')).textContent;
 
+  /** Where on the page a point of the stage is seen: toVirtual backwards. The camera counts: with a low dock the whole scene stands up
+   *  to 54 px further down (stageShift in sceneCamera), eased in, so a click aimed without it hits at first and misses later. */
+  function stageAt(X, Y) {
+    const s = scene(), cv = $('#game'), r = cv.getBoundingClientRect(), z = s._camZoom || s.zoom, mid = (L.stageTop + L.stageBot) / 2;
+    const cx = s._camX != null ? s._camX : s.focusX, cy = s._camY != null ? s._camY : (s.focusY != null ? s.focusY : mid);
+    const k = stageK(cv) * (r.width / cv.clientWidth || 1);
+    return /** @type {[number,number]} */ ([((X - cx) * z + VW / 2) * k + r.left, ((Y - cy) * z + mid) * k + r.top]);
+  }
+
   /** Embark offer as one list: quests of each listed location, then 'exterior' for the road card. */
   function embarkOffer() {
     const dests = $$('[data-act="pickDest"]').map(b => b.dataset.a1), q = [];
@@ -687,8 +696,7 @@
     await step('nameplate: clicking a hero plate opens read-only hero view in exploration and combat', async () => {
       await toExterior({}); const s = scene();
       if (!await waitFor(() => (s.heroPlates || []).length > 1, 2000)) return 'no exploration hero plates';
-      const clickAt = (vx, vy) => { const r = $('#game').getBoundingClientRect();
-        const e = /** @type {any} */ ({ clientX: r.left + vx / VW * r.width, clientY: r.top + vy / VH * r.height, pointerId: 1 });
+      const clickAt = (vx, vy) => { const [x, y] = stageAt(vx, vy), e = /** @type {any} */ ({ clientX: x, clientY: y, pointerId: 1 });
         onCanvasTap(e); onCanvasRelease(e); };
       const p0 = s.heroPlates[0]; clickAt(p0.x + p0.w / 2, p0.y + p0.h / 2);
       const badActs = '[data-act="pickSkill"],[data-act="skillShow"],[data-act="levelUpHero"],[data-act="dismissHero"],[data-act="hubTab"],[data-act="unequipTrinket"],[data-act="pickTrinket"]';
@@ -1030,14 +1038,11 @@
     });
     await step('touch: a sign or a foe lights while the finger is on it and goes out when it lifts; a mouse keeps its light', async () => {
       const cv = () => $('#game'), ev = (t, x, y, type) => cv().dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, bubbles: true, pointerType: type }));
-      const at = (X, Y) => { const s = scene(), r = cv().getBoundingClientRect(), z = s._camZoom || s.zoom, mid = (L.stageTop + L.stageBot) / 2; // toVirtual, backwards
-        const cx = s._camX != null ? s._camX : s.focusX, cy = s._camY != null ? s._camY : (s.focusY != null ? s.focusY : mid);
-        return /** @type {[number,number]} */ ([(X - cx) * z + VW / 2 + r.left, (Y - cy) * z + mid + r.top]); };
-      await toExterior({}); await waitFor(() => scene().doors.length && !scene().busy, 4000); const s = scene(), d = s.doors[0], p = at(d.x + d.w / 2, d.y + d.h / 2);
+      await toExterior({}); await waitFor(() => scene().doors.length && !scene().busy, 4000); const s = scene(), d = s.doors[0], p = stageAt(d.x + d.w / 2, d.y + d.h / 2);
       ev('pointermove', p[0], p[1], 'touch'); if (s.hoverDoor == null) return 'the sign does not light under a finger';
       ev('pointerup', p[0], p[1], 'touch'); if (s.hoverDoor != null) return 'the sign stays lit after the finger lifts';
       ev('pointermove', p[0], p[1], 'mouse'); ev('pointerup', p[0], p[1], 'mouse'); if (s.hoverDoor == null) return 'a resting mouse lost its light';
-      const C = await toCombat({ enemies: 'servant,doll' }); await waitFor(() => C.phase === 'player', 15000); const u = C.enemies[0], q = at(u.x, u.y - 80), c = scene();
+      const C = await toCombat({ enemies: 'servant,doll' }); await waitFor(() => C.phase === 'player', 15000); const u = C.enemies[0], q = stageAt(u.x, u.y - 80), c = scene();
       ev('pointermove', q[0], q[1], 'touch'); if (!c.hoverUid) return 'the foe does not light under a finger';
       ev('pointercancel', q[0], q[1], 'touch'); return !c.hoverUid || 'the foe stays lit after the finger is gone';
     });
