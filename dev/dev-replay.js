@@ -48,8 +48,9 @@
 
   async function play(step) {
     await step('replay: the small view plays on the page itself, and any press outside it puts it away first', async () => {
-      const g = JSON.stringify(G); press('replayOpen');
-      if (!await waitFor(() => RP && EXP && EXP.combat && round() > 0, 8000)) return 'did not open';
+      const g = JSON.stringify(G), line = window.stageAhead; let big = 0; window.stageAhead = (...a) => { if (!RP) big++; return line(...a); };
+      try { press('replayOpen'); if (!await waitFor(() => RP && EXP && EXP.combat && round() > 0, 8000)) return 'did not open'; } finally { window.stageAhead = line; }
+      if (big) return 'the small view waits for the whole big stage';
       if (!RP.mini || !$('.arch .rp-mini #game') || !$('#vdock') || $('.game-shell')) return 'not in the window';
       if (!/Round 1 of/.test(text('#rp-round')) || $$('.rp-bar [data-act]').length !== 5) return 'head: ' + text('#rp-round');
       if (soundWhere().air !== 'village') return 'the village went silent'; await sleep(200);

@@ -104,7 +104,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  const part=span<.99,min=part?VW*TUNE.exterior.partMin[PORTRAIT?'port':'land']:0;
  const groundDist=Math.round(Math.max(Math.max(TUNE.exterior.walkSteps*gaitStepPx(),VW*.5+180)*span*len,min));
  const last={v:Math.floor(ph0/Math.PI)};
- if(opts.enterRoom)extPrepareDest(toId);
+ if(opts.enterRoom){ extPrepareDest(toId); foesAwait(toId); }
  s.walking=1; s.facing=1;
  // walking on after an ambush there is nothing behind the party: the old crossroads was left before the fight (from:null)
  s.transit={from:fromP>0&&!opts.leaveRoadObj?null:fromId,to:toId,part,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,

@@ -15,7 +15,7 @@
    enemies on an upper line, heroes on a lower one, open ground
    between. Landscape: heroes left, enemies right, same floor. */
 let VW=1280,VH=720,FLOOR=560,EFLOOR=560,PORTRAIT=false,SHORT=false;
-let L={efloor:0,msgY:0,top:52,dock:150,dockRef:150,sprite:300,walk:300,spacing:150,gap:230,rankDy:16,name:14,
+let L={efloor:0,msgY:0,top:52,dock:150,dockRef:150,sprite:300,walk:300,fight:300,spacing:150,gap:230,rankDy:16,name:14,
  doorFloor:560,objFloor:560,stageTop:52,stageBot:570,centerX:640};
 const RANK_SCALE=[1,.99,.98,.97];
  // ≤3% — a depth whisper, feet stay level
@@ -90,13 +90,13 @@ function layoutStage(w){
  else if(!PORTRAIT){
   FLOOR=EFLOOR=L.stageBot-35;
   L.gap=L.spacing*2; // a clear no-man's-land between the lines (was 1.55)
-  L.sprite=L.walk=clamp(Math.min(FLOOR-L.stageTop-56,L.spacing*1.74),SHORT?72:104,330);
+  L.sprite=L.walk=L.fight=clamp(Math.min(FLOOR-L.stageTop-56,L.spacing*1.74),SHORT?72:104,330);
  }else{
   layoutPortraitRows(staging);
   // Walking, the upper row has no plates, so the figures stand taller; short stages shrink them rather than stack plates over one another.
   const plateRoom=124+60*Math.max(0,((G&&G.settings&&G.settings.text)||1)-1),fight=EXP&&EXP.combat;
   L.walk=clamp(Math.min(L.efloor-L.stageTop-48,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
-  if(!fight)L.sprite=L.walk;
+  L.fight=L.sprite; if(!fight)L.sprite=L.walk;
   // with buttons below (msgPlace) the message panel ends just above the party's plates and grows upwards: they are never covered
   const head=fight?combatPlateHeight('hero')+(compactCombatRanks()?8:9):84;
   L.msgY=Math.round(FLOOR-L.sprite-head-4);

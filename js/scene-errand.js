@@ -30,16 +30,18 @@ function errandGeom(i){ const T=TUNE.errand,pp=partyPos(i),f=errandFoot(),hero=p
 /** Length of the route in px (portrait: along the front row to past the right edge, on from the left edge of the upper row). */
 function errandLength(i){ const g=errandGeom(i);
  return PORTRAIT?VW+Math.max(g.stop.x,g.hf+2)-g.home.x:Math.hypot(g.stop.x-g.home.x,g.stop.y-g.home.y); }
+/** px before his slot at which he turns round. */
+const errandTurn=()=>gaitStepPx()*TURN_STEP;
 /** Draw positions of hero `i` at progress u (0 = in his slot, 1 = beside the object); dir: 1 out, -1 back, 0 standing.
  *  Portrait crosses the party row's right edge into the upper row's left edge as a portal: while he straddles the seam
  *  there are two parts (half leaving, half arriving), so he is never fully hidden and never pops. The route runs on
  *  until the front-row figure is fully out, even if the upper-row figure has already reached its spot, so at rest
  *  there is exactly one part.
- *  u<0: past his slot, before he turns and steps up into it.
+ *  Coming home he faces the way on from his last step (errandTurn px), which he sets backwards (homeStep).
  *  @returns {{parts:{x:number,y:number,sc:number,flip:boolean,front:boolean}[],moving:boolean}} */
-function errandPose(i,u,dir){ const g=errandGeom(i),q=clamp(u,-.5,1),h=Math.max(q,0),flip=dir<0,moving=dir!==0;
+function errandPose(i,u,dir){ const g=errandGeom(i),q=clamp(u,0,1),flip=dir<0&&q*errandLength(i)>errandTurn(),moving=dir!==0;
  if(!PORTRAIT){ const l=(a,b,n)=>a+(b-a)*n;
-  return{parts:[{x:l(g.home.x,g.stop.x,q),y:l(g.home.y,g.stop.y,h),sc:l(g.home.sc,g.stop.sc,h),flip,front:true}],moving}; }
+  return{parts:[{x:l(g.home.x,g.stop.x,q),y:l(g.home.y,g.stop.y,q),sc:l(g.home.sc,g.stop.sc,q),flip,front:true}],moving}; }
  const X=g.home.x+(VW+Math.max(g.stop.x,g.hf+2)-g.home.x)*q,parts=[];
  if(X-g.hf<VW)parts.push({x:X,y:g.home.y,sc:g.home.sc,flip,front:true});
  if(X-VW+g.ht>0)parts.push({x:Math.min(X-VW,g.stop.x),y:g.stop.y,sc:g.stop.sc,flip,front:false});

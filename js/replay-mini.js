@@ -11,6 +11,9 @@ const MINI={w:540,h:246,top:2,dock:14,spacing:60,gap:92,sprite:128};
 const replayMini=()=>!!RP&&RP.mini;
 /** Page px to one px of the stage's layout: 1, but on the small stage. */
 const stageK=cv=>replayMini()?Math.max(.2,cv.clientWidth/MINI.w):1;
+/** Line up the figures of the small view: the party, and the foes {key, sup} it meets. */
+function miniAhead(foes){ partyAhead(partyHeroes());
+ new Set(foes.map(f=>foePic(f.key,f.sup))).forEach(k=>pressAhead(`assets/e-${k}.webp`,()=>pressFH(MINI.sprite,false))); }
 /** Is the page of week w open? */
 const miniPage=w=>!!$('#modal-root .arch')&&!archFoes()&&archSel()===w;
 /** Put the view on the open page, in place of its text. */

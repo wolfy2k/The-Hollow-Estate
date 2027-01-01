@@ -144,7 +144,8 @@ function pressFigure(src,o,h){ if(!pressOn())return null; const P=PAINTERS[src]|
   o.flash>0?Math.ceil(o.flash*12):0].join('|');
  const lit=o.spot?o.spot.c.join()+o.spot.at.join():''; // a passing light waits for the figure's turn: it changes every frame
  const on=pose&&pose.on||null,legs=on?[on.run,on.go,on.part,on.w].map(v=>v==null?'':Math.round(v*64)).join():''; // legs under a strike
- s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0)+'|'+legs+'|'+lit,calm:kind==='idle'&&lit===(s.lit||''),lit,
+ s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0)+'|'+legs+'|'+lit,own:!!o.own,
+  calm:kind==='idle'&&lit===(s.lit||'')&&!o.own,lit,
   pose:pose?{[kind]:at,part:pose.part,deep:pose.deep,on}:0,
   o:{...o,down}};
  s.at=PRESS.frame;
@@ -154,10 +155,11 @@ function pressFigure(src,o,h){ if(!pressOn())return null; const P=PAINTERS[src]|
 function pressSize(w){ const fh=w.fh,u=w.P.S?fh/480:fh/600,pad=Math.round((w.o.glow?104:56)*u),asp=w.P.w/w.P.h,fw=Math.round(fh*asp);
  return {u,pad,fw,fh,w:fw+pad*2,h:fh+pad*2,cw:Math.max(6,Math.round(72*asp))+12}; }
 const pressParts=(s,ms)=>{ const w=s.want,F=w.P.F; return pressAtlas(F.pic?w.src:pressName(w.src),F,w.fh,Math.max(1,ms)); };
-/** Which of the figures on stage are due: a new look at once, a moved pose when it is its turn, one that only breathes with the others. */
+/** Which of the figures on stage are due: a new look at once, a moved pose when it is its turn, one that only breathes with the others.
+ *  own: a figure on a page, which keeps its own beat (village-hero.js): the stage behind the window would take its turns. */
 function pressDue(on,f){ const list=on.filter(s=>s.want.sig!==s.sig||s.lay!==PRESS.lay); if(!list.length)return list;
  const now=performance.now(),breath=now-PRESS.breath>=PRESS_BREATH,turn=f%PRESS.every===0;
- const due=list.filter(s=>s.want.look!==s.look||s.lay!==PRESS.lay||(turn&&(breath||!s.want.calm||!s.calm)));
+ const due=list.filter(s=>s.want.look!==s.look||s.lay!==PRESS.lay||s.want.own||(turn&&(breath||!s.want.calm||!s.calm)));
  if(due.length&&breath)PRESS.breath=now; return due; }
 /** Lay the sheet out anew for the figures on stage, side by side in rows; whoever left the stage is let go. False: not yet, somebody
  *  already on it would vanish until his parts are drawn. */

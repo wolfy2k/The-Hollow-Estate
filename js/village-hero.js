@@ -31,7 +31,7 @@ function heroFigReady(src){ const P=PAINTERS[src]; if(!P||!PGL.gl)return false; 
 function heroFigDraw(){ const {cv,id,an}=HFIG,h=anyHero(id);
  if(!cv||!cv.isConnected||!h||(UI.screen!=='hub'&&UI.screen!=='expedition'))return false;
  const B=heroFigBox(),k=cv.width/B.w,src=CLASSES[h.cls].img,ready=heroFigReady(src),g=cv.getContext('2d'); let more=true;
- const o=/** @type {any} */({slot:'page:'+src,rimDX:7,rimDY:0,grounded:true});
+ const o=/** @type {any} */({slot:'page:'+src,rimDX:7,rimDY:0,grounded:true,own:true});
  if(ready){ o.pose=heroPose(an,h.cls,performance.now()/1000,{dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction}); more=!!o.pose;
   if(more)o.pose.deep=HERO_BREATH;
   for(let i=0;i<2&&!o.fig;i++){ o.fig=pressFigure(src,o,heroFigAsk()); pressRun(); } } // wished, pressed, and here at once

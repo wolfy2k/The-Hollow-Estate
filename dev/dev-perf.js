@@ -207,6 +207,13 @@
         st.motion = false; bad = await open(); if (bad) return 'motion on again: ' + bad;
       } finally { st.motion = false; window.picOf = pic; closeModal(); }
       return PGL.grown === grown || 'the canvas of the press grew'; });
+    await step('figure press: a hero window over the road breathes as evenly as in the village', async () => {
+      await DEV.toExterior({}); if (!pressOn()) return true; expHeroOpen(partyHeroes()[1].id); if (!await waitFor(() => HFIG.seen, 15000)) return 'no figure';
+      const sig = () => { const k = [...PSLOT.keys()].find(q => q.startsWith('page:')); return k && PSLOT.get(k).sig; };
+      await waitFor(sig, 8000); await sleep(1500); const draw = window.heroFigDraw; let n = 0, moved = 0, was = sig();
+      window.heroFigDraw = () => { const r = draw(), now = sig(); n++; if (now !== was) moved++; was = now; return r; };
+      try { await sleep(2500); } finally { window.heroFigDraw = draw; closeModal(); }
+      return n > 3 && moved > n * .7 || `${moved} poses in ${n} drawings`; });
     await step('made ready ahead: the camp a party sets out from is painted while it packs', async () => {
       await DEV.toVillage({ best: 4 }); UI.party = G.roster.slice(0, 4).map(h => h.id); gotoEmbark(); UI.mission = 'exterior';
       CAMP_BAKE.clear(); _departAt = ''; pickStart(4); const stuck = await drain(); if (stuck) return stuck;

@@ -2,7 +2,7 @@
    A hero's feet in a fight: whoever goes somewhere goes there on his legs, never as a standing figure pushed over the floor.
    A new place in the row (rankStep): quick steps ahead, or back with his eyes on the foes. A foe out of a lunge's reach (runUp): he
    winds up on the run, so the blow falls no later. Home again (runHome): a step or two back facing the foe, or, from further, he
-   turns and runs, a little past his place, turns with the next step and steps up into the row.
+   turns and runs, and turns again on the last step, which he sets backwards into the row (as on the road: homeStep).
    The legs are those of the walk and the run (walkPose), by the ground he covers. While he strikes they are laid under the strike
    (u.act.on, pkStrikeAct). Where a hero cannot be posed (reduced motion, no press) he is moved as before.
    Classic script (not a module): all js/ files share one global scope
@@ -12,7 +12,7 @@ const FOOT_PACE=1.7; // a change of places is a quick one: x the walking pace
 const FOOT_RAMP=160; // ms to that pace, and to rest again
 const RUN_FROM=1; // heights: from further than this he runs up; a nearer foe is within his lunge
 const RUN_PACE=4; // heights a second to a foe and home again
-const RUN_PAST=.24; // heights he runs past his place before he turns
+const RUN_TURN=.24; // heights before his place at which he turns to the foes again
 /** His walk and run at the size he has in this fight, or null: he cannot be posed. */
 function footAnim(u){ if(u.side!=='hero'||reducedMotion()||!pressOn())return null;
  const A=/** @type {any} */(WALK_ANIM[u.hero.cls]),k=UH(u)/L.sprite; if(!A)return null;
@@ -45,10 +45,10 @@ async function runUp(u,x,y,ms,lunge,hop){ const x0=u.x,y0=u.y,D=Math.hypot(x-x0,
   if(run)runLegs(u,D*q,D,.3); });
  if(run)await gsleep(ms-lunge);
  SFX.whoosh(panAt(u.x)); strikeTo(u,2,lunge); await go; if(u.act)u.act.on=null; }
-/** The way home of a posed hero, his blow struck. The last step up into the row is rankStep's. */
+/** The way home of a posed hero, his blow struck. The last step back into the row is rankStep's. */
 async function runHome(u){ const x0=u.x,y0=u.y,dir=Math.sign(u.homeX-x0)||-1,H=UH(u);
  const run=Math.hypot(u.homeX-x0,u.homeY-y0)>H*RUN_FROM;
- const x1=u.homeX+(run&&dir<0?-Math.min(H*RUN_PAST,Math.max(0,u.homeX-H*.2)):0),D=Math.hypot(x1-x0,u.homeY-y0);
+ const x1=u.homeX+(run&&dir<0?H*RUN_TURN:0),D=Math.hypot(x1-x0,u.homeY-y0);
  const ms=Math.max(TUNE.ms.lungeReturn,run?D/H/RUN_PACE*1000:0),A=u.act; u.coming=true;
  strikeTo(u,2.98,ms); if(run&&A)A.flip=dir<0; // he turns with the first step
  await tween(ms,(_e,p)=>{ const q=gaitEase(p,ms,run?70:130,run?70:110); u.x=x0+(x1-x0)*q; u.y=y0+(u.homeY-y0)*q;

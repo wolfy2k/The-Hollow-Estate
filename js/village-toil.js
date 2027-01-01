@@ -111,5 +111,5 @@ function vtWallWays(geo,P,at){ const gate=vWallSide(geo,at)>0?[vPt(geo,V_U0+.2,V
 /** Up the ladder to the planks, or down again. */
 function vToilClimb(el,cs,S,down){ const [gx,gy]=S.at,[x,y]=S.up,px=n=>(n*cs).toFixed(1)+'px';
  const p=[[gx,gy],[gx+(x-gx)*.25,y],[x,y]].map(q=>({transform:`translate(${px(q[0])},${px(q[1])})`}));
- const a=el.animate(down?p.reverse():p,{duration:1500,fill:down?'forwards':'none'}); _vWalks.add(a); el.classList.add('vclimb');
+ const a=el.animate(down?p.reverse():p,{duration:1500,fill:down?'forwards':'none'}); vWalkAdd(a); el.classList.add('vclimb');
  a.onfinish=()=>{ _vWalks.delete(a); if(!down)el.classList.remove('vclimb'); }; }

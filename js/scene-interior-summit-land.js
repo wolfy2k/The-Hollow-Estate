@@ -33,7 +33,8 @@ function summitBand(id=EXP.room,on=0){ const m=mission(),T=TUNE.summit;
 function summitProps(ctx,t,s){ const tr=s.transit;
  if(tr){ s.objectRect=null; s.objFoot=null; s.doors=[]; const d=tr.travelled||0,D=tr.dist||1,dir=tr.dir||1;
   for(const [id,off] of [[tr.from,-dir*d],[tr.to,dir*(D-d)]])summitPlace(ctx,t,id,off,D); drawRoomBlock(ctx,t,s); return; }
- drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s)); drawRoomBlock(ctx,t,s); }
+ drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s));
+ drawFoesAhead(ctx,t,EXP.room,s.doorOff||0); drawRoomBlock(ctx,t,s); }
 /** From where to where a clearing's signpost and object reach across the screen, the party at rest there: [left, right]. */
 function summitReach(r){ const x=extPostX(r),obj=extPostObj(r); return [x-SUMMIT_STUB.left-4,
  obj?roomObjX(r.type)+130*clamp(L.sprite/272,.52,1.08):x+signBoardW(false)]; }
@@ -45,7 +46,8 @@ function summitLeg(a,b,back){ const M=EXP.map.rooms,[lo,hi]=back?[b,a]:[a,b];
  *  the next is reached: there it dissolves in the dark behind the party (or comes out of it, on the way back), never at a stroke. */
 function summitPlace(ctx,t,id,off,D){ if(Math.abs(off)>VW+260)return;
  const a=off>=0||summitReach(EXP.map.rooms[id])[1]<D?1:clamp((off+D*.94)/(D*.4),0,1); if(a<=.01)return;
- ctx.save(); ctx.globalAlpha*=a; drawRoomObject(ctx,t,id,off,false); drawSignpost(ctx,t,id,off,false); ctx.restore(); }
+ ctx.save(); ctx.globalAlpha*=a; drawRoomObject(ctx,t,id,off,false);
+ drawSignpost(ctx,t,id,off,false); drawFoesAhead(ctx,t,id,off); ctx.restore(); }
 /** Board text of a way out of a clearing (the road's own boards price fights in gold; a trail names what is known). */
 function summitSignInfo(r,at=EXP.room){ let i; // at: the clearing it stands in, another than the party's on the walk to it
  const back=r.id===(at===EXP.room?intBackId(at):intBackAfter(at));

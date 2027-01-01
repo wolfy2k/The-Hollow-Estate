@@ -118,8 +118,12 @@
       if (!e || e.u !== 1 || e.dir !== 0) return 'hero not standing at the curio: ' + JSON.stringify(e);
       if (!s.curioChoice || s.busy) return 'choices not offered';
       if (errandPose(errandIndex(), e.u, e.dir).parts.length !== 1) return 'not a single figure at rest';
-      leaveCurio(); if (!(await waitFor(() => settled(s) && !s.curioChoice, 8000))) return 'did not settle: ' + JSON.stringify([s.busy, s.errand, s.partyOff]);
-      return true;
+      const i = errandIndex(), at = (u, dir) => errandPose(i, u, dir).parts.find(q => q.front).x; let past = 0, was = Infinity, back = 0;
+      leaveCurio(); const home = await waitFor(() => {
+        if (s.errand && s.errand.dir < 0) { const x = at(s.errand.u, -1); past = Math.max(past, at(0, 1) - x); back = Math.max(back, x - was); was = x; }
+        return settled(s) && !s.curioChoice; }, 8000);
+      if (!home) return 'did not settle: ' + JSON.stringify([s.busy, s.errand, s.partyOff]);
+      return past < 1 && back < 1 || `he goes ${Math.round(past)} px past his place and ${Math.round(back)} px back to it`;
     });
     await step('errand: choosing resolves on the hero who walked up, then everyone is home', async () => {
       const { s, r } = await curioRoom('curio'); await approachObject();

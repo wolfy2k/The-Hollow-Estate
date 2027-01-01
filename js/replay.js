@@ -66,8 +66,9 @@ async function replayHero(u){ const a=RP.act,who=`<b>${esc(u.name.split(' ')[0])
  else if(a.p)passTurn(); else endTurn(); }
 
 /* ---- opening, closing, the end ---- */
-/** Have the figures and the place ready first (at most 2.5 s): a replay must not begin with a jerk. */
-function replayWarm(there,line=()=>stageAhead()){ let on=true; aheadBehind('rp:',there,()=>on,line);
+/** Have the figures ready first (at most 2.5 s): a replay must not begin with a jerk. Only what the small view draws (miniAhead): the
+ *  place, which Enlarge needs, is lined up once it plays (startLoop). */
+function replayWarm(there,line){ let on=true; aheadBehind('rp:',there,()=>on,line);
  return new Promise(r=>{ const t0=performance.now(); (function chk(){
   if(AHEAD.q.some(j=>j.key.startsWith('rp:'))&&performance.now()-t0<2500){
   setTimeout(chk,60); return; } on=false; r(); })(); }); } // check-ok: the village is on screen, no game flow
@@ -78,7 +79,7 @@ async function replayOpen(w,n){ if(RP||UI.screen!=='hub')return; const b=/** @ty
  if(b&&b.dataset&&b.dataset.act==='replayOpen')b.setAttribute('aria-busy','true');
  const real=G,run=()=>({rec:o,w:+w,mini:true,i:0,f:[],act:null,lost:0,drift:0,paused:false,over:false,speed:2,G:real});
  RP=run(); const there=replayWorld(o); RP=null;
- await replayWarm([...there,'expedition']); if(RP||UI.screen!=='hub'||G!==real)return;
+ await replayWarm([...there,'expedition'],()=>miniAhead(EXP.combatState.enemies)); if(RP||UI.screen!=='hub'||G!==real)return;
  if(!miniPage(+w))return; // meanwhile the reader has turned the page
  RP=run(); replayFrom(0); }
 /** From the page to the whole screen, with the place it happened in: the same round again. */

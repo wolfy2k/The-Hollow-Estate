@@ -104,8 +104,7 @@ let _showAsk=0; // the preview asked for last: an older one that is still being 
 async function skillShow(id,i){ const h=anyHero(id,RP?RP.G:G),at=RP&&RP.show?RP.top:0,ask=++_showAsk; if(!h)return;
  SFX.click(); if(RP)replayDrop(); const box=showBox(id); if(!box||UI.screen!=='hub')return;
  const top=box.querySelector('.rp-mini')?at:showRoll(box).scrollTop,real=G,o=skillShowRec(h,i);
- await replayWarm([...replayWorld(o),'expedition'],()=>{ partyAhead(partyHeroes());
-  SHOW_FOES.forEach(k=>pressAhead(ENEMIES[k].img,()=>pressFH(MINI.sprite,false))); });
+ await replayWarm([...replayWorld(o),'expedition'],()=>miniAhead(SHOW_FOES.map(key=>({key}))));
  const now=showBox(id); if(ask!==_showAsk||RP||UI.screen!=='hub'||G!==real||!now)return;
  now.innerHTML=''; RP=/** @type {Replay} */({rec:o,w:0,mini:true,show:{id,i},i:0,f:[],act:null,lost:0,drift:0,
   paused:false,over:false,speed:1,G:real,top});

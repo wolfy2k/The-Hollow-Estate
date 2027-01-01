@@ -70,6 +70,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 ## Fights
 - **Turns and ranks**, aim preview, move, pass, flee (never from a boss), provisions in a fight. RULES 20 · `combat` `combat-actions` `combat-effects` `combat-flow`
 - **Foes**: 32 kinds, how they choose, and **big attacks told by a shadow** a round ahead (blow, hunt, dread, drag; stun, guard, step away). A foe stands **open** after a drag, a stun in time, a guard or a taunt. RULES 21, DESIGN-FOES · `data-enemies` `combat-foes` `scene-omens`
+- **Foes in sight**: who holds a crossroads of the road or a clearing of the Summit stands by its signpost as the party walks up; the boards are read after the win. RULES 20, DESIGN-ROAD (why) · `combat` (`foesAwait`) `scene-foes-ahead`
 - **Superiors**: from `TUNE.superior.from` on one ordinary foe of a fight may be a stronger one of its kind with its own name, the likelier the further the camp; beating it gives the party HP and calm, on a road signpost also gold. RULES 21, DESIGN-FOES (why) · `combat-foes` (`supRise`, `supBeaten`) `data-enemies` (`SUPERIORS`)
 - **Narrator**, and the words of an afflicted hero who refuses to act (the other barks are kept but not shown). SUBSYSTEMS "Messages", TEXTS · `data-narration`
 
