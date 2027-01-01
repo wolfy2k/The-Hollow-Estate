@@ -94,7 +94,7 @@ function villageWalkOne(w,geo,pts,o,delay,gen){
  const turns=flips.length&&flip.animate([{transform:`scaleX(${face0})`,offset:0},
   ...flips.map(([o2,f])=>({transform:`scaleX(${f})`,offset:o2})),{transform:`scaleX(${last})`,offset:1}],{duration:dur,delay:d});
  const walk=el.animate(frames,{duration:dur,delay:d,easing:'linear',fill:o.stay?'forwards':'none'}); villageWalkDepth(el,rows,dur,d,walk);
- _vWalks.add(walk); if(turns)_vWalks.add(turns);
+ vWalkAdd(walk); if(turns)vWalkAdd(turns);
  walk.onfinish=()=>{ _vWalks.delete(walk); if(turns)_vWalks.delete(turns);
   if(o.stay)el.querySelector('.vwk-fig').innerHTML=art; else el.remove(); // it stands still now
   if(o.done)o.done(el); if(h&&!o.stay)_vHeroOut.delete(h.id);
@@ -116,14 +116,25 @@ function villageSpawnWalker(geo,gen,mid){
 
 /** Most walkers at once: grows with the village; after a death fewer leave their houses. */
 function villageWalkMax(){ return Math.round(villageCap('walkers')*(villageMood().grief?.6:1)); }
-let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
+let _vWalkN=0,_vWalkGen=0;
 const _vWalks=/** @type {Set<Animation>} */(new Set());
 /** End every walk: before the map is drawn anew and when the village is left. The walks of figures that are no longer on the
  *  page would run on unseen, and as nothing draws them for the compositor the page would update for them in every frame. */
 /** What the people of the village do later. Ends with their walks: a timer left waiting kept the whole old village in memory. */
-const _vWaits=/** @type {Set<any>} */(new Set());
-function vWalkLater(f,ms){ const t=setTimeout(()=>{ _vWaits.delete(t); f(); },ms); _vWaits.add(t); } // check-ok: real-time ambience
-function villageWalksEnd(){ clearTimeout(_vWalkT); _vWaits.forEach(t=>clearTimeout(t)); _vWaits.clear();
+const _vWaits=/** @type {Set<{f:()=>void,ms:number,at:number,t:any}>} */(new Set());
+let _vHeld=document.hidden; // nobody sees the page: the village stands still until somebody does
+function vWaitGo(w){ w.at=performance.now(); w.t=setTimeout(()=>{ _vWaits.delete(w); w.f(); },w.ms); } // check-ok: real-time ambience
+function vWalkLater(f,ms){ const w={f,ms,at:0,t:0}; _vWaits.add(w); if(!_vHeld)vWaitGo(w); }
+/** Stop a walk where it is. Its time is written back at once: a pause alone waits for the next frame, which a hidden page has not. */
+function vWalkHold(a){ if(a.playState!=='running')return; const t=a.currentTime; a.pause(); a.currentTime=t; }
+function vWalkAdd(a){ _vWalks.add(a); if(_vHeld)vWalkHold(a); }
+/** The window is covered or left, or seen again: the browser draws nothing meanwhile but lets every clock run on, so all who were
+ *  walking stood somewhere else on return. Walks and waits stop together and go on together. */
+function villageHold(on){ if(on===_vHeld)return; _vHeld=on;
+ _vWalks.forEach(a=>{ if(on)vWalkHold(a); else if(a.playState==='paused')a.play(); });
+ _vWaits.forEach(w=>{ if(on){ clearTimeout(w.t); w.ms=Math.max(0,w.ms-(performance.now()-w.at)); } else vWaitGo(w); }); }
+document.addEventListener('visibilitychange',()=>villageHold(document.hidden));
+function villageWalksEnd(){ _vWaits.forEach(w=>clearTimeout(w.t)); _vWaits.clear();
  _vWalkGen++; _vWalks.forEach(a=>a.cancel()); _vWalks.clear(); }
 /** Populate the village immediately (some busy with something, the others mid-stroll), then send a new walker out every
  *  3.8-8.2 s (up to villageWalkMax). */
@@ -137,11 +148,11 @@ function villageWalkers(geo){
  const left=villageFireThenDepart(geo,gen,P,back);
  if(reducedMotion()||document.body.classList.contains('reduce-motion'))return;
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen,false);
-  _vWalkT=setTimeout(tick,FR(3800,8200)); }; // check-ok: real-time ambience, not game flow
+  vWalkLater(tick,FR(3800,8200)); };
  const begin=mid=>{ if(gen!==_vWalkGen)return; if(mid)villagePeopled(geo,gen);
-  _vWalkT=setTimeout(tick,FR(2200,4500)); }; // check-ok: real-time ambience, not game flow
+  vWalkLater(tick,FR(2200,4500)); };
  if(!left)return begin(true);
- _vAfterLeft=()=>{ _vWalkT=setTimeout(()=>begin(false),3000); }; // check-ok: real-time ambience, not game flow
+ _vAfterLeft=()=>{ vWalkLater(()=>begin(false),3000); };
  villageAtWork(geo,gen); }
 
 

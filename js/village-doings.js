@@ -115,7 +115,7 @@ const VDO_SPOTS={
 function vDoTrim(i){ const e=$$('#vworld > .vlamp-glow')[i]; if(!e)return;
  const a=e.animate([{opacity:.8},{opacity:.1,offset:.25},{opacity:.12,offset:.6},{opacity:1,offset:.72},{opacity:.8}],
   {duration:3600,delay:500});
- _vWalks.add(a); a.onfinish=()=>_vWalks.delete(a); }
+ vWalkAdd(a); a.onfinish=()=>_vWalks.delete(a); }
 function vDoSolo(k,geo,gen,now){ const P=_vTer.paths,D=VDOES[k];
  const free=VDO_SPOTS[k](P,geo).filter(o=>vDoFree(o.key,o.up||o.at)); if(!free.length)return false;
  const o=free[FRI(0,free.length-1)],ways=o.fire?vDoFireWays(geo,P,o.at):o.wall?vtWallWays(geo,P,o.at):vDoWays(P,o.at,o.cell,o.via);

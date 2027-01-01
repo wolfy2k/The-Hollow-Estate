@@ -105,7 +105,10 @@
     if (EXP.torch !== 20) return 'a lean-to lights the lantern';
     if (hs.some(h => h.hp <= 9 || h.hp > maxHp(h) * .75 || h.stress >= 40)) return 'a lean-to heals ' + hs.map(h => h.hp + '/' + maxHp(h));
     Object.assign(r, { type: 'treasure', cleared: false }); let had = held(); await openTreasure(); if (held() < had + P.stashHeirlooms) return 'a stash without a crest or a bust';
-    had = held(); victorySpoils({ type: 'battle', threat: 3 }, false, 1); return held() >= had + P.hardHeirlooms || 'Hard foes without their prize';
+    had = held(); const sparks = window.burst; let lit = 0; window.burst = () => { lit++; };
+    try { victorySpoils({ type: 'battle', threat: 3 }, false, 1); gainLoot('loot', 0, 'fight'); } finally { window.burst = sparks; }
+    if (lit) return 'sparks by the road after a fight, where nothing was found';
+    return held() >= had + P.hardHeirlooms || 'Hard foes without their prize';
   }
 
   async function roadChecks(step) {

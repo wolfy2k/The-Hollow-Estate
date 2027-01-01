@@ -213,7 +213,7 @@
       w.summitPlace = (c, t, id, off, D) => { if (s.facing < 0) (posts[id] = posts[id] || []).push(off); place(c, t, id, off, D); };
       try { moveToRoom(from);
         if (!await waitFor(() => s.walking && looks().every(l => l === -1), 3000)) return 'walking back, they look ' + looks();
-        if (!await waitFor(() => s.walking > 0, 12000)) return 'no step up to their place';
+        if (!await waitFor(() => s.walking < 0 && looks().every(l => l === 1), 12000)) return 'they do not turn on the last step';
         if (!await waitFor(() => EXP.room === from && !s.busy, 12000)) return 'never came back';
       } finally { w.summitPlace = place; }
       for (const id of [from, to]) { const p = posts[id] || []; if (p.length < 2) return 'no signpost of ' + id + ' on the way';

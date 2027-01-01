@@ -51,7 +51,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   two meet and talk (then part, or go on together), somebody draws water at the well, reads the Notice Board (not while a visitor waits there), warms up at the gate fire,
   kneels at the graves, the watchman trims a lamp (its light sinks and burns up again), children chase the hound. Each is a walk to a spot (`VDO_SPOTS`), a while standing (`.vdoes .vdo-<kind>`,
   one small `transform` movement) and a walk on to another door; `_vDoAt` keeps two people off one spot, and all count towards `villageWalkMax`. When the village opens,
-  two are already talking and one is at work or busy (`villagePeopled`). A new doing: an entry in `VDOES`, its spots in `VDO_SPOTS`, a `.vdo-` movement.
+  two are already talking and one is at work or busy (`villagePeopled`). While the page is hidden or covered all stand still and then go on from there (`villageHold`). A new doing: an entry in `VDOES`, its spots in `VDO_SPOTS`, a `.vdo-` movement.
 - **People at work** (`js/village-toil.js`, owner 2026-12-31: "more alive"): doings with `toil`, there only while the thing they need stands there: **mason** (the scaffolds of the wall: one climbs up to the
   planks, one kneels at the stones; a broken cart), **stake** (the Hamlet's stakes), **chop** (the woodpile, the fallen spruce), **stir** (the kettle over the fire, when no hero sits there), **sweep** (a lane, never
   before a door or under a plate), **play** (two children at the snowman or the snow fort). Nobody is added: they count towards `villageWalkMax`, so the map gets no busier. A week of grief: no masons, no play.

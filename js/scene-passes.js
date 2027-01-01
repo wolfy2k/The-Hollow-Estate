@@ -100,8 +100,8 @@ function footPuff(s,x,y,dir=s.facing){ if(intOn()&&(s.transit&&s.transit.dark>.2
  s.particles.push({k:'dust',x:x+FR(-9,9),y:y-2,vx:FR(-14,14)-dir*22,vy:FR(-26,-8),
   life:FR(.3,.55),max:.55,col:'215,230,245',size:FR(1.6,3.2),grav:60}); }
 /** Does he look back? He turns with the first step of his own the other way, each rank with his, never standing: a painted figure
- *  is not to be squeezed or spun (owner). stepping: his own walk has begun. On a phone a single step back is taken facing on. */
-function heroBack(an,s,stepping){ if(an.back===undefined||!s.walking||stepping)an.back=s.facing<0&&(!PORTRAIT||!!s.flight||!!s.transit);
+ *  is not to be squeezed or spun (owner). stepping: his own walk has begun; on: he is on its last step, which he takes facing on. */
+function heroBack(an,s,stepping,on=false){ if(an.back===undefined||!s.walking||stepping)an.back=s.facing<0&&!on;
  return an.back; }
 /* Party hero figures and exploration nameplates. */
 function exploreParty(ctx,t,s,heroes,rmWalk){
@@ -143,8 +143,8 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
    facing:PORTRAIT?0:s.facing});
   const b=mine?(moving?0:1):man?man.rest:s.standBlend, mix=(g,v)=>g+(v-g)*b;
   const sway=mix(gaitLean,idle.sway);
-  const cx=PK_NL[h.cls]||h.cls,turned=heroBack(an,s,!!man||mine||!!g&&g.d>0);
-  const legs=g&&!turned&&!man&&!mine&&s.facing<0?{...g,d:g.D-g.d}:g; // facing on, he steps backwards
+  const cx=PK_NL[h.cls]||h.cls,{legs,on}=homeStep(g); // on his last step home he steps backwards
+  const turned=heroBack(an,s,!!man||mine||!!g&&g.d>0,on||mine); // who is on an errand: errandPose
   const pose=standPose(an,h,t,s,g,cx)||(legs&&A?walkPose(an,A,legs,mine||g.alone?0:i):null);
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if((s.recoilHero===h.id||s.recoilHero==='all')&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;

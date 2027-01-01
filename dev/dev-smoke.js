@@ -834,7 +834,7 @@
       const old = /** @type {any} */ ({}); // a run saved before campGap keeps a camp every campInterval
       return (campAtDepth(5, old) === 1 && campAtDepth(10, old) === 2 && campAtDepth(4, old) === 0) || 'camp depth maths';
     });
-    await step('camps: they come to the fire one by one and set off again on their own feet (nobody walks backwards, no jump)', async () => {
+    await step('camps: they come to the fire one by one and set off again on their own feet (nobody goes past his place, no jump)', async () => {
       await toExterior({}); const s = scene(), sp = s.speed, id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id];
       Object.assign(r, { type: 'milestone', camp: 1, cleared: true }); let bad = ''; const came = [], n = partyHeroes().length;
       const now4 = () => s.gather ? s.gather.way + ' ' + s.gather.men.map(m => [m.u, m.stage, m.rest].map(v => v.toFixed(1)).join('/')).join(' ') + ' lamp ' + s.gather.lamp : 'no gathering';
@@ -843,13 +843,13 @@
         while (performance.now() < end) { await new Promise(f => requestAnimationFrame(f)); const g = s.gather, now = performance.now(); if (!g) { was = null; continue; }
           const at = g.men.map(m => ({ w: m.u + g.trav, turned: m.turned })), most = gaitSpeed() * s.speed * 1.4 * Math.max(.05, (now - t) / 1000) + 2; t = now;
           if (was && was.way === g.way) at.forEach((a, i) => { const d = a.w - was.at[i].w;
-            if (Math.abs(d) > most || (a.turned === was.at[i].turned && (a.turned ? d > .5 : d < -.5))) bad = bad || `${g.way}: hero ${i + 1} went ${d.toFixed(1)} px in a frame (at most ${most.toFixed(1)})`;
+            if (Math.abs(d) > most || d < -.5) bad = bad || `${g.way}: hero ${i + 1} went ${d.toFixed(1)} px in a frame (at most ${most.toFixed(1)})`;
           });
           was = { way: g.way, at }; look(g); if (done(g)) return true; }
         return false; };
       s.speed = 2; try {
         roadWalk(id);
-        const all = await watch(g => g.way === 'in' && g.lamp >= 1 && g.men.every(m => m.rest >= 1), g => g.men.forEach((m, i) => { if (m.stage === 3 && came[i] == null) came[i] = performance.now(); }));
+        const all = await watch(g => g.way === 'in' && g.lamp >= 1 && g.men.every(m => m.rest >= 1), g => g.men.forEach((m, i) => { if (m.stage === 1 && came[i] == null) came[i] = performance.now(); }));
         if (bad || !all) return bad || 'they never all stood round the fire: ' + now4();
         if (new Set(came).size < n - 1) return 'they arrive together: ' + came.map(Math.round);
         for (let i = 0; i < n; i++) { const p = campHeroPos(i, n), c = campPlace(i, n); if (Math.abs(p.x - partyPos(i).x - c.dx) > .5 || p.flip !== c.turned) return 'hero ' + (i + 1) + ' is not at his place'; }
@@ -1872,6 +1872,18 @@
       UI.vBox = null; document.body.classList.add('reduce-motion'); _vPage = null; render(); const n = $$('#vworld > .vdoes').length; document.body.classList.remove('reduce-motion');
       return !n || 'doings with Reduced motion on';
     });
+    await step('map village: nobody walks on while the page is not seen, and all go on from where they were', async () => {
+      await DEV.toVillage({ best: 3 }); const geo = villageGeo(); villageSpawnWalker(geo, _vWalkGen, true);
+      const walk = [..._vWalks].find(a => a.playState === 'running'); if (!walk) return 'nobody walks';
+      const el = /** @type {KeyframeEffect} */ (walk.effect).target, where = () => [walk.currentTime, getComputedStyle(el).transform].join(); let rang = 0;
+      await sleep(200); const a = where(); await sleep(200); if (where() === a) return 'the walk stands still';
+      vWalkLater(() => { rang++; }, 250);
+      try { villageHold(true); await sleep(60); const b = where(), t = +walk.currentTime; await sleep(600);
+        if (where() !== b) return 'they walk on unseen'; if (rang) return 'a wait ran out unseen';
+        villageHold(false); await sleep(100); if (where() === b) return 'they do not go on';
+        if (+walk.currentTime - t > 500) return 'they jump: ' + Math.round(+walk.currentTime - t) + ' ms';
+        return await waitFor(() => rang === 1, 1500) || 'a wait is lost';
+      } finally { villageHold(false); } });
     await step('map village: people at work (each kind where its thing stands, with an arm that moves, no way through a house, up to the planks and down again; nobody in a week of grief at the wall)', async () => {
       const cases = [['mason', { houses: '8', levels: '3' }, 4], ['stake', { houses: '5', levels: '0' }, 1], ['chop', { houses: '10', levels: '4' }, 1], ['stir', { houses: '8', levels: '1' }, 1],
         ['sweep', { houses: '6', levels: '1' }, 1], ['play', { houses: '6', levels: '1', weekly: 'snowman:1' }, 2], ['chop', { houses: '6', levels: '1', weekly: 'fallen:1' }, 1], ['mason', { houses: '6', levels: '1', weekly: 'cart:1' }, 1]];

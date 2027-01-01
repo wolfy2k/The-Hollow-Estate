@@ -43,12 +43,13 @@ function gainTake(){ const O=['gold','crest','bust','trinket','relic'],out=GAIN;
 /** A relic for a gathering quest. */
 function gainRelic(){ EXP.relics++; SFX.find(); const need=mission().need;
  gainAdd('relic',1,Tx('Relic {x}/{need}',{x:Math.min(EXP.relics,need),need})); }
-/** Award one loot roll. src 'fight' (a won fight) or 'find' (a stash or curio: on the road it pays less gold). */
-function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),s=scene();
+/** Award one loot roll. x: where its sparks rise, 0 = nowhere (a won fight: no find stands there); src 'fight' or 'find' (a
+ *  stash or curio: on the road it pays less gold). */
+function gainLoot(kind,x=objectX(),src='find'){ const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),s=scene();
  const share=isExterior()&&src!=='fight'?TUNE.exterior.findGoldMult:1; // road gold: fights pay, finds hold heirlooms
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*share); EXP.gold+=g; SFX.coin();
-  gainAdd('gold',g); burst(x,objY()-L.sprite*.5,30,'255,215,106',200,.8,3.4);
+  gainAdd('gold',g); if(x)burst(x,objY()-L.sprite*.5,30,'255,215,106',200,.8,3.4);
   return Tx('+{g} gold.',{g}); }
  if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*lm*share); EXP.gold+=g; SFX.coin();
   gainAdd('gold',g); return Tx('+{g} gold.',{g}); }
@@ -60,7 +61,7 @@ function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isE
  if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.key));
   if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.key);
    SFX.sparkle(); gainAdd('trinket',1,`${tr.n}: ${tr.d}`,tr.id);
-   burst(x,objY()-L.sprite*.5,36,'127,212,201',190,.9,3.2);
+   if(x)burst(x,objY()-L.sprite*.5,36,'127,212,201',190,.9,3.2);
    return Tx('Trinket found: {item} ({d}).',{item:tr.n,d:tr.d}); }
   return gainLoot('loot',x); } // nothing new to find (every trinket owned or carried): the roll pays as an ordinary gold stash
  return ''; }
