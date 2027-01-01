@@ -3,6 +3,8 @@
 Gothic party RPG (Darkest-Dungeon style). Vanilla HTML/CSS/JS, **no build step, no runtime dependencies**, runs from `file://`.
 Canvas 2D expedition scene + DOM HUD. Art in `assets/*.webp`, audio is procedural WebAudio.
 Owner's rule: **polish the core, graphics and UX; do not add game systems or levels** unless asked.
+Owner's rule (2027-01-01): **fix the disease, not the symptom; the rules are not set in stone.** Before you suggest a change, name the cause in one sentence and think outside the box: today's rules, numbers and earlier decisions may
+change too (say which one you would change). An exception ("everywhere except the Summit") or "we cannot, because B is weak" is a warning sign: look at that rule, or at B, first. Building still waits for the owner's yes.
 
 ## What the game already has (know this before you plan, answer or add anything)
 **How does X work? `docs/RULES.md`**: the one place for every rule (24 chapters, a question table on top; `grep -n '^## '` it and read the chapter, ~700 tokens each). Answer from it, not from memory, and when an answer is not there, that is a bug in it: fix it in the same commit.
