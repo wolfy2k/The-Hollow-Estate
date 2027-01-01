@@ -167,7 +167,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-map-land.js (111) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern.
 - js/expedition-map.js (61) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
 - js/expedition-map-plan.js (184) The map of a house, a prison, a mine and the summit.
-- js/expedition-walk.js (224) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-walk.js (225) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (51) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there (he takes whatever the outcome is), and walks back.
 - js/expedition-curio.js (260) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (110) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit): ascent = reach the summit cross (the far room, `peak`), kindle = light beacons …
@@ -207,7 +207,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-perf.js (418) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
 - dev/dev-replay.js (172) checks of recorded fights (run inside smoke(); suite tag "replay").
 - dev/dev-road.js (80) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
-- dev/dev-same.js (269) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
+- dev/dev-same.js (270) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
 - dev/dev-smoke.js (2020) scripted smoke suite (?smoke=1).
 - dev/dev-summit.js (291) Summit regression checks (run inside smoke(); suite tag "summit").
@@ -223,4 +223,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (984) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:113 · Over the map: plan tray, first steps:156 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):165 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:215 · Pages in modals:237 · Supplies page: storehouse list, curios beside the heirloom broker:332 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:361 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:897 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:907 · A recorded fight on the page of its week (js/replay-mini.js):946 · The way of an expedition on the page of its week (js/village-archive-way.js):965
 
-Total JS: 28543 lines in 185 files.
+Total JS: 28544 lines in 185 files.

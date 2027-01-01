@@ -100,8 +100,9 @@ function pathBlocked(){ const B=TUNE.expedition.blocked,what=isExterior()?Tx('A 
   partyHeroes().forEach((h,i)=>{ const pp=partyPos(i),hp=hurtHero(h,Math.round(maxHp(h)*B.hp)); addStress(h,B.stress,'a blocked way');
    if(hp>0)floater(pp.x,pp.y-L.sprite-30,Tx('−{hp} HP',{hp}),'#ff8a7a',26); });
   flash('120,90,200',.16);
-  msgNote(`${what} ${Tx('No shovel, only hands. Every hero: −{pct}% HP and +{n} stress. The lantern: −{light} light.',
-   {pct:Math.round(B.hp*100),n:stressRoad(B.stress),light:lit-Math.round(EXP.torch)})}`); }
+  const light=lit-Math.round(EXP.torch); // a dead lantern has nothing to lose
+  msgNote(`${what} ${Tx('No shovel, only hands. Every hero: −{pct}% HP and +{n} stress.',
+   {pct:Math.round(B.hp*100),n:stressRoad(B.stress)})}${light?' '+Tx('The lantern: −{light} light.',{light}):''}`); }
  expLog(what); }
 async function corridorEvent(id,wasVisited){ const s=scene(); await partyInSight();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);

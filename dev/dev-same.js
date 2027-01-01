@@ -221,7 +221,8 @@
         const say = MSG.events.map(e => e.html).join(' '), h = partyHeroes()[0], num = re => +(re.exec(say) || [])[1], n = num(/\+(\d+) stress/), pct = num(/−(\d+)% HP/), light = num(/−(\d+) light/);
         if (/undefined/.test(say) || !say) return 'the line: ' + say;
         if (shovel ? EXP.prov.shovel || h.hp !== maxHp(h) || h.stress || EXP.torch !== 80 : h.stress !== n || h.hp !== maxHp(h) - Math.round(maxHp(h) * pct / 100) || EXP.torch !== 80 - light || light !== B.light)
-          return `${road ? 'road' : 'place'}, ${shovel} shovel: ${h.hp}/${maxHp(h)} HP, ${h.stress} stress, light ${EXP.torch}; ${say}`; } }
+          return `${road ? 'road' : 'place'}, ${shovel} shovel: ${h.hp}/${maxHp(h)} HP, ${h.stress} stress, light ${EXP.torch}; ${say}`; }
+      EXP.torch = 0; MSG.events.length = 0; pathBlocked(); if (MSG.events.some(e => /lantern/.test(e.html))) return 'a dead lantern loses light'; }
     return true;
   }
   /** A bandage heals what it says in the fight and in the shop, whoever ties it, and never over the full HP. */
