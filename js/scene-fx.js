@@ -25,16 +25,8 @@ function settings(){ if(!window._set){ try{window._set=JSON.parse(localStorage.g
 /** Where on the stage a sound comes from: -1 left .. 1 right, for SFX.x(pan). */
 const panAt=x=>clamp((x/(VW||1)-.5)*1.3,-.7,.7);
 function reducedMotion(){ return !!settings().motion; }
-/** Animation speed (Settings): how fast fights and walks play. A recorded fight has its own (REPLAY_SPEEDS). */
-const PLAY_SPEEDS=[1,1.5,2];
-function playSpeed(){ const v=settings().speed; return PLAY_SPEEDS.includes(v)?v:1; }
-/** What the stage runs at when no replay and no test has set it otherwise. */
-const stageSpeed=()=>playSpeed()*DEV_SPEED;
-/** The pace of reading: the player's Animation speed never shortens the time a message stays, a faster replay or test does. */
-const readPace=()=>scene().speed/(RP?1:playSpeed());
 function applySettings(){ const st=settings(); document.documentElement.style.setProperty('--ts',st.text||1);
  document.body.classList.toggle('reduce-motion',!!st.motion); snowWake();
- if(SC&&!RP)SC.speed=stageSpeed();
  document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};
@@ -53,7 +45,7 @@ pkInstall(IMG); // runtime-drawn figures (scene-paint.js) answer for their old a
 /** @returns {Scene} */
 function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,
  shakeDY:.32,flash:0,flashCol:'255,60,40',
- particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:stageSpeed(),partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,
+ particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:DEV_SPEED,partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,
   focusY:null,focusYT:null,
  walking:0,walkPhase:0,doors:[],objectRect:null,hoverUid:null,hoverDoor:null,selTargetUid:null,
  mapOpen:false,lightOpen:false,lootOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,transit:null,heartT:0,
@@ -73,7 +65,9 @@ window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().
    doorOff:s.doorOff,pan:tr.pan||0}:null;}};
 /** How fast the game's time runs: a replay can stand still, and so can the whole game (the note window of the dev menu). */
 let stageHeld=false;
-const pace=s=>stageHeld||RP&&RP.paused?0:s.speed;
+const pace=s=>stageHeld||RP&&RP.paused?0:s.speed*(quickFight()?TUNE.ms.quick:1);
+/** Quick fights (Settings) is at work: in a fight of one's own; a recorded one has its own speed (REPLAY_SPEEDS). */
+const quickFight=()=>!RP&&!!(EXP&&EXP.combat)&&!!settings().quick;
 /* What waits here (gsleep, tween, msgHold) belongs to what is on stage now: when a replay is closed or jumps (another RP) or the
    player leaves for the title (stageCut), the old flow never goes on. */
 let stageNo={};

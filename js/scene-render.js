@@ -129,7 +129,7 @@ function sceneJolt(s,realDt){
 /* Count down flash, intro fade, trap and recoil timers. */
 function sceneTimers(s,dt){
  if(s.run&&!s.busy)s.run=false; // the party stands still: a hurried way is over (startRun)
-
+ else if(s.busy&&!s.run&&settings().run&&EXP&&!EXP.combat)startRun(s); // Always run (Settings): as if every walk were tapped
  s.flash=Math.max(0,s.flash-dt*2.4);
  if(s.enterT<1){ const here=partyHeroes().every(h=>pressHere(CLASSES[h.cls].img)); // little light until they are painted
   s.enterT=Math.min(1,s.enterT+dt*(here?1.4:.3)); }

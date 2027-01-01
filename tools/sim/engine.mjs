@@ -44,7 +44,7 @@ const PRE = `
  var __scene={floaters:[],particles:[],projectiles:[],rings:[],slashes:[],speed:1,busy:false,narrSeen:{}};
  var floater=()=>{ __scene.floaters=[{}]; }; // the caller may tag the text it just raised (useOil)
  var scene=()=>__scene, reducedMotion=()=>true, kbdHint='';
- var tween=(ms,fn)=>{ try{ fn&&fn(1,1); }catch(e){} return Promise.resolve(); }, gsleep=()=>Promise.resolve();
+ var tween=(ms,fn)=>{ try{ fn&&fn(1,1); }catch(e){} return Promise.resolve(); }, gsleep=()=>Promise.resolve(), pace=()=>1;
  var PORTRAIT=false, SHORT=false, VW=1280, VH=720;
  var L={stageTop:100,stageBot:600,spacing:100,sprite:200,objFloor:500,plateH:20};
  var __pos=()=>({x:0,y:0,scale:1});

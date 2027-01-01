@@ -57,7 +57,7 @@ function replayDrop(){ if(!RP)return; const s=scene(),turned=RP.at&&RP.at!==inne
  G=RP.G; RP=null; EXP=null; resolveQueue.length=0;
  AHEAD.q=AHEAD.q.filter(j=>!/^(prop|room|map|mountains|burn)/.test(j.key)); // nothing more to paint for its stage
  msgReset(); resetSceneAfterRun();
- Object.assign(s,{speed:stageSpeed(),particles:[],floaters:[],projectiles:[],flight:0,winded:false,hitStop:0,vig:0,flash:0}); _layoutKey='';
+ Object.assign(s,{speed:DEV_SPEED,particles:[],floaters:[],projectiles:[],flight:0,winded:false,hitStop:0,vig:0,flash:0}); _layoutKey='';
   UI.screen='hub'; if(turned)requestAnimationFrame(()=>{ if(UI.screen==='hub')render(); }); } // the village did not hear of the new size
 /* Before anything else hears of it: a press outside the small view ends it, and the keys lead through it. */
 window.addEventListener('click',e=>{ if(!replayMini())return; const t=/** @type {HTMLElement} */(e.target),

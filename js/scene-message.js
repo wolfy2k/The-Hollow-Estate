@@ -76,7 +76,7 @@ function showEvent(title,sub='',o={}){ if(!$('#msg'))return; const C=EXP&&EXP.co
  srSay([title,...chips.map(c=>c.t),...(sub?[sub]:[])].join('. '));
  const ms=o.ms||(C?TUNE.ms.eventHold:Math.max(3600,msgRead(title+sub)));
  if(o.now)MSG.events=[];
- MSG.events.push({kind:'event',tone:o.bad?'bad':'',ms:ms/readPace(),
+ MSG.events.push({kind:'event',tone:o.bad?'bad':'',ms:ms/scene().speed,
   html:msgCard(o.icon||'sign',title,gainRow(chips)+(sub?`<div class="m-sub">${sub}</div>`:''))});
  msgSync(); }
 /** The fight waits until the last event is read or tapped away. */
@@ -84,7 +84,7 @@ function msgHold(){ const e=MSG.events.filter(m=>m.kind==='event').pop(),t0=perf
  e.hold=true;
  return new Promise(r=>{ (function chk(){ if(on!==stageNow()){ e.hold=false; return; }
   if(!MSG.events.includes(e)||!$('#msg')||performance.now()-t0>12000){ e.hold=false; r(); }
-  else setTimeout(chk,24); })(); }); } // check-ok: waits for reading time (readPace)
+  else setTimeout(chk,24); })(); }); } // check-ok: waits for reading time, already speed-scaled
 /** A short answer to a tap that did nothing ("The lantern is full"): a quiet line that comes at once. */
 function msgNote(say){ const M=MSG,text=endStop(say),html=`<p>${text}</p>`,was=M.events.find(m=>m.html===html); srSay(text);
  if(was){ was.until=performance.now()+was.ms; msgSync(); return; }
@@ -107,7 +107,7 @@ function narrate(text,dur=0,fight=false){ if(!$('#msg')||(EXP&&EXP.combat&&!figh
  const said=text.includes('“')?text:`“${text}”`; // somebody speaks in it: quoted already
  MSG.line={kind:'line',tone:'story',ms:dur===Infinity?dur:Math.max(dur,msgRead(text)),html:`<p>${said}</p>`}; msgSync(); }
 /** A quiet line of fact in a fight: who attacks whom. A new one replaces it. */
-function msgLine(html,tone=''){ MSG.line={kind:'line',tone,ms:TUNE.ms.lineRead/readPace(),html:`<p>${html}</p>`}; msgSync(); }
+function msgLine(html,tone=''){ MSG.line={kind:'line',tone,ms:TUNE.ms.lineRead/scene().speed,html:`<p>${html}</p>`}; msgSync(); }
 /** The place is left behind: its line, its gain and the tips about it go. */
 function narrRelease(){ MSG.tips=MSG.tips.filter(m=>!m.here); MSG.line=null; MSG.gain=null; msgSync(); }
 /** The party walks on: a line that waited for that goes, the gain stays. */
@@ -135,7 +135,7 @@ function guide(text,here=false){ if(!$('#msg')||MSG.tips.length>3)return; srSay(
   <div class="m-body"><div class="m-sub">${gems(text)}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }
 /** The tip on the panel counts as seen once it has stood there a moment, also when something covers it afterwards. */
-function tipRead(now){ const c=MSG.cur; if(c&&c.kind==='tip'&&now-(c.at||0)>1200/readPace())c.read=true; }
+function tipRead(now){ const c=MSG.cur; if(c&&c.kind==='tip'&&now-(c.at||0)>1200/scene().speed)c.read=true; }
 /** The player went on (a button, a card, a key): a tip already seen goes, one that came only this moment stays.
  *  acted: the turn is used, so a tip about the skill in hand is over too. */
 function tipDone(acted=false){ tipRead(performance.now()); MSG.tips=MSG.tips.filter(m=>m.here==='pick'?!acted:!m.read); msgSync(); }

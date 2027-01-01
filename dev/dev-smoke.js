@@ -1488,18 +1488,26 @@
       if (asked.length !== 1 || updating || !$('#modal-root .set-list')) return 'asked ' + asked.length + ', still updating: ' + updating;
       const said = $('#toast').textContent; closeModal(); return /server/.test(said) || 'said: ' + said;
     });
-    await step('settings: Animation speed moves the stage at once, never the reading time, and outlives a replay', async () => {
-      const C = await toCombat({ enemies: 'servant,servant' }), was = settings().speed, read = () => { msgReset(); showEvent('x'); const e = MSG.events[0].ms; msgLine('y'); return [e, MSG.line.ms].join(); };
+    await step('settings: Quick fights speeds up a fight, not its messages, the way or a replay', async () => {
+      await toCombat({ enemies: 'servant,servant' }); const s = scene(), base = s.speed, was = settings().quick;
+      const read = () => { msgReset(); showEvent('x'); const e = MSG.events[0].ms; msgLine('y'); return [e, MSG.line.ms].join(); };
       try {
-        setSetting('speed', 1); const one = read(), base = scene().speed; showSettings();
-        $('#modal-root [data-a1="speed"][data-a2="2"]').click(); if (scene().speed !== base * 2) return 'speed ' + scene().speed + ', was ' + base;
-        if ($('#modal-root [data-a1="speed"][data-a2="2"]').getAttribute('aria-pressed') !== 'true') return 'the choice is not shown';
-        if (read() !== one) return 'reading time changed: ' + one + ' -> ' + read();
-        if (JSON.parse(localStorage.getItem('hollow-estate-settings')).speed !== 2) return 'not kept';
-        const real = G; RP = /** @type {any} */ ({ G: real, rec: {} }); scene().speed = base; applySettings(); if (scene().speed !== base) { RP = null; return 'the setting reached into a replay'; }
-        const e = EXP; replayDrop(); EXP = e; UI.screen = 'expedition'; if (scene().speed !== base * 2) return 'after a replay: ' + scene().speed;
-        settings().speed = 7; if (playSpeed() !== 1) return 'an unknown speed is taken'; return !!C;
-      } finally { closeModal(); msgReset(); setSetting('speed', was || 1); closeModal(); }
+        setSetting('quick', false); const slow = read(); if (pace(s) !== base) return 'off, yet ' + pace(s);
+        $('#modal-root [data-a1="quick"][data-a2="true"]').click(); if (pace(s) !== base * TUNE.ms.quick) return 'on: ' + pace(s) + ' of ' + base;
+        if ($('#modal-root [data-a1="quick"][data-a2="true"]').getAttribute('aria-pressed') !== 'true') return 'the choice is not shown';
+        if (read() !== slow) return 'reading time changed: ' + slow + ' -> ' + read();
+        if (JSON.parse(localStorage.getItem('hollow-estate-settings')).quick !== true) return 'not kept';
+        RP = /** @type {any} */ ({ paused: false }); const replay = pace(s); RP = null; if (replay !== base) return 'a replay plays at ' + replay;
+        const C = EXP.combat; EXP.combat = null; const way = pace(s); EXP.combat = C; return way === base || 'the way goes at ' + way;
+      } finally { RP = null; setSetting('quick', !!was); closeModal(); msgReset(); }
+    });
+    await step('settings: with Always run the party runs to the next crossroads without a tap, and stands still there', async () => {
+      const was = settings().run, go = async on => { await toExterior({}); hideGuide(); setSetting('run', on); closeModal();
+        const s = scene(), id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id]; r.type = 'rest'; r.cleared = true;
+        let ran = false; const look = setInterval(() => { if (s.run) ran = true; }, 5); moveToRoom(id);
+        await waitFor(() => !s.busy && EXP.room === id, 20000); clearInterval(look); await waitFor(() => !s.run, 2000); return [ran, EXP.room === id, !!s.run].join(); };
+      try { const off = await go(false), on = await go(true); return (off === 'false,true,false' && on === 'true,true,false') || 'ran, arrived, still running: off ' + off + ', on ' + on;
+      } finally { setSetting('run', !!was); closeModal(); }
     });
     await step('settings: the version row offers Update only when the server has a newer one', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const w = /** @type {any} */ (window), real = [w.fetch, w.updateAvailable];
