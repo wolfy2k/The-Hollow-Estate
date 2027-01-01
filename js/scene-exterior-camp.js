@@ -44,9 +44,9 @@ function campHorseHeadArt(ctx){ ctx.strokeStyle='#05070c'; ctx.lineCap='round'; 
  ctx.fillStyle='#c49e52'; ctx.beginPath(); ctx.arc(-24,-8,1.5,0,6.283); ctx.fill();
  ctx.fillStyle='#06080d'; ctx.beginPath(); ctx.arc(-18,-18,1.5,0,6.283); ctx.fill();
 }
-function campHorseHead(ctx,t,x,y){ const rm=reducedMotion(),nod=rm?0:Math.sin(t*1.5)*1.2;
- const sp=campBake('horsehead',50,62,g=>{ g.translate(36,40); campHorseHeadArt(g); },0);
- ctx.save(); ctx.translate(x-21,y-43); ctx.rotate(nod*.028); ctx.drawImage(sp,-36,-40,50,62);
+function campHorseHead(ctx,t,x,y){ const rm=reducedMotion(),nod=rm?0:Math.sin(t*1.5)*1.2,ink=inkHas('camp-coach');
+ const sp=ink?null:campBake('horsehead',50,62,g=>{ g.translate(36,40); campHorseHeadArt(g); },0);
+ ctx.save(); ctx.translate(x-21,y-43); if(sp){ ctx.rotate(nod*.028); ctx.drawImage(sp,-36,-40,50,62); }
  if(!rm){ const ph=(t*.38)%1; ctx.fillStyle=`rgba(226,238,252,${(1-ph)*.46})`;
   ctx.beginPath(); ctx.arc(-31-ph*12,-6-ph*6,2.2+ph*4.8,0,6.283); ctx.fill(); }
  ctx.restore();
@@ -64,6 +64,7 @@ function campHorseHarness(ctx,x,y){ ctx.save(); ctx.translate(x,y); ctx.lineCap=
 /** Upright gothic village carriage with hitched horse, lit four-pane brass lamp, warm curtained window & asymmetric wheels.
  *  Stills with the live lights between them: the lit pane lies under the curtains, the lamp's halo over them. */
 function campCarriage(ctx,t,x,y){ const wg=.8+.18*(reducedMotion()?0:Math.sin(t*3.1)),lx=x-58,ly=y-98;
+ if(inkHas('camp-coach')){ campCarriageInk(ctx,t,x,y,wg); return; }
  campHorseHead(ctx,t,x-104,y-2);
  still(ctx,'camp.coach','',x-150,y-180,300,190,g=>{ campHorseHarness(g,x-104,y-2);
   const sp=campCarriageSprite(); g.drawImage(sp,x-140,y-174,sp.width/CAMP_PX,sp.height/CAMP_PX); });
@@ -77,6 +78,11 @@ function campCarriage(ctx,t,x,y){ const wg=.8+.18*(reducedMotion()?0:Math.sin(t*
   extWheel(g,x-50,y-24,25,8); extWheel(g,x+46,y-31,32,12); extSnowBase(g,x-18,y,126,15); });
  ctx.fillStyle=`rgba(255,226,144,${.92*wg})`; ctx.fillRect(lx-3.5,ly-6,7,11);
 }
+/** The painted carriage, horse and all in one piece: its window and its lamp breathe with light, the horse with breath. */
+function campCarriageInk(ctx,t,x,y,wg){ still(ctx,'camp.coach','ink',x-176,y-186,316,214,g=>{ g.fillStyle='rgba(3,6,12,.5)'; g.beginPath();
+  g.ellipse(x-108,y+1,48,7,0,0,6.283); g.fill(); inkPut(g,'camp-coach',x-172,y-182); extSnowBase(g,x-18,y+1,126,15); });
+ ctx.save(); ctx.globalCompositeOperation='screen'; softGlow(ctx,'0:255,212,122:1 1:255,168,66:0',x-58,y-98,64*wg,64*wg,.7);
+ softGlow(ctx,'0:255,190,100:1 1:255,150,60:0',x,y-87,38,30,.5*wg); ctx.restore(); campHorseHead(ctx,t,x-104,y-2); }
 /** Frame, curtains and bars of the carriage window. */
 function campPane(ctx,x,y){ ctx.strokeStyle='#05070c'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.roundRect(x-19,y-101,38,27,3); ctx.stroke();
  ctx.fillStyle='rgba(96,24,28,.88)';
@@ -86,7 +92,7 @@ function campPane(ctx,x,y){ ctx.strokeStyle='#05070c'; ctx.lineWidth=2.2; ctx.be
  ctx.beginPath(); ctx.moveTo(x,y-101); ctx.lineTo(x,y-74); ctx.moveTo(x-19,y-87); ctx.lineTo(x+19,y-87); ctx.stroke(); }
 
 /** Sharpened log palisade with two iron cresset torches (camp 5+; the flames: campBackLive). Drawn behind tents and carriage. */
-function campPalisade(ctx,x0,x1,y){
+function campPalisade(ctx,x0,x1,y){ if(inkPut(ctx,'camp-palisade',x0-14,y-98))return;
  const n=Math.max(2,Math.round((x1-x0)/26));
  for(let i=0;i<=n;i++){
   const px=x0+(x1-x0)*i/n,h=52+((i*37)%5)*4;
@@ -105,7 +111,7 @@ function campPalisade(ctx,x0,x1,y){
 }
 
 /** Timber watchtower with a lookout (camp 10+; its light: campBackLive). */
-function campWatchtower(ctx,x,y){
+function campWatchtower(ctx,x,y){ if(inkPut(ctx,'camp-tower',x-55,y-232))return;
  ctx.strokeStyle='#05070c'; ctx.lineWidth=2.2; ctx.fillStyle='#32220f';
  for(const lx of [-22,22]){ ctx.beginPath(); ctx.moveTo(x+lx*1.3,y); ctx.lineTo(x+lx*.8,y-150);
   ctx.lineTo(x+lx*.8+7,y-150); ctx.lineTo(x+lx*1.3+8,y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
@@ -120,7 +126,7 @@ function campWatchtower(ctx,x,y){
 }
 
 /** Stacked expedition ration crate, strapped fur bedroll, and propped iron shield beside the camp shelter. */
-function campGearPile(ctx,x,y){
+function campGearPile(ctx,x,y){ if(inkPut(ctx,'camp-gear',x-34,y-46))return;
  ctx.save(); ctx.translate(x,y); ctx.strokeStyle='#05070c'; ctx.lineJoin='round';
  const cg=ctx.createLinearGradient(-26,-26,8,0); cg.addColorStop(0,'#523821'); cg.addColorStop(1,'#1e130b');
  ctx.fillStyle=cg; ctx.lineWidth=2.2; ctx.beginPath(); ctx.roundRect(-26,-25,34,24,2.5); ctx.fill(); ctx.stroke();
@@ -147,12 +153,13 @@ function extPropCamp(ctx,t,x,y,camp=1){ const big=camp>=10?3:camp>=5?2:camp>=3?1
   campTent(g,x-214,y-3,46,80,['#7c6445','#423426','#19130e'],false); });
  campBackLive(ctx,t,x,y,big);
  still(ctx,'camp.gear','',x-330,y-70,300,94,g=>{ campGearPile(g,x-152,y-1); extSnowBase(g,x-198,y,106,12);
-  campHorseBody(g,x-92,y-2); });
+  if(!inkHas('camp-coach'))campHorseBody(g,x-92,y-2); });
  campCarriage(ctx,t,x+12,y);
 }
 /** What flickers behind the coach: the lit tent's doorway, the palisade's two torches, the lookout's lamp. */
 function campBackLive(ctx,t,x,y,big){ const rm=reducedMotion();
- if(big>2){ ctx.fillStyle=`rgba(255,200,110,${.7+.2*(rm?0:Math.sin(t*3))})`; ctx.fillRect(x+84,y-190,40,20); }
+ if(big>2){ const ink=inkHas('camp-tower'); ctx.fillStyle=`rgba(255,200,110,${(ink?.3:.7)+.2*(rm?0:Math.sin(t*3))})`;
+  if(ink)ctx.fillRect(x+91,y-184,27,8); else ctx.fillRect(x+84,y-190,40,20); }
  if(big>1)for(const tx of [x-176,x+116])pFlame(ctx,t,tx,y-97,2,tx,58);
  campTentGlow(ctx,t,x-214,y-3,46,80); }
 
@@ -177,7 +184,7 @@ function extCampPartyFire(ctx,t,s){
 }
 
 /** Iron tripod with a hanging cauldron over the party fire: dark iron with warm orange under-rim. */
-function campTripod(ctx,fx,gy,k){
+function campTripod(ctx,fx,gy,k){ if(inkPut(ctx,'camp-tripod',fx-42*k,gy-94*k,k))return;
  ctx.lineCap='round';
  for(const [lw,col] of [[3.6*k,'#0c1017'],[1.3*k,'rgba(255,152,72,.58)']]){
   ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath();
@@ -196,7 +203,7 @@ function campTripod(ctx,fx,gy,k){
 }
 
 /** Felled timber bench behind the hearth: growth rings, heavy ink bark furrows, snow cap. */
-function campBench(ctx,x0,x1,top,h,alpha){
+function campBench(ctx,x0,x1,top,h,alpha){ const k=(x1-x0)/108; if(inkPut(ctx,'camp-bench',x0-14*k,top-10*k,k))return;
  ctx.save(); ctx.globalAlpha*=alpha;
  const r=h/2,cy=top+r;
  ctx.fillStyle='rgba(3,6,12,.52)'; ctx.beginPath(); ctx.ellipse((x0+x1)/2,top+h+2,(x1-x0)/2+r,h*.22,0,0,6.283); ctx.fill();

@@ -38,13 +38,14 @@ function propCanary(ctx,t,x,y,spent){ minePropBake(ctx,'cagepole',170,226,x,y,g=
  mineLog(g,-40,-206,36,-200,9); mineLog(g,-38,-150,0,-202,7);
   intPoly(g,[[-70,6],[-60,-8],[-18,-8],[-8,6]]); intInk(g,'#5d646f',2); });
  const rm=reducedMotion(); ctx.save(); ctx.translate(x+30,y-198); ctx.rotate(rm?0:Math.sin(t*1.2)*.07); ctx.strokeStyle='#0c0e12';
-  ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,26); ctx.stroke();
+  ctx.lineWidth=2.4; const ink=inkHas('canarycage'); if(!ink){ ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,26); ctx.stroke(); }
  const hop=rm?0:Math.max(0,Math.sin(t*2.3))*Math.max(0,Math.sin(t*.7))*9,bx=rm?4:Math.sin(t*.9)*8; ctx.save();
   ctx.translate(bx,86-hop+(spent?14:0)); if(spent)ctx.rotate(2.9); // a song that has ended
  ctx.beginPath(); ctx.ellipse(0,0,10,8,-.35,0,6.283); intInk(ctx,'#f0c63c',1.6); ctx.beginPath(); ctx.arc(8,-8,6,0,6.283);
   intInk(ctx,'#f7d75a',1.6);
  intPoly(ctx,[[13,-9],[19,-7],[13,-5]]); intInk(ctx,'#e08a2e',1); intPoly(ctx,[[-8,2],[-22,8],[-10,7]]); intInk(ctx,'#c99a25',1.2);
   ctx.fillStyle='#14100a'; ctx.beginPath(); ctx.arc(9.5,-9,1.4,0,6.283); ctx.fill(); ctx.restore();
+ if(ink){ inkPut(ctx,'canarycage',-46,-4); ctx.restore(); return; }
  for(const [lw,c] of [[4.6,'#0a0c10'],[2.2,'#c79a4c']]){ ctx.strokeStyle=String(c); ctx.lineWidth=Number(lw); ctx.beginPath();
   for(const a of [-34,-20,-7,7,20,34]){ ctx.moveTo(a,102); ctx.lineTo(a,56); ctx.quadraticCurveTo(a*.9,32,0,26); }
   ctx.moveTo(-34,66); ctx.lineTo(34,66); ctx.moveTo(-36,102); ctx.lineTo(36,102); ctx.stroke(); }

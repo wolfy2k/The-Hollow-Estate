@@ -76,8 +76,9 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  AHEAD.q.length=0; _departAt='';
  const leg=EXP.roadLeg,next=leg?[leg.to]:to>=0?[to]:EXP.map.adj[EXP.room]||[];
  const rooms=[EXP.room,...next].map(id=>EXP.map.rooms[id]).filter(Boolean);
- if(ext||summitOn())landAhead(); else if(!mineOn()&&!prisonOn())picAhead('leaves',intLeavesPic);
- partyAhead(partyHeroes());
+ if(ext||summitOn())landAhead(); else{ PICS.delete('assets/land.webp'); // 8 MB of trees no room needs
+  if(!mineOn()&&!prisonOn())picAhead('leaves',intLeavesPic); }
+ inkAhead(); partyAhead(partyHeroes());
  if(road)aheadProp('road:'+road,g=>drawExteriorObject(g,0,EXP.room,0,false,1,road));
  if(ext)aheadProp('scenery',extSceneryAhead);
  const posts=ext||summitOn();
@@ -89,6 +90,7 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  aheadJob('burn',()=>!!burnField()); aheadJob('spells',fxAheadStep);
  aheadJob('summary',()=>{ summaryArtAhead(); return true; }); if(ext)extCountryAhead();
  const foes=new Set(rooms.filter(r=>r.id!==EXP.room||!r.cleared).flatMap(foePool));
+ if(foeLevel()>=TUNE.superior.from)for(const k of [...foes])if(SUP_ART.includes(k))foes.add(foePic(k,true)); // one may stand out (supRise)
  if(EXP.combatState)for(const e of EXP.combatState.enemies)foes.add(foePic(e.key,e.sup)); // a fight broken off by closing the game
  for(const k of [...foes].slice(0,PRESS_KEEP-4)){ const key=k.replace('-sup',''),{big,small}=ENEMIES[key];
   pressAhead(`assets/e-${k}.webp`,()=>pressFH(UH({side:'enemy',key,big,small,sup:k!==key}),false)); }
@@ -117,6 +119,6 @@ function departAhead(camp){ const kept=(G.path.depart||{})[camp],at=[camp,!!kept
  const map=kept||{rooms:[{id:0,x:d,y:0,type,depth:d,camp,visited:true,cleared:true,curio:null}],edges:[],adj:[[]],depth:[d]};
  const exp=/** @type {any} */({mode:'exterior',map,room:0,depth:d,maxDepth:d,camp,startCamp:camp,party:[],prov:{},torch:100,storm:0});
  AHEAD.q=AHEAD.q.filter(j=>!j.key.startsWith('depart:'));
- aheadBehind('depart:',[G,exp,'expedition'],()=>UI.screen==='hub'&&_departAt===at,()=>{ aheadProp('scenery',extSceneryAhead);
+ aheadBehind('depart:',[G,exp,'expedition'],()=>UI.screen==='hub'&&_departAt===at,()=>{ inkAhead(); aheadProp('scenery',extSceneryAhead);
   aheadProp('start',g=>{ drawExteriorObject(g,0,0,0,false); extSnowBase(g,0,0,44,15); }); // and the drift by its signpost
   aheadJob('burn',()=>!!burnField()); extCountryAhead(); }); }

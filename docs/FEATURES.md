@@ -24,7 +24,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
 
 ## The village (map)
 - **The map** itself: one world from the village to the last camp reached, build mode by drag, tap or keyboard, moving and demolishing. VILLAGE · `village-state` `village-build` `village-keys` `village-keep` `village-ready` `village-ground` `village-deco` `village-art`
-- **Ten houses**. RULES 4, VILLAGE · `village-pages`
+- **Ten houses**, each window with the house's painting where there is room. RULES 4, VILLAGE · `village-pages`
   - Stagecoach (recruits, veterans for gold) `village-coach` · Supplies (provisions, trinkets) · Graveyard (names, epitaphs; recruits come calm) · Notice Board (advice, "Needs you now", quests, what you can do) `hub`
   - Archive (below) · Tavern (a little stress off, still ready) · Abbey (a lot off, rests a week) · Sanitarium (afflictions, bad quirks) · Blacksmith · Guild Hall
 - **Builders**: one job a week (house, upgrade or worksite), shown with scaffolding and a build when done. RULES 3, VILLAGE · `village-job` `village-scaffold` `village-construct`
@@ -49,7 +49,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
 ## The Mountain Road
 Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
 - **Stretches between numbered camps**: a long calm way and a short one with foes that cross, turnings with a stash or a lean-to. · `expedition` `expedition-exterior` `expedition-paths` `expedition-walk`
-- **Camps**: pay that grows, rest by the fire, a start for the next trip, Ride home. · `expedition-camp` `scene-camp-gather` `scene-camp-art`
+- **Camps**: pay that grows, rest by the fire, a start for the next trip, Ride home. · `expedition-camp` `scene-camp-gather` `scene-camp-art`; its pictures in ink `scene-ink`
 - **Ways home**: Ride home, Signal Flare, Retreat (costs gold), a wipe (all lost); a trip that turned back at once costs no week. · `expedition-camp` `expedition-finish`
 - **People** with one offer each: Gambler (the **wager**), Charcoal burner, Wounded traveller, Old messenger, Smuggler, Scribe, Hurdy-gurdy man, Woman with a hook, Barber-surgeon, Stray soldier. · `expedition-people` `expedition-wager` `scene-exterior-people`
 - **Finds**: 13 roadside curios, some gambles no item makes safe, and stashes; **ambushes**. · `expedition-curio` `expedition-errand` (one hero walks up to it), table `EXT_CURIOS` in `data-missions`
@@ -84,7 +84,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 
 ## How it is drawn
 - **Figures**: heroes and foes posed live on the GPU, walking, running, striking, winning. FIGURES, PARTS-SHEET · `scene-paint*` `scene-press*` `scene-figures` `scene-sprites` `scene-poses` `scene-footwork` `scene-errand` `scene-plates`
-- **Places**: estate, prisons, mine, Summit `scene-interior*` `scene-props*` `scene-doors`; road `scene-exterior*` `scene-bg*`; trees and clouds `scene-land` (LAND-ART). SUBSYSTEMS
+- **Places**: estate, prisons, mine, Summit `scene-interior*` `scene-props*` `scene-doors`; the camp and all finds in ink (`assets/ink-*`) `scene-ink` `data-ink`; road `scene-exterior*` `scene-bg*`; trees and clouds `scene-land` (LAND-ART). SUBSYSTEMS
 - **Effects and light**: `scene-fx*`. SUBSYSTEMS
 - **Frame and speed**: `scene-layout` `scene-render` `scene-passes` `scene-still` `scene-sheet` `scene-ahead` `scene-quality` `pictures`. PERFORMANCE
 

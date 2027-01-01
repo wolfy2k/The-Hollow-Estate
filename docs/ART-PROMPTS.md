@@ -1,6 +1,6 @@
 # Prompts for new paintings
 
-Every picture the game needs is there. Only 16 superiors are not painted for themselves (they look like their kind). This file is for the **next** one: what works with Gemini (or Muse), so a new place, foe or person fits the rest.
+Every picture the game needs is there. This file is for the **next** one: what works with Gemini (or Muse), so a new place, foe or person fits the rest.
 The exact prompts of the pictures already in the game are in the git history (`git show 19357386:docs/ART-PROMPTS-PEOPLE.md`; also `-PRISONS`, `-SCENES`, `-SUMMIT`, `-GROWTH`, `-WORKSITES`, `-ICON`;
 `git show f658aa1f:docs/ART-PROMPTS-SUPERIORS.md` and `-FOES`, the forty foes of today `git show 268e7655:docs/ART-PROMPTS-FOES.md`).
 A hero who walks is made from a parts sheet instead: `docs/PARTS-SHEET.md`.
@@ -50,16 +50,17 @@ Squint at the picture: it must read as a silhouette. What comes after the painti
 - Smoke, ground or a shadow → `Same picture on a pure flat magenta background (#FF00FF), with no smoke, no ground and no shadow.`
 
 ## A superior
-Eight of the 24 have a picture of their own (`SUP_ART`); the other sixteen are their kind's figure, bigger and darker. Worth painting next, because they are met most: Lead Hound and Old Bludička.
+All 24 have a picture of their own (`SUP_ART`). Two on one sheet came out clean and large enough (2027-01-01).
 Attach the picture of its kind (`assets/e-<key>.webp`). Several at once: one row, with wide gaps.
 ```
 The attached picture is an ordinary enemy from my dark gothic game. Paint a NEW picture: its superior, "[Name]", [who it is among its kind]. It must be recognised at once as the same kind of creature, only older, stronger and more important.
 [Then the description, pose and rules as for a foe.] Only the one small glow described, no other bright colour, no neon.
 ```
-- **Lead Hound** (landscape 3:2): the master of the estate kennels. A massive old guard mastiff, much heavier than the one in the picture: broad skull, hanging jowls, black fur stiff with frost, a wide spiked iron collar with a broken chain and a small tarnished crest,
-  the torn remains of a hunting harness. One eye blind and white, the other the only glow, amber. Loyal, brutal, forgotten. A heavy dog, not a wolf.
-- **Old Bludička** (portrait 2:3): the first bride lost in the bog. The rotten remains of a rich wedding gown with a train of moss and water weed, long wet hair, a tall bridal crown of dead branches and reeds. In one hand an old rusty lantern with a captured ghost light,
-  the only glow, pale teal; the other hand reaches out, inviting. Below the knees the gown ends in black tatters, no mist. Tempting, lonely, deadly.
+
+## The camp and the finds in ink
+The objects are first drawn by code (`js/scene-props*.js`, `js/scene-exterior-*.js`, `js/scene-camp-art.js`), then painted over in ink (2027-01-01), so the picture fits the flames, swings and labels.
+A sheet of the code's objects on magenta (five or six, wide gaps) is picture 1, some heroes are picture 2, the prompt is `dev/ink-props/prompt.txt`. Gemini keeps every position. Straight thin posts come out like pencils: ask for "rough hewn logs, crooked, all different".
+Save the sheet to `dev/ink-props/out/`, say in `dev/ink-props/layout.json` where each object stands on it, then `python dev/make_ink_props.py` writes `assets/ink-<group>.webp` and `js/data-ink.js`. Compare with `?ink=0`.
 
 ## An old foe painted again
 The owner wants **the originals, only better painted** (2026-12-31). New designs, lighter colours and soft light were turned down: "I preferred the original ones, they looked darker, more gothic". So attach the old pictures (five in a row, not ten: each comes out about twice as big) and say what stays:

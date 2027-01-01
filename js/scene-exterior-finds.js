@@ -117,7 +117,7 @@ function extGibbetCrow(g,x,y){
  g.fillStyle='rgba(200,210,225,.7)'; g.fillRect(x+8.5,y-15.5,1.2,1.2);
 }
 /** The cage (origin = hanging ring): chain, domed bottle of iron bars and hoops, a slumped remnant inside. */
-function extGibbetCage(ctx){
+function extGibbetCage(ctx){ if(inkPut(ctx,'gibbetcage',-28,-6))return;
  ctx.strokeStyle='#1b1f27'; ctx.lineWidth=2.2; ctx.setLineDash([3,2]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,26); ctx.stroke();
   ctx.setLineDash([]);
  const top=26,bot=96,hw=18;

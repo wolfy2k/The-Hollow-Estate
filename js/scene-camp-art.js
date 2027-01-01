@@ -11,7 +11,7 @@ onCanvasesLost(()=>{ CAMP_BAKE.clear(); PAINT_TILE=_tileJob=null; });
  *  lit = 0 leaves it as drawn. */
 function campBake(key,w,h,draw,lit=1){ let b=CAMP_BAKE.get(key);
  if(!b){ const c=document.createElement('canvas'); c.width=Math.ceil(w*CAMP_PX); c.height=Math.ceil(h*CAMP_PX);
-  CAMP_BAKE.set(key,b={key,c,job:campPaint(c,draw,lit)}); }
+  CAMP_BAKE.set(key,b={key,c,job:campPaint(c,inkDraw(key)||draw,inkHas(inkKey(key))?INK_LIT*lit:lit)}); }
  if(b.job){ if(AHEAD.bakes)AHEAD.bakes.push(b); else if(AHEAD.nest)while(!campBakeStep(b)); else campBakeLate(b); }
  return b.c; }
 /** A sprite shown before it was ready: its drawing at once, then a layer of brushwork or light a frame, so no frame waits for all. */
@@ -186,7 +186,8 @@ function campFireArt(ctx,t,x,y,sc){
  ctx.restore(); }
 const CAMP_LOGS=[[-16,-3,14,-12],[16,-3,-14,-12],[-6,-2,8,-16]];
 /** The hearth under the flames: charred bed, inked stones, crossed logs; its middle at (0,0). */
-function campHearth(ctx){ ctx.fillStyle='rgba(12,8,7,.9)'; ctx.beginPath(); ctx.ellipse(0,-1,25,5.5,0,0,6.283); ctx.fill();
+function campHearth(ctx){ if(inkPut(ctx,'camp-hearth',-45,-28))return;
+ ctx.fillStyle='rgba(12,8,7,.9)'; ctx.beginPath(); ctx.ellipse(0,-1,25,5.5,0,0,6.283); ctx.fill();
  for(let i=0;i<9;i++){
   const a=Math.PI*(.02+i*.12),sx=Math.cos(a)*22,sy=-2+Math.sin(a)*3.8,rx=5+extHash(i*3.1)*3.4,ry=3.4+extHash(i*5.7)*1.6;
   const sg=ctx.createLinearGradient(0,sy-ry,0,sy+ry); sg.addColorStop(0,i%3?'#947052':'#b08256'); sg.addColorStop(.48,'#3a3e48');

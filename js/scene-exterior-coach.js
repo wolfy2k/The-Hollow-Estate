@@ -107,7 +107,7 @@ function extWheel(ctx,cx,cy,r,spokes=10,rot=0){
 }
 /* 1. Overturned Estate Coach: gothic stagecoach pitched into a drift on a shattered front wheel, splintered shafts & spilled trunk.
    Alive: the torn curtain and the free wheel. */
-function extPropCoach(ctx,t,x,y){
+function extPropCoach(ctx,t,x,y){ const ink=inkHas('coach');
  still(ctx,'coach.body','',x-166,y-204,340,230,g=>extCoachBody(g,x,y));
  ctx.save(); ctx.translate(x+10,y-3); ctx.rotate(-.29);
  const cw=extSway(t,.9)*3+extKick(t)*5;
@@ -119,11 +119,11 @@ function extPropCoach(ctx,t,x,y){
  ctx.translate(46,-31); ctx.rotate(extSway(t,1.4)*.6+extSpin(t)); ctx.drawImage(wh,-42,-42,84,84);
  ctx.restore();
  still(ctx,'coach.fore','',x-160,y-90,320,120,g=>{ g.save(); g.translate(x+10,y-3); g.rotate(-.29);
-  extBrokenWheel(g,-50,-24,25); g.restore(); extSnowBase(g,x,y,124,19); });
+  if(!ink)extBrokenWheel(g,-50,-24,25); g.restore(); extSnowBase(g,x,y,124,19); });
  extSpindrift(ctx,t,x,y,112,5); extPuff(ctx,t,x,y,112);
  extGlints(ctx,t,x,y,[[-98,-24,.2],[42,-142,.6],[-108,-24,.85]]);
 }
-function extCoachBody(ctx,x,y){
+function extCoachBody(ctx,x,y){ if(inkPut(ctx,'coach',x-166,y-204))return;
  extCoachTrunk(ctx,x-112,y-8);
  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
  // snapped iron-shod shafts & jagged wood splinters in the snow
