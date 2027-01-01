@@ -14,7 +14,7 @@ export const webgl = (soft = false) => !soft && process.platform === 'win32' ? [
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 /** How many test browsers may run on this computer, whoever starts them: two chats that test at once take turns. */
-export const SLOTS = Math.max(1, Math.min(4, cpus().length));
+export const SLOTS = Math.max(1, Math.min(6, Math.max(4, Math.floor(cpus().length * 3 / 8)), cpus().length));
 const FIRST_PORT = 47811;
 /** Wait for a free slot and hold it until this process ends, however it ends (a slot is a local port, so none is ever left taken). After
  *  ten minutes go on without one. Returns the seconds waited. */

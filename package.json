@@ -11,6 +11,7 @@
     "where": "node tools/where.mjs",
     "css": "node tools/css-where.mjs",
     "verify": "node tools/verify.mjs",
+    "uses": "node tools/uses.mjs",
     "smoke": "node tools/smoke.mjs",
     "shot": "node tools/shot.mjs",
     "sound": "node tools/sound.mjs",

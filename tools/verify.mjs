@@ -1,20 +1,26 @@
 #!/usr/bin/env node
 /* Change-aware verification: the one command to run after an edit (replaces "run the whole smoke suite").
-   Looks at what git says changed (working tree + staged + untracked, vs --base, default HEAD), then runs in parallel:
+   Looks at what changed since its last green run, committed or not (none remembered: since origin/main; what is pushed counts as tested, so
+   --full before a push), says who else uses the edited functions (tools/uses.mjs), then runs in parallel:
      - tsc (only if a js/dev/ts file changed), tools/check.mjs (always, ~0.5 s)
      - only the smoke suites that cover the changed files (map: RULES below). Nothing for docs, sound and most art.
      - the balance simulator's selftest (`npm run sim -- selftest`, ~1 s) and `npm run balance` when a file they load changes (SIM_RE below)
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
+     --base=ref  everything that differs from this commit instead
      --full      every smoke suite instead of the changed-file map: at most once, before a push (when: CLAUDE.md, workflow 4)
+     --quick     types, check, the simulator and the rule steps that need no page (tools/quick.mjs): about three seconds, no browser
+     --again     also the suites whose files are the same as in their last green run
      --dry       print the plan, run nothing
      suite ...   force these suites on top (campaign road village location control errand mine summit save economy visit perf), or parts
                  of them (FILTER below) or phone
    Output: one line per task, then "verify: OK" or the failing output. Exit 0 = pass. */
-import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cpus } from 'node:os';
+import { SLOTS } from './browser.mjs';
+import { git as gitText, treeNow, usesOf } from './uses.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
@@ -88,18 +94,24 @@ const args = process.argv.slice(2);
 const flag = n => args.includes(n);
 const opt = (n, d) => (args.find(a => a.startsWith(n + '=')) || '').slice(n.length + 1) || d;
 const forced = args.filter(a => ALL.includes(a) || PARTS.includes(a) || a === 'phone');
-const base = opt('--base', 'HEAD');
-const jobs = Math.max(1, +opt('--jobs', Math.min(4, cpus().length)));
+const jobs = Math.max(1, +opt('--jobs', SLOTS));
 
-const git = a => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
-const changed = [...new Set([...git(['diff', '--name-only', base]), ...git(['ls-files', '-o', '--exclude-standard'])])];
+const git = a => gitText(a).split('\n').filter(Boolean);
+const gitOk = a => { try { return gitText(a).trim() || 'yes'; } catch { return ''; } };
+/* What is compared: `now`, the files as they are (a git tree, so a commit in between changes nothing), with `base`: the files of the last green
+   run, if it was on this line of commits and nothing was pulled or pushed since; else the last commit shared with origin/main; else HEAD. */
+const KEPT = join(ROOT, '.tmp/verify-green.json'), kept = existsSync(KEPT) ? JSON.parse(readFileSync(KEPT, 'utf8')) : {};
+const green = kept.parts || {}, last = kept.last, now = treeNow(), shared = gitOk(['merge-base', 'origin/main', 'HEAD']) || 'HEAD';
+const since = last && last.shared === shared && gitOk(['cat-file', '-e', last.tree]) && gitOk(['merge-base', '--is-ancestor', last.head, 'HEAD']);
+const base = opt('--base', since ? last.tree : shared);
+const changed = git(['diff', '--name-only', '--no-renames', base, now]);
 
 /** The parts whose test functions hold every changed line of file f ('phone' too for a step named 'upright phone'), or null: something else
     changed as well, so the file's rule decides. */
 function testParts(f) {
   const map = TESTS[f]; if (!map || !existsSync(join(ROOT, f))) return null;
   const lines = readFileSync(join(ROOT, f), 'utf8').split('\n'), out = new Set();
-  const hunks = git(['diff', '-U0', base, '--', f]).map(l => /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(l)).filter(Boolean);
+  const hunks = git(['diff', '-U0', base, now, '--', f]).map(l => /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(l)).filter(Boolean);
   if (!hunks.length) return null;
   for (const [, at, n] of hunks) for (let i = +at - 1, end = i + Math.max(1, +(n ?? 1)); i < end; i++) {
     let j = i, step = ''; const head = /^  (?:async )?function (\w+)/;
@@ -109,6 +121,11 @@ function testParts(f) {
   return [...out];
 }
 
+/** Did only the list of scripts change in index.html? Then it is enough that the game boots and a road opens: a file that is missing or in the
+    wrong place breaks every suite at once, and the files themselves pick their own suites. */
+const scriptsOnly = f => f === 'index.html' && git(['diff', '-U0', base, now, '--', f]).filter(l => /^[-+](?![-+])/.test(l))
+  .every(l => /^[-+]\s*(<script src="[^"]+"[^>]*><\/script>|<script>if\(\/\[\?&\]\(seed.*)?\s*$/.test(l));
+
 const suites = new Set(forced), notes = [];
 let needTypes = false;
 for (const f of changed) {
@@ -116,11 +133,21 @@ for (const f of changed) {
   const rule = RULES.find(([re]) => re.test(f));
   const parts = testParts(f);
   if (parts) parts.forEach(s => suites.add(s));
+  else if (scriptsOnly(f)) ['hub', 'exterior'].forEach(s => suites.add(s));
   else if (rule) rule[1].forEach(s => suites.add(s));
   else if (f.startsWith('js/')) { ALL.forEach(s => suites.add(s)); notes.push(`unmapped ${f}: running every suite (add it to RULES in tools/verify.mjs)`); }
 }
 if (flag('--full')) ALL.forEach(s => suites.add(s));
 const wanted = PARTS.filter(p => suites.has(p) || ALL.some(s => suites.has(s) && partsOf(s).includes(p)));
+
+/* What was green stays green: the suites play the same game with the same seed every time, so a part whose files are the very ones of its last
+   green run has nothing new to tell. Kept in .tmp/verify-green.json: for each part the sum of the files that pick it (RULES), and, for --full,
+   the sum of all files any suite looks at. --again runs them all the same. */
+const blobs = tree => new Map(git(['ls-tree', '-r', tree]).map(l => { const m = /^\S+ \S+ (\S+)\t(.*)$/.exec(l) || []; return [m[2], m[1]]; }));
+const picks = f => { const r = RULES.find(([re]) => re.test(f)); return r ? r[1] : f.startsWith('js/') ? ALL : []; };
+const sumOf = (test, files = sums) => { const h = createHash('sha1'); for (const [f, id] of files) if (test(picks(f))) h.update(f + id); return h.digest('hex'); };
+const sums = blobs(now), allSum = sumOf(p => p.length), sumFor = part => part === 'phone' ? allSum : sumOf(p => p.includes(part) || ALL.some(s => p.includes(s) && partsOf(s).includes(part)));
+const known = part => !flag('--again') && (green[part] || []).includes(flag('--full') ? allSum : sumFor(part));
 
 const tasks = [];
 /** The installed TypeScript: of this checkout, or of the one a git worktree was made from (npx would fetch another version there). */
@@ -130,16 +157,21 @@ if (needTypes && !flag('--no-types')) tasks.push({ name: 'types', ...(tsc ? { cm
 tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] }, { name: 'balance', cmd: process.execPath, argv: ['tools/balance.mjs'] });
-for (const part of wanted) tasks.push({ name: 'smoke ' + (!ALL.includes(part) ? ALL.find(s => partsOf(s).includes(part)) + ' ' : '') + part,
-  cmd: process.execPath, argv: ['tools/smoke.mjs', part], smoke: true });
-if (['phone', 'road', 'visit', 'perf'].some(s => suites.has(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
+const stays = wanted.filter(known); if (needTypes || flag('--full') || changed.some(f => f.startsWith('tools/quick'))) tasks.push({ name: 'quick', cmd: process.execPath, argv: ['tools/quick.mjs'] }); // the rule steps, without a browser
+if (!flag('--quick')) for (const part of wanted.filter(p => !stays.includes(p))) tasks.push({ name: 'smoke ' + (!ALL.includes(part) ? ALL.find(s => partsOf(s).includes(part)) + ' ' : '') + part,
+  cmd: process.execPath, argv: ['tools/smoke.mjs', part], smoke: true, part });
+if (!flag('--quick') && ['phone', 'road', 'visit', 'perf'].some(s => suites.has(s)) && !known('phone')) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true, part: 'phone' });
 
 const rank = t => { const i = LONG.findIndex(n => t.name.endsWith(n)); return t.smoke ? (i < 0 ? LONG.length : i) : -1; };
 tasks.sort((a, b) => rank(a) - rank(b));
 
-const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;
+const from = opt('--base', '') || (since ? 'the last green run' : shared === 'HEAD' ? 'the last commit' : 'origin/main');
+const plan = `${changed.length} file(s) changed since ${from} -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;
 console.log('verify: ' + plan + (needTypes ? '' : ' (types skipped)'));
+if (stays.length) console.log(`  green already, files unchanged: ${stays.join(', ')} (--again runs them)`);
 notes.forEach(n => console.log('  note: ' + n));
+const uses = usesOf(base, now);
+if (uses.length) console.log('  used elsewhere (in files you did not change; read those places):\n' + uses.map(u => '    ' + u).join('\n'));
 if (flag('--dry')) { console.log(tasks.map(t => '  would run ' + t.name).join('\n')); process.exit(0); }
 
 const run = t => new Promise(res => {
@@ -160,6 +192,15 @@ await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, async () 
   for (let t; (t = queue.shift());) results.push(await run(t));
 }));
 const bad = results.filter(r => !r.ok);
+/* Note what was green, unless a file was edited meanwhile: then nobody knows which state a suite saw. */
+const end = treeNow(), same = sumOf(p => p.length, blobs(end)) === allSum && !git(['diff', '--name-only', now, end, '--', 'js', 'dev', 'css', 'index.html']).length;
+if (same) {
+  for (const { t, ok } of results) if (t.part) { const mine = [sumFor(t.part), allSum], old = (green[t.part] || []).filter(x => !mine.includes(x));
+    green[t.part] = [...(ok ? mine : []), ...old].slice(0, 12); } // the last few, so a change taken back is known again
+  const whole = !bad.length && !['--quick', '--no-types'].some(flag) && (!opt('--base', '') || flag('--full'));
+  mkdirSync(join(ROOT, '.tmp'), { recursive: true });
+  writeFileSync(KEPT, JSON.stringify({ parts: green, last: whole ? { tree: end, head: git(['rev-parse', 'HEAD'])[0], shared } : last }));
+} else console.log('  note: files were edited while this ran, so it is not remembered as green: run it again');
 for (const r of bad) console.log(`\n--- ${r.t.name} ---\n` + r.out.trim().split('\n').slice(0, 40).join('\n'));
 console.log(`verify: ${bad.length ? 'FAIL (' + bad.map(b => b.t.name).join(', ') + ')' : 'OK'} in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 process.exit(bad.length ? 1 : 0);

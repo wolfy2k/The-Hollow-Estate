@@ -4,8 +4,16 @@ Code: `dev/dev-clock.js` (the clock of the tests), `dev/dev-core.js` (seed, help
 The other `dev/dev-*.js` hold the steps of one area each (road, people, wager, mine, summit, works, visits, archive, replay, skills, foes, perf ...).
 
 ## Verify (`npm run verify`): the default after an edit
-Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).
-`--dry` prints the plan, `--full` runs all 12 suites in parallel (2 to 3 min in a 4-core cloud container, one browser per core; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note. Editing steps in `dev/dev-smoke.js` or `dev/dev-checks.js` runs only the parts edited (`TESTS`); editing the runner or a shared helper there runs every suite (`dev-smoke.js`) or location, control, save and economy (`dev-checks.js`).
+Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel. When to run which: `CLAUDE.md`, workflow 4.
+- **What counts as changed**: everything that differs from the files of the last green run, committed or not (`.tmp/verify-green.json`; a commit in between changes nothing).
+  With none remembered, or after a pull or push: everything since the last commit shared with `origin/main`. What is pushed counts as tested, hence `--full` before a push. `--base=<ref>` compares with a ref instead.
+- **Green stays green**: a suite whose files are the very ones of an earlier green run is not run again (same seed, same game); `--again` runs it all the same. If a file was edited while `verify` ran, nothing is remembered.
+- `--quick` (3 to 7 s) starts no browser: types, `check`, the simulator and `tools/quick.mjs`, which runs 139 steps of the suites in Node with a dummy page. They are listed in `tools/quick-steps.json`;
+  after adding or renaming a rule step: `node tools/quick.mjs --learn`, and look at the difference. A dummy swallows all it is told, so this is the first look and not the proof.
+- `--full` runs all 12 suites (~80 s on the owner's computer, longer in a cloud container), `--dry` prints the plan, extra words name suites to add.
+- **used elsewhere** (`tools/uses.mjs`, alone: `npm run uses`): which files outside the change name the functions it edited, gave new arguments or removed, `index.html` and `tools/` included, which `tsc` never reads.
+  A new call of an old function is not in it.
+- A `js/` file with no rule runs every suite and prints a note; `index.html` with only script lines changed runs `hub` and `exterior`. Editing steps in `dev/dev-smoke.js` or `dev/dev-checks.js` runs only the parts edited (`TESTS`); editing the runner or a shared helper there runs every suite (`dev-smoke.js`) or location, control, save and economy (`dev-checks.js`).
 
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=8&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
@@ -15,16 +23,18 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 - `--slow=6` gives the page a sixth of the processor. A step that fails only then would fail now and then on a busy computer: run it so before trusting a new one.
 - A run fails when one step gets nowhere for two minutes (it names that step), when its page does not answer for five, or after 15 minutes in all;
   `--slow` stretches them. The message tells which: "the page answers, its step waits" is a fault of the step or the game, "did not answer" a busy computer.
-- At most four test browsers (`SLOTS`) run at once on a computer, whoever starts them: two chats that test at the same time take turns, a run says
+- At most `SLOTS` test browsers (`tools/browser.mjs`: three for every eight threads, four to six) run at once on a computer, whoever starts them: two chats that test at the same time take turns, a run says
   how long it waited. Before that, two full runs froze each other for up to a minute and steps failed that were fine (2027-01-01).
 - WebGL runs on the graphics chip where there is one (Windows, Mac): emulated, one page took all 16 threads of a computer and `frames` 155 s
   instead of 18. `--soft` emulates it all the same, as a cloud container does: try a new perf step with it too.
 - Long suites run in parts side by side: `hub` + `combat` + `replay` (campaign), `exterior` + `camp` + `ways` + `people` + `wager` (road), `keyboard` + `skills` + `foes` + `motion` + `legs` (control), `ahead` + `frames` + `finds` (perf); `legs`, `ahead` and `frames` always have WebGL (`--gl`). Every part must set out by itself.
-- Time runs up to four times as fast as on the wall (`--rate=4`, `dev/dev-clock.js`), but never more than 34 ms a frame, and Chrome draws frames as
+- Time runs up to eight times as fast as on the wall (`--rate=8`, with `--sharp` 4; `dev/dev-clock.js`), but never more than 34 ms a frame, and Chrome draws frames as
   fast as it can: the game sees the frames of a busy computer, only sooner. CSS animations are sped up by as much through the DevTools protocol.
   `--show` runs at the pace of the wall. A page opened by hand with `?smoke=` does too.
+- Nobody looks at a test, so the stage is drawn without filling in its pixels (`?blind=stage`, `dev/dev-core.js`): every drawing function runs and every call
+  can be counted. `PLAIN` suites leave out the village ground too, but for the first time each kind of thing stands on it (`?blind=all`). Not in suites with WebGL, nor with `--show` and `--sharp`.
 - Suites that ask what happens and not how it looks (`PLAIN` in `tools/smoke.mjs`) paint the stage at half its sharpness (`?px=.5`); perf and phone runs,
-  single steps and `--show` stay sharp, `--sharp` keeps all of them so. A step that reads pixels off the stage belongs in a perf suite.
+  single steps and `--show` stay sharp, `--sharp` keeps all of them so. A step that reads pixels off the stage would read an empty one: it belongs in a suite with WebGL (`--gl`).
 - WebGL is off without `--gl` (`--disable-3d-apis`): cloud containers emulate it on the CPU even with `--disable-gpu`, which cost 40 % of every suite.
 
 ### Writing a step that does not fail by chance
@@ -35,7 +45,7 @@ With `?smoke=` time passes only while frames are drawn (`dev/dev-clock.js`): a b
 - A frame budget goes through `steady()` (`dev/dev-perf.js`): a cost of every frame is over it in three looks, a picture painted once is not.
 - What the game works for in its pauses (a new ground) takes as long as the computer needs, not the clock of the tests: `DEV.waitWork(() => ...)` does that
   work at once and then looks.
-- To measure real work (the stats of the dev menu) call `__clockReal(true)` and `__clockReal(false)` in a `finally`: the clock then never stands still and runs as fast as the wall's, not up to four times as fast.
+- To measure real work (the stats of the dev menu) call `__clockReal(true)` and `__clockReal(false)` in a `finally`: the clock then never stands still and runs as fast as the wall's, not up to eight times as fast.
 - Test what the game says or does, not that a window opened: every fixture already proves that. A step that tries dozens of cases sets the state back instead of starting a new campaign for each (`setups`, `dev/dev-works.js`).
 - After changing a step, break the game on purpose once and see the step fail.
 - A step that watches a short moment (a wind-up) sets `scene().speed = 2` (and puts it back in a `finally`: it outlives the step) and polls every 10 ms: at speed 8 that moment is about one frame long.

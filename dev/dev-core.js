@@ -29,6 +29,22 @@
   // ?px=.5: the stage at half its sharpness, for suites that look at what happens and not at the picture (tools/smoke.mjs)
   if (q.has('px')) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => +q.get('px') || 1 });
 
+  /* ?blind=stage|all: nobody looks at a test. The game draws its stage as always (every function runs, every call is made and can be counted,
+     a broken picture still throws), only the browser does not fill the pixels in. All other canvases are painted: steps read those.
+     all: the ground of the village too, but for the first time each kind of thing stands on it (an error in its painting is still found). */
+  if (q.has('blind')) {
+    const C = /** @type {any} */ (CanvasRenderingContext2D.prototype), get = HTMLCanvasElement.prototype.getContext, blind = new WeakSet();
+    HTMLCanvasElement.prototype.getContext = /** @type {any} */ (function (...a) {
+      const c = get.apply(this, a); if (c && this.id === 'game' && a[0] === '2d') blind.add(c); return c; });
+    for (const k of ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'drawImage']) { const f = C[k];
+      C[k] = function (...a) { if (!blind.has(this) || k === 'drawImage' && !(a[0] && a[0].width && a[0].height)) return f.apply(this, a); }; }
+    if (q.get('blind') === 'all') window.addEventListener('load', () => { const paint = villageDrawTerrain, seen = new Set();
+      /** @type {any} */ (window).villageDrawTerrain = function* (c, T, a, b) {
+        const up = T.geo.portrait, here = d => { const u = up ? d.y : d.x; return u > a - 3 && u < b + 3; };
+        const kinds = [...T.all, ...T.items, ...T.lands].filter(here).map(d => [up, villageStage(), d.t, typeof d.k === 'object' ? '' : d.k].join());
+        if (!kinds.every(k => seen.has(k))) { kinds.forEach(k => seen.add(k)); yield* paint(c, T, a, b); } }; });
+  }
+
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   /** Poll until fn() is truthy; resolves true, or false on timeout. */
   async function waitFor(fn, ms = 8000, step = 40) {

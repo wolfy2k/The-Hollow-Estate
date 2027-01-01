@@ -528,7 +528,8 @@
           for (let i = 0; i < 8 && at < 0; i++) { over = false; u.cd = {}; u.used = {}; executeSkill(u, k, [t]); // until one hits
             if (!await waitFor(() => { const p = heroPose({}, u.hero.cls, 0, { act: u.act }); if (p && p.strike > 0 && p.strike < .5) wound = true;
               return over; }, 15000, 10)) return kind + ': the turn did not end'; }
-          if (!wound || !(at >= 2 && at < 2.5)) return `${kind}: wound up ${wound}, the damage came at ${at}`;
+          // body and arm run on two timers (runUp): the arm may be a frame short of 2 when the body has arrived
+          if (!wound || !(at > 1.75 && at < 2.5)) return `${kind}: wound up ${wound}, the damage came at ${at}`;
           // the turn may end a frame before his arm is down
           if (!await waitFor(() => !u.act && !u.lunging && Math.hypot(u.x - u.homeX, u.y - u.homeY) <= 2, 500)) return kind + ': he did not come back to rest';
         } return true;

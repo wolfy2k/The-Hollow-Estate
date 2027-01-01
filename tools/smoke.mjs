@@ -36,15 +36,18 @@ const show = process.argv.includes('--show');
 const speed = (process.argv.find(a => a.startsWith('--speed=')) || '--speed=8').slice(8);
 const filter = (process.argv.find(a => a.startsWith('--filter='))?.slice(9))
   || wordsOf(process.argv.slice(2).filter(a => !a.startsWith('--'))) || '1';
-const rate = +(process.argv.find(a => a.startsWith('--rate=')) || (show ? '--rate=1' : '--rate=4')).slice(7); // dev/dev-clock.js
 /* Suites that ask what happens, not how it looks: the stage is painted at half its sharpness, which saves a quarter of their time. The
    perf and phone runs, single steps and --show stay sharp (--sharp: all do). */
 const PLAIN = ['campaign', 'hub', 'combat', 'road', 'exterior', 'camp', 'ways', 'people', 'wager', 'village', 'location', 'control', 'keyboard', 'skills',
   'foes', 'motion', 'errand', 'mine', 'summit', 'save', 'economy', 'visit'];
 const soft = process.argv.includes('--soft'), gl = soft || process.argv.includes('--gl') || ['legs', 'perf', 'ahead', 'frames'].includes(filter); // without it they have nothing to see
 const px = PLAIN.includes(filter) && !['--show', '--phone', '--gl', '--sharp'].some(a => process.argv.includes(a)) ? '&px=.5' : '';
+/* Nobody looks: the stage is drawn without pixels (dev/dev-core.js, ?blind=), and where that leaves the computer free the clock runs at 8.
+   Not with WebGL: those suites gain nothing by it. */
+const sees = ['--show', '--sharp'].some(a => process.argv.includes(a)), blind = sees || gl ? '' : px ? '&blind=all' : '&blind=stage';
+const rate = +(process.argv.find(a => a.startsWith('--rate=')) || (show ? '--rate=1' : sees ? '--rate=4' : '--rate=8')).slice(7); // dev/dev-clock.js
 /* No WebGL without --gl: some machines (cloud containers) emulate it even with --disable-gpu, and copying figures out of it cost 40 % of every suite. */
-const url = pathToFileURL(join(ROOT, 'index.html')).href + `?${(process.argv.find(a => a.startsWith('--lang=')) || '').slice(2)}&dev=1&speed=${speed}&seed=1&rate=${rate}${px}&smoke=${encodeURIComponent(filter)}`;
+const url = pathToFileURL(join(ROOT, 'index.html')).href + `?${(process.argv.find(a => a.startsWith('--lang=')) || '').slice(2)}&dev=1&speed=${speed}&seed=1&rate=${rate}${px}${blind}&smoke=${encodeURIComponent(filter)}`;
 const waited = show ? 0 : await slot(); if (waited > 2) console.error(`(waited ${waited.toFixed(0)}s for other tests)`);
 const prof = mkdtempSync(join(tmpdir(), 'hollow-smoke-'));
 const chrome = spawn(exe, [...(show ? ['--window-size=1280,860'] : ['--headless=new', '--disable-frame-rate-limit', '--disable-gpu-vsync', ...AWAKE, ...(gl ? webgl(soft) : ['--disable-gpu', '--disable-3d-apis']), ...(process.argv.includes('--phone') ? ['--window-size=500,1050'] : [])]), '--no-first-run', '--js-flags=--expose-gc', '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
