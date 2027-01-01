@@ -164,10 +164,11 @@ function campTongue(g,f,i){ const [,hk,,wk]=CAMP_TONGUES[i],wd=f.wd*wk,ht=f.ht*h
  *  k: local px per painted px, `wide` times as much across; foot: how far they reach below the hearth's middle;
  *  fps: pictures a second. */
 const FIRE_BOOK={n:20,row:10,w:120,h:150,k:.41,wide:1.38,foot:1.5,fps:13};
-function campFlames(ctx,t,fl,rm){ const P=INK_ON&&inkPic('fire'),B=FIRE_BOOK;
- if(!P){ campTongues(ctx,t,fl,rm); return; }
- const i=rm?0:Math.floor(t*B.fps)%B.n,w=B.w*B.k*B.wide,h=B.h*B.k*(.94+.06*fl);
- ctx.drawImage(P,i%B.row*B.w,Math.floor(i/B.row)*B.h,B.w,B.h,-w/2,B.foot-h,w,h);
+/** The flames of the moment t, standing on (x,y), their picture w x h; false: it is not here (yet). */
+function inkFire(ctx,t,x,y,w,h,rm){ const P=INK_ON&&inkPic('fire'),B=FIRE_BOOK; if(!P)return false;
+ const i=rm?0:Math.floor(t*B.fps)%B.n; ctx.drawImage(P,i%B.row*B.w,Math.floor(i/B.row)*B.h,B.w,B.h,x-w/2,y-h,w,h); return true; }
+function campFlames(ctx,t,fl,rm){ const B=FIRE_BOOK;
+ if(!inkFire(ctx,t,0,B.foot,B.w*B.k*B.wide,B.h*B.k*(.94+.06*fl),rm)){ campTongues(ctx,t,fl,rm); return; }
  ctx.save(); ctx.globalCompositeOperation='lighter'; softGlow(ctx,'0:255,220,150:1 1:255,140,50:0',0,-8,24,15,.3*fl); ctx.restore(); }
 /** The same by code, until the picture is here: every tongue is painted once, then only stretched and leant over. */
 function campTongues(ctx,t,fl,rm){

@@ -68,7 +68,7 @@ Gemini answered the code's sheet and a style picture four times with an error; w
 
 **The party's lantern** (2027-01-01) is the signpost's lamp in old brass: the same script makes `assets/ink-lantern.webp` (`BRASS` its tones, `LANTERN` its size). Glass, light gauge and flame stay drawn by code.
 
-**The camp fire's flames** (2027-01-01) needed no prompt either: `python dev/make_fire.py` draws a flip-book of 20 pictures that closes in a loop (`assets/ink-fire.webp`), flat ink tones cut from a field of heat, so each picture follows from the one before. `FIRE_BOOK` in `js/scene-camp-art.js` says how it is shown.
+**The camp fire's flames** (2027-01-01) needed no prompt either: `python dev/make_fire.py` draws a flip-book of 20 pictures that closes in a loop (`assets/ink-fire.webp`), flat ink tones cut from a field of heat, so each picture follows from the one before. `FIRE_BOOK` and `inkFire` in `js/scene-camp-art.js` show it, for the camp, the lean-to and the Summit's two fires (`sumFire`).
 
 **The blocked ways** (2027-01-01) needed no prompt: `python dev/make_ink_block.py` builds the snow slide and the rubble in five stages (whole to dug through) from the painted rubble and the cairn's boulder, draws the snow itself, and writes the `block-` lines of `js/data-ink.js` (run it again after `make_ink_props.py`).
 

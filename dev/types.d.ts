@@ -43,8 +43,6 @@ interface Scene {
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
   heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number, /** px of it past their place (returnWalk) */ past?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapOnErrand?: boolean; /** a trap on the way: one patch of stakes under each hero, and how far the land had slid by (landShift) */ trapSpots?: {x: number, y: number}[]|null; trapCam?: number;
-  /** Hero nameplates on the stage: their boxes while exploring (explorePlates), and the hero whose plate the mouse is on. */
-  heroPlates?: {id: string, x: number, y: number, w: number, h: number}[]; hoverPlate?: string | null;
   // --- flow flags
   busy: boolean; skip: boolean; run?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
@@ -60,6 +58,8 @@ interface Scene {
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
   doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; wayLit?: boolean; hoverObj?: boolean; onwardRect?: SceneRect | null; hoverOnward?: boolean; selTargetUid: string | null;
+  /** The hero whose nameplate the mouse is on; where the nameplates stood when last drawn on the walk (explorePlates). */
+  hoverPlate?: string | null; heroPlates?: Array<SceneRect & { id: string }>;
   doorLabelBottom?: number | null;
   signBox?: {x: number, r: number, y: number} | null; /* the boards of the signpost: left, right, top */
   // --- plates / draw bookkeeping
