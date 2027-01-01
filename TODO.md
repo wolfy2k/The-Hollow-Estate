@@ -1,7 +1,5 @@
 # TODO
 
-> **Superiorové** (`docs/DESIGN-FOES.md`): osm má kresbu od vlastníka, zbylých 16 zatím vypadá jako jejich druh, jen větší a tmavší. Další kresby, až je vlastník bude chtít: `docs/ART-PROMPTS.md`.
-
 Otevřené úkoly. Pravidla, která už platí, jsou v `docs/RULES.md`, proč jsou taková, v `docs/DESIGN-*.md`, naměřená čísla v `docs/BALANCE-DATA.md`, co se kdy udělalo v `git log`.
 
 1. **Konec hry a otevřené vyvážení** (dole): finální lokace, pozdní zlato. Hlavní směr.

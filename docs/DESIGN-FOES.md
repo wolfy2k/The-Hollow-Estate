@@ -25,7 +25,7 @@ The start: 74-83 % of fights cost under a tenth of the party's HP, deeper camps 
 - It is seen, not announced: bigger (`superior.size`), its own picture or darker (`mode.w` in the press's shader), its own name in amber on the plate, a line on its card.
 - Beating one pays with HP and calm, because without that careless players got stuck. Measured, and what else was tried: `docs/BALANCE-DATA.md`.
 - The six frighteners (Widow, Bludička, Mora, Dancer, Permoník, Spinner) got 15 % more HP and damage the same day: they fill the graves and the pass and were the easiest foes of all.
-- Eight have a picture and a shade of their own (`SUP_ART`, `foePic`; the owner's paintings, 2026-12-31): they stand in their own colours. The other sixteen are their kind's figure, bigger and darker. More: `docs/ART-PROMPTS.md`.
+- All 24 have a picture and a shade of their own (`SUP_ART`, `foePic`): they stand in their own colours. Eight are the owner's paintings (2026-12-31), sixteen were painted with Gemini on 2027-01-01. A new one without a picture is its kind's figure, bigger and darker. More: `docs/ART-PROMPTS.md`.
 
 ## Look (owner: subtle, no neon, nothing that slides)
 - The light sinks a little for about a second (a third of the old dimming: the owner did not like the whole screen going dark for three) while the shadow comes

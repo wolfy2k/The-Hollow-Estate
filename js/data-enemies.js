@@ -138,7 +138,8 @@ const SUPERIORS={servant:'Head Servant',ghoul:'Elder Ghoul',hound:'Lead Hound',w
  peddler:'Master Peddler',vodnik:'Old Vodník',miner:'Frozen Foreman',permonik:'Old Permoník',ratcatcher:'Master Ratcatcher',
  cert:'Old Čert',spinner:'Elder Spinner'};
 /** Superiors with a picture of their own (dev/make_superiors.py, dev/make_shades.py); the others are their kind's, bigger and darker. */
-const SUP_ART='wolf ghoul vodnik footman polednice widow shade spinner'.split(' ');
+const SUP_ART=('wolf ghoul vodnik footman polednice widow shade spinner servant hound doll leech cook gnawer bride marionette dancer mold '+
+ 'herbwife peddler miner permonik ratcatcher cert').split(' ');
 /** The name of a foe's picture and shade: e-<name>.webp, shade-<name>.webp. */
 const foePic=(key,sup)=>sup&&SUP_ART.includes(key)?key+'-sup':key;
 /** Where the head is in a foe's picture, for its small portraits (foeFace): the middle across and down, and how much of the picture's width
@@ -152,7 +153,11 @@ const FOE_FACE={servant:[.42,.07,.36],ghoul:[.14,.15,.38],hound:[.14,.22,.28],wi
  ratcatcher:[.34,.12,.42],warden:[.26,.23,.48],cert:[.25,.14,.4],hulk:[.18,.22,.5],
  spinner:[.42,.12,.42],alpha:[.15,.21,.34],krakonos:[.34,.13,.5],
  'wolf-sup':[.14,.52,.36],'ghoul-sup':[.2,.16,.52],'vodnik-sup':[.52,.13,.54],'footman-sup':[.4,.15,.36],'polednice-sup':[.54,.14,.36],
- 'widow-sup':[.36,.09,.6],'shade-sup':[.39,.08,.36],'spinner-sup':[.33,.17,.42]};
+ 'widow-sup':[.36,.09,.6],'shade-sup':[.39,.08,.36],'spinner-sup':[.33,.17,.42],
+ 'servant-sup':[.46,.07,.38],'hound-sup':[.14,.29,.3],'doll-sup':[.38,.16,.46],'leech-sup':[.2,.14,.48],'cook-sup':[.31,.18,.54],
+ 'gnawer-sup':[.13,.27,.4],'bride-sup':[.28,.1,.34],'marionette-sup':[.4,.15,.62],'dancer-sup':[.45,.16,.38],'mold-sup':[.17,.15,.42],
+ 'herbwife-sup':[.27,.29,.44],'peddler-sup':[.35,.19,.5],'miner-sup':[.31,.11,.58],'permonik-sup':[.31,.12,.6],
+ 'ratcatcher-sup':[.33,.14,.48],'cert-sup':[.28,.16,.42]};
 /** What a foe does when no skill of its own works from where it stands. */
 const WEAK_BLOW={key:'Weak Blow',n:'Weak Blow',from:[1,2,3,4],to:[1,2],acc:86,crit:0,mult:.55};
 /** The big attacks as the log names them. */

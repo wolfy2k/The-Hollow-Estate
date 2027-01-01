@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ART = os.path.join(ROOT, 'assets')
 WORK, OUT = 900, 520          # working height, height of the finished file
-BEASTS = {'wolf', 'hound', 'wolf-sup'}    # four legs: only the head and shoulders stay
+BEASTS = {'wolf', 'hound', 'wolf-sup', 'hound-sup'}    # four legs: only the head and shoulders stay
 rng = np.random.default_rng(7)
 
 
