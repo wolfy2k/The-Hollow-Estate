@@ -10,9 +10,6 @@ function pgChips(list){ return !list.some(Boolean)?'':`<div class="pg-chips">${l
  ?`<span class="pg-chip">${c}</span>`
  :`<span class="pg-chip${c.warn?' warn':''}">${
   c.tip?`<span class="tell" ${tellAttrs(c.tip)}>${c.t}</span>`:c.t}</span>`).join('')}</div>`; }
-/** The house's painting in the room its page leaves free (.vm-scene; no room, no picture). The Stagecoach's page is always full. */
-function pgScene(id){ const u=UPGRADES.find(x=>x.id===vBuildOf(id).up),img=id==='graveyard'?'place-graveyard':u&&id!=='coach'?u.img:'';
- return img?`<div class="vm-scene" aria-hidden="true"><i style="background-image:url(assets/${img}.webp)"></i></div>`:''; }
 /** One line that says, once for the whole page, why its buttons are off ('' = nothing). */
 function pgWhy(text){ return text?`<p class="small pg-why">${text}</p>`:''; }
 /** The page's list of rows, or a quiet line when it is empty. */

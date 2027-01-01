@@ -359,12 +359,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
  .shop-split{grid-template-columns:1fr}
 }
 /* ===== House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar ===== */
-/* the house's painting fills what its page leaves free, and is not there when that is only a strip */
-.vm-scene{flex:1 1 0;min-height:0;margin-top:12px;container-type:size}
-.vm-scene i{display:none;width:min(100%,600px);height:100%;max-height:440px;margin:auto;background:center 42%/cover no-repeat;opacity:.86;
- -webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);
- -webkit-mask-composite:source-in;mask-composite:intersect}
-@container (min-height:150px){.vm-scene i{display:block}}
 .vm-about{margin:0 0 10px;color:var(--soft);font-size:calc(14px*var(--ts,1));line-height:1.45;font-style:italic}
 .pg-chips{display:flex;flex-wrap:wrap;gap:3px 16px;margin:0 0 10px}.pg-chips+.pg-up{margin-top:0}
 /* facts about a page: words behind a small gold diamond, nothing that looks like a button */

@@ -192,7 +192,7 @@ function villageModal(id){ const b=vBuildOf(id); if(id==='archive')return archiv
  const coach=id==='coach';
  modal(`<div class="vmodal${coach?coachClass():''}" data-vh="${id}">${
    uiHead(b.n,{art:vHouseImg(id)})}
-  ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}${pgScene(id)}</div>`); if(coach)coachShown(); villageGuideMark(); }
+  ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); if(coach)coachShown(); villageGuideMark(); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return;
  if(id===villageSiteId()){ SFX.click(); villageJobPage(id); return; } if(!villageHouses()[id])return; SFX.click();
  UI.pgIdle=null; UI.place=vBuildOf(id).n; if(id==='archive')archiveFresh();
