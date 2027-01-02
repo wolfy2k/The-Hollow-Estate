@@ -33,6 +33,9 @@ const BAR_ICONS={
  stop:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
  tent:'<path d="M12 5L3 20h18zM12 5l-1.5-2M12 5l1.5-2M12 12l-4 8M12 12l4 8"/>',
  chest:'<path d="M3.5 11c0-3.5 1.8-5.5 4.5-5.5h8c2.7 0 4.5 2 4.5 5.5v8.5h-17zM3.5 11.5H10M14 11.5h6.5M10 10h4v4h-4z"/>',
+ // two footprints, one before the other
+ sneak:'<path d="M6.6 17.2c-1.8-2-2.6-4.6-2-6.9.6-2.1 3.9-2.2 4.6.1.6 2.3.3 4.7-.6 6.8zM7 19.3h2v1a1 1 0 0 1-2 0z'
+  +'M15.4 11.2c-.9-2.1-1.2-4.5-.6-6.8.7-2.3 4-2.2 4.6-.1.6 2.3-.2 4.9-2 6.9zM15 13.3h2v1a1 1 0 0 1-2 0z"/>',
  swords:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
  bag:'<path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2M5.5 8h13l1.5 12.5H4zM9 12.5h6"/>',
  // fight actions (pouches of the combat belt) and the three skill roles (medallion of a skill card)

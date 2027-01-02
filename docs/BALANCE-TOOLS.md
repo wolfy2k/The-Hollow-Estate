@@ -94,7 +94,7 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
   `best-N`; `N`) with the `runs` policy (flee on, `--boards`, `--hp`, `--stress`). Location missions are played room by room
   through `moveToRoom` (route: only what the doors read at this light, remembered; the boss room once seen, else the nearest unvisited room, a
   door that reads as foes counting a step further; stashes and rest spots used,
-  curios: the summit's beacon crosses, every one on a gather mission (they give relics) and, with `--can=curios` (default in `campaign`), any whose odds are worth it; oil under 40 light; a ration under 50% HP while two are left; Return in Triumph as soon as the objective is done; retreat on a death, two heroes
+  curios: the summit's beacon crosses, every one on a gather mission (they give relics) and, with `--can=curios` (default in `campaign`), any whose odds are worth it; oil under 40 light; a ration under 50% HP while two are left; sleeping staff (The Servants' Wing) is struck first at 85 % mean HP or more and mean stress 25 or less, else sneaked past; Return in Triumph as soon as the objective is done; retreat on a death, two heroes
   under 30% HP, or every room visited with the objective open).
 - Output: one line per week (`--every=N` to thin it) with gold / ◆ / ♟ in and out, the trip, main party level and gear, houses and
   upgrade levels, best camp, quests posted/cleared per location, village stage and what was bought; then a **milestones** row: the week

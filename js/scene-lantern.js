@@ -75,14 +75,17 @@ function lightNerve(band){ const B=TUNE.torch,walk=stressRoad(B.walkStress[band]
   Tx('+{walk} stress each clearing, +{round} each fight round',{walk,round}),
   Tx('+{walk} stress each room, +{round} each fight round',{walk,round})); }
 /** What light decides, a row each: [what it is about, its words in a light level]. Whole sentences, no shorthand (owner 2027-01-01).
- *  @returns {[string,(band:number)=>string][]} */
+ *  A third `true`: of this one thing the dark gives more. @returns {[string,(band:number)=>string,boolean?][]} */
 function lightRows(){ return [
  [byPlace(Tx('Signposts tell you'),Tx('Signposts tell you'),Tx('Doors tell you')),lightReads],
  [byPlace(Tx('The map shows'),Tx('You scout the clearings ahead'),Tx('You scout the rooms ahead')),lightSees],
  [Tx('When a foe prepares a big attack'),b=>b===0?Tx('You get no warning')
   :b===1?Tx('You see it coming, but not whom it will hit'):Tx('You see whom it will hit')],
  [Tx('The dark costs every hero'),lightNerve],
- [byPlace(Tx('On the way to a crossroads'),Tx('On the way to a new clearing'),Tx('On the way to a new room')),walkOdds]]; }
+ [byPlace(Tx('On the way to a crossroads'),Tx('On the way to a new clearing'),Tx('On the way to a new room')),walkOdds],
+ ...!isExterior()&&mission().asleep?[sleepRow()]:[]]; }
+/** In a place where the staff sleeps: how lightly (wakeChance); here the darker light is the better. @returns {[string,(band:number)=>string,boolean]} */
+function sleepRow(){ return [Tx('When you sneak past sleepers'),b=>Tx('{pct}% they wake',{pct:Math.round(wakeChance(b)*100)}),true]; }
 /** The button that burns an oil here: what it would bring, or why it cannot. In a fight it is the belt's oil: once a turn, on yours. */
 function lanternOilBtn(){ const C=EXP.combat,n=EXP.prov.oil,t=Math.round(EXP.torch),to=Math.min(100,t+TUNE.torch.oilGain);
  const u=C&&activeUnit(),turn=!C||!!u&&u.side==='hero'&&C.phase==='player'&&!C.provUsed;
@@ -106,8 +109,8 @@ function lanternCompareHTML(){ const band=torchBand(),see=lanternBeside(),i=othe
   <div class="lt-col lt-see">${arrow(-1,'‹',Tx('A darker light'),i===0)}
    <div><small>${lightWhen(see)}</small><b>${torchLabel(see)}</b></div>${
    arrow(1,'›',Tx('A brighter light'),i===3)}</div>
-  ${lightRows().map(([what,say])=>{ const now=say(band),then=say(see),same=now===then;
-   return `<div class="lt-what">${what}</div><div class="lt-say">${now}</div><div class="lt-say ${same?'same':see<band?'bad':'good'}">${
+  ${lightRows().map(([what,say,dark])=>{ const now=say(band),then=say(see),same=now===then,worse=dark?see>band:see<band;
+   return `<div class="lt-what">${what}</div><div class="lt-say">${now}</div><div class="lt-say ${same?'same':worse?'bad':'good'}">${
     same?Tx('The same'):then}</div>`; }).join('')}</div>`; }
 /** The lantern panel: the meter (its dark end burns away on the next step), oil, and the light now beside another level. */
 function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),t=Math.round(EXP.torch),T=TUNE.torch,X=TUNE.exterior;

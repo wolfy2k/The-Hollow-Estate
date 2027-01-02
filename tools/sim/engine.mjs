@@ -14,7 +14,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Game files the simulator runs, in index.html load order (UI, village map, canvas and input files are left out). */
 export const FILES = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'data-missions', 'data-narration', 'data-places', 'data-tuning',
   'data-prisons', 'data-summit', 'state', 'skills', 'locations', 'archive', 'record', 'hub-roster', 'hub-town', 'hub-works', 'village-state', 'village-job', 'village-visit', 'village-visit-cause', 'village-growth', 'embark', 'embark-party',
-  'expedition', 'expedition-camp', 'expedition-paths', 'expedition-people', 'expedition-wager', 'expedition-dark', 'expedition-gate', 'expedition-exterior', 'expedition-walk', 'expedition-errand', 'expedition-block', 'expedition-curio',
+  'expedition', 'expedition-camp', 'expedition-paths', 'expedition-people', 'expedition-wager', 'expedition-dark', 'expedition-gate', 'expedition-exterior', 'expedition-walk', 'expedition-errand', 'expedition-block', 'expedition-asleep', 'expedition-curio',
   'expedition-summit', 'expedition-finish', 'expedition-summary', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-foes', 'combat-flow'];
 /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
 const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'PEOPLE', 'UPGRADES', 'upMax', 'VBUILD', 'QUEST_SCHEDULE',

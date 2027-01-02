@@ -471,13 +471,13 @@ Every place with its camp and every quest with its foes' camp, pay and advised l
 - then one after every `quests.perReveal` expeditions counted as done (a quest completed, or the road and home by carriage or flare after at least one crossroads; a trip that discovered a place does not count, and the count starts again from nothing when a new place posts its first quests), an earlier place's first. A retreat or a lost party does not count;
 - **the boss** when all other quests of the place are posted and `quests.bossEstateDone` of its quests were completed (`maybeOpenBoss`). A posted quest stays and can be repeated.
 
-**How hard** (`missionScale`, `locationCampFor`): foes are as strong as on the road at camp: the higher of the place's own camp and your best camp × `TUNE.locations.share=0` (so a place never grows with you), + `locations.offset` of the quest (rescues: chapter 21). **Pay** (`missionReward`): the quest's gold × the road's gold growth from the estate's camp on; a boss gets `locations.bossShare` of that growth.
+**How hard** (`missionScale`, `locationCampFor`): foes are as strong as on the road at camp: the higher of the place's own camp and your best camp × `TUNE.locations.share=0` (so a place never grows with you), + `locations.offset` of the quest (rescues: chapter 21; sleeping staff: chapter 19). **Pay** (`missionReward`): the quest's gold × the road's gold growth from the estate's camp on; a boss gets `locations.bossShare` of that growth.
 
 **Rewards**
 - Completing pays the gold each time.
 - **The first time** also heirlooms (`quests.firstClear`, or the place's own `firstClear`; `claimFirstClear`), a boss gives its own trinket and XP (chapter 8), a rescue the hero. Big quests give one heirloom again on each repeat (`quests.repeatClear`).
 
-**Kinds of quest** (`objective`): `explore` so many rooms, the entrance already counted (a room with foes counts once they are beaten; `race` counts the same way); `gather` relics from curios, stashes and with `expedition.victoryRelicChance` from fights; `boss` and `captive` beat the group in the last room; `ascent` `kindle` `hunt` `race` on the Summit (chapter 19); `endless` is the road.
+**Kinds of quest** (`objective`): `explore` so many rooms, the entrance already counted (a room with foes counts once they are beaten, or passed while they sleep: The Servants' Wing, chapter 19; `race` counts the same way); `gather` relics from curios, stashes and with `expedition.victoryRelicChance` from fights; `boss` and `captive` beat the group in the last room; `ascent` `kindle` `hunt` `race` on the Summit (chapter 19); `endless` is the road.
 When the goal is reached you may **Return in triumph** or go on for more spoils; beating a boss or captors ends the trip at once, won.
 
 **Rescues** (`assignCaptives`, `freedHero`): six quests, one in every place. Each holds one of the six classes not yet free, drawn when it is posted. Winning brings that hero, Level 2, without stress, even above the roster's limit, and lets the Stagecoach bring the class (chapter 7). It can be won once; an emptied prison closes (`prisonEmpty`).
@@ -487,7 +487,7 @@ When the goal is reached you may **Return in triumph** or go on for more spoils;
 **Code:** `discoverAtCamp` `questExpeditionDone` `revealInitialQuests` `maybeOpenBoss` `missionScale` `locationCampFor` `missionReward` `claimFirstClear` `firstClearOf` `repeatClearOf` `assignCaptives` `freedHero` `prisonEmpty` `sealsHeld` `checkObjective` `levelWarnText`
 
 ## 19. Inside a place
-**The map** (`genMap`) is drawn anew each time: as many rooms as the quest says, at most `expedition.maxDoors` ways on from each besides the way back, one less where a curio, stash, bed or boss stands. `expedition.foeRooms` of the rooms, the boss's or captors' room not counted, have foes (at least one; in the hunt for the White Alpha one more than the packs it leads). Few and hard: they have `expedition.foeHp` times the HP (`threatHpMul`; not in the room of a boss or captors); then come two curios, then one stash, then **one rest room if a room is still left**; any others are empty. The boss or the captors sit in the farthest room.
+**The map** (`genMap`) is drawn anew each time: as many rooms as the quest says, at most `expedition.maxDoors` ways on from each besides the way back, one less where a curio, stash, bed or boss stands. `expedition.foeRooms` of the rooms, the boss's or captors' room not counted, have foes (`expedition.asleep.rooms` where the staff is asleep) (at least one; in the hunt for the White Alpha one more than the packs it leads). Few and hard: they have `expedition.foeHp` times the HP (`threatHpMul`; not in the room of a boss or captors); then come two curios, then one stash, then **one rest room if a room is still left**; any others are empty. The boss or the captors sit in the farthest room.
 **So every quest has a rest room** but the prisons: with 5 rooms they have one fight, two curios and the captors, no stash and no rest. In the Summit's quest of the weather crosses (`kindle`) these take the place of curios and empty rooms.
 You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 
@@ -506,18 +506,24 @@ With a shovel one living hero, drawn at random, walks up and clears it in four s
 
 Entering a new room also scouts each neighbour with `expedition.roomScoutChance`; both less in the dark (`darkScout`). There are no wandering foes: fights stand in rooms.
 
+**The staff is asleep** (`Mission.asleep`, js/expedition-asleep.js; The Servants' Wing): an `explore` quest with more rooms of foes than others (`expedition.asleep.rooms`), and those foes are `expedition.asleep.strong` times as strong in HP and damage (`missionScale`, so the Fit word knows it). They sleep on their feet. The party steps in, sees who they are and must choose; no door is free until then, only Retreat is left:
+- **Strike first** (`strikeAsleep`): a fight with the usual spoils; they start it at `expedition.asleep.strike` of their HP.
+- **Sneak past** (`sneakAsleep`): no fight, no spoils and no XP. By the light of that moment they wake with the chance in `expedition.asleep.wake`, a list from Pitch Black up (`wakeChance`): then it is an ordinary fight at full HP. If not, the room counts as explored, and they sleep on for the rest of the trip.
+
+Foes that were struck, woken or fled from never fall asleep again. A saved game comes back to the same foes and the same choice; a choice once made is saved before its outcome is seen.
+
 **The Summit** (js/expedition-summit.js) is out of doors: clearings and signposts instead of rooms and doors, wisps in Pitch Black. Its quests:
 - `ascent`: reach the summit cross, which is known from the start;
 - `kindle`: light weather crosses (one more stands there than needed): the lantern gives the fire and loses nothing; the blaze gives it `summit.beaconLight` light (`lightBeacon`). Only when the lantern is out it takes one oil (`curioTool`);
 - `hunt`: beat the White Alpha as often as asked; it leads the foes of the marked rooms and runs off each time but the last (`alphaEscapes`, `huntWin`; `summit.huntSpare` marked rooms more than needed);
 - `race`: explore before the storm: step n costs n × `summit.stormDrain` light more; from step `summit.stormHard` it is a blizzard, `summit.stormStress` stress for all at each step (`summitStormStep`).
 
-**Code:** `genMap` `moveToRoom` `placeEvent` `corridorEvent` `springTrap` `walkToRoom` `blockFalls` `summitToBlock` `startRoadBlock` `clearBlock` `blockPrice` `blockPay` `darkScout` `summitMapRules` `lightBeacon` `beaconGain` `curioTool` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
+**Code:** `genMap` `moveToRoom` `placeEvent` `corridorEvent` `springTrap` `walkToRoom` `blockFalls` `summitToBlock` `startRoadBlock` `clearBlock` `blockPrice` `blockPay` `darkScout` `summitMapRules` `lightBeacon` `beaconGain` `curioTool` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep` `asleepIn` `wakeChance` `strikeAsleep` `sneakAsleep`
 
 ## 20. Fights
 **The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. After every fight, won or fled, the living go back to their marching order: the one you set out in (`Expedition.march`, `syncHeroesFromCombat`). Outside a fight it cannot be changed; the Road Gate remembers it for the next trip.
 
-**Who you meet** (`foesMade`): at a crossroads of the road or in a clearing of the Summit the foes stand by the signpost and are seen as the party walks up (`foesAwait`); the signpost stays behind them and its boards can be read once they are beaten. Ambushes, foes in rooms and bosses still come out of the dark. Seeing them changes nothing else: the way was chosen at the signpost before. A Stray soldier sent ahead (chapter 15) has weakened them by the time the fight starts (`foesTire`).
+**Who you meet** (`foesMade`): at a crossroads of the road or in a clearing of the Summit the foes stand by the signpost and are seen as the party walks up (`foesAwait`); the signpost stays behind them and its boards can be read once they are beaten. Ambushes, foes in rooms and bosses still come out of the dark; only the sleeping staff of The Servants' Wing already stands there (chapter 19). Seeing them changes nothing else: the way was chosen at the signpost before. A Stray soldier sent ahead (chapter 15) has weakened them by the time the fight starts (`foesTire`).
 
 **A round** (`nextRound`): effects count down, the dark brings stress, then everybody acts once, by speed + a roll up to `combat.initRollMax`. **A turn** (`advanceQueue`): bleeding, then blight hurts; a stunned one loses the turn; an afflicted hero may refuse. Then a hero does **one** of: a skill, a move by one rank (`moveActive`), Pass (−`combat.passStressHeal` stress), Flee. One bandage, antivenom or oil before it is free.
 

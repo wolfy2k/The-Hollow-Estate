@@ -14,7 +14,8 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
  // foes never push out what the quest promises: two curios and a stash, or all the weather crosses, a stash and a rest
  const kept=mission.objective==='kindle'?mission.need+3:3,goal=+(bossObjective(mission)||mission.objective==='ascent');
  const least=mission.objective==='hunt'?mission.need+1:1; // the Alpha leads `need` packs: one more without it, or there is nothing to track
- const battleCount=Math.max(least,Math.min(n-1-goal-kept,Math.round((n-+bossObjective(mission))*TUNE.expedition.foeRooms)));
+ const foeShare=mission.asleep?TUNE.expedition.asleep.rooms:TUNE.expedition.foeRooms;
+ const battleCount=Math.max(least,Math.min(n-1-goal-kept,Math.round((n-+bossObjective(mission))*foeShare)));
  // A room has at most maxDoors ways on besides the one back (the entrance has none back). Where a thing stands there is a door less:
  // so only two rooms get them all (wide), and those are given to foes below (one where there is only one room of foes).
  const most=TUNE.expedition.maxDoors,ways=Array(n).fill(0),wide=i=>i>0&&ways[i]>most;
@@ -196,6 +197,7 @@ function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior(),sum
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
  return r.peak?Tx('The Summit Cross'):place().rooms[r.type]||Tx('A Room'); }
 function roomFlavor(r){ if(isExterior())return exteriorRoomFlavor(r);
+ if(r.slept)return Tx('They sleep on. Nobody breathes until the next door.');
  if(r.cleared&&r.type==='battle')return Tx('The quiet after violence. It never lasts.');
  return r.peak?peakWords():place().flavor[r.type]||pickNarr('room'); }
 function expLog(msg){ EXP.log.push(msg); }

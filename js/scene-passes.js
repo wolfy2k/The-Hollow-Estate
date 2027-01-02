@@ -5,7 +5,7 @@
 'use strict';
 function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  errandHeal(s,dt);
- if(isExterior())exploreExteriorProps(ctx,t,dt,s); else intProps(ctx,t,s);
+ if(isExterior())exploreExteriorProps(ctx,t,dt,s); else{ intProps(ctx,t,s); drawSleepers(ctx,t); }
  const heroes=partyHeroes();
  // stat plates belong to standing still: while the party walks they fade
  // out entirely, so no name/bar overlay travels with the characters

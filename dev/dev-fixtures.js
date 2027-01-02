@@ -188,6 +188,14 @@
     startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
     hideGuide();
+    if (p && p.asleep) await toAsleep(p);
+  }
+  /** &mission=medium&asleep=1: in a room whose foes sleep, the choice open; &foes=a,b (who), &torch=N, &past=1 (the party has got past them). */
+  async function toAsleep(p) {
+    const s = scene(), r = EXP.map.rooms.find(x => asleepIn(x)), to = r.id; r.visited = true; r.owed = true; if (p.foes) r.asleep = p.foes.split(',').map(key => ({ key, hp: 9999 }));
+    EXP.prevRoom = r.parent = EXP.map.adj[to][0]; EXP.room = to; if (p.torch) EXP.torch = +p.torch; stageAhead(); asleepAsk();
+    if (p.past) { s.speed = 8; r.cleared = r.slept = true; r.owed = false; narrRelease(); updateHUD(); }
+    await sleep(300); hideGuide();
   }
   /** Enter a fight with chosen enemies; hp/stress are per hero (fractions of max / absolute). */
   /** &enemies=a,b &hp=.5,1 &stress=0,80 &level=N (shown level of the party) &cls=knight,witch,.. (the party's classes, front to back)

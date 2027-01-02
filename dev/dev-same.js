@@ -267,11 +267,32 @@
     await step('same: every page of the village closes by its cross, Esc, Back and Close', pagesCloseCheck);
     await step('same: no two living heroes share a first name', namesCheck);
   }
+  /** Sleeping staff: no door is free before the choice, a saved game keeps foes and choice, and each card does what it says. */
+  async function asleepCheck() {
+    const A = TUNE.expedition.asleep, was = A.wake, at = () => EXP.map.rooms[EXP.room], keys = () => at().asleep.map(f => f.key).join();
+    const start = async (/** @type {number} */ wake) => { A.wake = was.map(() => wake); await DEV.toExplore({ mission: 'medium', asleep: '1' }); scene().speed = 8; };
+    try {
+      await start(.45); const here = EXP.room, who = keys(), card = () => $('#action-bar [data-act="sneakAsleep"]'); await moveToRoom(EXP.map.adj[here][0]); if (EXP.room !== here) return 'a door is free before the choice';
+      if (!card() || !/45%/.test(card().textContent)) return 'the card does not say the chance';
+      G = /** @type {Game} */ (normalizeSave(JSON.parse(JSON.stringify(G)))); EXP = G.expedition; render(); hideGuide(); scene().speed = 8;
+      if (!await waitFor(() => asleepHere() && !scene().busy && card(), 8000) || keys() !== who) return 'a saved game forgets the sleepers';
+      void strikeAsleep(); if (!await waitFor(() => EXP.combat, 8000)) return 'striking starts no fight';
+      if (EXP.combat.enemies.map(u => u.key).join() !== who) return 'other foes than those who slept';
+      if (EXP.combat.enemies.some(u => u.hp !== Math.round(u.maxHp * A.strike))) return 'struck foes do not start wounded';
+      await start(0); const n = EXP.explored, gold = EXP.gold; await sneakAsleep();
+      if (EXP.combat || !at().slept || !at().cleared || EXP.explored !== n + 1 || EXP.gold !== gold) return 'sneaking past does not count the room, or pays';
+      const back = EXP.room, next = EXP.map.adj[back][0]; EXP.map.rooms[next].type = 'empty'; await moveToRoom(next); if (EXP.room === back) return 'no way on after sneaking past'; await moveToRoom(back);
+      if (EXP.combat || EXP.room !== back) return 'they woke on the way back';
+      await start(1); void sneakAsleep(); if (!await waitFor(() => EXP.combat, 8000)) return 'they woke and nobody fights';
+      return EXP.combat.enemies.every(u => u.hp === u.maxHp) || 'woken foes are wounded';
+    } finally { A.wake = was; }
+  }
   async function roadSame(step) {
     await step('same: Esc and Back close the same things on an expedition', roadCloseCheck);
     await step('same: Dim light, curio odds and the surgeon do what they say', promiseRoadCheck);
     await step('same: hunger says what it takes', hungerCheck);
     await step('same: a blocked way takes a shovel, or what it says', blockedCheck);
+    await step('same: sleeping staff is struck or passed as the cards say', asleepCheck);
   }
   async function fightSame(step) {
     await step('same: a bonus lasts as many rounds on the card and the plate as its skill says', roundsCheck);

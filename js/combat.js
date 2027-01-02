@@ -149,7 +149,7 @@ function heroLine(ambush){ const march=partyHeroes(),line=ambush?ranksMixed(marc
  return {heroes,mixed}; }
 /** The foes of a room, as they stand when the party comes. One it fled keeps the same foes and their wounds, less fledHeal of max HP:
  *  no free rerolls, no chip-and-return. */
-function foesMade(room,ambush=false){ const kept=!ambush&&room.fled&&room.fled.length?room.fled:null;
+function foesMade(room,ambush=false){ const kept=ambush?null:room.fled&&room.fled.length?room.fled:room.asleep||null;
  const comp=ambush?enemyComposition({type:'battle'}):kept?kept.map(f=>f.key):enemyComposition(room);
  const hpMul=ambush?1:threatHpMul(room)*(isExterior()&&room.eased||1),enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));
  if(kept)foesKept(enemies,kept); else if(ambush||room.type!=='boss')supRise(enemies);
@@ -164,6 +164,7 @@ function foesAwait(id){ const s=scene(),r=EXP.map.rooms[id],d=EXP.foeDepth; s.fo
 function foesStand(id){ const A=scene().foesAhead; if(!A||A.exp!==EXP||A.id!==id)foesAwait(id); }
 /** Those the party has seen standing in this room; null: nobody yet. */
 function foesSeen(room){ const s=scene(),A=s.foesAhead; s.foesAhead=null;
+ if(room.asleep&&_sleepers.has(room))return _sleepers.get(room).enemies;
  return A&&A.exp===EXP&&A.id===EXP.room&&foesInSight(room)?A.enemies:null; }
 /** A fed soldier went before them (expedition-people.js): foes made before the party got there lose the HP he took from them. */
 function foesTire(enemies,k){ enemies.forEach(u=>{ u.maxHp=Math.round(u.maxHp*k); u.hp=u.dispHp=clamp(Math.round(u.hp*k),1,u.maxHp); }); }
@@ -193,7 +194,7 @@ async function enterRoomCombat(opts){ const s=scene();
  const seen=roadAmbush?null:foesSeen(room),enemies=seen||foesMade(room,roadAmbush);
  const ahead=!roadAmbush&&isExterior()&&!!EXP.vanguard&&!room.eased;
  if(ahead){ room.eased=foesEase(room,roadBoardFit(room,true).ratio); EXP.vanguard=false; foesTire(enemies,room.eased); }
- if(!roadAmbush)room.fled=null;
+ if(!roadAmbush)room.fled=room.asleep=null;
  bookMeet(enemies.map(u=>u.key)); EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
   selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush,sup:(enemies.find(u=>u.sup)||{key:null}).key};
@@ -204,7 +205,8 @@ async function enterRoomCombat(opts){ const s=scene();
  if(roadAmbush){
   showEvent(Tx('Roadside ambush'),mixed?Tx('Nobody saw them coming in the dark: your ranks are mixed up.')
    :pickNarr('extAmbush'),{icon:'swords',bad:true,ms:FIGHT_INTRO});
- }else{ const boss=room.type==='boss'; // no ambush: these foes hold their ground after a flight
+ }else if(opts&&opts.opening)showEvent(opts.opening[0],opts.opening[1],{icon:'swords',bad:true,ms:FIGHT_INTRO}); // those who slept
+ else{ const boss=room.type==='boss'; // no ambush: these foes hold their ground after a flight
   showEvent(boss?(mission().foeName||place().bossBanner):byPlace(Tx('Foes ahead'),Tx('Foes in the clearing'),Tx('Foes in the room')),
    boss?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
      Tx('Something waits beside the crossroads.'),Tx('A hard fight waits at the crossroads.')][(room.threat||2)-1]

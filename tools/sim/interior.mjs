@@ -7,6 +7,7 @@
               mission: curios give relics), and with --can=curios any that is worth it (curioWorth); with the matching provision if packed.
      supplies oil when the light is under 40; a ration when a hero is under 50% HP (two left at least: hunger takes the rest).
      fights   the fight bot with FLEE on: it falls back to the room before; the fled foes hold theirs, which counts as unvisited again
+     asleep   (The Servants' Wing) sleepers are struck first while the party is in good shape (mean HP 85 %+, stress 25 or less), else it sneaks past.
      ending   Return in Triumph as soon as the objective is done; RETREAT (no reward, +retreat stress) when a hero has died, when two
               heroes are under 30% HP, or when every room is visited and the objective is still open. */
 import { playFight } from './fight.mjs';
@@ -40,6 +41,12 @@ function wantRetreat(ctx, startN) {
   return hs.length < startN || hs.filter(h => h.hp < ctx.maxHp(h) * 0.3).length >= 2;
 }
 
+/** Before sleeping staff: a party in good shape strikes, a worn one sneaks past. */
+function strikes(ctx) {
+  const hs = ctx.partyHeroes();
+  return hs.reduce((a, h) => a + h.hp / ctx.maxHp(h), 0) / hs.length >= 0.85 && hs.reduce((a, h) => a + h.stress, 0) / hs.length <= 25;
+}
+
 /** Play the mission set up in UI (party, mission, prov). Returns {result: 'win'|'retreat'|'wipe', fights, wins}. */
 export async function playMission(w, bot, flee = true, feed = 0) {
   const ctx = w.ctx; ctx.startExpedition(); await w.settle();
@@ -51,6 +58,7 @@ export async function playMission(w, bot, flee = true, feed = 0) {
     if (E.objectiveDone) { await feedBeforeHome(w, feed); ctx.finishExpedition(true); await w.settle(); break; }
     const s = ctx.scene(), room = E.map.rooms[E.room];
     if (ctx.blockHere()) { await ctx.clearBlock(true); await w.settle(); continue; } // the shovel, else bare hands
+    if (ctx.asleepHere()) { await (strikes(ctx) ? ctx.strikeAsleep() : ctx.sneakAsleep()); await w.settle(); continue; }
     if (s.curioChoice) { ctx.approachObject(); await w.settle(); continue; }
     const curio = room.type === 'curio' && !room.cleared && ctx.findCurio(room.curio);
     const want = curio && ((curio.beacon && (E.torch > 0 || E.prov.oil > 0)) || m.objective === 'gather' || (w.can && w.can.has('curios') && curioWorth(ctx, curio)));

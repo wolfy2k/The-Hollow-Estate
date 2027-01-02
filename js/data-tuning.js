@@ -90,6 +90,10 @@ const TUNE={
  expedition:{
   foeRooms:.3, // share of a location's rooms held by foes, the boss's room aside (at least one; few and hard, 2027-01-01, was .45)
   foeHp:1.3,   // ... and how much more HP they have there, but not in the boss's room (threatHpMul)
+  // a quest whose staff is asleep (Mission.asleep, expedition-asleep.js): share of rooms with foes, in place of foeRooms; how much
+  // stronger those foes are (HP and damage); the share of HP they start with when struck first; the chance that they wake as the party
+  // sneaks past, by its light from Pitch Black to Radiant
+  asleep:{rooms:.5, strong:1.25, strike:.75, wake:[.05,.15,.3,.45,.6]},
   victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.03, victoryRelicChance:.5,
   treasureTrinketChance:.05, treasureHeirloomChance:.6, trinketCarryCap:8,
   hintRuns:2, // "tap a door" and "tap to hurry" hints show until this many expeditions are done

@@ -184,6 +184,7 @@ function villageBoardHTML(notices){ const {tiles,ups}=villageNeeds(),now=tiles.f
 function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?
   Tx('Recover {need} relics',{need:m.need})
  :m.objective==='captive'?Tx('Defeat {foeShort}, free the prisoner',{foeShort:m.foeShort}):m.objective==='boss'?place(m).bossGoal
+ :m.asleep?Tx('Explore {need} of {rooms} rooms, the staff asleep in them',{need:m.need,rooms:m.rooms})
  :Tx('Explore {need} of {rooms} rooms',{need:m.need,rooms:m.rooms}); }
 /** When the next notice is pinned, spoiler-free ('' when every notice is up). */
 function questNextLine(){ const q=G.quests,next=nextTimedQuest();

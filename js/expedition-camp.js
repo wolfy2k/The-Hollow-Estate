@@ -65,7 +65,8 @@ function locationCampFor(loc,mid){ const T=TUNE.locations,best=Math.max(0,Math.f
     pays only TUNE.locations.bossShare of that growth, so a repeatable rematch cannot out-earn the missions. */
 function missionScale(m){ const loc=missionLocation(m); if(!loc)return null;
  const camp=locationCampFor(loc,m.id),s=extScaleAt(camp),base=extScaleAt(TUNE.exterior.estateCamp).loot; // one pay scale for every location
- const loot=s.loot/base; return {camp,...s,loot:m.objective==='boss'?1+(loot-1)*TUNE.locations.bossShare:loot}; }
+ const loot=s.loot/base; const k=m.asleep?TUNE.expedition.asleep.strong:1;
+ return {camp,...s,hp:s.hp*k,dmg:s.dmg*k,loot:m.objective==='boss'?1+(loot-1)*TUNE.locations.bossShare:loot}; }
 /** Gold reward of a mission: the authored amount x the location scale's loot factor (`sc` = the run's fixed scale, null = none). */
 function missionReward(m,sc=missionScale(m)){ return Math.round(m.reward*(sc?sc.loot:1)); }
 /** A foe scale with the answer to the heroes' later skills (TUNE.combat.foeSkill) at a camp level: what a fight

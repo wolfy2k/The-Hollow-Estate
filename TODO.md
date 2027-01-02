@@ -73,7 +73,7 @@ První návrh (čísla a účinky určí až ladění):
 
 **Rozhodnuto (owner, 2026-12-20/21):** hra má konec na **konci Cesty**. Hráč musí porazit **všechny tři bosse lokací**; každý dá pečeť. Teprve se všemi třemi lze
 porazit **finálního bosse** v nové závěrečné úrovni, ne dřív. Smí přibýt nové úrovně, nepřátelé, třídy hrdinů a vyšší stropy hrdinů i budov. **Nové mechaniky ne**
-(poslední byly Pracoviště a typy questů Vrcholu). Cesta zůstává otevřená (kouzlo průzkumu). Na staré savy se nehledí (hra nevyšla, žádný převod savů).
+(výjimka, owner 2027-01-02: dva zvláštní questy, spící služebnictvo v The Servants’ Wing je hotové, klepáči v The Thirteenth Level níže; jinak poslední byly Pracoviště a typy questů Vrcholu). Cesta zůstává otevřená (kouzlo průzkumu). Na staré savy se nehledí (hra nevyšla, žádný převod savů).
 
 | | Místo | Boss | Stav |
 |---|---|---|---|
@@ -83,6 +83,7 @@ porazit **finálního bosse** v nové závěrečné úrovni, ne dřív. Smí př
 | **Finále** | **konec Cesty**, nová úroveň (jméno a téma zatím ne) | **finální boss, potřebuje 3 pečetě** | **udělat** |
 
 ## Otevřené
+- [ ] **The Thirteenth Level: klepáči chtějí svůj díl** (owner 2027-01-02: nejdřív si zahraje The Servants’ Wing). Prozkoumat 9 místností místo 11; u každé skupiny boj o kořist, nebo jim nechat jídlo či olej a projít. Vyzkoušeno v simulátoru: nepřátelé ×1,2, `foeRooms` .45.
 - [ ] **Finální úroveň** za Vrcholem: jméno a téma, mise (méně než 6, poslední je finální boss), ~6–8 vlastních nepřátel, 1 nová třída hrdiny (vězeň), trinkety. Postup: `docs/DESIGN-LOCATIONS.md`. Parta přijde na stropu: Level 6, výbava 7, 8 trinketů.
 - [ ] **Výhra:** finální boss nastaví `G.campaignWon` (dnes to nedělá nic). Závěrečné okno s rekapitulací a volbou nová kampaň / jít dál už je hotové (`villageVictoryCheck`), jen dostane text k finále. Pečeti a jejich okna už fungují (`sealsHeld`, `villageSealCheck`).
 - [ ] **Po výhře:** Cesta za finále jako nekonečný režim na skóre.

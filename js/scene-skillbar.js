@@ -64,6 +64,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  // exploration actions
  let h='';
  if(blockHere())h=blockCards();
+ else if(asleepHere())h=asleepCards();
  else if(s.curioChoice){
   const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
   const tool=curioTool(curio),n=tool?EXP.prov[tool]||0:0;

@@ -254,6 +254,7 @@ function helpLight(){ return [
      +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
      +'may lead you astray, +{x3} per crossroads or room. The darker it is, the more often something waits on the way: a '
      +'trap that hurts every hero, a blocked way, on the road an ambush or a find too; tap the lantern to see how often. '
+     +'Only the sleeping staff of the Servants’ Wing is easier to sneak past in poor light. '
      +'Below Bright nobody sees an ambush coming, and it finds your ranks mixed up. '
      +'Lantern oil restores {oilGain} and can be burned anywhere. '
      +'Resting by a camp fire adds {restTorchGain}, or brings the lantern up to {restTorchFloor} (still Dim); a lean-to gives no light.',

@@ -12,6 +12,12 @@ const NARR={
   'The gate closes with the soft finality of a ledger shutting.',
   'Four lanterns’ worth of courage, spent carefully, may yet buy the morning.'
  ],
+ asleep:[
+  'The staff is asleep on its feet. Nobody ever gave them leave to lie down.',
+  'They sleep standing, as they were taught. One of them is still holding a tray.',
+  'Slow breath, out of step. The night shift, thirty winters long.',
+  'They dream of bells. Do not be the bell.'
+ ],
  crit:[
   'A telling blow!',
   'The dark recoils — briefly.',

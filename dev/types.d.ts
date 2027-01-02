@@ -60,6 +60,7 @@ interface Scene {
   extZ?: number; extCurve?: number; extTurn?: number;
   /** a blocked way (scene-block.js): how far it has come down 0..1, how far it is dug away 0..4 */
   blockFall?: number; blockOpen?: number;
+  /** sleepers getting up (scene-asleep.js): 0 asleep .. 1 on their guard */ sleepUp?: number;
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
   doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; wayLit?: boolean; hoverObj?: boolean; onwardRect?: SceneRect | null; hoverOnward?: boolean; selTargetUid: string | null;
@@ -162,6 +163,7 @@ interface Provision {
 interface Mission {
   id: string; n: string; tier: number; rooms: number; objective: string; need: number; reward: number; d: string;
   mode?: 'interior' | 'exterior';
+  /** Its foes are asleep until struck or woken (js/expedition-asleep.js). */ asleep?: boolean;
   /** Set-piece fight of the mission's last room: enemy keys, banner title, banner line, button label (default: the Steward). */
   foes?: string[]; foeMix?: string[][]; foeName?: string; foeLine?: string; foeShort?: string;
   /** The summary's line when this rescue is won (default: the prison's). */ freed?: string;
@@ -200,6 +202,8 @@ interface Combat {
 
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
+  /** Its foes sleep (js/expedition-asleep.js): who they are; they have been struck or have woken; the party got past them. */
+  asleep?: Array<{ key: string; hp: number; sup?: boolean }> | null; awake?: boolean; slept?: boolean;
   /** What blocked the way to it has been cleared (js/expedition-block.js). */ dug?: boolean;
   fled?: Array<{ key: string; hp: number; sup?: boolean }> | null;
   /** Entered, but its foes still stand: it counts as explored once they are beaten. */ owed?: boolean;

@@ -25,6 +25,12 @@ As on the road the party falls back to where it came from (`fleeBack`) and the f
 The share of rooms with foes (`expedition.foeRooms`) was 36 % for a day to make up for it, but that made the whole game easier for a careless player (owner 2026-12-28), so it went up to 45 %. Since 2027-01-01 it is lower than ever, and the foes of those rooms have more HP (`expedition.foeHp`): fewer fights, harder ones, as many quests won.
 The boss's room does not count in the share, or the prisons would keep two fights and get the sturdier foes on top (The Cold Keep fell from 69 to 52 % won).
 
+## The staff is asleep: The Servants' Wing (owner 2027-01-02)
+Six of the twelve quests of the first two places were "explore N rooms" and differed only in length and words. The owner wanted a few unique quests, not many kinds, and each idea tested before it was proposed. So the rule that the mine copies the estate's kinds, and the one that the Summit's were the last new mechanics, gave way.
+**What an idea had to show** (simulator, full pack, parties around the advised level): a player who looks at the party before each choice beats every fixed habit in gold less stress and deaths. Twelve were tried. Failed, because one habit was as good as thinking: bells to answer, a doll to chase, reach the bottom and come back, angry relics, heavy silver, holding out against waves, two kinds of digging, cursed tags, a hero left at the pumps.
+Passed: this one, and the knockers of the mine who let you by for a ration or an oil (not built: the owner plays this one first).
+The foes are stronger than elsewhere because otherwise striking is always right; with a strong party it still is. Covering the lantern as a third choice was nearly always the worst and was left out. The light works against the party here on purpose: everywhere else brighter is better.
+
 ## Light in places (owner 2027-01-01)
 Oil did not matter inside: quests are short and the lantern starts full, so most walks were in good light. Now a room burns more (`torch.walkStep`), and traps and blocked ways follow the light (`expedition.events`). With the usual oil as many quests are won as before, without it the party pays in stress, on the Summit in quests too.
 Burning faster had made The Weather Crosses much too hard without oil (71 to 30 % won), because each cross also cost light. So the rule was changed and not the Summit exempted: **a lit cross gives light**. A lower chance of events in good light was tried and left the places empty (a third fewer events).
@@ -67,7 +73,7 @@ Quest state: one posting clock for all places (`nextTimedQuest`, in road order);
 Saint Barbara's silver mine, flooded in one night with the last shift below; the Perkmistr still calls the roll and turns the great wheel.
 - Missions: `adit` (explore), `votive` (gather), `pumps` (explore), `level13` (explore), `lastshift` (captive), `perkmistr` (boss). Each has an
   estate counterpart (short, gather, medium, long, captive, boss) with the same tier, reward, offset and heirlooms, so at the same camp both would be
-  about equally hard and pay the same (owner rule 2026-12; a smoke step compares them). The estate's have one room fewer, only the rescue as many: young parties wore out (2026-12-22). The mine's first visit pays more than the estate's only because its camp is deeper.
+  about equally hard and pay the same (owner rule 2026-12; a smoke step compares them). The estate's `medium` has its sleeping staff instead (see above), the mine's `pumps` is a plain explore quest. The estate's have one room fewer, only the rescue as many: young parties wore out (2026-12-22). The mine's first visit pays more than the estate's only because its camp is deeper.
 - Foes: its own pools (`foes`, `heavy`): frozen miners, permoníci (small thieves of the dark, `permonik`) and the road's dead. Boss **Perkmistr**: at half HP
   "The lamps go out" drops the lantern to `BOSS_ACTS.perkmistr.torch` once; oil brings the light back, so packing oil is the counterplay.
 - Curios (`MINE_CURIOS`): ore cart, Saint Barbara's niche, canary cage, flooded winch, powder store, vein of silver. Trinket `t17` The Perkmistr's Lamp.

@@ -1,3 +1,3 @@
-# js/scene-lantern.js · 136 lines
+# js/scene-lantern.js · 139 lines
 The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now), the lantern panel it opens (the light now beside the next level: what …
-Functions: hudLight:10 lightDropEvent:30 stepsToLight:37 lightWhen:42 walkOdds:49 lightReads:57 lightSees:66 lightNerve:72 lightRows:79 lanternOilBtn:87 lanternOil:93 otherLights:95 lanternLook:97 lanternBeside:100 lanternCompareHTML:103 renderLanternPanel:113 lightAlertsOn:129 setLightAlerts:130 toggleLight:134
+Functions: hudLight:10 lightDropEvent:30 stepsToLight:37 lightWhen:42 walkOdds:49 lightReads:57 lightSees:66 lightNerve:72 lightRows:79 sleepRow:88 lanternOilBtn:90 lanternOil:96 otherLights:98 lanternLook:100 lanternBeside:103 lanternCompareHTML:106 renderLanternPanel:116 lightAlertsOn:132 setLightAlerts:133 toggleLight:137
