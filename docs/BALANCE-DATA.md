@@ -35,9 +35,7 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 Zahrnuje všechno z dalšího oddílu. Proti tabulkám z 2026-12-30 (stejné seedy, stejní čtyři hráči):
 - **Tempo drží u všech kromě Vyhýbavého.** Steward, Perkmistr a Krakonoš padnou Hráči v týdnu 16, 30 a 49 (dřív 16, 30 a 47), Přizpůsobivému 18, 31 a 57 (19, 33 a 54). Slabší porazí Krakonoše v 8 z 20 kampaní (7). To je v mezích náhody, příjem a výbava také.
 - **Vyhýbat se bojům teď kampaň zničí:** Steward v týdnu 33 místo 21, Perkmistr 63 místo 39, Krakonoš padne ve 2 z 20 kampaní místo 18, výbavu 4 má parta v týdnu 55 místo 33.
-  **Příčina (2027-01-02):** společný balíček a zavalené cesty z 2027-01-01 (commit `2325118`): do něj padl Krakonoš ve 44 z 50 kampaní, po něm v 5. Doporučený balíček na Cestu má 4 oleje (dřív 6), klidná cesta je nejdelší a závaly berou světlo a stres, takže se chodí potmě a výpravy jsou kratší.
-  Dnešní hra, 50 kampaní na variantu, Krakonoš padl: beze změny 4, bez přepadů 7, bez pastí 9, bez závalů 23, se 6 oleji (18 míst) 27, obojí 42. Jen jiný balíček do 16 míst: 6 olejů a po 3 obvazech a protijedech 25, 8 olejů a po 2 39 (neopatrný 28 → 35, silný 46 → 48).
-  **Vlastník rozhodl nechat doporučený balíček, jak je** (2027-01-02); hráč si víc oleje může vzít sám.
+  Která změna to udělala, **není rozebrané**. Podezřelé: klidná cesta má víc přepadů, závalů a pastí (`exterior.events`, `exterior.ambushMix`) a bez bojů chybí XP a zlato. Je to jen 20 kampaní a bot se bojům vyhýbá pořád, rozdíl je ale na náhodu moc velký.
 - **Lehčí začátek:** The Servants’ Wing vyjde v 95 % pokusů (dřív 81 %), Steward v 98 % (84 %), Below the Frost Line v 98 % (87 %).
 - **Konec spíš těžší:** The Wolf Road 66 % (76 %), The Thirteenth Level 87 % (95 %). Before the Storm 62 % (59 %) beze změny.
 - **Krakonoš víc zabíjí:** vyjde stejně (64 %, dřív 67 %), ale vyhladil 24 part na 108 pokusů místo 15 na 110 a mrtvých na pokus je 1,27 místo 0,96.
@@ -285,7 +283,7 @@ Krakonoše z týdne 57 na 49, o čtvrtinu míň Perkmistra z 41 na 47 (silnému 
 - **Pozdní zlato:** po Krakonošovi se hromadí, není za co utrácet. Čeká na finální lokaci (příprava velké výpravy) nebo na opakované questy, které neplatí zlatem.
 - **Slovo na ukazatelích Cesty hodnotí jeden souboj**, ne celou výpravu (questy už ano, 2026-12-27).
 - **Bossové padají silnému botovi dřív než cíl:** Perkmistr v týdnu 30 místo 35–40, Krakonoš 49 místo 55–60; Přizpůsobivému 31 a 57 (2027-01-01). Návrhy: `docs/PLAN-PACE.md`.
-- **Kdo se vyhýbá bojům, hru nedohraje** (2027-01-01): Krakonoš jen ve 2 z 20 kampaní. Příčina: málo oleje v doporučeném balíčku a zavalené cesty (viz „Co ukázalo měření 2027-01-01“). Vlastník to nechává, jak to je (2027-01-02).
+- **Kdo se vyhýbá bojům, hru nedohraje** (2027-01-01): Krakonoš jen ve 2 z 20 kampaní. Příčina není rozebraná: změřit změny Cesty jednu po druhé s `--boards=dodge --home=1`.
 - **První týdny jsou po odměně za camp o něco pomalejší** (výbava party v týdnu 5 ø 0,3–0,4 místo 0,5–0,7), do týdne ~14 se to srovná. Steward tím těžší není: první pokus skončil
   vyhlazením v 11 z 96 kampaní před změnou i po ní.
 - **Slabší hráč měl pozdní hru těžkou:** každý třetí tah náhodný a bez pracovišť porazil Krakonoše do týdne 80 v 9 z 20 kampaní (2026-12-27), po úpravě hrdinů a posílení Krakonoše v 16 z 20 (2026-12-28), potom zase jen v 7 z 20 s mediánem 7 padlých (2026-12-30) a v 8 z 20 se 6 padlými (2027-01-01). Mezi sadami seedů to hodně kolísá. Ověřit hraním.
