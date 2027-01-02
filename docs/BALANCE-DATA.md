@@ -26,6 +26,7 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- 2027-01-02 · **The Cold Keep delší, hlídka spí** (7 místností místo 5, `expedition.asleep`, `locations.captorsOwn` rány 2,2 → 1,54 pro strážné i žalářníky). Party L4, výbava 5, postavená hra (2 × 300 her): dřív 71 % výher, 860 g; teď vždy udeřit 74 %, vždy obejít 81 %, udeřit jen na slabé skupiny 81 %, 1 198 g, zisk z rozmýšlení asi +50 ± 35. Silnější parta nejlíp prostě bojuje.
 - 2027-01-02 · **Spící služebnictvo v The Servants' Wing** (`expedition.asleep`): polovina místností s nepřáteli, silnějšími, které jde zaskočit ve spánku nebo obejít. Party L3, výbava 4 (500 her na políčko): vždy udeřit 73 % výher a stres 44, vždy obejít 91 % a 21 (ale o pětinu méně zlata než při rozmýšlení), rozmýšlet (udeřit jen při HP 85 %+ a stresu do 25) 89 % a 25.
   Zisk z rozmýšlení proti lepšímu zvyku +104 ± 41 (zlato méně 5 × stres méně 600 × mrtví). S výbavou 3: 46 / 76 / 68 %, L4 výbava 4: 86 / 95 / 93 % a silná parta prostě bojuje. Slabší nepřátelé (1,15 a 1,2 místo 1,25) volbu nedávali: udeřit bylo vždy nejlepší.
 - 2027-01-01 · **Čtyři tvary úseku místo jednoho** (`exterior.paths.layouts`, `exterior.paths.bothFrom`, `exterior.paths.small`, `LAYOUTS`). Kampaně, předtím → teď: neopatrný (468 na variantu, 60 týdnů) Krakonoš padl v 65 → 62 %, medián týdne 51 → 52, mrtvých na kampaň 3,7 → 4,5 (290 na variantu; v cíli 4–8).

@@ -31,13 +31,17 @@ Six of the twelve quests of the first two places were "explore N rooms" and diff
 Passed: this one, and the knockers of the mine who let you by for a ration or an oil (not built: the owner plays this one first).
 The foes are stronger than elsewhere because otherwise striking is always right; with a strong party it still is. Covering the lantern as a third choice was nearly always the worst and was left out. The light works against the party here on purpose: everywhere else brighter is better.
 
+## The watch is asleep: The Cold Keep (owner 2027-01-02)
+The owner liked the sleepers, asked for them in a prison and for a longer one. Both belong together: in 5 rooms the party is fresh and meets one group, so the same card is always right. With 7 rooms and the old jailers sneaking was always right, because everybody in the Cold Keep hit 2.2 times as hard as the camp adds: that quest was nearly nothing but its last fight. So their damage (`locations.captorsOwn`, guards and jailers alike) came down by 30 %.
+Here the question is **who** sleeps (strike weak groups, sneak past strong ones), in The Servants' Wing it is how the party is. Refused after tests: sleeping jailers, guards left asleep who join the last fight, noise that wakes the jailers, and the other two prisons (the Toll Gaol is won anyway; in the Bridewell choosing well gained nothing). Two quests with sleepers are enough, so that they stay special.
+
 ## Light in places (owner 2027-01-01)
 Oil did not matter inside: quests are short and the lantern starts full, so most walks were in good light. Now a room burns more (`torch.walkStep`), and traps and blocked ways follow the light (`expedition.events`). With the usual oil as many quests are won as before, without it the party pays in stress, on the Summit in quests too.
 Burning faster had made The Weather Crosses much too hard without oil (71 to 30 % won), because each cross also cost light. So the rule was changed and not the Summit exempted: **a lit cross gives light**. A lower chance of events in good light was tried and left the places empty (a third fewer events).
 
 ## The prisons: six rescues, six heroes (2026-12-27)
 Owner's idea: small prison quests between the big places, and a prison look for every rescue. In road order `tollgaol`, `captive` (estate), `bridewell`, `lastshift` (mine), `coldkeep`, `hermit` (Summit). Each was meant to be harder than the one before; **today that does not hold**: the captors' fight
-costs a Level 4 party with +4 gear 5, 14, 33, 16, 87 and 23 % of its HP (150 fights each, 2026-12-31), so the bridewell and the Cold Keep are harder than the rescues after them. Not changed, the owner has not decided.
+costs a Level 4 party with +4 gear 5, 14, 33, 16, 87 and 23 % of its HP (150 fights each, 2026-12-31), so the bridewell and the Cold Keep are harder than the rescues after them. The Cold Keep has since been softened and made longer (above); the bridewell is not changed, the owner has not decided.
 - A prison is a `LOCATIONS` entry with `prison:true` and one quest (`js/data-prisons.js`), no boss and no seal. Who is held where: `G.quests.captives`. Once free, the map says "cells empty" and the camp's sign is gone.
 - The last fight's words: `foes` / `foeMix`, `foeName`, `foeLine`, `foeShort`; `freed` = the summary's line.
 - **The freed hero is seen** (owner, 2026-12-28): after the last fight the one at the bars steps back, the gate swings open and the hero, in their own

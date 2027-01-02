@@ -90,10 +90,10 @@ const TUNE={
  expedition:{
   foeRooms:.3, // share of a location's rooms held by foes, the boss's room aside (at least one; few and hard, 2027-01-01, was .45)
   foeHp:1.3,   // ... and how much more HP they have there, but not in the boss's room (threatHpMul)
-  // a quest whose staff is asleep (Mission.asleep, expedition-asleep.js): share of rooms with foes, in place of foeRooms; how much
-  // stronger those foes are (HP and damage); the share of HP they start with when struck first; the chance that they wake as the party
-  // sneaks past, by its light from Pitch Black to Radiant
-  asleep:{rooms:.5, strong:1.25, strike:.75, wake:[.05,.15,.3,.45,.6]},
+  // a quest whose foes are asleep (Mission.asleep, expedition-asleep.js): share of rooms with foes, in place of foeRooms; how much
+  // stronger the foes of a quest are for it (HP and damage; a quest not named: no stronger); the share of HP they start with
+  // when struck first; the chance that they wake as the party sneaks past, by its light from Pitch Black to Radiant
+  asleep:{rooms:.5, strong:{medium:1.25}, strike:.75, wake:[.05,.15,.3,.45,.6]},
   victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.03, victoryRelicChance:.5,
   treasureTrinketChance:.05, treasureHeirloomChance:.6, trinketCarryCap:8,
   hintRuns:2, // "tap a door" and "tap to hurry" hints show until this many expeditions are done
@@ -177,7 +177,7 @@ const TUNE={
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
  locations:{share:0, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
   // the jailers of a prison take their own shares of the scale (bossShares): hp, dmg, and fit = the share the Fit word reckons with
-  captorsOwn:{tollgaol:{hp:1,dmg:1,fit:1},bridewell:{hp:1.4,dmg:2.2,fit:1},coldkeep:{hp:1.4,dmg:2.2,fit:1}},
+  captorsOwn:{tollgaol:{hp:1,dmg:1,fit:1},bridewell:{hp:1.4,dmg:2.2,fit:1},coldkeep:{hp:1.4,dmg:1.54,fit:1}},
   heirloomMult:1.5, // victory heirloom chance in a location's rooms x this (the road also gets a per-step trickle)
   // "Fit" shown at embark (fitAgainst): danger = foe HP x foe damage multiplier (x setPieceWeight for a boss or captors room), and
   // ratio = danger^exp / (base + perGear x average gear ((weapon + armour) / 2) + perLevel x (average shown level - 1)).

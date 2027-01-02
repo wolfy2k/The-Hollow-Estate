@@ -84,7 +84,7 @@ function lightRows(){ return [
  [Tx('The dark costs every hero'),lightNerve],
  [byPlace(Tx('On the way to a crossroads'),Tx('On the way to a new clearing'),Tx('On the way to a new room')),walkOdds],
  ...!isExterior()&&mission().asleep?[sleepRow()]:[]]; }
-/** In a place where the staff sleeps: how lightly (wakeChance); here the darker light is the better. @returns {[string,(band:number)=>string,boolean]} */
+/** In a place where the foes sleep: how lightly (wakeChance); here the darker light is the better. @returns {[string,(band:number)=>string,boolean]} */
 function sleepRow(){ return [Tx('When you sneak past sleepers'),b=>Tx('{pct}% they wake',{pct:Math.round(wakeChance(b)*100)}),true]; }
 /** The button that burns an oil here: what it would bring, or why it cannot. In a fight it is the belt's oil: once a turn, on yours. */
 function lanternOilBtn(){ const C=EXP.combat,n=EXP.prov.oil,t=Math.round(EXP.torch),to=Math.min(100,t+TUNE.torch.oilGain);

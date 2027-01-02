@@ -65,7 +65,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 - **The Hollow Estate** (Steward), **The Drowned Mine** (Perkmistr), **The Summit** (Krakonoš; clearings out of doors).
 - **Three prisons**: The Toll Gaol, The Bridewell, The Cold Keep: one short rescue each; the freed hero is seen walking out. · `scene-freed`
 - **Kinds of quests**: explore, gather, rescue, boss; on the Summit also reach the cross, light the weather crosses (their fire feeds the lantern), hunt the White Alpha, a race with the storm. · `expedition-summit`
-- **The staff is asleep** (The Servants' Wing): foes sleep on their feet in their rooms; strike first (they start wounded) or sneak past (no fight, no spoils; the brighter the lantern, the likelier they wake). RULES 19, DESIGN-LOCATIONS · `expedition-asleep` `scene-asleep`
+- **Foes asleep** (the staff of The Servants' Wing, the watch of The Cold Keep): they sleep on their feet in their rooms; strike first (they start wounded) or sneak past (no fight, no spoils; the brighter the lantern, the likelier they wake). RULES 19, DESIGN-LOCATIONS · `expedition-asleep` `scene-asleep`
 - **Summary**: one window for every end of an expedition. SUBSYSTEMS "The summary" · `expedition-summary`
 
 ## Fights

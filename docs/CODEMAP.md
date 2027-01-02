@@ -16,7 +16,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-narration.js (219) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (65) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
 - js/data-tuning.js (337) Central balance, threshold, chance and combat-timing constants.
-- js/data-prisons.js (104) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares (the estate's, the mine's and the summit's too: place()).
+- js/data-prisons.js (109) The prisons: three small places on the road between the big ones, each with one short rescue, and the words every rescue shares (the estate's, the mine's and the summit's too: place()).
 - js/data-summit.js (176) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (173) The sound engine: mixer (music / effects / ambience, each dry and through the place's reverb, one limiter), and the bakery that renders every note and effect once, beside the game, into a …
 - js/audio-sfx.js (338) Every effect of the game: a recipe per sound (SND, rendered once by the bakery of audio.js, a few variants each) and SFX, what the game calls.
@@ -180,7 +180,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-walk.js (233) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (47) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there (he takes whatever the outcome is), and walks back.
 - js/expedition-block.js (69) A blocked way: a snow slide lies across the road or the Summit's trail, the ceiling has come down before a door.
-- js/expedition-asleep.js (47) The staff is asleep (a quest with `asleep`, The Servants' Wing): the foes of a room sleep where they stand.
+- js/expedition-asleep.js (48) Foes asleep (a quest with `asleep`: the staff of The Servants' Wing, the watch of The Cold Keep): the foes of a room sleep where they stand, captors never do.
 - js/expedition-curio.js (265) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (109) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit): ascent = reach the summit cross (the far room, `peak`), kindle = light beacons …
 - js/expedition-finish.js (160) Expedition end: retreat, finish and summary, campaign recap, return to village.
@@ -220,7 +220,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-perf.js (439) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
 - dev/dev-replay.js (173) checks of recorded fights (run inside smoke(); suite tag "replay").
 - dev/dev-road.js (212) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
-- dev/dev-same.js (304) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
+- dev/dev-same.js (307) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
 - dev/dev-smoke.js (2177) scripted smoke suite (?smoke=1).
 - dev/dev-summit.js (302) Summit regression checks (run inside smoke(); suite tag "summit").
@@ -236,4 +236,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (999) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:116 · Over the map: plan tray, first steps:159 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):168 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:218 · Pages in modals:240 · Supplies page: storehouse list, curios beside the heirloom broker:337 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:366 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:911 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:921 · A recorded fight on the page of its week (js/replay-mini.js):961 · The way of an expedition on the page of its week (js/village-archive-way.js):980
 
-Total JS: 30105 lines in 198 files.
+Total JS: 30111 lines in 198 files.

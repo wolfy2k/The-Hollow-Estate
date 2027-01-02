@@ -270,7 +270,7 @@
   /** Sleeping staff: no door is free before the choice, a saved game keeps foes and choice, and each card does what it says. */
   async function asleepCheck() {
     const A = TUNE.expedition.asleep, was = A.wake, at = () => EXP.map.rooms[EXP.room], keys = () => at().asleep.map(f => f.key).join();
-    const start = async (/** @type {number} */ wake) => { A.wake = was.map(() => wake); await DEV.toExplore({ mission: 'medium', asleep: '1' }); scene().speed = 8; };
+    const start = async (/** @type {number} */ wake, mission = 'medium') => { A.wake = was.map(() => wake); await DEV.toExplore({ mission, asleep: '1' }); scene().speed = 8; };
     try {
       await start(.45); const here = EXP.room, who = keys(), card = () => $('#action-bar [data-act="sneakAsleep"]'); await moveToRoom(EXP.map.adj[here][0]); if (EXP.room !== here) return 'a door is free before the choice';
       if (!card() || !/45%/.test(card().textContent)) return 'the card does not say the chance';
@@ -284,7 +284,10 @@
       const back = EXP.room, next = EXP.map.adj[back][0]; EXP.map.rooms[next].type = 'empty'; await moveToRoom(next); if (EXP.room === back) return 'no way on after sneaking past'; await moveToRoom(back);
       if (EXP.combat || EXP.room !== back) return 'they woke on the way back';
       await start(1); void sneakAsleep(); if (!await waitFor(() => EXP.combat, 8000)) return 'they woke and nobody fights';
-      return EXP.combat.enemies.every(u => u.hp === u.maxHp) || 'woken foes are wounded';
+      if (EXP.combat.enemies.some(u => u.hp !== u.maxHp)) return 'woken foes are wounded';
+      await start(0, 'coldkeep'); const rooms = EXP.map.rooms; if (rooms.filter(r => r.type === 'battle').length !== 2 || rooms.length !== 7) return 'the keep has not two groups of guards in 7 rooms';
+      if (asleepIn(rooms.find(r => r.type === 'boss'))) return 'the jailers sleep'; await sneakAsleep();
+      return !EXP.objectiveDone && at().slept || 'sneaking past guards frees the prisoner';
     } finally { A.wake = was; }
   }
   async function roadSame(step) {

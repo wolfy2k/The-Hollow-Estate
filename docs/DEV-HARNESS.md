@@ -84,7 +84,7 @@ Code: `dev/dev-fixtures.js`. Every fixture starts a new campaign with a rich vil
 **The others:**
 - `hub`: `tab=roster|coach|upgrades|relief|graveyard` (opens that page), `estate=1&done=N`, `mine=1+N`.
 - `embark`: the Road Gate. `bench=N` (N more heroes), `rest=0,2` (these of the roster rest), `stress=…`, `clear=1` (empty places), `mscroll=N`; and what `hub` takes.
-- `explore`: inside a place. `mission=<id>` (ids: `docs/RULES-TABLES.md`, "Places and quests"), `party=alchemist,knight` (the first heroes become these), `mission=medium&asleep=1` (before sleeping staff, the choice open; `foes=a,b`, `torch=N`, `past=1`: already past them).
+- `explore`: inside a place. `mission=<id>` (ids: `docs/RULES-TABLES.md`, "Places and quests"), `party=alchemist,knight` (the first heroes become these), `mission=medium&asleep=1` (or `coldkeep`: before sleeping foes, the choice open; `foes=a,b`, `torch=N`, `past=1`: already past them).
 - `combat`: what `explore` takes and `enemies=hound,ghoul`, `hp=1,.5,.3,1`, `stress=20,75,120,170`, `cls=knight,hussite,nun,witch` (front to back), `level=5` (as shown), `pick=3|4|5` (their fourth skill), `third=3|4|5` (their third),
   `omen=F,H` (foe F, counted from 0, has cast its shadow at hero H), `open=F` (foe F stands open), `sup=F` (foe F is a superior).
 - `rescue`: `mission=coldkeep&held=nun`: the last fight of a rescue, just won: the prisoner walks out of the cell (`js/scene-freed.js`), then the summary.

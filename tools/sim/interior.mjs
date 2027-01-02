@@ -7,7 +7,8 @@
               mission: curios give relics), and with --can=curios any that is worth it (curioWorth); with the matching provision if packed.
      supplies oil when the light is under 40; a ration when a hero is under 50% HP (two left at least: hunger takes the rest).
      fights   the fight bot with FLEE on: it falls back to the room before; the fled foes hold theirs, which counts as unvisited again
-     asleep   (The Servants' Wing) sleepers are struck first while the party is in good shape (mean HP 85 %+, stress 25 or less), else it sneaks past.
+     asleep   sleepers are struck first while the party is in good shape (mean HP 85 %+, stress 25 or less), else it sneaks past;
+              in a rescue (The Cold Keep) only weak groups are struck (HP x mean damage under 750), at mean HP 80 %+ and stress 30 or less.
      ending   Return in Triumph as soon as the objective is done; RETREAT (no reward, +retreat stress) when a hero has died, when two
               heroes are under 30% HP, or when every room is visited and the objective is still open. */
 import { playFight } from './fight.mjs';
@@ -41,10 +42,13 @@ function wantRetreat(ctx, startN) {
   return hs.length < startN || hs.filter(h => h.hp < ctx.maxHp(h) * 0.3).length >= 2;
 }
 
-/** Before sleeping staff: a party in good shape strikes, a worn one sneaks past. */
+/** Before sleepers: a party in good shape strikes, a worn one sneaks past; in a rescue it also sneaks past strong groups. */
 function strikes(ctx) {
-  const hs = ctx.partyHeroes();
-  return hs.reduce((a, h) => a + h.hp / ctx.maxHp(h), 0) / hs.length >= 0.85 && hs.reduce((a, h) => a + h.stress, 0) / hs.length <= 25;
+  const hs = ctx.partyHeroes(), rescue = ctx.mission().objective === 'captive';
+  const hp = hs.reduce((a, h) => a + h.hp / ctx.maxHp(h), 0) / hs.length, stress = hs.reduce((a, h) => a + h.stress, 0) / hs.length;
+  if (!rescue) return hp >= 0.85 && stress <= 25;
+  const power = ctx.EXP.map.rooms[ctx.EXP.room].asleep.reduce((a, f) => { const e = ctx.ENEMIES[f.key]; return a + e.hp * (e.dmg[0] + e.dmg[1]) / 2 * (f.sup ? 1.5 : 1); }, 0);
+  return power < 750 && hp >= 0.8 && stress <= 30;
 }
 
 /** Play the mission set up in UI (party, mission, prov). Returns {result: 'win'|'retreat'|'wipe', fights, wins}. */

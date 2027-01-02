@@ -91,7 +91,7 @@ In the order of the road (RULES 18). "As hard as camp" and pay stay the same all
 |  |  | `level13` The Thirteenth Level | 13 | 19 | 1678g | 2 ♟ | 4 |
 |  |  | `lastshift` The Last Shift | 9 | 16 | 1384g | 1 ◆ + 1 ♟ | 4 |
 |  |  | `perkmistr` Stop the Great Wheel | 10 | 18 | 2631g | 3 ◆ + 3 ♟ | 4 |
-| The Cold Keep | 18 | `coldkeep` The Forgotten Cell | 5 | 20 | 776g | 1 ◆ + 1 ♟ | 4 |
+| The Cold Keep | 18 | `coldkeep` The Forgotten Cell | 7 | 20 | 776g | 1 ◆ + 1 ♟ | 4 |
 | The Summit | 22 | `steps` The Pilgrim Steps | 8 | 23 | 653g | 2 ◆ | 4 |
 |  |  | `crosses` The Weather Crosses | 10 | 23 | 839g | 2 ♟ | 4 |
 |  |  | `wolfroad` The Wolf Road | 11 | 25 | 1273g | 2 ◆ | 4 |

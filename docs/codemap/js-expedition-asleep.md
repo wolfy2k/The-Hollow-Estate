@@ -1,3 +1,3 @@
-# js/expedition-asleep.js · 47 lines
-The staff is asleep (a quest with `asleep`, The Servants' Wing): the foes of a room sleep where they stand.
-Functions: asleepIn:8 asleepHere:10 wakeChance:12 sleepersMake:16 asleepAsk:19 sleepersRise:26 strikeAsleep:28 sneakAsleep:35
+# js/expedition-asleep.js · 48 lines
+Foes asleep (a quest with `asleep`: the staff of The Servants' Wing, the watch of The Cold Keep): the foes of a room sleep where they stand, captors never do.
+Functions: asleepIn:9 asleepHere:11 wakeChance:13 sleepersMake:17 asleepAsk:20 sleepersRise:27 strikeAsleep:29 sneakAsleep:36

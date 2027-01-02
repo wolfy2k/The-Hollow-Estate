@@ -1,5 +1,6 @@
 /* The Hollow Estate · js/expedition-asleep.js
-   The staff is asleep (a quest with `asleep`, The Servants' Wing): the foes of a room sleep where they stand. The party steps in, sees
+   Foes asleep (a quest with `asleep`: the staff of The Servants' Wing, the watch of The Cold Keep):
+   the foes of a room sleep where they stand, captors never do. The party steps in, sees
    them and chooses: strike first, or sneak past. Sneaking gives no spoils and no fight, unless they wake: the brighter the lantern, the
    likelier. Those it got past sleep on for the rest of the trip. How they look, and the two cards: scene-asleep.js.
    Classic script (not a module): all js/ files share one global scope and must load in the order listed in index.html. */
@@ -19,7 +20,7 @@ function sleepersMake(r){ if(!r||_sleepers.has(r)||!asleepIn(r)&&!r.slept)return
 function asleepAsk(){ const s=scene(),r=EXP.map.rooms[EXP.room]; sleepersMake(r); s.sleepUp=0; s.busy=false; s.hoverObj=false;
  guideReset(); narrate(pickNarr('asleep'),Infinity); // a tip about doors is stale here: none is free
  hint(howTo(Tx('They are asleep. Choose what to do')));
- tut('asleep',Tx('The staff is asleep. Strike first and they start the fight wounded. Or sneak past: no fight, but no spoils '
+ tut('asleep',Tx('The foes here are asleep. Strike first and they start the fight wounded. Or sneak past: no fight, but no spoils '
   +'either, and the brighter your lantern, the likelier they wake.'),true);
  save(); updateHUD(); }
 /** They get up where they stand, in ms. */

@@ -16,12 +16,13 @@ MISSIONS.push(
   foeName:'The Taskmasters',foeLine:'They count the strokes. The count has never once come out right.',foeShort:'the Taskmasters',
   freed:'The treadwheel stops. In the hush, someone steps down from it and has to be told that the floor will hold still.',
   d:'In the house of correction the treadwheel still turns, and grinds nothing. Someone living is walking it.'+PRISON_JOINS},
- {id:'coldkeep',n:'The Forgotten Cell',tier:2,rooms:5,objective:'captive',need:1,reward:450,
+ {id:'coldkeep',n:'The Forgotten Cell',tier:2,rooms:7,objective:'captive',need:1,reward:450,asleep:true,
   foes:['knight','warden','shade'],foeMix:[['knight','revenant'],['warden','footman','hulk'],['shade','widow','spinner']],
   foeName:'The Keep’s Last Watch',foeLine:'They were ordered to guard the cell until relieved. You are not their relief.',
   foeShort:'the Last Watch',
   freed:'The door has not moved in years. Behind it a voice asks, quite politely, whether the war is over.',
-  d:'The garrison left the cold keep one winter, and left one cell locked. The watch on it was never stood down.'+PRISON_JOINS});
+  d:'The garrison left the cold keep one winter, and left one cell locked. The watch on it was never stood down, and most of it '
+   +'has nodded off: strike first, or sneak past.'+PRISON_JOINS});
 /** The places themselves, in with the others by camp (the order of LOCATIONS is the order of the road). */
 const PRISONS=[
  {id:'toll',n:'The Toll Gaol',tune:'tollCamp',side:1,missions:['tollgaol'],rec:{tollgaol:[1,2]},offset:{tollgaol:1},
@@ -94,6 +95,10 @@ Object.assign(NARR,{
  prisonStart:['The gate opens inward easily. It is said to be less obliging the other way.',
   'Someone in here is still counting the days. You have come to interrupt.',
   'A bunch of keys jingles, somewhere below, in the dark, on nobody’s belt.'],
+ prisonAsleep:['The watch is asleep at its post. It is the only leave it was ever given.',
+  'Armour, upright, snoring faintly. The keys do not stir.',
+  'They were told to stand guard until relieved. They are still standing.',
+  'Every breath hangs white in the cold. Count them, and keep yours quiet.'],
  prisonRoom:['Fingers have worn a groove in the sill of the door. From the inside.','A tin cup rolls to a stop. Nobody claims it.',
   'The warden’s ledger balances perfectly. That is the worst of it.','Straw, iron, and old breath.'],
  prisonVictory:['The gaolers lie still. The locks, out of habit, do not.','One passage quiet. There are always more doors.',
