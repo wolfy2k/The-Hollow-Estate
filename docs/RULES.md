@@ -397,7 +397,7 @@ The stretch you set out into is kept until a trip that counts has walked it, so 
 foes' HP × (`exterior.scale.hpBase` + `exterior.scale.hpPerCamp` × e), damage × (`exterior.scale.dmgBase` + `exterior.scale.dmgPerCamp` × e), gold × (1 + `exterior.scale.lootPerCamp` × e). The level is the camp behind you. Two more things on top: chapter 21.
 
 **Who lives there** (`extComposition`): size and pool by camp from `exterior.comp`, never fewer than `exterior.foeMin` or more than `exterior.foeMax`. From Camp 3 on `exterior.regionShare` of them come from the region (`exterior.regions`): woods 3, bog 6, quarries 9, graves 12, wolf ridge 15, dead water 17, giants' steps 19, haunted pass 21, the heights 23.
-A heavy group (a revenant, about one time in three a knight, and two others) comes with the chance in the row, × the region's `heavy`, never on a ⚔ board. Nothing announces a region.
+A heavy group (a revenant, about one time in three a knight, and two others) comes with the chance in the row, × the region's `heavy`, never on a ⚔ board. Nothing announces a region; the country by the road is another in each (looks only).
 
 **Code:** `layStretch` `layoutFor` `LAYOUTS` `crossWays` `addTurnings` `roadEvent` `ranksMixed` `springTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 

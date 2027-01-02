@@ -79,6 +79,9 @@ Gemini answered the code's sheet and a style picture four times with an error; w
 **The Drowned Mine's things** (2027-01-01) came the same way from two sheets: the chapel (the saint carved in limewood, the guild's banner, the board of the dead miners' lamps, the votives; one row) and the mine (two tool rails, cart, barrel, timbers, silver: heap, shelf row, loose bars with a box; two rows of four).
 `python dev/make_ink_kit.py pit <chapel> <mine>` writes `assets/ink-pit.webp` and the `pit-` lines. The saint stands once in her chapel, on a very wide screen twice. The ore veins are drawn by the code (`mineSeam`), the brazier burns with the camp fire's flames (`inkFire`). While the party packs for a quest the pictures of its place are fetched (`placeAhead`), so the first room is painted with them at once.
 
+**What came down** (2027-01-01) is one sheet of six: a dead end's fallen masonry and the mine's broken timber frame, the mine office's tally board; below them three low heaps (dressed stone under snow, plaster with bricks and laths, mine rock with a bucket). "Every stone rests on others, nothing floats" did it.
+`python dev/make_ink_kit.py fall <sheet>` writes `assets/ink-fall.webp` and the `fall-` lines; the estate, the prisons and the mine load it, for any of their rooms may be a dead end (`intRuin`, `mineCaveIn`). The arch and the dark behind it stay drawn by code.
+
 **The blocked ways** (2027-01-01) needed no prompt: `python dev/make_ink_block.py` builds the snow slide and the rubble in five stages (whole to dug through) from the painted rubble and the cairn's boulder, draws the snow itself, and writes the `block-` lines of `js/data-ink.js` (run it again after `make_ink_props.py`).
 
 ## An old foe painted again

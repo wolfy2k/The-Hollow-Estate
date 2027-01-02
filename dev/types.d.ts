@@ -16,6 +16,8 @@ interface CampMan { u: number; v: number; stage: number; near: number; turned: b
 
 /** Canvas scene state returned by scene(); created once in scene-layout.js. */
 interface Scene {
+  /** the land of the road the party is in, the one it comes from, the camera where the new one began (extLand) */
+  land?: { id: string, was: string, cam: number };
   /** a signpost board / door chosen with ↑/↓ (Enter marches there) */
   kbDoor?: boolean;
   // --- camera / framing

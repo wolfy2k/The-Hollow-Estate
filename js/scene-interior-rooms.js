@@ -94,7 +94,8 @@ function intLectern(q,x,y,k){ intShadow(q,x,y,46*k); q.save(); q.translate(x,y);
  q.restore(); }
 
 /* ---- strongroom ---- */
-/** What of a room is painted in ink, and on which sheet (assets/ink-hall.webp, ink-kit.webp, the mine's ink-pit.webp:
+/** What of a room is painted in ink, and on which sheet (assets/ink-hall.webp, ink-kit.webp, the mine's ink-pit.webp,
+ *  and ink-fall.webp, what came down in any of them:
  *  dev/make_ink_kit.py); the code draws it until the picture is here. */
 const INT_KIT={dresser:'hall',pegs:'hall',banner:'hall',clock:'hall',ghost:'hall',chair:'hall',table:'hall',sheet:'hall',
  rack:'kit',sacks:'kit',crate:'kit',coats:'kit',altar:'pit',votives:'pit',
@@ -102,10 +103,10 @@ const INT_KIT={dresser:'hall',pegs:'hall',banner:'hall',clock:'hall',ghost:'hall
  bullion:'pit',ingots:'pit',cartnear:'pit',timbers:'pit',barrel:'pit'};
 /** Does a room of this look hold any of them, and are their pictures here (all of them, so it is painted again only once)? */
 function intKit(look){ const Q=INT_ROOMS[look]; if(!Q||!INK_ON)return false;
- const on=new Set([...Q.wall,...Q.small,...Q.near].map(k=>INT_KIT[k]).filter(Boolean));
- return on.size>0&&[...on].every(s=>!!inkPic(s)); }
+ const on=new Set([...Q.wall,...Q.small,...Q.near].map(k=>INT_KIT[k]).filter(Boolean)); on.add('fall'); // any room may be a dead end
+ return [...on].every(s=>!!inkPic(s)); }
 /** The line of a thing in INK_PROPS; the sheets share no name. */
-function intKitKey(name){ return (['pit-','hall-'].find(s=>INK_PROPS[s+name])||'kit-')+name; }
+function intKitKey(name){ return (['pit-','hall-','fall-'].find(s=>INK_PROPS[s+name])||'kit-')+name; }
 /** One of them, standing with the middle of its foot on (x,y). */
 function intKitPut(q,name,x,y,k){ return inkPut(q,intKitKey(name),x,y,k); }
 /** The same, h high. */
