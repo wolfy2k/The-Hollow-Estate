@@ -1,4 +1,4 @@
-# js/village-life.js · 251 lines
-Map village life: drifting mist, and villagers & heroes (with the odd child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
-Consts: VWALK_KINDS:7 VWALK_CLOAKS:11 VSEATS:159 V_DEPART:223
-Functions: villageMistHTML:15 villageArc:27 villageLaneRoute:32 villageWalkFrames:47 villageWalkDepth:62 villagePickWalker:68 villageWalkOne:73 villageSpawnWalker:96 villageWalkMax:109 vWaitGo:117 vWalkLater:118 vWalkHold:120 vWalkAdd:121 villageHold:124 villageWalksEnd:128 villageWalkers:132 villageFireSeat:163 villageFireEl:166 villageRoadEdge:176 villageRoadIn:181 villageFireGroup:185 villageFireHeroes:191 villageFireThenDepart:209 villageHideWaiting:218 villageFireRelease:221 villageFireStarts:226 villageDepart:232
+# js/village-life.js · 260 lines
+Map village life: drifting mist, gentle nocturnal snowfall, and villagers & heroes (with the odd child or hound in tow, and warm lantern pools on the snow) strolling between doorways and …
+Consts: VWALK_KINDS:7 VWALK_CLOAKS:11 VSEATS:168 V_DEPART:232
+Functions: villageMistHTML:15 villageSnowHTML:27 villageArc:36 villageLaneRoute:41 villageWalkFrames:56 villageWalkDepth:71 villagePickWalker:77 villageWalkOne:82 villageSpawnWalker:105 villageWalkMax:118 vWaitGo:126 vWalkLater:127 vWalkHold:129 vWalkAdd:130 villageHold:133 villageWalksEnd:137 villageWalkers:141 villageFireSeat:172 villageFireEl:175 villageRoadEdge:185 villageRoadIn:190 villageFireGroup:194 villageFireHeroes:200 villageFireThenDepart:218 villageHideWaiting:227 villageFireRelease:230 villageFireStarts:235 villageDepart:241

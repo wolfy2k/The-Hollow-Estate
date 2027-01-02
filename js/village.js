@@ -126,7 +126,7 @@ function villageStage0(geo,st,vil){ const cs=geo.cs;
  vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px'); vil.classList.toggle('vlow',geo.low);
  st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}"
   style="width:${geo.W-(geo.portrait?geo.crop:0)}px;height:${geo.H}px">
-  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div><div class="vsnow"></div><div class="vhud"></div>
+  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}<div class="vhud"></div>
   <div class="vboard-panel" id="vboard-panel" hidden></div>`; }
 /** Where the player had scrolled the map to, and the listeners that remember it. */
 function villageScrolls(geo,vil){
@@ -156,7 +156,7 @@ function renderVillage(){
  const P=vKeepBars(villageShell()),geo=villageGeo(),sites=villageSites(),st=$('#vstage'),vil=st.parentElement;
  const g=[geo.cs,geo.crop,geo.W,geo.H,geo.low,geo.portrait].join(),fresh=P.geo!==g;
  if(fresh){ villageStage0(geo,st,vil); Object.assign(P,{geo:g,hud:'',life:'',pieces:new Map()}); }
- villageSky(vil); const cv=villageTerrain(geo,sites),old=$('.vterrain'),ground=old!==cv;
+ const cv=villageTerrain(geo,sites),old=$('.vterrain'),ground=old!==cv;
  if(ground){ if(old)old.remove(); $('#vworld').prepend(cv); }
  const waiting=villageWaitingHTML(villageHouses(),geo.cs),life=vLifeKey(waiting),anew=ground||P.life!==life;
  if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting));

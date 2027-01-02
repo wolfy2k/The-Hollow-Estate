@@ -74,7 +74,7 @@
     foes.forEach((k, i) => { b.foes[k] = { w: 1 + i % n, n: i * 3 % 8 }; });
     if (read) { b.read = bookPages().filter(w => w % 2 || w === 6); b.known = foes.filter((k, i) => i % 2 === 0); }
   }
-  /** ?fixture=village[&book=N&read=1&rest=abbey,sanitarium&visit=who&mood=won|boss|death|lost&week=N&weekly=snowman:2,crows&sky=calm|snow|wind|fog&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&levels=N&houses=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** ?fixture=village[&book=N&read=1&rest=abbey,sanitarium&visit=who&mood=won|boss|death|lost&week=N&weekly=snowman:2,crows&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&levels=N&houses=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     villageConstructStop();
     window.__fixtureReady = false;
@@ -97,7 +97,7 @@
       for (const id of Object.keys(villageHouses())) if (!own.includes(id)) delete villageHouses()[id]; G.village.owned = own; }
     if (p.levels != null) for (let i = 0, k = Object.keys(G.upgrades); i < Math.min(18, +p.levels || 0); i++) G.upgrades[k[i % k.length]]++; // one by one
     _vStageForce = p.stage != null ? clamp(parseInt(p.stage, 10) || 0, 0, 2) : null;
-    _vSkyForce = String(p.sky || ''); _vWeekForce = p.weekly != null ? String(p.weekly).split(',').filter(Boolean) : null; if (p.week) G.week = Math.max(1, parseInt(p.week, 10) || 1);
+    _vWeekForce = p.weekly != null ? String(p.weekly).split(',').filter(Boolean) : null; if (p.week) G.week = Math.max(1, parseInt(p.week, 10) || 1);
     if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
     if (p.job) jobFixture(String(p.job));
     if (p.book) bookFixture(Math.max(1, parseInt(p.book, 10) || 1), !!p.read);
