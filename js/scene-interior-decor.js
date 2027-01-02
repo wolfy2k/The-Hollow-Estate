@@ -223,7 +223,11 @@ function intRuin(q,g,it){ const H=g.J-g.T,w=it.w,h=g.U*.66,x=it.x,y=H-h,sd=it.se
  q.save(); doorArch(q,x,w/2,y,H); q.clip(); q.fillStyle='#06080c'; q.fillRect(x-w/2,y,w,h);
  const c=q.createRadialGradient(x+w*.1,y+h*.2,2,x,y+h*.25,h*.4); c.addColorStop(0,'rgba(140,175,215,.35)');
   c.addColorStop(1,'rgba(140,175,215,0)');
- q.fillStyle=c; q.fillRect(x-w/2,y,w,h); q.restore(); doorStones(q,x,y,w,h,H,sd%6,11);
+ q.fillStyle=c; q.fillRect(x-w/2,y,w,h); q.restore();
+ if(INK_ON&&inkPic('fall')){ doorStones(q,x,y,w,h,H,sd%6,11); q.save();
+  doorArch(q,x,w/2,y,H-h*.16); q.rect(x-w,H-h*.16,w*2,h*.3); q.clip();
+  q.translate(x,H+6); if(sd%2)q.scale(-1,1); intKitShelf(q,'ruin',0,0,w*1.14,h*.9); q.restore(); return; }
+ doorStones(q,x,y,w,h,H,sd%6,11);
  for(let i=0;i<46;i++){ const v=extHash(sd+i*2.3),f=i/46,b=(14+v*26)*(w/200+.25),s=40+v*28,px=x+(extHash(sd+i*4.9)-.5)*w*(.55+.95*f);
   q.save(); q.translate(px,H-(1-f)*h*.58*Math.max(.1,1-Math.abs(px-x)/w)+2); q.rotate((v-.5)*1.1);
   intPoly(q,[[-b/2,-b*.28],[b*.4,-b*.36],[b/2,b*.2],[-b*.4,b*.32]]); intInk(q,`rgb(${s|0},${s+6|0},${s+18|0})`,1.5);
@@ -284,7 +288,8 @@ function intTable(q,x,y,k){ const oak=[112,78,50]; intShadow(q,x,y,104*k); if(in
  q.restore(); q.beginPath(); q.ellipse(90,-4,7,4.4,.2,0,6.283); intInk(q,'#8c96a4',1.3); q.beginPath();
   q.ellipse(95,-4.4,2.2,3.8,.2,0,6.283); intInk(q,'#22262d',1); q.restore(); } // a goblet on the floor
 /** Fallen masonry: dressed blocks and chips, snow blown over them. */
-function intHeap(q,x,y,k,sd){ intShadow(q,x,y,66*k); q.save(); q.translate(x,y); q.scale(k,k); const v=i=>extHash(sd+i*3.1);
+function intHeap(q,x,y,k,sd){ intShadow(q,x,y,66*k); if(intKitPut(q,Math.floor(x/(150*k))%2?'heap':'heap2',x,y+4*k,k))return;
+ q.save(); q.translate(x,y); q.scale(k,k); const v=i=>extHash(sd+i*3.1);
  for(const [a,b,w,h,r] of [[-6,-24,32,18,-.2],[22,-20,26,16,.25],[-30,-12,34,20,.12],[4,-6,38,22,-.05],[36,-3,30,18,.16],[-48,0,24,14,
   -.22]])
   pBlock(q,a+v(a)*6,b,w,h,.5+.3*v(b),sd+a,r+(v(w)-.5)*.2);
