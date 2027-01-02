@@ -39,7 +39,7 @@ function bedsLay(want){ const t=AC.currentTime;
 /** beds, space (reverb, SPACES), ground (footsteps), every = seconds between two sounds of `spots` [effect, weight, loudness]. */
 const AIR=/** @type {Record<string,any>} */({
  title:{beds:{wind:.4},space:'vale',every:[14,30],spots:[['howl',1,.4]]},
- village:{beds:{wind:.3},space:'vale',every:[20,42],spots:[['bell',2,.35],['crow',2,.5],['twig',1,.4]]},
+ village:{beds:{wind:.3}, space:'vale',every:[20,42],spots:[['bell',2,.35],['crow',2,.5],['twig',1,.4]]},
  road:{beds:{wind:.6},space:'open',every:[8,20],spots:[['owl',2,.9],['crow',2,.8],['twig',3,.8],['howl',1,.45]]},
  pass:{beds:{wind:.4,storm:.35},space:'open',every:[8,18],spots:[['howl',2,.6],['twig',2,.8],['rock',1,.5],['crack',1,.5]]},
  camp:{beds:{wind:.25,fire:.75},space:'open',every:[10,24],spots:[['owl',3,.6],['twig',1,.5],['howl',1,.3]]},
@@ -71,7 +71,7 @@ function soundTick(){ if(!audible()||AC.state!=='running'){ soundGapsNew(); retu
   back=_musOff&&!off; if(MUS.force)w.music=MUS.force; if(off)w.music=''; _musOff=off; // music switched off is not made either
  const fight=UI.screen==='expedition'&&!replayMini()&&!!EXP&&!!EXP.combat,t=AC.currentTime;
  soundMood(); soundSpace(A.space); sndGround=A.ground||'snow';
- bedsLay(Object.fromEntries(Object.entries(A.beds).map(([k,v])=>[k,fight?v*.45:v])));
+ bedsLay(Object.fromEntries(Object.entries(w.air==='village'?villageBeds():A.beds).map(([k,v])=>[k,fight?v*.45:v])));
  if(_airWas!==w.air){ _airWas=w.air; _spotAt=t+FR(4,10); }
  if(t>_spotAt){ _spotAt=t+FR(A.every[0],A.every[1]); if(!fight&&!(UI.screen==='expedition'&&EXP.over))soundSpot(A); }
  const was=MUS.want,out=was==='battle'||was==='boss';

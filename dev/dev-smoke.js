@@ -164,6 +164,18 @@
       await at(); G.week = 5; bookData().weeks[4] = { ev: [] }; bad.push(is('archive', true, 'a new page')); G.gold = 0; bad.push(is('archive', false, 'no gold for the page'));
       return bad.filter(Boolean).join('; ') || true;
     });
+    await step('the weather of the week: every four weeks bring all four, none twice running; the air, the smoke and the sound follow it', async () => {
+      await toHub({}); settings().village = 'map'; const week = G.week, all = Object.keys(VWEATHER), W = Array.from({ length: 41 }, (_, i) => villageWeather(i + 1));
+      if (W[0] !== 'calm') return 'the first week: ' + W[0]; if (W.some((k, i) => i && k === W[i - 1])) return 'twice running: ' + W.join();
+      for (let i = 1; i < 41; i += 4) if (new Set(W.slice(i, i + 4)).size !== 4) return 'not all four: ' + W.slice(i, i + 4);
+      try { const seen = [];
+        for (const k of all) { _vSkyForce = k; render(); const v = $('.village'), s = $('.vsnow'), first = s.firstChild; render(); if (s.firstChild !== first) return k + ': drawn again for nothing';
+          seen.push([v.style.getPropertyValue('--wx'), s.querySelectorAll('i').length, JSON.stringify(villageBeds())].join('/')); if (!!s.querySelector('b') !== (k === 'fog')) return k + ': fog banks'; }
+        if (new Set(seen).size !== 4) return 'two alike: ' + seen.join(' ');
+        _vSkyForce = ''; G.week = W.indexOf('wind') + 1; render(); const x = +$('.village').style.getPropertyValue('--wx'), sx = parseFloat($('.vsnow i').style.getPropertyValue('--sx'));
+        return Math.sign(x) === Math.sign(sx) && Math.sign(x) === villageWindWay() || `smoke ${x}, snow ${sx}`;
+      } finally { _vSkyForce = ''; G.week = week; render(); }
+    });
     await step('every village page renders (houses, roster, notice board)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
       const out = act => !!$(`.foot [data-act="${act}"]`);

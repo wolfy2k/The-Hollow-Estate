@@ -1,4 +1,4 @@
-/* The Hollow Estate — Map village life: drifting mist, gentle nocturnal snowfall, and villagers & heroes (with the odd
+/* The Hollow Estate — Map village life: drifting mist, and villagers & heroes (with the odd
    child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
    Purely cosmetic (no game state, no game RNG). Layers sit above the baked terrain and below HUD.
    Classic script (not a module): shares the global scope; loaded after village-art.js. */
@@ -22,15 +22,6 @@ function villageMistHTML(geo){
    +`animation-duration:${(28+r()*22).toFixed(0)}s;animation-delay:-${(r()*40).toFixed(0)}s"></i>`); }
  const hz=geo.portrait?`left:0;width:100%;top:${(L-6)*cs}px;height:${6*cs}px`:`top:0;height:100%;left:${(L-6)*cs}px;width:${6*cs}px`;
  return out.join('')+`<i class="vhaze" style="${hz}"></i>`; }
-
-/** Gentle drifting nocturnal snowflakes across the map viewport (deterministic, hidden in reduced-motion). */
-function villageSnowHTML(){
- const r=villageRng(villageHash('vsnowflakes')),out=[];
- for(let i=0;i<26;i++){ const x=(r()*100).toFixed(1),sz=(2.2+r()*3.4).toFixed(1),dur=(9+r()*9).toFixed(1);
-  const del=-(r()*18).toFixed(1),dx=((r()-.32)*90).toFixed(0),op=(.24+r()*.42).toFixed(2);
-  out.push(`<i style="left:${x}%;width:${sz}px;height:${sz}px;--sx:${dx}px;--so:${op};`
-   +`animation-duration:${dur}s;animation-delay:${del}s"></i>`); }
- return `<div class="vsnow" aria-hidden="true">${out.join('')}</div>`; }
 
 /** Cumulative arc length along a polyline (cells). */
 function villageArc(pts){ const a=[0];
