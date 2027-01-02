@@ -71,7 +71,7 @@ function soundTick(){ if(!audible()||AC.state!=='running'){ soundGapsNew(); retu
   back=_musOff&&!off; if(MUS.force)w.music=MUS.force; if(off)w.music=''; _musOff=off; // music switched off is not made either
  const fight=UI.screen==='expedition'&&!replayMini()&&!!EXP&&!!EXP.combat,t=AC.currentTime;
  soundMood(); soundSpace(A.space); sndGround=A.ground||'snow';
- bedsLay(Object.fromEntries(Object.entries(A.beds).map(([k,v])=>[k,fight?v*.45:v])));
+ bedsLay(Object.fromEntries(Object.entries(w.air==='village'?villageBeds():A.beds).map(([k,v])=>[k,fight?v*.45:v])));
  if(_airWas!==w.air){ _airWas=w.air; _spotAt=t+FR(4,10); }
  if(t>_spotAt){ _spotAt=t+FR(A.every[0],A.every[1]); if(!fight&&!(UI.screen==='expedition'&&EXP.over))soundSpot(A); }
  const was=MUS.want,out=was==='battle'||was==='boss';

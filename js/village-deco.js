@@ -190,7 +190,7 @@ function vCobbles(c,lines,rnd,dense,ok){
    c.fillStyle='rgba(224,238,252,.24)'; c.fillRect(-w*.34,-h*.38,w*.68,h*.22);
    c.restore(); } } }
 /** Crisp snow-rimmed mud & cobble village lanes, door aprons, location spurs and meandering Mountain Road. */
-function vDrawPaths(c,geo,P,rnd){
+function vDrawPaths(c,geo,P,rnd,sky,a,b){
  const pt=k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; };
  const tail=last=>{ const [u,v]=vUV(geo,last[0],last[1]);
   return Math.abs(v-VMID)>.7?[vPt(geo,VE+.12,v),vPt(geo,VE+.32,clamp(v,VMID-.45,VMID+.45)),vPt(geo,VSIDE+.05,VMID)]
@@ -228,7 +228,8 @@ function vDrawPaths(c,geo,P,rnd){
   c.beginPath(); c.ellipse(p[0]+(g()-.5)*.08,p[1]+(g()-.5)*.08,.08+g()*.09,.04+g()*.04,g()*3,0,6.283); c.fill(); } };
  for(const r of ribs.slice(0,-1))clumps(r,rnd);
  clumps(ribs[ribs.length-1],villageRng(villageHash('roadclumps')));
- c.restore(); }
+ vSkyLanes(c,sky,[...lanes.map(l=>[l,VSTYLE.laneHW]),...spurs.map(l=>[l,VSTYLE.spurHW]),[road,VSTYLE.roadHW]],a,b,geo.portrait);
+ c.restore(); vSkyBanks(c,sky,ribs,a,b,geo.portrait); }
 /** The minor things by the road, in turn, so that two neighbours are never the same: a dry-stone wall, a tree, a boulder ... */
 const VMINOR=['wall','spruce','boulder','bare','grass','rail','spruce','bush','post','bare','wall','boulder','spruce','grass'];
 /** What stands by the road all the way (static): one or two, seldom three minor things between two camps, on both sides in turn.
@@ -309,23 +310,23 @@ function vPaintDusk(c,geo){
 /** Everything painted once, in steps: watercolor snow, cobble roads, smooth forest shadow, warm light, Y-sorted forest & props.
  *  Onto one sheet of the ground T (village-ground.js): what lies from a to b along the road, in cells. */
 function* villageDrawTerrain(c,T,a,b){ const geo=T.geo,near=VGROUND.near,at=(x,y)=>{ const u=geo.portrait?y:x; return u>a-near&&u<b+near; };
- vPaintSnow(c,geo,T.houses); yield;
- if(T.well)vWellTrail(c,T.paths,T.well); vDrawPaths(c,geo,T.paths,villageRng(villageHash('terrain'+geo.portrait)));
- if(T.well&&villageGrowth()>=VSETT.square)vWellSquare(c,T.well[0],T.well[1]); yield;
+ vPaintSnow(c,geo,T.houses); vSkyGround(c,geo,T.sky,a,b); yield;
+ if(T.well)vWellTrail(c,T.paths,T.well); vDrawPaths(c,geo,T.paths,villageRng(villageHash('terrain'+geo.portrait)),T.sky,a,b);
+ if(T.well&&villageGrowth()>=VSETT.square)vWellSquare(c,T.well[0],T.well[1]); vSkyDrifts(c,T,a,b); yield;
  yield* vPaintForestMask(c,geo,a,b); yield;
  for(const s of geo.glows)if(at(s[0],s[1]))vGlow(c,s[0],s[1],s[2],s[3],s[4]);
  const lg=VSTYLE.lampGlow; // the light of the houses lies over the ground: villageHouseGlow
  for(const d of T.items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
  for(const d of T.items)if(d.flat)vWeekThing(c,d);
- vPaintLands(c,geo,T.lands); yield; let n=0;
+ vPaintLands(c,geo,T.lands); yield; let n=0; const W=vSkyBetween(c,T,a,b);
  for(const d of T.all){ if(/^(tree|bush|fence|prop|land)$/.test(d.t)&&!at(d.x,d.y))continue;
-  if(++n%16===0)yield;
-  if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')vLight(c,d);
+  if(++n%16===0)yield; W.before(d);
+  if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')vLight(c,d,T.sky.kind==='wind'?T.sky.way:0);
   else if(d.t==='week')vWeekThing(c,d);
   else if(d.t==='wall')vWallPiece(c,d);
   else if(d.t==='bush')vBush(c,d.x,d.y,d.s,vSpotRng(d.x,d.y),!!d.k);
   else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else if(d.t==='land')vLandPiece(c,d); else if(d.t==='grave')vGraveCross(c,d.x,d.y,d.fresh);
-  else vProp(c,d.x,d.y,d.s,d.k); }
+  else vProp(c,d.x,d.y,d.s,d.k); W.after(d); }
  vPaintDusk(c,geo);
  const fg=geo.portrait?c.createLinearGradient(0,geo.HC-4.2,0,geo.HC):c.createLinearGradient(geo.WC-4.2,0,geo.WC,0);
  fg.addColorStop(0,'rgba(6,10,17,0)'); fg.addColorStop(1,'rgba(6,10,17,.96)'); c.fillStyle=fg; c.fillRect(0,0,geo.WC,geo.HC); }

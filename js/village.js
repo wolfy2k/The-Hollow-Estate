@@ -120,13 +120,14 @@ function villageShellHTML(S=villageShell()){ return `<div class="${S.cls}"${S.bo
   +`<div class="vdock" id="vdock">${S.bar}</div></div>`; }
 /** Live flicker over the painted lamps (the lamp itself is baked into the terrain; this is only its breathing light). */
 function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y,t],i)=>`<i class="vlamp-glow${t?' torch':''}" style="left:${x*cs}px;`
- +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }
+ +`top:${(y-.71)*cs}px;animation-duration:calc(${(2.3+(i*.37)%1.1).toFixed(2)}s*var(--wq,1));`
+ +`animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }
 /** An empty map of this size on the stage, with the snow and the panels over it. */
 function villageStage0(geo,st,vil){ const cs=geo.cs;
  vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px'); vil.classList.toggle('vlow',geo.low);
  st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}"
   style="width:${geo.W-(geo.portrait?geo.crop:0)}px;height:${geo.H}px">
-  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}<div class="vhud"></div>
+  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div><div class="vsnow"></div><div class="vhud"></div>
   <div class="vboard-panel" id="vboard-panel" hidden></div>`; }
 /** Where the player had scrolled the map to, and the listeners that remember it. */
 function villageScrolls(geo,vil){
@@ -141,7 +142,8 @@ function villageScrolls(geo,vil){
   e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false}); }
 /** All that lies on the ground of the map, from back to front: [name, html] (kept by js/village-keep.js). */
 function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*cs;
- return [['lamps',villageLampGlows(cs)],['tools',vToolsHTML(geo)],['mist',villageMistHTML(geo)],['fire',villageFireHTML(geo)],
+ return [['lamps',villageLampGlows(cs)],['tools',vToolsHTML(geo)],['mist',villageMistHTML(geo)],['fog',villageFogHTML(geo)],
+  ['fire',villageFireHTML(geo)],
   ['fell',villageFellHTML(geo)],['waiting',waiting],
   ['feast',villageFeastHTML(geo)],['visit',visitHTML(geo)],['defs',villageFigureDefs()],
   ['grid',UI.vBuild?`<div class="vgrid" style="left:${m}px;top:${m}px;width:${g}px;height:${g}px"></div>`:''],
@@ -156,10 +158,10 @@ function renderVillage(){
  const P=vKeepBars(villageShell()),geo=villageGeo(),sites=villageSites(),st=$('#vstage'),vil=st.parentElement;
  const g=[geo.cs,geo.crop,geo.W,geo.H,geo.low,geo.portrait].join(),fresh=P.geo!==g;
  if(fresh){ villageStage0(geo,st,vil); Object.assign(P,{geo:g,hud:'',life:'',pieces:new Map()}); }
- const cv=villageTerrain(geo,sites),old=$('.vterrain'),ground=old!==cv;
+ villageSky(vil); const cv=villageTerrain(geo,sites),old=$('.vterrain'),ground=old!==cv;
  if(ground){ if(old)old.remove(); $('#vworld').prepend(cv); }
  const waiting=villageWaitingHTML(villageHouses(),geo.cs),life=vLifeKey(waiting),anew=ground||P.life!==life;
- if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting));
+ if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting)); villageSkyHouses();
  const hud=villageHudHTML(); if(P.hud!==hud){ $('.vhud').outerHTML=hud; P.hud=hud; villageTrayArt(); } villageThumbs();
  if(fresh)villageScrolls(geo,vil);
  vSelMark(); if(drawn)villageLabelsApart(); vGhostBack(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck();

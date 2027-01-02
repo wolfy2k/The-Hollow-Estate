@@ -32,6 +32,9 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vh.vdim img{filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.11) rgba(2,5,11,.74)) saturate(.72) brightness(.95)}
 .vh.vdim .vwins{animation:none;opacity:1}
 .vh.vdim .vwins i{background:radial-gradient(circle,rgba(16,24,40,.9),rgba(18,27,44,.62) 45%,rgba(18,27,44,0) 72%)}
+/* the same picture in the light and snow of the week, laid over it (js/village-weather-land.js) */
+.vh .vcap{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.42);height:auto;max-width:none;pointer-events:none}
+.vh.v1 .vcap{width:calc(var(--cs)*1.24)}.vh.vdim .vcap{filter:saturate(.72) brightness(.95)}.vcap.vgate-art,.vcap.vcamp-art{filter:none}
 /* the global button:hover plate (dark gradient, border, shadow) must never paint behind a map piece */
 @media (hover:hover) and (pointer:fine){button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:hover:not(:disabled),button.vloc:hover:not(:disabled){background:none;border:0;box-shadow:none;color:inherit}}
 .vh:focus-visible:where(.by-key *) img,.vloc:focus-visible:where(.by-key *) img,.vgate:focus-visible:where(.by-key *) .vgate-art,.vcamp:focus-visible:where(.by-key *) .vcamp-art{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
@@ -450,12 +453,12 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
    filter or a blend mode (each is a render pass per frame; warm light on dark snow looks the same without): docs/PERFORMANCE.md */
 .vsmoke{position:absolute;top:8%;width:calc(var(--cs)*.24);height:calc(var(--cs)*.24);margin-left:calc(var(--cs)*-.12);border-radius:50%;
  background:radial-gradient(closest-side,rgba(218,228,243,.5),rgba(200,214,232,.36) 34%,rgba(180,198,220,.12) 72%,rgba(170,190,214,0));pointer-events:none;z-index:2;
- animation:vsmoke 5.2s ease-out infinite}
+ animation:vsmoke var(--ws,5.2s) ease-out infinite} /* --ws, --wx, --wy ...: the weather of the week (villageSky) */
 .vsmoke.vs2{animation-delay:-2.6s;width:calc(var(--cs)*.2);height:calc(var(--cs)*.2)}
 .vh:nth-child(odd) .vsmoke{animation-delay:-1.3s}
 .vh:nth-child(odd) .vsmoke.vs2{animation-delay:-3.9s}
-.vcs{left:63%;top:36%;width:calc(var(--cs)*.18);height:calc(var(--cs)*.18);animation-duration:3.8s}
-@keyframes vsmoke{0%{transform:translate(0,0) scale(.45);opacity:0}20%{opacity:.74}100%{transform:translate(calc(var(--cs)*.34),calc(var(--cs)*-.98)) scale(2.55);opacity:0}}
+.vcs{left:63%;top:36%;width:calc(var(--cs)*.18);height:calc(var(--cs)*.18);animation-duration:calc(var(--ws,5.2s)*.73)}
+@keyframes vsmoke{0%{transform:translate(0,0) scale(.45);opacity:0}20%{opacity:.74}100%{transform:translate(calc(var(--cs)*var(--wx,.34)*var(--mir,1)),calc(var(--cs)*var(--wy,-.98))) scale(2.55);opacity:0}}
 .vforge{position:absolute;left:46%;top:69%;width:calc(var(--cs)*.78);height:calc(var(--cs)*.54);transform:translate(-50%,-50%);
  border-radius:50%;pointer-events:none;z-index:1;
  background:radial-gradient(circle,rgba(255,196,98,.52),rgba(255,116,36,.22) 52%,transparent 76%);animation:vfire 2.1s ease-in-out infinite}
@@ -468,7 +471,7 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
   radial-gradient(closest-side,rgba(255,178,82,.365),rgba(255,178,82,.19) 56%,rgba(255,178,82,0))}
 .vhglow.v1{width:calc(var(--cs)*2.48);height:calc(var(--cs)*2.48);opacity:.85}
 /* a camp (js/village-lands.js): everything in .vcamp-in is mirrored with it; the furthest one has a tall fire, a banner and a watchman */
-.vcamp-in{position:absolute;inset:0;pointer-events:none}.vcamp-in.flip{transform:scaleX(-1)}
+.vcamp-in{position:absolute;inset:0;pointer-events:none}.vcamp-in.flip{transform:scaleX(-1);--mir:-1}
 .vcamp-fire{position:absolute;left:59.5%;top:46%;width:14.4%;transform-origin:50% 96%;transform:scale(.95);pointer-events:none}
 .vcamp-in.low .vcamp-art{filter:brightness(.8) saturate(.8) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.24))}
 .vcamp-in.low .vcamp-fire{transform:scale(.6)}.vcamp-in.low .vcamp-glow{width:calc(var(--cs)*.6);height:calc(var(--cs)*.42)}
@@ -478,8 +481,8 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 .vcamp-flag{position:absolute;left:12%;bottom:44%;width:calc(var(--cs)*.028);height:calc(var(--cs)*.98);border-radius:2px;background:linear-gradient(90deg,#6b5846,#2a2119)}
 .vcamp-flag i{position:absolute;left:100%;top:3%;width:calc(var(--cs)*.4);height:calc(var(--cs)*.25);transform-origin:0 40%;
  clip-path:polygon(0 0,100% 12%,76% 48%,100% 86%,0 100%);background:linear-gradient(90deg,#74282a,#4a181c 45%,#652124 70%,#3a1217);
- animation:vflag 2.6s ease-in-out infinite}
-@keyframes vflag{0%,100%{transform:skewY(5deg) scaleX(1)}50%{transform:skewY(-4deg) scaleX(.9)}}
+ animation:vflag var(--wf,2.6s) ease-in-out infinite}
+@keyframes vflag{0%,100%{transform:scaleX(calc(var(--wd,1)*var(--mir,1))) skewY(5deg)}50%{transform:scaleX(calc(var(--wd,1)*var(--mir,1)*.9)) skewY(-4deg)}}
 .vcamp-watch{position:absolute;left:38%;bottom:8%;width:calc(var(--cs)*.35);aspect-ratio:38/56;transform:translateX(-50%);pointer-events:none}
 .vcamp-watch.flip{left:62%;transform:translateX(-50%) scaleX(-1)}
 .vcamp-watch svg{display:block;width:100%;height:100%;overflow:visible}
@@ -492,9 +495,9 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
  background:radial-gradient(circle,rgba(255,186,90,.62),rgba(255,120,40,.2) 50%,transparent 74%);animation:vfire 2.3s ease-in-out infinite}
 /* a boss is beaten (js/village-mood.js): the same fire, built high */
 .vgfire.feast{transform:scale(1.55)}.vgfire.feast .vgfire-glow{width:calc(var(--cs)*2.1);height:calc(var(--cs)*1.35)}
-.vgfire .vgf-fl{transform-origin:50.7% 83.3%;animation:vgflick .82s ease-in-out infinite alternate}
-.vgfire .vgf-fl2{animation-duration:.61s;animation-delay:-.27s}
-@keyframes vgflick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.9,1.13) skewX(-4deg)}100%{transform:scale(1.07,.9) skewX(3deg)}}
+.vgfire .vgf-fl{transform-origin:50.7% 83.3%;animation:vgflick calc(.82s*var(--wq,1)) ease-in-out infinite alternate}
+.vgfire .vgf-fl2{animation-duration:calc(.61s*var(--wq,1));animation-delay:-.27s}
+@keyframes vgflick{0%{transform:scale(1,1) skewX(var(--lean,0deg))}50%{transform:scale(.9,1.13) skewX(calc(var(--lean,0deg) - 4deg))}100%{transform:scale(1.07,.9) skewX(calc(var(--lean,0deg)*.7 + 3deg))}}
 .vgf-em{position:absolute;left:calc(var(--cs)*-.09);top:calc(var(--cs)*-.21);width:calc(var(--cs)*.022);aspect-ratio:1;border-radius:50%;background:#ffb347;
  animation:vgember 2.6s ease-out infinite}
 .vgf-em2{left:calc(var(--cs)*.05);top:calc(var(--cs)*-.25);background:#ffc861;animation-delay:-1.3s;animation-duration:3.1s}
@@ -504,13 +507,18 @@ body.reduce-motion .vgfire *{animation:none}
 .vfade{position:absolute;pointer-events:none;z-index:4;transition:opacity .3s;background:linear-gradient(90deg,transparent,rgba(6,10,17,.82));right:0;top:0;bottom:0;width:84px}
 .village.vport .vfade{left:0;right:0;top:auto;bottom:0;width:auto;height:84px;background:linear-gradient(180deg,transparent,rgba(6,10,17,.82))}
 .village.vend .vfade{opacity:0}
-/* gentle nocturnal snowfall over the map stage */
-.vsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
-.vsnow i{position:absolute;top:-10px;border-radius:50%;opacity:0;
- background:radial-gradient(circle,#eef5ff 10%,rgba(206,226,248,.65) 55%,transparent);animation:vsnow linear infinite}
-@keyframes vsnow{0%{transform:translate(0,-10px);opacity:0}12%{opacity:var(--so,.45)}88%{opacity:var(--so,.45)}100%{transform:translate(var(--sx,28px),102vh);opacity:0}}
-.vbuild .vsnow,body.reduce-motion .vsnow{display:none}
-.vlamp-glow{position:absolute;width:calc(var(--cs)*.92);height:calc(var(--cs)*.92);transform:translate(-50%,-50%);border-radius:50%;
+/* the snow in the air (village-weather.js), in front of the houses; what it does to the ground and the houses is painted there */
+.vsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.vsnow i{z-index:42;position:absolute;top:-130px;width:130px;height:130px;opacity:0;animation:vsnow linear infinite} /* a handful of flakes (vFlakes) */
+@keyframes vsnow{0%{transform:translate(0,0) rotate(var(--sr));opacity:0}8%{opacity:.95}90%{opacity:.95}
+ 100%{transform:translate(var(--sx),110vh) rotate(var(--sr));opacity:0}}
+.vbuild .vsnow,body.reduce-motion .vsnow i{display:none}
+.vmist.vnear{z-index:19} /* fog before the houses, under their plates */
+.sky-fog .vh.vdim .vwins{opacity:.5}
+/* fog: every light has a wide soft halo; a lit house glows through it */
+.sky-fog .vh:not(.vdim)>.vha::after{content:'';position:absolute;left:50%;top:62%;width:calc(var(--cs)*3);height:calc(var(--cs)*2.3);transform:translate(-50%,-50%);
+ pointer-events:none;z-index:2;background:radial-gradient(closest-side,rgba(255,206,132,.34),rgba(255,184,104,.14) 48%,rgba(255,176,90,0))}
+.vlamp-glow{position:absolute;width:calc(var(--cs)*.92*var(--halo,1));height:calc(var(--cs)*.92*var(--halo,1));transform:translate(-50%,-50%);border-radius:50%;
  pointer-events:none;animation:vlamp 2.6s linear infinite;
  background:radial-gradient(circle,rgba(255,238,184,.58),rgba(255,186,92,.24) 22%,rgba(255,160,70,.09) 48%,transparent 70%)}
 /* the warm pool on the snow under the lamp flickers with it (opacity is inherited from the glow) */
@@ -531,7 +539,7 @@ body.reduce-motion .vgfire *{animation:none}
 body.reduce-motion .vwins{animation:none;opacity:.85}
 /* mist and haze: soft cold blobs drifting slowly along the world, thicker towards the far end; under houses, labels and HUD */
 .vmist{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;will-change:transform,opacity;
- background:radial-gradient(closest-side,rgba(200,218,240,var(--a)),rgba(200,218,240,calc(var(--a)*.5)) 55%,rgba(200,218,240,0));
+ background:radial-gradient(closest-side,rgba(200,218,240,calc(var(--a)*var(--mist,1))),rgba(200,218,240,calc(var(--a)*var(--mist,1)*.5)) 55%,rgba(200,218,240,0));
  animation:vmist 36s ease-in-out infinite alternate}
 @keyframes vmist{0%{transform:translate(calc(-50% - var(--mx)),calc(-50% - var(--my)));opacity:.55}50%{opacity:1}
  100%{transform:translate(calc(-50% + var(--mx)),calc(-50% + var(--my)));opacity:.7}}

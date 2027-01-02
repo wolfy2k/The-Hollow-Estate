@@ -1,4 +1,4 @@
-# js/village-ground.js · 97 lines
+# js/village-ground.js · 99 lines
 The painted ground of the map village: snow, road, forest, walls, dusk.
-Consts: VGROUND:16 VTER_AWAY:87
-Functions: villageTerrainKey:18 vGroundComing:22 vGroundNext:39 vGroundTo:46 vGroundRest:59 villageTerrain:65 villageGroundLater:71 villageAhead:78 villageTerrainLost:89 villageTerrainRevive:91
+Consts: VGROUND:16 VTER_AWAY:89
+Functions: villageTerrainKey:18 vGroundComing:22 vGroundNext:41 vGroundTo:48 vGroundRest:61 villageTerrain:67 villageGroundLater:73 villageAhead:80 villageTerrainLost:91 villageTerrainRevive:93

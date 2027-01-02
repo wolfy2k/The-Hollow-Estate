@@ -1,7 +1,8 @@
 /* The Hollow Estate · js/village-trees.js
    The trees of the map village and of the road maps: a family of spruce kinds drawn by one hand (dark blue tiers, ink line,
    pillows of snow), winter birches, and the rules of the forest: which kind grows where, and how much snow lies on it.
-   A tree is known by its id "kind-look-variant" (look: 0 at the rim, 1 inside, 2 deep in); docs/VILLAGE.md, "The forest".
+   A tree is known by its id "kind-look-variant" (look: 0 at the rim, 1 inside, 2 deep in; "-s", "-w": after snow, after wind);
+   docs/VILLAGE.md, "The forest".
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -56,7 +57,7 @@ function vSpruceTier(g,bx,ty,sL,sR,dr,q,rnd,snow,dim){ const m=clamp(Math.round(
   const py=ty+dr*(.48+.24*Math.cos(k*1.5)+(q-1)*.7*Math.abs(k))+(rnd()-.5)*4; g.lineTo(px,py+3.2); g.lineTo(px+2.5,py-2); }
  for(let j=m;j>=1;j--){ const k=j/m,px=bx+sR*k,py=y(k); g.lineTo(px,py); g.lineTo(px-4*(1-k),py-3.5); }
  g.closePath(); g.fill(); g.stroke(); if(snow<=0)return;
- const pL=Math.min(sL*.94,sL*(.58+rnd()*.26)*Math.sqrt(snow)),pR=sR*(.36+rnd()*.28)*snow,e=dr*(q-1)*.55;
+ const pL=Math.min(sL*.94,sL*(.58+rnd()*.26)*Math.sqrt(snow)),pR=Math.min(sR*(snow>1.9?.9:2),sR*(.36+rnd()*.28)*snow),e=dr*(q-1)*.55;
  g.fillStyle=vPillow(g,bx-pL,ty-dr*.72,bx+pR,ty+dr*.32,Math.min(1,.55+.45*snow)*dim); g.beginPath(); g.moveTo(bx-1,ty-dr*.75);
  g.quadraticCurveTo(bx-pL*.58,ty-dr*.3,bx-pL,ty+dr*.22+e); g.quadraticCurveTo(bx-pL*.42,ty+dr*.06,bx-2,ty+dr*.13);
  g.quadraticCurveTo(bx+pR*.42,ty+dr*.05,bx+pR,ty+dr*.17+e*.6); g.quadraticCurveTo(bx+pR*.45,ty-dr*.32,bx-1,ty-dr*.75);
@@ -135,8 +136,9 @@ let _vTrees=/** @type {Map<string,{cv:HTMLCanvasElement,w:number,h:number}>} */(
 /** The browser may have dropped the pixels of the baked trees: bake them again when they are next asked for. */
 function vTreesLost(){ _vTrees=new Map(); }
 /** The picture of a tree by its id, baked the first time it is asked for. Every look of a kind has two shapes of its own. */
-function vTreePic(id){ const had=_vTrees.get(id); if(had)return had; const [kind,look,v]=id.split('-'),q=+look,seed=q*2+ +v;
- const [dim,thick]=VTREE_LOOK[q],P=kind==='birch'?vBakeBirch(+v):kind==='snag'?vBakeSnag(seed,dim*(1-q*.12))
+function vTreePic(id){ const had=_vTrees.get(id); if(had)return had; const [kind,look,v,sky]=id.split('-'),q=+look,seed=q*2+ +v;
+ const [dim,lies]=VTREE_LOOK[q],thick=lies*(sky==='s'?VSKYLAND.snow.tree:sky==='w'?VSKYLAND.wind.tree:1);
+ const P=kind==='birch'?vBakeBirch(+v):kind==='snag'?vBakeSnag(seed,dim*(1-q*.12))
   :kind==='twin'?vBakeTwin(seed,dim,thick):kind==='dwarf'?vBakeDwarf(seed,dim):vBakeSpruce(kind,seed,dim,thick);
  const pic={cv:P.cv,w:P.w,h:P.h}; _vTrees.set(id,pic); return pic; }
 /** Bake these trees one step at a time. */

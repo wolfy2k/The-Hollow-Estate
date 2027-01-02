@@ -16,7 +16,7 @@ let _vTerJob=/** @type {any} */(null); // the ground being painted ahead, {key, 
 const VGROUND={sheet:800,over:4,near:3,most:2.4e7,haste:60};
 /** All that shapes the terrain of this layout and size. */
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
- !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),villageWeekKey(),
+ !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),villageWeekKey(),vSkyKey(),
  geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady(),villageStage()===2&&!!vTowerPic(geo.portrait)].join('|'); }
 /** Is a picture this ground is painted with still on its way? (villageTerrainKey asks for them.) */
 const vGroundComing=()=>['v-snow','v-lands','v-gate','v-gate-port'].some(n=>picComing(`assets/${n}.webp`));
@@ -27,13 +27,15 @@ function* vGroundPlan(key,geo,houses){ const cv=document.createElement('div'); c
  deco.items.push(...villageWeekItems(houses,deco,geo.portrait)); yield;
  const items=deco.items.map(d=>({...d,x:d.x+VMARGIN,y:d.y+VMARGIN,sortY:d.t==='fence'?d.y+VMARGIN+.55:d.y+VMARGIN}));
  const trees=vForestTrees(geo),lands=vLandItems(geo); yield;
- const side=vRoadSideItems(geo);
- yield* vTreesAhead([...trees,...side,...lands,...items].filter(d=>d.t==='tree').map(d=>d.k));
+ const side=vRoadSideItems(geo),sky=vSkyNow();
+ const wood=[...trees,...side,...lands,...items].filter(d=>d.t==='tree'); for(const d of wood)d.k+=sky.tree;
+ yield* vTreesAhead(wood.map(d=>d.k));
  const all=[...trees,...side,...lands,...vWallItems(geo,items),...villageFell(geo),...items.filter(d=>!d.flat)];
  const len=geo.portrait?geo.H:geo.W,sheets=/** @type {any[]} */([]);
  for(let a=0;a<len;a+=VGROUND.sheet)sheets.push({a,b:Math.min(len,a+VGROUND.sheet+VGROUND.over),done:false});
- const lamps=items.filter(d=>d.t==='lamp').map(d=>[d.x,d.y,!!d.torch]),well=items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x,d.y])[0];
- return {key,cv,geo,houses,size:geo.W+'x'+geo.H,sheets,items,lands,all:all.sort((a,b)=>a.sortY-b.sortY),paths:deco.paths,lamps,well,
+ const lamps=items.filter(d=>d.t==='lamp').map(d=>[d.x,d.y,!!d.torch]),
+  well=items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x,d.y])[0];
+ return {key,cv,geo,houses,size:geo.W+'x'+geo.H,sheets,items,lands,sky,all:all.sort((a,b)=>a.sortY-b.sortY),paths:deco.paths,lamps,well,
   it:null,goal:null,lost:false}; }
 /** The sheet to paint next: the one nearest to what the player looks at; null when all are done, or (seen) all that are in view. */
 function vGroundNext(T,seen=false){ const V=vMapSeen(),p=T.geo.portrait,s=UI.vScroll||[0,0];

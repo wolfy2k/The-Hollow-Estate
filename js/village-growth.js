@@ -17,5 +17,6 @@ function vHouseImg(id,back=0){ const k=vPicKey(id,back),b=vBuildOf(id); return b
 function vDoorX(id){ return VDOOR_X[vPicKey(id)]??VDOOR_X[id]??.5; }
 function vSmokeX(id){ return VSMOKE[vPicKey(id)]??VSMOKE[id]; }
 /** A light by the lane: torches and fire baskets in turn in the Hamlet, later street lamps with the arm to either side. */
-function vLight(c,d){ if(d.torch)return (d.v?vBrazier:vTorch)(c,d.x,d.y); if(!d.v)return vLamp(c,d.x,d.y);
+function vLight(c,d,lean=0){ if(d.torch){ _vkLean=lean; (d.v?vBrazier:vTorch)(c,d.x,d.y); _vkLean=0; return; }
+ if(!d.v)return vLamp(c,d.x,d.y);
  c.save(); c.translate(2*d.x,0); c.scale(-1,1); vLamp(c,d.x,d.y); c.restore(); }

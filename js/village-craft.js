@@ -108,11 +108,13 @@ function vkRock(c,x,y,w,h,r,snow=1){ const S=VK.stone,j=k=>(r()-.5)*k*w,a=[x-w*.
  vkPath(c,[[x-w,y],a,b,t,d,e,[x+w,y],[x,y+h*.12,x-w,y]]); c.strokeStyle=VK.ink; c.lineWidth=1.8; c.stroke();
  if(snow)vkCap(c,[a,b,[(b[0]+t[0])/2,(b[1]+t[1])/2-h*.03],t,d],h*.17,h*.26,r); }
 /** A flame h high over (x, y): three tongues, red to white. */
-function vkFlame(c,x,y,w,h){ const tongue=(k,dx,dy,col)=>{ const W=w*k,H=h*k,b=y+dy;
+let _vkLean=0; // which way the wind lays a painted flame (vLight): -1, 0, 1
+function vkFlame(c,x,y,w,h){ c.save(); c.transform(1,0,-_vkLean*.62,1,_vkLean*.62*y,0);
+ const tongue=(k,dx,dy,col)=>{ const W=w*k,H=h*k,b=y+dy;
   vkPath(c,[[x-W*.5,b],[x-W*.62,b-H*.34,x-W*.34+dx,b-H*.62],[x-W*.3,b-H*.42,x-W*.14,b-H*.44],[x-W*.16,b-H*.76,x+W*.1+dx,b-H],
    [x+W*.06,b-H*.68,x+W*.22,b-H*.5],[x+W*.34,b-H*.56,x+W*.36+dx,b-H*.72],[x+W*.66,b-H*.34,x+W*.5,b]]); c.fillStyle=col; c.fill(); };
  tongue(1,0,0,'#c9481a'); tongue(.84,-.3,.2,'#f07f22'); tongue(.62,.2,.6,'#ffb43e'); tongue(.38,.2,1,'#fff0b4');
- for(const [a,b,s] of [[-.5,1.02,.8],[.42,1.14,.7],[.06,1.3,.6]])vkOval(c,x+w*a,y-h*b,s,s,'#ffab4a',0); }
+ for(const [a,b,s] of [[-.5,1.02,.8],[.42,1.14,.7],[.06,1.3,.6]])vkOval(c,x+w*a,y-h*b,s,s,'#ffab4a',0); c.restore(); }
 function vkCoal(c,x,y,q){ vkOval(c,x,y,q,q,'#e2571a',0); vkOval(c,x-.5,y-.7,q*.55,q*.55,'#ffb347',0); }
 /** An iron rod, w thick, with a glint on its left. */
 function vkRod(c,p,w,lit=true){ vkLine(c,p,VK.ink,w+1.5); vkLine(c,p,VK.iron[1],w); if(!lit)return;
