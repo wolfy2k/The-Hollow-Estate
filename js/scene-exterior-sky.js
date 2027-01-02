@@ -93,12 +93,14 @@ function extCountryAhead(){ let it=/** @type {any} */(null);
 function* extCountrySteps(){ const d=EXP.depth||0; extRoadWallCache(); yield;
  for(const band of new Set([extBand(d),extBand(d+1)])){ extSky(band); yield; const mH=extMountainH(),[h0,h1]=extRidgeH(extHorY());
   if(!extLike(EXT_MTN,'m'+band,mH)){ yield* extMountainSteps(mH,band); yield; }
-  for(const [layer,h] of [[0,h0],[1,h1],[1,EXT_WATER_RIDGE]]){ extRidgeTile(layer,h,band); yield; } } }
+  for(const [layer,h] of [[0,h0],[1,h1],[1,EXT_WATER_RIDGE]]){ extRidgeTile(layer,h,band); yield; } }
+ for(const id of new Set([extLandId(d),extLandId(d+1)]))yield* landSheetSteps(id); }
 /** Where the mountain chain and its tower stand: mTop, mH the chain's box, jx, jTop, jSc the main peak, tipX, tipY its beacon.
  *  Upright, the beacon keeps just below the bank the signpost stands on (extPaintTerrace, down to EFLOOR+82), and the tower
  *  is small enough to be seen whole between two wooded hills. */
 function extMountainAt(camX,band){
- const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=PORTRAIT?.66+climb*.2:.93+climb*.34;
+ const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),high=clamp((depth-24)/110,0,1);
+ const jSc=PORTRAIT?.66+climb*.2+high*.14:.93+climb*.34+high*.5; // it still grows all the way to the heights (Camp 23)
  const mTop=extMountainTop(),mH=extMountainH(),mtn=extMountainCache(mH,band);
  const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
  const jx=extWrap(startX-camX*.026+margin,span)-margin,tip=mtn.tipY*jSc*mH/mtn.h;
@@ -136,11 +138,9 @@ function extDrawBeam(ctx,t,camX,band,dim){
  ctx.restore();
 }
 /* Layers 2 & 3: Seamless tiling distant conifer ridges + diagonal volumetric moonlight shafts. */
-function extDrawRidgesAndShafts(ctx,camX,band,horY){
- const [rH0,rH1]=extRidgeH(horY),r0=extRidgeTile(0,rH0,band),s0=camX*.15;
- extRidgeRow(ctx,r0,s0,FLOOR-rH0-16,rH0);
- const r1=extRidgeTile(1,rH1,band),s1=camX*.30;
- extRidgeRow(ctx,r1,s1,FLOOR-rH1-8,rH1);
+function extDrawRidgesAndShafts(ctx,camX,band,horY,land){
+ const H=extRidgeH(horY),up=landRidges(land,camX);
+ for(const i of [0,1])if(up[i]>.02)extRidgeRow(ctx,extRidgeTile(i,H[i],band),camX*(i?.30:.15),FLOOR-H[i]*up[i]-(i?8:16),H[i]*up[i]);
  ctx.save(); ctx.globalCompositeOperation='screen';
  const span=VW+520;
  for(let i=0;i<4;i++){
@@ -150,14 +150,15 @@ function extDrawRidgesAndShafts(ctx,camX,band,horY){
  }
  ctx.restore();
 }
-/* Layer 4: Two-tier asymmetric spruce & gnarled birch woodland thinning toward alpine timberline with depth. */
-function extDrawMidForest(ctx,camX,band){
- const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1),altSc=1-climb*.17,skipCut=.20+climb*.14;
- const baseY=FLOOR-pathUp()-5,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
+/* Layer 4: the glades up to Camp 3, two-tier asymmetric spruce & gnarled birch, thinner with depth (after it: scene-exterior-lands.js).
+   span: how far they reach, in px of their own layer. */
+function extForestAt(){ const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1);
+ return {skipCut:.20+climb*.14,baseY:FLOOR-pathUp()-5,scaleRef:(PORTRAIT?.62:(SHORT?.66:.88))*(1-climb*.17)}; }
+function extForestFar(ctx,camX,span){ if(!span)return; const {skipCut,baseY,scaleRef}=extForestAt();
  const dScroll=camX*.42,dStep=PORTRAIT?86:94;
  for(let i=Math.floor((dScroll-220)/dStep);i<=Math.ceil((dScroll+VW+220)/dStep);i++){
   const h1=extHash(i*29.3+7.1),h2=extHash(i*13.7+5.3);
-  if(h1<skipCut)continue;
+  if(h1<skipCut||i*dStep<span[0]||i*dStep>=span[1])continue;
   const grove=.84-.16*Math.cos((i-7)*.45);
   if(grove<.74&&h1<.56)continue;
   const x=i*dStep-dScroll+(h2-.5)*dStep*.62;
@@ -166,16 +167,13 @@ function extDrawMidForest(ctx,camX,band){
   ctx.save(); ctx.globalAlpha=.58;
   landTree(ctx,LAND_FIRS,extHash(i*11.9),x,baseY+treeH*.046-10,treeH*.92); ctx.restore();
  }
- const midMist=ctx.createLinearGradient(0,baseY-150,0,baseY+12);
- midMist.addColorStop(0,'rgba(122,164,206,0)');
- midMist.addColorStop(.60,`rgba(104,146,192,${band===2?.22:band===1?.18:.15})`);
- midMist.addColorStop(1,'rgba(12,22,36,0)');
- ctx.fillStyle=midMist; ctx.fillRect(-VW,baseY-150,VW*3,162);
+}
+function extForestNear(ctx,camX,band,span){ if(!span)return; const {skipCut,baseY,scaleRef}=extForestAt();
  const scroll=camX*.60,step=PORTRAIT?106:118,birchCut=band===1?.66:.78;
  const i0=Math.floor((scroll-220)/step),i1=Math.ceil((scroll+VW+220)/step);
  for(let i=i0;i<=i1;i++){
   const h1=extHash(i*17.3+3.1),h2=extHash(i*9.7+11.9);
-  if(h1<skipCut-.02)continue;
+  if(h1<skipCut-.02||i*step<span[0]||i*step>=span[1])continue;
   const grove=.84-.16*Math.cos((i-6)*.48);
   if(grove<.74&&h1<.58)continue;
   const x=i*step-scroll+(h2-.5)*step*.64;
@@ -185,9 +183,11 @@ function extDrawMidForest(ctx,camX,band){
   ctx.save(); ctx.globalAlpha=.94;
   landTree(ctx,isBirch?LAND_BIRCHES:LAND_FIRS,isBirch?h2:extHash(i*23.1),x,baseY+treeH*.036,treeH*.92); ctx.restore();
  }
- const mist=ctx.createLinearGradient(0,baseY-94,0,baseY+18);
+}
+/** The haze before the glades, a: how much of it. */
+function extForestHaze(ctx,band,a){ const baseY=FLOOR-pathUp()-5,mist=ctx.createLinearGradient(0,baseY-94,0,baseY+18);
  mist.addColorStop(0,'rgba(128,172,214,0)');
- mist.addColorStop(.56,`rgba(114,158,202,${band===2?.24:.18})`);
+ mist.addColorStop(.56,`rgba(114,158,202,${((band===2?.24:.18)*a).toFixed(3)})`);
  mist.addColorStop(1,'rgba(14,24,38,0)');
  ctx.fillStyle=mist; ctx.fillRect(-VW,baseY-94,VW*3,112);
 }

@@ -15,6 +15,15 @@ are quiet (flat shapes, fog, few details, much dark) and the heroes are the only
   set was turned down). Shown both, the owner took the improved drawings over the Blender ones: `docs/VILLAGE.md`, "The small things";
 - one thing at a time: first a picture of it in the real scene beside today's, then the owner's yes, then the game.
 
+## The nine lands of the road
+Until 2027-01 the road had three looks, the last from crossroads 8 on, while its foes changed through nine regions. The owner found it "much the same for a
+long time" and, shown trials, chose all nine (`LANDS`, `js/scene-exterior-lands.js`): woods, bog, quarries, graves, wolf ridge, dead water, giants' steps,
+haunted pass, heights. They keep the rule above: dark flat shapes, a grey line of snow, one mist; the sky, road and stream are those of the whole road.
+- A land is data: how high the far ridges stand, its mist, rows of things far and near. Its pieces are painted once onto one sheet, ahead (`landSheetSteps`).
+- **It never appears at once.** It begins on the leg into its camp: what enters the picture ahead is of the new land (`landSpan`), hills and mist follow over
+  `LAND_TURN` px (`landShare`). Nothing in it may hide the tower, which grows up to the heights (`extMountainAt`).
+- Before Camp 3 stand the old glades (`extForestFar`, `extForestNear`).
+
 ## Trees and clouds
 `dev/land/trees.webp` and `clouds.webp` are renders of Blender models (the models: `dev/blender/wood.py`, `sky.py` in commit a3fce95).
 `python dev/land_art.py` (Pillow, numpy) brings them down to two tones, writes the picture and prints the table `LAND` for `js/scene-land.js`.
