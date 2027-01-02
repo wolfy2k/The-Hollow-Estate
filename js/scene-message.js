@@ -16,6 +16,8 @@
 const MSG={cur:null,events:[],tips:[],gain:null,line:null,hint:null,t:0,dock:0,lowAt:0};
 /** Reading time of a text in ms: grows with its length. */
 function msgRead(text){ return clamp(1500+String(text).replace(/<[^>]*>/g,'').length*55,2600,8500); }
+/** How long a message of a fight stays: shorter with Quick fights, never under ms.quickRead. */
+const fightRead=ms=>quickFight()?Math.min(ms,Math.max(TUNE.ms.quickRead,ms/TUNE.ms.quick)):ms;
 /** What the panel shows now. */
 function msgPick(now){ const M=MSG,c=M.cur,note=M.events.find(m=>m.note); if(note)return note; // an answer to a tap comes at once
  if(c&&c.until!=null&&c.until>now&&(M.events.includes(c)||M.gain===c))return c; // being read
@@ -31,7 +33,7 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  if(n&&n.until==null)n.until=now+n.ms;
  // more news waiting in a fight: the event being read makes way sooner
  if(C&&n&&n.kind==='event'&&M.events.some(m=>m!==n&&m.kind==='event'))
-  n.until=Math.min(n.until,(n===M.cur?n.at||now:now)+TUNE.ms.eventQueue);
+  n.until=Math.min(n.until,(n===M.cur?n.at||now:now)+fightRead(TUNE.ms.eventQueue));
  if(n!==M.cur){ tipRead(now); const low=el.classList.contains('low'); if(low)M.lowAt=now; M.cur=n;
   if(n){ n.at=now; el.innerHTML=n.html; el.className=`show m-${n.kind}${n.tone?' '+n.tone:''}${low?' low':''}`; }
   else el.classList.remove('show'); msgPlace(); } // the old text stays while it fades
@@ -76,7 +78,7 @@ function showEvent(title,sub='',o={}){ if(!$('#msg'))return; const C=EXP&&EXP.co
  srSay([title,...chips.map(c=>c.t),...(sub?[sub]:[])].join('. '));
  const ms=o.ms||(C?TUNE.ms.eventHold:Math.max(3600,msgRead(title+sub)));
  if(o.now)MSG.events=[];
- MSG.events.push({kind:'event',tone:o.bad?'bad':'',ms:ms/scene().speed,
+ MSG.events.push({kind:'event',tone:o.bad?'bad':'',ms:fightRead(ms)/scene().speed,
   html:msgCard(o.icon||'sign',title,gainRow(chips)+(sub?`<div class="m-sub">${sub}</div>`:''))});
  msgSync(); }
 /** The fight waits until the last event is read or tapped away. */
@@ -107,7 +109,7 @@ function narrate(text,dur=0,fight=false){ if(!$('#msg')||(EXP&&EXP.combat&&!figh
  const said=text.includes('“')?text:`“${text}”`; // somebody speaks in it: quoted already
  MSG.line={kind:'line',tone:'story',ms:dur===Infinity?dur:Math.max(dur,msgRead(text)),html:`<p>${said}</p>`}; msgSync(); }
 /** A quiet line of fact in a fight: who attacks whom. A new one replaces it. */
-function msgLine(html,tone=''){ MSG.line={kind:'line',tone,ms:TUNE.ms.lineRead/scene().speed,html:`<p>${html}</p>`}; msgSync(); }
+function msgLine(html,tone=''){ MSG.line={kind:'line',tone,ms:fightRead(TUNE.ms.lineRead)/scene().speed,html:`<p>${html}</p>`}; msgSync(); }
 /** The place is left behind: its line, its gain and the tips about it go. */
 function narrRelease(){ MSG.tips=MSG.tips.filter(m=>!m.here); MSG.line=null; MSG.gain=null; msgSync(); }
 /** The party walks on: a line that waited for that goes, the gain stays. */

@@ -6,7 +6,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** The map in its own px (w, h), lanes by Room.y, px: canvas pixels per map px, cell: map px of one village cell. */
-const ROADMAP={w:380,h:322,pad:36,lane:{'-2':50,'-1':122,0:170,1:216,2:286},px:2,cell:38,steps:22,stub:9,
+const ROADMAP={w:380,h:322,pad:36,lane:{'-2':50,'-1.5':82,'-1':122,0:170,1:216,2:286},px:2,cell:38,steps:22,stub:9,
  far:[30,48,66,88,112]}; // how wide the lantern lights the country round the party, by light
 function campPicCame(){ _roadLand.key=''; if(typeof UI!=='undefined'&&UI.screen==='expedition')renderMinimap(); }
 const campPic=()=>picOf('assets/v-camp.webp',campPicCame),mapLandPic=()=>picOf('assets/v-lands.webp',campPicCame);

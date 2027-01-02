@@ -48,7 +48,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
 
 ## The Mountain Road
 Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
-- **Stretches between numbered camps**: a long calm way and a short one with foes that cross, turnings with a stash or a lean-to. · `expedition` `expedition-exterior` `expedition-paths` `expedition-walk`
+- **Stretches between numbered camps**: four layouts (two ways that cross, a late fork, three ways, foes on both), turnings with a stash or a lean-to. · `expedition` `expedition-exterior` `expedition-paths` `expedition-walk`
 - **Camps**: pay that grows, rest by the fire, a start for the next trip, Ride home. · `expedition-camp` `scene-camp-gather` `scene-camp-art`; its pictures in ink `scene-ink`
 - **Ways home**: Ride home, Signal Flare, Retreat (costs gold), a wipe (all lost); a trip that turned back at once costs no week. · `expedition-camp` `expedition-finish`
 - **People** with one offer each: Gambler (the **wager**), Charcoal burner, Wounded traveller, Old messenger, Smuggler, Scribe, Hurdy-gurdy man, Woman with a hook, Barber-surgeon, Stray soldier. · `expedition-people` `expedition-wager` `scene-exterior-people`
@@ -75,7 +75,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 - **Narrator**, and the words of an afflicted hero who refuses to act (the other barks are kept but not shown). SUBSYSTEMS "Messages", TEXTS · `data-narration`
 
 ## Screens, comfort, sound
-- **Settings**: `lang` (Language, shown once there is a second one), `text` (Text size), `motion` (Reduced motion, asked once when the system wants it), `tutOff` (First-time guidance), `narration`, sound on/off, `music` and `sfx` levels, Fullscreen,
+- **Settings**: `lang` (Language, shown once there is a second one), `text` (Text size), `motion` (Reduced motion, asked once when the system wants it), `run` (Always run: every walk as if tapped), `quick` (Quick fights: fights and their messages go `ms.quick` times as fast, a message stays at least `ms.quickRead`), `tutOff` (First-time guidance), `narration`, sound on/off, `music` and `sfx` levels, Fullscreen,
   version and **Update**; in the Light panel `lightAlerts`. `vHint`, `motionSet`, `motionAsked`: asked or shown already. · `ui-modal` `ui`
 - **First-time guidance**: one tip at a time, once each (`G.tut`, kept in the campaign), besides the village's first steps. Settings, First-time guidance Off and On again shows them all once more. · `ui-modal` `scene-message`
 - **How to play**: five chapters (Start, Road, Fights, Stress, Light): **change them when a rule changes**. · `ui-modal`

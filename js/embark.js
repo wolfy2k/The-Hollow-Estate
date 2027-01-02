@@ -72,7 +72,8 @@ function destTabHTML(dest){ const i=destInfo(dest),sel=curDest()===dest,n=destMi
 function destGridHTML(){ const i=destInfo(curDest()),l=nextUndiscovered(),road=curDest()==='road';
  return `<div class="dest-tabs">${destinations().map(destTabHTML).join('')}${l?`<div class="dest-tab dest-unknown" aria-disabled="true">
   <span class="dt-art">?</span><span class="dt-txt"><b>? ? ?</b><small>${Tx('Unknown')}</small></span></div>`:''}</div>
- <p class="small dest-desc">${i.d}${road?` ${Tx('From camp to camp lead a long calm way and a short one with foes.')}`:''}</p>
+ <p class="small dest-desc">${i.d}${road?` ${
+  Tx('The ways part between the camps: the long one is calmer, the short ones have foes.')}`:''}</p>
  ${l&&road?`<p class="small dest-rumour">${Tx('{rumour} Reach further camps on the road to learn more.',{rumour:l.rumour})}</p>`:''}`; }
 function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.mission===mm.id,'pickMission',ids);
  return `<div class="grid mission-grid">${destMissions(dest).map(c).join('')}</div>`; }

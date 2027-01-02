@@ -7,10 +7,12 @@
   function badStretch(m, n) {
     const ways = waysOf(m, 0), F = ways.map(w => w.filter(r => r.type === 'battle').length);
     if (!ways.length || ways.some(w => w.at(-1).type !== 'milestone')) return 'a way does not end at the camp';
-    if (Math.min(...F) !== 0 || Math.max(...F) > 1 || (n > 1 && Math.max(...F) < 1)) return 'foes on the ways: ' + F;
+    const both = m.layout === 'both', hard = r => r.type === 'battle' && r.threat === 3;
+    if (Math.min(...F) !== +both || Math.max(...F) > 1 || (n > 1 && Math.max(...F) < 1)) return `${m.layout}: foes on the ways: ${F}`;
+    if ((both || m.layout === 'three') && m.rooms.filter(hard).length !== 1) return m.layout + ': not one group of Hard foes to choose';
     if (n > 3 && Math.min(...ways.map(w => w.length)) >= n) return 'the short way is not short';
     for (const [i, a] of m.adj.entries()) {
-      const kids = a.map(j => m.rooms[j]), kinds = kids.map(r => r.type);
+      const kids = a.map(j => m.rooms[j]), kinds = kids.map(r => r.type + (r.threat || ''));
       if (kids.length > 3 || (!kids.length && m.rooms[i].type !== 'milestone')) return 'boards: ' + kids.length;
       if (new Set(kinds).size !== kids.length) return 'a signpost says the same twice: ' + kinds;
     }
@@ -39,12 +41,15 @@
     } finally { EXP.depth = c.depth; r.depth = rd; s.transit = tr; s.land = undefined; }
   }
   function shapeCheck() {
-    const shapes = new Set(), gaps = new Set(), th = [0, 0, 0], behind = { treasure: 0, rest: 0 };
+    const shapes = new Set(), gaps = new Set(), lays = {}, th = [0, 0, 0], behind = { treasure: 0, rest: 0 };
     for (let i = 0; i < 400; i++) {
       const m = genExteriorMap(i % 5), n = campDepthOf(i % 5 + 1, m) - campDepthOf(i % 5, m) - 1, bad = badStretch(m, n); if (bad) return bad;
-      gaps.add(n); shapes.add(JSON.stringify(m.adj)); m.rooms.forEach(r => { if (r.type === 'battle') th[r.threat - 1]++; if (r.turning && r.y === LANE.shortTurn) behind[r.type]++; });
+      if (m.layout === 'both' && i % 5 < TUNE.exterior.paths.bothFrom) return 'foes on every way behind Camp ' + i % 5;
+      const plain = m.layout === 'two' || m.layout === 'late', k = m.layout; lays[k] = (lays[k] || 0) + 1; gaps.add(n); shapes.add(JSON.stringify(m.adj)); m.rooms.forEach(r => { if (plain && r.type === 'battle') th[r.threat - 1]++; if (r.turning && r.y === LANE.shortTurn) behind[r.type]++; });
     }
     const P = TUNE.exterior.paths.threat, all = th[0] + th[1] + th[2]; if (P.some((p, i) => Math.abs(th[i] / all - p) > .1)) return `Weak / Foes / Hard: ${th}, not ${P}`;
+    if (Object.keys(LAYOUTS).some(k => !lays[k])) return 'a layout never comes: ' + JSON.stringify(lays);
+    for (let i = 0; i < 40; i++) { const m = genExteriorMap(3), was = m.layout; expandCrossroadsOn(m, m.rooms.find(r => r.camp === 4).id); if (m.layout === was) return 'the same layout twice in a row: ' + was; }
     if (!behind.treasure || !behind.rest) return 'no turning behind the foes of the short way: ' + JSON.stringify(behind);
     if (gaps.size < 3 || shapes.size < 60) return `stretches do not vary: ${gaps.size} lengths, ${shapes.size} shapes`;
     for (let left = 1; left <= 8; left++) for (let i = 0; i < 30; i++) { // a run saved on the older road goes on from any crossroads
@@ -192,7 +197,7 @@
     await step('road: foes who hold a crossroads stand by its signpost as the party walks up, and the fight begins where they stand', guardCheck);
     await step('road: an ambush below Bright finds the ranks mixed up; after a fight the party is back in marching order', mixedCheck);
     await step('road: every region has its own land, which comes in with the ground and never all at once', landsCheck);
-    await step('road: every stretch has a calm way, a shorter one with foes, turnings that come back; no two alike; old saves go on', shapeCheck);
+    await step('road: every layout comes, never twice in a row, foes on every way only from its camp on; a shorter way, turnings that come back; old saves go on', shapeCheck);
     await step('road: the lantern shows the stretch ahead, less in less light, and the map keeps what was seen', sightCheck);
     await step('road: the map shows the land the party is in, and nothing on it moves while it is uncovered', mapLandCheck);
     await step('road: the map is painted ahead, opens at once and holds no way nobody has seen', mapAheadCheck);
