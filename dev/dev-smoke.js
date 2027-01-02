@@ -1488,6 +1488,28 @@
       if (asked.length !== 1 || updating || !$('#modal-root .set-list')) return 'asked ' + asked.length + ', still updating: ' + updating;
       const said = $('#toast').textContent; closeModal(); return /server/.test(said) || 'said: ' + said;
     });
+    await step('settings: Quick fights speeds up a fight and its messages, not the way or a replay', async () => {
+      await toCombat({ enemies: 'servant,servant' }); const s = scene(), base = s.speed, was = settings().quick;
+      const read = () => { msgReset(); showEvent('x'); const e = MSG.events[0].ms; msgLine('y'); const l = MSG.line.ms; msgReset(); showEvent('z', '', { ms: TUNE.ms.refuseHold }); return [e, l, MSG.events[0].ms].map(x => Math.round(x * s.speed)).join(); };
+      try {
+        setSetting('quick', false); const slow = read(); if (pace(s) !== base) return 'off, yet ' + pace(s);
+        $('#modal-root [data-a1="quick"][data-a2="true"]').click(); if (pace(s) !== base * TUNE.ms.quick) return 'on: ' + pace(s) + ' of ' + base;
+        if ($('#modal-root [data-a1="quick"][data-a2="true"]').getAttribute('aria-pressed') !== 'true') return 'the choice is not shown';
+        const T = TUNE.ms, want = [T.eventHold / T.quick, T.lineRead / T.quick, T.quickRead].join();
+        if (slow !== [T.eventHold, T.lineRead, T.refuseHold].join() || read() !== want) return 'messages: ' + slow + ' -> ' + read() + ', not ' + want;
+        if (JSON.parse(localStorage.getItem('hollow-estate-settings')).quick !== true) return 'not kept';
+        RP = /** @type {any} */ ({ paused: false }); const replay = pace(s); RP = null; if (replay !== base) return 'a replay plays at ' + replay;
+        const C = EXP.combat; EXP.combat = null; const way = pace(s), ms = fightRead(3000); EXP.combat = C; return (way === base && ms === 3000) || 'the way goes at ' + way + ', its messages ' + ms;
+      } finally { RP = null; setSetting('quick', !!was); closeModal(); msgReset(); }
+    });
+    await step('settings: with Always run the party runs to the next crossroads without a tap, and stands still there', async () => {
+      const was = settings().run, go = async on => { await toExterior({}); hideGuide(); setSetting('run', on); closeModal();
+        const s = scene(), id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id]; r.type = 'rest'; r.cleared = true;
+        let ran = false; const look = setInterval(() => { if (s.run) ran = true; }, 5); moveToRoom(id);
+        await waitFor(() => !s.busy && EXP.room === id, 20000); clearInterval(look); await waitFor(() => !s.run, 2000); return [ran, EXP.room === id, !!s.run].join(); };
+      try { const off = await go(false), on = await go(true); return (off === 'false,true,false' && on === 'true,true,false') || 'ran, arrived, still running: off ' + off + ', on ' + on;
+      } finally { setSetting('run', !!was); closeModal(); }
+    });
     await step('settings: the version row offers Update only when the server has a newer one', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const w = /** @type {any} */ (window), real = [w.fetch, w.updateAvailable];
       const meta = /** @type {HTMLMetaElement} */ ($('meta[name="game-version"]')), was = meta.content, out = [];

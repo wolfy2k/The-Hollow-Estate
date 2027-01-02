@@ -37,6 +37,7 @@ python3 -m http.server 8000
 - Building in the village: `Enter` takes a house in hand and sets it down, the arrows move it, `Esc` goes back a step.
 - Watching a recorded fight: `Space` pause, `←`/`→` round before / after, `Esc` leave.
 - Tap/click during a walk or animation to hurry it along (a walking party breaks into a run).
+  Settings: Always run does it on every walk, Quick fights plays fights twice as fast.
 - Accessibility: Settings has Text size (scales every screen, including canvas
   nameplates) and Reduced motion; screen readers get the narration, combat log
   and a description of the scene.
@@ -49,7 +50,7 @@ Progress auto-saves to `localStorage` in the browser profile:
 | --- | --- |
 | `hollow-estate-campaign` | the campaign JSON (roster, resources, week, expedition snapshot) |
 | `hollow-estate-campaign-backup` | previous save, kept as a corruption fallback |
-| `hollow-estate-settings` | settings (reduced motion, text size, tutorial, …) |
+| `hollow-estate-settings` | settings (reduced motion, always run, quick combat, text size, tutorial, …) |
 
 Recorded fights and routes (for the Archive) are kept apart, in the browser's IndexedDB `hollow-estate-records`; without them
 the game plays on, only the replays are missing.

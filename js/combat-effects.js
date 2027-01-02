@@ -48,7 +48,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
   burst(u.x,cy(u),34,'200,80,90',170,.9,3.4);}
  // the party reacts — a flinch, a held breath
  if(EXP.combat)EXP.combat.heroes.forEach(x=>{ if(x===u||x.dead)return;
-  x.lean=virtue ? .03 : -.045; setTimeout(()=>{x.lean=0;},900/scene().speed); }); // check-ok: speed-scaled
+  x.lean=virtue ? .03 : -.045; setTimeout(()=>{x.lean=0;},900/(pace(scene())||1)); }); // check-ok: speed-scaled
   if(obj.key==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveBark);});
  updateHUD(); await msgHold(); }
 async function damageUnit(u,amt,opts={}){ if(u.dead)return;

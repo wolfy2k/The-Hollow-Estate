@@ -26,9 +26,22 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- 2027-01-01 · **Čtyři tvary úseku místo jednoho** (`exterior.paths.layouts`, `exterior.paths.bothFrom`, `exterior.paths.small`, `LAYOUTS`). Kampaně 60 týdnů, neopatrný, tři sady seedů, dohromady 178 na variantu, předtím → teď: Krakonoš padl ve 112 → 114, medián týdne 50–52 → 50–52, padlých 3–4 → 3–4, lehkých bojů 33–36 → 32–33 %.
-  Silný (40): 38 → 37 ze 40, týden 43 → 43. Jednotlivé sady skákaly 33 → 19 ze 40 a 26 → 36 ze 48: z jedné sady nic nevyvozuj. Jedna výprava (700 her na políčko, čte cedule): campů od vesnice 4,0 → 3,9, od campu 5 3,5 → 3,2, od campu 10 3,4 → 3,0; zlato 2 470 → 2 472, 2 990 → 2 838, 4 624 → 4 177.
+- 2027-01-01 · **Čtyři tvary úseku místo jednoho** (`exterior.paths.layouts`, `exterior.paths.bothFrom`, `exterior.paths.small`, `LAYOUTS`). Kampaně, předtím → teď: neopatrný (468 na variantu, 60 týdnů) Krakonoš padl v 65 → 62 %, medián týdne 51 → 52, mrtvých na kampaň 3,7 → 4,5 (290 na variantu; v cíli 4–8).
+  Silný (130): 117 → 122. Vyhýbavý (90, 80 týdnů): 13 → 10, Steward týden 32 → 33, Perkmistr 60 → 59: jeho potíž je starší než tahle změna. Jednotlivé sady skákaly 33 → 19 ze 40 a 26 → 36 ze 48: z jedné sady nic nevyvozuj.
+  Jedna výprava (700 her na políčko, čte cedule): campů od vesnice 4,0 → 3,9, od campu 5 3,5 → 3,2, od campu 10 3,4 → 3,0; zlato 2 470 → 2 472, 2 990 → 2 838, 4 624 → 4 177.
   Zkoušeno a nepostaveno: slabší menší skupiny (půl na půl Weak) a dřívější rozcestí výpravu neprodloužily; dvě cesty, které se v půli sejdou (od campu 5 1,7 campu místo 3,3).
+
+### Co ukázalo měření 2027-01-01
+Zahrnuje všechno z dalšího oddílu. Proti tabulkám z 2026-12-30 (stejné seedy, stejní čtyři hráči):
+- **Tempo drží u všech kromě Vyhýbavého.** Steward, Perkmistr a Krakonoš padnou Hráči v týdnu 16, 30 a 49 (dřív 16, 30 a 47), Přizpůsobivému 18, 31 a 57 (19, 33 a 54). Slabší porazí Krakonoše v 8 z 20 kampaní (7). To je v mezích náhody, příjem a výbava také.
+- **Vyhýbat se bojům teď kampaň zničí:** Steward v týdnu 33 místo 21, Perkmistr 63 místo 39, Krakonoš padne ve 2 z 20 kampaní místo 18, výbavu 4 má parta v týdnu 55 místo 33.
+  Která změna to udělala, **není rozebrané**. Podezřelé: klidná cesta má víc přepadů, závalů a pastí (`exterior.events`, `exterior.ambushMix`) a bez bojů chybí XP a zlato. Je to jen 20 kampaní a bot se bojům vyhýbá pořád, rozdíl je ale na náhodu moc velký.
+- **Lehčí začátek:** The Servants’ Wing vyjde v 95 % pokusů (dřív 81 %), Steward v 98 % (84 %), Below the Frost Line v 98 % (87 %).
+- **Konec spíš těžší:** The Wolf Road 66 % (76 %), The Thirteenth Level 87 % (95 %). Before the Storm 62 % (59 %) beze změny.
+- **Krakonoš víc zabíjí:** vyjde stejně (64 %, dřív 67 %), ale vyhladil 24 part na 108 pokusů místo 15 na 110 a mrtvých na pokus je 1,27 místo 0,96.
+- **Mrtvých do Krakonoše** má Hráč i Přizpůsobivý 4 (dřív 2 a 3), tedy na spodní hraně cíle 4–8.
+
+### Změny zahrnuté v měření 2027-01-01
 - 2027-01-01 · **Přepad pod Bright zaskočí partu v přeházeném pořadí, po každém boji se vrací pochodové pořadí** (`exterior.ambushMix`, `Expedition.march`). Klidná cesta se 4 oleji, 1 200 výprav na variantu (tři party, silný a neopatrný hráč, stejné seedy), předtím → teď: přepady ve tmě lehké 24 → 18 %, těsné 8 → 13 %, útěky 4 → 13 %,
   mrtvých na 100 takových přepadů 1,2 → 3,3; za světla beze změny; všech pět campů 41 → 34 %, zlato 2 864 → 2 683. Kampaně (40 na hráče, kopie hry): beze změny v mezích náhody, přepadů ve tmě jsou v nich asi dva. Na kratší cestě přepady skoro nejsou (asi 4 na 100 výprav).
   Nová parta Levelu 1: 7–10 mrtvých na 100 přepadů ve tmě (dřív 0–1), potká ho asi v každé druhé kampani za prvních šest týdnů.
@@ -41,7 +54,6 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
   Výprava o pěti campech (300 her): bojů 6,7 → 4,6, lehkých 57 → 35 %, všech pět campů 77 → 80 %, zlato 5 667 → 5 751. Questy (150 her na quest): Comfortable 83 → 88 %, Fair 50 → 55 % splněných.
   **Příčina nudy nebyla léčba u ohně:** i s `exterior.restHeal` .1 vstupuje parta do dalšího boje s 94 % životů (dnes 96 %) a lehkých bojů je stejně. Boj trval 3,3 kola a vzal 15 % životů, polovina se vyléčila ještě v něm. Silnější rány nepřátel (×1,25) ke kratším výpravám: 51 % lehkých, pět campů 70 %.
   Zkoušeno a nepostaveno: questy o dvě místnosti delší (77 % místo 83 %).
-  **Tabulky níž jsou starší** než tahle změna i než oprava počítání lehkých bojů.
 - 2027-01-01 · **Co potká partu mezi dvěma rozcestími, řídí světlo** (`exterior.events`, `expedition.trapHp`): nálezy, přepady, závaly a nové pasti. Výprava o pěti campech, 300 her na políčko (dvě neopatrné party, jedna silná, doporučený balíček na Cestu), dosavadní hra → nová:
   klidná cesta s 4 oleji: událostí 5,2 → 7,0, všech pět campů 47 % → 41–51 % (dvě měření, v mezích náhody); bez oleje 3,9 → 5,9 a 1 % → 1 %; kratší cesta s 4 oleji 3,2 → 3,0 a 76 % → 79 %. Zlato klidné cesty s olejem ~3 100, bez něj ~2 300.
   Neopatrný hráč, 40 kampaní: Krakonoš padl 26 → 28×, týden 51 → 48, padlých 3 → 3. Samotné závaly (12 % na každé cestě) předtím srazily klidnou cestu se 4 oleji ze 73 % na 47–53 %.
@@ -130,7 +142,7 @@ Hrdina, který víc než polovinu tahů opakoval jednu dovednost, dostal druhý 
 ## Naměřené tabulky
 
 <!-- sim:report:start -->
-Změřeno 2026-12-30, verze `ea567cf`: `npm run sim -- report --seeds=40 --weeks=80`, 120 kampaní.
+Změřeno 2027-01-01, verze `e669323`: `npm run sim -- report --seeds=40 --weeks=80`, 120 kampaní.
 
 ### Kdo hraje
 | Hráč | Kampaní | Jak hraje | Příznaky `campaign` |
@@ -145,76 +157,76 @@ Týden: **medián** (čtvrtiny). `n/N` = kolik kampaní to do konce stihlo, poku
 
 | Týden, kdy nastane | Cíl | Hráč | Přizpůsobivý | Vyhýbavý | Slabší |
 |---|---|---|---|---|---|
-| Steward poražen | 15–20 | **16** (15 až 19) | **19** (17 až 24) | **21** (18 až 24) | **20** (17 až 29) |
-| Perkmistr poražen | 35–40 | **30** (29 až 34) | **33** (28 až 37) · 39/40 | **39** (36 až 45) | **44** (38 až 62) |
-| Krakonoš poražen | 55–60 | **47** (41 až 53) | **54** (46 až 72) · 34/40 | **59** (51 až 71) · 18/20 | **–** (72 až –) · 7/20 |
-| Důl objeven |  | **19** (18 až 22) | **21** (15 až 24) · 39/40 | **29** (28 až 31) | **29** (27 až 34) |
-| Vrchol objeven |  | **32** (30 až 36) | **37** (33 až 44) · 37/40 | **43** (40 až 50) | **55** (47 až –) · 15/20 |
-| První hrdina Level 4 |  | **12** (11 až 13) | **13** (11 až 15) | **17** (16 až 21) | **14** (13 až 16) |
-| První hrdina Level 6 | 45–50 | **29** (26 až 30) | **31** (29 až 35) · 39/40 | **40** (37 až 44) | **39** (36 až 40) |
-| Čtyři hrdinové Level 5 |  | **23** (21 až 25) | **25** (23 až 32) · 39/40 | **34** (32 až 39) | **35** (32 až 38) |
-| Výbava 4 (průměr party) |  | **20** (18 až 22) | **24** (22 až 30) · 39/40 | **33** (30 až 39) | **29** (25 až 36) |
-| Výbava 7 (strop) | kolem Vrcholu | **48** (40 až 56) · 39/40 | **55** (47 až 63) · 35/40 | **61** (57 až 68) · 18/20 | **–** (– až –) · 4/20 |
-| 8 trinketů (plná parta) |  | **19** (15 až 21) | **23** (20 až 27) · 39/40 | **27** (24 až 32) | **26** (21 až 34) |
-| Všech 9 domů |  | **8** (8 až 8) | **8** (8 až 8) | **8** (8 až 8) | **8** (8 až 8) |
-| Vesnice úplně hotová | poslední čtvrtina | **45** (41 až 49) | **51** (46 až 61) · 38/40 | **56** (50 až 61) | **70** (55 až –) · 15/20 |
+| Steward poražen | 15–20 | **16** (15 až 17) | **18** (17 až 20) | **33** (27 až 39) | **17** (16 až 22) |
+| Perkmistr poražen | 35–40 | **30** (27 až 32) | **31** (28 až 36) | **63** (55 až 68) | **42** (36 až 46) |
+| Krakonoš poražen | 55–60 | **49** (43 až 57) · 37/40 | **57** (49 až 76) · 32/40 | **–** (– až –) · 2/20 | **–** (75 až –) · 8/20 |
+| Důl objeven |  | **20** (16 až 22) | **21** (18 až 26) | **48** (42 až 55) | **28** (25 až 33) |
+| Vrchol objeven |  | **34** (31 až 37) | **40** (33 až 49) · 38/40 | **73** (70 až –) · 13/20 | **64** (44 až 71) · 18/20 |
+| První hrdina Level 4 |  | **11** (10 až 12) | **13** (11 až 14) | **22** (20 až 25) | **14** (13 až 15) |
+| První hrdina Level 6 | 45–50 | **26** (25 až 28) | **31** (29 až 33) | **50** (46 až 53) | **32** (30 až 33) |
+| Čtyři hrdinové Level 5 |  | **21** (19 až 24) | **25** (22 až 30) | **41** (37 až 45) | **28** (25 až 32) |
+| Výbava 4 (průměr party) |  | **20** (19 až 22) | **26** (24 až 31) | **55** (49 až 62) | **29** (26 až 37) |
+| Výbava 7 (strop) | kolem Vrcholu | **46** (43 až 59) · 38/40 | **58** (48 až 69) · 35/40 | **–** (– až –) · 1/20 | **–** (78 až –) · 7/20 |
+| 8 trinketů (plná parta) |  | **19** (15 až 22) | **23** (20 až 29) | **41** (37 až 50) | **26** (22 až 30) |
+| Všech 9 domů |  | **8** (8 až 8) | **8** (8 až 8) | **9** (8 až 9) | **8** (8 až 8) |
+| Vesnice úplně hotová | poslední čtvrtina | **44** (40 až 48) | **47** (40 až 56) · 39/40 | **69** (65 až 74) · 19/20 | **61** (53 až 71) · 19/20 |
 
 ### Ztráty a pokladna
 | Medián na kampaň | Hráč | Přizpůsobivý | Vyhýbavý | Slabší |
 |---|---|---|---|---|
-| Mrtví hrdinové do Krakonoše (cíl 4–8) | 2 | 3 | 2 | 7 |
+| Mrtví hrdinové do Krakonoše (cíl 4–8) | 4 | 4 | 2 | 6 |
 | Vyhlazené party za celou dobu | 0 | 0 | 0 | 0 |
-| Zlato v pokladně, když padne Krakonoš | 7 375 | 6 786 | 6 134 | 4 460 |
-| Zlato v pokladně na konci | 94 121 | 52 901 | 66 369 | 2 437 |
+| Zlato v pokladně, když padne Krakonoš | 6 731 | 6 597 | 3 536 | 4 660 |
+| Zlato v pokladně na konci | 77 218 | 21 637 | 3 536 | 3 206 |
 
 ### Zlato po týdnech (Hráč)
 | Týdny | Příjem týdně | Útrata týdně | Mrtvých na 100 výprav | Výprav na Cestu | Trinketů na konci |
 |---|---|---|---|---|---|
-| 1–10 | 2 033 g | 1 639 g | 2 | 79 % | 3 |
-| 11–20 | 2 789 g | 2 865 g | 3 | 43 % | 9 |
-| 21–30 | 3 517 g | 3 363 g | 4 | 41 % | 11 |
-| 31–40 | 3 960 g | 3 757 g | 8 | 48 % | 14 |
-| 41–50 | 4 566 g | 3 356 g | 10 | 69 % | 16 |
-| 51–80 | 5 569 g | 3 120 g | 5 | 94 % | 18 |
+| 1–10 | 2 013 g | 1 692 g | 2 | 76 % | 2 |
+| 11–20 | 3 019 g | 2 946 g | 2 | 42 % | 8 |
+| 21–30 | 3 624 g | 3 690 g | 5 | 46 % | 10 |
+| 31–40 | 3 937 g | 3 645 g | 8 | 49 % | 12 |
+| 41–50 | 4 835 g | 3 591 g | 13 | 69 % | 14 |
+| 51–80 | 5 148 g | 3 269 g | 8 | 94 % | 18 |
 
 ### Questy (Hráč a Přizpůsobivý dohromady)
 | Quest | Pokusů | Úspěch | Vyhlazení | Mrtvých na pokus | Týden (medián) |
 |---|---|---|---|---|---|
-| A Short Foray (`short`, 7 míst.) | 84 | 95 % | 0 | 0.04 | 8 |
-| Relics of the House (`gather`, 8 míst.) | 85 | 94 % | 0 | 0.02 | 12 |
-| The Servants’ Wing (`medium`, 10 míst.) | 97 | 81 % | 0 | 0.04 | 17 |
-| The Deep Winter (`long`, 12 míst.) | 86 | 92 % | 0 | 0.03 | 22 |
-| Dismiss the Steward (`boss`, 9 míst.) | 95 | 84 % | 0 | 0.13 | 18 |
-| The Chained Guest (`captive`, 9 míst.) | 83 | 96 % | 0 | 0.00 | 16 |
-| Below the Frost Line (`adit`, 8 míst.) | 91 | 87 % | 0 | 0.01 | 23 |
-| Saint Barbara’s Silver (`votive`, 9 míst.) | 83 | 95 % | 0 | 0.04 | 24 |
-| The Dead Pumps (`pumps`, 11 míst.) | 88 | 90 % | 0 | 0.02 | 30 |
-| The Thirteenth Level (`level13`, 13 míst.) | 82 | 95 % | 0 | 0.00 | 36 |
-| The Last Shift (`lastshift`, 9 míst.) | 80 | 99 % | 0 | 0.01 | 29 |
-| Stop the Great Wheel (`perkmistr`, 10 míst.) | 89 | 89 % | 2 | 0.31 | 31 |
-| The Pilgrim Steps (`steps`, 8 míst.) | 86 | 90 % | 0 | 0.01 | 36 |
-| The Weather Crosses (`crosses`, 10 míst.) | 79 | 96 % | 0 | 0.03 | 38 |
-| The Wolf Road (`wolfroad`, 11 míst.) | 100 | 76 % | 0 | 0.10 | 43 |
-| Before the Storm (`storm`, 13 míst.) | 123 | 59 % | 0 | 0.07 | 49 |
-| The Hermit’s Cell (`hermit`, 9 míst.) | 79 | 96 % | 0 | 0.04 | 42 |
-| The Lord of the Mountain (`krakonos`, 10 míst.) | 110 | 67 % | 15 | 0.96 | 49 |
-| The Unpaid Toll (`tollgaol`, 5 míst.) | 82 | 98 % | 0 | 0.02 | 4 |
-| Hard Labour (`bridewell`, 5 míst.) | 95 | 83 % | 0 | 0.12 | 19 |
-| The Forgotten Cell (`coldkeep`, 5 míst.) | 87 | 90 % | 1 | 0.08 | 32 |
+| A Short Foray (`short`, 7 míst.) | 80 | 100 % | 0 | 0.00 | 8 |
+| Relics of the House (`gather`, 8 míst.) | 80 | 100 % | 0 | 0.00 | 12 |
+| The Servants’ Wing (`medium`, 10 míst.) | 84 | 95 % | 0 | 0.02 | 15 |
+| The Deep Winter (`long`, 12 míst.) | 88 | 91 % | 0 | 0.05 | 23 |
+| Dismiss the Steward (`boss`, 9 míst.) | 82 | 98 % | 1 | 0.12 | 17 |
+| The Chained Guest (`captive`, 9 míst.) | 80 | 100 % | 0 | 0.00 | 16 |
+| Below the Frost Line (`adit`, 8 míst.) | 82 | 98 % | 0 | 0.02 | 22 |
+| Saint Barbara’s Silver (`votive`, 9 míst.) | 81 | 99 % | 0 | 0.00 | 25 |
+| The Dead Pumps (`pumps`, 11 míst.) | 90 | 89 % | 0 | 0.02 | 30 |
+| The Thirteenth Level (`level13`, 13 míst.) | 91 | 87 % | 0 | 0.04 | 39 |
+| The Last Shift (`lastshift`, 9 míst.) | 84 | 95 % | 0 | 0.01 | 29 |
+| Stop the Great Wheel (`perkmistr`, 10 míst.) | 89 | 90 % | 2 | 0.33 | 30 |
+| The Pilgrim Steps (`steps`, 8 míst.) | 84 | 93 % | 0 | 0.00 | 37 |
+| The Weather Crosses (`crosses`, 10 míst.) | 82 | 95 % | 0 | 0.01 | 39 |
+| The Wolf Road (`wolfroad`, 11 míst.) | 114 | 66 % | 0 | 0.15 | 48 |
+| Before the Storm (`storm`, 13 míst.) | 115 | 62 % | 0 | 0.07 | 52 |
+| The Hermit’s Cell (`hermit`, 9 míst.) | 77 | 100 % | 0 | 0.00 | 43 |
+| The Lord of the Mountain (`krakonos`, 10 míst.) | 108 | 64 % | 24 | 1.27 | 52 |
+| The Unpaid Toll (`tollgaol`, 5 míst.) | 80 | 100 % | 0 | 0.00 | 5 |
+| Hard Labour (`bridewell`, 5 míst.) | 93 | 86 % | 0 | 0.05 | 19 |
+| The Forgotten Cell (`coldkeep`, 5 míst.) | 90 | 89 % | 0 | 0.08 | 32 |
 
 ### Jeden souboj čerstvé party
 Bez trinketů, s taktikou; L = úroveň, g = zbraň a zbroj, s = dovednosti. 80 soubojů na políčko.
 
 | Souboj (výhry / ztráta životů) | L3g3s3 | L4g4s4 | L5g6s6 | L6g7s7 |
 |---|---|---|---|---|
-| Cesta za campem 5 | 100 % / −17% | 100 % / −12% | 100 % / −7% | 100 % / −5% |
-| Cesta za campem 10 | 99 % / −35% | 100 % / −23% | 100 % / −15% | 100 % / −11% |
-| Cesta za campem 15 | 95 % / −53% | 100 % / −31% | 100 % / −16% | 100 % / −14% |
-| Cesta za campem 20 | 60 % / −86% | 81 % / −68% | 100 % / −29% | 100 % / −22% |
-| Cesta za campem 25 | 34 % / −92% | 75 % / −70% | 98 % / −35% | 100 % / −25% |
-| Steward | 100 % / −43% | 100 % / −25% | 100 % / −16% | 100 % / −12% |
-| Perkmistr | 38 % / −97% | 91 % / −83% | 100 % / −44% | 100 % / −27% |
-| Krakonoš | 0 % / −100% | 1 % / −100% | 48 % / −97% | 79 % / −83% |
+| Cesta za campem 5 | 100 % / −15% | 100 % / −11% | 100 % / −7% | 100 % / −4% |
+| Cesta za campem 10 | 100 % / −32% | 100 % / −21% | 100 % / −11% | 100 % / −9% |
+| Cesta za campem 15 | 86 % / −52% | 99 % / −30% | 100 % / −15% | 100 % / −11% |
+| Cesta za campem 20 | 54 % / −83% | 79 % / −63% | 100 % / −26% | 100 % / −17% |
+| Cesta za campem 25 | 26 % / −93% | 54 % / −78% | 100 % / −32% | 100 % / −21% |
+| Steward | 99 % / −40% | 100 % / −24% | 100 % / −16% | 100 % / −13% |
+| Perkmistr | 29 % / −97% | 84 % / −84% | 100 % / −45% | 100 % / −29% |
+| Krakonoš | 0 % / −100% | 1 % / −100% | 51 % / −95% | 73 % / −86% |
 <!-- sim:report:end -->
 
 ## Co s čím hýbe
@@ -234,7 +246,7 @@ Změřeno 2026-12-21/22 při ladění, vždy proti tehdejší verzi hry. Směr p
 | Učení od veteránů (`quests.catchUpXp`) | Celá čtveřice Level 5 o ~5–8 týdnů dřív, první Level 6 beze změny. |
 | Pracoviště (`works`) | Dvojnásobný výnos ~380 g týdně (16 % příjmu), tempo bossů beze změny. Týden doma: méně peněz, zneužít nejde. |
 | Olej na Cestě | 0 → 8 lahví: silná parta (L5 g6) dojde o 1–5 campů dál, nejvíc při startu od vesnice. Slabé partě na hraně sil navíc lahve nepomohou. |
-| Vyhýbání bojům | Příjem i bossové stejně jako při bojování, Level 4 o 3–4 týdny později. Utíkat z každého boje stojí ~30 % výdělku a hodně stresu. |
+| Vyhýbání bojům | **Od 2027-01-01 neplatí, že nic nestojí:** Level 4 o 11 týdnů později než Hráč, Steward o 17, Krakonoš jen ve 2 z 20 kampaní (dřív příjem i bossové stejně jako při bojování). Starší údaj: Utíkat z každého boje stojí ~30 % výdělku a hodně stresu. |
 | Světlice | Pojistka: bez ní umírá na Cestě 3–5× víc hrdinů. Jak často se používá, záleží na opatrnosti hráče (návrat při 50 / 65 / 80 % životů). |
 
 ## Další naměřené údaje
@@ -270,7 +282,8 @@ Krakonoše z týdne 57 na 49, o čtvrtinu míň Perkmistra z 41 na 47 (silnému 
 ## Známá slabá místa
 - **Pozdní zlato:** po Krakonošovi se hromadí, není za co utrácet. Čeká na finální lokaci (příprava velké výpravy) nebo na opakované questy, které neplatí zlatem.
 - **Slovo na ukazatelích Cesty hodnotí jeden souboj**, ne celou výpravu (questy už ano, 2026-12-27).
-- **Bossové padají silnému botovi dřív než cíl:** Perkmistr v týdnu 30 místo 35–40, Krakonoš 47 místo 55–60; opatrnějším botům 33–39 a 54–59, tedy skoro v cíli (2026-12-30). Návrhy: `docs/PLAN-PACE.md`.
+- **Bossové padají silnému botovi dřív než cíl:** Perkmistr v týdnu 30 místo 35–40, Krakonoš 49 místo 55–60; Přizpůsobivému 31 a 57 (2027-01-01). Návrhy: `docs/PLAN-PACE.md`.
+- **Kdo se vyhýbá bojům, hru nedohraje** (2027-01-01): Krakonoš jen ve 2 z 20 kampaní. Příčina není rozebraná: změřit změny Cesty jednu po druhé s `--boards=dodge --home=1`.
 - **První týdny jsou po odměně za camp o něco pomalejší** (výbava party v týdnu 5 ø 0,3–0,4 místo 0,5–0,7), do týdne ~14 se to srovná. Steward tím těžší není: první pokus skončil
   vyhlazením v 11 z 96 kampaní před změnou i po ní.
-- **Slabší hráč měl pozdní hru těžkou:** každý třetí tah náhodný a bez pracovišť porazil Krakonoše do týdne 80 v 9 z 20 kampaní (2026-12-27), po úpravě hrdinů a posílení Krakonoše v 16 z 20 (2026-12-28), teď zase jen v 7 z 20 a ztratí medián 7 hrdinů (2026-12-30). Mezi sadami seedů to hodně kolísá. Ověřit hraním.
+- **Slabší hráč měl pozdní hru těžkou:** každý třetí tah náhodný a bez pracovišť porazil Krakonoše do týdne 80 v 9 z 20 kampaní (2026-12-27), po úpravě hrdinů a posílení Krakonoše v 16 z 20 (2026-12-28), potom zase jen v 7 z 20 s mediánem 7 padlých (2026-12-30) a v 8 z 20 se 6 padlými (2027-01-01). Mezi sadami seedů to hodně kolísá. Ověřit hraním.

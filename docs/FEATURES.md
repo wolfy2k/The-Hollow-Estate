@@ -57,7 +57,7 @@ Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
 - **Regions**: from Camp 3 each stretch has its own foes. RULES 15
 - **On the way** between two crossroads, the more often the darker the lantern: finds, **ambushes** (below Bright they find your ranks mixed up: `ranksMixed` in `combat`), snow slides, **traps** that hurt everybody; the Light panel shows how often. RULES 15 · `roadEvent` in `expedition-paths`, `springTrap` in `expedition-walk`
 - **On the way to a new room** the light decides too: traps (the same one, everybody is hurt) and blocked ways, the more often the darker; hunger and lucky scouting in any light. RULES 19 · `placeEvent` in `expedition-walk`
-- **Light is knowledge**: five bands decide what signposts, doors, maps and foes' shadows tell; walking in the dark costs stress; a will-o'-the-wisp in Pitch Black. The Light panel (L) with **light alerts**. RULES 12 · `expedition-dark` `scene-lantern`
+- **Light is knowledge**: five bands decide what signposts, doors, maps and foes' shadows tell; walking in the dark costs stress; a will-o'-the-wisp in Pitch Black. The Light panel (L): a meter, oil to burn, the light now beside any other level, and **light alerts**. RULES 12 · `expedition-dark` `scene-lantern`
 - **Maps** (M): uncovered by the lantern on the road, floor plans in houses, prisons and the mine, the ridge on the Summit. · `expedition-map` `expedition-map-land` `expedition-map-plan`
 
 ## Places off the road
@@ -75,7 +75,7 @@ Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at the
 - **Narrator**, and the words of an afflicted hero who refuses to act (the other barks are kept but not shown). SUBSYSTEMS "Messages", TEXTS · `data-narration`
 
 ## Screens, comfort, sound
-- **Settings**: `lang` (Language, shown once there is a second one), `text` (Text size), `motion` (Reduced motion, asked once when the system wants it), `tutOff` (First-time guidance), `narration`, sound on/off, `music` and `sfx` levels, Fullscreen,
+- **Settings**: `lang` (Language, shown once there is a second one), `text` (Text size), `motion` (Reduced motion, asked once when the system wants it), `run` (Always run: every walk as if tapped), `quick` (Quick fights: fights and their messages go `ms.quick` times as fast, a message stays at least `ms.quickRead`), `tutOff` (First-time guidance), `narration`, sound on/off, `music` and `sfx` levels, Fullscreen,
   version and **Update**; in the Light panel `lightAlerts`. `vHint`, `motionSet`, `motionAsked`: asked or shown already. · `ui-modal` `ui`
 - **First-time guidance**: one tip at a time, once each (`G.tut`, kept in the campaign), besides the village's first steps. Settings, First-time guidance Off and On again shows them all once more. · `ui-modal` `scene-message`
 - **How to play**: five chapters (Start, Road, Fights, Stress, Light): **change them when a rule changes**. · `ui-modal`
