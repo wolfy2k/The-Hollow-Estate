@@ -32,7 +32,11 @@ haunted pass, heights. They keep the rule above: dark flat shapes, a grey line o
 Tones and the amount of snow are the numbers in the calls of `tree`, `snowy` and `cloud`.
 
 In the game:
-- `landTree(q,names,u,x,y,h,flip)`: one tree on its foot. By the road `extDrawMidForest`, on the Summit `sumShoulderTile` and `sumMistTile`.
+- `landTree(q,names,u,x,y,h,flip,lean)`: one tree on its foot. By the road `extForestFar`, `extForestNear` and `landRow`, on the Summit `sumShoulderTile` and `sumMistTile`.
+- **The near trees of the road lean with the wind** (owner, 2027-01-02: "moving a little"): `treeLean`, the one wind of the scene (`extGust`, `extSway`), so they bow when the
+  signs swing. A few pixels at the top, the foot stays, birches a little more; the gust runs through the wood from left to right. Dead trees of the bog and the graves too
+  (`wind` in `LANDS`). Trees behind the mist, the Summit's and all with reduced motion stand still.
+- So the near trees are drawn live (`extLandTrees`) between two kept pictures: far things and mist (`extDrawLand`), and what stands before the trees with the road (`extLandNear`).
 - `landClouds(ctx,t,camX,horY,a)`: the drifting clouds of clear nights (table `LAND_CLOUDS`). Storms have their own.
 - `landAhead` fetches the picture before all else (`stageAhead`). If it comes late, `landCame` has everything painted again that was painted without it.
 

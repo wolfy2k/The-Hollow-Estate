@@ -112,14 +112,15 @@ function landCairn(sd){ return [120,200,g=>{ landLine(g,[[2,-40],[8,-182]],LAND_
 /* ---- the lands ---- */
 /** rows: how high the two far wooded ridges stand; mist [r,g,b,strength,height]; far, near: what stands behind and before the mist:
  *  p how fast it moves, st px from one to the next, cut share of gaps, a how clear, h height and its spread (x its own for pieces),
- *  y how much lower its foot; pieces of the land's sheet or trees of the land picture. ground: drawn under all. bare: no woods
+ *  y how much lower its foot; pieces of the land's sheet or trees of the land picture (wind: a piece that is a tree too).
+ *  Near trees are drawn live, behind all else that is near: they come first in `near`. ground: drawn under all. bare: no woods
  *  by the road. */
 const LANDS=/** @type {Record<string,any>} */({
  '':{rows:[1,1]},
  woods:{rows:[.9,1],mist:[96,132,170,.22,240],far:[{p:.42,st:58,a:.55,tree:LAND_FIRS,h:[280,100]}],near:[{p:.6,st:132,cut:.16,
   tree:LAND_FIRS,h:[330,125],y:10}]},
  bog:{rows:[.62,.42],mist:[92,134,110,.34,310],far:[{p:.42,st:190,cut:.1,a:.45,of:['d1','d2','d3'],h:[.62,.25]}],
-  near:[{p:.6,st:340,cut:.1,of:['d1','d2','d3'],h:[.85,.3]},{p:.6,st:78,cut:.3,of:['r1','r2'],h:[.8,.4]}],
+  near:[{p:.6,st:340,cut:.1,wind:1,of:['d1','d2','d3'],h:[.85,.3]},{p:.6,st:78,cut:.3,of:['r1','r2'],h:[.8,.4]}],
   art:{d1:landDead(300,3.3,'#0c171d'),d2:landDead(270,8.1,'#0c171d'),d3:landDead(320,21.7,'#0c171d'),r1:landReeds(2,'#0f1b20'),
    r2:landReeds(7,'#0f1b20')}},
  quarry:{rows:[.7,0],bare:true,mist:[104,140,178,.24,150],far:[{p:.3,st:470,of:['w1','w2'],h:[.9,.2]}],
@@ -127,7 +128,7 @@ const LANDS=/** @type {Record<string,any>} */({
   art:{w1:landBenches(640,310,4),w2:landBenches(580,270,31),crane:landCrane,bl:landBlocks}},
  graves:{rows:[.8,.6],mist:[116,136,184,.34,210],far:[{p:.42,st:210,cut:.2,a:.5,tree:LAND_BIRCHES,h:[200,80]},{p:.42,st:1150,x:330,
   of:['chapel'],h:[1,0]}],
-  near:[{p:.6,st:600,x:60,of:['d1','d2'],h:[.9,.2]},{p:.6,st:84,cut:.28,of:['c1','s1','c2','c3','s2'],h:[.75,.5]}],
+  near:[{p:.6,st:600,x:60,wind:1,of:['d1','d2'],h:[.9,.2]},{p:.6,st:84,cut:.28,of:['c1','s1','c2','c3','s2'],h:[.75,.5]}],
   art:{chapel:landChapel,d1:landDead(270,5.9,'#0c1523'),d2:landDead(290,14.3,'#0c1523'),c1:landCross(72,-.1,false),c2:landCross(80,.13,
    true),c3:landCross(64,.03,false),
    s1:landStone(54,.09),s2:landStone(48,-.14)}},
@@ -188,30 +189,37 @@ function* landSheetSteps(id){ const art=LANDS[id]&&LANDS[id].art; if(!art)return
 function landSheet(id){ const S=LAND_SHEETS.get(id); if(S&&S.done)return S; runSteps(landSheetSteps(id)); return LAND_SHEETS.get(id); }
 
 /* ---- on the stage ---- */
-/** One row of things of a land, as far as the land reaches. */
-function landRow(ctx,id,r,camX,l,now,b,k){ const span=landSpan(l,r.p,now); if(!span)return;
+/** One row of things of a land, as far as the land reaches. t: its trees lean with the wind (null: they are painted into a still). */
+function landRow(ctx,id,r,camX,l,now,b,k,t=null){ const span=landSpan(l,r.p,now); if(!span)return;
  const st=r.st*(r.st>400?Math.max(k,.8):k),s=camX*r.p,S=r.of&&landSheet(id),al=ctx.globalAlpha; ctx.globalAlpha=al*(r.a||1);
  for(let i=Math.floor((s-420)/st);i<=Math.ceil((s+VW+420)/st);i++){ const at=i*st+(r.x||0);
   if(at<span[0]||at>=span[1]||extHash(i*3.3+r.st)<(r.cut||0))continue;
-  const x=at-s+(extHash(i*9.7+r.st)-.5)*st*.5,z=(r.h[0]+extHash(i*17.3+r.p)*r.h[1])*k,y=b+(r.y||0)*k;
-  if(r.tree){ landTree(ctx,r.tree,extHash(i*7.3+r.p),x,y,z); continue; }
+  const x=at-s+(extHash(i*9.7+r.st)-.5)*st*.5,z=(r.h[0]+extHash(i*17.3+r.p)*r.h[1])*k,y=b+(r.y||0)*k,lean=t===null?0:treeLean(t,at);
+  if(r.tree){ landTree(ctx,r.tree,extHash(i*7.3+r.p),x,y,z,false,lean); continue; }
   const [sx,sy,w,h]=S.at[r.of[((i%r.of.length)+r.of.length)%r.of.length]],W=w/LAND_PX*z,H=h/LAND_PX*z;
-  ctx.drawImage(S.pic,sx,sy,w,h,x-W/2,y-H+12*z,W,H); }
+  if(!lean){ ctx.drawImage(S.pic,sx,sy,w,h,x-W/2,y-H+12*z,W,H); continue; }
+  ctx.save(); ctx.translate(x,y); ctx.transform(1,0,-lean,1,0,0); ctx.drawImage(S.pic,sx,sy,w,h,-W/2,12*z-H,W,H); ctx.restore(); }
  ctx.globalAlpha=al; }
 /** The mist of a land; near the village that of the glades. */
 const landMist=(id,band)=>LANDS[id].mist||[104,146,192,band===2?.22:band===1?.18:.15,150];
-/** All between the far ridges and the road: the old land as far as it is still in sight, the new one, one mist between far and near. */
-function extDrawLand(ctx,camX,band,l){ const b=landBase(),k=landScale(),u=landShare(l,camX),both=/** @type {[string,boolean,
- number][]} */([[l.was,false,1-u],[l.id,true,u]]);
- const each=f=>{ for(const [id,now,v] of both)if(now||l.was!==l.id)f(LANDS[id],id,now,v); };
+/** f(land, its id, is it the new one, how much of it is here) for the old land as far as it is still in sight, then for the new one. */
+function landEach(l,u,f){ if(l.was!==l.id)f(LANDS[l.was],l.was,false,1-u); f(LANDS[l.id],l.id,true,u); }
+/** Behind the near trees: what stands far off, and the one mist before it. */
+function extDrawLand(ctx,camX,band,l){ const b=landBase(),k=landScale(),u=landShare(l,camX),each=f=>landEach(l,u,f);
  each((A,id,now,v)=>{ const span=landSpan(l,.42,now); if(A.ground&&span)A.ground(ctx,camX,span,v,b,k); });
  each((A,id,now)=>{ if(!id)extForestFar(ctx,camX,landSpan(l,.42,now)); else for(const r of A.far)landRow(ctx,id,r,camX,l,now,b,k); });
  const m=landMist(l.was,band),n=landMist(l.id,band),c=m.map((v,i)=>v+(n[i]-v)*u),h=c[4]*(l.id||l.was?k:1),col=c.slice(0,
   3).map(Math.round).join();
  const q=ctx.createLinearGradient(0,b-h,0,b+12); q.addColorStop(0,`rgba(${col},0)`); q.addColorStop(.6,`rgba(${col},${c[3].toFixed(3)})`);
  q.addColorStop(1,'rgba(12,22,36,0)'); ctx.fillStyle=q; ctx.fillRect(-VW,b-h,VW*3,h+12);
- each((A,id,now)=>{ if(!id)extForestNear(ctx,camX,band,landSpan(l,.6,now)); else for(const r of A.near)landRow(ctx,id,r,camX,l,now,b,k);
-  });
+}
+/** The near trees, drawn in every frame: they lean with the wind. */
+function extLandTrees(ctx,t,camX,band,l){ const b=landBase(),k=landScale(); landEach(l,0,(A,id,now)=>{
+ if(!id)extForestNear(ctx,t,camX,band,landSpan(l,.6,now));
+ else for(const r of A.near)if(r.tree||r.wind)landRow(ctx,id,r,camX,l,now,b,k,t); }); }
+/** Before the near trees: rocks, graves, reeds, the haze of the glades. */
+function extLandNear(ctx,camX,band,l){ const b=landBase(),k=landScale(),u=landShare(l,camX);
+ landEach(l,u,(A,id,now)=>{ if(id)for(const r of A.near)if(!r.tree&&!r.wind)landRow(ctx,id,r,camX,l,now,b,k); });
  if(!l.id||!l.was)extForestHaze(ctx,band,!l.id?u:1-u); }
 /** How high the far ridges stand now. */
 function landRidges(l,camX){ const u=landShare(l,camX),a=LANDS[l.was].rows,c=LANDS[l.id].rows; return [0,1].map(i=>a[i]+(c[i]-a[i])*u); }

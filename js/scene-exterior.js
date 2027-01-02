@@ -52,17 +52,20 @@ function extSceneLights(s){
  return out;
 }
 /* Main Kingdom Two Crowns horizontal background pass (called from drawBG when isExterior()). While the party stands, all that does
-   not move is kept in three stills (bgLayers), and only the live lights between them are drawn. */
+   not move is kept in stills (bgLayers), and only the live lights and the near trees in the wind are drawn between them. What lies
+   behind the trees is darkened at the edges together with them (open, dark). */
 function drawExteriorBG(ctx,t,dt){
  const s=scene(),camX=s.camX||0,horY=extHorY(),band=extBand(EXP&&EXP.depth),land=extLand(s);
  const camp=extCampAmount(s),my=bgBleed(s).y;
  const B=bgLayers(ctx,'road',extRoadKey(s,camX,band,camp)+land.id+land.was+land.cam,.28,camp.amt>.01?g=>extCampWash(g,s,camp):null,true);
- B.layer('sky',-my,FLOOR+24+my,g=>extDrawSky(g,camX,band,horY),()=>extSkyLive(ctx,t,camX,band,horY),Math.round(horY)+24);
- const M=extMountainAt(camX,band),pk=Math.min(M.mTop,M.jTop)-2; B.layer('peaks',pk,FLOOR-pk+18,g=>extDrawMountains(g,camX,band));
- extDrawBeam(ctx,t,camX,band,B.dim);
+ const foot=FLOOR+24; B.open('sky',-my,foot+my,g=>extDrawSky(g,camX,band,horY),()=>extSkyLive(ctx,t,camX,band,horY));
+ const M=extMountainAt(camX,band),pk=Math.min(M.mTop,M.jTop)-2; B.open('peaks',pk,FLOOR-pk+18,g=>extDrawMountains(g,camX,band));
+ extDrawBeam(ctx,t,camX,band);
  const top=Math.max(L.stageTop-24,Math.round(Math.min(horY-150,FLOOR-340)));
- B.layer('land',top,VH+my-top,[g=>{ extDrawRidgesAndShafts(g,camX,band,horY,land); extDrawLand(g,camX,band,land); },
-  g=>extDrawRoadside(g,s,camX),g=>{ extDrawRoad(g,s,camX); extDrawWater(g,camX,band); }]);
+ B.open('land',top,foot-top,g=>{ extDrawRidgesAndShafts(g,camX,band,horY,land); extDrawLand(g,camX,band,land); },
+  ()=>extLandTrees(ctx,t,camX,band,land)); if(B.rest)extRoadPool(ctx); B.dark(-my,foot);
+ B.layer('near',top,VH+my-top,[g=>extLandNear(g,camX,band,land),g=>extDrawRoadside(g,s,camX),
+  g=>{ extDrawRoad(g,s,camX); extDrawWater(g,camX,band); }]);
  extStreamLive(ctx,t,s,camX,extMoonAt(camX,horY),extSceneLights(s),B.dim);
  B.layer('shore',FLOOR+2,152,g=>extDrawShore(g,camX,band));
  B.wash(); extCampAtmosphere(ctx,t,s,dt,camp,B.dim); B.veil();

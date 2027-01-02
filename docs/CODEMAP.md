@@ -115,15 +115,15 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-fx-aura.js (156) Combat effects as sources of light: a flying flask or orb and a landed spell light the wall, the floor and the figures round them (fxLights, fxSpot), what an element does to whoever it …
 - js/scene-passes.js (274) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (252) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal exterior renderer: distinct depth-band winter skies, prominent grounded the mountain chain, organic conifer skylines, …
-- js/scene-land.js (32) The trees and clouds of the road and the Summit: one picture, assets/land.webp, made by dev/land_art.py (docs/LAND-ART.md).
+- js/scene-land.js (33) The trees and clouds of the road and the Summit: one picture, assets/land.webp, made by dev/land_art.py (docs/LAND-ART.md).
 - js/scene-ink.js (35) The camp and the finds in ink: pictures painted in the heroes' own hand (assets/ink-<group>.webp, made by dev/make_ink_props.py, docs/ART-PROMPTS.md).
 - js/scene-exterior-trees.js (116) Pre-baked conifer skyline ridges and roadside walls.
-- js/scene-exterior-lands.js (218) The nine lands of the Mountain Road (TUNE.exterior.regions): what stands between the far ridges and the road, from Camp 3 on.
-- js/scene-exterior-sky.js (194) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
-- js/scene-exterior-road.js (289) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks, undulating rocky snow-cornice shoreline, and mirror-water stream reflections.
-- js/scene-exterior.js (161) Kingdom Two Crowns-inspired horizontal winter side-scroller for "The Mountain Road": distinct depth-band skies (dusk / live aurora / blizzard), prominent main peak & sweeping beacon, …
+- js/scene-exterior-lands.js (226) The nine lands of the Mountain Road (TUNE.exterior.regions): what stands between the far ridges and the road, from Camp 3 on.
+- js/scene-exterior-sky.js (196) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
+- js/scene-exterior-road.js (297) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks, undulating rocky snow-cornice shoreline, and mirror-water stream reflections.
+- js/scene-exterior.js (164) Kingdom Two Crowns-inspired horizontal winter side-scroller for "The Mountain Road": distinct depth-band skies (dusk / live aurora / blizzard), prominent main peak & sweeping beacon, …
 - js/scene-bg.js (32) Canvas background entry point (road or estate room) and the light on the floor under the party.
-- js/scene-bg-fx.js (81) Canvas atmosphere: edge vignette and drifting snow.
+- js/scene-bg-fx.js (84) Canvas atmosphere: edge vignette and drifting snow.
 - js/scene-sprites.js (241) Canvas sprites: drawSprite (a figure from the press, scene-press.js, or its 2D bake), ground shadow and death dissolve.
 - js/scene-poses.js (96) Which pose a rigged hero stands in: breathing part by part (idle), flinching from a blow (hit), striking (strike), taking in a won fight (win, spent) and running from one (partyFlees), …
 - js/scene-footwork.js (58) A hero's feet in a fight: whoever goes somewhere goes there on his legs, never as a standing figure pushed over the floor.
@@ -157,7 +157,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln, woodcutter's stack and hunter's high seat.
 - js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
 - js/scene-exterior-shrines.js (221) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
-- js/scene-exterior-life.js (81) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and interior dust/fog.
+- js/scene-exterior-life.js (84) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and interior dust/fog.
 - js/scene-exterior-camp.js (305) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own clearing, patched shelter tents, stacked expedition gear, a harnessed draft horse hitched …
 - js/scene-camp-gather.js (117) The party comes to a camp fire and leaves it again.
 - js/scene-errand.js (79) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the current layout and a progress value.
@@ -234,4 +234,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (999) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:116 · Over the map: plan tray, first steps:159 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):168 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:218 · Pages in modals:240 · Supplies page: storehouse list, curios beside the heirloom broker:337 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:366 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:911 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:921 · A recorded fight on the page of its week (js/replay-mini.js):961 · The way of an expedition on the page of its week (js/village-archive-way.js):980
 
-Total JS: 30004 lines in 196 files.
+Total JS: 30032 lines in 196 files.

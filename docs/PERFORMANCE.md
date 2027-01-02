@@ -57,7 +57,8 @@ pictures, a flame is one picture stretched and leant over (the camp fire: one of
 | a page of the village (`modal` with `data-vh`) | nothing to do: drawn again while open it is patched (`domPatch`), so keep no state in its elements that the HTML does not say | `ui-modal.js` |
 
 **The key of a still** must hold everything its picture depends on (numbers rounded to what the eye can tell). Too little: it shows something stale.
-Too much, e.g. the time: it is painted in every frame and gains nothing. What flickers, falls or sways is drawn live on top (`live`).
+Too much, e.g. the time: it is painted in every frame and gains nothing. What flickers, falls or sways is drawn live on top (`live`); if it also hides
+what is behind it (the trees in the wind), the layers behind are `open` and darkened with it in one go (`dark`).
 No `sceneLight` and no tap area inside a still's `draw`: it does not run every frame.
 
 **When the party stops** nothing is kept at once. `bgLayers(...,slow)` waits a third of a second (`BG_WAIT`), then paints one piece of the backdrop every `BG_PACE`
