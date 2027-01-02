@@ -142,6 +142,8 @@ const TUNE={
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
   roundBanner:450, win:2300, winSpoils:800, // the party takes in a won fight; its spoils are told as the weapons go up
   turnEnd:240,
+  quick:2, // Quick fights (Settings): a fight and its messages go this many times as fast,
+  quickRead:1200, // but a message stays at least this long
   fleeRun:1350, fleeDark:420, fleeBreath:1300, fleeFail:950, // a flight: the run, the dark after it, a breath; one that fails is only told
   freed:{back:480,gate:750,slow:1.9,read:5200,rest:900}, // a rescue: he steps back, the gate swings, he comes slower than a march (times),
   // his name is read, a breath before the summary
@@ -255,6 +257,10 @@ const TUNE={
   // THE STRETCH between two camps (owner 2026-12-25, js/expedition-paths.js): a long calm way (campGap minus one stops) without foes on a
   // signpost, a short way with one fight, places to cross between them, and turnings: one stop off a way, one more leg of light
   paths:{
+   // how often each layout (LAYOUTS) is laid, never the same twice in a row (owner 2027-01-01): two = a calm way and one with foes that
+   // cross, late = they part after two stops, three = three ways, both = foes on every way, only from the stretch behind Camp bothFrom on
+   layouts:{two:.35,late:.3,three:.27,both:.08}, bothFrom:3,
+   small:[.3,.7],           // Weak / Foes: the smaller group where there is a choice of two (three, both)
    alternate:.75,           // chance that a calm stop is not the same kind (curio / quiet track) as the one before it
    cross:.6,                // chance of each possible place to change from one way to the other (always at least one)
    threat:[.1,.5,.4],       // Weak / Foes / Hard: the one fight of the short way (2027-01-01: was two Weak ones as a rule)

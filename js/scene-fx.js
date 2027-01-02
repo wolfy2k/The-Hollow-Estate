@@ -65,7 +65,9 @@ window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().
    doorOff:s.doorOff,pan:tr.pan||0}:null;}};
 /** How fast the game's time runs: a replay can stand still, and so can the whole game (the note window of the dev menu). */
 let stageHeld=false;
-const pace=s=>stageHeld||RP&&RP.paused?0:s.speed;
+const pace=s=>stageHeld||RP&&RP.paused?0:s.speed*(quickFight()?TUNE.ms.quick:1);
+/** Quick fights (Settings) is at work: in a fight of one's own; a recorded one has its own speed (REPLAY_SPEEDS). */
+const quickFight=()=>!RP&&!!(EXP&&EXP.combat)&&!!settings().quick;
 /* What waits here (gsleep, tween, msgHold) belongs to what is on stage now: when a replay is closed or jumps (another RP) or the
    player leaves for the title (stageCut), the old flow never goes on. */
 let stageNo={};

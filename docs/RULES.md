@@ -363,11 +363,18 @@ It does not know training, trinkets, quirks, the classes or the two additions to
 ## 15. The Mountain Road
 **One endless road, forward only.** Its measure is camps, not crossroads: Camp n is how hard and how rich the road is there.
 
-**A stretch** lies between two camps and is laid out at once (`layStretch`): `exterior.campGap` crossroads long (rolled for each stretch), so 4 to 6 stops and the camp.
-- **The calm way** never has a fight on a signpost: finds and quiet tracks, mostly in turn (`exterior.paths.alternate`).
-- **The short way** has one fight and far fewer stops (`FOES_AT`); how big: `exterior.paths.threat`, seldom Weak.
-- **Crossings** lead from one to the other (each possible one with `exterior.paths.cross`, at least one; `crossWays`).
-- **Turnings**: none, one or two (`exterior.paths.turnings`), at most one on each way (on the short way behind the foes, before the camp): one crossroads more, for a stash or a lean-to (`exterior.paths.leanTo`), then back on the same way (`addTurnings`).
+**A stretch** lies between two camps and is laid out at once (`layStretch`): `exterior.campGap` crossroads long (rolled for each stretch), so 4 to 6 stops and the camp. It has one of four layouts (`LAYOUTS`; how often: `exterior.paths.layouts`), never the same twice in a row on one trip (`layoutFor`):
+
+| Layout | The long way | Shorter ways |
+|---|---|---|
+| **two** | no fight | one fight (`exterior.paths.threat`, seldom Weak; where: `FOES_AT`). **Crossings** lead from one way to the other (each possible one with `exterior.paths.cross`, at least one; `crossWays`) |
+| **late** | no fight | the same one fight, but all walk the first two stops together (one, where the long way has only 4) |
+| **three** | no fight | a smaller group (`exterior.paths.small`) with one stop behind it, or ⚔⚔⚔ and straight to the camp |
+| **both**, only from the stretch behind Camp `exterior.paths.bothFrom` on | a smaller group (`exterior.paths.small`) | ⚔⚔⚔ |
+
+- The long way is otherwise finds and quiet tracks, mostly in turn (`exterior.paths.alternate`). No way has more than one fight on a signpost.
+- The game never names a layout; the map and the signposts show it.
+- **Turnings**: none, one or two (`exterior.paths.turnings`), at most one on each way (on the short way behind the foes, before the camp; on the middle one of three none): one crossroads more, for a stash or a lean-to (`exterior.paths.leanTo`), then back on the same way (`addTurnings`).
 
 **Boards** say what stands there: ⚔ to ⚔⚔⚔ foes, a find, a person, a quiet track, a camp. How much is readable depends on light (chapter 12): from Bright up the Fit word for *your* party as it is now and the gold stand beside the swords, in Dim light only Weak foes, Foes or Hard foes. Swords are the size of the group: foes more or fewer (`exterior.threat.foesAdj`), their HP (`exterior.threat.hp`; `threatHpMul`), extra purses (`exterior.threat.bonusLoot`),
 and for ⚔⚔⚔ `exterior.paths.hardHeirlooms` sure rolls for heirlooms (1 or 2 pieces each).
@@ -392,10 +399,10 @@ foes' HP × (`exterior.scale.hpBase` + `exterior.scale.hpPerCamp` × e), damage 
 **Who lives there** (`extComposition`): size and pool by camp from `exterior.comp`, never fewer than `exterior.foeMin` or more than `exterior.foeMax`. From Camp 3 on `exterior.regionShare` of them come from the region (`exterior.regions`): woods 3, bog 6, quarries 9, graves 12, wolf ridge 15, dead water 17, giants' steps 19, haunted pass 21, the heights 23.
 A heavy group (a revenant, about one time in three a knight, and two others) comes with the chance in the row, × the region's `heavy`, never on a ⚔ board. Nothing announces a region.
 
-**Code:** `layStretch` `crossWays` `addTurnings` `roadEvent` `ranksMixed` `springTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
+**Code:** `layStretch` `layoutFor` `LAYOUTS` `crossWays` `addTurnings` `roadEvent` `ranksMixed` `springTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 
 ## 16. People and the wager
-**People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the calm way, at a turning, or on the short way before or behind the foes (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices, and what the old messenger pays, grow with the road's gold and are rounded to 5 (`peoplePrice`).
+**People** stand on the road from Camp 1 on (`people.from`), at most one a stretch with `people.chance`: on the long way, at a turning, or on the short way before or behind the foes (weights `people.where`; `placePerson`). Nobody is met twice on one trip. Walking on costs nothing. Prices, and what the old messenger pays, grow with the road's gold and are rounded to 5 (`peoplePrice`).
 The second column is always offered; the third only when you can pay nothing of the second.
 
 | Who | You give → you get | If you cannot |

@@ -64,7 +64,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    t.lean=dodged?(PORTRAIT?.07:-dir*.08):0;
    if(dodged)burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
    floater(t.x,fy(t,50),dodged?Tx('DODGED'):Tx('MISS'),'#bfe3ff',dodged?32:28); SFX.miss(panAt(t.x));
-   setTimeout(()=>{t.lean=0;},380/scene().speed); // check-ok: speed-scaled
+   setTimeout(()=>{t.lean=0;},380/(pace(scene())||1)); // check-ok: speed-scaled
    clog(Tx('{who}’s {skill} misses {target}.',{...unitT(actor),skill:skill.n,target:esc(t.name)}));
    updateHUD(); await gsleep(500); return; }
   const critChance=skill.crit+ast.crit;

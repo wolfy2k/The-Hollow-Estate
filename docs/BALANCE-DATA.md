@@ -30,6 +30,11 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
   Zlomilo se to v `2325118` (společný balíček na 16 věcí; do té doby bot bral až 8 olejů): návratů kvůli stresu 18 → 64 %, zlato za výpravu na Cestu v týdnech 1–30 2 147 → 1 366 g. Předchozí i pozdější změny na tom mají malý podíl. Kampaně 80 týdnů:
   Vyhýbavý (2 × 20, dvě sady seedů), předtím → teď: Steward 31–32 → 22–23, Perkmistr 59–61 → 39–42, Krakonoš padl ve 4 ze 40 a 2 z 20 → 34 ze 40. Hráč (40): Krakonoš 37 → 38 ze 40, týden 49 → 47, Steward 16 → 17, Perkmistr 30 → 29; zlato za výpravu na Cestu v týdnech 1–30 o 9 % níž.
   Zkoušeno a nepostaveno (Vyhýbavý): 6 olejů a po 3 obvazech a protijedech: Krakonoš 20 ze 40; bez zavalených cest 6 z 20; balíček na 24 věcí 12 z 20, k tomu bez zavalených cest 17 z 20; 8 olejů bez zavalených cest 19 z 20 (Steward 19, Perkmistr 36); bez pastí a přeházeného pořadí 3 z 20.
+  Na Cestě se čtyřmi tvary úseku znovu (2027-01-02, 40 kampaní na políčko, 4 oleje → 8): Vyhýbavý Krakonoš 6 → 30, Steward 31 → 23, Perkmistr 60 → 42; Hráč Krakonoš 39 → 40, týden 50 → 49.
+- 2027-01-01 · **Čtyři tvary úseku místo jednoho** (`exterior.paths.layouts`, `exterior.paths.bothFrom`, `exterior.paths.small`, `LAYOUTS`). Kampaně, předtím → teď: neopatrný (468 na variantu, 60 týdnů) Krakonoš padl v 65 → 62 %, medián týdne 51 → 52, mrtvých na kampaň 3,7 → 4,5 (290 na variantu; v cíli 4–8).
+  Silný (130): 117 → 122. Vyhýbavý (90, 80 týdnů): 13 → 10, Steward týden 32 → 33, Perkmistr 60 → 59: jeho potíž je starší než tahle změna. Jednotlivé sady skákaly 33 → 19 ze 40 a 26 → 36 ze 48: z jedné sady nic nevyvozuj.
+  Jedna výprava (700 her na políčko, čte cedule): campů od vesnice 4,0 → 3,9, od campu 5 3,5 → 3,2, od campu 10 3,4 → 3,0; zlato 2 470 → 2 472, 2 990 → 2 838, 4 624 → 4 177.
+  Zkoušeno a nepostaveno: slabší menší skupiny (půl na půl Weak) a dřívější rozcestí výpravu neprodloužily; dvě cesty, které se v půli sejdou (od campu 5 1,7 campu místo 3,3).
 
 ### Co ukázalo měření 2027-01-01
 Zahrnuje všechno z dalšího oddílu. Proti tabulkám z 2026-12-30 (stejné seedy, stejní čtyři hráči):

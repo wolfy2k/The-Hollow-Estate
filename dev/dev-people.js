@@ -14,7 +14,7 @@
       if (c >= T.from) { all++; met += ps.length; }
       for (const r of ps) {
         seen[r.who] = (seen[r.who] || 0) + 1; const foes = stopsAhead(r.id, m).some(x => x.type === 'battle');
-        spots[r.turning ? 'turning' : r.y === LANE.calm ? 'calm' : 'foes']++;
+        spots[r.turning ? 'turning' : r.y <= LANE.mid ? 'calm' : 'foes']++;
         if (r.turning && !/Somebody/.test(extSignFull(r).lbl)) return 'a turning tells who waits there';
         if (['gambler', 'soldier'].includes(r.who) && !foes) return r.who + ' where no foes are left';
         if (r.who === 'gambler' && (c < TUNE.wager.from || !r.wager)) return 'a gambler without a wager, or too early';
