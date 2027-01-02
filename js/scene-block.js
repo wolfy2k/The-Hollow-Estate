@@ -52,9 +52,9 @@ function blockStroke(i,tool){ const s=scene(),p=blockSpot(),x=p.x-p.w*.34;
  shake(tool?1.1:.7); if(reducedMotion())return;
  for(let n=0;n<7;n++)s.particles.push({k:'dust',x:x+FR(-14,14),y:p.y-FR(14,50),vx:FR(-210,-60),vy:FR(-190,-80),life:FR(.45,.8),max:.8,
   col:BLOCK_ART[blockKind()].dust,size:FR(2,4.6),grav:420}); }
-/** The choice at a blocked way: the shovel, or bare hands and what they cost. */
+/** The choice at a blocked way: bare hands and what they cost, or the shovel. As at a find: hands left, the tool right. */
 function blockCards(){ const n=EXP.prov.shovel||0,P=blockPrice();
- return actCard({art:'shovel',main:n>0,act:'clearBlock',a1:'true',n,disabled:n<=0,label:Tx('Use a shovel'),
-   sub:n>0?Tx('costs nothing else'):Tx('none in the pack')})
-  +actCard({art:'hand',main:n<=0,act:'clearBlock',a1:'false',label:Tx('Dig by hand'),
-   sub:`${Tx('All: −{pct}% HP, +{n} stress',P)}${P.light?` · ${Tx('−{light} light',P)}`:''}`}); }
+ return actCard({art:'hand',main:n<=0,act:'clearBlock',a1:'false',label:Tx('Dig by hand'),
+   sub:`${Tx('All: −{pct}% HP, +{n} stress',P)}${P.light?` · ${Tx('−{light} light',P)}`:''}`})
+  +actCard({art:'shovel',main:n>0,act:'clearBlock',a1:'true',n,disabled:n<=0,label:Tx('Use a shovel'),
+   sub:n>0?Tx('costs nothing else'):Tx('none in the pack')}); }

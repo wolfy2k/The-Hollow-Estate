@@ -150,7 +150,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-props-summit.js (349) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs under the snow, the surveyor's iron box, the hay rack, the wayside …
 - js/scene-exterior-people.js (19) The people of the road as they stand by the signpost: one painted picture each (assets/p-<id>.webp), swaying over planted feet as the foes do (idlePose), with the light they carry.
 - js/scene-signpost-ink.js (66) The signposts in ink, laid from their painted parts (made by dev/make_ink_sign.py): the road's oak one, bare (assets/ink-sign.webp), and the Summit's, grey and under snow …
-- js/scene-exterior-props.js (340) Central weathered wooden crossroads signpost with adaptive boards & scrolled iron lantern, plus the outdoor props.
+- js/scene-exterior-props.js (343) Central weathered wooden crossroads signpost with adaptive boards & scrolled iron lantern, plus the outdoor props.
 - js/scene-exterior-coach.js (186) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
 - js/scene-camp-art.js (213) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body are baked once into offscreen 2x sprites (heavy ink contours, wood grain, iron …
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln, woodcutter's stack and hunter's high seat.
@@ -231,4 +231,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (998) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:115 · Over the map: plan tray, first steps:158 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):167 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:217 · Pages in modals:239 · Supplies page: storehouse list, curios beside the heirloom broker:336 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:365 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:910 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:920 · A recorded fight on the page of its week (js/replay-mini.js):960 · The way of an expedition on the page of its week (js/village-archive-way.js):979
 
-Total JS: 29607 lines in 193 files.
+Total JS: 29610 lines in 193 files.
