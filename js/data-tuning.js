@@ -115,7 +115,7 @@ const TUNE={
   // shovel; by hand all of them dig, and every hero
   // loses `hp` of max HP and takes `stress`, and the lantern loses `light`. fall, dig: ms it takes to come
   // down and ms of one stroke (4 with a shovel, 8 by hand)
-  blocked:{hp:.08, stress:6, light:15, fall:900, dig:430},
+  blocked:{hp:.08, stress:6, light:15, fall:1400, dig:430},
   // XP on return: each battle won this run adds xpPerWin x its lesson (fightLesson: an easy fight for the party teaches little),
   // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only);
   // the first win over a location boss (its seal) adds xpBoss more

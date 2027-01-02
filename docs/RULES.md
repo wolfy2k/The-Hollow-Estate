@@ -498,7 +498,7 @@ You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 
 On the way to a room you have been in only hunger can come (`expedition.hungerBack`).
 
-**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; by the light (on the road chapter 15; about two on a calm trip of five camps, one on the short ways). In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`); on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
+**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; by the light (on the road chapter 15; about two on a calm trip of five camps, one on the short ways). In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`): a moment of dust and grit, then stone by stone from above; on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
 - **Use a shovel**: one is used up, nothing else is lost. A tap on the heap does the same; without a shovel a tap does nothing, so nobody pays by mistake.
 - **Dig by hand**: every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light (a dead one has none to lose). The card says the price first.
 
