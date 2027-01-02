@@ -44,10 +44,10 @@ function extSkyLive(ctx,t,camX,band,horY){
   }
   ctx.restore();
  }
- if(band!==2){ landClouds(ctx,t,camX,horY); return; }
+ const go=scene().wind?scene().wind.go:0; if(band!==2){ landClouds(ctx,-go,camX,horY); return; }
  for(let i=0;i<7;i++){ // the storm
   const cw=260+i*62,ch=26+i*5,span=VW+cw*2,spd=16+i*1.8;
-  const cx=extWrap(i*310-camX*(.028+i*.005)-(rm?0:t*spd),span)-cw;
+  const cx=extWrap(i*310-camX*(.028+i*.005)+(rm?0:go*spd),span)-cw;
   const cy=L.stageTop+(horY-L.stageTop)*(.12+i*.11);
   softGlow(ctx,RAMP_STORM,cx,cy,cw*.56,ch,.16);
  }

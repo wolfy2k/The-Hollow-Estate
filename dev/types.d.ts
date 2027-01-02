@@ -18,6 +18,9 @@ interface CampMan { u: number; v: number; stage: number; near: number; turned: b
 interface Scene {
   /** the land of the road the party is in, the one it comes from, the camera where the new one began (extLand) */
   land?: { id: string, was: string, cam: number };
+  /** the wind of the road: v how strong and where to (-1 to the left, 1 to the right, 1.6 a storm), go how far it has blown,
+   *  snow how thick it snows 0..1 (windTick) */
+  wind?: { v: number, go: number, snow: number };
   /** a signpost board / door chosen with ↑/↓ (Enter marches there) */
   kbDoor?: boolean;
   // --- camera / framing

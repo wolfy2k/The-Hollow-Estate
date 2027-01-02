@@ -12,7 +12,7 @@ function extPropKiln(ctx,t,x,y){
  for(const [vx,vy] of EXT_KILN_VENTS)softGlow(ctx,'0:255,150,60:1 1:255,90,30:0',x+vx,y+vy,9,9,.75*fl);
  ctx.restore();
  if(!rm)for(let i=0;i<7;i++){ const ph=(t*.14+i/7)%1,r=10+ph*30;                 // soft smoke drifting off the crown
-  const px=x+4+ph*40+Math.sin(t*.7+i)*6,py=y-84-ph*96;
+  const px=x+4+ph*46*windNow()+Math.sin(t*.7+i)*6,py=y-84-ph*96;
   softGlow(ctx,'0:150,160,176:1 1:150,160,176:0',px,py,r,r,.22*Math.min(1,ph*5)*(1-ph)); }
  extSnowBase(ctx,x,y,104,12);
 }

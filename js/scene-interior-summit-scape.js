@@ -31,7 +31,9 @@ function sumFadeFoot(q,w,H,f){ q.globalCompositeOperation='destination-in';
  intFade(q,0,0,w,H,0,H*f,0,H,[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]); q.globalCompositeOperation='source-over'; }
 /** Lay a tile across the screen, scrolled by par of camX, its top at y (h: how tall, if not as it was painted). */
 function sumScroll(ctx,c,camX,par,y,px=1,h=c.height/px){ const w=c.width/px,o=extWrap(camX*par,w);
- for(let x=-o;x<VW;x+=w)ctx.drawImage(c,x,y,w,h); }
+ // the copies meet on the edge of a screen pixel: in the middle of one, each covers a part of it and a line shows through
+ const T=ctx.getTransform(),at=x=>T.a>0?(Math.round(T.a*x+T.e)-T.e)/T.a:x;
+ for(let x=-o;x<VW;x+=w){ const l=at(x); ctx.drawImage(c,l,y,at(x+w)-l,h); } }
 /** A jagged skyline that wraps over a tile w wide: the highest of its peaks [cx,height,halfWidth] at x, with notches. */
 function sumRidgeY(x,peaks,w,base,jag,seed){ let y=0;
  for(const [cx,hh,hw] of peaks)for(const o of [-w,0,w]){ const d=Math.abs(x-cx-o)/hw; if(d<1)y=Math.max(y,hh*(1-d)*(1-d*.3)); }

@@ -74,10 +74,10 @@ function bgKept(name){ const R=BG_READY[name]; return !!R&&R.done>=R.n; }
 function stageKey(){ return [VW,VH,FLOOR,EFLOOR,L.stageTop,L.stageBot,L.walk,L.spacing,L.doorFloor,PORTRAIT?1:0,SHORT?1:0].join(); }
 /** How much of the snow the phone has time for, 0..1: thinner and thinner from 24 to 36 ms a frame, so it never stops at a stroke. */
 function snowShare(s){ return clamp((36-(s.frameMs||16))/12,0,1); }
-/* Spawn drifting snow / dust particles. */
-function bgSnow(s,dt){
+/* Spawn drifting snow / dust particles. wind: px a second it carries them along (minus: to the left). */
+function bgSnow(s,dt,wind=-5){
  // drifting snow / dust
  if(!reducedMotion()&&fxRandom()<.3*dt*60*snowShare(s)&&s.particles.length<420)s.particles.push({
-  x:s.focusX+FR(-VW/2,VW/2),y:-8,vx:FR(-16,6),vy:FR(26,64),
+  x:s.focusX+FR(-VW/2,VW/2),y:-8,vx:wind+FR(-11,11),vy:FR(26,64),
   life:FR(3,6),max:6,col:'225,238,255',size:FR(.8,2.4),grav:0,snow:true});
 }

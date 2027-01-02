@@ -3,20 +3,41 @@
    interior dust/fog. Everything is cosmetic (extHash, never RNG), gated on reducedMotion(), drawn over/around the sprite.
    Classic script (not a module): all js/ files share one global scope and must load in the order listed in index.html. */
 'use strict';
-/** One wind for the whole scene, 0..1: a steady breath plus a gust every ~11 s, so signs, bell, coat and wheel move together. */
+/* One wind for the whole road: falling snow, drifts, clouds, smoke, trees, signs and reeds all read it here. How strong it is, the land
+   says (`air` in LANDS); it turns now and then from one camp to the next, and dies down for a moment before it does. */
+const WIND_EASE=.28,WIND_TURNS=.35; // how fast it follows (a second), how often it blows to the right
+/** The weather of a depth of the road, by its camps and lands: calm and clear near the village, a storm in the haunted pass and above. */
+function extAir(depth){ const lv=extLevel(depth),id=extLandId(depth); return id?LANDS[id].air:[.5+.1*lv,.06*lv,0]; }
+/** The wind the road wants here: minus to the left, plus to the right. */
+function windWish(){ const d=(EXP&&EXP.depth)||0,lv=extLevel(d),a=extAir(d)[0];
+ return lv&&extHash(lv*7.9+2)<WIND_TURNS?a:-a; }
+/** Once a frame on the road. */
+function windTick(s,dt){ const to=windWish(),sn=extAir(EXP&&EXP.depth)[1],w=s.wind||(s.wind={v:to,go:0,snow:sn});
+ if(reducedMotion()){ w.v=to; w.snow=sn; return; } w.snow+=clamp(sn-w.snow,-.1*dt,.1*dt);
+ w.v+=clamp(to-w.v,-WIND_EASE*dt,WIND_EASE*dt); w.go+=w.v*dt; }
+/** The flakes of the wind, over the few that always drift down (bgSnow). In a storm they are many, drive hard and
+ *  are seen down to the ground (max: how long a flake fades). */
+function extStormSnow(s,dt,wind,snow){ if(reducedMotion()||s.particles.length>440)return; const k=snow*snow,from=wind<0?1:-1;
+ let n=snow*(.8+k)*dt*60*snowShare(s); for(;n>0;n--)if(fxRandom()<n)s.particles.push({x:s.focusX+from*FR(-.4,.65+.5*k)*VW,y:-8,
+  vx:wind*(40+130*k)+FR(-1,1)*(16+30*k),vy:FR(42+110*k,88+180*k),life:FR(2.2+k,4.6),max:4.6-FR(3,3.8)*k,col:'232,242,255',size:FR(1,2.8),
+  grav:0,snow:true}); }
+/** The wind now; off the road (the Summit's signposts) a plain one to the left. */
+const windNow=()=>{ const w=scene().wind; return w&&isExterior()?w.v:-1; };
+/** Its gusts, 0..1 and above in a storm: a steady breath plus a gust every ~11 s, so signs, bell, coat and wheel move together. */
 function extGust(t){ if(reducedMotion())return 0;
- const g=Math.sin(t*.57)*.5+.5; return .22*(.5+.5*Math.sin(t*1.3))+.78*g*g*g; }
+ const g=Math.sin(t*.57)*.5+.5; return (.22*(.5+.5*Math.sin(t*1.3))+.78*g*g*g)*Math.abs(windNow()); }
 /** Signed sway -1..1 that swings wider in a gust; `ph` de-syncs different props. */
 function extSway(t,ph=0){ return reducedMotion()?0:Math.sin(t*1.7+ph)*(.3+.7*extGust(t)); }
-/** How far a tree by the road leans, in parts of its height (its foot stays): a little to the right with each gust, and to and fro.
- *  at: its place along the road. The gust runs through the wood from left to right, and no two trees keep time. */
-function treeLean(t,at){ const g=t-extWrap(at,4800)*.0011; return .011*(.45*extGust(g)+extSway(g,extHash(at*.37)*2.4)); }
-/** Snow streaks the gusts lift off the ground and carry right, across a span `w` wide at ground point (x,y). */
-function extSpindrift(ctx,t,x,y,w,seed){ const gu=extGust(t); if(gu<.15)return;
+/** How far a tree by the road leans, in parts of its height (its foot stays): with the wind in each gust, and to and fro.
+ *  at: its place along the road. The gust runs through the wood with the wind, and no two trees keep time. */
+function treeLean(t,at){ if(reducedMotion())return 0; const to=windNow()<0?-1:1,g=extGust(t-to*extWrap(at,4800)*.0011);
+ return .011*(.6*to*g+Math.sin(t*1.7+extHash(at*.37)*6.28)*(.3+.7*g)); }
+/** Snow streaks the gusts lift off the ground and carry along, across a span `w` wide at ground point (x,y). */
+function extSpindrift(ctx,t,x,y,w,seed){ const gu=Math.min(1.2,extGust(t)),to=windNow()<0?-1:1; if(gu<.15)return;
  ctx.save(); const o=ctx.globalAlpha;
  for(let i=0;i<7;i++){ const ph=(t*(.16+extHash(seed+i)*.12)+extHash(seed+i*2.3))%1,k=Math.sin(ph*Math.PI);
-  const px=x-w+ph*w*2,py=y-2-extHash(seed+i*4.1)*18-k*6,len=5+gu*12;
-  ctx.globalAlpha=o*gu*k*.55; fxDash(ctx,'228,240,252',px-len/2,py+len*.06,-.12,len/2+.7,.7); }
+  const px=x+to*w*(ph*2-1),py=y-2-extHash(seed+i*4.1)*18-k*6,len=5+gu*12;
+  ctx.globalAlpha=o*gu*k*.55; fxDash(ctx,'228,240,252',px-len/2,py+to*len*.06,-.12*to,len/2+.7,.7); }
  ctx.restore(); }
 /** Twinkling frost: pts = [[artX,artY,phase]] relative to the prop's ground point; each flashes a thin four-point star now and then. */
 function extGlints(ctx,t,x,y,pts){ if(reducedMotion())return;
@@ -42,7 +63,7 @@ function extIceLife(ctx,t,x,y){ if(reducedMotion())return;
  for(let i=0;i<3;i++){ const f=(d0-i*.22)/1.5; if(f<0||f>1)continue; ctx.strokeStyle=`rgba(170,215,245,${(1-f)*.8})`; ctx.lineWidth=1.4;
   ctx.beginPath(); ctx.ellipse(-10,-.5,3+f*26,(3+f*26)*.3,0,0,6.283); ctx.stroke(); }
  ctx.restore(); ctx.globalCompositeOperation='screen';
- for(let i=0;i<3;i++){ const f=(t*.14+i/3)%1,px=-10+Math.sin(t*.6+i*2.1)*5+f*8*(.4+extGust(t)),py=-6-f*46,r=5+f*11;
+ for(let i=0;i<3;i++){ const f=(t*.14+i/3)%1,px=-10+Math.sin(t*.6+i*2.1)*5+f*8*(.4+extGust(t))*windNow(),py=-6-f*46,r=5+f*11;
   softGlow(ctx,'0:205,226,244:1 1:205,226,244:0',px,py,r,r,Math.sin(f*Math.PI)*.16); }
  softGlow(ctx,'0:255,196,110:1 1:255,196,110:0',46,-12,30,30,.2*flameFlicker(t,1.3)); ctx.restore();
  extGlints(ctx,t,x,y,[[-96,-12,.1],[-52,-9,.45],[60,-4,.7],[100,-8,.25]]); }

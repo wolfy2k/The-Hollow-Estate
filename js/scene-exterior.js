@@ -12,7 +12,7 @@ function extHorY(){
   :L.stageTop+(FLOOR-L.stageTop)*(SHORT?.44:.46);
 }
 /** The region of the road: its first, second or third stretch of country. */
-const extBand=depth=>Math.min(2,Math.floor((depth||0)/4));
+const extBand=depth=>extAir(depth)[2];
 function extWrap(v,p){ return ((v%p)+p)%p; }
 /* Gather active warm world light sources (party lantern, signpost, fire/shrine/milestone) for water reflections. */
 function extSceneLights(s){
@@ -56,7 +56,8 @@ function extSceneLights(s){
    behind the trees is darkened at the edges together with them (open, dark). */
 function drawExteriorBG(ctx,t,dt){
  const s=scene(),camX=s.camX||0,horY=extHorY(),band=extBand(EXP&&EXP.depth),land=extLand(s);
- const camp=extCampAmount(s),my=bgBleed(s).y;
+ const camp=extCampAmount(s),my=bgBleed(s).y; windTick(s,dt);
+ const wind=s.wind.v,snow=s.wind.snow;
  const B=bgLayers(ctx,'road',extRoadKey(s,camX,band,camp)+land.id+land.was+land.cam,.28,camp.amt>.01?g=>extCampWash(g,s,camp):null,true);
  const foot=FLOOR+24; B.open('sky',-my,foot+my,g=>extDrawSky(g,camX,band,horY),()=>extSkyLive(ctx,t,camX,band,horY));
  const M=extMountainAt(camX,band),pk=Math.min(M.mTop,M.jTop)-2; B.open('peaks',pk,FLOOR-pk+18,g=>extDrawMountains(g,camX,band));
@@ -69,12 +70,7 @@ function drawExteriorBG(ctx,t,dt){
  extStreamLive(ctx,t,s,camX,extMoonAt(camX,horY),extSceneLights(s),B.dim);
  B.layer('shore',FLOOR+2,152,g=>extDrawShore(g,camX,band));
  B.wash(); extCampAtmosphere(ctx,t,s,dt,camp,B.dim); B.veil();
- // stronger diagonal blizzard flakes in deeper bands
- bgSnow(s,dt);
- if(band>=1&&!reducedMotion()&&fxRandom()<(band===2?.85:.35)*dt*60*snowShare(s)&&s.particles.length<440){
-  s.particles.push({x:s.focusX+FR(-VW*.4,VW*.65),y:-8,vx:FR(band===2?-125:-55,band===2?-55:-18),
-   vy:FR(band===2?78:42,band===2?148:88),life:FR(2.2,4.6),max:4.6,col:'232,242,255',size:FR(1.0,2.8),grav:0,snow:true});
- }
+ bgSnow(s,dt,wind*16); extStormSnow(s,dt,wind,snow);
 }
 /** All that the resting road picture depends on. Nothing in it is another in a fight, or the fight would begin with painting it anew. */
 function extRoadKey(s,camX,band,camp){
@@ -100,19 +96,19 @@ function drawExteriorForeground(ctx,t,dt){
    if(extHash(i*19.1)<.46)continue;
    const bx=i*rStep-rScroll+extHash(i*7.7)*80,by=VH+8;
    for(let b=-2;b<=2;b++){
-    const bh=26+extHash(i*11+b*3)*34,wind=rm?0:Math.sin(t*1.4+i+b)*3;
+    const bh=26+extHash(i*11+b*3)*34,wind=rm?0:Math.sin(t*1.4+i+b)*3+windNow()*2;
     ctx.save(); ctx.transform(1,0,-wind/43,bh/43,bx+b*5,by); sheetLay(ctx,'reed|'+b,-26,-46,52,48,g=>extReed(g,b)); ctx.restore();
    }
   }
  }
  ctx.restore();
- // ground-skimming spindrift snow gusts (intensifies in band 2 storm)
+ // ground-skimming spindrift snow gusts (more of them the more it snows)
  if(!rm){
   ctx.save(); ctx.globalCompositeOperation='screen';
-  const gusts=band===2?5:3;
-  for(let i=0;i<gusts;i++){
-   const fx=extWrap(i*370-t*(56+band*38+i*20+walkA*90)-camX*1.12,VW+520)-260;
-   softGlow(ctx,RAMP_DRIFT,fx,FLOOR+1+i*10,215,28,band===2?.16:.11);
+  const {go,snow}=s.wind||{go:0,snow:0};
+  for(let i=0;i<5;i++){
+   const fx=extWrap(i*370+go*(90+i*20)-camX*1.12,VW+520)-260;
+   softGlow(ctx,RAMP_DRIFT,fx,FLOOR+1+i*10,215,28,(i<3?.1:0)+(i<3?.06:.16)*snow);
   }
   ctx.restore();
  }

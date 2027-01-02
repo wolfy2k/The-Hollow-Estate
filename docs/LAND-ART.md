@@ -33,12 +33,24 @@ Tones and the amount of snow are the numbers in the calls of `tree`, `snowy` and
 
 In the game:
 - `landTree(q,names,u,x,y,h,flip,lean)`: one tree on its foot. By the road `extForestFar`, `extForestNear` and `landRow`, on the Summit `sumShoulderTile` and `sumMistTile`.
-- **The near trees of the road lean with the wind** (owner, 2027-01-02: "moving a little"): `treeLean`, the one wind of the scene (`extGust`, `extSway`), so they bow when the
-  signs swing. A few pixels at the top, the foot stays, birches a little more; the gust runs through the wood from left to right. Dead trees of the bog and the graves too
+- **The near trees of the road lean with the wind** (owner, 2027-01-02: "moving a little"): `treeLean`, the one wind of the road (below), so they bow when the
+  signs swing. A few pixels at the top, the foot stays, birches a little more; the gust runs through the wood with the wind. Dead trees of the bog and the graves too
   (`wind` in `LANDS`). Trees behind the mist, the Summit's and all with reduced motion stand still.
 - So the near trees are drawn live (`extLandTrees`) between two kept pictures: far things and mist (`extDrawLand`), and what stands before the trees with the road (`extLandNear`).
 - `landClouds(ctx,t,camX,horY,a)`: the drifting clouds of clear nights (table `LAND_CLOUDS`). Storms have their own.
 - `landAhead` fetches the picture before all else (`stageAhead`). If it comes late, `landCame` has everything painted again that was painted without it.
+
+## The weather of the road
+**By land, so by camp** (owner, 2027-01-02: it should progress): `air` in `LANDS`, read by `extAir`: how strong the wind is, how much it snows, which sky. Calm and clear up to Camp 8,
+northern lights from the quarries (9), a storm sky from the giants' steps (19), the full blizzard on the heights. Before, it went by crossroads from the village: a
+blizzard from the eighth on, between Camp 1 and 2, and the same for the rest of the road. What is heard (`road`, `pass`) follows the sky. Looks and sound only.
+
+**One wind** (owner, 2027-01-02): falling snow, drifts, clouds, smoke, trees, signs and reeds read it (`windTick`, `windNow`, `extGust`; `js/scene-exterior-life.js`). Before, each had a
+direction of its own: the blizzard drove left while the trees leant right. Looks only.
+- How strong: weak in the glades and the bog, strongest in the haunted pass and on the heights.
+- Where to: mostly left, against the party; on some stretches right (`WIND_TURNS`), always the same ones. It turns slowly, through a moment of calm.
+- What travels with it reads how far it has blown (`go`), never time × speed: that would jump when the wind turns.
+- Wind and snow come and go slowly; the sky is another on arrival. The Summit has its own weather.
 
 ## The estate's doors
 Only the two wooden leaves are a picture. The stone, the passage, the size, the place and the light under a shut door are drawn as before. Prisons and the mine have

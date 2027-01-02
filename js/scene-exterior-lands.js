@@ -110,41 +110,44 @@ function landCairn(sd){ return [120,200,g=>{ landLine(g,[[2,-40],[8,-182]],LAND_
   if(r===3||i===0)landLine(g,[[x-w+5,y-12],[x+w-6,y-14]],LAND_SNOW,2.4); } }]; }
 
 /* ---- the lands ---- */
-/** rows: how high the two far wooded ridges stand; mist [r,g,b,strength,height]; far, near: what stands behind and before the mist:
+/** air: its weather [how strong the wind is, how much it snows 0..1, the sky: 0 clear, 1 northern lights, 2 storm] (extAir).
+ *  rows: how high the two far wooded ridges stand; mist [r,g,b,strength,height]; far, near: what stands behind and before the mist:
  *  p how fast it moves, st px from one to the next, cut share of gaps, a how clear, h height and its spread (x its own for pieces),
  *  y how much lower its foot; pieces of the land's sheet or trees of the land picture (wind: a piece that is a tree too).
  *  Near trees are drawn live, behind all else that is near: they come first in `near`. ground: drawn under all. bare: no woods
  *  by the road. */
 const LANDS=/** @type {Record<string,any>} */({
  '':{rows:[1,1]},
- woods:{rows:[.9,1],mist:[96,132,170,.22,240],far:[{p:.42,st:58,a:.55,tree:LAND_FIRS,h:[280,100]}],near:[{p:.6,st:132,cut:.16,
+ woods:{air:[.75,.25,0],rows:[.9,1],mist:[96,132,170,.22,240],far:[{p:.42,st:58,a:.55,tree:LAND_FIRS,h:[280,100]}],
+  near:[{p:.6,st:132,cut:.16,
   tree:LAND_FIRS,h:[330,125],y:10}]},
- bog:{rows:[.62,.42],mist:[92,134,110,.34,310],far:[{p:.42,st:190,cut:.1,a:.45,of:['d1','d2','d3'],h:[.62,.25]}],
+ bog:{air:[.5,.2,0],rows:[.62,.42],mist:[92,134,110,.34,310],far:[{p:.42,st:190,cut:.1,a:.45,of:['d1','d2','d3'],h:[.62,.25]}],
   near:[{p:.6,st:340,cut:.1,wind:1,of:['d1','d2','d3'],h:[.85,.3]},{p:.6,st:78,cut:.3,of:['r1','r2'],h:[.8,.4]}],
   art:{d1:landDead(300,3.3,'#0c171d'),d2:landDead(270,8.1,'#0c171d'),d3:landDead(320,21.7,'#0c171d'),r1:landReeds(2,'#0f1b20'),
    r2:landReeds(7,'#0f1b20')}},
- quarry:{rows:[.7,0],bare:true,mist:[104,140,178,.24,150],far:[{p:.3,st:470,of:['w1','w2'],h:[.9,.2]}],
+ quarry:{air:[.95,.35,1],rows:[.7,0],bare:true,mist:[104,140,178,.24,150],far:[{p:.3,st:470,of:['w1','w2'],h:[.9,.2]}],
   near:[{p:.6,st:1000,x:520,of:['crane'],h:[1,0]},{p:.6,st:300,cut:.35,of:['bl'],h:[.8,.4]}],
   art:{w1:landBenches(640,310,4),w2:landBenches(580,270,31),crane:landCrane,bl:landBlocks}},
- graves:{rows:[.8,.6],mist:[116,136,184,.34,210],far:[{p:.42,st:210,cut:.2,a:.5,tree:LAND_BIRCHES,h:[200,80]},{p:.42,st:1150,x:330,
-  of:['chapel'],h:[1,0]}],
+ graves:{air:[.7,.35,1],rows:[.8,.6],mist:[116,136,184,.34,210],far:[{p:.42,st:210,cut:.2,a:.5,tree:LAND_BIRCHES,h:[200,80]},
+  {p:.42,st:1150,x:330,of:['chapel'],h:[1,0]}],
   near:[{p:.6,st:600,x:60,wind:1,of:['d1','d2'],h:[.9,.2]},{p:.6,st:84,cut:.28,of:['c1','s1','c2','c3','s2'],h:[.75,.5]}],
   art:{chapel:landChapel,d1:landDead(270,5.9,'#0c1523'),d2:landDead(290,14.3,'#0c1523'),c1:landCross(72,-.1,false),c2:landCross(80,.13,
    true),c3:landCross(64,.03,false),
    s1:landStone(54,.09),s2:landStone(48,-.14)}},
- ridge:{rows:[.95,0],bare:true,mist:[110,142,180,.2,150],far:[{p:.3,st:430,of:['k1','k2'],h:[.85,.3]}],
+ ridge:{air:[1.25,.5,1],rows:[.95,0],bare:true,mist:[110,142,180,.2,150],far:[{p:.3,st:430,of:['k1','k2'],h:[.85,.3]}],
   near:[{p:.6,st:250,cut:.4,tree:LAND_FIRS,h:[120,90],y:6},{p:.6,st:420,x:120,cut:.15,of:['b1','k3'],h:[.8,.4]}],
   art:{k1:landCrags(620,330,6),k2:landCrags(560,290,19),k3:landCrags(190,96,41),b1:landBoulder(110,9)}},
- water:{rows:[0,0],bare:true,mist:[140,172,204,.12,90],ground:landLake,far:[],near:[{p:.6,st:860,x:160,of:['boat'],h:[1,0]},
+ water:{air:[1.1,.45,1],rows:[0,0],bare:true,mist:[140,172,204,.12,90],ground:landLake,far:[],near:[{p:.6,st:860,x:160,of:['boat'],h:[1,0]},
   {p:.6,st:1240,x:700,of:['piles'],h:[1,0]},{p:.6,st:104,cut:.5,of:['r1','r2'],h:[.7,.4]}],
   art:{boat:landBoat,piles:landPiles,r1:landReeds(4,'#101c2a'),r2:landReeds(11,'#101c2a')}},
- steps:{rows:[.85,.35],bare:true,mist:[108,138,172,.26,170],far:[{p:.3,st:560,of:['t1','t2'],h:[.88,.24]}],
+ steps:{air:[1.15,.65,2],rows:[.85,.35],bare:true,mist:[108,138,172,.26,170],far:[{p:.3,st:560,of:['t1','t2'],h:[.88,.24]}],
   near:[{p:.6,st:380,cut:.2,of:['b1','bl','b2'],h:[.9,.5]}],
   art:{t1:landStairs(620,300,8),t2:landStairs(540,250,23),b1:landBoulder(130,5),b2:landBoulder(90,27),bl:landBlocks}},
- pass:{rows:[1,0],bare:true,mist:[136,122,186,.34,300],far:[{p:.3,st:520,of:['c1','c2'],h:[.72,.2]}],
+ pass:{air:[1.4,.85,2],rows:[1,0],bare:true,mist:[136,122,186,.34,300],far:[{p:.3,st:520,of:['c1','c2'],h:[.72,.2]}],
   near:[{p:.6,st:360,cut:.15,of:['m1','b1','m2'],h:[.8,.35]}],
   art:{c1:landCliff(470,300,12),c2:landCliff(420,260,37),m1:landCairn(3),m2:landCairn(17),b1:landBoulder(100,15)}},
- heights:{rows:[0,0],bare:true,mist:[130,160,194,.12,120],ground:landSlopes,far:[{p:.42,st:230,cut:.3,a:.7,tree:LAND_SNOWY,h:[80,50],
+ heights:{air:[1.6,1,2],rows:[0,0],bare:true,mist:[130,160,194,.12,120],ground:landSlopes,far:[{p:.42,st:230,cut:.3,a:.7,tree:LAND_SNOWY,
+  h:[80,50],
   y:-34}],
   near:[{p:.6,st:310,cut:.35,tree:LAND_SNOWY,h:[125,80],y:6},{p:.6,st:560,x:90,cut:.2,of:['b1','b2'],h:[.8,.4]}],
   art:{b1:landBoulder(130,3),b2:landBoulder(96,44)}}});
