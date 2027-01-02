@@ -239,6 +239,11 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
   for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stripComments(v)]), ...css.map(([k, v]) => ['css/' + k, v]), ['index.html', html]]) {
     for (const m of text.matchAll(/assets\/([\w.-]+\.(?:webp|png|jpg|svg))/g)) checkAsset(`${f}:${lineOf(text, m.index)}`, m[1]);
   }
+  // names built from a key (shadeImg('arm') -> shade-arm.webp): a search for the file's name never finds them
+  for (const [f, text] of Object.entries(src)) for (const m of stripComments(text).matchAll(/\bshadeImg\('([\w-]+)'\)/g))
+    checkAsset(`js/${f}`, `shade-${m[1]}.webp`);
+  for (const m of (src['scene-omens.js'] || '').match(/const SHADES=\{([^}]*)\}/)?.[1].matchAll(/'?([\w-]+)'?:/g) || [])
+    checkAsset('js/scene-omens.js SHADES', `shade-${m[1]}.webp`);
   for (const [f, text] of css) for (const m of text.matchAll(/url\(\.\.\/(assets\/[\w./-]+)\)/g)) // bundled fonts
     if (!existsSync(join(ROOT, m[1]))) err(`css/${f}:${lineOf(text, m.index)}  references missing ${m[1]}`);
   const vs = stripComments(src['village-state.js'] || '');

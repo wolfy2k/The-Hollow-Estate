@@ -6,7 +6,7 @@
      randomness (fxRandom) gets its own seeded stream, so nothing reads the clock or an unseeded generator.
    - Overrides: set(path, value) writes into TUNE (e.g. 'exterior.mineCamp', 12) before a run. */
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +29,11 @@ export function rng(seed) {
   f.reseed = n => { a = n >>> 0; };
   return f;
 }
+
+/* Every function of a drawing or sound file (scene*, ui*, audio*: they may not roll game dice, tools/check.mjs) is a no-op unless
+   something real or a stub of PRE has the name, so a new animation the rules wait for needs no line here. */
+const COSMETIC = readdirSync(join(ROOT, 'js')).filter(f => /^(scene|ui|audio)[\w-]*\.js$/.test(f) && !FILES.includes(f.slice(0, -3)));
+const DRAWN = [...new Set(COSMETIC.flatMap(f => [...readFileSync(join(ROOT, 'js', f), 'utf8').matchAll(/^(?:async )?function ([\w$]+)/gm)].map(m => m[1])))];
 
 /* Names the loaded logic calls but that live in files not loaded (canvas, HUD, audio, modals; find them by scanning FILES for
    names defined only in other js/ files): no-ops, or the small value the caller needs.
@@ -75,6 +80,7 @@ export function makeWorld(opts = {}) {
   vm.runInContext('Math.random=__r; delete globalThis.__r;', Object.assign(ctx, { __r: rand }));
   vm.runInContext(PRE, ctx, { filename: 'sim-stubs' });
   for (const f of FILES) vm.runInContext(SRC[f], ctx, { filename: 'js/' + f + '.js' });
+  vm.runInContext(DRAWN.map(n => `if(typeof ${n}==='undefined')globalThis.${n}=__noop;`).join(''), ctx);
   // after load: the save is never written (it would cost a JSON round trip per turn), the summary is never drawn
   vm.runInContext('save=function(){}; snapshotCombat=function(){}; walkIn=async function(){}; resetSceneAfterRun=function(){};', ctx);
   // what a hero brought into the fight: foes may strike before the bot first looks at it (watch in fight.mjs)

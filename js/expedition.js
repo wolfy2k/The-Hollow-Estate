@@ -148,8 +148,8 @@ function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
  if(isExterior())return `${crossroadsText()} · ${
-   Tx('{n} camps ahead, up to {sum}. Ride home from any of them.',
-    {n:runLastCamp()-(EXP.camp||0),sum:gFmt(runPay(EXP.camp||0,runLastCamp()))})}`;
+   Txn(runLastCamp()-(EXP.camp||0),'{n} camp ahead, up to {sum}. Ride home from any of them.',
+    '{n} camps ahead, up to {sum}. Ride home from any of them.',{sum:gFmt(runPay(EXP.camp||0,runLastCamp()))})}`;
  if(EXP.objectiveDone)return Tx('Objective complete — return in triumph, or push deeper for more spoils.');
  const sp=summitProgress(m); if(sp)return sp.long;
  if(m.objective==='explore')return Tx('Explore rooms: {explored}/{need}',{explored:EXP.explored,need:m.need});

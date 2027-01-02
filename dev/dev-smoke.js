@@ -1554,6 +1554,14 @@
       const all = $$('#vboard-panel :is(.need,.nb-card)').map(kind).join(''), foot = $('#vboard-panel [data-act="gotoEmbark"]'); villageShutBoard();
       return foot ? 'a second Embark on the board' : /^h+n+r+$/.test(all) || 'order: ' + all;
     });
+    await step('map names take the tap: the Road Gate, the camps and the houses open from their label', async () => {
+      await DEV.toVillage({ best: '3', freeze: '1' });
+      const dead = $$('.vgate, .vcamp:not(.dim), .vh').filter(b => {
+        const r = b.querySelector('.vl')?.getBoundingClientRect(); if (!r) return false;
+        const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); // null: off screen
+        return !!e && e.closest('[data-act]') !== b; });
+      return !dead.length || 'dead names: ' + dead.map(b => b.querySelector('.vl').textContent).join(', ');
+    });
     await step('gate fire: upright no hero stands over the plate of the Road Gate', async () => {
       for (const box of [[390, 844], [360, 640]]) {
         await DEV.toVillage({ empty: '1', freeze: '1' }); UI.vBox = box; _vPage = null; render(); const p = $('.vgate .vl').getBoundingClientRect();

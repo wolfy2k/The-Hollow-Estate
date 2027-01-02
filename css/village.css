@@ -106,6 +106,7 @@ body.reduce-motion .vplot{animation:none}
 .vport .vh .vl{bottom:auto;top:calc(100% - var(--cs)*.38);z-index:var(--z)}
 .vport .vh:is(.vlow,.sel,.vg-hi) .vl{z-index:40}
 .vport:not(.vbuild) .vh .vl{pointer-events:auto}
+.village:not(.vbuild) :is(.vgate,.vcamp:not(.dim)) .vl{pointer-events:auto} /* these names hang below what can be tapped */
 .vport .vh.sel::before{z-index:39}
 .vport .vh.vg-hi::after,.village .vgate.vg-hi::after{z-index:41}
 .vloc .vl{bottom:calc(var(--cs)*.08)}

@@ -1,4 +1,4 @@
-"""Bakes the shadows of announced attacks (js/scene-omens.js): assets/shade-<foe>.webp from the foe's own picture.
+"""Bakes the shadows of announced attacks (js/scene-omens.js): assets/shade-<foe>.webp from the foe's own picture, and shade-arm.webp.
 
 A shade is the foe's outline as light would throw it: crisp near the feet, softer the higher it falls, wider towards the top, uneven like
 smoke, dissolving downwards (four-legged ones also towards the tail). Black with alpha only; the scene decides how strong it is.
@@ -64,7 +64,7 @@ def save(name, m):
     a[..., :3] = (9, 8, 14)
     a[..., 3] = (m * 255).astype('uint8')
     im = Image.fromarray(a)
-    im = im.resize((round(w * OUT / h), OUT), Image.LANCZOS)
+    im = im.resize((round(w * OUT / h), OUT), Image.LANCZOS) if name != 'arm' else im.resize((1100, round(h * 1100 / w)), Image.LANCZOS)
     path = os.path.join(ART, f'shade-{name}.webp')
     im.save(path, quality=55, alpha_quality=70, method=6)
     return im.size, os.path.getsize(path)
@@ -94,6 +94,36 @@ def foe(key):
     print(f" {key}:{ax / w:.3f},", '//', size, f'{kb / 1024:.0f} KB')
 
 
+def limb(d, pts, w0, w1, pw=1.0, n=60):
+    """A tapered curve through the points (Catmull-Rom)."""
+    p = [pts[0]] + pts + [pts[-1]]
+    out = [tuple(.5 * (2 * p[i][k] + (-p[i - 1][k] + p[i + 1][k]) * t + (2 * p[i - 1][k] - 5 * p[i][k] + 4 * p[i + 1][k] - p[i + 2][k]) * t * t
+                       + (-p[i - 1][k] + 3 * p[i][k] - 3 * p[i + 1][k] + p[i + 2][k]) * t ** 3) for k in (0, 1))
+           for i in range(1, len(p) - 2) for t in (j / n for j in range(n))]
+    for i, (x, y) in enumerate(out):
+        r = w0 + (w1 - w0) * (i / len(out)) ** pw
+        d.ellipse([x - r, y - r, x + r, y + r], fill=255)
+
+
+def arm():
+    """The long arm of whoever drags: seen flat on the floor, the hand to the left."""
+    w, h = 1500, 460
+    im = Image.new('L', (w, h), 0)
+    d = ImageDraw.Draw(im)
+    wrist = (455, 250)
+    limb(d, [(1495, 236), (1330, 246), (1130, 268), (960, 258), (720, 236), wrist], 44, 15, .75)
+    limb(d, [(505, 244), (440, 240), (400, 250)], 16, 33)
+    d.ellipse([930, 232, 1000, 286], fill=255)
+    for b, k, k2, t in [((410, 226), (318, 128), (214, 70), (96, 66)), ((388, 238), (262, 166), (140, 128), (14, 150)),
+                        ((384, 254), (246, 236), (122, 236), (2, 276)), ((394, 274), (276, 306), (172, 348), (66, 418)),
+                        ((432, 280), (398, 352), (330, 404), (238, 418))]:
+        limb(d, [b, k, k2, t], 13, 1.4, 1.1)
+        d.ellipse([k[0] - 14, k[1] - 12, k[0] + 14, k[1] + 12], fill=255)
+        d.ellipse([k2[0] - 9.5, k2[1] - 8, k2[0] + 9.5, k2[1] + 8], fill=255)
+    a = np.pad(np.asarray(im, float) / 255, 60)
+    print(' arm', *save('arm', soften(a, 2.6, 3, .15, 7, lambda x, y, n: 1 - ss(.55, 1.0, x + (n - .5) * .3), graded=False)))
+
+
 if __name__ == '__main__':
     src = open(os.path.join(ROOT, 'js', 'data-enemies.js'), encoding='utf8').read()
     kinds = re.search(r'const FOE_KINDS=\{(.*?)\};', src, re.S).group(1)
@@ -101,4 +131,6 @@ if __name__ == '__main__':
     if not sys.argv[1:]:                        # and the superiors with a picture of their own
         names += [k + '-sup' for k in re.search(r"const SUP_ART='([a-z ]+)'", src).group(1).split()]
     for key in names:
-        foe(key)
+        arm() if key == 'arm' else foe(key)
+    if not sys.argv[1:]:
+        arm()
