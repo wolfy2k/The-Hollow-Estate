@@ -241,8 +241,9 @@ function helpNerve(){ return [
    Tx('<b class="gold">Stress</b> is a second HP bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '
      +'most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span '
-     +'class="tealc">virtue</span>. At {max2} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions: the '
-     +'Tavern takes a little off and keeps the hero ready (once a week), the Abbey takes a lot but the hero rests until the next '
+     +'class="tealc">virtue</span>. At {max2} the heart gives out: 0 HP and Death’s Door. Stress never falls by itself, not even in '
+     +'a week at home: the Tavern takes '
+     +'a little off and keeps the hero ready (once a week), the Abbey takes a lot but the hero rests until the next '
      +'week. Their prices rise with your furthest camp.',{max:TUNE.stress.max,resolve:TUNE.stress.resolve,max2:TUNE.stress.max})]; }
 /** Help: the lantern. */
 function helpLight(){ return [
