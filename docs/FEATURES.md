@@ -54,11 +54,11 @@ Rules: RULES 15 to 17 and 23. Decisions and why: DESIGN-ROAD.
 - **People** with one offer each: Gambler (the **wager**), Charcoal burner, Wounded traveller, Old messenger, Smuggler, Scribe, Hurdy-gurdy man, Woman with a hook, Barber-surgeon, Stray soldier. · `expedition-people` `expedition-wager` `scene-exterior-people`
 - **Finds**: 13 roadside curios, some gambles no item makes safe, and stashes. · `expedition-curio` `expedition-errand` (one hero walks up to it), table `EXT_CURIOS` in `data-missions`
 - **Blocked ways**: a snow slide or rubble stops the party until one hero clears it with a shovel or all of them dig by hand, on the road and in every place. RULES 19 · `expedition-block` `scene-block`
-- **Regions**: from Camp 3 each stretch has its own foes and its own country to walk through (nine lands: `scene-exterior-lands`). RULES 15
+- **Regions**: from Camp 3 each stretch has its own foes and its own country to walk through (nine lands: `scene-exterior-lands`; on the road map: `expedition-map-country`). RULES 15
 - **On the way** between two crossroads, the more often the darker the lantern: finds, **ambushes** (below Bright they find your ranks mixed up: `ranksMixed` in `combat`), snow slides, **traps** that hurt everybody; the Light panel shows how often. RULES 15 · `roadEvent` in `expedition-paths`, `springTrap` in `expedition-walk`
 - **On the way to a new room** the light decides too: traps (the same one, everybody is hurt) and blocked ways, the more often the darker; hunger and lucky scouting in any light. RULES 19 · `placeEvent` in `expedition-walk`
 - **Light is knowledge**: five bands decide what signposts, doors, maps and foes' shadows tell; walking in the dark costs stress; a will-o'-the-wisp in Pitch Black. The Light panel (L): a meter, oil to burn, the light now beside any other level, and **light alerts**. RULES 12 · `expedition-dark` `scene-lantern`
-- **Maps** (M): uncovered by the lantern on the road, floor plans in houses, prisons and the mine, the ridge on the Summit. · `expedition-map` `expedition-map-land` `expedition-map-plan`
+- **Maps** (M): uncovered by the lantern on the road, floor plans in houses, prisons and the mine, the ridge on the Summit. · `expedition-map` `expedition-map-land` `expedition-map-country` `expedition-map-plan`
 
 ## Places off the road
 Rules: RULES 18 and 19. Looks and how to add one: DESIGN-LOCATIONS. Found at their camp; quests are posted over time; the sign at the camp is a door too (`expedition-gate`). Words: `data-places` `data-prisons` `data-summit`, quests `data-missions`.

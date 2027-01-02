@@ -22,6 +22,8 @@ haunted pass, heights. They keep the rule above: dark flat shapes, a grey line o
 - A land is data: how high the far ridges stand, its mist, rows of things far and near. Its pieces are painted once onto one sheet, ahead (`landSheetSteps`).
 - **It never appears at once.** It begins on the leg into its camp: what enters the picture ahead is of the new land (`landSpan`), hills and mist follow over
   `LAND_TURN` px (`landShare`). Nothing in it may hide the tower, which grows up to the heights (`extMountainAt`).
+- **The road map** shows the same land round the known ways (`MAPLANDS`, `js/expedition-map-country.js`), from the pieces of the village map: fewer trees, rocks,
+  ice, graves. What nobody knows stays the same dark forest in every land, and a piece never moves while the map is uncovered (`mapPieces`).
 - Before Camp 3 stand the old glades (`extForestFar`, `extForestNear`).
 
 ## Trees and clouds
