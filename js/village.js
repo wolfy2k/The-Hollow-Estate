@@ -65,7 +65,7 @@ function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),own=villageSub(id),su
   data-act="villageHouse" data-a1="${id}" data-house="${id}"
   style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;--z:${10+pos[1]};--vce:${vJobMs(id)}ms"
   aria-label="${b.n}${sub.t?', '+sub.t:''}${rest?', '+rest:''}${up?', '+Tx('upgrade ready'):''}">
-  <span class="vha">${villageHouseArtHTML(id)}${fg}${sm}${site?'':villageHouseFolkHTML(id)}</span>
+  <span class="vha">${villageHouseArtHTML(id,lit)}${fg}${sm}${site?'':villageHouseFolkHTML(id)}</span>
   <span class="vl">${villageLabelHTML(up+b.n,sub,rest)}</span></button>`; }
 /** Who rests in this house, for its label ('' = nobody): a line of its own, under what can be done there. */
 function villageRestLine(id){ const n=restingAt(id).length; return n?Tx('{rest} resting',{rest:n}):''; }

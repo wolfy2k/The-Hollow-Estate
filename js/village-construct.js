@@ -11,9 +11,11 @@ const vcDelay=(i,k)=>`animation-delay:calc(${(i*k).toFixed(2)}s - var(--vce))`;
 const vcRatio=id=>(vWinTable()[vPicKey(id)]||{ar:1.45}).ar;
 const vcMenHTML=id=>[0,1].map(i=>`<span class="vc-man m${i}" style="${vcDelay(i,.28)}">${vcBuilderSVG(id.length+i)}</span>`).join('');
 /** The house's pictures: the plain one; the builders' week (scaffold round it); or the finish: old + new pictures and the props. */
-function villageHouseArtHTML(id){ const job=villageJobAt(id),win=villageWindowsHTML(vPicKey(id),WORKSITES[id]?'ws':'');
+function villageHouseArtHTML(id,lit=true){ const job=villageJobAt(id);
+ const win=lit?villageWindowsHTML(vPicKey(id),WORKSITES[id]?'ws':''):'';
  if(job)return villageJobArtHTML(id,job);
- if(!villageConstructing(id))return `<img src="assets/${vHouseImg(id)}.webp" alt="" decoding="sync" draggable="false">${win}`;
+ if(!villageConstructing(id))
+  return `<img src="assets/${vHouseImg(id)}${lit?'':'-dark'}.webp" alt="" decoding="sync" draggable="false">${win}`;
  const g=UI.vGrow,dly=vcDelay,ar=vcRatio(id);
  const img=(n,c)=>`<img class="${c}" src="assets/${n}.webp" alt="" decoding="sync" draggable="false">`;
  const spark=[[30,66],[70,66],[50,40],[62,54],[38,52]]

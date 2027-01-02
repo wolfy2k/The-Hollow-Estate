@@ -31,7 +31,8 @@ function applySettings(){ const st=settings(); document.documentElement.style.se
 /** @type {Scene} */ let SC=null;
 const IMG={};
 [// the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
- ...[...VBUILD.map(b=>b.img),...Object.entries(VLEVEL_ART).flatMap(([id,ls])=>ls.map(n=>`v-${id}-${n}`)),
+ ...[...[...VBUILD.map(b=>b.img),...Object.entries(VLEVEL_ART).flatMap(([id,ls])=>ls.map(n=>`v-${id}-${n}`))]
+  .flatMap(n=>[n,n+'-dark']), // and with their lights out (villageLit)
   ...Object.values(VLOC_ART),...Object.values(WORKSITES).map(w=>w.img),
   'v-toll-empty','v-bridewell-empty','v-keep-empty','v-gate','v-gate-port','v-camp','v-camp-fire',
   ...['chest','sacks','tents','coach'].flatMap(n=>['v-camp-'+n,`v-camp-${n}-cold`]),'v-lands','v-wolf','v-rumour',

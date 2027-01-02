@@ -143,6 +143,7 @@
       try {
         render(); if (el('smith').classList.contains('vdim') || !$('.vforge')) return 'the Blacksmith is dark with gold for the forge';
         if (!el('graveyard').classList.contains('vdim')) return 'an empty graveyard is lit'; if (wrong()) return 'light and rule differ: ' + wrong();
+        const pic = id => /-dark\.webp$/.test(el(id).querySelector('img').getAttribute('src')); if (pic('smith') || !pic('graveyard') || el('graveyard').querySelector('.vwins')) return 'not the picture for its light';
         const n = $$('.vhglow').length, ground = $('.vterrain');
         G.gold = G.crests = G.busts = 0; render();
         if (!el('smith').classList.contains('vdim') || $('.vforge')) return 'still lit with nothing to buy'; if (wrong()) return 'then light and rule differ: ' + wrong();

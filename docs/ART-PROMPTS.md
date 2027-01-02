@@ -11,7 +11,7 @@ A hero who walks is made from a parts sheet instead: `docs/PARTS-SHEET.md`.
 3. Ask for 3-4 variants, keep the one closest to the brushwork of the rest. Correct in the same chat, one thing at a time: "Keep 1 and 3 exactly. Redraw only 2: ...".
 4. A second state (empty, lit, another level) is an **edit of the accepted picture**: "Keep everything EXACTLY as it is. Change only this: ...". Levels of a house go as a chain, each from the one before.
 5. Save as PNG on white. Cut with `python tools/cutout.py in.png out.webp W H` (`--ground` for a building on its patch of snow, `--canvas` to keep the margins). Bright snow at the edge may be taken for paper: look at the result with `npm run shot -- sprites` (village pictures) or `python tools/cutout.py --sheet .tmp/x.webp "assets/e-*.webp"`.
-6. Gemini paints snow whiter than the map: tone pale pixels down (x .76 .86 .97). A building's lit windows: `python tools/winfind.py <picture>`, its line goes into `VWIN` (`js/village-art.js`).
+6. Gemini paints snow whiter than the map: tone pale pixels down (x .76 .86 .97). A building's lit windows: `python tools/winfind.py <picture>`, its line goes into `VWIN` (`js/village-art.js`); its picture with the lights out: `python tools/lightsout.py <name>`.
 
 ## Said in every prompt
 ```
