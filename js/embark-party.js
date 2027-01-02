@@ -130,12 +130,14 @@ function embarkSlotInfoHTML(slots,cnt){ const i=embSlot(),at=i>=0?heroById(slots
    <span class="si-fit"><span class="small">${roleLine(h.cls,true)}</span>${heroTags(h)}</span>
    <span class="si-next">${at?Tx('Tap another hero to swap them.'):Tx('Tap the place this hero should take.')}</span>`,
   at?uiBtn({label:Tx('Remove'),act:'toggleParty',a1:h.id,size:'sm',title:Tx('Remove from party')}):'');
- if(i>=0)return say(Tx('Rank {x} is empty',{x:i+1}),Tx('Tap the hero who should stand here.'));
+ const none=cnt<4&&!readyByPower().some(x=>!slots.includes(x.id)); // nobody left to add: the line under the party says why
+ if(i>=0&&!none)return say(Tx('Rank {x} is empty',{x:i+1}),Tx('Tap the hero who should stand here.'));
  if(cnt&&!ranksBest(slots))return line(`<b>${Tx('They could stand better')}</b><span class="small">${
    Tx('In other ranks these heroes could use more of their skills.')}</span>`,uiBtn({label:Tx('Best ranks'),act:'bestRanks',size:'sm'}));
  const weak=slots.findIndex((id,r)=>{ const w=heroById(id||''); return !!w&&rankFit(w,r+1).tone==='bad'; });
  if(weak>=0)return say(Tx('Rank {x} is weak',{x:weak+1}),
   Tx('The hero there can use next to no skills from it. Tap them, then somebody who fights well there.'));
+ if(none)return '';
  return say(cnt<4?Tx('Tap a hero to add them'):Tx('Tap two heroes to swap them'),
   Tx('The dots are the four ranks, the front on the right: filled where a hero fights well.')); }
 /** Step 3: the line-up as the party marches (rank 4 on the left, the front on the right, like in a fight), then one line about it. */

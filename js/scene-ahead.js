@@ -97,11 +97,13 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  if(ext)EXP.map.rooms.forEach(r=>{ if(r.who&&!r.visited)personPic(r.who); });
  if(ext&&!leg)roadMapAhead(); else if(!ext)planMapAhead(); }
 /** Jobs for a stage that is not there yet: `line` lines them up, and each of them sees the game as `there` [G, EXP, screen] for that
- *  moment. They are of no more use once `on` is false. Their keys start with `as`. */
+ *  moment; so does a job that one of them lines up on the way. They are of no more use once `on` is false. Their keys start with `as`, and
+ *  of those lined up on the way with `behind:`, so the game itself can line up its own. */
 function aheadBehind(as,there,on,line){ const inside=f=>{ const g=G,exp=EXP,scr=UI.screen; [G,EXP,UI.screen]=there;
   try{ return f(); }finally{ G=g; EXP=exp; UI.screen=scr; } };
- const behind=j=>({key:as+j.key,step:ms=>{ if(!on())return true;
-  const r=inside(()=>j.step(ms)); return Array.isArray(r)?r.map(behind):r; }});
+ const behind=j=>({key:as+j.key,step:ms=>{ if(!on())return true; const n=AHEAD.q.length,r=inside(()=>j.step(ms));
+  for(let i=n;i<AHEAD.q.length;i++)AHEAD.q[i]=behind({key:'behind:'+AHEAD.q[i].key,step:AHEAD.q[i].step});
+  return Array.isArray(r)?r.map(behind):r; }});
  const now=AHEAD.q; AHEAD.q=[]; try{ inside(line); }
  finally{ AHEAD.q=[...now,...AHEAD.q.map(behind).filter(j=>!now.some(k=>k.key===j.key))]; } aheadGo(); }
 /** While the title shows: get the saved game ready behind it, so Continue opens on a finished picture. Once the title is gone,
