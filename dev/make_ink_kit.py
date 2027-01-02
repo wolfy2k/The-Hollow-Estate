@@ -4,6 +4,7 @@ js/data-ink.js (run it again after make_ink_props.py, which writes that file ane
     python dev/make_ink_kit.py kit <sheet>                  # as it came from the painter, flat magenta behind: the estate's rooms
     python dev/make_ink_kit.py hall <wall> <floor>          # servants' room, gallery, Steward's room, empty room
     python dev/make_ink_kit.py pit <chapel> <mine>          # the Drowned Mine: the saint's chapel; tools, cart, timber, silver
+    python dev/make_ink_kit.py fall <sheet>                 # what came down, in every place of rooms: blocked passages, rubble, tally board
 
 A thing stands on (0, 0) of its sprite, the middle of its foot; `high` is its height in virtual px. They are kept darker and duller than
 the finds: they stand in the background, and the chest is what one clicks.
@@ -36,7 +37,9 @@ GROUPS = {'kit': [{'coats': ((386, 500), 172, 0), 'coats2': ((1050, 500), 168, -
           'hall': [{'dresser': ((386, 1158), 290, 0), 'clock': ((911, 1251), 300, 0), 'keybanner': ((1293, 600), 290, 0, .84),
                     'pegs': ((1735, 577), 140, 0), 'pegs2': ((2362, 577), 100, 0)},
                    {'chair': ((595, 460), 66, 0, .76), 'table': ((1153, 344), 78, 0, .74), 'frame': ((2074, 367), 100, 0),
-                    'sheet': ((456, 1112), 104, 0, .6), 'sheet2': ((2269, 1065), 74, 0, .6)}]}
+                    'sheet': ((456, 1112), 104, 0, .6), 'sheet2': ((2269, 1065), 74, 0, .6)}],
+          'fall': [{'ruin': ((465, 800), 270, 0, .56), 'cavein': ((1340, 800), 270, 0, .9), 'tallies': ((2228, 549), 150, 0, .8),
+                    'heap': ((465, 1293), 54, 0, .56), 'heap2': ((1340, 1293), 52, 0, .62), 'spoil': ((2223, 1293), 56, 0, .8)}]}
 
 
 def things(sheet, table):
@@ -54,6 +57,9 @@ def things(sheet, table):
         if name in SILVER:
             k = np.clip(c.mean(2, keepdims=True) / 150, 0, 1) ** .7         # the inked shadows stay, the faces shine
             c = c * (.72 + .5 * k) * np.array(COLD)
+        if name == 'tallies':                                              # the brass tags catch the lamps, the wood does not
+            r, g, b = np.moveaxis(c, 2, 0)
+            c[(g > .8 * r) & (r - b > 52) & (r > 115)] *= 1.45, 1.35, .9
         a[..., :3] = np.clip(c * (lit[0] if lit else DARK), 0, 255)
         yield name, small(a, high * PX / a.shape[0]), off
 

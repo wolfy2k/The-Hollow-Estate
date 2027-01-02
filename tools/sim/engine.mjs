@@ -53,7 +53,7 @@ const PRE = `
  var intDoors=()=>[], intBackId=()=>-1, intBackAfter=()=>EXP.room, summitOn=()=>false, landShift=()=>0;
  var errandIndex=()=>{ const e=__scene.errand; return e?EXP.party.indexOf(e.id):-1; }, errandLength=()=>100;
  var errandPose=()=>({}), errandMainPart=()=>({x:0,y:0,sc:1}), PARALLAX={}, panAt=()=>0;
- var BLOCK_KEY='block', BLOCK_STAGES=5, blockDust=()=>{}, blockStroke=()=>{}, blockReach=()=>0, flash=()=>{};
+ var BLOCK_KEY='block', BLOCK_STAGES=5, blockTrickle=()=>{}, blockLands=()=>{}, blockBillow=()=>{}, blockThud=()=>{}, blockKind=()=>'', blockDust=()=>{}, blockStroke=()=>{}, blockReach=()=>0, flash=()=>{};
  var villageNeeds=()=>({tiles:[],ups:[],hot:false}), skillDisabledReason=()=>'';
 `;
 

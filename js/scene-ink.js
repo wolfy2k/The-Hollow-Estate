@@ -28,7 +28,7 @@ function inkDraw(key){ const k=inkKey(key); return !inkHas(k)||/^chest-/.test(ke
  *  from them (up to 30 MB a place). */
 function inkAhead(){
  const own=['chest',...isExterior()?['camp','road','sign','fire']
-  :mineOn()?['mine','kit','pit','fire']:summitOn()?['summit','trail','fire']:['room','kit','hall','fire']];
+  :mineOn()?['mine','kit','pit','fall','fire']:summitOn()?['summit','trail','fire']:['room','kit','hall','fall','fire']];
  if(prisonOn())own.push('prison'); own.push(blockKind()); // a blocked way may lie anywhere
  for(const g in INK_PICS)if(!own.includes(g)&&INK_PICS[g]){ INK_PICS[g]=null; PICS.delete(`assets/ink-${g}.webp`); inkDrop(g); }
  if(INK_ON)for(const g of own)picAhead('ink:'+g,()=>inkPic(g)); }

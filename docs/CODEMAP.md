@@ -11,7 +11,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data.js (100) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
 - js/data-classes.js (218) Hero classes and their combat skills.
 - js/data-enemies.js (179) Enemy definitions and skill sets.
-- js/data-ink.js (167) Where each inked object lies on its sheet assets/ink-<group>.webp (x, y, w, h in px) and where it goes in its sprite (x, y, w, h in virtual px); 1: it stands indoors or on bare ground and …
+- js/data-ink.js (173) Where each inked object lies on its sheet assets/ink-<group>.webp (x, y, w, h in px) and where it goes in its sprite (x, y, w, h in virtual px); 1: it stands indoors or on bare ground and …
 - js/data-missions.js (254) Mission objectives and room curio outcome tables.
 - js/data-narration.js (213) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (65) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
@@ -118,6 +118,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-land.js (32) The trees and clouds of the road and the Summit: one picture, assets/land.webp, made by dev/land_art.py (docs/LAND-ART.md).
 - js/scene-ink.js (35) The camp and the finds in ink: pictures painted in the heroes' own hand (assets/ink-<group>.webp, made by dev/make_ink_props.py, docs/ART-PROMPTS.md).
 - js/scene-exterior-trees.js (116) Pre-baked conifer skyline ridges and roadside walls.
+- js/scene-exterior-lands.js (218) The nine lands of the Mountain Road (TUNE.exterior.regions): what stands between the far ridges and the road, from Camp 3 on.
 - js/scene-exterior-sky.js (194) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
 - js/scene-exterior-road.js (289) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks, undulating rocky snow-cornice shoreline, and mirror-water stream reflections.
 - js/scene-exterior.js (161) Kingdom Two Crowns-inspired horizontal winter side-scroller for "The Mountain Road": distinct depth-band skies (dusk / live aurora / blizzard), prominent main peak & sweeping beacon, …
@@ -133,13 +134,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-doors.js (167) Canvas door art: stone frame, the picture of the leaves, weathering and plaque (placed by scene-interior-doors.js).
 - js/scene-interior.js (188) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near furniture, foreground), the room's door slots, and the composition of a …
 - js/scene-interior-art.js (217) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache.
-- js/scene-interior-decor.js (335) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth, the collapsed passage of a dead end, wreckage on the floor, and the …
-- js/scene-interior-rooms.js (318) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls, and the furniture of the library, strongroom, servants' room, …
+- js/scene-interior-decor.js (340) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth, the collapsed passage of a dead end, wreckage on the floor, and the …
+- js/scene-interior-rooms.js (319) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls, and the furniture of the library, strongroom, servants' room, …
 - js/scene-interior-doors.js (176) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored), ajar (visited) or swing open as the party leaves, and the same …
 - js/scene-interior-prison.js (212) The prisons, drawn with the estate's perspective model (scene-interior.js): vaulted stone, barred cells, iron gates for doors, straw on the floor.
 - js/scene-freed.js (79) A rescue is won: the one at the bars steps back, the gate of the last cell swings open and the hero who was held there walks out to the party (freePrisoner, called by combatVictory). …
 - js/scene-interior-mine.js (260) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and sleepers on the floor, timber-set doorways, and the live layer …
-- js/scene-interior-mine-decor.js (241) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's altar, pumps, the wheel slot, a cave-in) and pieces on the …
+- js/scene-interior-mine-decor.js (248) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's altar, pumps, the wheel slot, a cave-in) and pieces on the …
 - js/scene-interior-summit-land.js (108) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own (js/scene-interior-summit-scape.js, -ground.js) and its ways out are plates on a trail sign …
 - js/scene-interior-summit-scape.js (179) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps.
 - js/scene-interior-summit-ground.js (89) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up, bare quartzite scree at the top), the trail itself (trampled snow, wind …
@@ -150,7 +151,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-props-summit.js (349) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs under the snow, the surveyor's iron box, the hay rack, the wayside …
 - js/scene-exterior-people.js (19) The people of the road as they stand by the signpost: one painted picture each (assets/p-<id>.webp), swaying over planted feet as the foes do (idlePose), with the light they carry.
 - js/scene-signpost-ink.js (66) The signposts in ink, laid from their painted parts (made by dev/make_ink_sign.py): the road's oak one, bare (assets/ink-sign.webp), and the Summit's, grey and under snow …
-- js/scene-exterior-props.js (340) Central weathered wooden crossroads signpost with adaptive boards & scrolled iron lantern, plus the outdoor props.
+- js/scene-exterior-props.js (343) Central weathered wooden crossroads signpost with adaptive boards & scrolled iron lantern, plus the outdoor props.
 - js/scene-exterior-coach.js (186) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
 - js/scene-camp-art.js (213) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body are baked once into offscreen 2x sprites (heavy ink contours, wood grain, iron …
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln, woodcutter's stack and hunter's high seat.
@@ -161,6 +162,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-camp-gather.js (117) The party comes to a camp fire and leaves it again.
 - js/scene-errand.js (79) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the current layout and a progress value.
 - js/scene-block.js (61) What a blocked way looks like: the snow slide across the road and the Summit's trail, the rubble before a door, each painted in five stages from the whole heap to the way dug through it …
+- js/scene-block-fall.js (112) How a heap comes down (blockFalls, js/expedition-block.js): first dust and grit trickle from above, then every stone or slab falls for itself, turning, lands with a jolt in the very place …
 - js/expedition-input.js (199) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (205) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (258) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
@@ -170,7 +172,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-dark.js (55) The light is knowledge (owner decision 2026-12-22): the darker the lantern, the less the road's signposts and the foes' intents tell, and in Pitch Black a will-o'-wisp can lead the party …
 - js/expedition-gate.js (53) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the place's posted quests; going in banks the road run exactly …
 - js/expedition-exterior.js (256) Endless exterior expedition ("The Mountain Road"): forward-only travel over the stretches of js/expedition-paths.js, two-phase road legs, and extraction.
-- js/expedition-map-land.js (111) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern.
+- js/expedition-map-country.js (46) What grows and lies round the ways of the road map in each of the nine lands (LANDS, js/scene-exterior-lands.js), made of the pieces of the village map.
+- js/expedition-map-land.js (118) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern.
 - js/expedition-map.js (61) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
 - js/expedition-map-plan.js (184) The map of a house, a prison, a mine and the summit.
 - js/expedition-walk.js (231) Expedition movement: provisions use, walking between rooms, corridor events.
@@ -214,7 +217,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-people.js (166) checks of the people met on the road (js/expedition-people.js; run inside smoke(), suite "road" / "people").
 - dev/dev-perf.js (439) what a frame may cost (run inside smoke() as the suite "perf"; budgets and reasons: docs/PERFORMANCE.md).
 - dev/dev-replay.js (173) checks of recorded fights (run inside smoke(); suite tag "replay").
-- dev/dev-road.js (179) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
+- dev/dev-road.js (212) checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-same.js (283) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
 - dev/dev-smoke.js (2169) scripted smoke suite (?smoke=1).
@@ -222,7 +225,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-visits.js (295) checks of the village visits (run inside smoke(); suite tag "visit").
 - dev/dev-wager.js (51) checks of the wagers by the camp fire (js/expedition-wager.js; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (362) worksite regression checks (run inside smoke(); suite tag "economy" / "works").
-- dev/types.d.ts (425) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:78 WorkSite:98 LangPack:106 Named:108 Skill:110 HeroClass:113 Curio:118 Unit:121 Provision:156 Mission:160 Place:169 RoadEvent:172 RoadLeg:173 Msg:179 GainChip:181 Omen:185 Combat:187 Room:199 Wager:225 PersonChoice:229 Person:230 Expedition:232 DevBug:275 Game:285 Book:335 BookWeek:336 BookTrip:338 FightLine:343 RouteStop:345 WayRecord:347 FightAct:352 FightRecord:355 Replay:361 BuildJob:368 VisitState:374 VisitRow:382 VisitOpt:383 Visitor:384 UIState:390
+- dev/types.d.ts (427) shared state shapes, read instead of guessing fields: SceneRect:7 CampGathering:11 CampMan:15 Scene:18 Hero:80 WorkSite:100 LangPack:108 Named:110 Skill:112 HeroClass:115 Curio:120 Unit:123 Provision:158 Mission:162 Place:171 RoadEvent:174 RoadLeg:175 Msg:181 GainChip:183 Omen:187 Combat:189 Room:201 Wager:227 PersonChoice:231 Person:232 Expedition:234 DevBug:277 Game:287 Book:337 BookWeek:338 BookTrip:340 FightLine:345 RouteStop:347 WayRecord:349 FightAct:354 FightRecord:357 Replay:363 BuildJob:370 VisitState:376 VisitRow:384 VisitOpt:385 Visitor:386 UIState:392
 
 ## css/
 - css/base.css (670) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:40 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -231,4 +234,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (999) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:115 · Over the map: plan tray, first steps:158 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):167 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:217 · Pages in modals:239 · Supplies page: storehouse list, curios beside the heirloom broker:336 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:365 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:911 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:921 · A recorded fight on the page of its week (js/replay-mini.js):961 · The way of an expedition on the page of its week (js/village-archive-way.js):980
 
-Total JS: 29638 lines in 193 files.
+Total JS: 30043 lines in 196 files.

@@ -9,7 +9,7 @@
 const ROADMAP={w:380,h:322,pad:36,lane:{'-2':50,'-1.5':82,'-1':122,0:170,1:216,2:286},px:2,cell:38,steps:22,stub:9,
  far:[30,48,66,88,112]}; // how wide the lantern lights the country round the party, by light
 function campPicCame(){ _roadLand.key=''; if(typeof UI!=='undefined'&&UI.screen==='expedition')renderMinimap(); }
-const campPic=()=>picOf('assets/v-camp.webp',campPicCame);
+const campPic=()=>picOf('assets/v-camp.webp',campPicCame),mapLandPic=()=>picOf('assets/v-lands.webp',campPicCame);
 /** @type {{key:string,cv:HTMLCanvasElement|null,night:HTMLCanvasElement|null,snow:boolean}} */
 const _roadLand={key:'',cv:null,night:null,snow:false};
 function roadMapCanvas(){ const cv=document.createElement('canvas'),R0=ROADMAP; cv.width=R0.w*R0.px; cv.height=R0.h*R0.px;
@@ -38,22 +38,29 @@ function landWays(c,ways){ const main=ways.filter(w=>!w.turn).map(w=>w.cells),ri
   for(let k=0;k<2;k++){ const s=(i+k)%2?.05:-.05,t=k/2;
    c.beginPath(); c.ellipse(a[0]+dx*t-dy/l*s,a[1]+dy*t+dx/l*s,.048,.03,Math.atan2(dy,dx),0,6.283); c.fill(); } } }
 /** Spruces and a rare birch wherever no known way or stop is, row by row, so the nearer tree covers the farther one. Each place rolls
-    its own tree: the forest stands still as the map is uncovered. lit(x,y): is it light enough there to paint any? */
-function* landForest(c,W,H,ways,stops,lit){ const pts=ways.flatMap(w=>w.cells);
+    its own tree: the forest stands still as the map is uncovered. lit(x,y): is it light enough there to paint any? land: a land of its
+    own (MAPLANDS), fewer trees, and what
+    lies between them (mapPieces). */
+function* landForest(c,W,H,ways,stops,lit,land=null,lies=[]){ const pts=ways.flatMap(w=>w.cells);
  const near=(list,x,y)=>{ let m=9; for(const p of list){ const d=Math.hypot(p[0]-x,p[1]-y); if(d<m)m=d; } return m; };
+ const shown=lies.filter(p=>!lit||lit(p.x,p.y,near)),stand=shown.filter(p=>!p.flat); for(const p of shown)if(p.flat)vPool(c,p.x,p.y,p.w);
+ const upTo=y=>{ while(stand.length&&stand[0].y<y)vLandPiece(c,stand.shift()); };
+ if(land)yield;
  for(let j=0;j*.3<H+1;j++){ const row=/** @type {[number,number,number,string][]} */([]);
   for(let i=0;i*.36<W+.5;i++){ const r=villageRng(i*7919+j*104729+5);
    const x=i*.36-.2+(r()-.5)*.26,y=j*.3-.1+(r()-.5)*.2,s=.62+r()*.26,kind=r()<.05?'':vStandPick(VSTAND.map,r());
-   const k=kind?kind+'-1-'+(i+j)%2:vLoneTree(6+i%3),up=kind?Math.max(1,VSPRUCE[kind].h/150):1; // how much taller than a plain one
+   let k=kind?kind+'-1-'+(i+j)%2:vLoneTree(6+i%3); const up=kind?Math.max(1,VSPRUCE[kind].h/150):1; // how much taller than a plain one
+   if(land){ k=mapTree(land,r(),k); if(!k||lies.some(p=>Math.hypot(p.x-x,(p.y-y)*1.5)<p.w*.6))continue; }
    if(lit&&!lit(x,y,near))continue;
-   if(near(pts,x,y)<.36||near(pts,x,y-.42)<.34||near(pts,x,y-.75*s*up)<.24||near(stops,x,y-.35)<.85)continue; row.push([x,y,s,k]); }
-  row.sort((a,b)=>a[1]-b[1]).forEach(t=>vDrawTree(c,t[0],t[1],t[2],t[3])); yield; } }
+   if(near(pts,x,y)<.36||near(pts,x,y-.42)<.34||near(pts,x,y-.75*s*up)<.24||near(stops,x,y-.35)<.85)continue;
+   row.push([x,y,s*(land&&land.small||1),k]); }
+  row.sort((a,b)=>a[1]-b[1]).forEach(t=>{ upTo(t[1]); vDrawTree(c,t[0],t[1],t[2],t[3]); }); upTo(j*.3); yield; } upTo(99); }
 /** The country in full light, with the ways and camps the party knows of. */
 function* landPaint(V){ const {cv,c}=roadMapCanvas(),S=ROADMAP.cell,W=ROADMAP.w/S,H=ROADMAP.h/S;
  c.scale(S,S); const cells=V.ways.flatMap(w=>w.cells),stops=V.seen.map(r=>V.at(r).map(v=>v/S)),far=ROADMAP.far[torchBand()]/S+.9;
  const [sx,sy]=V.spot.map(v=>v/S),lit=(x,y,near)=>Math.hypot(sx-x,sy-y)<far||near(stops,x,y)<2.1||near(cells,x,y)<1.9;
- landSnow(c,W,H); landWays(c,V.ways); yield;
- yield* landForest(c,W,H,V.ways,stops,lit);
+ const land=mapLand(V); landSnow(c,W,H); if(land)mapWash(c,W,H,land); if(land&&land.lake)mapLake(c); landWays(c,V.ways); yield;
+ yield* landForest(c,W,H,V.ways,stops,lit,land,land?mapPieces(V,W,H,land):[]);
  c.fillStyle='rgba(8,14,26,.24)'; c.fillRect(0,0,W,H);
  const camp=campPic(); if(camp)for(const r of V.seen)if(r.type==='milestone'){ const [x,y]=V.at(r);
   c.drawImage(camp,x/S-.72,y/S-.62,1.44,.97); }
@@ -84,7 +91,7 @@ function* landNight(){ const L=_roadLand,S=ROADMAP.cell,W=ROADMAP.w/S,H=ROADMAP.
  const {cv,c}=roadMapCanvas(); c.scale(S,S); landSnow(c,W,H); yield; yield* landForest(c,W,H,[],[],null);
  c.fillStyle='rgba(6,9,14,.9)'; c.fillRect(0,0,W,H); L.snow=!!vSnowReady(); return L.night=cv; }
 /** All that the picture depends on. */
-function roadLandKey(V){ return [EXP.map.campSeed,EXP.room,V.on,Math.round(EXP.torch),!!vSnowReady(),V.trail.length,
+function roadLandKey(V){ return [EXP.map.campSeed,EXP.room,V.on,Math.round(EXP.torch),!!vSnowReady(),!!mapLandPic(),V.trail.length,
  V.seen.map(r=>r.id+':'+(r.known||0)).join()].join('|'); }
 /** The whole picture, step by step. */
 function* roadLandSteps(V,key){ const lay=(c,cv)=>c.drawImage(cv,0,0,ROADMAP.w,ROADMAP.h);
@@ -102,7 +109,7 @@ function mapHang(box,cv){ const p=/** @type {HTMLCanvasElement} */(cv.cloneNode(
  if(_mapHung)_mapHung.width=0; box.prepend(_mapHung=p); }
 /** Paint the map in the pauses between frames once the party stands somewhere, before anybody opens it (scene-ahead.js). */
 function roadMapAhead(){ let it=/** @type {any} */(null),at='';
- campPic(); vSnowReady(); // asking fetches them: here before the map's turn comes
+ campPic(); mapLandPic(); vSnowReady(); // asking fetches them: here before the map's turn comes
  aheadJob('map',ms=>{ if(!EXP||!isExterior()||EXP.over||EXP.combat||EXP.roadLeg||scene().walking)return true;
   roadLook(); const V=roadMapView(),key=roadLandKey(V),end=performance.now()+ms; if(_roadLand.key===key)return true;
   if(at!==key){ at=key; it=roadLandSteps(V,key); }

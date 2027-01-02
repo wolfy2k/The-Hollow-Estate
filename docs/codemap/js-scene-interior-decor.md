@@ -1,3 +1,3 @@
-# js/scene-interior-decor.js · 335 lines
+# js/scene-interior-decor.js · 340 lines
 Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth, the collapsed passage of a dead end, wreckage on the floor, and the …
-Functions: intPlan:8 intItem:30 intInk:35 intPoly:36 intWindow:40 intGlass:57 intCurtains:66 intPier:76 intPortrait:86 intSitter:100 intSconce:127 intHearth:145 intSkull:178 intStairs:203 intRuin:222 intNearArt:236 intShadow:243 intBars:247 intChair:251 intTable:266 intHeap:287 intCoats:294 intOutsideArt:314 intFrontArt:325
+Functions: intPlan:8 intItem:30 intInk:35 intPoly:36 intWindow:40 intGlass:57 intCurtains:66 intPier:76 intPortrait:86 intSitter:100 intSconce:127 intHearth:145 intSkull:178 intStairs:203 intRuin:222 intNearArt:240 intShadow:247 intBars:251 intChair:255 intTable:270 intHeap:291 intCoats:299 intOutsideArt:319 intFrontArt:330

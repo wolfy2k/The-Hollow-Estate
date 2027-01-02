@@ -23,6 +23,23 @@
     return m.rooms.some(r => r.type === 'treasure' && !r.turning) ? 'a stash on a way' : '';
   }
 
+  /** Every region has its land, and a new one comes in with the ground: nothing in view changes when the leg into its camp begins or ends. */
+  async function landsCheck() {
+    const miss = TUNE.exterior.regions.filter(r => !LANDS[r.id]).map(r => r.id); if (miss.length) return 'no land for ' + miss;
+    await toExterior({}); await DEV.sleep(150); const s = scene(), m = EXP.map, at = EXP.room, r = m.rooms[at], c = { ...EXP }, rd = r.depth, tr = s.transit;
+    try {
+      for (const { id, from } of TUNE.exterior.regions) {
+        const d = campDepthOf(from), to = { id: m.rooms.length, depth: d }; EXP.depth = d - 1; s.land = undefined; s.camX = 5000; s.transit = null;
+        const was = extLand(s).id; m.rooms.push(/** @type {any} */(to)); s.transit = /** @type {any} */({ enterRoom: true, to: to.id });
+        const l = extLand(s); m.rooms.pop(); s.transit = null; EXP.depth = d;
+        if (l.id !== id || l.was !== was || was === id) return `${id}: ${was} -> ${l.id}`;
+        if (landShare(l, 5000) !== 0 || [.3, .42, .6].some(p => landSpan(l, p, true)[0] < 5000 * p + VW)) return id + ' stands in view at once';
+        if (extLand(s) !== l) return id + ' begins anew at the camp';
+        s.camX = 6000; drawScene(performance.now() / 1000, .016); s.camX = 5000 + LAND_TURN; if (landShare(l, s.camX) !== 1) return id + ' is never all there';
+      }
+      return LAND_SHEETS.size <= 3 || LAND_SHEETS.size + ' sheets kept';
+    } finally { EXP.depth = c.depth; r.depth = rd; s.transit = tr; s.land = undefined; }
+  }
   function shapeCheck() {
     const shapes = new Set(), gaps = new Set(), lays = {}, th = [0, 0, 0], behind = { treasure: 0, rest: 0 };
     for (let i = 0; i < 400; i++) {
@@ -107,6 +124,20 @@
   }
 
   /** The map is painted while the party stands, so opening it costs next to nothing; a road not seen is not in the picture at all. */
+  /** The road map shows every land but the woods in its own way, and what lies there stands still however much of it is known. */
+  async function mapLandCheck() {
+    await toExterior({}); const S = ROADMAP.cell, W = ROADMAP.w / S, H = ROADMAP.h / S, old = { depth: EXP.depth, map: EXP.map, start: EXP.startCamp, room: EXP.room };
+    try {
+      for (const { id, from } of TUNE.exterior.regions) {
+        EXP.startCamp = from; EXP.map = genExteriorMap(from); EXP.room = 0; EXP.depth = EXP.map.rooms[0].depth; expandCrossroads(0);
+        const land = mapLand(roadMapView()); if (!land !== (id === 'woods')) return id + ': no land on the map'; if (!land) continue;
+        const lie = k => { EXP.map.rooms.forEach(r => { r.known = k; }); return JSON.stringify(mapPieces(roadMapView(), W, H, land)); }, a = lie(0);
+        if (a !== lie(2)) return id + ': things move as the map is uncovered'; if (JSON.parse(a).length < 3) return id + ': hardly anything lies there';
+        if (land.one && !JSON.parse(a).some(p => p.n === land.one[0])) return id + ' without its ' + land.one[0];
+      }
+      return true;
+    } finally { EXP.depth = old.depth; EXP.map = old.map; EXP.startCamp = old.start; EXP.room = old.room; }
+  }
   async function mapAheadCheck() {
     await toExterior({}); EXP.torch = 30; EXP.map.rooms.forEach(r => { r.known = 0; }); updateHUD(); roadMapAhead();
     if (!await waitFor(() => _roadLand.key === roadLandKey(roadMapView()), 30000)) return 'the map was not painted ahead'; // last in the line, after all foes
@@ -165,8 +196,10 @@
   async function roadChecks(step) {
     await step('road: foes who hold a crossroads stand by its signpost as the party walks up, and the fight begins where they stand', guardCheck);
     await step('road: an ambush below Bright finds the ranks mixed up; after a fight the party is back in marching order', mixedCheck);
+    await step('road: every region has its own land, which comes in with the ground and never all at once', landsCheck);
     await step('road: every layout comes, never twice in a row, foes on every way only from its camp on; a shorter way, turnings that come back; old saves go on', shapeCheck);
     await step('road: the lantern shows the stretch ahead, less in less light, and the map keeps what was seen', sightCheck);
+    await step('road: the map shows the land the party is in, and nothing on it moves while it is uncovered', mapLandCheck);
     await step('road: the map is painted ahead, opens at once and holds no way nobody has seen', mapAheadCheck);
     await step('road: the Light panel tells when the next level comes, compares levels and burns oil, in a fight once a turn', lightPanelCheck);
     await step('road: what befalls a walk follows the light as the Light panel says; ambushes and traps keep away from foes', eventCheck);

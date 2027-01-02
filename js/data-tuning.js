@@ -82,10 +82,10 @@ const TUNE={
   gearPrice:[225,450,675,900,1125,1350,1575],
   gearLevelMult:[.6,.75,.9,1], // hero upgrade price × this, by the hero's level (a fresh recruit is cheap to equip)
   trinketPrice:700,trinketSlots:2,heirloomPrice:170,storeMult:2,
-  restock:{food:4,oil:8,bandage:4,antivenom:4,shovel:2,flare:1},
+  restock:{food:4,oil:6,bandage:4,antivenom:4,shovel:2,flare:1},
   packSpace:16,longRooms:11,packFill:['bandage','antivenom','food','oil','shovel','key'],
-  // the road takes the most oil: with 4 the dark of the calm way sent parties home strained, and who chose it never got far (2027-01-01)
-  packs:{road:{food:2,oil:8,bandage:2,antivenom:2,shovel:1,flare:1},quest:{food:4,oil:2,bandage:4,antivenom:4,shovel:2},
+  // the road takes the most oil: with 4 the calm way went dark and sent parties home; 6 is the owner's middle, 8 helps it most
+  packs:{road:{food:2,oil:6,bandage:3,antivenom:3,shovel:1,flare:1},quest:{food:4,oil:2,bandage:4,antivenom:4,shovel:2},
    long:{food:4,oil:4,bandage:3,antivenom:3,shovel:2}},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
@@ -116,7 +116,7 @@ const TUNE={
   // shovel; by hand all of them dig, and every hero
   // loses `hp` of max HP and takes `stress`, and the lantern loses `light`. fall, dig: ms it takes to come
   // down and ms of one stroke (4 with a shovel, 8 by hand)
-  blocked:{hp:.08, stress:6, light:15, fall:900, dig:430},
+  blocked:{hp:.08, stress:6, light:15, fall:1400, dig:430},
   // XP on return: each battle won this run adds xpPerWin x its lesson (fightLesson: an easy fight for the party teaches little),
   // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only);
   // the first win over a location boss (its seal) adds xpBoss more

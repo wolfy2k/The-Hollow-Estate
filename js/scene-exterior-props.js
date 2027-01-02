@@ -70,15 +70,17 @@ function signPlankPath(ctx,x0,y0,bw,bh,tip){ const x1=x0+bw,y1=y0+bh,by=y0+bh/2;
 function signBoardW(hasObj){ return PORTRAIT?Math.min(VW*(!hasObj?.635:summitOn()?.42:.48),!hasObj?240:summitOn()?172:192)
  :hasObj?Math.min(VW*.272,(summitOn()?clamp(VW*.162,140,228):clamp(VW*.18,194,228))):clamp(VW*.214,236,284); }
 function signBoardX(postX,bw){ return clamp(postX-15,10,VW-bw-10); } // their left end: a little behind the post, never off the screen
-/* One arrow board bolted to the signpost (`lit`: signpostLight; boards that always read and the one pointed at stay bright). */
+/* One arrow board bolted to the signpost (`lit`: signpostLight; boards that always read and the one pointed at stay bright). Stepped
+   back (`rec`) it has no words, and then no board stands out: all are plain wood. */
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1,at=EXP.room){
- const info=extSignInfo(r,at),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone';
+ const info=extSignInfo(r,at),tip=18,read=rec<.85,loc=r.type==='location',ms=loc||r.type==='milestone';
+ const hard=read&&info.ic==='⚔⚔⚔',isLoc=read&&loc,isMs=read&&ms;
  const x0=interactive?signBoardX(postX,bw):postX-15,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
  const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
- const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,art:Math.floor(tilt)&1?'a':'b',
-  title:rec<.85?signTitle(r):'',done:summitOn()&&roomDone(r)};
- const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.was||'',info.wasPay||'',info.col,O.title,O.done?1:0,
+ const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,read,art:ms||Math.floor(tilt)&1?'a':'b',
+  title:read?signTitle(r):'',done:summitOn()&&roomDone(r)};
+ const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.was||'',info.wasPay||'',info.col,O.title,read?1:0,O.done?1:0,
    summitOn()?1:0,PORTRAIT?1:0].join('|');
  still(ctx,`board|${r.id}|${r.type}`,key,x0-14,y0-16,bw+28,bh+36,g=>paintSignBoard(g,O));
 }
@@ -95,7 +97,8 @@ function paintSignBoard(ctx,O){ const {x0,x1,bw,bh,by,postX,tilt,tip,hover,info,
  ctx.restore();
 }
 /** What marks a board before the tip: claws of hard foes, a stud where something waits. */
-function signMark(ctx,{x1,y0,by,tip,isLoc,isMs,hard,info}){
+function signMark(ctx,{x1,y0,by,tip,isLoc,isMs,hard,info,read}){
+ if(!read)return;
  if(hard){
   ctx.strokeStyle='rgba(255,120,96,.42)'; ctx.lineWidth=1.3;
   for(let c=0;c<3;c++){ ctx.beginPath(); ctx.moveTo(x1-tip-14+c*3.5,y0+5); ctx.lineTo(x1-tip-18+c*3.5,y0+14); ctx.stroke(); }
@@ -221,7 +224,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1,held=0){
  const hasObj=extPostObj(rm),postX=extPostX(rm)+(off||0),baseY=vergeY(),rec=interactive?clamp(s.doorRec||0,0,1):held;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
- ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);
+ ctx.save(); ctx.globalAlpha*=alpha*(1-(held?.78:.62)*rec); // behind foes darker still: nothing there is to be read
  still(ctx,`post|${roomId}`,[baseY-topY,postH,summitOn()?1:0].join('|'),postX-62,topY-14,138,baseY-topY+40,
   g=>paintSignPost(g,postX,topY,baseY,postH)); const pw=18;
  if(rm&&rm.type==='milestone')extCampSignDressing(ctx,t,postX,topY,rm.camp||0);

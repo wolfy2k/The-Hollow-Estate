@@ -54,14 +54,14 @@ function extSceneLights(s){
 /* Main Kingdom Two Crowns horizontal background pass (called from drawBG when isExterior()). While the party stands, all that does
    not move is kept in three stills (bgLayers), and only the live lights between them are drawn. */
 function drawExteriorBG(ctx,t,dt){
- const s=scene(),camX=s.camX||0,horY=extHorY(),band=extBand(EXP&&EXP.depth);
+ const s=scene(),camX=s.camX||0,horY=extHorY(),band=extBand(EXP&&EXP.depth),land=extLand(s);
  const camp=extCampAmount(s),my=bgBleed(s).y;
- const B=bgLayers(ctx,'road',extRoadKey(s,camX,band,camp),.28,camp.amt>.01?g=>extCampWash(g,s,camp):null,true);
+ const B=bgLayers(ctx,'road',extRoadKey(s,camX,band,camp)+land.id+land.was+land.cam,.28,camp.amt>.01?g=>extCampWash(g,s,camp):null,true);
  B.layer('sky',-my,FLOOR+24+my,g=>extDrawSky(g,camX,band,horY),()=>extSkyLive(ctx,t,camX,band,horY),Math.round(horY)+24);
  const M=extMountainAt(camX,band),pk=Math.min(M.mTop,M.jTop)-2; B.layer('peaks',pk,FLOOR-pk+18,g=>extDrawMountains(g,camX,band));
  extDrawBeam(ctx,t,camX,band,B.dim);
  const top=Math.max(L.stageTop-24,Math.round(Math.min(horY-150,FLOOR-340)));
- B.layer('land',top,VH+my-top,[g=>{ extDrawRidgesAndShafts(g,camX,band,horY); extDrawMidForest(g,camX,band); },
+ B.layer('land',top,VH+my-top,[g=>{ extDrawRidgesAndShafts(g,camX,band,horY,land); extDrawLand(g,camX,band,land); },
   g=>extDrawRoadside(g,s,camX),g=>{ extDrawRoad(g,s,camX); extDrawWater(g,camX,band); }]);
  extStreamLive(ctx,t,s,camX,extMoonAt(camX,horY),extSceneLights(s),B.dim);
  B.layer('shore',FLOOR+2,152,g=>extDrawShore(g,camX,band));
@@ -87,7 +87,7 @@ function drawExteriorForeground(ctx,t,dt){
  // only on a real road leg: walking up to a roadside find or a crossroads object is a short step, not a march past the trees
  // Only trunks that stand BETWEEN the two places: off-screen right when the leg starts, off-screen left when it ends,
  // so they slide in from ahead and out behind, and never pop in on departure or vanish on arrival.
- extDrawForegroundTrunks(ctx,s,camX,walkA);
+ if(!LANDS[extLand(s).id].bare)extDrawForegroundTrunks(ctx,s,camX,walkA);
  // low foreground frosted reed silhouettes along the bottom stream bank (1.24x camX)
  if(!PORTRAIT&&FLOOR+44<VH){
   const rScroll=camX*1.24,rStep=165;

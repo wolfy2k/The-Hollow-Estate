@@ -397,7 +397,7 @@ The stretch you set out into is kept until a trip that counts has walked it, so 
 foes' HP × (`exterior.scale.hpBase` + `exterior.scale.hpPerCamp` × e), damage × (`exterior.scale.dmgBase` + `exterior.scale.dmgPerCamp` × e), gold × (1 + `exterior.scale.lootPerCamp` × e). The level is the camp behind you. Two more things on top: chapter 21.
 
 **Who lives there** (`extComposition`): size and pool by camp from `exterior.comp`, never fewer than `exterior.foeMin` or more than `exterior.foeMax`. From Camp 3 on `exterior.regionShare` of them come from the region (`exterior.regions`): woods 3, bog 6, quarries 9, graves 12, wolf ridge 15, dead water 17, giants' steps 19, haunted pass 21, the heights 23.
-A heavy group (a revenant, about one time in three a knight, and two others) comes with the chance in the row, × the region's `heavy`, never on a ⚔ board. Nothing announces a region.
+A heavy group (a revenant, about one time in three a knight, and two others) comes with the chance in the row, × the region's `heavy`, never on a ⚔ board. Nothing announces a region; the country by the road is another in each (looks only).
 
 **Code:** `layStretch` `layoutFor` `LAYOUTS` `crossWays` `addTurnings` `roadEvent` `ranksMixed` `springTrap` `forgetAmbush` `campRecordArrival` `campPay` `runLastCamp` `departureMap` `extScaleAt` `extComposition` `threatHpMul` `moveExteriorTo` `discoverAtCamp`
 
@@ -498,7 +498,7 @@ You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 
 On the way to a room you have been in only hunger can come (`expedition.hungerBack`).
 
-**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; by the light (on the road chapter 15; about two on a calm trip of five camps, one on the short ways). In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`); on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
+**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; by the light (on the road chapter 15; about two on a calm trip of five camps, one on the short ways). In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`): a moment of dust and grit, then stone by stone from above; on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
 - **Use a shovel**: one is used up, nothing else is lost. A tap on the heap does the same; without a shovel a tap does nothing, so nobody pays by mistake.
 - **Dig by hand**: every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light (a dead one has none to lose). The card says the price first.
 

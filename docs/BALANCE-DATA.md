@@ -26,11 +26,12 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- 2027-01-01 · **Doporučený balíček na Cestu: 8 olejů, 2 obvazy, 2 protijedy** (dřív 4, 4, 4), Restock doplní olej do 8 (`shop.packs.road`, `shop.restock`). Kdo se vyhýbal bojům, skoro nikdy hru nedohrál: klidná cesta je delší, lucerna dohasla a stres poslal partu domů.
+- 2027-01-02 · **Doporučený balíček na Cestu: 6 olejů, 3 obvazy, 3 protijedy** (dřív 4, 4, 4), Restock doplní olej do 6; 8 olejů by Vyhýbavému pomohlo víc, vlastník zvolil střed (`shop.packs.road`, `shop.restock`). Kdo se vyhýbal bojům, skoro nikdy hru nedohrál: klidná cesta je delší, lucerna dohasla a stres poslal partu domů.
   Zlomilo se to v `2325118` (společný balíček na 16 věcí; do té doby bot bral až 8 olejů): návratů kvůli stresu 18 → 64 %, zlato za výpravu na Cestu v týdnech 1–30 2 147 → 1 366 g. Předchozí i pozdější změny na tom mají malý podíl. Kampaně 80 týdnů:
-  Vyhýbavý (2 × 20, dvě sady seedů), předtím → teď: Steward 31–32 → 22–23, Perkmistr 59–61 → 39–42, Krakonoš padl ve 4 ze 40 a 2 z 20 → 34 ze 40. Hráč (40): Krakonoš 37 → 38 ze 40, týden 49 → 47, Steward 16 → 17, Perkmistr 30 → 29; zlato za výpravu na Cestu v týdnech 1–30 o 9 % níž.
-  Zkoušeno a nepostaveno (Vyhýbavý): 6 olejů a po 3 obvazech a protijedech: Krakonoš 20 ze 40; bez zavalených cest 6 z 20; balíček na 24 věcí 12 z 20, k tomu bez zavalených cest 17 z 20; 8 olejů bez zavalených cest 19 z 20 (Steward 19, Perkmistr 36); bez pastí a přeházeného pořadí 3 z 20.
+  Vyhýbavý (2 × 20, dvě sady seedů), 4 oleje → 8 (a po 2 obvazech a protijedech): Steward 31–32 → 22–23, Perkmistr 59–61 → 39–42, Krakonoš padl ve 4 ze 40 a 2 z 20 → 34 ze 40. Hráč (40): Krakonoš 37 → 38 ze 40, týden 49 → 47, Steward 16 → 17, Perkmistr 30 → 29; zlato za výpravu na Cestu v týdnech 1–30 o 9 % níž.
+  Tamtéž Vyhýbavý: 6 olejů a po 3 obvazech a protijedech: Krakonoš 20 ze 40; 7 olejů, 3 a 2: 26 ze 40. Zkoušeno a nepostaveno: 6 olejů, 4 jídla, po 2: 15 ze 40; bez zavalených cest 6 z 20; balíček na 24 věcí 12 z 20, k tomu bez zavalených cest 17 z 20; 8 olejů bez zavalených cest 19 z 20 (Steward 19, Perkmistr 36); bez pastí a přeházeného pořadí 3 z 20.
   Na Cestě se čtyřmi tvary úseku znovu (2027-01-02, 40 kampaní na políčko, 4 oleje → 8): Vyhýbavý Krakonoš 6 → 30, Steward 31 → 23, Perkmistr 60 → 42; Hráč Krakonoš 39 → 40, týden 50 → 49.
+  **Dnešní balíček (6, 3, 3) tamtéž:** Vyhýbavý Krakonoš 14 ze 40, Steward týden 26, Perkmistr 50; Hráč Krakonoš 36 ze 40, týden 49 (rozdíly Hráče jsou v mezích náhody).
 - 2027-01-01 · **Čtyři tvary úseku místo jednoho** (`exterior.paths.layouts`, `exterior.paths.bothFrom`, `exterior.paths.small`, `LAYOUTS`). Kampaně, předtím → teď: neopatrný (468 na variantu, 60 týdnů) Krakonoš padl v 65 → 62 %, medián týdne 51 → 52, mrtvých na kampaň 3,7 → 4,5 (290 na variantu; v cíli 4–8).
   Silný (130): 117 → 122. Vyhýbavý (90, 80 týdnů): 13 → 10, Steward týden 32 → 33, Perkmistr 60 → 59: jeho potíž je starší než tahle změna. Jednotlivé sady skákaly 33 → 19 ze 40 a 26 → 36 ze 48: z jedné sady nic nevyvozuj.
   Jedna výprava (700 her na políčko, čte cedule): campů od vesnice 4,0 → 3,9, od campu 5 3,5 → 3,2, od campu 10 3,4 → 3,0; zlato 2 470 → 2 472, 2 990 → 2 838, 4 624 → 4 177.
@@ -40,7 +41,7 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 Zahrnuje všechno z dalšího oddílu. Proti tabulkám z 2026-12-30 (stejné seedy, stejní čtyři hráči):
 - **Tempo drží u všech kromě Vyhýbavého.** Steward, Perkmistr a Krakonoš padnou Hráči v týdnu 16, 30 a 49 (dřív 16, 30 a 47), Přizpůsobivému 18, 31 a 57 (19, 33 a 54). Slabší porazí Krakonoše v 8 z 20 kampaní (7). To je v mezích náhody, příjem a výbava také.
 - **Vyhýbat se bojům teď kampaň zničí:** Steward v týdnu 33 místo 21, Perkmistr 63 místo 39, Krakonoš padne ve 2 z 20 kampaní místo 18, výbavu 4 má parta v týdnu 55 místo 33.
-  Příčina (rozebráno 2027-01-01): doporučený balíček na Cestu měl jen 4 oleje. Opraveno až po tomto měření, viz „Změny od posledního měření“; **sloupec Vyhýbavý v tabulkách je ještě s chybou.**
+  Příčina (rozebráno 2027-01-01): doporučený balíček na Cestu měl jen 4 oleje. Zmírněno až po tomto měření, viz „Změny od posledního měření“; **sloupec Vyhýbavý v tabulkách je ještě se 4 oleji.**
 - **Lehčí začátek:** The Servants’ Wing vyjde v 95 % pokusů (dřív 81 %), Steward v 98 % (84 %), Below the Frost Line v 98 % (87 %).
 - **Konec spíš těžší:** The Wolf Road 66 % (76 %), The Thirteenth Level 87 % (95 %). Before the Storm 62 % (59 %) beze změny.
 - **Krakonoš víc zabíjí:** vyjde stejně (64 %, dřív 67 %), ale vyhladil 24 part na 108 pokusů místo 15 na 110 a mrtvých na pokus je 1,27 místo 0,96.
@@ -251,7 +252,7 @@ Změřeno 2026-12-21/22 při ladění, vždy proti tehdejší verzi hry. Směr p
 | Učení od veteránů (`quests.catchUpXp`) | Celá čtveřice Level 5 o ~5–8 týdnů dřív, první Level 6 beze změny. |
 | Pracoviště (`works`) | Dvojnásobný výnos ~380 g týdně (16 % příjmu), tempo bossů beze změny. Týden doma: méně peněz, zneužít nejde. |
 | Olej na Cestě | 0 → 8 lahví: silná parta (L5 g6) dojde o 1–5 campů dál, nejvíc při startu od vesnice. Slabé partě na hraně sil navíc lahve nepomohou. |
-| Vyhýbání bojům | Stojí a padá s olejem: se 4 lahvemi Krakonoš ve 4 ze 40 kampaní, s 8 ve 34 (2027-01-01); Steward a Perkmistr pak o 6 a 10–13 týdnů později než při bojování. Starší údaj: Utíkat z každého boje stojí ~30 % výdělku a hodně stresu. |
+| Vyhýbání bojům | Stojí a padá s olejem (2027-01-02, 40 kampaní): se 4 lahvemi padl Krakonoš v 6, s 6 (dnešní balíček) ve 14, s 8 ve 30; Steward a Perkmistr dnes o 10 a 19 týdnů později než při bojování. Starší údaj: Utíkat z každého boje stojí ~30 % výdělku a hodně stresu. |
 | Světlice | Pojistka: bez ní umírá na Cestě 3–5× víc hrdinů. Jak často se používá, záleží na opatrnosti hráče (návrat při 50 / 65 / 80 % životů). |
 
 ## Další naměřené údaje
@@ -288,6 +289,7 @@ Krakonoše z týdne 57 na 49, o čtvrtinu míň Perkmistra z 41 na 47 (silnému 
 - **Pozdní zlato:** po Krakonošovi se hromadí, není za co utrácet. Čeká na finální lokaci (příprava velké výpravy) nebo na opakované questy, které neplatí zlatem.
 - **Slovo na ukazatelích Cesty hodnotí jeden souboj**, ne celou výpravu (questy už ano, 2026-12-27).
 - **Bossové padají silnému botovi dřív než cíl:** Perkmistr v týdnu 30 místo 35–40, Krakonoš 49 místo 55–60; Přizpůsobivému 31 a 57 (2027-01-01). Návrhy: `docs/PLAN-PACE.md`.
+- **Kdo se vyhýbá bojům, má to těžké** (2027-01-02): s doporučeným balíčkem porazí Krakonoše do týdne 80 ve 14 ze 40 kampaní. Ví se proč (olej) a vlastník to tak zvolil; kdo si přibalí 8 olejů, má 30 ze 40.
 - **První týdny jsou po odměně za camp o něco pomalejší** (výbava party v týdnu 5 ø 0,3–0,4 místo 0,5–0,7), do týdne ~14 se to srovná. Steward tím těžší není: první pokus skončil
   vyhlazením v 11 z 96 kampaní před změnou i po ní.
 - **Slabší hráč měl pozdní hru těžkou:** každý třetí tah náhodný a bez pracovišť porazil Krakonoše do týdne 80 v 9 z 20 kampaní (2026-12-27), po úpravě hrdinů a posílení Krakonoše v 16 z 20 (2026-12-28), potom zase jen v 7 z 20 s mediánem 7 padlých (2026-12-30) a v 8 z 20 se 6 padlými (2027-01-01). Mezi sadami seedů to hodně kolísá. Ověřit hraním.

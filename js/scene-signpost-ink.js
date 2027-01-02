@@ -22,7 +22,7 @@ function signWood(g,key,x0,y0,bw,bh){ const S=SIGN_INK,s=bh/S.wood,k=s/S.f;
  signPiece(g,key,left,y,len,A[4]*k,Math.min(A[3],len/k)); signPiece(g,key+'-tip',tip,y,B[3]*k,B[4]*k); }
 /** The wood of a board in the colour of its road, its shadow, strap and the dark of a failing lamp. O: see drawSignBoard. */
 function inkSignBoard(g,O){ const {x0,x1,y0,bw,bh,postX,hover,k,isLoc,isMs,hard}=O; g.imageSmoothingQuality='high';
- const art=isMs?'a':O.art,kind=hover?'-hot':isLoc?'-loc':isMs?'-ms':hard?'-hard':'',o=g.globalAlpha;
+ const art=O.art,kind=hover?'-hot':isLoc?'-loc':isMs?'-ms':hard?'-hard':'',o=g.globalAlpha;
  g.globalAlpha=o*.6; signWood(g,art+'-shade',x0,y0+4,bw,bh); g.globalAlpha=o; signWood(g,art+kind,x0,y0,bw,bh);
  signMark(g,O); signPiece(g,'strap',clamp(postX,x0+11,x1-24)-4.5,y0-.5,9,bh+1);
  if(k<1){ g.globalAlpha=o*.5*(1-k); signWood(g,art+'-shade',x0,y0,bw,bh); g.globalAlpha=o; } } // dark wood, clear lettering
