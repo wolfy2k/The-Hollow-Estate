@@ -145,22 +145,30 @@ function provPrice(k){ return Math.round(PROVISIONS[k].price*provMult()*visitChe
 /** How many of a provision can be bought now, up to n: limited by storehouse room and gold. */
 function provBuyable(k,n){ const room=storeCap(k)-(G.store[k]||0);
  return Math.max(0,Math.min(n,room,Math.floor(G.gold/provPrice(k)))); }
-/** What "Restock" would buy: the usual pack (TUNE.shop.restock) topped up in order, essentials first, while gold lasts. */
-function restockPlan(){ let gold=G.gold; const plan={},want=Object.entries(TUNE.shop.restock);
+/** What the player's own packs (keepPack) need on the shelves: of each thing the most any one of them takes; null = none of their own. */
+function ownStock(){ const packs=Object.values(G.packs||{}).filter(Boolean),out={}; if(!packs.length)return null;
+ for(const k in TUNE.shop.restock)out[k]=0; // the same order: essentials first
+ for(const p of packs)for(const k in PROVISIONS)out[k]=Math.max(out[k]||0,p[k]||0);
+ return out; }
+/** What "Restock" would buy: the usual pack (TUNE.shop.restock), or the player's own ones, topped up in order, essentials first, while gold
+ *  lasts. */
+function restockPlan(own=false){ let gold=G.gold; const plan={},goal=own&&ownStock()||TUNE.shop.restock,want=Object.entries(goal);
  for(const [k,w] of want){ const p=provPrice(k),c=Math.max(0,Math.min(w-(G.store[k]||0),Math.floor(gold/p)));
   if(c){ plan[k]=c; gold-=c*p; } }
  const has=(k,w)=>(G.store[k]||0)+(plan[k]||0)>=w; // the flare is a luxury: a pack that lacks only that still counts as stocked
  return {plan,cost:G.gold-gold,full:want.every(([k,w])=>(G.store[k]||0)>=w),
   enough:want.every(([k,w])=>k==='flare'||has(k,w)),
-  flare:has('flare',TUNE.shop.restock.flare)}; }
+  flare:has('flare',goal.flare||0)}; }
 function buyProv(k,n){ if(!PROVISIONS[k]||!villageHouses().shop)return; const c=provBuyable(k,n==='fill'?Infinity:+n||1);
  if(!c)return; const cost=c*provPrice(k); G.gold-=cost; G.store[k]=(G.store[k]||0)+c;
  SFX.coin(); save(); popRes('gold'); render(); toast(`−${gFmt(cost)} · ${Tx('+{x} in the Supplies house',{x:provCount(k,c)})}`); }
-function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); if(!r.cost)return;
+/** which: 'own' = for the player's own packs, else the usual one. */
+function restockProv(which=''){ if(!villageHouses().shop)return; const own=which==='own',r=restockPlan(own); if(!r.cost)return;
  Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
  SFX.coin(); save(); popRes('gold'); render(); 
  const got=Object.entries(r.plan).map(([k,c])=>provCount(k,c)).join(', ');
- toast(`−${gFmt(r.cost)} · ${!r.enough?Tx('Bought {x}: still less than the usual pack',{x:got})
+ toast(`−${gFmt(r.cost)} · ${!r.enough?own?Tx('Bought {x}: still less than your own packs need',{x:got})
+   :Tx('Bought {x}: still less than the usual pack',{x:got})
   :r.flare?Tx('The Supplies house is stocked for the road'):Tx('Stocked for the road, but for a Signal Flare')}`); }
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);
  if(!t||!shopOffer().includes(id)||G.gold<price)return;

@@ -176,18 +176,23 @@ function storeRowHTML(k,p){ const have=G.store[k]||0,cap=storeCap(k),pr=provPric
    ${uiBtn({size:'sm',cls:'sr-fill',label:`${Tx('Fill')}${fill>1?` · ${gFmt(fill*pr)}`:''}`,act:'buyProv',a1:k,a2:'fill',disabled:fill<2,
     title:fill>1?Tx('Buy {fill} for {x}g',{fill,x:fill*pr}):'',aria:
       Tx('Fill the {item} shelf: {fill} for {x} gold',{item:p.n,fill,x:fill*pr})})}</div></div>`; }
+/** Restock: the usual pack, and beside it what the player packs for themselves, once they have done so. */
+function restockBtns(){ const btn=(own,tone)=>{ const r=restockPlan(own),cost=r.cost?' · '+gFmt(r.cost):'';
+  return uiBtn({size:'sm',act:'restockProv',a1:own?'own':'',tone:r.full?'':tone,disabled:r.full||!r.cost,
+   label:r.full?`${own?Tx('Your packs in stock'):Tx('Usual pack in stock')} ✓`
+    :r.cost&&!r.enough?own?Tx('Buy what you can for your packs{cost}',{cost}):Tx('Buy what you can · {cost}g',{cost:r.cost})
+    :own?Tx('Restock your packs{cost}',{cost}):Tx('Restock the usual pack{cost}',{cost}),
+   title:own?Tx('Top the shelves up to what you last packed yourself'):Tx('Top the shelves up to what an expedition usually takes')}); };
+ return ownStock()?btn(false,'')+btn(true,'primary'):btn(false,'primary'); }
 /** Storehouse block of the Supplies page: restock, freight, one row per provision and (once) why nothing can be bought. */
-function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G.path.best)||0,keys=Object.keys(PROVISIONS);
+function storehouseHTML(){ const mult=provMult(),best=(G.path&&G.path.best)||0,keys=Object.keys(PROVISIONS);
  const open=keys.filter(k=>(G.store[k]||0)<storeCap(k)),cheap=Math.min(...open.map(provPrice));
  const why=!open.length?Tx('Every shelf is full.'):G.gold<cheap?
    Tx('The cheapest thing here costs {cheap}g; you have {gold}g. You can still march without a pack.',{cheap,gold:G.gold}):'';
  return `${pgWhy(why)}<div class="store-head"><h3 class="cz">${Tx('On the shelves')}</h3>
    ${mult>1?`<span class="small sr-freight" title="${Tx('Prices grow with the furthest camp reached')}">${
      Tx('Road freight from camp {best}: ×{x}',{best,x:+mult.toFixed(2)})}</span>`:''}<span class="spacer"></span>
-   ${uiBtn({size:'sm',label:r.full?`${Tx('Usual pack in stock')} ✓`:
-     r.cost&&!r.enough?Tx('Buy what you can · {cost}g',{cost:r.cost}):
-     Tx('Restock the usual pack{cost}',{cost:r.cost?' · '+gFmt(r.cost):''}),act:'restockProv',
-    tone:r.full?'':'primary',disabled:r.full||!r.cost,title:Tx('Top the shelves up to what an expedition usually takes')})}</div>
+   ${restockBtns()}</div>
   <div class="store-list">${Object.entries(PROVISIONS).map(([k,p])=>storeRowHTML(k,p)).join('')}</div>`; }
 /** Supplies page: the storehouse (provisions), then this week's trinkets beside the gold → heirloom exchange. */
 function pageShop(){ const S=TUNE.shop,offer=shopOffer();

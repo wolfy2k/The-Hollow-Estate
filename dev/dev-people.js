@@ -125,7 +125,8 @@
     enterRoomCombat(); if (!await waitFor(() => EXP.combat, 6000)) return 'no fight';
     const u = EXP.combat.enemies[0], k = f.eased, hit = unitStats(u).dmg[0]; if (EXP.vanguard || !(k < .85)) return 'the foes are not weakened: ' + k;
     f.eased = 1; const full = unitStats(u).dmg[0]; f.eased = k; if (Math.abs(hit / full - k) > .001) return 'their blows are as hard as ever';
-    const hp = ENEMIES[u.key].hp * foeScaleFor(ENEMIES[u.key]).hp * threatHpMul(f) * foeSturdy() * k; if (u.maxHp < hp * .9 || u.maxHp > hp * 1.1) return `HP ${u.maxHp}, want ${hp}`;
+    const hp = ENEMIES[u.key].hp * foeScaleFor(ENEMIES[u.key]).hp * threatHpMul(f) * foeSturdy() * k * (u.sup ? TUNE.superior.hp : 1);
+    if (u.maxHp < hp * .9 || u.maxHp > hp * 1.1) return `HP ${u.maxHp}, want ${hp}`;
     EXP.combat.roadAmbush = true; const amb = unitStats(u).dmg[0]; EXP.combat.roadAmbush = false; return amb === full || 'he helps in an ambush too';
   }
 

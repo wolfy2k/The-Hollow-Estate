@@ -261,7 +261,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 | Tavern, Abbey | who rests here (Abbey) or had a drink (Tavern); every hero with stress to ease, now → after, one button each (`pageRelief`); heroes resting elsewhere (at the Abbey also those at work) dimmed with the reason |
 | Sanitarium | who rests here until next week; every hero with something to treat; one line per affliction or bad quirk with what it does (`pageSanitarium`); heroes resting elsewhere dimmed |
 | Blacksmith, Guild Hall | every hero with level pips, price and next-level preview per upgrade (`pageForge`) |
-| Supplies | what the house is for and, in amber like on every page, why nothing can be bought; storehouse list, Restock the usual pack, curios beside the heirloom broker (`pageShop`) |
+| Supplies | what the house is for and, in amber like on every page, why nothing can be bought; storehouse list, Restock the usual pack or your own packs, curios beside the heirloom broker (`pageShop`) |
 | Graveyard | the fallen as a list with epitaphs (`pageGraveyard`) |
 | Notice Board | no page: the board panel (`villageBoardHTML`), above |
 | Archive | two books, Chronicle and Foes (`archiveDialog`, `js/village-archive-page.js`): below |

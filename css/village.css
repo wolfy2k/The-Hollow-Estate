@@ -403,6 +403,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pg-prob{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* what can be pressed in a row stands at its right end, also when it wraps under the words */
 :is(.pg-prob,.pg-up,.store-head)>:is(.act,.btn):last-child{margin-left:auto}
+@media (max-width:620px){.store-head>.btn[data-act=restockProv]{flex:1 1 100%;margin-left:0}}
 :is(.pg-prob,.pg-up,.pg-acts,.shop-item) .act{align-items:flex-end;text-align:right}
 .pg-prob .small{flex:1;min-width:104px;color:var(--soft)}
 .pg-epitaph{font-style:italic;color:var(--soft)}

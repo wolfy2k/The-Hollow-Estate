@@ -603,6 +603,15 @@
       G.gold = 390; G.store = normalizeStore({}); restockProv(); const f = $('#toast').textContent; closeModal();
       return /but for a Signal Flare/.test(f) || 'pack without the flare: ' + f;
     });
+    await step('economy: two restocks once you pack for yourself: the usual pack, and what your own packs take', async () => {
+      await toHub({ empty: 1 }); villageRaise('shop', 0, 0); const R = TUNE.shop.restock, none = Object.fromEntries(Object.keys(PROVISIONS).map(k => [k, 0]));
+      const fresh = () => { G.gold = 5000; G.store = normalizeStore({}); villageModal('shop'); return $$('#modal-root [data-act="restockProv"]'); };
+      G.packs = {}; if (fresh().length !== 1) return 'a restock for packs nobody has made';
+      G.packs = { road: { ...none, oil: 8, key: 2 }, quest: { ...none, oil: 1, food: 3 }, long: null }; let b = fresh(); if (b.length !== 2) return 'buttons: ' + b.length;
+      b[1].click(); const got = JSON.stringify(G.store), want = JSON.stringify(normalizeStore({ oil: 8, key: 2, food: 3 })); if (got !== want) return 'own: ' + got;
+      if (!$$('#modal-root [data-act="restockProv"]')[1].disabled) return 'own packs in stock, and still for sale';
+      b = fresh(); b[0].click(); closeModal(); return (G.store.oil === R.oil && G.store.food === R.food && !G.store.key) || 'usual: ' + JSON.stringify(G.store);
+    });
     await step('economy: restock buys the usual pack; leftovers come home; a wipe loses the pack', async () => {
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); restockProv();
       const R = TUNE.shop.restock;

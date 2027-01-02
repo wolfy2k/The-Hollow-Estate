@@ -91,7 +91,7 @@ Prices of all houses and upgrades: `docs/RULES-TABLES.md`, "Village prices".
 - **Road Gate**: always there, cannot be demolished. Every expedition starts here (chapter 14).
 - **Stagecoach** (free): recruits. 3 stand there each week, one more per upgrade; the roster holds 10 heroes, two more per upgrade (`rosterCap`). What they are and cost: chapter 7. Upgrades take crests and busts.
 - **Supplies** (free): provisions (chapter 13), two kinds of things for gold only: `shop.trinketSlots` trinkets a week that you do not own yet, for `shop.trinketPrice` each (`rollShopStock`, `buyShopTrinket`), and single crests or busts for
-  `shop.heirloomPrice`. **Restock** tops the shelves up to the usual pack (`shop.restock`) in order, while the gold lasts (`restockPlan`, `restockProv`). It warns when food or oil fall below `shop.low`. No upgrades.
+  `shop.heirloomPrice`. **Restock** tops the shelves up to the usual pack (`shop.restock`) in order, while the gold lasts (`restockPlan`, `restockProv`). Who has packed for themselves (chapter 14) has a second Restock beside it, for their own packs: of each thing the most any one of them takes (`ownStock`). It warns when food or oil fall below `shop.low`. No upgrades.
 - **Graveyard**: the fallen, with their epitaphs. While it stands, recruits arrive with 0 stress and without a bad quirk.
 - **Notice Board**: advice ("Needs you now"), the visitor, the posted quests. It only shows; quests are posted and can be taken without it.
 - **Archive**: reading only, it changes nothing in play. The chronicle of a past week costs `archive.page` + `archive.pageStep` for each week it lies back beyond the last (`pagePrice`); notes on a foe you have met cost `archive.foe`, a big one
@@ -105,7 +105,7 @@ Prices of all houses and upgrades: `docs/RULES-TABLES.md`, "Village prices".
 − `relief.tavern.discount` per upgrade, floor `relief.tavern.min`; Abbey the same with `relief.abbey`; Sanitarium `relief.sanitarium` (`aff…` for afflictions, `quirk…` for quirks); all × the road's price growth (chapter 2).
 A hero is not taken to rest (Abbey, Sanitarium, work, chasing the thief) if fewer than four could march afterwards; free places in the roster count as heroes while the Stagecoach stands, because volunteers are free (`restLeavesShort`).
 
-**Code:** `relief` `reliefWhy` `reliefCost` `reliefSlots` `sanCost` `sanPay` `treatAffliction` `treatQuirk` `restLeavesShort` `restStart` `rollShopStock` `buyShopTrinket` `restockPlan` `restockProv` `rosterCap` `pagePrice` `foePrice` `bookBuy`
+**Code:** `relief` `reliefWhy` `reliefCost` `reliefSlots` `sanCost` `sanPay` `treatAffliction` `treatQuirk` `restLeavesShort` `restStart` `rollShopStock` `buyShopTrinket` `restockPlan` `restockProv` `ownStock` `rosterCap` `pagePrice` `foePrice` `bookBuy`
 
 ## 5. Worksites
 Outside the wall lie `TUNE.works.plots=2` plots for three kinds of worksites, so one is always missing. The builders put them up like a house (chapter 3). One hero works at each; a worksite without a worker brings nothing.
