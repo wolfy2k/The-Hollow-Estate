@@ -68,10 +68,10 @@ function exitToTitle(){ SFX.click(); closeModal(); saveAside(); EXP=null; stageC
  UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Notice Board rows for buildings not raised yet). */
 function hubBuild(){ SFX.click(); villageBuildOn(true); }
-/** One line for the board's "What you can do" tiles. `k` groups lines into one tile (a house id, or 'h'+hero id);
+/** One line for the board's tiles. `k` groups lines into one tile (a house id, or 'h'+hero id);
     the first line of a group gives its title `t`, art (`img` asset, or `hero` for a portrait), action and `a1`.
     `up` = a house upgrade (houses with nothing else to offer share one "Upgrades" tile); `hot` = urgent. */
-const need=(k,t,s,a,a1,o={})=>({k,t,s,a,a1,img:'',hero:null,hot:false,up:false,lvl:false,...o});
+const need=(k,t,s,a,a1,o={})=>({k,t,s,a,a1,img:'',hero:null,hot:false,up:false,lvl:false,cost:'',...o});
 const nHeroes=n=>Txn(n,'<b>{n}</b> hero','<b>{n}</b> heroes');
 const houseNeed=(id,s,o={})=>need(id,vBuildOf(id).n,s,'hubTab',id,{img:vBuildOf(id).img,...o});
 const resStr=c=>Object.entries(c).map(([k,v])=>`${v} ${k==='crests'?'◆':'♟'}`).join(' + ');
@@ -134,10 +134,11 @@ function needsSpend(hs,ready){ const r=[];
 /** One tile: art, title, its lines, a chevron; the whole tile is the button. */
 function needTileHTML(g){ const ic=g.fig||(g.hero?portraitHTML(g.hero.cls):`<img
   decoding="sync" class="need-art" src="assets/${g.img}.webp" alt="">`);
- const aria=esc((g.t+': '+g.lines.join('; ')).replace(/<[^>]+>/g,''));
+ const up=g.cost?`<span class="need-up small">${Tx('Level {x}',{x:shownHouseLevel(g.k)+1})} · ${g.cost}</span>`:'';
+ const aria=esc((g.t+': '+g.lines.join('; ')+(up?'; '+Tx('Upgrade to Level {x}',{x:shownHouseLevel(g.k)+1}):'')).replace(/<[^>]+>/g,''));
  return `<div class="need${g.hot?' hot':g.lvl?' lvl':''}" role="button" tabindex="0" data-act="${g.a}"${g.a1!=null?` data-a1="${g.a1}"`:''}
   aria-label="${aria}"><span class="need-ic">${ic}</span><span class="need-txt"><b>${g.t}</b>
-  ${g.lines.map(l=>`<span class="small">${l}</span>`).join('')}</span><span class="need-go" aria-hidden="true">›</span></div>`; }
+  ${g.lines.map(l=>`<span class="small">${l}</span>`).join('')}</span>${up}<span class="need-go" aria-hidden="true">›</span></div>`; }
 /** Houses whose only offer is an upgrade share one tile of chips (one per house). */
 function needUpsHTML(ups){ if(!ups.length)return '';
  return `<div class="need need-ups"><span class="need-ic"><img
@@ -147,39 +148,77 @@ function needUpsHTML(ups){ if(!ups.length)return '';
 /** Compute grouped village action tiles, upgrade-only houses, ready count, and urgency. */
 function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses(),groups=new Map();
  for(const n of [...visitNeed(),...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...worksNeeds(),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
-  if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
+  if(g){ if(n.up)g.cost=n.cost; else g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; }
+  else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
  const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp);
  return {ready,tiles,ups,hot:all.some(g=>g.hot)}; }
-/** The one piece of advice on the Notice Board: the first thing about this village that would make the next expedition safer. */
+/** The advice about a worn hero: the house that helps now (stress never falls by itself), else a calmer hero (`calmer`: one is ready) or
+ *  a short trip. */
+function wornAdvice(h,calmer,tip){ const t=Tx('{h} carries {x} stress',{...heroT(h),x:Math.round(h.stress)});
+ const at=cureCan().includes(h)?'sanitarium':['abbey','tavern'].find(k=>reliefCan(k).includes(h));
+ if(at)return tip(t,at==='sanitarium'?Tx('It does not pass by itself. The Sanitarium can cure them now.')
+  :at==='abbey'?Tx('It does not pass by itself. Send them to the Abbey for a week.')
+   :Tx('It does not pass by itself. The Tavern can take some of it off.'),'hubTab',at);
+ return tip(t,calmer?Tx('It does not pass by itself. Take somebody calmer this week.')
+  :Tx('It does not pass by itself, and nobody calmer is ready. Keep the expedition short.'),'heroDetail',h.id); }
+/** The one piece of advice on the Notice Board: the first thing about this village that would make the next expedition safer.
+ *  t = what is the matter, s = what to do about it, a + a1 = the action that leads there. */
 function boardAdvice(){ const ready=G.roster.filter(heroReady),hs=villageHouses(),best=pathBest(),S=TUNE.stress;
+ const tip=(t,s,a,a1=null)=>({t,s,a,a1}),gear=()=>hs.smith?['hubTab','smith']:['villageRoster'];
  if(ready.length<4)return G.coach.length&&G.roster.length<rosterCap()
-  ?Tx('An expedition needs four heroes. Recruit at the Stagecoach before you open the Road Gate.')
-  :Tx('Four heroes march, no fewer. Let the others finish their rest first.');
- const four=strongestParty().map(heroById).filter(Boolean),worn=four.filter(h=>h.stress>=S.near).sort((a,b)=>b.stress-a.stress)[0];
- if(worn)return ready.length>4&&ready.some(h=>!four.includes(h)&&h.stress<S.near)
-  ?Tx('{h} carries {x} stress. Leave them at home this week and take somebody calmer.',{...heroT(worn),x:Math.round(worn.stress)})
-  :Tx('{h} carries {x} stress, and nobody calmer is ready. A short expedition is wiser than a long one.',
-    {...heroT(worn),x:Math.round(worn.stress)});
- const ids=four.map(h=>h.id),hard=four.length===4&&FIT_LABELS.indexOf(roadFitAt(ids,best).label)>1,start=advisedStart(ids,best);
- if(hard)return !best?Tx('The road is hard for your best four. Better gear and higher levels come first.')
-  :start?Tx('Camp {best} is still a hard start for your best four. Start at Camp {x}, or improve their gear first.',{best,x:start})
-  :Tx('Camp {best} is still a hard start for your best four. Start at the village edge, or improve their gear first.',{best});
- if(villagePlansReady().length||upgradesReady().length)
-  return Tx('The builders are idle. Give them a job before you march: it is done when the week turns.');
+  ?tip(Tx('An expedition needs four heroes'),Tx('Recruit at the Stagecoach before you open the Road Gate.'),'hubTab','coach')
+  :tip(Tx('Four heroes march, no fewer'),...(G.roster.some(h=>h.work)?[Tx('Call somebody home from work.'),'villageRoster']
+   :!homeWhy()?[Tx('Spend a week at home: whoever rests is ready again after it.'),'gotoEmbark']
+   :[Tx('Whoever rests is ready again when the week turns.'),'villageRoster']));
+ const ids=strongestParty(),four=ids.map(heroById).filter(Boolean),worn=four.filter(h=>h.stress>=S.near).sort((a,b)=>b.stress-a.stress)[0];
+ if(worn)return wornAdvice(worn,ready.length>4&&ready.some(h=>!four.includes(h)&&h.stress<S.near),tip);
+ const hard=four.length===4&&FIT_LABELS.indexOf(roadFitAt(ids,best).label)>1,start=advisedStart(ids,best);
+ if(hard&&!best)return tip(Tx('The road is hard for your best four'),Tx('Better gear and higher levels come first.'),...gear());
+ if(hard)return tip(Tx('Camp {best} is still a hard start for your best four',{best}),
+  start?Tx('Start at Camp {x}, or improve their gear first.',{x:start})
+   :Tx('Start at the village edge, or improve their gear first.'),'embarkTo','road');
+ const plans=villagePlansReady().length,ups=upgradesReady();
+ if(plans||ups.length)return tip(Tx('The builders are idle'),Tx('Give them a job before you march: it is done when the week turns.'),
+  ...(plans?['hubBuild']:['hubTab',ups[0].id]));
  const r=restockPlan(); if(hs.shop&&!r.full&&r.cost)
-  return Tx('The Supplies house is short of the usual pack. Restock there before you march.');
- if(forgeCan('smith').length)return Tx('There is gold to spare. Better weapons and armour make the next camps easier.');
- return best?Tx('Your best four are fit for Camp {best}. Every camp beyond it pays more than the last.',{best})
-  :Tx('Reach the first camp and ride home from it: heroes learn from that too.'); }
-/** The body of the Notice Board: advice, what cannot wait (a visitor, urgent tiles), the notices, then "What you can do": each house's
- *  offer and gold to spend. No foot: Embark is in the bar right below it. */
-function villageBoardHTML(notices){ const {tiles,ups}=villageNeeds(),now=tiles.filter(g=>g.hot||g.k==='visit');
- const sec=(t,h)=>`<h4 class="vb-sec">${t}</h4><div class="vb-needs">${h}</div>`,rest=tiles.filter(g=>!now.includes(g));
- const more=rest.map(needTileHTML).join('')+needUpsHTML(ups);
- return `<p class="small vb-advice"><b>${Tx('Advice')}</b> ${boardAdvice()}</p>${
-  now.length?sec(Tx('Needs you now'),now.map(needTileHTML).join('')):''}${notices}${
-  more||!now.length?sec(Tx('What you can do'),more
-   ||`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`):''}`; }
+  return tip(Tx('The Supplies house is short of the usual pack'),Tx('Restock there before you march.'),'hubTab','shop');
+ if(forgeCan('smith').length)return tip(Tx('There is gold to spare'),
+  Tx('Better weapons and armour make the next camps easier.'),'hubTab','smith');
+ return best?tip(Tx('Your best four are fit for Camp {best}',{best}),Tx('Every camp beyond it pays more than the last.'),'embarkTo','road')
+  :tip(Tx('Reach the first camp and ride home from it'),Tx('Heroes learn from that too.'),'embarkTo','road'); }
+/** The advice as the first row of the board: a button that leads where the advice says. */
+function adviceHTML(){ const g=boardAdvice();
+ return `<div class="need vb-advice" role="button" tabindex="0" data-act="${g.a}"${g.a1!=null?` data-a1="${g.a1}"`:''}>
+  <span class="need-txt"><b>${g.t}</b><span class="small">${g.s}</span></span><span class="need-go" aria-hidden="true">›</span></div>`; }
+/** What is new on the board, the number beside Notices in the bar: unread quests and a visitor. Its plate on the map says what waits
+ *  inside instead (villageSub). */
+function boardNews(){ return unseenQuests().length+(visitNow()?1:0); }
+/** The tab the board shows: Quests, until a place is found Village (there is only a rumour to read). */
+function boardTabNow(){ return UI.vBoardTab||(anyLocationDiscovered()?'quests':'village'); }
+function boardTab(t){ SFX.click(); UI.vBoardTab=t; boardRedraw(`[data-act="boardTab"][data-a1="${t}"]`); }
+/** Show or fold the harder quests of one place. */
+function boardFold(id){ SFX.click(); const l=UI.vBoardAll||[]; UI.vBoardAll=l.includes(id)?l.filter(x=>x!==id):[...l,id];
+ boardRedraw(`[data-act="boardFold"][data-a1="${id}"]`); }
+/** Redraw the board where it stands, with the focus on the same control. */
+function boardRedraw(q){ villageBoardRender();
+ const b=/** @type {HTMLElement|null} */($('#vboard-panel '+q)); if(b)b.focus({preventScroll:true}); }
+/** Houses and things that serve the heroes (the Heroes tab); every other tile is about the village. */
+const HERO_TILES=['tavern','abbey','sanitarium','smith','guild','trinkets'];
+/** The body of the Notice Board: the advice and a visitor, then three tabs: the quests, what the heroes need (the urgent first) and what
+ *  the village offers (`notes` = its news in lines). Heroes + Village = "to do" on the plate of the house (villageSub). No foot: Embark
+ *  is in the bar right below it. */
+function villageBoardHTML(fresh,notes){ const {tiles,ups}=villageNeeds(),tab=boardTabNow(),rows=l=>l.map(needTileHTML).join('');
+ const of=f=>{ const l=tiles.filter(g=>g.k!=='visit'&&f(g)); return [...l.filter(g=>g.hot),...l.filter(g=>!g.hot)]; };
+ const mine=g=>!!g.hero||HERO_TILES.includes(g.k),heroes=of(mine),village=of(g=>!mine(g));
+ const btn=(id,t,n,hot=false)=>({label:`${t}${n?` <span class="vb-n${hot?' hot':''}">${n}</span>`:''}`,act:'boardTab',a1:id,pressed:tab===id,
+  aria:`${t}${n?' '+n:''}${hot?', '+Tx('urgent'):''}`});
+ const list=(h,none)=>h?`<div class="vb-needs vb-list">${h}</div>`:`<p class="small vb-quiet">${none}</p>`;
+ const body=tab==='quests'?`${noticeBoardHTML(fresh)}<p class="narrator vb-quote">“${hubNarratorLine()}”</p>`
+  :tab==='heroes'?list(rows(heroes),Tx('Your heroes need nothing now.'))
+  :notes+list(rows(village)+needUpsHTML(ups),Tx('Nothing waits in the village. The road does.'));
+ return `<div class="vb-needs vb-now">${adviceHTML()}${rows(tiles.filter(g=>g.k==='visit'))}</div>${uiPick([
+  btn('quests',Tx('Quests'),boardQuests().length),btn('heroes',Tx('Heroes'),heroes.length,heroes.some(g=>g.hot)),
+  btn('village',Tx('Village'),village.length+ups.length,village.some(g=>g.hot))],Tx('Notice Board'),'vb-tabs')}${body}`; }
 /** A quest's goal in a few words (the line under its card). */
 function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?
   Tx('Recover {need} relics',{need:m.need})
@@ -193,26 +232,43 @@ function questNextLine(){ const q=G.quests,next=nextTimedQuest();
  const n=Math.max(0,questTune(l).bossEstateDone-questDoneAt(l));
  return n?Txn(n,'One last notice waits: {n} more quest at {place}.','One last notice waits: {n} more quests at {place}.',{place:l.n.replace(/^The /,'the ')}):
    Tx('One last notice will be pinned soon.'); }
-/** One pinned quest: name, NEW, text, goal, advised level (the same words as on its card at the Road Gate) and reward, Embark (opens
- *  the Road Gate with it chosen). */
-function questCardHTML(m,fresh){
- return `<div class="nb-card${fresh?' fresh':''}"><div class="nb-top"><b class="nb-n">${m.n}</b>
-   ${fresh?`<span class="nb-new">${Tx('NEW')}</span>`:''}</div>
-  <p class="small nb-d">${m.d}</p>
-  <div class="nb-foot"><span class="small">${[questGoal(m),missionRecText(m)].filter(Boolean).join(' · ')} · <span class="gold">${gFmt(missionReward(m))}</span></span>
-   ${uiBtn({size:'sm',label:Tx('Embark'),act:'embarkQuest',a1:m.id,aria:Tx('Embark on {x}',{x:esc(m.n)})})}</div></div>`; }
-/** The notices: posted quests still to be won, by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the
- *  first find. Won quests are repeated from the Road Gate only (owner 2026-12-26). */
+/** The quests on the board: posted and still to be won, of one place or of all. Won ones are repeated from the Road Gate only (owner
+ *  2026-12-26). */
+function boardQuests(l){ return (l?[l]:questLocations()).flatMap(x=>questSchedule(x)).map(e=>MISSIONS.find(m=>m.id===e.id))
+ .filter(m=>m&&questRevealed(m.id)&&!questCleared(m.id)); }
+/** One pinned quest, the whole row its button (the Road Gate opens with it chosen): name, NEW, goal, how hard it is for the best four
+ *  (`f` = partyFit; without four ready heroes the advised level), pay and first clear. Its story is told at the Road Gate. */
+function questRowHTML(m,f,fresh){ const c=firstClearOf(m),goal=questGoal(m),gold=gFmt(missionReward(m));
+ const pay=c&&firstClearText({...c,hero:'',trinket:''}),more=c&&firstClearText({...c,crests:0,busts:0});
+ const hard=f?f.label:missionRecText(m),aria=[Tx('Embark on {x}',{x:m.n}),goal,hard,gold].filter(Boolean).join(', ').replace(/<[^>]+>/g,'');
+ return `<div class="nb-card need${fresh?' fresh':''}" role="button" tabindex="0" data-act="embarkQuest" data-a1="${m.id}"
+  aria-label="${esc(aria)}">
+  <span class="need-txt"><span><b class="nb-n">${m.n}</b>${fresh?` <span class="nb-new">${Tx('NEW')}</span>`:''}</span>
+  <span class="small">${goal} · ${f?`<span class="nb-fit fit-${FIT_LABELS.indexOf(hard)}">${hard}</span>`:hard}</span>${
+  more?`<span class="small">${more}</span>`:''}</span>
+  <span class="nb-pay"><b class="gold">${gold}</b>${pay?`<span class="small">${pay}</span>`:''}</span>
+  <span class="need-go" aria-hidden="true">›</span></div>`; }
+/** The quests of one place under its picture, the easiest for the best four (`ids`) first. Brutal ones fold away, but never the first
+ *  two, a new one, the boss, or a single one. */
+function questPlaceHTML(l,ids,fresh){ const fit=m=>ids.length===4?partyFit(m,ids):null;
+ const qs=boardQuests(l).map(m=>({m,f:fit(m)})); if(!qs.length)return '';
+ if(ids.length===4)qs.sort((a,b)=>(a.f?a.f.ratio:0)-(b.f?b.f.ratio:0));
+ const far=qs.filter((q,i)=>i>1&&q.f&&q.f.label===FIT_LABELS[3]&&!fresh.includes(q.m.id)&&q.m.objective!=='boss');
+ const hide=far.length>1?far:[],open=(UI.vBoardAll||[]).includes(l.id),row=q=>questRowHTML(q.m,q.f,fresh.includes(q.m.id));
+ return `<h4 class="nb-place"><img decoding="async" src="assets/${l.banner||l.art}.webp" alt=""><span>${l.n}</span><small>${
+   Txn(qs.length,'{n} quest','{n} quests')}</small></h4>
+  <div class="nb-list">${qs.filter(q=>open||!hide.includes(q)).map(row).join('')}</div>${hide.length?
+  uiBtn({size:'sm',tone:'quiet',act:'boardFold',a1:l.id,cls:'nb-fold',attrs:`aria-expanded="${open}"`,
+   label:`${open?Tx('Hide the harder quests'):Txn(hide.length,'{n} harder quest','{n} harder quests')} ${barIcon('unfold')}`}):''}`; }
+/** The Quests tab: the places, the latest found first (`fresh` = ids to mark NEW), or a rumour before the first find. */
 function noticeBoardHTML(fresh){
  if(!anyLocationDiscovered()){ const l=nextUndiscovered();
-  return l?`<div class="nb-card nb-rumour"><b class="nb-n">${Tx('A rumour')}</b><p class="small nb-d">${l.rumour}</p>
+  return l?`<div class="nb-rumour"><b class="nb-n">${Tx('A rumour')}</b><p class="small nb-d">${l.rumour}</p>
    <p class="small">${Tx('Reach further camps on the Mountain Road to learn more.')}</p></div>`:''; }
- const more=questNextLine(),ls=[...questLocations()].reverse();
- const cards=l=>questSchedule(l).map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id)&&!questCleared(m.id))
-  .map(m=>questCardHTML(m,fresh.includes(m.id))).join('');
- const lists=ls.map(l=>[l,cards(l)]).filter(([,h])=>h)
-  .map(([l,h])=>`${ls.length>1?`<h4 class="vb-sec">${l.n}</h4>`:''}<div class="nb-list">${h}</div>`).join('');
+ const ids=G.roster.filter(heroReady).length<4?[]:strongestParty(),more=questNextLine();
+ const lists=[...questLocations()].reverse().map(l=>questPlaceHTML(l,ids,fresh)).join('');
  return `${lists||`<p class="small nb-more">${Tx('Every posted quest is won. You can repeat them from the Road Gate.')}</p>`}
+  ${lists&&ids.length===4?`<p class="small nb-more">${Tx('Difficulty is judged for your best four heroes.')}</p>`:''}
   ${more?`<p class="small nb-more">${more}</p>`:''}`; }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({continueGame, exitToTitle, hubBuild, hubTab, newGame});
+registerFns({boardFold, boardTab, continueGame, exitToTitle, hubBuild, hubTab, newGame});

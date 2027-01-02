@@ -11,6 +11,9 @@ ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'
 TALL = 320  # enough for the largest portrait (74x96 css px, cropped) on a phone's screen
 
 Image.open(f'{ASSETS}/hall.webp').convert('RGB').resize((240, 160), Image.LANCZOS).save(f'{ASSETS}/hall-s.webp', quality=82, method=6)
+# the strip of it over the estate's quests on the Notice Board
+hall = Image.open(f'{ASSETS}/hall.webp').convert('RGB')
+hall.crop((0, 384, 1920, 704)).resize((960, 160), Image.LANCZOS).save(f'{ASSETS}/hall-b.webp', quality=82, method=6)
 for f in sorted(glob.glob(f'{ASSETS}/h-*.webp')):
     im = Image.open(f).convert('RGBA')
     # premultiplied, or the edge of the figure takes on the colour of what is see-through

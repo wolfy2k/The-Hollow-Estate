@@ -1,4 +1,3 @@
-# js/village-growth.js · 24 lines
+# js/village-growth.js · 22 lines
 Village growth: the Hamlet -> Village -> Town stage is visual only (docs/VILLAGE.md).
-Consts: VSTAGE_LABEL:3
-Functions: villageGrowthCheck:5 vPicKey:13 vHouseImg:17 vDoorX:19 vSmokeX:20 vLight:22
+Functions: villageGrowthCheck:3 vPicKey:11 vHouseImg:15 vDoorX:17 vSmokeX:18 vLight:20

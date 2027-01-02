@@ -25,7 +25,7 @@ so nothing is built twice and nothing is forgotten when a rule changes. Numbers 
 ## The village (map)
 - **The map** itself: one world from the village to the last camp reached, build mode by drag, tap or keyboard, moving and demolishing. VILLAGE · `village-state` `village-build` `village-keys` `village-keep` `village-ready` `village-ground` `village-deco` `village-art`
 - **Ten houses**. RULES 4, VILLAGE · `village-pages`
-  - Stagecoach (recruits, veterans for gold) `village-coach` · Supplies (provisions, trinkets) · Graveyard (names, epitaphs; recruits come calm) · Notice Board (advice, "Needs you now", quests, what you can do) `hub`
+  - Stagecoach (recruits, veterans for gold) `village-coach` · Supplies (provisions, trinkets) · Graveyard (names, epitaphs; recruits come calm) · Notice Board (advice as a button, the visitor, three tabs: Quests with the Fit word of the best four, Heroes, Village) `hub`
   - Archive (below) · Tavern (a little stress off, still ready) · Abbey (a lot off, rests a week) · Sanitarium (afflictions, bad quirks) · Blacksmith · Guild Hall
 - **Builders**: one job a week (house, upgrade or worksite), shown with scaffolding and a build when done. RULES 3, VILLAGE · `village-job` `village-scaffold` `village-construct`
 - **Worksites** outside the village, two of three: Hunter’s Lodge, Gold Mine, Veterans’ Camp; heroes work there, and the whole village may spend a week at home. RULES 5 · `hub-works` `village-works`

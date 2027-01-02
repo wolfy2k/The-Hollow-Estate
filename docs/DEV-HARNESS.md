@@ -79,7 +79,7 @@ Code: `dev/dev-fixtures.js`. Every fixture starts a new campaign with a rich vil
 - *Work*: `job=smith` (the builders are raising it), `job=up:tavern` (its next level), `job=mine` (that worksite); `works=stakes|1|lodge|mine|veterans` (nothing built; the lodge with a Level 2 worker and an idle mine; that one alone).
 - *This week*: `visit=carpenter|monk|thief|family|merchant|dice|soldier|widow|quarter|death|pilgrims|deserter|hunter|tax` (waits, week 9 at least, with what the choice needs), `mood=won|boss|death|lost` (after such a trip), `weekly=snowman:2,crows` (things of the week),
   `rest=abbey,sanitarium` (one hero rests there for each word), `fell=1.4,3.6,estate` (crosses by the road), `dead=N` (N graves), `book=N` (N weeks written down, a dozen foes met; `read=1`: half of it paid for).
-- *What is open*: `modal=roster|hero|board|ws:<site>|<house>` (`hero` with `ask=1`: the question before dismissing), `mscroll=N` (scrolls it by N px), `build=1`, `tray=1`, `sel=<house>`, `place=<house or worksite>`, `hint=1` (keeps the first-visit tip), `scroll=home|gate|far|campN|<cells>`, `freeze=1` or `reduce=1` (reduced motion, for shots that must not differ).
+- *What is open*: `modal=roster|hero|board|ws:<site>|<house>` (`hero` with `ask=1`: the question before dismissing; `board` with `tab=quests|heroes|village`), `mscroll=N` (scrolls it by N px), `build=1`, `tray=1`, `sel=<house>`, `place=<house or worksite>`, `hint=1` (keeps the first-visit tip), `scroll=home|gate|far|campN|<cells>`, `freeze=1` or `reduce=1` (reduced motion, for shots that must not differ).
 
 **The others:**
 - `hub`: `tab=roster|coach|upgrades|relief|graveyard` (opens that page), `estate=1&done=N`, `mine=1+N`.

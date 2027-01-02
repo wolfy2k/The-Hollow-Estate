@@ -95,7 +95,8 @@ const MINE_CURIOS=[
    `heavy` = [chance, front-line heavies, light escorts] of a heavy group. Its words are in PLACES (js/data-places.js). */
 /** @type {Array<Record<string,any>>} */
 const LOCATIONS=[
- {id:'estate',n:'The Hollow Estate',tune:'estateCamp',side:-1,art:'title',missions:['short','gather','medium','long','captive','boss'],
+ {id:'estate',n:'The Hollow Estate',tune:'estateCamp',side:-1,art:'title',banner:'hall-b',
+  missions:['short','gather','medium','long','captive','boss'],
   bossTrinket:'t11',
   rec:{short:[2,3],gather:[2,3],medium:[3,3],long:[3,4],captive:[3,4],boss:[3,4]},
   // ^ recommended hero level (as shown) per mission: advice, never a lock

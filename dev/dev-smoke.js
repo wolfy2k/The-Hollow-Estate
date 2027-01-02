@@ -130,10 +130,11 @@
       G.store.food = 0; const low = sub('shop'); G.store = was; if (!(low.t === 'low stock' && low.warn)) return 'no low stock warning';
       G.gold = 0; const poor = sub('smith').t + sub('guild').t; G.gold = gold; if (poor) return 'forge counts with no gold: ' + poor;
       if (!/can (forge|train)/.test(sub('smith').t + sub('guild').t)) return 'no forge count with gold';
-      if (!/^\d+ action/.test(sub('board').t)) return 'board lacks action summary: ' + sub('board').t;
+      const todo = () => { const n = villageNeeds(); return n.tiles.filter(t => t.k !== 'visit').length + n.ups.length + ' to do'; };
+      if (sub('board').t !== todo()) return 'board before the first place: ' + sub('board').t;
       G.locations.estate = 'discovered'; G.quests.revealed = ['short']; G.quests.seen = [];
       const bNew = sub('board').t;
-      if (!/^1 new!/.test(bNew) || !/action/.test(bNew)) return 'board lacks new! and actions: ' + bNew;
+      if (bNew !== '1 new quest · ' + todo()) return 'a new quest: ' + bNew; markQuestsSeen(); if (sub('board').t !== '1 quest · ' + todo()) return 'once read: ' + sub('board').t;
       return !/ready/.test(sub('guild').t) || 'Guild Hall still counts building upgrades';
     });
     await step('every village page renders (houses, roster, notice board)', async () => {
@@ -142,7 +143,7 @@
       if (Object.keys(villageHouses()).length !== VBUILD.length) return 'fixture should raise every house';
       for (const id of Object.keys(villageHouses())) {
         if (id === 'board') {
-          UI.vBoardOpen = false; villageToggleBoard();
+          UI.vBoardOpen = false; villageToggleBoard(); boardTab('village');
           const bp = $('#vboard-panel'); if (!bp || bp.hidden || !(bp.innerHTML.length > 200)) return 'empty notice board';
           if (G.coach.length && !/data-act="hubTab" data-a1="coach"/.test(bp.innerHTML)) return 'board does not offer the arrivals';
           UI.vBoardOpen = false; villageBoardRender(); continue;
@@ -1548,11 +1549,30 @@
       $('#modal-root [data-act="setSort"][data-a1="name"]').click(); const byName = G.roster.map(h => h.name).sort((a, b) => a.localeCompare(b)).join();
       const got = rows(); UI.sort = 'stress'; closeModal(); return got === byName || 'by name: ' + got;
     });
-    await step('notice board: what cannot wait stands above the notices, the rest under them, and Embark is only in the bar', async () => {
-      await DEV.toVillage({ best: '5', estate: '1', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 0; h.affliction = null; });
-      G.roster[0].stress = 120; villageOpenBoard(); const kind = e => e.matches('.nb-card') ? 'n' : e.matches('.hot') ? 'h' : 'r';
-      const all = $$('#vboard-panel :is(.need,.nb-card)').map(kind).join(''), foot = $('#vboard-panel [data-act="gotoEmbark"]'); villageShutBoard();
-      return foot ? 'a second Embark on the board' : /^h+n+r+$/.test(all) || 'order: ' + all;
+    await step('notice board: advice and the visitor above three tabs; urgent heroes lead theirs; Heroes + Village = "to do" on the map', async () => {
+      await DEV.toVillage({ best: '5', estate: '1', visit: 'monk', week: '12', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 0; h.affliction = null; });
+      G.roster[0].stress = 120; render(); villageOpenBoard(); const map = villageSub('board'), up = () => $$('#vboard-panel .vb-now .need').map(e => e.dataset.act === 'villageVisit' ? 'v' : e.matches('.vb-advice') ? 'a' : '?').join('');
+      const tab = t => { const b = /** @type {HTMLElement} */ ($(`#vboard-panel [data-act="boardTab"][data-a1="${t}"]`)); b.click(); const n = $(`#vboard-panel [data-a1="${t}"] .vb-n`);
+        return { n: n ? +n.textContent : 0, hot: !!n && n.matches('.hot'), rows: $$('#vboard-panel .vb-list>.need:not(.need-ups)'), chips: $$('#vboard-panel .need-chip').length }; };
+      const q = tab('quests'); if (q.n !== $$('#vboard-panel .nb-card').length || up() !== 'av') return `Quests ${q.n}, above: ${up()}`;
+      if (document.activeElement.getAttribute('data-a1') !== 'quests') return 'the tab lost the focus';
+      const h = tab('heroes'), order = h.rows.map(e => e.matches('.hot') ? 'h' : 'r').join(''); if (h.n !== h.rows.length || !/^h+r+$/.test(order) || !h.hot) return `Heroes ${h.n}: ${order}, red ${h.hot}`;
+      const v = tab('village'); if (v.n !== v.rows.length + v.chips || up() !== 'av') return `Village ${v.n}: ${v.rows.length} + ${v.chips}`;
+      if (!new RegExp(`^${q.n} quests? · ${h.n + v.n} to do$`).test(map.t) || !map.warn) return `tabs ${q.n}, ${h.n}, ${v.n}, the map: ${map.t}`;
+      if ($('#vboard-panel [data-act="gotoEmbark"]')) return 'a second Embark on the board';
+      const p = $('#vboard-panel'), root = document.documentElement, ts = root.style.getPropertyValue('--ts'); p.style.cssText = 'width:360px;right:auto'; root.style.setProperty('--ts', '1.28');
+      $$('#vboard-panel .vb-n').forEach(n => { n.textContent = '12'; }); const g = $('#vboard-panel .vb-tabs'), b = $$('#vboard-panel .vb-tabs>.btn');
+      const wide = g.scrollWidth > g.clientWidth || b.some(x => x.scrollWidth > x.clientWidth) || new Set(b.map(x => x.offsetHeight)).size > 1 || b[0].offsetHeight > 60, size = `${g.scrollWidth}/${g.clientWidth}, ${b.map(x => x.offsetWidth + 'x' + x.offsetHeight)}`;
+      p.style.cssText = ''; root.style.setProperty('--ts', ts); villageBoardRender(); if (wide) return 'the tabs do not fit a narrow phone with the largest text: ' + size;
+      /** @type {HTMLElement} */ ($('#vboard-panel .vb-advice')).click(); const led = !!$('#modal-root .modal'); closeModal(); villageShutBoard(); UI.vBoardTab = 'quests'; return led || 'the advice leads nowhere';
+    });
+    await step('notice board: Brutal quests fold away, never the first two or a new one; unfolding shows them all', async () => {
+      await DEV.toVillage({ best: '14', estate: '1', mine: '1', freeze: '1' }); G.roster.forEach(h => { h.level = h.weapon = h.armor = h.skill = 0; });
+      const l = questLocations().find(x => x.id === 'mine'), ids = strongestParty(), count = f => (questPlaceHTML(l, ids, f).match(/data-act="embarkQuest"/g) || []).length;
+      UI.vBoardAll = []; const all = boardQuests(l).map(m => m.id), some = count([]); if (some >= all.length || some < 2) return `folded: ${some} of ${all.length}`;
+      if (count(all) !== all.length) return 'a new quest is folded away'; UI.vBoardTab = 'quests'; UI.vBoardNew = []; UI.vBoardOpen = true; villageBoardRender();
+      /** @type {HTMLElement} */ ($('#vboard-panel [data-act="boardFold"][data-a1="mine"]')).click(); const open = count([]); UI.vBoardAll = []; villageShutBoard();
+      return open === all.length || `unfolded: ${open} of ${all.length}`;
     });
     await step('map names take the tap: the Road Gate, the camps and the houses open from their label', async () => {
       await DEV.toVillage({ best: '3', freeze: '1' });
@@ -1561,6 +1581,18 @@
         const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); // null: off screen
         return !!e && e.closest('[data-act]') !== b; });
       return !dead.length || 'dead names: ' + dead.map(b => b.querySelector('.vl').textContent).join(', ');
+    });
+    await step('Road Gate: with nobody to add it does not ask to tap a hero', async () => {
+      await DEV.toVillage({ freeze: '1' });
+      G.roster = []; gotoEmbark();
+      const t = $('#modal-root').textContent;
+      return !/Tap a hero|Tap the hero/.test(t) || 'asks to tap a hero';
+    });
+    await step('a job lined up by a job behind the screen sees the same game (the village painted behind the title)', async () => {
+      const game = /** @type {any} */({}); let seen = null;
+      aheadBehind('test:', [game, EXP, UI.screen], () => true, () => aheadJob('a', () => { aheadJob('b', () => { seen = G; return true; }); return true; }));
+      await waitFor(() => seen !== null, 8000);
+      return seen === game || (seen === null ? 'never ran' : 'saw another game');
     });
     await step('gate fire: upright no hero stands over the plate of the Road Gate', async () => {
       for (const box of [[390, 844], [360, 640]]) {
@@ -1827,7 +1859,7 @@
         // @ts-ignore: the test window is as wide as a computer
         window.boardBeside = () => false; await DEV.toVillage({ freeze: '1' }); const p = () => $('#vboard-panel'), open = () => !!UI.vBoardOpen;
         const go = () => { const t = /** @type {HTMLElement} */ ($('#vboard-panel [data-act="hubTab"][data-a1="smith"]')); t.click(); return !!$('#modal-root .modal') && !open(); };
-        villageOpenBoard(); p().scrollTop = 40; const top = p().scrollTop; if (!go()) return 'the tile did not open its window';
+        villageOpenBoard(); boardTab('heroes'); p().scrollTop = 40; const top = p().scrollTop; if (!go()) return 'the tile did not open its window';
         /** @type {HTMLElement} */ ($('#modal-root .modal-x')).click(); if (!open() || p().scrollTop !== top) return 'the cross did not lead back';
         if (!go()) return 'second time'; onBackButton(); if (!open()) return 'the phone\'s Back did not lead back';
         if (!go()) return 'third time'; closeModal(); if (open()) return 'closed by the code, yet the board came back';
@@ -1859,7 +1891,7 @@
     await step('Notice Board: a won quest leaves the board and stays at the Road Gate; no heading without a quest', async () => {
       await DEV.toVillage({ best: '10', estate: '1', done: '3', mine: '1', freeze: '1' }); G.sealsSeen = 9;
       const shown = () => $$('#vboard-panel [data-act="embarkQuest"]').map(b => b.dataset.a1), heads = () => $$('#vboard-panel .nb-list').length;
-      const look = ids => { G.quests.cleared = ids; UI.vBoardOpen = false; villageOpenBoard(); };
+      const look = ids => { G.quests.cleared = ids; UI.vBoardOpen = false; UI.vBoardTab = 'quests'; UI.vBoardAll = LOCATIONS.map(l => l.id); villageOpenBoard(); };
       look([]); const all = shown(); if (!all.includes('short') || heads() !== 2) return 'before: ' + all;
       look(['short']); if (shown().join() !== all.filter(x => x !== 'short').join()) return 'one won: ' + shown();
       if (!destMissions('estate').some(m => m.id === 'short')) return 'the Road Gate lost it';

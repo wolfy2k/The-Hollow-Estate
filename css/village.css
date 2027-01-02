@@ -241,19 +241,34 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 /* between the bars like every window (base.css .over-bar); on a computer a column at the right edge */
 .vboard-panel{position:absolute;inset:0 0 0 auto;z-index:101;width:min(440px,92vw)}
 .vboard-panel[hidden]{display:none}
-.vb-quote{margin:6px 0 10px}
-.vb-advice{padding-top:8px;border-top:1px solid var(--bar-rule)}.vb-advice b{margin-right:6px;color:var(--gold2)}
-/* notices, then the short "Village needs" list */
-.nb-card{padding:11px 0}
-.nb-top{display:flex;align-items:center;gap:8px}
-.nb-n{color:#fff;font-family:Cinzel,serif;font-size:calc(16px*var(--ts,1))}
+/* the advice and a visitor, on plates of their own; then the three tabs */
+.vb-now{display:grid;gap:8px;margin:12px 0}
+.vb-needs.vb-now .need{padding:8px 12px;border-top:0;background:var(--cell)}
+.vb-needs.vb-now .vb-advice{background:var(--on)}.vb-advice .need-txt>b{color:var(--gold2)}
+/* large text on a narrow phone: the three stay on one line (cqw = of the tabs' own width) */
+.vb-tabs{container-type:inline-size;margin-bottom:12px;background:var(--cell)}.vb-tabs>.btn{flex:1 1 0;white-space:nowrap;font-size:min(var(--fs-meta),4.9cqw)}.vb-n{margin-left:4px;opacity:.75}.vb-n.hot{color:var(--bad);opacity:1}
+.vb-note{margin:6px 0}
+.vb-quote{margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--bar-rule)}
+/* the quests: a place is a strip of its painting with its name, a quest one row to press */
+.nb-place{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:64px;margin:14px 0 0;padding:0 12px 6px;overflow:hidden;
+ color:var(--gold2);font:700 var(--fs-h3)/1.3 Cinzel,serif;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+.vb-tabs+.nb-place{margin-top:0}
+.nb-place img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.nb-place::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.nb-place>:is(span,small){position:relative;z-index:2}.nb-place small{flex:none;color:var(--light);font:var(--fs-meta)/1.5 'Crimson Pro',Georgia,serif;letter-spacing:0}
+.need.nb-card{display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer}
+.nb-list>:first-child{border-top:0}
+.nb-n{color:#fff;font-family:Cinzel,serif;font-size:calc(15px*var(--ts,1))}
+#vboard-panel .nb-new{margin-left:6px}
+.nb-pay{flex:none;text-align:right}.nb-pay>b{display:block;font-size:calc(17px*var(--ts,1));font-weight:600}
 .nb-d{margin:4px 0 8px}
-.nb-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.nb-foot>.small{min-width:0;text-wrap:balance}.nb-foot>.btn{flex:none}
-.nb-rumour .nb-d{font-style:italic}
-.nb-more{text-align:center;margin:8px 0 0;color:var(--dim)}
-.vb-sec+:is(.nb-list,.vb-needs)>:first-child{border-top:0;padding-top:2px}
-/* "What you can do": one tappable tile per house (art, title, lines), urgent ones warm red; the march sticks to the foot */
+.nb-fold{display:flex;width:100%}.nb-fold[aria-expanded="true"] .bi{transform:rotate(180deg)}
+.nb-rumour{padding:4px 0}.nb-rumour .nb-d{font-style:italic}
+.nb-more{text-align:center;margin:10px 0 0;color:var(--dim)}
+.vb-list>:first-child{border-top:0}
+/* the village: one row to press per house (art, title, lines, its upgrade), urgent ones warm red */
 .vb-needs .need{display:flex;align-items:center;gap:10px;padding:7px 0;transition:background .15s}
+.need-up{flex:none;padding:3px 8px;border-radius:3px;background:var(--cell);white-space:nowrap}
 .vb-needs .need[role=button]{cursor:pointer}
 .need-ic{flex:0 0 48px;height:52px;display:grid;place-items:center}
 .need-art{max-width:52px;max-height:46px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}

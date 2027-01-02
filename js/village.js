@@ -93,7 +93,7 @@ function villageBarHTML(){ const port=(UI.vBox?UI.vBox[0]:innerWidth)<(UI.vBox?U
   pouchBtn({act:'villageClose',art:barIcon('close'),name:Tx('Close'),cls:'vclose'})}</span>`;
  const box=(h,name)=>`<div class="belt" role="group" aria-label="${name}">${h}${seam}${slot}</div>`;
  if(UI.vBuild)return `<div class="vstatus">${villageStatusHTML()}</div>${box(villageToolsHTML(),Tx('Build'))}`;
- const gate=villageSub('gate'),news=unseenQuests().length+(visitNow()?1:0),ready=G.roster.filter(heroReady).length;
+ const gate=villageSub('gate'),news=boardNews(),ready=G.roster.filter(heroReady).length;
  return box(vWinBtn('villageRoster',{art:barIcon('roster')+vLevelsBadge(),name:Tx('Roster'),
    n:`${G.roster.length}<span class="of">/${rosterCap()}</span>`,aria:`${Tx('Roster')} ${G.roster.length}/${rosterCap()}`})
   +pouchBtn({act:'villageBuild',art:barIcon('hammer')+vBuildBadge(),name:Tx('Build')})
@@ -200,7 +200,7 @@ function villageHouse(id){ if(_vSwallow||UI.vBuild)return;
  villageModal(id); }
 function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a redraw keeps the phone on the hero page
  rosterDialog(); }
-/** Floating Notice Board panel (styled like the road's Map/Lantern window): notices first, then what the village needs. */
+/** The Notice Board panel (its body: villageBoardHTML). */
 function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  $('#vdock [data-act="villageToggleBoard"]')?.setAttribute('aria-pressed',String(!!UI.vBoardOpen));
  // no board, or no room for it (the screen was turned or made narrow)
@@ -209,17 +209,15 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  document.body.classList.toggle('board-beside',!!UI.vBoardOpen&&boardBeside());
  if(!UI.vBoardOpen){ el.hidden=true; el.innerHTML=''; return; }
  el.hidden=false;
- const done=G.missionsDone;
- el.innerHTML=`${uiHead(Tx('Notice Board'),{art:'v-board',x:'villageToggleBoard'})}<p class="small">${VSTAGE_LABEL[villageStage()]} · ${
-   Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</p>
-  ${[villageJob()?villageJobText():visitMass()?villageBusyWhy()+'.':'',visitNote('build'),visitNote('smith'),
-   visitNote('coach'),visitNote('heir'),visitNote('help'),visitNote('bet')]
-   .filter(Boolean).map(t=>`<p class="small">${t}</p>`).join('')}<p class="narrator vb-quote">“${hubNarratorLine()}”</p>${
-   villageBoardHTML(noticeBoardHTML(UI.vBoardNew||[]))}`; }
+ const notes=[villageJob()?villageJobText():visitMass()?villageBusyWhy()+'.':'',visitNote('build'),visitNote('smith'),
+  visitNote('coach'),visitNote('heir'),visitNote('help'),visitNote('bet')].filter(Boolean)
+  .map(t=>`<p class="small vb-note">${t}</p>`).join('');
+ el.innerHTML=uiHead(Tx('Notice Board'),{art:'v-board',x:'villageToggleBoard'})+villageBoardHTML(UI.vBoardNew||[],notes); }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */
 function villageOpenBoard(){ if(!boardBeside()){ closeModal(); villageBuildOff(); }
- UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); markQuestsSeen(); save(); render(); }
+ toastHide(); // it would lie over the board's title
+ UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); if(UI.vBoardNew.length)UI.vBoardTab='quests'; markQuestsSeen(); save(); render(); }
 /** One window at a time over the bar: its own button closes it, any other button of the bar puts it away first. */
 function villageBarClick(e){ const b=e.target.closest&&e.target.closest(':is(#vdock,.topbar) [data-act]'),w=barWin();
  if(!b||b.dataset.act==='villageClose')return; const board=b.dataset.act==='villageToggleBoard';
@@ -231,7 +229,8 @@ document.addEventListener('click',villageBarClick,true);
 /** On a phone a window takes the place of the board it was opened from. Remember the board as it was left: closing that window by hand
  *  leads back to it (closeWindow), so its list can be worked through; anything else (the bar, building, embarking) forgets it. */
 document.addEventListener('click',e=>{ const t=/** @type {HTMLElement} */(e.target),b=t.closest&&/** @type {HTMLElement|null} */(
-  t.closest('#vboard-panel [data-act]')); if(!b||boardBeside()||b.dataset.act==='villageToggleBoard')return;
+  t.closest('#vboard-panel [data-act]')); 
+ if(!b||boardBeside()||['villageToggleBoard','boardTab','boardFold'].includes(b.dataset.act))return;
  UI.vBoardBack={top:$('#vboard-panel').scrollTop,act:b.dataset.act,a1:b.dataset.a1}; },true);
 function villageBoardBack(at){ if(UI.screen!=='hub'||UI.vBuild||boardBeside()||$('#modal-root .modal')||!villageHouses().board)return;
  UI.vBoardOpen=true; villageBoardRender(); const p=$('#vboard-panel'); p.scrollTop=at.top;

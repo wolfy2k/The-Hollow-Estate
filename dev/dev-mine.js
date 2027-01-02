@@ -51,7 +51,7 @@
       old.quests.done = { mine: 'x' }; return !normalizeSave(old).quests.done.mine || 'junk counter kept';
     });
     await step('mine: the board and the embark screen list it under its own name', async () => {
-      await DEV.toHub({ estate: 1 }); DEV.mineState(0); UI.vBoardOpen = false; villageToggleBoard();
+      await DEV.toHub({ estate: 1 }); DEV.mineState(0); UI.vBoardOpen = false; UI.vBoardTab = 'quests'; villageToggleBoard();
       if (!/The Drowned Mine/.test(($('#vboard-panel') || {}).innerHTML || '')) return 'not on the notice board';
       villageToggleBoard(); gotoEmbark(); await sleep(60); const c = $('[data-act="pickDest"][data-a1="mine"]'); if (!c) return 'not in embark'; c.click();
       return (curDest() === 'mine' && missionLocation(MISSIONS.find(m => m.id === UI.mission)).id === 'mine') || 'not picked: ' + UI.mission;

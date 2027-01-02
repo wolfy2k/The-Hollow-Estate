@@ -274,9 +274,9 @@
     });
     await step('visits board and gate: first tile of the Notice Board, counted beside Notices, not repeated at the Road Gate; the favours are listed', async () => {
       await meet('widow'); const n = unseenQuests().length; if (!new RegExp(String(n + 1)).test($('#vdock [data-act="villageToggleBoard"] .dock-n').textContent)) return 'Notices count';
-      villageToggleBoard(); const first = $('#vboard-panel .need'); if (first.dataset.act !== 'villageVisit') return 'first tile: ' + first.textContent; first.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the tile opens nothing';
+      villageToggleBoard(); const first = $('#vboard-panel .need:not(.vb-advice)'); if (first.dataset.act !== 'villageVisit') return 'first tile: ' + first.textContent; first.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the tile opens nothing';
       closeModal(); gotoEmbark(); if ($('#modal-root .vembark [data-act="villageVisit"]')) return 'the Road Gate repeats the visitor'; villageVisit();
-      $('#modal-root [data-act="visitTake"][data-a1="refuse"]').click(); villageToggleBoard(); // the Road Gate had put the board away
+      $('#modal-root [data-act="visitTake"][data-a1="refuse"]').click(); villageToggleBoard(); boardTab('village'); // the Road Gate had put the board away
       if (!/widow’s gift/.test($('#vboard-panel').textContent)) return 'the gift is not on the board';
       villageHouse('coach'); if (!/widow’s gift/.test($('#modal-root').textContent)) return 'the gift is not at the Stagecoach'; closeModal(); visitData().smith = G.week; villageHouse('smith');
       if (!/20% off/.test($('#modal-root').textContent)) return 'the Blacksmith does not say why it is cheaper'; closeModal(); return true;

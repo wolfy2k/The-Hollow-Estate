@@ -329,7 +329,7 @@
       const tile = villageNeeds().tiles.find(t => t.k === 'lodge'), idle = villageNeeds().tiles.find(t => t.k === 'mine');
       if (!tile || !/Brought <b>8 supplies/.test(tile.lines.join()) || !idle || !/Idle: assign/.test(idle.lines.join())) return 'board tiles: ' + (tile && tile.lines);
       if (G.gold !== g0 || worksData().sites.lodge.total.goods !== 8) return 'ledger';
-      villageOpenBoard(); return (/Brought/.test($('#vboard-panel').textContent) && /Idle: assign a hero/.test($('#vboard-panel').textContent)) || 'board panel text';
+      villageOpenBoard(); boardTab('village'); return (/Brought/.test($('#vboard-panel').textContent) && /Idle: assign a hero/.test($('#vboard-panel').textContent)) || 'board panel text';
     });
   }
 

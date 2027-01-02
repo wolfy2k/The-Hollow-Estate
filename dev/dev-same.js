@@ -39,17 +39,17 @@
   async function looksCheck() {
     await rich(); const face = {}, names = {}, gold = {}, purse = {}; let gem = '';
     const put = (o, at, e, k) => { (o[k] = o[k] || []).push(`${at}: ${e.textContent.trim().slice(0, 24)}`); }, seen = q => $$(q).filter(e => e.getClientRects().length);
-    const HEAD = ':is(h3.emb-sec,.hp-h,.vb-sec,.arch-h,.lt-head,.store-head h3,.shop-split h3)', frame = e => getComputedStyle(e.closest('.store-head') || e);
+    const HEAD = ':is(h3.emb-sec,.hp-h,.arch-h,.lt-head,.store-head h3,.shop-split h3)', frame = e => getComputedStyle(e.closest('.store-head') || e);
     const look = at => {
       for (const e of seen(HEAD)) { const c = getComputedStyle(e), f = frame(e);
         put(face, at, e, [c.color, c.fontFamily.split(',')[0], c.fontSize, `line ${f.borderTopWidth}/${f.borderBottomWidth}`].join(' ')); }
-      for (const e of seen(':is(.nb-n,.mission-card h3,.ros-txt>b,.need:not(.hot,.lvl) .need-txt>b,.sr-name b,.shop-item b)')) put(names, at, e, getComputedStyle(e).color);
+      for (const e of seen(':is(.nb-n,.mission-card h3,.ros-txt>b,.need:not(.hot,.lvl,.vb-advice) .need-txt>b,.sr-name b,.shop-item b)')) put(names, at, e, getComputedStyle(e).color);
       for (const e of seen('.gold:not(.loot-chip),.cc-total,.cg,.ld-c:not(.ok,.nx)>.ld-g:not(.off),.lt-gold')) if (/\d/.test(e.textContent)) { const c = getComputedStyle(e);
         put(gold, at, e, `${c.color} ${c.fontFamily.split(',')[0]}`); }
       for (const e of seen('.res b,.lc-n')) { const c = getComputedStyle(e); put(purse, at, e, `${c.color} ${c.fontFamily.split(',')[0]} ${c.fontWeight}`); }
       const bare = said(document.body).find(t => /[◆♟]/.test(t)); if (bare) gem = `${at}: "${bare.slice(0, 40)}" writes a crest or a bust as a letter`; };
     for (const [id, go] of Object.entries(PAGES)) { go(); look(id); }
-    heroDetail(G.roster[0].id); look('hero'); closeModal(); if (!UI.vBoardOpen) villageToggleBoard(); look('board'); villageToggleBoard();
+    heroDetail(G.roster[0].id); look('hero'); closeModal(); if (!UI.vBoardOpen) villageToggleBoard(); for (const t of ['quests', 'heroes', 'village']) { boardTab(t); look('board, ' + t); } villageToggleBoard();
     await toExterior({ camp: '5' }); EXP.gold = 700; EXP.crests = 2; EXP.busts = 1; updateHUD(); look('road'); toggleLoot(); look('pack'); toggleLoot();
     modal(campRideHomeHTML()); look('ride home'); closeModal();
     const odd = o => Object.keys(o).length > 1 && Object.entries(o).map(([k, v]) => `${k} (${v[0]})`).join(' and ');
@@ -66,7 +66,7 @@
       const flat = $$('.ros-row+.ros-row').find(e => !parseFloat(getComputedStyle(e).borderTopWidth)), fold = $$('.btn-quiet[aria-expanded]').find(e => !e.querySelector('.bi'));
       return flat ? at + ': rows without a line' : fold ? `${at}: "${fold.textContent}" has no arrow` : ''; };
     for (const [id, go] of Object.entries(PAGES)) { go(); const bad = look(id) || ($('#modal-root .win-head .x-btn') ? '' : id + ' has no cross'); if (bad) return bad; }
-    closeModal(); if (!UI.vBoardOpen) villageToggleBoard(); const art = !!$('.vboard-panel .vm-art'), bad = look('board'); villageToggleBoard();
+    closeModal(); if (!UI.vBoardOpen) villageToggleBoard(); const art = !!$('.vboard-panel .vm-art'); let bad = ''; for (const t of ['quests', 'heroes', 'village']) { boardTab(t); bad = bad || look('board, ' + t); } villageToggleBoard();
     if (bad || !art) return bad || 'the Notice Board has no picture';
     for (const [n, o] of Object.entries({ 'height of choices': high, 'size of portraits': size })) if (Object.keys(o).length !== 1) return `${n}: ${JSON.stringify(o)}`;
     await toExterior({ camp: '5' }); EXP.loot = TRINKETS.slice(0, 2).map(t => t.key); toggleLoot();
@@ -149,12 +149,12 @@
     G.roster = G.roster.slice(0, 5); G.roster.forEach(h => { h.stress = 0; h.work = null; }); Object.assign(G.roster[0], { stress: 80, work: 'mine' }); villageModal('abbey');
     return !/Nobody needs/.test($('#modal-root').textContent) || 'the Abbey does not see the stressed hero at work';
   }
-  /** One quest, one description: advised level and reward on the Notice Board and on its card at the Road Gate.
+  /** One quest, one description: the Fit word of the best four and the reward on the Notice Board and on its card at the Road Gate.
       A hero's training: the hero page and the Guild Hall. */
   async function oneThingCheck() {
-    await rich(); if (!UI.vBoardOpen) villageToggleBoard(); const cards = $$('#vboard-panel .nb-card'); if (cards.length < 3) return 'quests: ' + cards.length;
-    for (const c of cards) { const m = MISSIONS.find(x => x.id === c.querySelector('[data-act="embarkQuest"]').dataset.a1), gate = missionCardHTML(m, true, 'x', null);
-      for (const t of [missionRecText(m), gFmt(missionReward(m))]) if (!c.textContent.includes(t) || !gate.includes(t)) return `${m.n}: "${t}" is not in both places`; }
+    await rich(); if (!UI.vBoardOpen) villageToggleBoard(); boardTab('quests'); const cards = $$('#vboard-panel .nb-card'), four = strongestParty(); if (cards.length < 3) return 'quests: ' + cards.length;
+    for (const c of cards) { const m = MISSIONS.find(x => x.id === c.dataset.a1), gate = missionCardHTML(m, true, 'x', four);
+      for (const t of [partyFit(m, four).label, gFmt(missionReward(m))]) if (!c.textContent.includes(t) || !gate.includes(t)) return `${m.n}: "${t}" is not in both places`; }
     villageToggleBoard(); const h = G.roster[0]; h.skill = 1; const next = heroUpPreview(h, 'skill').match(/\+(\d+)% →.*\+(\d+)% →/);
     heroDetail(h.id); const now = $('.hp-gear').textContent;
     return (next && now.includes(`+${next[1]}% damage`) && now.includes(`+${next[2]}% healing`)) || `the Guild Hall: ${next && next.slice(1)}, the hero page: ${now}`;

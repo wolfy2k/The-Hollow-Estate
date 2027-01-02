@@ -39,8 +39,8 @@
       await toHub({ estate: 1 }); UI.vBoardOpen = false; villageToggleBoard(); const h = () => ($('#vboard-panel') || {}).innerHTML || '';
       if (G.quests.revealed.join() !== 'short,gather') return 'revealed ' + G.quests.revealed;
       if ((h().match(/class="nb-new"/g) || []).length !== 2 || !/Next notice after 2 more/.test(h())) return 'board lacks NEW markers / countdown';
-      if (unseenQuests().length || /new|!/.test(villageSub('board').t)) return 'opening the board did not mark notices read';
-      if ((h().match(/data-act="embarkQuest"/g) || []).length !== 2) return 'no Embark button per notice';
+      if (unseenQuests().length || /new/.test(villageSub('board').t) || boardNews()) return 'opening the board did not mark notices read';
+      if ((h().match(/data-act="embarkQuest"/g) || []).length !== 2) return 'not one row to press per notice';
       villageToggleBoard(); villageToggleBoard(); if (/class="nb-new"/.test(h())) return 'NEW still shown on reopening';
       embarkQuest('gather'); await sleep(40);
       return (!!$('#modal-root .vembark') && UI.mission === 'gather' && !UI.vBoardOpen) || 'Embark picked ' + UI.mission;
@@ -562,8 +562,13 @@
       if (startCampChoice() !== 12 || !warn()) return 'best camp not preselected, or no warning';
       const at = advisedStart(partyIds(), 12), b = /** @type {HTMLElement} */ (warn().querySelector('[data-act="pickStart"]')); b.click();
       if (at >= 12 || startCampChoice() !== at || warn()) return `recommended start ${at}, chosen ${startCampChoice()}`;
-      if (!/hard start/.test(boardAdvice())) return 'advice: ' + boardAdvice(); G.roster[0].stress = 90;
-      if (!/90 stress/.test(boardAdvice())) return 'advice for a strained hero: ' + boardAdvice(); closeModal(); return true;
+      if (!/hard start/.test(boardAdvice().t)) return 'advice: ' + boardAdvice().t; G.roster[0].stress = 90;
+      if (!/90 stress/.test(boardAdvice().t)) return 'advice for a strained hero: ' + boardAdvice().t;
+      const to = () => boardAdvice().a1; G.gold = 9000; // the houses stand at once: a paid one would take the builders a week
+      if (to() !== G.roster[0].id) return 'no house helps, yet the advice leads to ' + to(); G.village.houses.tavern = [6, 0]; if (to() !== 'tavern') return 'only the Tavern: ' + to();
+      while (G.roster.length < 6) G.roster.push(newHero('knight', 0)); G.village.houses.abbey = [3, 0]; G.roster.slice(1).forEach(h => { h.stress = 0; });
+      G.roster[0].level = 3; if (to() !== 'abbey') return 'the Abbey can help: ' + to();
+      G.roster[0].stress = 0; if (/stress/.test(boardAdvice().t)) return 'calm, yet: ' + boardAdvice().t; closeModal(); return true;
     });
     await step('Road Gate: the pack holds so many things in all, its suggestion follows the expedition, your own pack stays', async () => {
       await toHub({ estate: 1 }); for (const k in PROVISIONS) G.store[k] = storeCap(k); G.path.best = 12; gotoEmbark(); const max = packSpace(), P = TUNE.shop.packs, is = p => Object.keys(p).every(k => UI.prov[k] === p[k]);

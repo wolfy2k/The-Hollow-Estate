@@ -130,10 +130,10 @@
     if (p.modal) {
       if (p.modal === 'roster') villageRoster(true);
       else if (p.modal === 'hero') { heroDetail(G.roster[0].id, 'roster'); if (p.ask) dismissHero(G.roster[0].id); }
-      else if (p.modal === 'board' || p.modal === 'journal') villageOpenBoard();
+      else if (p.modal === 'board' || p.modal === 'journal') { villageOpenBoard(); if (p.tab) boardTab(p.tab); }
       else if (/^ws:/.test(p.modal)) worksModal(p.modal.slice(3));
       else if (vBuildOf(p.modal)) villageModal(p.modal);
-      const mm = $("#modal-root .modal"); if (mm && p.mscroll) mm.scrollTop = parseInt(p.mscroll, 10) || 0;
+      const mm = $("#modal-root .modal") || $('#vboard-panel:not([hidden])'); if (mm && p.mscroll) mm.scrollTop = parseInt(p.mscroll, 10) || 0;
     }
     await waitFor(() => $$('img').every(im => im.complete), 2500);
     await sleep(40);

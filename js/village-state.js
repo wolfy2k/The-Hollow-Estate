@@ -28,7 +28,7 @@ const VBUILD=[
  {id:'abbey',img:'v-abbey',n:Tx('Abbey'),tab:'abbey',up:'abbey',cost:750,d:Tx('−100 stress, but the hero rests a week'),
   about:Tx('Deep, costly relief for a hero close to breaking.')},
  {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions and bad quirks'),
-  about:Tx('Treats a hero’s lasting afflictions and bad quirks, so they can take the road again.')}];
+  about:Tx('Cures a hero’s affliction or removes one bad quirk. The hero rests until next week.')}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit',
  toll:'v-toll',bridewell:'v-bridewell',keep:'v-keep'};
@@ -166,9 +166,11 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
   case 'graveyard': return S(fell?Txn(fell,'{n} new grave','{n} new graves'):'');
   case 'archive': { const w=bookPages()[0]; return S(w===G.week-1&&!bookHas('page',w)?Tx('new page'):''); }
   case 'board': {
-   const news=unseenQuests().length,needs=villageNeeds(),acts=needs.tiles.length+needs.ups.length;
-   const parts=[]; if(news)parts.push(Tx('{news} new!',{news})); if(acts)parts.push(Txn(acts,'{n} action','{n} actions'));
-   return S(parts.join(' · '),needs.hot);
+   // what waits inside, like every house (what is new: Notices in the bar); a visitor has a plate of their own
+   const news=unseenQuests().length,quests=boardQuests().length,needs=villageNeeds();
+   const todo=needs.tiles.filter(g=>g.k!=='visit').length+needs.ups.length;
+   return S([news?Txn(news,'{n} new quest','{n} new quests'):quests?Txn(quests,'{n} quest','{n} quests'):'',
+    todo?Tx('{n} to do',{n:todo}):''].filter(Boolean).join(' · '),needs.hot);
   }
   case 'gate': return ready.length<4?S(Tx('{length}/4 ready',{length:ready.length}),true):S(Tx('Embark'));
  }
