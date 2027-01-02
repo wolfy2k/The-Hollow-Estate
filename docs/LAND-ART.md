@@ -35,7 +35,7 @@ In the game:
 - `landTree(q,names,u,x,y,h,flip,lean)`: one tree on its foot. By the road `extForestFar`, `extForestNear` and `landRow`, on the Summit `sumShoulderTile` and `sumMistTile`.
 - **The near trees of the road lean with the wind** (owner, 2027-01-02: "moving a little"): `treeLean`, the one wind of the road (below), so they bow when the
   signs swing. A few pixels at the top, the foot stays, birches a little more; the gust runs through the wood with the wind. Dead trees of the bog and the graves too
-  (`wind` in `LANDS`). Trees behind the mist, the Summit's and all with reduced motion stand still.
+  (`wind` in `LANDS`). Trees behind the mist and all with reduced motion stand still.
 - So the near trees are drawn live (`extLandTrees`) between two kept pictures: far things and mist (`extDrawLand`), and what stands before the trees with the road (`extLandNear`).
 - `landClouds(ctx,t,camX,horY,a)`: the drifting clouds of clear nights (table `LAND_CLOUDS`). Storms have their own.
 - `landAhead` fetches the picture before all else (`stageAhead`). If it comes late, `landCame` has everything painted again that was painted without it.
@@ -50,7 +50,8 @@ direction of its own: the blizzard drove left while the trees leant right. Looks
 - How strong: weak in the glades and the bog, strongest in the haunted pass and on the heights.
 - Where to: mostly left, against the party; on some stretches right (`WIND_TURNS`), always the same ones. It turns slowly, through a moment of calm.
 - What travels with it reads how far it has blown (`go`), never time × speed: that would jump when the wind turns.
-- Wind and snow come and go slowly; the sky is another on arrival. The Summit has its own weather.
+- Wind and snow come and go slowly; the sky is another on arrival. The Summit has its own weather, always to the left (`summitWind`): its signpost's lantern and the
+  spruces behind the trail (`sumShoulderTrees`) read it through `windNow`, so they sway harder the higher up. Spruces buried in rime stand stiff, and so do those in the cloud behind.
 
 ## The estate's doors
 Only the two wooden leaves are a picture. The stone, the passage, the size, the place and the light under a shut door are drawn as before. Prisons and the mine have

@@ -21,8 +21,8 @@ function extStormSnow(s,dt,wind,snow){ if(reducedMotion()||s.particles.length>44
  let n=snow*(.8+k)*dt*60*snowShare(s); for(;n>0;n--)if(fxRandom()<n)s.particles.push({x:s.focusX+from*FR(-.4,.65+.5*k)*VW,y:-8,
   vx:wind*(40+130*k)+FR(-1,1)*(16+30*k),vy:FR(42+110*k,88+180*k),life:FR(2.2+k,4.6),max:4.6-FR(3,3.8)*k,col:'232,242,255',size:FR(1,2.8),
   grav:0,snow:true}); }
-/** The wind now; off the road (the Summit's signposts) a plain one to the left. */
-const windNow=()=>{ const w=scene().wind; return w&&isExterior()?w.v:-1; };
+/** The wind now. On the Summit it always blows to the left, as hard as it snows there (summitWind). */
+const windNow=()=>{ const w=scene().wind; return summitOn()?-summitWind():w&&isExterior()?w.v:-1; };
 /** Its gusts, 0..1 and above in a storm: a steady breath plus a gust every ~11 s, so signs, bell, coat and wheel move together. */
 function extGust(t){ if(reducedMotion())return 0;
  const g=Math.sin(t*.57)*.5+.5; return (.22*(.5+.5*Math.sin(t*1.3))+.78*g*g*g)*Math.abs(windNow()); }
