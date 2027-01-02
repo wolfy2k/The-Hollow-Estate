@@ -59,7 +59,7 @@ function villageLow(id,pos){ const w=vSize(id)[0],y=pos[1]+vSize(id)[1],at=villa
 function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),own=villageSub(id),sub=villageJobSub(id,own),up=villageUpMark(id);
  const rest=villageRestLine(id),job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
  const sx=site?0:vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';
- const lit=villageLit(id,own,up),fg=id==='smith'&&!site&&lit?'<i class="vforge"></i>':'';
+ const lit=villageLit(id,own),fg=id==='smith'&&!site&&lit?'<i class="vforge"></i>':'';
  return (lit&&!site?villageHouseGlow(id,pos,cs):'')+`<button class="vh${vSize(id)[0]===1?' v1':''}${villageLow(id,pos)?' vlow':''}${
    UI.vSel===id?' sel':''}${lit?'':' vdim'}${vJobClass(id)}"
   data-act="villageHouse" data-a1="${id}" data-house="${id}"

@@ -88,7 +88,7 @@ Houses, gear, recruits, trinkets and heirlooms keep their price. The quartermast
 ## 4. The houses
 Prices of all houses and upgrades: `docs/RULES-TABLES.md`, "Village prices".
 
-- **Light** (looks only): a house is lit while something waits in it for the player, that is while its label says so or its own upgrade can be bought (`villageLit`); otherwise it is dark, and can still be opened.
+- **Light** (looks only): a house is lit only while the player can do something in it now (`villageLit`); a dark one can still be opened. Blacksmith, Guild Hall, Tavern and Abbey: a hero can be served and paid for. Sanitarium: the same, a cure or a bad quirk. Stagecoach: a recruit can be taken in (room and gold). Supplies: food or oil is low, or a trinket on sale can be bought. Archive: last week's page is not read and can be paid for. Notice Board: a new quest, a visitor, or something urgent. Graveyard: for a week after somebody fell. An upgrade that can be bought shows ◆ and lights nothing. A house the builders work on is lit.
 - **Road Gate**: always there, cannot be demolished. Every expedition starts here (chapter 14).
 - **Stagecoach** (free): recruits. 3 stand there each week, one more per upgrade; the roster holds 10 heroes, two more per upgrade (`rosterCap`). What they are and cost: chapter 7. Upgrades take crests and busts.
 - **Supplies** (free): provisions (chapter 13), two kinds of things for gold only: `shop.trinketSlots` trinkets a week that you do not own yet, for `shop.trinketPrice` each (`rollShopStock`, `buyShopTrinket`), and single crests or busts for

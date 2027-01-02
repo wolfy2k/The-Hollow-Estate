@@ -150,6 +150,20 @@
       } finally { [G.gold, G.crests, G.busts] = was; render(); }
       return true;
     });
+    await step('which house is lit: a full roster, a cure without gold, an unpaid page, an old quest or an upgrade alone light nothing', async () => {
+      const at = async () => { await toHub({}); G.gold = 9000; G.visit = null; }, is = (id, on, why) => villageLit(id) === on ? '' : id + (on ? ' dark: ' : ' lit: ') + why, bad = [];
+      await at(); bad.push(is('coach', true, 'recruits and room')); while (G.roster.length < rosterCap()) G.roster.push(newHero('knight')); bad.push(is('coach', false, 'roster full'));
+      await at(); G.roster.forEach(h => { h.affliction = null; h.quirks = []; h.stress = 0; }); bad.push(is('sanitarium', false, 'all well'), is('tavern', false, 'an upgrade alone'));
+      if (!villageUpMark('tavern')) G.crests = G.busts = 99; if (villageUpMark('tavern')) bad.push(is('tavern', false, 'only its mark'));
+      G.roster.push(newHero('knight')); G.roster[0].affliction = AFFLICTIONS[0].key; G.gold = 0; bad.push(is('sanitarium', false, 'no gold for the cure')); G.gold = 9000; bad.push(is('sanitarium', true, 'a cure'));
+      await at(); G.store.food = G.store.oil = 99; G.shopStock = []; bad.push(is('shop', false, 'nothing to buy')); G.shopStock = [TRINKETS.find(t => !G.trinkets.includes(t.id)).id]; bad.push(is('shop', true, 'a trinket on sale'));
+      G.gold = 0; bad.push(is('shop', false, 'no gold for it')); G.store.food = 0; bad.push(is('shop', true, 'food is low'));
+      await at(); G.locations.estate = 'discovered'; G.quests.revealed = ['short']; G.quests.seen = []; bad.push(is('board', true, 'a new quest')); markQuestsSeen();
+      G.roster.forEach(h => { h.stress = 0; }); G.store.food = G.store.oil = 99;
+      if (villageSub('board').warn || !villageSub('board').t) return 'nothing tested: ' + villageSub('board').t; bad.push(is('board', false, 'an old quest'));
+      await at(); G.week = 5; bookData().weeks[4] = { ev: [] }; bad.push(is('archive', true, 'a new page')); G.gold = 0; bad.push(is('archive', false, 'no gold for the page'));
+      return bad.filter(Boolean).join('; ') || true;
+    });
     await step('every village page renders (houses, roster, notice board)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
       const out = act => !!$(`.foot [data-act="${act}"]`);

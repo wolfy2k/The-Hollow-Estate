@@ -175,8 +175,16 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
   case 'gate': return ready.length<4?S(Tx('{length}/4 ready',{length:ready.length}),true):S(Tx('Embark'));
  }
  return S(''); }
-/** Is there a light in this house? Only where something waits for the player: what its label says, or its own upgrade. While the
- *  builders are at it, it is lit as it will be. */
-function villageLit(id,sub=villageSub(id),up=villageUpMark(id)){ return !!sub.t||!!up||!!villageJobAt(id)||villageConstructing(id); }
+/** Is there a light in this house? Only where the player can do something now, which its label may not say: a full roster, a cure
+ *  without the gold. An upgrade alone lights nothing (owner): its mark ◆ is enough. Lit too while the builders are at it. */
+function villageLit(id,sub=villageSub(id)){ if(villageJobAt(id)||villageConstructing(id))return true;
+ switch(id){
+  case 'coach': return G.roster.length<rosterCap()&&G.coach.some(h=>recruitCost(h)<=G.gold);
+  case 'sanitarium': return !!(cureCan().length||quirkCan().length);
+  case 'shop': return !!sub.t||G.gold>=TUNE.shop.trinketPrice&&shopOffer().length>0;
+  case 'archive': return !!sub.t&&G.gold>=pagePrice(G.week-1);
+  case 'board': return sub.warn||!!visitNow()||unseenQuests().length>0;
+ }
+ return !!sub.t; }
 /** ◆ before a house name when its own upgrade (crests/busts) can be bought now. */
 function villageUpMark(id){ return upgradesReady().some(u=>u.id===id)?'<i class="vup" aria-hidden="true">◆</i>':''; }
