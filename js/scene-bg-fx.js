@@ -43,8 +43,10 @@ function bgBleed(s){ const z=Math.min(1,s._camZoom||1),k=(1/z-1)/2,up=v=>Math.ce
 /** The layers of a background that may rest. key: all its picture depends on. layer(name,y,h,draw) draws or shows one of them, its edges
  *  darkened already (each on its own paint, which comes to the same picture as one vignette over all, without its passes); one with live
  *  lights on it (live, all above y=foot) is darkened down to there after they are drawn. dim(x): how much of its light a small live
- *  light over a layer keeps at the edges. veil(): what is left to darken after the last. How far the background has stepped back is
- *  always laid over it live and never kept: it eases for almost two seconds, and all layers would be painted anew at its end.
+ *  light over a layer keeps at the edges. open(name,y,h,draw,live): a layer that is not darkened yet, for something live that hides
+ *  what is behind it (the trees in the wind); dark(y,foot) then darkens all the open layers in one go. veil(): what is left to darken
+ *  after the last. How far the background has stepped back is always laid over it live and never kept: it eases for almost two
+ *  seconds, and all layers would be painted anew at its end.
  *  slow: layers with much in them. Once the party has stood for a moment they are painted one by one, a few frames apart, while the
  *  scene is still drawn directly, and shown when all are there; draw may be a list, then each entry has a frame of its own. */
 function bgLayers(ctx,name,key,a,wash=null,slow=false){ const same=atRest(name,key);
@@ -53,7 +55,8 @@ function bgLayers(ctx,name,key,a,wash=null,slow=false){ const same=atRest(name,k
  const rest=same&&(!slow||R.done>=R.n); let i=0,made=!same||!slow||now<R.from;
  const dark=(g,own,y,h)=>{ g.save(); if(own)g.globalCompositeOperation='source-atop'; g.beginPath(); g.rect(-mx,y,VW+mx*2,h); g.clip();
   if(wash)wash(g); bgEdgeVignette(g); g.restore(); };
- return {rest,dim:x=>rest?1-edgeAt(x):1,
+ return {rest,dim:x=>rest?1-edgeAt(x):1,dark(y,foot){ if(rest)dark(ctx,false,y,foot-y); },
+  open(n,y,h,draw,live=null){ this.layer(n,y,h,draw,null,y+h); if(live)live(); },
   layer(n,y,h,draw,live=null,foot=y){ const me=i++,D=Array.isArray(draw)?draw:[draw],last=g=>dark(g,true,foot,y+h-foot);
    const all=g=>{ for(const f of D)f(g); last(g); };
    if(!rest){ for(const f of D)f(ctx); if(live)live(); if(made||me!==R.done)return; made=true; R.from=now+BG_PACE;

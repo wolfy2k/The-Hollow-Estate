@@ -58,9 +58,17 @@ function extDrawRoad(ctx,s,camX){
  if(PORTRAIT)strip(ctx,'terrace',''+EFLOOR,camX,EFLOOR-44,126,extPaintTerrace); // at walking speed, like all that stands on it
  strip(ctx,'road',''+FLOOR,camX,FLOOR-64,90,extPaintRoad);
  extPartyTrail(ctx,camX);
- const lp=partyPos(0),torchF=clamp((EXP?EXP.torch:100)/100,0,1);
- ctx.save(); ctx.globalCompositeOperation='screen';
- softGlow(ctx,RAMP_POOL,extSteppedBack()?VW*.5:lp.x+16,FLOOR+5,VW*.44,VW*.0748,.38*(.26+.74*torchF));
+ if(!STILL.inside)return extRoadPool(ctx);
+ // kept: nothing lies above the bank that the light could brighten there. It falls on the road, and on what stands before it (atop)
+ const bank=x=>FLOOR-pathUp()-7-extBankH(x+camX);
+ for(const [end,mode] of /** @type {[number,GlobalCompositeOperation][]} */([[VH,'screen'],[-VH,'source-atop']])){ ctx.save();
+  ctx.beginPath(); ctx.moveTo(-40,end); groundLine(ctx,VW,bank,false); ctx.lineTo(VW+40,end); ctx.closePath(); ctx.clip();
+  extRoadPool(ctx,mode); ctx.restore(); }
+}
+/** The pool of the party's lantern on the road. While the road is kept, it is laid live over the land behind it too. */
+function extRoadPool(ctx,mode=/** @type {GlobalCompositeOperation} */('screen')){
+ const torchF=clamp((EXP?EXP.torch:100)/100,0,1); ctx.save(); ctx.globalCompositeOperation=mode;
+ softGlow(ctx,RAMP_POOL,extSteppedBack()?VW*.5:partyPos(0).x+16,FLOOR+5,VW*.44,VW*.0748,.38*(.26+.74*torchF));
  ctx.restore();
 }
 /** Height of the snowbank behind the road at world px wx. */

@@ -17,9 +17,10 @@ function landCame(){ SUM_TILE.clear(); stillsAgain(); }
 const landPic=()=>picOf('assets/land.webp',landCame);
 /** First of all that is made ready for the road and the Summit: the picture. */
 const landAhead=()=>picAhead('land',landPic);
-/** One of the trees `names`, u (0..1) says which, h high, its foot at (x,y). */
-function landTree(q,names,u,x,y,h,flip=false){ const pic=landPic(); if(!pic)return;
- const [sx,sy,w,sh]=LAND[names[Math.floor(u*names.length)]],W=h*w/sh; q.save(); q.translate(x,y); if(flip)q.scale(-1,1);
+/** One of the trees `names`, u (0..1) says which, h high, its foot at (x,y). lean: how far the wind bends it (treeLean). */
+function landTree(q,names,u,x,y,h,flip=false,lean=0){ const pic=landPic(); if(!pic)return;
+ const [sx,sy,w,sh]=LAND[names[Math.floor(u*names.length)]],W=h*w/sh; q.save(); q.translate(x,y); if(lean)q.transform(1,0,-lean,1,0,0);
+ if(flip)q.scale(-1,1);
  q.imageSmoothingQuality='high'; q.drawImage(pic,sx,sy,w,sh,-W/2,-h,W,h); q.restore(); }
 /** The clouds of a clear night: which, height in the sky (0 top, 1 horizon), size, where it starts, how thick. */
 const LAND_CLOUDS=/** @type {[string,number,number,number,number][]} */([['veil',.10,1.4,40,.46],['cloud',.20,.89,560,.50],

@@ -127,9 +127,9 @@ function extDrawMountains(ctx,camX,band){
 }
 /** The searchlight sweeping from the tower on the main peak, behind the wooded ridges. Never clipped: upright, it passes behind the
  *  signpost's bank and comes out in the sky above it. */
-function extDrawBeam(ctx,t,camX,band,dim){
+function extDrawBeam(ctx,t,camX,band){
  const {climb,jSc,margin,tipX,tipY}=extMountainAt(camX,band),reach=Math.max(VW,VH)*(.56+climb*.14);
- const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1)*dim(tipX,L.stageTop+60);
+ const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1);
  if(!(beamA>0&&tipX>-reach&&tipX<VW+reach))return;
  const ang=reducedMotion()?.20:Math.sin(t*.34)*.46,hh=reach*.17;
  ctx.save(); ctx.globalCompositeOperation='screen'; ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
@@ -168,7 +168,8 @@ function extForestFar(ctx,camX,span){ if(!span)return; const {skipCut,baseY,scal
   landTree(ctx,LAND_FIRS,extHash(i*11.9),x,baseY+treeH*.046-10,treeH*.92); ctx.restore();
  }
 }
-function extForestNear(ctx,camX,band,span){ if(!span)return; const {skipCut,baseY,scaleRef}=extForestAt();
+/** t: the near trees are alive, each leans with the wind (treeLean). */
+function extForestNear(ctx,t,camX,band,span){ if(!span)return; const {skipCut,baseY,scaleRef}=extForestAt();
  const scroll=camX*.60,step=PORTRAIT?106:118,birchCut=band===1?.66:.78;
  const i0=Math.floor((scroll-220)/step),i1=Math.ceil((scroll+VW+220)/step);
  for(let i=i0;i<=i1;i++){
@@ -181,7 +182,8 @@ function extForestNear(ctx,camX,band,span){ if(!span)return; const {skipCut,base
   const isBirch=h1>birchCut;
   const treeH=(isBirch?220+h2*75:235+h1*135)*scaleRef*grove;
   ctx.save(); ctx.globalAlpha=.94;
-  landTree(ctx,isBirch?LAND_BIRCHES:LAND_FIRS,isBirch?h2:extHash(i*23.1),x,baseY+treeH*.036,treeH*.92); ctx.restore();
+  landTree(ctx,isBirch?LAND_BIRCHES:LAND_FIRS,isBirch?h2:extHash(i*23.1),x,baseY+treeH*.036,treeH*.92,false,
+   treeLean(t,i*step)*(isBirch?1.4:1)); ctx.restore();
  }
 }
 /** The haze before the glades, a: how much of it. */

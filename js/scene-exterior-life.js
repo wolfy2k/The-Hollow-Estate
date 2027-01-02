@@ -8,6 +8,9 @@ function extGust(t){ if(reducedMotion())return 0;
  const g=Math.sin(t*.57)*.5+.5; return .22*(.5+.5*Math.sin(t*1.3))+.78*g*g*g; }
 /** Signed sway -1..1 that swings wider in a gust; `ph` de-syncs different props. */
 function extSway(t,ph=0){ return reducedMotion()?0:Math.sin(t*1.7+ph)*(.3+.7*extGust(t)); }
+/** How far a tree by the road leans, in parts of its height (its foot stays): a little to the right with each gust, and to and fro.
+ *  at: its place along the road. The gust runs through the wood from left to right, and no two trees keep time. */
+function treeLean(t,at){ const g=t-extWrap(at,4800)*.0011; return .011*(.45*extGust(g)+extSway(g,extHash(at*.37)*2.4)); }
 /** Snow streaks the gusts lift off the ground and carry right, across a span `w` wide at ground point (x,y). */
 function extSpindrift(ctx,t,x,y,w,seed){ const gu=extGust(t); if(gu<.15)return;
  ctx.save(); const o=ctx.globalAlpha;
