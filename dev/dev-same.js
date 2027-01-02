@@ -71,7 +71,8 @@
     for (const [n, o] of Object.entries({ 'height of choices': high, 'size of portraits': size })) if (Object.keys(o).length !== 1) return `${n}: ${JSON.stringify(o)}`;
     await toExterior({ camp: '5' }); EXP.loot = TRINKETS.slice(0, 2).map(t => t.key); toggleLoot();
     const pics = $$('.lt-find .trk-pic path').filter(e => e.getAttribute('d')).length; toggleLoot(); if (pics !== 2) return 'the Pack shows no pictures of its trinkets';
-    toggleLight(); const on = $$('#minimap .set-row .btn').map(e => e.textContent).join(); toggleLight(); return on === [Tx('Off'), Tx('On')].join() || 'light alerts: ' + on;
+    toggleLight(); const row = () => $$('#minimap .set-row .btn'), on = row().map(e => e.textContent).join(); row()[0].click(); const off = !lightAlertsOn(); row()[1].click(); toggleLight();
+    return on === [Tx('Off'), Tx('On')].join() && off && lightAlertsOn() || 'light alerts: ' + on;
   }
   /** The cross, Esc, the phone's Back and the lit button of the bar: each closes any page of the village. */
   async function pagesCloseCheck() {

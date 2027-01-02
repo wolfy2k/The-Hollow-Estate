@@ -5,7 +5,7 @@ Otevřené úkoly. Pravidla, která už platí, jsou v `docs/RULES.md`, proč js
 1. **Konec hry a otevřené vyvážení** (dole): finální lokace, pozdní zlato. Hlavní směr.
 2. **Specializace domů:** nápad, zatím nerozhodnuto.
 3. **Putující Lucerna, Teplo / Mráz:** starší námět, z větší části překonaný (dole jen zkráceně).
-4. **Tempo kampaně:** čtyři návrhy, žádný není postavený: `docs/PLAN-PACE.md`. Nová čísla (2026-12-30): `docs/BALANCE-DATA.md`.
+4. **Tempo kampaně:** čtyři návrhy, žádný není postavený: `docs/PLAN-PACE.md`. Nová čísla (2027-01-01): `docs/BALANCE-DATA.md`.
 5. **Přepady a nudné boje** (přepady hotové 2027-01-01, zbytek dole).
 
 ---

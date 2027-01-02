@@ -15,7 +15,7 @@ This file says what was decided, why, and what was tried and refused. Read it be
 - **The charter**: no punishment for a wrong tap, no refund to exploit. `villageData()` rebuilds `G.village` at each call and must carry `owned` on.
 - A house is paid when it is put on its place, not when it is chosen; the plan can be dragged for free.
 - Every house can be seen with its price from week 1; one that is too dear stays visible and says how much is missing.
-- **The last levels are dear on purpose** (owner 2026-12-22): houses stand about week 8, everything is finished only in the last quarter of the campaign (simulated 2026-12-30: median week 45 to 56, weaker player 70).
+- **The last levels are dear on purpose** (owner 2026-12-22): houses stand about week 8, everything is finished only in the last quarter of the campaign (simulated 2027-01-01: median week 44 to 47, weaker player 61, one who dodges fights 69).
 - Old saves need no care while the game is in development: a new field gets its default (RULES 24), nothing more. What converts older ones today goes with the clean-up in `TODO.md`.
 
 ## 3. The ten houses

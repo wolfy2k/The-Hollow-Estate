@@ -48,7 +48,7 @@ interface Scene {
   heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number, /** px of it he takes facing on, at its end (homeStep) */ turn?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapOnErrand?: boolean; /** a trap on the way: one patch of stakes under each hero, and how far the land had slid by (landShift) */ trapSpots?: {x: number, y: number}[]|null; trapCam?: number;
   // --- flow flags
   busy: boolean; skip: boolean; run?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
-  mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
+  mapOpen: boolean; lightOpen?: boolean; /** the light level the lantern panel shows beside the present one; null: the next darker */ lightSee?: number | null; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
   narrSeen?: Record<string, Set<string>>;
   // --- exploration walk
   partyOff: number; partyOffT: number; doorOff: number; doorRec?: number; approachCam: number; facing: number;
