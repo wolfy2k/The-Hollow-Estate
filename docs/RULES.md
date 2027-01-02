@@ -498,7 +498,7 @@ You may walk back; cleared rooms stay cleared, and nothing comes back to life.
 
 On the way to a room you have been in only hunger can come (`expedition.hungerBack`).
 
-**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; by the light (on the road chapter 15; about two on a calm trip of five camps, one on the short ways). In a place it comes down in front of the door just chosen, before anybody has moved (`blockFalls`): a moment of dust and grit, then stone by stone from above; on the road it lies between two crossroads (`startRoadBlock`). The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
+**A blocked way** (`clearBlock`, `blockPay`): a snow slide on the road and up the Summit, rubble everywhere else; by the light (on the road chapter 15; about two on a calm trip of five camps, one on the short ways). In a room it comes down in front of the door just chosen, before anybody has moved (`blockFalls`): a moment of dust and grit, then stone by stone from above; on the road it lies between two crossroads (`startRoadBlock`), up the Summit on the trail between two clearings (`summitToBlock`): the party sets off, comes upon it. The party stops. There is no other door and no way round until it is cleared; only Retreat and the Flare are left. The player chooses:
 - **Use a shovel**: one is used up, nothing else is lost. A tap on the heap does the same; without a shovel a tap does nothing, so nobody pays by mistake.
 - **Dig by hand**: every hero loses `expedition.blocked.hp` of max HP (it never kills) and takes `expedition.blocked.stress` stress, and the lantern loses `expedition.blocked.light` light (a dead one has none to lose). The card says the price first.
 
@@ -512,7 +512,7 @@ Entering a new room also scouts each neighbour with `expedition.roomScoutChance`
 - `hunt`: beat the White Alpha as often as asked; it leads the foes of the marked rooms and runs off each time but the last (`alphaEscapes`, `huntWin`; `summit.huntSpare` marked rooms more than needed);
 - `race`: explore before the storm: step n costs n × `summit.stormDrain` light more; from step `summit.stormHard` it is a blizzard, `summit.stormStress` stress for all at each step (`summitStormStep`).
 
-**Code:** `genMap` `moveToRoom` `placeEvent` `corridorEvent` `springTrap` `walkToRoom` `blockFalls` `startRoadBlock` `clearBlock` `blockPrice` `blockPay` `darkScout` `summitMapRules` `lightBeacon` `beaconGain` `curioTool` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
+**Code:** `genMap` `moveToRoom` `placeEvent` `corridorEvent` `springTrap` `walkToRoom` `blockFalls` `summitToBlock` `startRoadBlock` `clearBlock` `blockPrice` `blockPay` `darkScout` `summitMapRules` `lightBeacon` `beaconGain` `curioTool` `alphaEscapes` `huntWin` `huntComposition` `summitStormStep`
 
 ## 20. Fights
 **The line:** four ranks a side, 1 is the front. A gap closes at once: who stands behind moves up. After every fight, won or fled, the living go back to their marching order: the one you set out in (`Expedition.march`, `syncHeroesFromCombat`). Outside a fight it cannot be changed; the Road Gate remembers it for the next trip.

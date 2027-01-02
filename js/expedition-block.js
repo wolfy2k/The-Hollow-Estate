@@ -2,7 +2,8 @@
    A blocked way: a snow slide lies across the road or the Summit's trail, the ceiling has come down before a door. The party stops,
    the player chooses: one hero clears it with a shovel, or all of them dig with bare hands. Only then
    they go on. Its picture: scene-block.js, its fall: scene-block-fall.js.
-   On the road it is a stop of the leg (EXP.roadLeg, eventKind 'blocked'); in a place it lies before the door just chosen (EXP.block).
+   On the road it is a stop of the leg (EXP.roadLeg, eventKind 'blocked'); in a place it lies before the door just chosen, up the
+   Summit on the trail to the clearing just chosen (EXP.block).
    Classic script (not a module): all js/ files share one global scope and must load in the order listed in index.html. */
 'use strict';
 /** Does something block the way, still to be cleared? */
@@ -22,11 +23,17 @@ function blockAsk(){ const s=scene(); s.blockFall=1; s.blockOpen=0; s.busy=false
 function startRoadBlock(leg){ const s=scene();
  s.extRoadObj={kind:'blocked',name:BLOCK_KEY,p:leg.splitP}; s.curioChoice=false; s.transit=null;
  s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; blockAsk(); }
-/** In a place the way to room `id` comes down before the party's eyes. */
+/** In a place the way to room `id` is blocked: under a roof it comes down now, out on the Summit it lies there already. */
+function blockWay(id){ return summitOn()?summitToBlock(id):blockFalls(id); }
+/** The party leaves the clearing and walks up to the slide that lies across the trail (the same as on the road). */
+async function summitToBlock(id){ const s=scene(),exp=EXP; s.busy=true; s.blockFall=1; s.blockOpen=0; EXP.block={to:id};
+ blockSprite('slide',0); SFX.leave(); save(); updateHUD(); await summitWalk(id,false,null,1); if(EXP!==exp)return;
+ s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0; blockAsk(); }
+/** In a room the way to the next one comes down before the party's eyes. */
 async function blockFalls(id){ const s=scene(),exp=EXP; s.busy=true; s.blockFall=0; s.blockOpen=0; EXP.block={to:id}; updateHUD();
  SFX.creak(); shake(.8); await blockTrickle(480); if(EXP!==exp)return;
  await tween(TUNE.expedition.blocked.fall,(_e,p)=>{ blockLands(s.blockFall,p); s.blockFall=p; }); if(EXP!==exp)return;
- blockThud(blockKind()); shake(4); blockBillow(); await gsleep(320); if(EXP===exp)blockAsk(); }
+ SFX.rock(); shake(4); blockBillow(); await gsleep(320); if(EXP===exp)blockAsk(); }
 /** The whole party closes up to the heap to dig by hand; they set off from there (walkExteriorLeg, walkToRoom, summitWalk). */
 async function partyUp(){ const s=scene(),D=blockReach(),ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)}; if(D<1)return;
  s.walking=1; s.facing=1;

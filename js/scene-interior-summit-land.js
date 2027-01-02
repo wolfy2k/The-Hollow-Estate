@@ -32,9 +32,11 @@ function summitBand(id=EXP.room,on=0){ const m=mission(),T=TUNE.summit;
 /** The clearing's object and its signpost. On a walk both slide with the ground: the old ones out behind, the new ones in. */
 function summitProps(ctx,t,s){ const tr=s.transit;
  if(tr){ s.objectRect=null; s.objFoot=null; s.doors=[]; const d=tr.travelled||0,D=tr.dist||1,dir=tr.dir||1;
-  for(const [id,off] of [[tr.from,-dir*d],[tr.to,dir*(D-d)]])summitPlace(ctx,t,id,off,D); drawRoomBlock(ctx,t,s); return; }
+  if(tr.halt!==2)summitPlace(ctx,t,tr.from,-dir*d,D); if(tr.halt!==1)summitPlace(ctx,t,tr.to,dir*(D-d),D); // summitPart
+  drawRoomBlock(ctx,t,s); return; }
+ if(EXP.block){ s.doors=[]; s.signBox=null; s.doorLabelBottom=null; drawRoomBlock(ctx,t,s); return; } // out on the trail
  drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s));
- drawFoesAhead(ctx,t,EXP.room,s.doorOff||0); drawRoomBlock(ctx,t,s); }
+ drawFoesAhead(ctx,t,EXP.room,s.doorOff||0); }
 /** From where to where a clearing's signpost and object reach across the screen, the party at rest there: [left, right]. */
 function summitReach(r){ const x=extPostX(r),obj=extPostObj(r); return [x-SUMMIT_STUB.left-4,
  obj?roomObjX(r.type)+130*clamp(L.sprite/272,.52,1.08):x+signBoardW(false)]; }
@@ -42,6 +44,10 @@ function summitReach(r){ const x=extPostX(r),obj=extPostObj(r); return [x-SUMMIT
  *  left behind is off the screen before the next thing shows; a wide one walks TUNE.summit.legMin (summitPlace dissolves the rest). */
 function summitLeg(a,b,back){ const M=EXP.map.rooms,[lo,hi]=back?[b,a]:[a,b];
  return Math.max(TUNE.expedition.walkSteps*gaitStepPx(),PORTRAIT?summitReach(M[lo])[1]+VW-summitReach(M[hi])[0]:VW*TUNE.summit.legMin); }
+/** The same for a trail with a slide across it, walked in two parts: to the slide (halt 1) and on from it (2). */
+function summitPart(a,b,halt){ const M=EXP.map.rooms,half=BLOCK_ART.slide.w/2*blockScale(),x=blockX();
+ const gone=halt===1?summitReach(M[a])[1]:x+half,next=halt===1?x-half:summitReach(M[b])[0];
+ return Math.max(TUNE.expedition.walkSteps*gaitStepPx()*.6,PORTRAIT?gone+VW-next:Math.max(VW*TUNE.summit.legMin,halt===1?0:gone)); }
 /** What stands in clearing `id`, off px from its place there, on a walk D long. On a wide screen the clearing behind is still in view when
  *  the next is reached: there it dissolves in the dark behind the party (or comes out of it, on the way back), never at a stroke. */
 function summitPlace(ctx,t,id,off,D){ if(Math.abs(off)>VW+260)return;

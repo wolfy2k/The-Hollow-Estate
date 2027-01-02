@@ -201,6 +201,17 @@
       if (!EXP.storm) return 'the storm did not rise';
       moveToRoom(from); return (await waitFor(() => EXP.room === from && !scene().busy, 12000)) || 'never came back';
     });
+    await step('summit: a slide lies out on the trail: no signpost there, a saved game comes back to it, then the walk goes on', async () => {
+      await DEV.toExplore({ mission: 'steps' }); hideGuide(); scene().speed = 6; const from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to], w = /** @type {any} */(window), post = w.drawSignpost;
+      r.type = 'empty'; r.cleared = true; EXP.prov.shovel = 1; DEV.event = 'blocked'; let posts = 0, fell = false;
+      try { moveToRoom(to); if (!await waitFor(() => { fell = fell || (scene().blockFall ?? 1) < 1; return blockHere() && !scene().busy; }, 15000)) return 'nothing blocks the way';
+        DEV.event = null; if (fell) return 'it falls from the sky'; if (EXP.room !== from) return 'the party walked past it';
+        G = /** @type {Game} */ (normalizeSave(JSON.parse(JSON.stringify(G)))); EXP = G.expedition; render(); hideGuide(); scene().speed = 6;
+        if (!await waitFor(() => blockHere() && !scene().busy && scene().objectRect, 8000)) return 'a saved game forgets the slide';
+        w.drawSignpost = (...a) => { posts++; post(...a); }; await sleep(150); w.drawSignpost = post; if (posts || scene().doors.length) return 'a signpost stands on the trail';
+        void clearBlock(true); return (await waitFor(() => EXP.room === to && !scene().busy, 20000)) && !EXP.block && !EXP.prov.shovel || 'never arrived';
+      } finally { DEV.event = null; w.drawSignpost = post; }
+    });
     await step('summit, upright phone: going back every hero turns round, both signposts slide by, the way back points back', async () => {
       await DEV.toExplore({ mission: 'steps' }); const s = scene(), from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to], w = /** @type {any} */(window);
       r.type = 'empty'; r.cleared = true; r.visited = true; EXP.prevRoom = from; EXP.room = to; _intSlots.clear(); updateHUD(); s.speed = 2; await sleep(150);

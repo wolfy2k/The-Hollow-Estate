@@ -36,10 +36,10 @@ function devObjective(){ const m=mission(); if(EXP.objectiveDone){ toast('DEV ·
  checkObjective(); devDone('objective done'); }
 /** The storm of a race stands one step before its worst; the next step breaks it. */
 function devBlizzard(){ EXP.storm=TUNE.summit.stormHard-1; summitStormStep(); devDone('the blizzard is here'); }
-/** The next way is blocked: on the road a slide lies on the leg, in a place it comes down before the next unseen door. */
+/** The next way is blocked: on the road a slide lies on the leg, in a place before the next unseen door or on the trail to it. */
 function devBlock(){ if(!devStill())return; const to=EXP.map.adj[EXP.room].find(id=>isExterior()||!EXP.map.rooms[id].visited);
  if(to==null){ toast('DEV · no new way leads on from here'); return; } devMenuClose(); scene().curioChoice=false;
- if(!isExterior()){ blockFalls(to); return; }
+ if(!isExterior()){ blockWay(to); return; }
  EXP.roadLeg={from:EXP.room,to,branchIdx:1,splitP:.52,eventKind:'blocked',resolved:false}; startRoadBlock(EXP.roadLeg); }
 /** A trap springs under the party where it stands. */
 function devTrap(){ if(!devStill())return; devMenuClose(); springTrap(); }

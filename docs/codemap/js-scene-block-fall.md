@@ -1,4 +1,4 @@
-# js/scene-block-fall.js · 112 lines
-How a heap comes down (blockFalls, js/expedition-block.js): first dust and grit trickle from above, then every stone or slab falls for itself, turning, lands with a jolt in the very place …
-Consts: BLOCK_BITS:12 BLOCK_FALL:48
-Functions: blockCut:52 drawBlockFall:72 blockBitAt:84 blockFrom:87 blockPuff:89 blockLands:92 blockTrail:98 blockThud:102 blockTrickle:104 blockBillow:109
+# js/scene-block-fall.js · 89 lines
+How the rubble comes down in a room (blockFalls, js/expedition-block.js; out of doors the slide lies there already): first dust and grit trickle from above, then every stone falls for …
+Consts: BLOCK_BITS:11 BLOCK_FALL:31
+Functions: blockCut:35 drawBlockFall:50 blockBitAt:62 blockFrom:65 blockPuff:67 blockLands:70 blockTrail:76 blockTrickle:81 blockBillow:86

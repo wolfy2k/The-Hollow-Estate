@@ -161,15 +161,17 @@ async function walkRooms(id,back,onMid){ if(summitOn())return summitWalk(id,back
   s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
  s.walking=0; s.facing=1; }
 /** Up the summit the party walks like on the road: it stays where it stands while the land scrolls by; the old signpost
- *  slides out behind, the new one in ahead (scene-interior-summit-land.js). Going back they face back the whole way. */
-async function summitWalk(id,back,onMid){ const s=scene(),D=summitLeg(EXP.room,id,back),dir=back?-1:1,off0=s.partyOff;
+ *  slides out behind, the new one in ahead (scene-interior-summit-land.js). Going back they face back the whole way.
+ *  halt: 1 only as far as the slide across the trail (summitToBlock), 2 on from there; the weather turns on the second part. */
+async function summitWalk(id,back,onMid,halt=EXP.block?2:0){ const s=scene(),dir=back?-1:1,off0=s.partyOff;
+ const D=halt?summitPart(EXP.room,id,halt):summitLeg(EXP.room,id,back),[p0,p1]=halt===1?[0,.2]:halt?[.2,1]:[0,1];
  const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
  s.facing=dir; s.walking=dir;
- const tr=s.transit={from:EXP.room,to:id,back,dir,door:{id,kind:'right'},arrived:false,p:0,travelled:0,dist:D,
+ const tr=s.transit={from:EXP.room,to:id,back,dir,halt,door:{id,kind:'right'},arrived:false,p:p0,travelled:0,dist:D,
   pan:0,partyX:0,dark:0,swing:0,cam0:back?cam0-D:cam0,bands:[summitBand(),summitBand(id,1)]};
  const turn=back?gaitStepPx()*TURN_STEP:0; // going back they turn on the last step (homeStep)
- await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d; if(s.gait)s.gait.turn=turn;
-  if(d>=D*.5&&!tr.arrived){ tr.arrived=true; if(onMid)onMid(); }
+ await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p0+(p1-p0)*p; tr.travelled=d; if(s.gait)s.gait.turn=turn;
+  if(d>=D*.5&&!tr.arrived&&halt!==1){ tr.arrived=true; if(onMid)onMid(); }
   s.partyOff=s.partyOffT=off0*(1-Math.min(1,e*3)); // from a heap they dug away (partyUp), as on the road
   s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
  s.walking=0; s.facing=1; }
@@ -191,7 +193,7 @@ async function moveToRoom(id){ const s=scene();
  // that way — the forward leg then starts clean, never drifting back
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk(true);
  const to=EXP.map.rooms[id],kind=to.dug?'':placeEvent(to.visited);
- return kind==='blocked'?blockFalls(id):walkToRoom(id,kind); }
+ return kind==='blocked'?blockWay(id):walkToRoom(id,kind); }
 /** The walk to the next room; kind: see corridorEvent. */
 async function walkToRoom(id,kind){ const s=scene(),exp=EXP; s.busy=true;
  const to=EXP.map.rooms[id];

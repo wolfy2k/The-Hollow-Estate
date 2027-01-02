@@ -141,7 +141,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-freed.js (79) A rescue is won: the one at the bars steps back, the gate of the last cell swings open and the hero who was held there walks out to the party (freePrisoner, called by combatVictory). …
 - js/scene-interior-mine.js (260) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and sleepers on the floor, timber-set doorways, and the live layer …
 - js/scene-interior-mine-decor.js (248) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's altar, pumps, the wheel slot, a cave-in) and pieces on the …
-- js/scene-interior-summit-land.js (108) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own (js/scene-interior-summit-scape.js, -ground.js) and its ways out are plates on a trail sign …
+- js/scene-interior-summit-land.js (114) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own (js/scene-interior-summit-scape.js, -ground.js) and its ways out are plates on a trail sign …
 - js/scene-interior-summit-scape.js (179) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps.
 - js/scene-interior-summit-ground.js (89) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up, bare quartzite scree at the top), the trail itself (trampled snow, wind …
 - js/scene-interior-summit-snow.js (132) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it (hummocks of drifted snow lit by the moon, wind ripples, dry grass and …
@@ -162,7 +162,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-camp-gather.js (117) The party comes to a camp fire and leaves it again.
 - js/scene-errand.js (79) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the current layout and a progress value.
 - js/scene-block.js (61) What a blocked way looks like: the snow slide across the road and the Summit's trail, the rubble before a door, each painted in five stages from the whole heap to the way dug through it …
-- js/scene-block-fall.js (112) How a heap comes down (blockFalls, js/expedition-block.js): first dust and grit trickle from above, then every stone or slab falls for itself, turning, lands with a jolt in the very place …
+- js/scene-block-fall.js (89) How the rubble comes down in a room (blockFalls, js/expedition-block.js; out of doors the slide lies there already): first dust and grit trickle from above, then every stone falls for …
 - js/expedition-input.js (199) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (204) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (258) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
@@ -176,9 +176,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-map-land.js (118) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern.
 - js/expedition-map.js (61) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
 - js/expedition-map-plan.js (184) The map of a house, a prison, a mine and the summit.
-- js/expedition-walk.js (231) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-walk.js (233) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (47) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there (he takes whatever the outcome is), and walks back.
-- js/expedition-block.js (62) A blocked way: a snow slide lies across the road or the Summit's trail, the ceiling has come down before a door.
+- js/expedition-block.js (69) A blocked way: a snow slide lies across the road or the Summit's trail, the ceiling has come down before a door.
 - js/expedition-curio.js (265) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (109) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit): ascent = reach the summit cross (the far room, `peak`), kindle = light beacons …
 - js/expedition-finish.js (160) Expedition end: retreat, finish and summary, campaign recap, return to village.
@@ -221,7 +221,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-same.js (283) checks that the game speaks, looks and answers the same everywhere (run inside smoke(), suite tags "village", "exterior", "skills"): numbers, messages, headings, names, gold, choices, rows …
 - dev/dev-skills.js (156) checks of the hero skill rules (run inside smoke(); suite tag "control" / "skills").
 - dev/dev-smoke.js (2169) scripted smoke suite (?smoke=1).
-- dev/dev-summit.js (291) Summit regression checks (run inside smoke(); suite tag "summit").
+- dev/dev-summit.js (302) Summit regression checks (run inside smoke(); suite tag "summit").
 - dev/dev-visits.js (295) checks of the village visits (run inside smoke(); suite tag "visit").
 - dev/dev-wager.js (51) checks of the wagers by the camp fire (js/expedition-wager.js; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) worksite regression checks (run inside smoke(); suite tag "economy" / "works").
@@ -234,4 +234,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (998) sections: Map & world:3 · Houses, gate, camps, locations:22 · Build mode:115 · Over the map: plan tray, first steps:158 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):167 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:217 · Pages in modals:239 · Supplies page: storehouse list, curios beside the heirloom broker:336 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:365 · Worksite page (docs/RULES.md 5): the Work / For / Stress limit rows:910 · Archive (js/village-archive-page.js): the Roster's frame, a list of weeks or foes beside the open page:920 · A recorded fight on the page of its week (js/replay-mini.js):960 · The way of an expedition on the page of its week (js/village-archive-way.js):979
 
-Total JS: 30012 lines in 196 files.
+Total JS: 30004 lines in 196 files.

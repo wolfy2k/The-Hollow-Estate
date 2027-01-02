@@ -20,16 +20,16 @@ function blockSprite(kind,n){ const A=BLOCK_ART[kind]; return campBake(`block-${
 /** The heap as it is now: coming down stone by stone (s.blockFall 0..1: drawBlockFall), then whole, then dug away (s.blockOpen 0..4). */
 function drawBlockHeap(ctx,x,y,kind=blockKind()){ const s=scene(),f=s.blockFall??1,last=BLOCK_STAGES-1;
  if(f>=1||reducedMotion()){ _blockCut=null; blockStage(ctx,kind,clamp(Math.round(s.blockOpen||0),0,last),x,y); return; }
- blockSprite(kind,0); drawBlockFall(ctx,kind,f,x,y,blockFrom(y)); } // painted while the dust still trickles
+ blockSprite(kind,0); drawBlockFall(ctx,f,x,y,blockFrom(y)); } // painted while the dust still trickles
 /** Where it lies in a place (centre x): before the door it blocks, whole on the screen; up the Summit across the trail. */
 function blockX(){ const half=BLOCK_ART[blockKind()].w/2*blockScale(); if(summitOn())return VW*(PORTRAIT?.56:.76);
  const to=EXP.block?EXP.block.to:-1,d=intDoors(EXP.room,intBackId(EXP.room)).find(q=>q.id===to);
  return clamp(d?intDoorAt(d,0).x:VW*.765,Math.min(half,VW/2),Math.max(VW-half,VW/2)); }
 function blockScale(){ return clamp(L.sprite/272,.52,1.08)*BLOCK_ART[blockKind()].k; }
-/** In a place: the heap over the room's own things (no name up the Summit: the boards hang there).
- *  While the party walks off it slides away with the room. */
-function drawRoomBlock(ctx,t,s){ const B=EXP.block,tr=s.transit; if(!B||tr&&(tr.arrived||tr.to!==B.to))return;
- const off=!tr?0:summitOn()?-(tr.dir||1)*(tr.travelled||0):intObjOff(intPan(s)),x=blockX()+off,y=objY();
+/** In a place: the heap over the room's own things; while the party walks off it slides away with the room. Up the Summit it lies out
+ *  on the trail (summitToBlock): it comes into view with the land and is left behind with it. */
+function drawRoomBlock(ctx,t,s){ const B=EXP.block,tr=s.transit; if(!B||tr&&(tr.arrived&&!tr.halt||tr.to!==B.to))return;
+ const off=!tr?0:tr.halt?(tr.halt===1?tr.dist:0)-tr.travelled:intObjOff(intPan(s)),x=blockX()+off,y=objY();
  const A=BLOCK_ART[blockKind()],k=blockScale()/A.k,w=A.w*A.k*k; if(x<-w||x>VW+w)return;
  const live=!tr&&!B.done&&(s.blockFall??1)>=1,hover=live&&!s.busy&&!!s.hoverObj;
  sceneLight(x,y-70*k,w*.6,120*k,ctx.globalAlpha);
@@ -37,7 +37,7 @@ function drawRoomBlock(ctx,t,s){ const B=EXP.block,tr=s.transit; if(!B||tr&&(tr.
  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.translate(-x,-y);
  if(live&&!s.busy)softGlow(ctx,'0:255,190,100:1 1:255,170,80:0',x,y-70,210,150,(hover?.3:.14)+.05*Math.sin(t*2.2));
  drawBlockHeap(ctx,x,y); ctx.restore();
- if(live&&!s.busy&&!summitOn())extObjectLabel(ctx,t,blockName(),x,y,k,false,hover,s,A.h*A.k+34); }
+ if(live&&!s.busy)extObjectLabel(ctx,t,blockName(),x,y,k,false,hover,s,A.h*A.k+34); }
 /** Centre and ground line of the heap now, on the road or in a place. */
 function blockSpot(){ return{x:isExterior()?objectX():blockX(),y:objY(),w:BLOCK_ART[blockKind()].w*blockScale()}; }
 /** How far (px) the party walks up to it: until the first of them stands before it; upright, where it lies above them, to the edge. */
