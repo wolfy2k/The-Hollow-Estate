@@ -174,7 +174,8 @@ function helpStart(){ return [
      +'discover places and their quests: the Hollow Estate first, others further up the road. Each has a master, and beating one wins '
      +'a <b>seal</b>.'),
    Tx('<b class="gold">A week</b> passes with every expedition, and the builders finish one job in it: a new house, an upgrade, or a '
-     +'worksite. Give them work before you march. Heroes earn XP from the fights they win, and more for '
+     +'worksite. Give them work before you march. '
+     +'<b>A lit house</b> has something for you; in a dark one nothing waits now. Heroes earn XP from the fights they win, and more for '
      +'riding home from a camp or completing a quest (not after a Signal Flare or a retreat): raise their level on their '
      +'page in the Roster, their gear at the Blacksmith and their skills at the Guild Hall. A <b>worksite</b> outside the village '
      +'brings gold or supplies, or trains a hero, every week somebody works there. There is room for two of the three, and while one '

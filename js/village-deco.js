@@ -314,10 +314,7 @@ function* villageDrawTerrain(c,T,a,b){ const geo=T.geo,near=VGROUND.near,at=(x,y
  if(T.well&&villageGrowth()>=VSETT.square)vWellSquare(c,T.well[0],T.well[1]); yield;
  yield* vPaintForestMask(c,geo,a,b); yield;
  for(const s of geo.glows)if(at(s[0],s[1]))vGlow(c,s[0],s[1],s[2],s[3],s[4]);
- const hg=VSTYLE.houseGlow,lg=VSTYLE.lampGlow;
- for(const id in T.houses){ if(id===villageSiteId())continue; const [sw,sh]=vSize(id),sx=sw/2,sy=sh/2; // no light in a building site
-  vGlow(c,VMARGIN+T.houses[id][0]+sx,VMARGIN+T.houses[id][1]+sy*1.52,
-   +hg[2]*(sx===1?1:.72),String(hg[0]),+hg[1]*(sx===1?1:.85)); }
+ const lg=VSTYLE.lampGlow; // the light of the houses lies over the ground: villageHouseGlow
  for(const d of T.items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
  for(const d of T.items)if(d.flat)vWeekThing(c,d);
  vPaintLands(c,geo,T.lands); yield; let n=0;

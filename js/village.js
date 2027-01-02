@@ -49,15 +49,19 @@ function villageLabelsApart(){ const w=$('#vworld'); if(!w)return;
   const at=([x,y])=>[b[0]+x,b[1]+y,b[2]+x,b[3]+y],ok=t=>{ const q=at(t);
    return q[0]>=min&&q[2]<=max&&!put.some(o=>q[0]<o[2]+3&&q[2]>o[0]-3&&q[1]<o[3]+1&&q[3]>o[1]-1); };
   const t=tries.find(ok)||[0,0]; put.push(at(t)); if(t[0]||t[1])e.style.translate=`${t[0].toFixed(1)}px ${t[1].toFixed(1)}px`; }); }
+/** The warm light on the snow round a house that has something for the player (villageLit); none in a building site. */
+function villageHouseGlow(id,[x,y],cs){ const [w,h]=vSize(id);
+ return `<i class="vhglow${w===1?' v1':''}" style="left:${(VMARGIN+x+w/2)*cs}px;top:${(VMARGIN+y+h*.76)*cs}px"></i>`; }
 /** A house stands right below this one (no lane between): the label stays over its roof. */
 function villageLow(id,pos){ const w=vSize(id)[0],y=pos[1]+vSize(id)[1],at=villageHouses();
  if((villageWaiting(at)[id]||[]).length)return true;
  return Object.entries(at).some(([o,q])=>o!==id&&q[1]>pos[1]&&q[1]<=y&&q[0]<pos[0]+w+1&&q[0]+vSize(o)[0]>pos[0]-1); }
-function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageJobSub(id,villageSub(id)),up=villageUpMark(id);
+function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),own=villageSub(id),sub=villageJobSub(id,own),up=villageUpMark(id);
  const rest=villageRestLine(id),job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
  const sx=site?0:vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';
- const fg=id==='smith'&&!site?'<i class="vforge"></i>':'';
- return `<button class="vh${vSize(id)[0]===1?' v1':''}${villageLow(id,pos)?' vlow':''}${UI.vSel===id?' sel':''}${vJobClass(id)}"
+ const lit=villageLit(id,own,up),fg=id==='smith'&&!site&&lit?'<i class="vforge"></i>':'';
+ return (lit&&!site?villageHouseGlow(id,pos,cs):'')+`<button class="vh${vSize(id)[0]===1?' v1':''}${villageLow(id,pos)?' vlow':''}${
+   UI.vSel===id?' sel':''}${lit?'':' vdim'}${vJobClass(id)}"
   data-act="villageHouse" data-a1="${id}" data-house="${id}"
   style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;--z:${10+pos[1]};--vce:${vJobMs(id)}ms"
   aria-label="${b.n}${sub.t?', '+sub.t:''}${rest?', '+rest:''}${up?', '+Tx('upgrade ready'):''}">

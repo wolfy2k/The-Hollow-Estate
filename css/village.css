@@ -28,6 +28,10 @@ body.bg-village{overflow:hidden;background:#060b13}
  max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;
  filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.11) rgba(2,5,11,.74));transition:filter .18s}
 .vh.v1 img{width:calc(var(--cs)*1.24)}
+/* nothing waits for the player in this house (villageLit): no light in it, its windows dark */
+.vh.vdim img{filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.11) rgba(2,5,11,.74)) saturate(.6) brightness(.74)}
+.vh.vdim .vwins{animation:none;opacity:1}
+.vh.vdim .vwins i{background:radial-gradient(circle,rgba(16,24,40,.9),rgba(18,27,44,.62) 45%,rgba(18,27,44,0) 72%)}
 /* the global button:hover plate (dark gradient, border, shadow) must never paint behind a map piece */
 @media (hover:hover) and (pointer:fine){button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:hover:not(:disabled),button.vloc:hover:not(:disabled){background:none;border:0;box-shadow:none;color:inherit}}
 .vh:focus-visible:where(.by-key *) img,.vloc:focus-visible:where(.by-key *) img,.vgate:focus-visible:where(.by-key *) .vgate-art,.vcamp:focus-visible:where(.by-key *) .vcamp-art{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
@@ -458,6 +462,11 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 .vcamp-glow{position:absolute;left:62%;top:58%;width:calc(var(--cs)*.85);height:calc(var(--cs)*.62);transform:translate(-50%,-50%);
  border-radius:50%;pointer-events:none;
  background:radial-gradient(circle,rgba(255,190,92,.48),rgba(255,124,42,.18) 52%,transparent 76%);animation:vfire 2.4s ease-in-out infinite}
+/* the warm light on the snow round a lit house */
+.vhglow{position:absolute;width:calc(var(--cs)*3.44);height:calc(var(--cs)*3.44);transform:translate(-50%,-50%);pointer-events:none;
+ background:radial-gradient(closest-side,rgba(255,224,156,.15),rgba(255,224,156,0) 52%),
+  radial-gradient(closest-side,rgba(255,178,82,.365),rgba(255,178,82,.19) 56%,rgba(255,178,82,0))}
+.vhglow.v1{width:calc(var(--cs)*2.48);height:calc(var(--cs)*2.48);opacity:.85}
 /* a camp (js/village-lands.js): everything in .vcamp-in is mirrored with it; the furthest one has a tall fire, a banner and a watchman */
 .vcamp-in{position:absolute;inset:0;pointer-events:none}.vcamp-in.flip{transform:scaleX(-1)}
 .vcamp-fire{position:absolute;left:59.5%;top:46%;width:14.4%;transform-origin:50% 96%;transform:scale(.95);pointer-events:none}

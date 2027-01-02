@@ -49,7 +49,7 @@ const VSTYLE={
  landSide:2.35, landClearR:1.05, landFree:2.7, campClearR:1.75, roadHalfClear:1.25,
  laneHW:.245, spurHW:.245, roadHW:.345,
  snowBase:'#9db0c4', roadBed:'#5d6b7d', roadInner:'#6b7686', cobbles:['#8797a9','#718296','#9aaaba','#657588'],
- houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
+ lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
  forestStep:.56, forestDark:[-.52,.14], maxFences:4, torchGlow:.4, // forestDark: openness (vClearing) where the ground is black, and snow
  // per village stage (0 Hamlet, 1 Village = the look before stages, 2 Town): caps and kinds only; fences: 0 stone, 1 iron, 2 split-rail
  // (the lamps in between come one by one: villageGrowth; the lanes: village-streets.js; the wall: village-wall.js)
@@ -175,5 +175,8 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
   case 'gate': return ready.length<4?S(Tx('{length}/4 ready',{length:ready.length}),true):S(Tx('Embark'));
  }
  return S(''); }
+/** Is there a light in this house? Only where something waits for the player: what its label says, or its own upgrade. While the
+ *  builders are at it, it is lit as it will be. */
+function villageLit(id,sub=villageSub(id),up=villageUpMark(id)){ return !!sub.t||!!up||!!villageJobAt(id)||villageConstructing(id); }
 /** ◆ before a house name when its own upgrade (crests/busts) can be bought now. */
 function villageUpMark(id){ return upgradesReady().some(u=>u.id===id)?'<i class="vup" aria-hidden="true">◆</i>':''; }

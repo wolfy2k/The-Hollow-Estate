@@ -88,6 +88,7 @@ Houses, gear, recruits, trinkets and heirlooms keep their price. The quartermast
 ## 4. The houses
 Prices of all houses and upgrades: `docs/RULES-TABLES.md`, "Village prices".
 
+- **Light** (looks only): a house is lit while something waits in it for the player, that is while its label says so or its own upgrade can be bought (`villageLit`); otherwise it is dark, and can still be opened.
 - **Road Gate**: always there, cannot be demolished. Every expedition starts here (chapter 14).
 - **Stagecoach** (free): recruits. 3 stand there each week, one more per upgrade; the roster holds 10 heroes, two more per upgrade (`rosterCap`). What they are and cost: chapter 7. Upgrades take crests and busts.
 - **Supplies** (free): provisions (chapter 13), two kinds of things for gold only: `shop.trinketSlots` trinkets a week that you do not own yet, for `shop.trinketPrice` each (`rollShopStock`, `buyShopTrinket`), and single crests or busts for
@@ -106,7 +107,7 @@ Prices of all houses and upgrades: `docs/RULES-TABLES.md`, "Village prices".
 − `relief.tavern.discount` per upgrade, floor `relief.tavern.min`; Abbey the same with `relief.abbey`; Sanitarium `relief.sanitarium` (`aff…` for afflictions, `quirk…` for quirks); all × the road's price growth (chapter 2).
 A hero is not taken to rest (Abbey, Sanitarium, work, chasing the thief) if fewer than four could march afterwards; free places in the roster count as heroes while the Stagecoach stands, because volunteers are free (`restLeavesShort`).
 
-**Code:** `relief` `reliefWhy` `reliefCost` `reliefSlots` `sanCost` `sanPay` `treatAffliction` `treatQuirk` `restLeavesShort` `restStart` `rollShopStock` `buyShopTrinket` `restockPlan` `restockProv` `rosterCap` `pagePrice` `foePrice` `bookBuy` `boardAdvice` `questPlaceHTML`
+**Code:** `relief` `reliefWhy` `reliefCost` `reliefSlots` `sanCost` `sanPay` `treatAffliction` `treatQuirk` `restLeavesShort` `restStart` `rollShopStock` `buyShopTrinket` `restockPlan` `restockProv` `rosterCap` `pagePrice` `foePrice` `bookBuy` `boardAdvice` `questPlaceHTML` `villageLit`
 
 ## 5. Worksites
 Outside the wall lie `TUNE.works.plots=2` plots for three kinds of worksites, so one is always missing. The builders put them up like a house (chapter 3). One hero works at each; a worksite without a worker brings nothing.

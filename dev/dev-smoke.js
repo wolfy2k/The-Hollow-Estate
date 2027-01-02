@@ -137,6 +137,19 @@
       if (bNew !== '1 new quest · ' + todo()) return 'a new quest: ' + bNew; markQuestsSeen(); if (sub('board').t !== '1 quest · ' + todo()) return 'once read: ' + sub('board').t;
       return !/ready/.test(sub('guild').t) || 'Guild Hall still counts building upgrades';
     });
+    await step('a house is lit only while something waits in it, and its light goes out on the map', async () => {
+      await toHub({}); settings().village = 'map'; const was = [G.gold, G.crests, G.busts], el = id => $('.vh[data-house="' + id + '"]');
+      const wrong = () => Object.keys(villageHouses()).find(id => el(id).classList.contains('vdim') === villageLit(id));
+      try {
+        render(); if (el('smith').classList.contains('vdim') || !$('.vforge')) return 'the Blacksmith is dark with gold for the forge';
+        if (!el('graveyard').classList.contains('vdim')) return 'an empty graveyard is lit'; if (wrong()) return 'light and rule differ: ' + wrong();
+        const n = $$('.vhglow').length, ground = $('.vterrain');
+        G.gold = G.crests = G.busts = 0; render();
+        if (!el('smith').classList.contains('vdim') || $('.vforge')) return 'still lit with nothing to buy'; if (wrong()) return 'then light and rule differ: ' + wrong();
+        if ($$('.vhglow').length >= n) return 'its light still lies on the snow'; if ($('.vterrain') !== ground) return 'the ground was painted again';
+      } finally { [G.gold, G.crests, G.busts] = was; render(); }
+      return true;
+    });
     await step('every village page renders (houses, roster, notice board)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
       const out = act => !!$(`.foot [data-act="${act}"]`);
